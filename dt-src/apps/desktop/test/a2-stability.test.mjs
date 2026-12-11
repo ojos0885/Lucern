@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { mkdtemp, mkdir, open, readdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -35,7 +36,7 @@ function detectVenvPython() {
 }
 
 test('C-01: core-state-v2 upgrade snapshot + in-place rollback preserves 2GB sparse media inode untouched', async () => {
-  const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-a2-c01-'));
+  const tmpRoot = realpathSync(await mkdtemp(path.join(os.tmpdir(), 'lucern-a2-c01-')));
   try {
     const runtimeHome = path.join(tmpRoot, 'workspace');
     const dataDir = path.join(runtimeHome, 'data');

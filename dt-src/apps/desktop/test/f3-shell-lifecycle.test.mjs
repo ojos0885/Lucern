@@ -120,8 +120,8 @@ test('runtime.mjs bundled mode injects NODE_OPTIONS --max-old-space-size=384, pr
   await writeFile(path.join(webPath, 'server.js'), '// stub\n');
   await writeFile(path.join(webPath, '.next', 'server', 'app', 'chat.html'), '<html></html>\n');
   await writeFile(path.join(runtimeHome, 'data', 'user', 'settings', 'auth.json'), '{"enabled":false}\n');
-  await writeFile(pythonPath, '');
-  await writeFile(nodePath, '');
+  await writeFile(pythonPath, '', { mode: 0o755 });
+  await writeFile(nodePath, '', { mode: 0o755 });
 
   const runScenario = async (existingNodeOpts, withStartupZip) => {
     const zipPath = path.join(sourcePath, 'deeptutor', '_desktop_startup.zip');

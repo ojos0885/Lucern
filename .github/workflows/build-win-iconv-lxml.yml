@@ -1,4 +1,4 @@
-name: Build win-iconv lxml Windows Wheel (U4 Path A)
+name: Build Clean Windows Wheels (U4 Path A - lxml win-iconv & numpy)
 
 on:
   workflow_dispatch:
@@ -7,6 +7,11 @@ on:
         description: "lxml version to build against win-iconv"
         required: false
         default: "6.2.0"
+        type: string
+      numpy_version:
+        description: "numpy version to build without delvewheel private msvcp140"
+        required: false
+        default: "2.5.5"
         type: string
   push:
     branches: [dev, main]
@@ -73,16 +78,19 @@ jobs:
           cmake -S "$env:RUNNER_TEMP\win-iconv" -B "$env:RUNNER_TEMP\win-iconv-build" `
             -G "Ninja" `
             -DCMAKE_BUILD_TYPE=Release `
-            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded" `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreadedDLL" `
             -DWIN_ICONV_BUILD_SHARED=OFF `
             -DWIN_ICONV_BUILD_STATIC=ON `
             -DWIN_ICONV_BUILD_TEST=OFF `
             -DCMAKE_INSTALL_PREFIX="$prefix"
           cmake --build "$env:RUNNER_TEMP\win-iconv-build"
           cmake --install "$env:RUNNER_TEMP\win-iconv-build"
-          if (Test-Path "$prefix\lib\iconv.lib") {
-            Copy-Item "$prefix\lib\iconv.lib" "$prefix\lib\libiconv.lib" -Force
-          }
+          $iconvLib = Get-ChildItem "$prefix\lib" -Filter '*iconv*.lib' | Select-Object -First 1
+          if (-not $iconvLib) { throw "win-iconv static library not found in $prefix\lib" }
+          Copy-Item $iconvLib.FullName "$prefix\lib\iconv.lib" -Force
+          Copy-Item $iconvLib.FullName "$prefix\lib\libiconv.lib" -Force
+          Copy-Item $iconvLib.FullName "$prefix\lib\iconv_a.lib" -Force
+          Get-ChildItem "$prefix\lib"
 
       - name: Build static zlib, libxml2, and libxslt linked to win-iconv
         shell: pwsh
@@ -97,24 +105,28 @@ jobs:
           git clone --depth 1 --branch $zlibTag https://github.com/madler/zlib.git "$srcRoot\zlib"
           cmake -S "$srcRoot\zlib" -B "$srcRoot\zlib-build" -G "Ninja" `
             -DCMAKE_BUILD_TYPE=Release `
-            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded" `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreadedDLL" `
             -DZLIB_BUILD_EXAMPLES=OFF `
             -DCMAKE_INSTALL_PREFIX="$prefix"
           cmake --build "$srcRoot\zlib-build"
           cmake --install "$srcRoot\zlib-build"
-          if (Test-Path "$prefix\lib\zs.lib") {
-            Copy-Item "$prefix\lib\zs.lib" "$prefix\lib\zlib.lib" -Force
-          }
+          $zlibStatic = Get-ChildItem "$prefix\lib" -Filter '*z*.lib' | Where-Object { $_.Name -match '^(zlibstatic|zs|zlib)\.lib$' } | Select-Object -First 1
+          if (-not $zlibStatic) { throw "zlib static library not found in $prefix\lib" }
+          Copy-Item $zlibStatic.FullName "$prefix\lib\zlib.lib" -Force
 
           # libxml2 (linked against win-iconv, zero GNU libiconv)
           $xmlTag = "v$env:LIBXML2_VERSION"
           git clone --depth 1 --branch $xmlTag https://gitlab.gnome.org/GNOME/libxml2.git "$srcRoot\libxml2"
           cmake -S "$srcRoot\libxml2" -B "$srcRoot\libxml2-build" -G "Ninja" `
             -DCMAKE_BUILD_TYPE=Release `
-            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded" `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreadedDLL" `
             -DBUILD_SHARED_LIBS=OFF `
             -DLIBXML2_WITH_ICONV=ON `
+            -DIconv_INCLUDE_DIR="$prefix\include" `
+            -DIconv_LIBRARY="$prefix\lib\iconv.lib" `
             -DLIBXML2_WITH_ZLIB=ON `
+            -DZLIB_INCLUDE_DIR="$prefix\include" `
+            -DZLIB_LIBRARY="$prefix\lib\zlib.lib" `
             -DLIBXML2_WITH_PYTHON=OFF `
             -DLIBXML2_WITH_TESTS=OFF `
             -DLIBXML2_WITH_PROGRAMS=OFF `
@@ -123,13 +135,16 @@ jobs:
             -DCMAKE_INSTALL_PREFIX="$prefix"
           cmake --build "$srcRoot\libxml2-build"
           cmake --install "$srcRoot\libxml2-build"
+          $xmlLib = Get-ChildItem "$prefix\lib" -Filter '*xml2*.lib' | Select-Object -First 1
+          if (-not $xmlLib) { throw "libxml2 static library not found in $prefix\lib" }
+          Copy-Item $xmlLib.FullName "$prefix\lib\libxml2_a.lib" -Force
 
           # libxslt
           $xsltTag = "v$env:LIBXSLT_VERSION"
           git clone --depth 1 --branch $xsltTag https://gitlab.gnome.org/GNOME/libxslt.git "$srcRoot\libxslt"
           cmake -S "$srcRoot\libxslt" -B "$srcRoot\libxslt-build" -G "Ninja" `
             -DCMAKE_BUILD_TYPE=Release `
-            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded" `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreadedDLL" `
             -DBUILD_SHARED_LIBS=OFF `
             -DLIBXSLT_WITH_PYTHON=OFF `
             -DLIBXSLT_WITH_TESTS=OFF `
@@ -139,6 +154,13 @@ jobs:
             -DCMAKE_INSTALL_PREFIX="$prefix"
           cmake --build "$srcRoot\libxslt-build"
           cmake --install "$srcRoot\libxslt-build"
+          $xsltLib = Get-ChildItem "$prefix\lib" -Filter '*xslt*.lib' | Where-Object { $_.Name -notmatch 'exslt' } | Select-Object -First 1
+          $exsltLib = Get-ChildItem "$prefix\lib" -Filter '*exslt*.lib' | Select-Object -First 1
+          if (-not $xsltLib -or -not $exsltLib) { throw "libxslt/libexslt static libraries not found in $prefix\lib" }
+          Copy-Item $xsltLib.FullName "$prefix\lib\libxslt_a.lib" -Force
+          Copy-Item $exsltLib.FullName "$prefix\lib\libexslt_a.lib" -Force
+          Write-Host "=== Built static libraries ==="
+          Get-ChildItem "$prefix\lib"
 
       - name: Build lxml cp312-win_amd64 wheel
         shell: pwsh
@@ -154,17 +176,20 @@ jobs:
           tar -xf $sdist.FullName -C "$env:RUNNER_TEMP\lxml-sdist"
           $lxmlSrc = Get-ChildItem "$env:RUNNER_TEMP\lxml-sdist" -Directory | Select-Object -First 1
 
+          $env:STATICBUILD = "true"
           $env:INCLUDE = "$prefix\include;$prefix\include\libxml2;$env:INCLUDE"
+          $env:LIBRARY = "$prefix\lib"
           $env:LIB = "$prefix\lib;$env:LIB"
+          $env:CFLAGS = "/DLIBXML_STATIC /DLIBXSLT_STATIC /DLIBEXSLT_STATIC"
+          $env:LINK = "bcrypt.lib"
           Push-Location $lxmlSrc.FullName
           try {
-            python setup.py build_ext -I "$prefix\include;$prefix\include\libxml2" -L "$prefix\lib" --static --without-threading
             python -m pip wheel . --no-build-isolation --no-deps -w $wheelDir
           } finally {
             Pop-Location
           }
 
-      - name: Verify zero GNU libiconv symbols and compute etree SHA-256
+      - name: Verify zero GNU libiconv symbols, functional import, and etree SHA-256
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -179,6 +204,7 @@ jobs:
 
           Write-Host "=== dumpbin /imports check ==="
           $imports = & dumpbin /imports $etree.FullName
+          $imports | Select-String -Pattern '\.dll$'
           if ($imports -match 'libiconv|iconv\.dll') {
             throw "Unexpected dynamic GNU libiconv import in $($etree.Name)"
           }
@@ -186,7 +212,7 @@ jobs:
           Write-Host "=== check_licenses.py GNU libiconv table scan ==="
           $env:PYTHONPATH = "dt-src"
           python -c @"
-          import hashlib, pathlib, sys
+          import hashlib, pathlib
           from scripts import check_licenses as cl
           p = pathlib.Path(r'$($etree.FullName)')
           data = p.read_bytes()
@@ -199,6 +225,20 @@ jobs:
           assert not tables, f'GNU libiconv tables detected: {tables}'
           "@
 
+          Write-Host "=== Functional lxml smoke test ==="
+          python -m venv "$env:RUNNER_TEMP\lxml-smoke-venv"
+          & "$env:RUNNER_TEMP\lxml-smoke-venv\Scripts\python.exe" -m pip install --no-deps $wheel.FullName
+          & "$env:RUNNER_TEMP\lxml-smoke-venv\Scripts\python.exe" -c @"
+          from lxml import etree, html
+          doc = etree.fromstring('<root><item>中文编码测试</item></root>'.encode('utf-8'))
+          assert doc.findtext('item') == '中文编码测试'
+          gbk = etree.fromstring('<?xml version="1.0" encoding="GBK"?><root>概率论</root>'.encode('gbk'))
+          assert gbk.text == '概率论'
+          parsed = html.fromstring('<div><p>Lucern</p></div>')
+          assert parsed.xpath('//p/text()') == ['Lucern']
+          print('lxml win-iconv functional smoke test PASSED (UTF-8 + GBK + HTML)')
+          "@
+
           $shaLine = "$((Get-FileHash -Algorithm SHA256 -LiteralPath $etree.FullName).Hash.ToLowerInvariant())  $($etree.Name)"
           $whlShaLine = "$((Get-FileHash -Algorithm SHA256 -LiteralPath $wheel.FullName).Hash.ToLowerInvariant())  $($wheel.Name)"
           Set-Content -Path "$wheelDir\SHA256SUMS.txt" -Value @($whlShaLine, $shaLine) -Encoding ASCII
@@ -209,4 +249,109 @@ jobs:
         with:
           name: lxml-win-iconv-cp312-win_amd64
           path: ${{ runner.temp }}/wheelhouse/*
+          retention-days: 30
+
+  build-numpy-clean:
+    name: Build cp312-win_amd64 numpy without private msvcp140
+    runs-on: windows-2025
+    env:
+      PYTHON_VERSION: "3.12.13"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: x64
+
+      - name: Resolve pinned numpy version
+        id: resolve
+        shell: pwsh
+        run: |
+          $requested = "${{ inputs.numpy_version }}".Trim()
+          if (-not $requested) {
+            $line = Get-Content dt-src/requirements/windows-py312-desktop-constraints.txt |
+              Where-Object { $_ -match '^numpy==(.+)$' } | Select-Object -First 1
+            if ($line -match '^numpy==(.+)$') { $requested = $Matches[1].Trim() }
+          }
+          if (-not $requested) { throw "Could not resolve numpy version" }
+          "numpy_version=$requested" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Building clean numpy==$requested (noblas, standard App-Local MSVCP140.dll)"
+
+      - name: Setup MSVC x64 developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build numpy cp312-win_amd64 wheel
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wheelDir = "$env:RUNNER_TEMP\numpy-wheelhouse"
+          New-Item -ItemType Directory -Force -Path $wheelDir | Out-Null
+
+          python -m pip install --upgrade pip build wheel meson-python ninja cython
+          python -m pip wheel "numpy==${{ steps.resolve.outputs.numpy_version }}" `
+            --no-binary numpy `
+            --no-deps `
+            --config-settings=setup-args=-Dallow-noblas=true `
+            -w $wheelDir
+
+      - name: Verify zero private msvcp140 DLLs and functional numpy/faiss smoke test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wheelDir = "$env:RUNNER_TEMP\numpy-wheelhouse"
+          $wheel = Get-ChildItem "$wheelDir\numpy-*.whl" | Select-Object -First 1
+          if (-not $wheel) { throw "Missing built numpy wheel in $wheelDir" }
+
+          $unpack = "$env:RUNNER_TEMP\numpy-verify"
+          Expand-Archive -Path $wheel.FullName -DestinationPath $unpack -Force
+          $privateCrts = Get-ChildItem -Path $unpack -Recurse -Filter "msvcp140-*.dll" -ErrorAction SilentlyContinue
+          if ($privateCrts) {
+            throw "Unexpected private NumPy CRT DLL(s): $($privateCrts.FullName -join ', ')"
+          }
+          $openblas = Get-ChildItem -Path $unpack -Recurse -Filter "*openblas*.dll" -ErrorAction SilentlyContinue
+          if ($openblas) {
+            throw "Unexpected OpenBLAS DLL(s): $($openblas.FullName -join ', ')"
+          }
+
+          Write-Host "=== dumpbin /imports check on _multiarray_umath & _pocketfft_umath ==="
+          foreach ($pyd in (Get-ChildItem -Path $unpack -Recurse -Filter "*.pyd")) {
+            $imports = & dumpbin /imports $pyd.FullName
+            if ($imports -match 'msvcp140-[0-9a-f]+\.dll') {
+              throw "Unexpected mangled msvcp140 import in $($pyd.Name)"
+            }
+          }
+
+          Write-Host "=== Functional numpy + faiss-cpu + bm25s smoke test ==="
+          python -m venv "$env:RUNNER_TEMP\numpy-smoke-venv"
+          & "$env:RUNNER_TEMP\numpy-smoke-venv\Scripts\python.exe" -m pip install --no-deps $wheel.FullName
+          & "$env:RUNNER_TEMP\numpy-smoke-venv\Scripts\python.exe" -m pip install faiss-cpu==1.15.1 bm25s==0.3.15
+          & "$env:RUNNER_TEMP\numpy-smoke-venv\Scripts\python.exe" -c @"
+          import numpy as np, faiss, bm25s
+          a = np.array([[1.0, 2.0], [3.0, 4.0]], dtype=np.float32)
+          u, s, vt = np.linalg.svd(a)
+          assert s.shape == (2,)
+          idx = faiss.IndexFlatL2(4)
+          vecs = np.random.RandomState(42).randn(16, 4).astype(np.float32)
+          idx.add(vecs)
+          d, i = idx.search(vecs[:1], 3)
+          assert int(i[0][0]) == 0
+          print('Clean numpy + faiss-cpu + bm25s functional smoke test PASSED')
+          "@
+
+          $whlShaLine = "$((Get-FileHash -Algorithm SHA256 -LiteralPath $wheel.FullName).Hash.ToLowerInvariant())  $($wheel.Name)"
+          Set-Content -Path "$wheelDir\SHA256SUMS.txt" -Value @($whlShaLine) -Encoding ASCII
+          Get-Content "$wheelDir\SHA256SUMS.txt"
+
+      - name: Upload clean numpy wheelhouse artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: numpy-clean-cp312-win_amd64
+          path: ${{ runner.temp }}/numpy-wheelhouse/*
           retention-days: 30
