@@ -769,3 +769,76 @@ def test_search_connection():
             response_time_ms=round(response_time, 2),
             error=str(e),
         )
+
+
+class FeedbackScreenshotItem(BaseModel):
+    filename: str = "screenshot.png"
+    data_url: str
+
+
+class SubmitFeedbackRequest(BaseModel):
+    category: Literal["bug", "ui", "rag", "idea"] = "bug"
+    title: str = ""
+    description: str
+    contact: str = ""
+    include_diagnostics: bool = True
+    diagnostics: dict[str, Any] | None = None
+    screenshots: list[FeedbackScreenshotItem] = []
+
+
+class RevealFeedbackFolderRequest(BaseModel):
+    feedback_id: str
+
+
+@router.post("/feedback")
+async def submit_feedback(payload: SubmitFeedbackRequest):
+    """Persist redacted user feedback + screenshots locally and route to the feedback branch."""
+    from deeptutor.services.feedback_intake import submit_user_feedback
+
+    try:
+        return await submit_user_feedback(
+            category=payload.category,
+            title=payload.title,
+            description=payload.description,
+            contact=payload.contact,
+            include_diagnostics=payload.include_diagnostics,
+            client_diagnostics=payload.diagnostics,
+            screenshots_raw=[
+                {"filename": item.filename, "data_url": item.data_url}
+                for item in payload.screenshots
+            ],
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/feedback/reveal")
+def reveal_feedback_folder(payload: RevealFeedbackFolderRequest):
+    """Open the local archived feedback folder so users can drag saved screenshots."""
+    import platform as _platform
+    import re as _re
+    import subprocess as _subprocess
+
+    from deeptutor.services.feedback_intake import feedback_storage_root
+
+    clean_id = str(payload.feedback_id or "").strip()
+    if not _re.fullmatch(r"FB-[A-Za-z0-9_-]{4,48}", clean_id):
+        raise HTTPException(status_code=422, detail="Invalid feedback ID.")
+
+    root = feedback_storage_root().resolve()
+    target = (root / clean_id).resolve()
+    if not target.is_relative_to(root) or not target.is_dir():
+        raise HTTPException(status_code=404, detail="Feedback folder not found.")
+
+    sys_name = _platform.system().lower()
+    try:
+        if sys_name == "windows":
+            os.startfile(str(target))  # type: ignore[attr-defined]
+        elif sys_name == "darwin":
+            _subprocess.Popen(["open", str(target)])
+        else:
+            _subprocess.Popen(["xdg-open", str(target)])
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Could not open folder: {exc}") from exc
+
+    return {"ok": True, "path": str(target)}

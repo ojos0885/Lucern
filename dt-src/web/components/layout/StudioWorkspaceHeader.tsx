@@ -16,6 +16,7 @@ import {
   Check,
   ChevronDown,
   Maximize2,
+  MessageSquarePlus,
   Minimize2,
   Palette,
   Search,
@@ -85,6 +86,14 @@ const LazyFamilyProfileSwitcher = dynamic(
   () =>
     import("@/features/family-profiles/components/FamilyProfileSwitcher").then(
       (module) => module.FamilyProfileSwitcher,
+    ),
+  { ssr: false },
+);
+
+const LazyQuickFeedbackDialog = dynamic(
+  () =>
+    import("@/components/feedback/QuickFeedbackDialog").then(
+      (module) => module.QuickFeedbackDialog,
     ),
   { ssr: false },
 );
@@ -253,6 +262,7 @@ export function StudioWorkspaceHeader() {
   const [subjectOpen, setSubjectOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [activeCompactTool, setActiveCompactTool] = useState<"theme" | null>(null);
   const [scrolledPath, setScrolledPath] = useState(pathname);
   const [scrolled, setScrolled] = useState(false);
@@ -556,6 +566,34 @@ export function StudioWorkspaceHeader() {
         <LazyTopbarSyncStatusPill />
         <LazyFamilyProfileSwitcher />
 
+        <Tooltip
+          label={t("feedback.triggerTooltip", {
+            defaultValue: "快捷反馈（支持上传截图，自动归档至仓库 feedback 分支）",
+          })}
+          side="bottom"
+        >
+          <button
+            type="button"
+            data-testid="studio-feedback-trigger"
+            data-liquid-control="button"
+            aria-label={t("feedback.triggerLabel", { defaultValue: "反馈" })}
+            aria-haspopup="dialog"
+            onClick={() => {
+              setWsOpen(false);
+              setSubjectOpen(false);
+              setThemeOpen(false);
+              setToolsOpen(false);
+              setFeedbackOpen(true);
+            }}
+            className="dt-studio-header-btn shrink-0 whitespace-nowrap border border-border/70 bg-secondary/50 px-2.5 text-[var(--foreground-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+          >
+            <MessageSquarePlus size={13.5} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+            <span className="hidden whitespace-nowrap sm:inline text-[12px] font-medium">
+              {t("feedback.triggerLabel", { defaultValue: "反馈" })}
+            </span>
+          </button>
+        </Tooltip>
+
         <Tooltip label={t("navigation.search")} side="bottom" shortcut={SHORTCUTS.search}>
           <button
             type="button"
@@ -709,6 +747,12 @@ export function StudioWorkspaceHeader() {
         )}
         </div>
       </div>
+      {feedbackOpen ? (
+        <LazyQuickFeedbackDialog
+          open={feedbackOpen}
+          onClose={() => setFeedbackOpen(false)}
+        />
+      ) : null}
     </nav>
   );
 }

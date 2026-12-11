@@ -1,0 +1,227 @@
+name: Archive User Feedback to feedback Branch
+
+on:
+  issues:
+    types: [opened, labeled]
+  repository_dispatch:
+    types: [user_feedback]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: feedback-branch-write
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    if: >-
+      github.event_name == 'repository_dispatch' ||
+      contains(github.event.issue.labels.*.name, 'user-feedback') ||
+      contains(github.event.issue.body, '**反馈编号**: `FB-')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feedback branch
+        uses: actions/checkout@v4
+        with:
+          ref: feedback
+          fetch-depth: 1
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Archive feedback payload and screenshots
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_PATH: ${{ github.event_path }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import datetime as dt
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          event_name = os.environ["EVENT_NAME"]
+          event = json.loads(Path(os.environ["EVENT_PATH"]).read_text(encoding="utf-8"))
+          repo = os.environ["REPO"]
+          now = dt.datetime.now(dt.timezone.utc)
+          ym = now.strftime("%Y-%m")
+          ts_iso = now.strftime("%Y-%m-%d %H:%M UTC")
+
+          SECRET_PATTERNS = [
+              re.compile(r"\b(?:sk|pk)-[A-Za-z0-9_-]{16,}\b"),
+              re.compile(r"\bAIza[0-9A-Za-z_-]{20,}\b"),
+              re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b"),
+              re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+              re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._-]{16,}\b"),
+          ]
+
+          def redact(text: str) -> str:
+              out = str(text or "")
+              for pat in SECRET_PATTERNS:
+                  out = pat.sub("[REDACTED]", out)
+              return out
+
+          def safe_cell(text: str, limit: int = 80) -> str:
+              cleaned = re.sub(r"[\r\n|]+", " ", redact(text)).strip()
+              return cleaned[:limit] + ("..." if len(cleaned) > limit else "")
+
+          reports_dir = Path("reports") / ym
+          assets_dir = reports_dir / "assets"
+          reports_dir.mkdir(parents=True, exist_ok=True)
+
+          screenshots_saved: list[str] = []
+          issue_number = None
+
+          if event_name == "issues":
+              issue = event.get("issue") or {}
+              issue_number = int(issue.get("number") or 0)
+              feedback_id = f"FB-issue-{issue_number}"
+              title = redact(issue.get("title") or "Untitled feedback")
+              body = redact(issue.get("body") or "")
+              author = (issue.get("user") or {}).get("login") or "anonymous"
+              html_url = issue.get("html_url") or ""
+              category = "general"
+              m_cat = re.search(r"(?i)\*\*分类\*\*[：:]\s*([^\r\n]+)", body)
+              if m_cat:
+                  category = m_cat.group(1).strip()
+              version = "-"
+              m_ver = re.search(r"(?i)\*\*版本\*\*[：:]\s*([^\r\n]+)", body)
+              if m_ver:
+                  version = m_ver.group(1).strip()
+              screenshot_count = len(re.findall(r"!\[[^\]]*\]\([^)]+\)|<img\s", body, re.I))
+              md = (
+                  f"# {feedback_id}: {title}\n\n"
+                  f"- **提交时间**: {ts_iso}\n"
+                  f"- **来源**: GitHub Issue #{issue_number} ({html_url}) by `@{author}`\n"
+                  f"- **分类**: {category}\n"
+                  f"- **版本**: {version}\n\n"
+                  f"---\n\n"
+                  f"{body}\n"
+              )
+          else:
+              payload = event.get("client_payload") or {}
+              raw_id = re.sub(r"[^A-Za-z0-9_-]", "", str(payload.get("feedback_id") or ""))[:40]
+              feedback_id = raw_id or f"FB-{now.strftime('%Y%m%d-%H%M%S')}"
+              category = redact(str(payload.get("category") or "bug"))[:32]
+              title = redact(str(payload.get("title") or "客户端快捷反馈"))[:120]
+              description = redact(str(payload.get("description") or ""))[:8000]
+              contact = redact(str(payload.get("contact") or ""))[:120]
+              diagnostics = payload.get("diagnostics") if isinstance(payload.get("diagnostics"), dict) else {}
+              version = redact(str(diagnostics.get("version") or "Lucern v1.0"))[:64]
+
+              raw_shots = payload.get("screenshots") if isinstance(payload.get("screenshots"), list) else []
+              for idx, shot in enumerate(raw_shots[:3], 1):
+                  if not isinstance(shot, dict):
+                      continue
+                  b64 = str(shot.get("base64") or "").strip()
+                  if not b64:
+                      continue
+                  try:
+                      blob = base64.b64decode(b64, validate=True)
+                  except Exception:
+                      continue
+                  if not blob or len(blob) > 2 * 1024 * 1024:
+                      continue
+                  if blob.startswith(b"\x89PNG\r\n\x1a\n"):
+                      ext = "png"
+                  elif blob.startswith(b"\xff\xd8\xff"):
+                      ext = "jpg"
+                  elif blob.startswith(b"RIFF") and blob[8:12] == b"WEBP":
+                      ext = "webp"
+                  else:
+                      continue
+                  assets_dir.mkdir(parents=True, exist_ok=True)
+                  fname = f"{feedback_id}-{idx}.{ext}"
+                  (assets_dir / fname).write_bytes(blob)
+                  screenshots_saved.append(fname)
+
+              screenshot_count = len(screenshots_saved)
+              diag_lines = []
+              for k, v in diagnostics.items():
+                  diag_lines.append(f"- **{redact(str(k))}**: `{redact(str(v))[:200]}`")
+              shots_md = "\n".join(
+                  f"### 截图 {i}\n\n![反馈截图 {i}](./assets/{fn})\n"
+                  for i, fn in enumerate(screenshots_saved, 1)
+              )
+              md = (
+                  f"# {feedback_id}: {title}\n\n"
+                  f"- **提交时间**: {ts_iso}\n"
+                  f"- **来源**: 客户端远程直交 (`repository_dispatch`)\n"
+                  f"- **分类**: {category}\n"
+                  f"- **版本**: {version}\n"
+                  + (f"- **联系/备注**: {contact}\n" if contact else "")
+                  + "\n## 问题描述\n\n"
+                  f"{description}\n\n"
+                  + (f"## 补充截图 ({screenshot_count})\n\n{shots_md}\n" if shots_md else "")
+                  + (f"## 脱敏环境诊断\n\n" + "\n".join(diag_lines) + "\n" if diag_lines else "")
+              )
+
+          report_rel = f"reports/{ym}/{feedback_id}.md"
+          Path(report_rel).write_text(md, encoding="utf-8")
+
+          index_path = Path("INDEX.md")
+          header = (
+              "# Lucern 用户反馈整改总表\n\n"
+              "> 本表由 `.github/workflows/feedback-intake.yml` 自动更新，按提交时间倒序排列。\n\n"
+              "| 编号 | 时间 (UTC) | 分类 | 摘要 | 版本 | 截图 | 详情 |\n"
+              "|---|---|---|---|---|---|---|\n"
+          )
+          existing_rows: list[str] = []
+          if index_path.is_file():
+              for line in index_path.read_text(encoding="utf-8").splitlines():
+                  if line.startswith("| ") and not line.startswith("| 编号 ") and not line.startswith("|---"):
+                      if f"| {feedback_id} |" not in line:
+                          existing_rows.append(line)
+
+          new_row = (
+              f"| {feedback_id} | {ts_iso} | {safe_cell(category, 24)} "
+              f"| {safe_cell(title, 60)} | {safe_cell(version, 28)} "
+              f"| {screenshot_count} 张 | [查看](./{report_rel}) |"
+          )
+          index_path.write_text(header + "\n".join([new_row, *existing_rows]) + "\n", encoding="utf-8")
+
+          env_out = Path(os.environ["GITHUB_ENV"])
+          with env_out.open("a", encoding="utf-8") as fh:
+              fh.write(f"FEEDBACK_ID={feedback_id}\n")
+              fh.write(f"REPORT_REL={report_rel}\n")
+              if issue_number:
+                  fh.write(f"ISSUE_NUMBER={issue_number}\n")
+          PY
+
+      - name: Commit and push to feedback branch
+        run: |
+          git config user.name "lucern-feedback-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add INDEX.md reports/
+          if ! git diff --cached --quiet; then
+            git commit -m "feedback(${FEEDBACK_ID}): archive user feedback report"
+            git push origin feedback
+          fi
+
+      - name: Label and comment archive link on Issue
+        if: github.event_name == 'issues' && env.ISSUE_NUMBER != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = Number(process.env.ISSUE_NUMBER);
+            try {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number,
+                labels: ['user-feedback'],
+              });
+            } catch (_) {}
+            const id = process.env.FEEDBACK_ID;
+            const rel = process.env.REPORT_REL;
+            const url = `https://github.com/${owner}/${repo}/blob/feedback/${rel}`;
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number,
+              body: `已自动归档至 \`feedback\` 整改分支：**${id}** → [查看归档反馈单](${url})`,
+            });
