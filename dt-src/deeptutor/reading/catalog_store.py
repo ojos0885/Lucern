@@ -166,6 +166,24 @@ class ReadingCatalogStore:
                         ON DELETE CASCADE,
                     CHECK (source_session_id <> target_session_id)
                 );
+
+                CREATE TABLE IF NOT EXISTS knowledge_sheet_decks (
+                    deck_id TEXT PRIMARY KEY,
+                    workspace_id TEXT NOT NULL DEFAULT 'default',
+                    primary_material_id TEXT NOT NULL,
+                    source_material_ids_json TEXT NOT NULL DEFAULT '[]',
+                    title TEXT NOT NULL,
+                    subject_id TEXT NOT NULL DEFAULT 'general',
+                    page_count INTEGER NOT NULL DEFAULT 1,
+                    active_ai_rev INTEGER NOT NULL DEFAULT 1,
+                    material_revision INTEGER NOT NULL DEFAULT 1,
+                    has_user_overrides INTEGER NOT NULL DEFAULT 0,
+                    storage_rel_path TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    updated_at REAL NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_ks_decks_material
+                    ON knowledge_sheet_decks(workspace_id, primary_material_id, updated_at DESC);
                 """
             )
             self._remove_legacy_content_unique(conn)
@@ -198,9 +216,10 @@ class ReadingCatalogStore:
     )
     _schema_objects = frozenset({
         "reading_schema", "reading_materials", "reading_workspaces", "reading_workspace_materials",
-        "reading_workspace_sessions", "reading_session_links", "idx_reading_materials_updated",
-        "idx_reading_materials_content", "idx_reading_workspaces_updated",
-        "idx_reading_sessions_workspace_updated", "idx_reading_youtube_id", "idx_reading_tab_material",
+        "reading_workspace_sessions", "reading_session_links", "knowledge_sheet_decks",
+        "idx_reading_materials_updated", "idx_reading_materials_content",
+        "idx_reading_workspaces_updated", "idx_reading_sessions_workspace_updated",
+        "idx_reading_youtube_id", "idx_reading_tab_material", "idx_ks_decks_material",
     })
 
     @staticmethod
