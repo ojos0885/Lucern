@@ -1312,16 +1312,21 @@ class GetDesktopUpdateStatusResponse(ResponsePayload):
         Literal["idle"]
         | Literal["downloading"]
         | Literal["verifying"]
+        | Literal["staging"]
+        | Literal["ready_to_restart"]
+        | Literal["restarting"]
         | Literal["launching"]
         | Literal["launched"]
         | Literal["failed"]
     )
+    strategy: Literal[""] | Literal["runtime"] | Literal["installer"] = ""
     version: str
     installer_name: str
     downloaded_bytes: int
     total_bytes: int
     percent: int
     installer_path: str
+    manifest_path: str = ""
     error: str
     updated_at: str
 

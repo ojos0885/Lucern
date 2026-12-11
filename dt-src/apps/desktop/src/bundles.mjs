@@ -123,6 +123,115 @@ async function checkLayout(root) {
   }
 }
 
+export const STAGING_RUNTIME_FILE = 'staging-runtime.json';
+
+export async function stageRuntimeUpdate({
+  manifestFile,
+  userRoot,
+  publicKey,
+  currentManifest = null,
+  progress = () => {},
+}) {
+  const manifest = verifyManifest(JSON.parse(await readFile(manifestFile, 'utf8')), publicKey);
+  if (currentManifest && !newerRuntime(manifest, currentManifest)) {
+    throw new Error('The downloaded update is not newer than the active runtime');
+  }
+  const installed = await installBundle(manifestFile, userRoot, publicKey, progress);
+  const stagingPath = path.join(userRoot, STAGING_RUNTIME_FILE);
+  const payload = {
+    formatVersion: 1,
+    stagingRuntimeId: installed.manifest.runtimeId,
+    manifest: installed.manifest,
+    stagedAt: new Date().toISOString(),
+  };
+  await mkdir(path.dirname(stagingPath), { recursive: true, mode: 0o700 });
+  await writeFile(`${stagingPath}.tmp`, JSON.stringify(payload, null, 2), { mode: 0o600 });
+  await rename(`${stagingPath}.tmp`, stagingPath);
+  return { ...installed, stagingPath };
+}
+
+/**
+ * Resolve which verified runtime boot() should start, handling:
+ * 1. Pre-expanded resources/runtime (builtIn) fresh start or shell-installer upgrade (builtIn > saved).
+ * 2. In-app staged parallel runtime hot-switch (staged > base, not previously failed).
+ * 3. Steady-state hot-switched runtime (saved > builtIn).
+ * 4. Rollback after failed staged or seed upgrade without bricking.
+ */
+export function resolveBootSelection({ builtIn, saved, staged, transaction, publicKey }) {
+  let clearStaging = false;
+  let validSaved = null;
+  let replaceUntrusted = false;
+  if (saved) {
+    try {
+      validSaved = verifyManifest(saved, publicKey);
+    } catch (error) {
+      if (!(error instanceof InvalidRuntimeSignature)) throw error;
+      replaceUntrusted = true;
+    }
+  }
+
+  let validStaged = null;
+  if (staged) {
+    const rawStaged = staged.manifest ?? staged;
+    try {
+      validStaged = verifyManifest(rawStaged, publicKey);
+    } catch {
+      clearStaging = true;
+    }
+  }
+
+  const failedCandidateId = transaction?.failed ? transaction.candidate?.runtimeId : null;
+
+  // Determine the base runtime before considering staged updates.
+  let base = null;
+  if (builtIn) {
+    const builtInFailed = Boolean(failedCandidateId && failedCandidateId === builtIn.runtimeId);
+    if (!validSaved || validSaved.runtimeId === builtIn.runtimeId) {
+      base = {
+        source: 'builtIn',
+        manifest: builtIn,
+        previous: null,
+        replaceUntrusted,
+      };
+    } else if (newerRuntime(builtIn, validSaved) && !builtInFailed) {
+      // A newer Setup.exe installed a newer pre-expanded builtIn runtime on top of an older hot-switched saved runtime.
+      base = {
+        source: 'builtIn',
+        manifest: builtIn,
+        previous: validSaved,
+        replaceUntrusted: false,
+      };
+    } else {
+      base = {
+        source: 'installed',
+        manifest: validSaved,
+        previous: null,
+        replaceUntrusted: false,
+      };
+    }
+  }
+
+  if (validStaged) {
+    const stagedFailed = Boolean(failedCandidateId && failedCandidateId === validStaged.runtimeId);
+    const compareAgainst = base?.manifest ?? validSaved;
+    if (!stagedFailed && newerRuntime(validStaged, compareAgainst)) {
+      return {
+        source: 'staged',
+        manifest: validStaged,
+        previous: compareAgainst ?? null,
+        replaceUntrusted,
+        clearStaging: true,
+      };
+    }
+    clearStaging = true;
+  }
+
+  if (base) {
+    return { ...base, clearStaging };
+  }
+  return { source: 'legacy', clearStaging };
+}
+
 export function bundleConfig(destination, runtimeHome, runtimeId) {
   const { python, node } = runtimeLayout();
   return {

@@ -4,11 +4,15 @@ import path from "node:path";
 import test from "node:test";
 
 import {
+  applyDesktopUpdate,
   checkAppUpdate,
   appUpdateIndicator,
+  desktopUpdateIsActive,
+  ensureDesktopRuntimeStaged,
   fetchAppUpdateJob,
   fetchAppUpdateStatus,
   requestAppUpdate,
+  restartDesktopForUpdate,
   setAppUpdateChecks,
   subscribeAppUpdateStatus,
   updateJobIsActive,
@@ -150,6 +154,142 @@ test("app update client preserves FastAPI error details", async () => {
     await assert.rejects(requestAppUpdate(), /Finish the active conversation/);
   } finally {
     globalThis.fetch = originalFetch;
+  }
+});
+
+test("only non-terminal desktop update phases remain active", () => {
+  for (const status of ["downloading", "verifying", "staging", "launching", "restarting"] as const) {
+    assert.equal(desktopUpdateIsActive(status), true);
+  }
+  for (const status of ["idle", "ready_to_restart", "failed", "launched"] as const) {
+    assert.equal(desktopUpdateIsActive(status), false);
+  }
+});
+
+test("Plan 2 desktop update bridges Electron runtime staging single-flight and hot-switch restart", async () => {
+  const requests: Array<{ path: string; method: string; body?: string }> = [];
+  let stageCalls = 0;
+  const restartCalls: Array<Record<string, unknown>> = [];
+  const originalFetch = globalThis.fetch;
+  const originalWindow = (globalThis as { window?: unknown }).window;
+
+  (globalThis as { window?: unknown }).window = {
+    location: { search: "", origin: "http://127.0.0.1:3782", href: "http://127.0.0.1:3782/" },
+    deeptutorDesktop: {
+      updateCapabilities: async () => ({
+        mode: "bundled",
+        platform: "win32",
+        arch: "x64",
+        shellVersion: "1.0.1",
+        coreVersion: "1.0.1",
+        runtimeHotSwitch: true,
+        silentInstaller: true,
+      }),
+      stageRuntimeUpdate: async ({ manifestPath }: { manifestPath: string }) => {
+        stageCalls += 1;
+        assert.match(manifestPath, /manifest\.json$/);
+        return { ok: true, runtimeId: "1.0.2-abc-x64", coreVersion: "1.0.2" };
+      },
+      restartForUpdate: async (input: Record<string, unknown>) => {
+        restartCalls.push(input);
+        return { ok: true, mode: input.mode };
+      },
+    },
+  };
+
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    requests.push({
+      path: url,
+      method: init?.method ?? "GET",
+      body: typeof init?.body === "string" ? init.body : undefined,
+    });
+    if (url.includes("/update/desktop/apply")) {
+      return new Response(
+        JSON.stringify({
+          status: "downloading",
+          strategy: "runtime",
+          version: "1.0.2",
+          installer_name: "open-deeptutor-core-1.0.2-abc-x64.tar.gz",
+          downloaded_bytes: 0,
+          total_bytes: 1000,
+          percent: 0,
+          installer_path: "",
+          manifest_path: "",
+          error: "",
+          updated_at: "2026-12-11T00:00:00Z",
+        }),
+        { status: 202, headers: { "content-type": "application/json" } },
+      );
+    }
+    if (url.includes("/update/desktop/stage-complete")) {
+      return new Response(
+        JSON.stringify({
+          status: "ready_to_restart",
+          strategy: "runtime",
+          version: "1.0.2",
+          installer_name: "open-deeptutor-core-1.0.2-abc-x64.tar.gz",
+          downloaded_bytes: 1000,
+          total_bytes: 1000,
+          percent: 100,
+          installer_path: "C:/tmp/archive.tar.gz",
+          manifest_path: "C:/tmp/manifest.json",
+          error: "",
+          updated_at: "2026-12-11T00:00:01Z",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        status: "restarting",
+        strategy: "runtime",
+        version: "1.0.2",
+        installer_name: "open-deeptutor-core-1.0.2-abc-x64.tar.gz",
+        downloaded_bytes: 1000,
+        total_bytes: 1000,
+        percent: 100,
+        installer_path: "C:/tmp/archive.tar.gz",
+        manifest_path: "C:/tmp/manifest.json",
+        error: "",
+        updated_at: "2026-12-11T00:00:02Z",
+      }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  };
+
+  try {
+    const started = await applyDesktopUpdate();
+    assert.equal(started.strategy, "runtime");
+    assert.deepEqual(JSON.parse(requests[0].body || "{}"), {
+      confirmation: "update-and-restart",
+      prefer_runtime: true,
+      shell_version: "1.0.1",
+    });
+
+    const stagingState = {
+      ...started,
+      status: "staging" as const,
+      manifest_path: "C:/tmp/manifest.json",
+    };
+    const [a, b] = await Promise.all([
+      ensureDesktopRuntimeStaged(stagingState),
+      ensureDesktopRuntimeStaged(stagingState),
+    ]);
+    assert.equal(stageCalls, 1);
+    assert.equal(a.status, "ready_to_restart");
+    assert.equal(b.status, "ready_to_restart");
+
+    const restarted = await restartDesktopForUpdate(a);
+    assert.equal(restarted.status, "restarting");
+    assert.deepEqual(restartCalls, [{ mode: "runtime" }]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalWindow === undefined) {
+      delete (globalThis as { window?: unknown }).window;
+    } else {
+      (globalThis as { window?: unknown }).window = originalWindow;
+    }
   }
 });
 

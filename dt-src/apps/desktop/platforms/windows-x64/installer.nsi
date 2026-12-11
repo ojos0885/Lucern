@@ -6,6 +6,7 @@ Unicode true
 !include "MUI2.nsh"
 !include "nsDialogs.nsh"
 !include "LogicLib.nsh"
+!include "FileFunc.nsh"
 
 !define APP "Lucern"
 !define EXE "Lucern.exe"
@@ -264,6 +265,19 @@ Section
   WriteRegStr HKCU "Software\Classes\lucern\DefaultIcon" "" "$INSTDIR\${EXE},0"
   WriteRegStr HKCU "Software\Classes\lucern\shell\open\command" "" '"$INSTDIR\${EXE}" "%1"'
 SectionEnd
+
+; Plan 1 in-app silent fallback: when invoked as `Setup.exe /S /AUTOSTART`,
+; relaunch Lucern automatically right after silent replacement completes.
+; Regular `/S` installs (e.g. CI smoke tests) without `/AUTOSTART` stay headless.
+Function .onInstSuccess
+  IfSilent 0 _autostart_done
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/AUTOSTART" $R1
+  IfErrors _autostart_done
+  Exec '"$INSTDIR\${EXE}"'
+_autostart_done:
+FunctionEnd
 
 Section "Uninstall"
   !insertmacro GracefulStopLucern

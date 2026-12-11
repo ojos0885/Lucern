@@ -247,7 +247,8 @@ async def test_desktop_installer_updater_verifies_sha256_and_fails_closed_on_mis
     assert not launched
     assert not list((tmp_path / "dl-bad").glob("*"))
 
-    # 2. Valid SHA-256 through trusted GitHub redirect downloads, verifies, and launches
+    # 2. Valid SHA-256 through trusted GitHub redirect downloads, verifies, stages (ready_to_restart),
+    #    and only launches on explicit restart request (Plan 1 silent fallback)
     redirect_url = "https://objects.githubusercontent.com/github-production-release-asset/12345"
 
     def good_handler(request):
@@ -265,8 +266,119 @@ async def test_desktop_installer_updater_verifies_sha256_and_fails_closed_on_mis
         launcher_fn=lambda p: launched.append(p),
     )
     good_state = await good_updater.run(release_info)
-    assert good_state.status == "launched"
+    assert good_state.status == "ready_to_restart"
+    assert good_state.strategy == "installer"
+    assert not launched
+
+    restarting = await good_updater.launch_staged_update(handled_by_shell=False)
+    assert restarting.status == "restarting"
     assert len(launched) == 1
     assert launched[0].name == "Lucern-Windows-v1.1-Setup.exe"
     assert launched[0].read_bytes() == payload_bytes
+
+
+@pytest.mark.asyncio
+async def test_desktop_updater_plan2_runtime_hot_switch_and_min_shell_fallback(tmp_path):
+    import hashlib
+    import json
+
+    target_id, node_platform, node_arch = updates._current_desktop_target()
+    archive_name = f"open-deeptutor-core-1.2.0-abcdef123-{node_arch}.tar.gz"
+    manifest_name = f"Lucern-Runtime-v1.2.0-{target_id}.manifest.json"
+    installer_name = "Lucern-Windows-v1.2.0-Setup.exe"
+
+    archive_bytes = b"fake-signed-runtime-tar-gz-bytes"
+    installer_bytes = b"MZ-fake-fallback-installer-bytes"
+    archive_sha = hashlib.sha256(archive_bytes).hexdigest()
+    installer_sha = hashlib.sha256(installer_bytes).hexdigest()
+
+    manifest_obj = {
+        "formatVersion": 1,
+        "protocolVersion": 1,
+        "platform": node_platform,
+        "arch": node_arch,
+        "runtimeId": f"1.2.0-abcdef123-{node_arch}",
+        "coreVersion": "1.2.0",
+        "archive": archive_name,
+        "sha256": archive_sha,
+        "minShellVersion": "1.0.0",
+        "signature": "c2ln",
+    }
+    manifest_bytes = json.dumps(manifest_obj).encode("utf-8")
+    manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
+
+    base = f"{repo.REPOSITORY_URL}/releases/download/v1.2.0"
+    release_payload = {
+        "tag_name": "v1.2.0",
+        "name": "Lucern v1.2.0",
+        "published_at": "2026-12-12T00:00:00Z",
+        "html_url": f"{repo.REPOSITORY_URL}/releases/tag/v1.2.0",
+        "body": "Runtime hot-switch release.",
+        "draft": False,
+        "prerelease": False,
+        "assets": [
+            {"name": "SHA256SUMS.txt", "browser_download_url": f"{base}/SHA256SUMS.txt", "size": 256},
+            {"name": manifest_name, "browser_download_url": f"{base}/{manifest_name}", "size": len(manifest_bytes)},
+            {"name": archive_name, "browser_download_url": f"{base}/{archive_name}", "size": len(archive_bytes)},
+            {"name": installer_name, "browser_download_url": f"{base}/{installer_name}", "size": len(installer_bytes)},
+        ],
+    }
+    rel = updates._release_from_payload(release_payload)
+    assert rel.runtime_manifest_name == manifest_name
+    assert rel.runtime_archive_name == archive_name
+    assert rel.installer_name == installer_name
+
+    sums_text = (
+        f"{archive_sha}  {archive_name}\n"
+        f"{manifest_sha}  {manifest_name}\n"
+        f"{installer_sha}  {installer_name}\n"
+    )
+
+    def make_handler(cur_manifest_bytes: bytes, cur_sums: str):
+        def handler(request):
+            url = str(request.url)
+            if url.endswith("/SHA256SUMS.txt"):
+                return httpx.Response(200, text=cur_sums)
+            if url.endswith(f"/{manifest_name}"):
+                return httpx.Response(200, content=cur_manifest_bytes)
+            if url.endswith(f"/{archive_name}"):
+                return httpx.Response(200, content=archive_bytes, headers={"content-length": str(len(archive_bytes))})
+            if url.endswith(f"/{installer_name}"):
+                return httpx.Response(200, content=installer_bytes, headers={"content-length": str(len(installer_bytes))})
+            return httpx.Response(404)
+        return handler
+
+    # 1. Compatible shell -> Plan 2 downloads signed runtime + manifest -> enters "staging" -> complete -> "ready_to_restart"
+    updater = updates.DesktopInstallerUpdater(
+        download_dir=tmp_path / "dl-runtime",
+        client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(make_handler(manifest_bytes, sums_text))),
+    )
+    staged = await updater.run(rel, prefer_runtime=True, shell_version="1.0.1", stage_only=True)
+    assert staged.status == "staging"
+    assert staged.strategy == "runtime"
+    assert staged.manifest_path.endswith(manifest_name)
+    assert (tmp_path / "dl-runtime" / archive_name).read_bytes() == archive_bytes
+
+    ready = await updater.complete_runtime_staging(ok=True)
+    assert ready.status == "ready_to_restart"
+    assert ready.strategy == "runtime"
+
+    # 2. Shell too old for minShellVersion -> automatically falls back to Plan 1 installer staging
+    newer_shell_manifest = json.dumps({**manifest_obj, "minShellVersion": "2.0.0"}).encode("utf-8")
+    newer_shell_sha = hashlib.sha256(newer_shell_manifest).hexdigest()
+    newer_sums = (
+        f"{archive_sha}  {archive_name}\n"
+        f"{newer_shell_sha}  {manifest_name}\n"
+        f"{installer_sha}  {installer_name}\n"
+    )
+    fb_updater = updates.DesktopInstallerUpdater(
+        download_dir=tmp_path / "dl-fallback",
+        client_factory=lambda: httpx.AsyncClient(
+            transport=httpx.MockTransport(make_handler(newer_shell_manifest, newer_sums))
+        ),
+    )
+    fb_state = await fb_updater.run(rel, prefer_runtime=True, shell_version="1.0.1", stage_only=True)
+    assert fb_state.status == "ready_to_restart"
+    assert fb_state.strategy == "installer"
+    assert fb_state.installer_path.endswith(installer_name)
 

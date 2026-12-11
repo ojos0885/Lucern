@@ -31,10 +31,13 @@ import {
   checkAppUpdate,
   appUpdateIndicator,
   desktopUpdateIsActive,
+  ensureDesktopRuntimeStaged,
   fetchAppUpdateJob,
   fetchAppUpdateStatus,
   fetchDesktopUpdateStatus,
   requestAppUpdate,
+  restartDesktopForUpdate,
+  subscribeDesktopUpdateState,
   updateJobIsActive,
   type AppUpdateStatus,
   type DesktopUpdateState,
@@ -76,6 +79,7 @@ export default function AboutSettingsPage() {
   const [liveChecks, setLiveChecks] = useState({ enabled: false });
   const [checks, setChecks] = useStagedSettings("update-checks", liveChecks, setLiveChecks);
   const [requesting, setRequesting] = useState(false);
+  const [restartingDesktop, setRestartingDesktop] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [desktopConfirmOpen, setDesktopConfirmOpen] = useState(false);
   const [error, setError] = useState("");
@@ -182,6 +186,12 @@ export default function AboutSettingsPage() {
     }
   }, [t]);
 
+  useEffect(() => {
+    return subscribeDesktopUpdateState((next) => {
+      if (next.status !== "idle") setDesktopUpdate(next);
+    });
+  }, []);
+
   const activeDesktopUpdate = Boolean(
     desktopUpdate && desktopUpdateIsActive(desktopUpdate.status),
   );
@@ -194,9 +204,12 @@ export default function AboutSettingsPage() {
         const next = await fetchDesktopUpdateStatus();
         if (cancelled) return;
         setDesktopUpdate(next);
+        if (next.status === "staging" && next.strategy === "runtime" && next.manifest_path) {
+          void ensureDesktopRuntimeStaged(next).catch(() => {});
+        }
         if (!desktopUpdateIsActive(next.status)) return;
       } catch {
-        // Keep polling transiently while installer downloads/launches.
+        // Keep polling transiently while update downloads/stages/restarts.
       }
       if (!cancelled) timer = setTimeout(poll, 600);
     };
@@ -224,6 +237,25 @@ export default function AboutSettingsPage() {
       setRequesting(false);
     }
   }, [t]);
+
+  const restartForDesktopUpdate = useCallback(async () => {
+    if (!desktopUpdate || desktopUpdate.status !== "ready_to_restart" || restartingDesktop) {
+      return;
+    }
+    setRestartingDesktop(true);
+    setError("");
+    try {
+      const next = await restartDesktopForUpdate(desktopUpdate);
+      setDesktopUpdate(next);
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : (t("Unable to start the update.") as string),
+      );
+      setRestartingDesktop(false);
+    }
+  }, [desktopUpdate, restartingDesktop, t]);
 
   const currentVersion =
     normalizeVersionTag(status?.current_version) ??
@@ -261,14 +293,21 @@ export default function AboutSettingsPage() {
     status.launcher_managed &&
     !activeJob,
   );
+  const desktopUpdateReadyToRestart = desktopUpdate?.status === "ready_to_restart";
+  const hasDesktopDownloadAsset = Boolean(
+    status?.release?.checksums_url &&
+      ((status.desktop_runtime_supported &&
+        status.release.runtime_manifest_url &&
+        status.release.runtime_archive_url) ||
+        (status.desktop_installer_supported && status.release.installer_url)),
+  );
   const canDesktopInstallUpdate = Boolean(
     status?.is_admin &&
     status.update_available &&
-    status.desktop_installer_supported &&
-    status.release?.installer_url &&
-    status.release?.checksums_url &&
+    hasDesktopDownloadAsset &&
     !activeJob &&
-    !activeDesktopUpdate,
+    !activeDesktopUpdate &&
+    !desktopUpdateReadyToRestart,
   );
   const indicator = appUpdateIndicator(status, error);
   const upToDate = indicator.kind === "current";
@@ -322,6 +361,21 @@ export default function AboutSettingsPage() {
                 onClick={() => void check()}
               >
                 {t("Check now")}
+              </Button>
+            )}
+            {desktopUpdateReadyToRestart && desktopUpdate && (
+              <Button
+                type="button"
+                size="sm"
+                data-testid="about-desktop-restart-update-btn"
+                loading={restartingDesktop}
+                icon={<RotateCw className="h-3.5 w-3.5" />}
+                onClick={() => void restartForDesktopUpdate()}
+              >
+                {t("privateUpdates.restartToApply", {
+                  version: normalizeVersionTag(desktopUpdate.version) ?? desktopUpdate.version,
+                  defaultValue: "Restart to apply {{version}}",
+                })}
               </Button>
             )}
             {canDesktopInstallUpdate && (
@@ -482,7 +536,7 @@ export default function AboutSettingsPage() {
               <span className="inline-flex items-center gap-2 text-[var(--foreground)]">
                 {desktopUpdateIsActive(desktopUpdate.status) ? (
                   <RotateCw className="h-3.5 w-3.5 animate-spin text-[var(--primary)] motion-reduce:animate-none" />
-                ) : desktopUpdate.status === "launched" ? (
+                ) : desktopUpdate.status === "ready_to_restart" || desktopUpdate.status === "launched" ? (
                   <Check className="h-3.5 w-3.5 text-[var(--success)]" />
                 ) : (
                   <CircleAlert className="h-3.5 w-3.5 text-[var(--destructive)]" />
@@ -499,7 +553,31 @@ export default function AboutSettingsPage() {
                   {`${(desktopUpdate.downloaded_bytes / (1024 * 1024)).toFixed(1)} / ${(desktopUpdate.total_bytes / (1024 * 1024)).toFixed(1)} MB (${desktopUpdate.percent}%)`}
                 </span>
               )}
+              {desktopUpdate.status === "ready_to_restart" && (
+                <Button
+                  type="button"
+                  size="sm"
+                  loading={restartingDesktop}
+                  icon={<RotateCw className="h-3.5 w-3.5" />}
+                  onClick={() => void restartForDesktopUpdate()}
+                >
+                  {t("privateUpdates.restartNow", { defaultValue: "Restart now" })}
+                </Button>
+              )}
             </div>
+            {desktopUpdate.status === "ready_to_restart" && (
+              <p className="mt-2 text-[12px] leading-relaxed text-[var(--muted-foreground)]">
+                {desktopUpdate.strategy === "runtime"
+                  ? t("privateUpdates.strategyRuntimeHint", {
+                      defaultValue:
+                        "Installed in parallel inside Lucern. Restart takes a few seconds, or keep studying and it will activate on next launch.",
+                    })
+                  : t("privateUpdates.strategyInstallerHint", {
+                      defaultValue:
+                        "Verified installer is staged. Restarting will silently upgrade in the background with no setup wizard and reopen Lucern automatically.",
+                    })}
+              </p>
+            )}
             {desktopUpdateIsActive(desktopUpdate.status) && (
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--muted)]">
                 <div

@@ -7,6 +7,7 @@ import asyncio
 from datetime import datetime
 import json
 import os
+import sys
 import time
 from typing import Any, Literal
 
@@ -150,6 +151,23 @@ class ManagedUpdateRequest(BaseModel):
     confirmation: Literal["update-and-restart"]
 
 
+class DesktopUpdateApplyRequest(BaseModel):
+    confirmation: Literal["update-and-restart"] = "update-and-restart"
+    prefer_runtime: bool = True
+    shell_version: str = ""
+
+
+class DesktopRuntimeStageRequest(BaseModel):
+    ok: bool
+    runtime_id: str = ""
+    error: str = ""
+    fallback_to_installer: bool = True
+
+
+class DesktopUpdateRestartRequest(BaseModel):
+    handled_by_shell: bool = False
+
+
 def get_update_job_store() -> UpdateJobStore:
     return UpdateJobStore(update_store_root())
 
@@ -244,6 +262,11 @@ def _update_payload(
                 "installer_name": release.installer_name,
                 "installer_size": release.installer_size,
                 "checksums_url": release.checksums_url,
+                "runtime_manifest_url": release.runtime_manifest_url,
+                "runtime_manifest_name": release.runtime_manifest_name,
+                "runtime_archive_url": release.runtime_archive_url,
+                "runtime_archive_name": release.runtime_archive_name,
+                "runtime_archive_size": release.runtime_archive_size,
             }
             if release
             else None
@@ -259,6 +282,7 @@ def _update_payload(
         "job": _job_payload(_stored_job(store)),
         "desktop_update": get_desktop_installer_updater().state().to_dict(),
         "desktop_installer_supported": os.name == "nt",
+        "desktop_runtime_supported": sys.platform in {"win32", "darwin"},
     }
 
 
@@ -357,9 +381,9 @@ def get_desktop_update_status() -> dict[str, Any]:
     response_model=settings_responses.GetDesktopUpdateStatusResponse,
     response_model_exclude_unset=True,
 )
-async def apply_desktop_update(_request: ManagedUpdateRequest) -> dict[str, Any]:
-    """Download, SHA-256 verify, and launch the latest Windows desktop installer."""
-    if os.name != "nt":
+async def apply_desktop_update(request: DesktopUpdateApplyRequest) -> dict[str, Any]:
+    """Download & stage the signed runtime bundle (Plan 2) or silent installer fallback (Plan 1)."""
+    if sys.platform not in {"win32", "darwin"}:
         raise HTTPException(
             status_code=409,
             detail="privateUpdates.desktopOnlyWindows",
@@ -368,7 +392,21 @@ async def apply_desktop_update(_request: ManagedUpdateRequest) -> dict[str, Any]
         result = await get_version_check_service().check(force=True)
     except VersionCheckError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from None
-    if result.release is None or not result.release.installer_url or not result.release.checksums_url:
+    release = result.release
+    has_runtime = bool(
+        request.prefer_runtime
+        and release
+        and release.runtime_manifest_url
+        and release.runtime_archive_url
+        and release.checksums_url
+    )
+    has_installer = bool(
+        os.name == "nt"
+        and release
+        and release.installer_url
+        and release.checksums_url
+    )
+    if release is None or (not has_runtime and not has_installer):
         raise HTTPException(
             status_code=409,
             detail="privateUpdates.installerUnavailable",
@@ -379,8 +417,49 @@ async def apply_desktop_update(_request: ManagedUpdateRequest) -> dict[str, Any]
             detail="privateUpdates.alreadyUpToDate",
         )
     try:
-        state = await get_desktop_installer_updater().start(result.release)
+        state = await get_desktop_installer_updater().start(
+            release,
+            prefer_runtime=request.prefer_runtime,
+            shell_version=request.shell_version,
+            stage_only=True,
+        )
     except (UpdateInProgressError, UpdateRequestError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+    return state.to_dict()
+
+
+@router.post(
+    "/update/desktop/stage-complete",
+    dependencies=[Depends(require_admin)],
+    response_model=settings_responses.GetDesktopUpdateStatusResponse,
+    response_model_exclude_unset=True,
+)
+async def complete_desktop_runtime_stage(request: DesktopRuntimeStageRequest) -> dict[str, Any]:
+    """Mark Electron parallel runtime staging complete (ready_to_restart) or trigger Plan 1 fallback."""
+    try:
+        state = await get_desktop_installer_updater().complete_runtime_staging(
+            ok=request.ok,
+            error=request.error,
+            fallback_to_installer=request.fallback_to_installer,
+        )
+    except (UpdateInProgressError, UpdateRequestError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+    return state.to_dict()
+
+
+@router.post(
+    "/update/desktop/restart",
+    dependencies=[Depends(require_admin)],
+    response_model=settings_responses.GetDesktopUpdateStatusResponse,
+    response_model_exclude_unset=True,
+)
+async def restart_desktop_for_update(request: DesktopUpdateRestartRequest) -> dict[str, Any]:
+    """Mark restarting (when handled via Electron IPC) or launch staged silent /S /AUTOSTART fallback."""
+    try:
+        state = await get_desktop_installer_updater().launch_staged_update(
+            handled_by_shell=request.handled_by_shell,
+        )
+    except UpdateRequestError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from None
     return state.to_dict()
 

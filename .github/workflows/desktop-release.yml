@@ -265,7 +265,7 @@ jobs:
         run: |
           set -euo pipefail
           cp -f out/signed/*-Setup.exe out/
-          node -e "import('./scripts/sign-windows.mjs').then(async m => { const fs = await import('node:fs'); const files = fs.readdirSync('out').filter(f => f.endsWith('-Setup.exe') || f.endsWith('-Portable.zip')).sort().map(f => 'out/' + f); await m.generateSha256Sums(files, 'out/SHA256SUMS.txt'); });"
+          node -e "import('./scripts/sign-windows.mjs').then(async m => { const fs = await import('node:fs'); const files = fs.readdirSync('out').filter(f => f.endsWith('-Setup.exe') || f.endsWith('-Portable.zip') || f.endsWith('.tar.gz') || f.endsWith('.manifest.json')).sort().map(f => 'out/' + f); await m.generateSha256Sums(files, 'out/SHA256SUMS.txt'); });"
 
       - name: Attest the shipped desktop SBOM (attempt 1)
         id: attest_sbom_1
@@ -277,6 +277,7 @@ jobs:
             dt-src/apps/desktop/out/*.dmg
             dt-src/apps/desktop/out/*-Setup.exe
             dt-src/apps/desktop/out/*-Portable.zip
+            dt-src/apps/desktop/out/*.tar.gz
           sbom-path: dt-src/apps/desktop/out/${{ steps.inventory.outputs.name }}
 
       - name: Wait before SBOM attestation retry 2
@@ -293,6 +294,7 @@ jobs:
             dt-src/apps/desktop/out/*.dmg
             dt-src/apps/desktop/out/*-Setup.exe
             dt-src/apps/desktop/out/*-Portable.zip
+            dt-src/apps/desktop/out/*.tar.gz
           sbom-path: dt-src/apps/desktop/out/${{ steps.inventory.outputs.name }}
 
       - name: Wait before SBOM attestation retry 3
@@ -308,6 +310,7 @@ jobs:
             dt-src/apps/desktop/out/*.dmg
             dt-src/apps/desktop/out/*-Setup.exe
             dt-src/apps/desktop/out/*-Portable.zip
+            dt-src/apps/desktop/out/*.tar.gz
           sbom-path: dt-src/apps/desktop/out/${{ steps.inventory.outputs.name }}
 
       - name: Attest SLSA build provenance (attempt 1)
@@ -320,6 +323,7 @@ jobs:
             dt-src/apps/desktop/out/*.dmg
             dt-src/apps/desktop/out/*-Setup.exe
             dt-src/apps/desktop/out/*-Portable.zip
+            dt-src/apps/desktop/out/*.tar.gz
 
       - name: Wait before provenance attestation retry 2
         if: env.PUBLISH == 'true' && steps.attest_prov_1.outcome != 'success'
@@ -335,6 +339,7 @@ jobs:
             dt-src/apps/desktop/out/*.dmg
             dt-src/apps/desktop/out/*-Setup.exe
             dt-src/apps/desktop/out/*-Portable.zip
+            dt-src/apps/desktop/out/*.tar.gz
 
       - name: Wait before provenance attestation retry 3
         if: env.PUBLISH == 'true' && steps.attest_prov_1.outcome != 'success' && steps.attest_prov_2.outcome != 'success'
@@ -349,6 +354,7 @@ jobs:
             dt-src/apps/desktop/out/*.dmg
             dt-src/apps/desktop/out/*-Setup.exe
             dt-src/apps/desktop/out/*-Portable.zip
+            dt-src/apps/desktop/out/*.tar.gz
 
       - name: Attach the downloads to the release
         if: env.PUBLISH == 'true'
@@ -381,6 +387,9 @@ jobs:
             done
           fi
           extra=()
+          for rt in out/*.tar.gz out/*.manifest.json; do
+            extra+=("$rt")
+          done
           [ -f out/SHA256SUMS.txt ] && extra+=(out/SHA256SUMS.txt)
           gh release upload "$RELEASE_TAG" "${files[@]}" "out/$SBOM_NAME" "${extra[@]}" out/latest/* --clobber
 
@@ -442,12 +451,17 @@ jobs:
             const targets = targetFilter === 'all' ? ['macos-arm64', 'macos-x64', 'windows-x64'] : [targetFilter];
             const versioned = targets.flatMap(t => byTarget[t] || []);
             const inventories = targets.map(target => 'Lucern-' + tag + '-' + target + '.cdx.json');
-            const extras = targets.includes('windows-x64') ? ['SHA256SUMS.txt'] : [];
+            const extras = targets.includes('windows-x64')
+              ? ['SHA256SUMS.txt', `Lucern-Runtime-${tag}-windows-x64.manifest.json`]
+              : [];
             const expected = [...versioned, ...versioned.map(name => name.replace('-' + tag, '')), ...inventories, ...extras];
             const uploaded = new Set(assets
               .filter(asset => asset.state === 'uploaded' && asset.size > 0)
               .map(asset => asset.name));
             const missing = expected.filter(name => !uploaded.has(name));
+            if (targets.includes('windows-x64') && ![...uploaded].some(name => name.endsWith('-x64.tar.gz'))) {
+              missing.push('open-deeptutor-core-*-x64.tar.gz');
+            }
             if (missing.length) {
               core.setFailed(`Desktop release is incomplete. Missing downloads: ${missing.join(', ')}`);
             } else {

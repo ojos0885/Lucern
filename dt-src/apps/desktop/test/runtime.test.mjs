@@ -7,7 +7,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { localURL, externalURL, validateConfig } from '../src/config.mjs';
-import { canonicalManifest, verifyManifest, installBundle, newerRuntime, sha256, startupRuntime } from '../src/bundles.mjs';
+import {
+  STAGING_RUNTIME_FILE,
+  canonicalManifest,
+  installBundle,
+  newerRuntime,
+  resolveBootSelection,
+  sha256,
+  stageRuntimeUpdate,
+  startupRuntime,
+  verifyManifest,
+} from '../src/bundles.mjs';
 import { runtimeLayout, systemTar } from '../src/platform.mjs';
 import { ProcessGroup, availablePort, probe, waitReady } from '../src/processes.mjs';
 import { SourceRuntime, stageBundledWeb } from '../src/runtime.mjs';
@@ -198,4 +208,126 @@ test('public placeholders are patched in a cache, preserving immutable bundle', 
   assert.equal(await readFile(path.join(source, 'server.js'), 'utf8'), contents);
   await stageBundledWeb(source, path.join(root, 'cache'), 'http://127.0.0.1:1002', 'true');
   assert.equal(await readFile(path.join(cache, '.next/static/client.js'), 'utf8'), 'http://127.0.0.1:1002 true');
+});
+
+test('Plan 2 stageRuntimeUpdate stages newer signed bundle in parallel and rejects downgrades', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'Lucern 热更新 test '));
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
+  const source = path.join(root, 'source');
+  const dlDir = path.join(root, 'downloads');
+  const userRoot = path.join(root, 'userRoot');
+  await mkdir(dlDir, { recursive: true });
+  const layout = runtimeLayout();
+  for (const relative of [layout.python, layout.node, 'core/deeptutor_cli/main.py', 'web/server.js']) {
+    const file = path.join(source, relative);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, 'runtime v1.0.2');
+  }
+  const archiveName = 'open-deeptutor-core-1.0.2-abcdef123-x64.tar.gz';
+  execFileSync(systemTar(), ['-czf', `../downloads/${archiveName}`, '.'], { cwd: source });
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const manifest = {
+    formatVersion: 1,
+    protocolVersion: 1,
+    platform: process.platform,
+    arch: process.arch,
+    runtimeId: '1.0.2-abcdef123-x64',
+    coreVersion: '1.0.2',
+    archive: archiveName,
+    sha256: await sha256(path.join(dlDir, archiveName)),
+  };
+  manifest.signature = sign(null, Buffer.from(canonicalManifest(manifest)), privateKey).toString('base64');
+  const manifestFile = path.join(dlDir, 'Lucern-Runtime-v1.0.2-windows-x64.manifest.json');
+  await writeFile(manifestFile, JSON.stringify(manifest));
+
+  const currentOld = { coreVersion: '1.0.1', runtimeId: '1.0.1-000000000-x64' };
+  const staged = await stageRuntimeUpdate({
+    manifestFile,
+    userRoot,
+    publicKey,
+    currentManifest: currentOld,
+  });
+  assert.equal(staged.manifest.runtimeId, manifest.runtimeId);
+  const stagingJson = JSON.parse(await readFile(path.join(userRoot, STAGING_RUNTIME_FILE), 'utf8'));
+  assert.equal(stagingJson.stagingRuntimeId, manifest.runtimeId);
+  assert.equal(stagingJson.manifest.coreVersion, '1.0.2');
+
+  // Downgrade or same version must be rejected.
+  await assert.rejects(
+    stageRuntimeUpdate({
+      manifestFile,
+      userRoot,
+      publicKey,
+      currentManifest: { coreVersion: '1.0.2', runtimeId: '1.0.2-other-x64' },
+    }),
+    /not newer/,
+  );
+});
+
+test('resolveBootSelection handles fresh builtIn, Plan 2 staged hot-switch, rollback, and Plan 1 shell upgrade', () => {
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const signed = (coreVersion, runtimeId = `${coreVersion}-aaa-${process.arch}`) => {
+    const manifest = {
+      formatVersion: 1,
+      protocolVersion: 1,
+      platform: process.platform,
+      arch: process.arch,
+      runtimeId,
+      coreVersion,
+      archive: `open-deeptutor-core-${runtimeId}.tar.gz`,
+      sha256: 'a'.repeat(64),
+    };
+    manifest.signature = sign(null, Buffer.from(canonicalManifest(manifest)), privateKey).toString('base64');
+    return manifest;
+  };
+  const v101 = signed('1.0.1');
+  const v102 = signed('1.0.2');
+  const v110 = signed('1.1.0');
+
+  // 1. Fresh install boots pre-expanded builtIn
+  const fresh = resolveBootSelection({ builtIn: v101, saved: null, staged: null, transaction: null, publicKey });
+  assert.equal(fresh.source, 'builtIn');
+  assert.equal(fresh.manifest.runtimeId, v101.runtimeId);
+
+  // 2. Plan 2 staged 1.0.2 promotes over builtIn 1.0.1
+  const promote = resolveBootSelection({
+    builtIn: v101,
+    saved: null,
+    staged: { stagingRuntimeId: v102.runtimeId, manifest: v102 },
+    transaction: null,
+    publicKey,
+  });
+  assert.equal(promote.source, 'staged');
+  assert.equal(promote.manifest.runtimeId, v102.runtimeId);
+  assert.equal(promote.previous.runtimeId, v101.runtimeId);
+  assert.equal(promote.clearStaging, true);
+
+  // 3. Steady-state hot-switched runtime (saved 1.0.2 > builtIn 1.0.1) stays on installed 1.0.2
+  const steady = resolveBootSelection({ builtIn: v101, saved: v102, staged: null, transaction: null, publicKey });
+  assert.equal(steady.source, 'installed');
+  assert.equal(steady.manifest.runtimeId, v102.runtimeId);
+
+  // 4. Failed staged 1.0.2 rolls back cleanly to builtIn 1.0.1 and clears staging
+  const rolledBack = resolveBootSelection({
+    builtIn: v101,
+    saved: v101,
+    staged: { stagingRuntimeId: v102.runtimeId, manifest: v102 },
+    transaction: { phase: 'recovered', failed: true, previous: v101, candidate: v102 },
+    publicKey,
+  });
+  assert.equal(rolledBack.source, 'builtIn');
+  assert.equal(rolledBack.manifest.runtimeId, v101.runtimeId);
+  assert.equal(rolledBack.clearStaging, true);
+
+  // 5. Future Plan 1 Setup.exe upgrade (builtIn 1.1.0 > saved 1.0.2) switches to new pre-expanded builtIn
+  const shellUpgrade = resolveBootSelection({ builtIn: v110, saved: v102, staged: null, transaction: null, publicKey });
+  assert.equal(shellUpgrade.source, 'builtIn');
+  assert.equal(shellUpgrade.manifest.runtimeId, v110.runtimeId);
+  assert.equal(shellUpgrade.previous.runtimeId, v102.runtimeId);
+});
+
+test('Windows NSIS installer supports silent /S /AUTOSTART relaunch without breaking headless /S smoke tests', async () => {
+  const nsi = await readFile(new URL('../platforms/windows-x64/installer.nsi', import.meta.url), 'utf8');
+  assert.match(nsi, /!include "FileFunc\.nsh"/);
+  assert.match(nsi, /Function \.onInstSuccess[\s\S]*IfSilent[\s\S]*\/AUTOSTART[\s\S]*Exec '"\$INSTDIR\\\$\{EXE\}"'/);
 });

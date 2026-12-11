@@ -59,6 +59,9 @@ contextBridge.exposeInMainWorld('deeptutorDesktop',Object.freeze({
   onSetupHandoff:callback=>{if(typeof callback!=='function')return()=>{};const handler=(_event,uri)=>{if(typeof uri==='string')callback(uri);};ipcRenderer.on('desktop:setup-handoff',handler);return()=>ipcRenderer.removeListener('desktop:setup-handoff',handler);},
   consumePendingSetupLink:()=>ipcRenderer.invoke('desktop:consume-setup-handoff'),
   readClipboardKeyCandidate:()=>ipcRenderer.invoke('desktop:read-clipboard-key-candidate'),
+  updateCapabilities:()=>ipcRenderer.invoke('desktop:update-capabilities'),
+  stageRuntimeUpdate:input=>ipcRenderer.invoke('desktop:stage-runtime-update',input),
+  restartForUpdate:input=>ipcRenderer.invoke('desktop:restart-for-update',input),
   onWindowFocus:callback=>{if(typeof callback!=='function')return()=>{};const handler=()=>callback();ipcRenderer.on('desktop:window-focus',handler);return()=>ipcRenderer.removeListener('desktop:window-focus',handler);},
 }));
 contextBridge.exposeInMainWorld('desktop',Object.freeze({

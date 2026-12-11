@@ -1,5 +1,5 @@
 import { packager } from '@electron/packager';
-import { access, copyFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { access, copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { systemTar } from '../../src/platform.mjs';
@@ -79,7 +79,18 @@ export default async function packageWindows(target) {
   ], { stdio: 'inherit' });
   await signWindowsArtifact(installer);
 
-  // 9. Emit SHA256SUMS.txt last (after signing Portable.zip and Setup.exe)
-  const sha256Sums = await generateSha256Sums([portable, installer], path.join(out, 'SHA256SUMS.txt'));
-  return [built, portable, installer, sha256Sums];
+  // 9. Export signed Plan 2 parallel-runtime bundle + manifest for seamless in-app hot-switch updates
+  const seedManifestPath = path.join(target.seed, 'runtime.json');
+  const seedManifest = JSON.parse(await readFile(seedManifestPath, 'utf8'));
+  const runtimeArchive = path.join(out, seedManifest.archive);
+  const runtimeManifest = path.join(out, `Lucern-Runtime-v${version}-${target.id}.manifest.json`);
+  await copyFile(path.join(target.seed, seedManifest.archive), runtimeArchive);
+  await copyFile(seedManifestPath, runtimeManifest);
+
+  // 10. Emit SHA256SUMS.txt last (after signing Portable.zip and Setup.exe)
+  const sha256Sums = await generateSha256Sums(
+    [portable, installer, runtimeArchive, runtimeManifest],
+    path.join(out, 'SHA256SUMS.txt'),
+  );
+  return [built, portable, installer, runtimeArchive, runtimeManifest, sha256Sums];
 }
