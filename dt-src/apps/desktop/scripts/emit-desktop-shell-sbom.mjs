@@ -32,7 +32,7 @@ function nonempty(value) {
 function documentFor(component, components, dependencies, properties = []) {
   return {
     $schema: 'http://cyclonedx.org/schema/bom-1.5.schema.json',
-    bomFormat: 'CycloneDX', specVersion: '1.5', version: 1,
+    bomFormat: 'CycloneDX', specVersion: '1.5', serialNumber: 'urn:uuid:' + randomUUID(), version: 1,
     metadata: { component, properties }, components, dependencies,
   };
 }

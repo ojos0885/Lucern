@@ -88,6 +88,7 @@ test('runtime verification checks binary, notices, both versions and the target 
 test('all layers and their provenance remain connected to the tagged target', () => {
   const source = sections();
   const out = mergeBoms(source, 'review-acde123', 'source-review');
+  assert.match(out.serialNumber, /^urn:uuid:[0-9a-f-]{36}$/i);
   assert.equal(out.metadata.component.version, 'review-acde123');
   assert.equal(out.metadata.properties.find(p => p.name === 'lucern:target').value, 'source-review');
   assert.equal(out.components.length, 7);
