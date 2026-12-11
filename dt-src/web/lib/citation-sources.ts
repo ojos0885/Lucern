@@ -240,6 +240,10 @@ function mergeCitation(previous: Citation, incoming: Citation): Citation {
     previewUrl: previous.previewUrl || incoming.previewUrl,
     kbName: previous.kbName || incoming.kbName,
     documentKey: previous.documentKey || incoming.documentKey,
+    digest:
+      (incoming.digest || "").length > (previous.digest || "").length
+        ? incoming.digest
+        : previous.digest,
   };
 }
 
@@ -249,8 +253,20 @@ export function toCitations(events: readonly CitationEvent[]): Citation[] {
     if (event?.type !== "sources" || !Array.isArray(event.metadata?.sources)) continue;
     for (const raw of event.metadata.sources as RawSource[]) {
       if (!raw || typeof raw !== "object") continue;
-      const digest = raw.source_document_id || raw.source_digest || raw.doc_id || "";
-      const materialId = digest.slice(0, 16);
+      // Prefer the full 64-char file SHA-256 (`source_digest`) for `digest` so
+      // `/api/knowledge-bases/{kb}/source-page?source_hash=...` matches the file
+      // hash instead of sending a 16-char short ID that fails hash verification.
+      const fullDigest =
+        (typeof raw.source_digest === "string" && raw.source_digest.trim()) ||
+        (typeof raw.source_document_id === "string" && raw.source_document_id.trim()) ||
+        (typeof raw.doc_id === "string" && raw.doc_id.trim()) ||
+        "";
+      const materialId = (
+        (typeof raw.source_document_id === "string" && raw.source_document_id.trim()) ||
+        (typeof raw.doc_id === "string" && raw.doc_id.trim()) ||
+        fullDigest
+      ).slice(0, 16);
+      const digest = fullDigest;
       const hasExplicitPhysical = raw.physical_page !== undefined;
       const physicalPage = hasExplicitPhysical
         ? positivePage(raw.physical_page)

@@ -662,9 +662,11 @@ class DocumentRetrievalRouter:
                 title = str(node["title"]).strip()
                 start_page = int(node["start_page"])
                 end_page = int(node["end_page"])
-                detail = meta_details.get((str(node["doc_id"]), start_page, title))
+                doc_id_str = str(node["doc_id"])
+                detail = meta_details.get((doc_id_str, start_page, title))
                 level = detail[0] if detail else (2 if node.get("parent_id") else 1)
                 printed_page = detail[1] if detail else None
+                source_name = str((docs.get(doc_id_str) or {}).get("filename") or "").strip()
                 matched_outline_nodes.append(
                     {
                         "node_id": str(node["node_id"]),
@@ -674,6 +676,7 @@ class DocumentRetrievalRouter:
                         "printed_page": printed_page,
                         "start_page": start_page,
                         "end_page": end_page,
+                        **({"source_path": source_name} if source_name else {}),
                     }
                 )
 
@@ -691,11 +694,22 @@ class DocumentRetrievalRouter:
             }
 
         if readiness_state == "smart_toc_ready" and recommended_tool_call is not None:
+            top = matched_outline_nodes[0]
+            read_end = max(
+                int(top["start_page"]),
+                min(int(top["end_page"]), int(top["start_page"]) + 3),
+            )
+            src_arg = (
+                f", source_path={top['source_path']!r}"
+                if top.get("source_path")
+                else ""
+            )
             abstain_hint = (
                 "This PDF is a scanned/image-only document (searchable text < 5%) with an indexed table of contents. "
-                "Do NOT retry `rag` text search or `outline` keyword filters. "
-                f"Call `kb_files(action='read_pages', start_page={recommended_tool_call['start_page']}, "
-                f"end_page={recommended_tool_call['end_page']}, include_page_images=True)` on the matched section instead."
+                f"Matched TOC section: {top['title']!r} (pages {top['start_page']}–{top['end_page']}). "
+                "Do NOT retry `rag` text search or call `kb_files(action='outline')` again. "
+                f"Directly call `kb_files(action='read_pages'{src_arg}, start_page={top['start_page']}, "
+                f"end_page={read_end}, include_page_images=True)` on the matched section instead."
             )
         else:
             abstain_hint = (

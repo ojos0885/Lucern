@@ -11986,5 +11986,8 @@
   "privateUpdates.untrustedDownload": "下载地址不在官方 GitHub 发布域名白名单内，已拦截。",
   "privateUpdates.installerUnavailable": "当前发布版本暂未附带经过校验的 Windows 安装包，请点击发布说明前往下载。",
   "privateUpdates.desktopOnlyWindows": "应用内自动安装目前仅支持 Windows 桌面版，请前往发布页获取对应平台安装包。",
-  "privateUpdates.alreadyUpToDate": "当前已是最新版本，无需更新。"
+  "privateUpdates.alreadyUpToDate": "当前已是最新版本，无需更新。",
+  "examHeatmap.matrix.provenanceTooltip": "查看该知识点在历年真题或自传原卷中的出题年份、题号与原页溯源",
+  "examHeatmap.provenance.emptyHint": "「原卷溯源」用于对照该考点在历年真题或自传试卷中的出题年份、题号与原页截图。导入真题或试卷 PDF 后，即可在此一键跳转到原题所在页。",
+  "examHeatmap.provenance.importPapersBtn": "导入 / 管理考情原卷"
 }

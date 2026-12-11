@@ -175,6 +175,84 @@ export function MaterialLibraryPage() {
   );
   const [defaultTextbook, setDefaultTextbook] = useState<string | null>(null);
   const [savingDefault, setSavingDefault] = useState(false);
+  const [openingMaterialId, setOpeningMaterialId] = useState<string | null>(null);
+
+  const openMaterialDirect = useCallback(
+    async (material: ReadingLibraryMaterial) => {
+      const scope = normalizeWorkspaceId(material.content_workspace_id);
+      const existingTarget = material.collections?.[0];
+      if (existingTarget) {
+        router.push(
+          readingMaterialRoute(
+            existingTarget.workspace_id,
+            material.material_id,
+            scope,
+          ),
+        );
+        return;
+      }
+      if (openingMaterialId) return;
+      setOpeningMaterialId(material.material_id);
+      try {
+        const candidates = collections.filter(
+          (row) => normalizeWorkspaceId(row.content_workspace_id) === scope,
+        );
+        const status = candidates.length
+          ? await getSamplePacksStatus(undefined, scope).catch(() => null)
+          : null;
+        const sampleIds = new Set(
+          status?.installed?.map((pack) => pack.workspace_id),
+        );
+        const fallbackCol = Array.isArray(status?.installed)
+          ? candidates.find((row) => !sampleIds.has(row.workspace_id))
+          : candidates[0];
+        if (fallbackCol) {
+          await addReadingWorkspaceMaterial(
+            fallbackCol.workspace_id,
+            material.material_id,
+            true,
+            scope,
+          );
+          invalidateLearningLibraryCache();
+          router.push(
+            readingMaterialRoute(
+              fallbackCol.workspace_id,
+              material.material_id,
+              scope,
+            ),
+          );
+          return;
+        }
+        const createdWs = await createReadingWorkspace(
+          {
+            title:
+              material.title ||
+              material.filename ||
+              t("Immersive Reading"),
+            material_ids: [material.material_id],
+          },
+          scope,
+        );
+        if (createdWs?.workspace_id) {
+          invalidateLearningLibraryCache();
+          router.push(
+            readingMaterialRoute(
+              createdWs.workspace_id,
+              material.material_id,
+              scope,
+            ),
+          );
+          return;
+        }
+      } catch {
+        // Fall back cleanly to manual collection picker if workspace creation fails.
+      } finally {
+        setOpeningMaterialId(null);
+      }
+      setAssignFor(material);
+    },
+    [collections, openingMaterialId, router, t],
+  );
 
   useEffect(() => {
     let alive = true;
@@ -583,6 +661,11 @@ export function MaterialLibraryPage() {
                 setMenuFor(null);
                 setAssignFor(material);
               }}
+              onOpen={() => {
+                setMenuFor(null);
+                void openMaterialDirect(material);
+              }}
+              opening={openingMaterialId === material.material_id}
               onDelete={() => {
                 setMenuFor(null);
                 setDeleteFor(material);
@@ -699,6 +782,8 @@ function MaterialRow({
   locale,
   menuOpen,
   onToggleMenu,
+  onOpen,
+  opening,
   onAssign,
   onDelete,
   isDefaultTextbook,
@@ -711,6 +796,8 @@ function MaterialRow({
   locale: string;
   menuOpen: boolean;
   onToggleMenu: () => void;
+  onOpen: () => void;
+  opening?: boolean;
   onAssign: () => void;
   onDelete: () => void;
   isDefaultTextbook: boolean;
@@ -720,7 +807,6 @@ function MaterialRow({
   onRetried: () => void;
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const collections = material.collections ?? [];
   const rowCategory = classifyMaterialCategory(material);
   const categoryLabel =
@@ -762,18 +848,7 @@ function MaterialRow({
     material.content_workspace_name || originWorkspaceId || t("Default workspace");
 
   const open = () => {
-    const target = collections[0];
-    if (target) {
-      router.push(
-        readingMaterialRoute(
-          target.workspace_id,
-          material.material_id,
-          material.content_workspace_id ?? "",
-        ),
-      );
-    } else {
-      onAssign();
-    }
+    onOpen();
   };
 
   return (
@@ -782,17 +857,18 @@ function MaterialRow({
         <button
           type="button"
           onClick={open}
+          disabled={opening}
           aria-label={material.title}
-          className="flex size-8 items-center justify-center rounded-lg bg-[var(--muted)] text-[var(--muted-foreground)]"
+          className="flex size-8 items-center justify-center rounded-lg bg-[var(--muted)] text-[var(--muted-foreground)] disabled:opacity-60"
         >
-          {preparing ? (
+          {preparing || opening ? (
             <Loader2 size={14} className="animate-spin" />
           ) : (
             <MaterialGlyph material={material} />
           )}
         </button>
 
-        <button type="button" onClick={open} className="min-w-0 text-left">
+        <button type="button" onClick={open} disabled={opening} className="min-w-0 text-left disabled:opacity-70">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="min-w-0 truncate text-[12.5px] font-medium">
               {material.title}

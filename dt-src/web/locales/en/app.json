@@ -11986,5 +11986,8 @@
   "privateUpdates.untrustedDownload": "Blocked download URL outside GitHub official release hosts.",
   "privateUpdates.installerUnavailable": "No verified Windows installer asset was found on this release. Open Release notes to download manually.",
   "privateUpdates.desktopOnlyWindows": "In-app installer upgrades are currently supported on Windows desktop only.",
-  "privateUpdates.alreadyUpToDate": "Lucern is already up to date."
+  "privateUpdates.alreadyUpToDate": "Lucern is already up to date.",
+  "examHeatmap.matrix.provenanceTooltip": "View original exam paper appearances and jump to source pages",
+  "examHeatmap.provenance.emptyHint": "Exam provenance links each concept to exact years, question numbers, and original PDF pages from past exam papers. Import past papers to unlock one-click jumps to original questions.",
+  "examHeatmap.provenance.importPapersBtn": "Import / Manage Exam Papers"
 }

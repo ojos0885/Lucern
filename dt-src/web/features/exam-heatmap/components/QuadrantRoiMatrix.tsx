@@ -701,14 +701,27 @@ export function QuadrantRoiMatrix({
                           <button
                             type="button"
                             data-testid={`roi-provenance-btn-${kc.kc_id}`}
+                            title={t("examHeatmap.matrix.provenanceTooltip", {
+                              defaultValue:
+                                "View original exam paper appearances and jump to source pages",
+                            })}
                             onClick={() => setProvenanceKc(kc)}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-[12px] font-medium text-[var(--foreground)] transition-[border-color,color,transform] hover:border-[var(--primary)] hover:text-[var(--primary)] active:scale-[0.97]"
+                            className={`inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-[12px] font-medium transition-[border-color,color,transform] hover:border-[var(--primary)] hover:text-[var(--primary)] active:scale-[0.97] ${
+                              stats.totalEvCount > 0
+                                ? "text-[var(--foreground)]"
+                                : "text-[var(--muted-foreground)]"
+                            }`}
                           >
                             <span>
-                              {t("examHeatmap.matrix.provenanceShortBtn", {
+                              {t("examHeatmap.matrix.provenanceBtn", {
                                 defaultValue: "Provenance",
                               })}
                             </span>
+                            {stats.totalEvCount > 0 ? (
+                              <span className="tabular-nums text-[var(--primary)]">
+                                {stats.totalEvCount}
+                              </span>
+                            ) : null}
                           </button>
                           {onStartTargeted ? (
                             <button
@@ -772,9 +785,14 @@ export function QuadrantRoiMatrix({
 
             {provenanceKc ? (
               <LazyExamProvenancePopover
+                modal
                 kcName={provenanceKc.kc_name || provenanceKc.kc_id}
                 kcHeat={provenanceKc}
                 onClose={() => setProvenanceKc(null)}
+                onOpenSetManager={() => {
+                  setProvenanceKc(null);
+                  handleOpenSetManager();
+                }}
               />
             ) : null}
           </>

@@ -83,7 +83,9 @@ export function buildSourcePageUrl(
       source_path: citation.documentKey,
       page: String(page),
     });
-    if (citation.digest) params.set("source_hash", citation.digest);
+    if (citation.digest && citation.digest.trim()) {
+      params.set("source_hash", citation.digest.trim());
+    }
     return `/api/knowledge-bases/${encodeURIComponent(citation.kbName)}/source-page?${params.toString()}`;
   }
   if (citation.materialId) {

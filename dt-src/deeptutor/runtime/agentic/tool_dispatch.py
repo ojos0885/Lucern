@@ -1103,12 +1103,30 @@ def _collect_outcome(
         if isinstance(private_message, dict) and private_message.get("role") == "user":
             content = private_message.get("content")
             if isinstance(content, list):
+                max_tool_images = 4
+                remaining_images = max(0, max_tool_images - model_image_count)
                 image_count = sum(
                     1
                     for part in content
                     if isinstance(part, dict) and part.get("type") == "image_url"
                 )
-                if image_count and model_image_count + image_count <= 2:
+                if image_count and remaining_images > 0:
+                    if image_count > remaining_images:
+                        # Keep the first `remaining_images` images together with
+                        # their accompanying text parts instead of silently
+                        # dropping all attached page visuals.
+                        trimmed: list[Any] = []
+                        kept_images = 0
+                        for part in content:
+                            if isinstance(part, dict) and part.get("type") == "image_url":
+                                if kept_images >= remaining_images:
+                                    break
+                                kept_images += 1
+                                trimmed.append(part)
+                            elif kept_images < remaining_images:
+                                trimmed.append(part)
+                        content = trimmed
+                        image_count = kept_images
                     if nonce := result.get("_untrusted_nonce"):
                         from deeptutor.core.untrusted_content import envelope
 

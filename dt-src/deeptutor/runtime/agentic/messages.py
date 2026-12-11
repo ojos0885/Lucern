@@ -148,7 +148,7 @@ def _transient_image_count(message: dict[str, Any]) -> int:
 
 
 def extend_transient_model_messages(
-    transient: list[dict[str, Any]], incoming: list[dict[str, Any]], *, max_images: int = 2
+    transient: list[dict[str, Any]], incoming: list[dict[str, Any]], *, max_images: int = 4
 ) -> None:
     """Keep the latest bounded source evidence across tool rounds."""
     transient.extend(incoming)

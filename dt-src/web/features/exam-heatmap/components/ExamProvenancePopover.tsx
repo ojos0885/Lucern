@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { BookOpen, ExternalLink, FileCheck2, Info, ScanLine, X } from "lucide-react";
+import { BookOpen, ExternalLink, FileCheck2, Info, ScanLine, Upload, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   openExamEvidenceInReader,
@@ -16,6 +18,8 @@ export interface ExamProvenancePopoverProps {
   kcHeat: ExamKcHeatSummary;
   onClose: () => void;
   onJumpToPdf?: (anchor: ExamEvidencePdfAnchor) => void;
+  onOpenSetManager?: () => void;
+  modal?: boolean;
 }
 
 function quadrantTone(quadrant: ExamQuadrant): {
@@ -57,12 +61,26 @@ export function ExamProvenancePopover({
   kcHeat,
   onClose,
   onJumpToPdf,
+  onOpenSetManager,
+  modal = false,
 }: ExamProvenancePopoverProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const tone = quadrantTone(kcHeat.quadrant);
   const officialEvidence = kcHeat.official_evidence ?? [];
   const userEvidence = kcHeat.user_evidence ?? [];
+
+  useEffect(() => {
+    if (!modal) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [modal, onClose]);
 
   const quadrantLabel = (() => {
     switch (kcHeat.quadrant) {
@@ -98,13 +116,17 @@ export function ExamProvenancePopover({
     openExamEvidenceInReader(anchor, (href) => router.push(href));
   };
 
-  return (
+  const card = (
     <section
       aria-label={t("examHeatmap.provenance.dialogAria", {
         defaultValue: "Exam evidence provenance",
       })}
       data-testid={`exam-provenance-popover-${kcHeat.kc_id}`}
-      className="flex flex-col gap-3 rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] p-4 text-[13px] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
+      className={
+        modal
+          ? "flex max-h-[82vh] w-full max-w-lg flex-col gap-3 overflow-y-auto rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] p-4 text-[13px] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
+          : "flex flex-col gap-3 rounded-[var(--dt-radius-xl)] border border-[var(--border)] bg-[var(--popover)] p-4 text-[13px] text-[var(--popover-foreground)] shadow-[var(--shadow-raised)]"
+      }
     >
       <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-2.5">
         <div className="min-w-0 flex-1 space-y-1">
@@ -310,12 +332,59 @@ export function ExamProvenancePopover({
       ) : null}
 
       {officialEvidence.length === 0 && userEvidence.length === 0 ? (
-        <p className="py-3 text-center text-[12.5px] text-[var(--muted-foreground)]">
-          {t("examHeatmap.provenance.empty", {
-            defaultValue: "No exam provenance records found for this concept.",
-          })}
-        </p>
+        <div className="space-y-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 py-3.5 text-center">
+          <p className="text-[13px] font-medium text-[var(--foreground)]">
+            {t("examHeatmap.provenance.empty", {
+              defaultValue: "No exam provenance records found for this concept.",
+            })}
+          </p>
+          <p className="text-[12px] leading-relaxed text-[var(--muted-foreground)]">
+            {t("examHeatmap.provenance.emptyHint", {
+              defaultValue:
+                "Exam provenance links each concept to exact years, question numbers, and original PDF pages from past exam papers. Import past papers to unlock one-click jumps to original questions.",
+            })}
+          </p>
+          {onOpenSetManager ? (
+            <div className="pt-0.5">
+              <button
+                type="button"
+                data-testid="exam-provenance-import-btn"
+                onClick={onOpenSetManager}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-[12px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
+              >
+                <Upload size={12} aria-hidden="true" />
+                <span>
+                  {t("examHeatmap.provenance.importPapersBtn", {
+                    defaultValue: "Import / Manage Exam Papers",
+                  })}
+                </span>
+              </button>
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </section>
   );
+
+  if (modal && typeof document !== "undefined") {
+    return createPortal(
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("examHeatmap.provenance.dialogAria", {
+          defaultValue: "Exam evidence provenance",
+        })}
+        data-testid="exam-provenance-modal-backdrop"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
+        className="fixed inset-0 z-[70] flex items-center justify-center bg-black/35 p-4"
+      >
+        {card}
+      </div>,
+      document.body,
+    );
+  }
+
+  return card;
 }

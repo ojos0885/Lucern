@@ -120,10 +120,16 @@ def page_image(
         )
     hash_fn = _cached_sha256_file if allow_hash_cache else _sha256_file
     digest = hash_fn(source)
-    if expected_hash and digest != expected_hash:
-        raise ValueError(
-            "The source changed since this reference was created. Select its current page explicitly."
+    if expected_hash:
+        expected_norm = expected_hash.strip().lower()
+        digest_norm = digest.lower()
+        matches = digest_norm == expected_norm or (
+            len(expected_norm) == 16 and digest_norm.startswith(expected_norm)
         )
+        if not matches:
+            raise ValueError(
+                "The source changed since this reference was created. Select its current page explicitly."
+            )
     from deeptutor.services.pdf_backend import PdfEncryptedError, PdfRect, open_pdf
 
     try:

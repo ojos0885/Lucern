@@ -3234,19 +3234,14 @@ export default function ChatWorkspace() {
                     onRetryFailedSubmission={retryFailedSubmission}
                     onRetryUserMessage={(text) => {
                       if (!text.trim() || state.isStreaming) return;
-                      sendMessage(text);
+                      void handleSend(text);
                       shouldAutoScrollRef.current = true;
                     }}
                     onPedagogyAction={(action) => {
                       if (!action.prompt.trim() || state.isStreaming) return;
-                      sendMessage(
-                        action.prompt,
-                        undefined,
-                        undefined,
-                        undefined,
-                        undefined,
-                        { pedagogyTurn: action.pedagogyTurn },
-                      );
+                      void handleSend(action.prompt, {
+                        pedagogyTurn: action.pedagogyTurn,
+                      });
                       shouldAutoScrollRef.current = true;
                     }}
                     selectedBranches={state.selectedBranches}

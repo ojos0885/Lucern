@@ -52,7 +52,11 @@ import { buildChatOutline, scrollToChatTurn } from "@/lib/chat-outline";
 import { copyText } from "@/lib/clipboard";
 import { buildConversationNotebookSave } from "@/lib/conversation-notebook-save";
 import { setReadingViewport } from "@/lib/reading-turn-state";
-import type { SearchScopeRange } from "@/lib/search-scope";
+import {
+  buildSearchScopePayload,
+  readSearchScope,
+  type SearchScopeRange,
+} from "@/lib/search-scope";
 import {
   type ReadingConversation,
   type ReadingLibraryMaterial,
@@ -863,9 +867,20 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                 onPrefillInput={(text) => prefillInputRef.current?.(text)}
                 onPedagogyAction={(action) => {
                   if (!action.prompt.trim() || state.isStreaming) return;
-                  sendMessage(action.prompt, undefined, undefined, undefined, undefined, {
-                    pedagogyTurn: action.pedagogyTurn,
-                  });
+                  const scopeKind = readSearchScope();
+                  sendMessage(
+                    action.prompt,
+                    undefined,
+                    {
+                      search_scope: buildSearchScopePayload(
+                        scopeKind,
+                        scopeKind === "section" ? scopePageRange : null,
+                      ),
+                    },
+                    undefined,
+                    undefined,
+                    { pedagogyTurn: action.pedagogyTurn },
+                  );
                   shouldAutoScrollRef.current = true;
                 }}
                 showModeBadge={false}
