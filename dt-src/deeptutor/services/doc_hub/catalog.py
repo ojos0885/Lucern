@@ -343,6 +343,7 @@ class DocumentHub:
                     "structured_blocks",
                 }
             }
+            metadata["locator_kind"] = extraction.locator_kind
             metadata["outline"] = [element.to_dict() for element in extraction.outline]
             metadata["unit_refs"] = [element.to_dict() for element in extraction.unit_refs]
             metadata["searchable_text_ratio"] = compute_searchable_text_ratio(extraction.units)
@@ -463,6 +464,8 @@ class DocumentHub:
                 )
                 metadata.update(
                     title=extraction.title,
+                    unit=extraction.unit,
+                    locator_kind=extraction.locator_kind,
                     outline=[item.to_dict() for item in extraction.outline],
                     unit_refs=[item.to_dict() for item in extraction.unit_refs],
                     searchable_text_ratio=compute_searchable_text_ratio(units),
@@ -652,10 +655,15 @@ class DocumentHub:
             if not doc["filename"].lower().endswith(".pdf"):
                 return result
             labels = conn.execute(
-                "SELECT json_type(metadata_json, '$.page_labels'), json_extract(metadata_json, ?) "
+                "SELECT json_type(metadata_json, '$.page_labels'), json_extract(metadata_json, ?), "
+                "json_extract(metadata_json, '$.unit') "
                 "FROM ir_source_meta WHERE doc_id=?",
                 (f"$.page_labels[{locator - 1}]", doc["doc_id"]),
             ).fetchone()
+        if labels and labels[2] and labels[2] != "page":
+            result.update(locator_kind=labels[2], physical_page=None)
+            return result
+        result.update(locator_kind="physical_page", physical_page=locator)
         if labels is not None and labels[0] is not None:
             result["page_label"] = labels[1] or ""
         else:

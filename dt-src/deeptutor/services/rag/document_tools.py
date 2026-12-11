@@ -6,7 +6,7 @@ import re
 
 from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
 
-from .document_primitives import TurnRetrievalBudget, doc_outline, doc_read, scoped_documents
+from .document_primitives import TurnRetrievalBudget, doc_outline, doc_read, link_table_neighbors, scoped_documents
 from .native_search import make_router, registered_scope
 
 _IMAGE_PLACEHOLDER_RE = re.compile(r"\[图片\s*\d+(?::[^\]]*)?\]")
@@ -14,6 +14,15 @@ _IMAGE_PLACEHOLDER_RE = re.compile(r"\[图片\s*\d+(?::[^\]]*)?\]")
 
 def _strip_placeholders(text) -> str:
     return _IMAGE_PLACEHOLDER_RE.sub("", str(text or "")).strip()
+
+
+def _page_evidence(start, end, sources, image_pages, failures):
+    texts = {row.get("locator") for row in sources if _strip_placeholders(row.get("evidence_text"))}
+    return [
+        {"locator": loc, "has_text": loc in texts, "has_image": loc in image_pages,
+         "failure": failures.get(loc)}
+        for loc in range(start, end + 1)
+    ]
 
 
 def _write_recovered_pages_to_parse_cache(
@@ -152,16 +161,14 @@ class DocumentTool(BaseTool):
 
     async def execute(self, **kwargs):
         doc = kwargs.get("doc_id")
+        page_failures = {}
         sources = []
         if self.tool_name == "doc_outline":
             result = doc_outline(self.hub, self.scope, doc, kwargs.get("chapter_query"))
         elif self.tool_name == "doc_read":
             from pathlib import Path
 
-            from deeptutor.reading.scanned_page_bridge import (
-                bridge_scanned_kb_pages,
-                stop_loss_message,
-            )
+            from deeptutor.reading.scanned_page_bridge import bridge_scanned_kb_pages
             from deeptutor.services.rag.source_pages import _resolve_reading_cache_root
             from deeptutor.services.rag.source_visuals import _cached_sha256_file, source_file
 
@@ -177,35 +184,6 @@ class DocumentTool(BaseTool):
             doc_info = docs.get(doc) if doc else None
             filename = str((doc_info or {}).get("filename") or doc or "")
             state_key = f"doc:{doc}"
-            probed_set = stop_state.get("scanned_no_text_probed")
-
-            if (
-                doc
-                and filename.lower().endswith(".pdf")
-                and isinstance(probed_set, set)
-                and state_key in probed_set
-            ):
-                msg = stop_loss_message(filename, language=language)
-                return ToolResult(
-                    content=json.dumps(
-                        {
-                            "error": "scanned_pdf_no_text_layer",
-                            "scanned_pdf_no_text_layer": True,
-                            "no_further_page_reads": True,
-                            "message": msg,
-                            "sources": [],
-                        },
-                        ensure_ascii=False,
-                    ),
-                    sources=[],
-                    metadata={
-                        "sources": [],
-                        "scanned_pdf_no_text_layer": True,
-                        "no_further_page_reads": True,
-                        "stop_loss_triggered": True,
-                        "stop_loss_short_circuit": True,
-                    },
-                )
 
             sources = doc_read(
                 self.hub,
@@ -216,9 +194,10 @@ class DocumentTool(BaseTool):
                 include_visuals=kwargs.get("include_visuals", False),
             )
 
-            if doc and filename.lower().endswith(".pdf"):
+            if doc_info and filename.lower().endswith(".pdf") and doc_info.get("locator_kind") != "section":
                 by_loc = {int(r.get("locator") or 0): r for r in sources if r.get("locator")}
-                req_pages = list(range(start_loc, min(end_loc, start_loc + 3) + 1))
+                # doc_read has already applied the grant, extent and page window.
+                req_pages = sorted(by_loc)[:4]
                 empty_pages = [
                     p
                     for p in req_pages
@@ -256,9 +235,10 @@ class DocumentTool(BaseTool):
                             language=language,
                             state_key=state_key,
                             stop_loss_state=stop_state,
-                            is_pdf=True,
+                            is_pdf=True, revision=doc_info["active_rev"],
                             event_sink=kwargs.get("event_sink"),
                         )
+                        page_failures = bridge.page_failures
                         if bridge.recovered_pages:
                             for pno, md in bridge.recovered_pages.items():
                                 if pno in by_loc:
@@ -287,7 +267,7 @@ class DocumentTool(BaseTool):
                                     {
                                         "error": "scanned_pdf_no_text_layer",
                                         "scanned_pdf_no_text_layer": True,
-                                        "no_further_page_reads": True,
+                                        "no_further_page_reads": bridge.no_further_page_reads,
                                         "message": bridge.message,
                                         "sources": sources,
                                     },
@@ -297,8 +277,10 @@ class DocumentTool(BaseTool):
                                 metadata={
                                     "sources": sources,
                                     "scanned_pdf_no_text_layer": True,
-                                    "no_further_page_reads": True,
-                                    "stop_loss_triggered": True,
+                                    "no_further_page_reads": bridge.no_further_page_reads,
+                                    "stop_loss_triggered": bridge.stop_loss_triggered,
+                                    "stop_loss_short_circuit": bridge.stop_loss_short_circuit,
+                                    "page_failures": bridge.page_failures,
                                 },
                             )
             result = sources
@@ -315,7 +297,7 @@ class DocumentTool(BaseTool):
         return ToolResult(
             content=json.dumps(result, ensure_ascii=False),
             sources=sources,
-            metadata={"sources": sources},
+            metadata={"sources": sources, **({"page_failures": page_failures} if page_failures else {})},
         )
 
 
@@ -538,34 +520,17 @@ async def native_kb_files(resource, action, arguments):
     end = arguments.get("end_page", start)
     if type(start) is not int or type(end) is not int or start < 1 or end < start or start > count:
         raise ValueError("Choose a valid document location range")
+    if scope.page_window:
+        start, end = max(start, scope.page_window[0]), min(end, scope.page_window[1])
+        if start > min(end, count):
+            raise ValueError("Requested pages are outside the selected range")
     stop = min(end, count, start + KB_READ_PAGES_MAX_PAGES - 1)
-    stop_state = arguments.get("_scanned_stop_loss_state") or arguments.get("_turn_tool_state")
+    stop_state = arguments.get("_scanned_stop_loss_state")
+    if stop_state is None:
+        stop_state = arguments.get("_turn_tool_state")
     language = str(arguments.get("language") or "en")
     state_key = f"kb:{resource.name}:{source}"
-    probed_set = stop_state.get("scanned_no_text_probed") if isinstance(stop_state, dict) else None
-    if (
-        source.lower().endswith(".pdf")
-        and isinstance(probed_set, set)
-        and state_key in probed_set
-    ):
-        from deeptutor.reading.scanned_page_bridge import stop_loss_message
-
-        return ToolResult(
-            content=stop_loss_message(source, language=language),
-            sources=[],
-            metadata={
-                **metadata,
-                "start_page": start,
-                "end_page": stop,
-                "page_range_clamped": end != stop,
-                "chars_truncated": False,
-                "visual_on_hit_pages": [],
-                "scanned_pdf_no_text_layer": True,
-                "no_further_page_reads": True,
-                "stop_loss_triggered": True,
-                "stop_loss_short_circuit": True,
-            },
-        )
+    page_failures = {}
 
     sources = doc_read(
         hub, scope, doc, start, stop, include_visuals=bool(arguments.get("include_page_images"))
@@ -573,7 +538,7 @@ async def native_kb_files(resource, action, arguments):
     model_message = None
     image_pages = []
     kb_dir = Path(resource.base_dir) / resource.name
-    if source.lower().endswith(".pdf"):
+    if source.lower().endswith(".pdf") and visible[doc].get("locator_kind") != "section":
         from hashlib import file_digest
 
         from deeptutor.reading.scanned_page_bridge import bridge_scanned_kb_pages
@@ -707,7 +672,7 @@ async def native_kb_files(resource, action, arguments):
                     for p in empty_pages
                     if p not in recovered_from_parse_cache and p not in attached_visual_set
                 ]
-                if remaining_empty_pages and not attached_visual_set:
+                if remaining_empty_pages:
                     bridge = await bridge_scanned_kb_pages(
                         target,
                         full_digest,
@@ -716,8 +681,14 @@ async def native_kb_files(resource, action, arguments):
                         language=language,
                         state_key=state_key,
                         stop_loss_state=stop_state if isinstance(stop_state, dict) else None,
+                        revision=visible[doc]["active_rev"],
+                        max_pages=KB_READ_PAGES_MAX_PAGES - len(attached_visual_set),
+                        # Recover missing siblings locally. An attached image is not
+                        # authorization for another paid vision transcription.
+                        allow_vlm=not attached_visual_set,
                         event_sink=arguments.get("event_sink"),
                     )
+                    page_failures = bridge.page_failures
                     if bridge.recovered_pages:
                         for pno, md in bridge.recovered_pages.items():
                             if pno in by_loc:
@@ -768,10 +739,15 @@ async def native_kb_files(resource, action, arguments):
                                     {"document_key": source, "page": page} for page in image_pages
                                 ],
                                 "scanned_pdf_no_text_layer": True,
-                                "no_further_page_reads": True,
-                                "stop_loss_triggered": True,
+                                "no_further_page_reads": bridge.no_further_page_reads,
+                                "stop_loss_triggered": bridge.stop_loss_triggered,
+                                "stop_loss_short_circuit": bridge.stop_loss_short_circuit,
+                                "page_failures": page_failures,
+                                "page_evidence": _page_evidence(start, stop, sources, image_pages, page_failures),
                             },
                         )
+    if page_failures or any(r.get("view") in {"ocr_bridge", "parse_cache"} for r in sources):
+        link_table_neighbors(hub, scope, visible, sources, full_pages=True)
     return ToolResult(
         content="\n\n".join(
             f"[{row['source']} · {row['locator']}] "
@@ -782,6 +758,8 @@ async def native_kb_files(resource, action, arguments):
         model_message=model_message,
         metadata={
             **metadata,
+            "page_evidence": _page_evidence(start, stop, sources, image_pages, page_failures),
+            "page_failures": page_failures,
             "start_page": start,
             "end_page": stop,
             "page_range_clamped": end != stop,

@@ -847,3 +847,27 @@ def test_smart_toc_parallel_per_page_for_dense_multi_page_toc_tolerates_partial_
     assert res.entries[-1].title == "第2章 随机变量及其分布"
 
 
+def test_sparse_cached_parse_runs_toc_decision_without_automatic_vision(isolated_env, monkeypatch):
+    from unittest.mock import AsyncMock, Mock
+
+    from deeptutor.reading import smart_toc
+    from deeptutor.services.doc_hub import unified_book
+    from deeptutor.services.llm import vision_bridge
+
+    path = _make_scanned_pdf(isolated_env / "sparse.pdf", page_count=4)
+    _write_ready_parse_cache(
+        PathService.get_instance().get_parse_cache_root(),
+        parse_cache.source_digest_from_path(path), "sparse_sig",
+        engine="rapidocr", stem="sparse", markdown="small text",
+        blocks=[{"type": "text", "page_idx": 0, "text": "small text"}],
+    )
+    detect = AsyncMock(wraps=smart_toc.extract_smart_toc)
+    resolve = Mock(side_effect=AssertionError("automatic vision not permitted"))
+    monkeypatch.setattr(unified_book, "extract_smart_toc", detect)
+    monkeypatch.setattr(vision_bridge, "resolve_vision_client", resolve)
+    response = asyncio.run(unified_book_ingest(path, kb_name="sparse"))
+    assert response.parse_cache_reused
+    detect.assert_awaited_once()
+    resolve.assert_not_called()
+
+

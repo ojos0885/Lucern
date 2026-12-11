@@ -77,7 +77,7 @@ class SmartTocResult:
 
 def is_scanned_without_toc(extraction: Any) -> bool:
     """Return True when *extraction* is a scanned PDF lacking a real bookmark outline."""
-    if getattr(extraction, "render_mode", "") != "pdf":
+    if getattr(extraction, "render_mode", "") != "pdf" or getattr(extraction, "unit", "page") != "page":
         return False
     units = tuple(getattr(extraction, "units", ()) or ())
     if not units:
@@ -449,12 +449,12 @@ async def calibrate_printed_page_offset(
     timeout_sec: float = 8.0,
     dpi: int = _DEFAULT_DPI,
     offset_probe_fn: Callable[..., Any] | None = None,
-) -> int:
-    """Determine ``printed_page_offset = physical_page - printed_page`` (defaults to 0)."""
+) -> int | None:
+    """Return a verified physical-minus-printed offset; None means unconfirmed."""
     units = tuple(getattr(extraction, "units", ()) or ())
     unit_count = len(units)
     if unit_count <= 0:
-        return 0
+        return None
 
     anchor = next(
         (
@@ -468,18 +468,32 @@ async def calibrate_printed_page_offset(
         None,
     )
     if anchor is None:
-        return 0
+        return None
 
     printed_p = int(anchor["printed_page"])
     anchor_title = str(anchor["title"])
 
-    # 1. Fast local text check (0ms) if any pages have text layer
-    low = max(1, printed_p - 3)
-    high = min(unit_count, printed_p + 40)
-    for phys in range(low, high + 1):
-        text = str(units[phys - 1] or "")
-        if text.strip() and _title_match_in_unit(anchor_title, text):
-            return phys - printed_p
+    # A TOC is itself a dense list of title matches. Only independent body
+    # headings with the same offset count as corroboration.
+    votes: dict[int, set[int]] = {}
+    headings = [e for e in raw_entries if e.get("level") == 1]
+    for entry in (headings if len(headings) >= 2 else raw_entries)[:24]:
+        printed = _coerce_positive_int(entry.get("printed_page"))
+        title = str(entry.get("title") or "").strip()
+        if not printed or not title:
+            continue
+        matches = []
+        for phys in range(max(1, max_toc_page + 1, printed - 3), min(unit_count, printed + 40) + 1):
+            lines = str(units[phys - 1] or "").strip().splitlines()[:5]
+            if any(_title_match_in_unit(title, line) and not re.search(r"(?:\.{2,}|…+)\s*\d+$", line)
+                   for line in lines):
+                matches.append(phys)
+        if len(matches) == 1:
+            votes.setdefault(matches[0] - printed, set()).add(printed)
+    if votes:
+        best = max(votes, key=lambda k: len(votes[k]))
+        if len(votes[best]) >= 2 and len(votes[best]) * 2 > sum(map(len, votes.values())):
+            return best
 
     # 2. Candidate physical pages for visual offset probe
     start_cand = max(1, printed_p, max_toc_page + 1 if max_toc_page > 0 else printed_p)
@@ -491,7 +505,7 @@ async def calibrate_printed_page_offset(
         if len(cand_pages) >= 4:
             break
     if not cand_pages:
-        cand_pages = [min(unit_count, start_cand)]
+        return None
 
     if offset_probe_fn is not None:
         try:
@@ -499,14 +513,14 @@ async def calibrate_printed_page_offset(
             if asyncio.iscoroutine(probed):
                 probed = await asyncio.wait_for(probed, timeout=max(0.5, timeout_sec))
             if isinstance(probed, int) and not isinstance(probed, bool):
-                if 1 <= probed <= unit_count:
+                if max_toc_page < probed <= unit_count:
                     return probed - printed_p
         except Exception:  # noqa: BLE001
-            return 0
-        return 0
+            return None
+        return None
 
     if client is None or timeout_sec < 0.8:
-        return 0
+        return None
 
     try:
         from deeptutor.reading.vision_ocr import render_pdf_page_png
@@ -518,7 +532,7 @@ async def calibrate_printed_page_offset(
             ]
         )
         if not probe_pairs:
-            return 0
+            return None
         sys_p = (
             "You calibrate textbook page numbers from page images. "
             "Respond strictly with JSON only."
@@ -547,6 +561,7 @@ async def calibrate_printed_page_offset(
                 and 0 <= matched_idx < len(probe_pairs)
             ):
                 return probe_pairs[matched_idx][0] - printed_p
+            offsets = set()
             for row in parsed.get("printed_pages") or ():
                 if not isinstance(row, dict):
                     continue
@@ -558,10 +573,12 @@ async def calibrate_printed_page_offset(
                     and 0 <= idx < len(probe_pairs)
                     and det_p is not None
                 ):
-                    return probe_pairs[idx][0] - det_p
+                    offsets.add((idx, probe_pairs[idx][0] - det_p))
+            if len(offsets) >= 2 and len({off for _, off in offsets}) == 1:
+                return next(iter(offsets))[1]
     except Exception as exc:  # noqa: BLE001
         logger.debug("Smart TOC offset calibration skipped: %s", exc)
-    return 0
+    return None
 
 
 def _finalize_entries(
@@ -627,6 +644,7 @@ async def extract_smart_toc(
     timeout_sec: float = _DEFAULT_TIMEOUT_SECONDS,
     dpi: int = _DEFAULT_DPI,
     vision_client: Any | None = None,
+    allow_client_resolution: bool = True,
     offset_probe_fn: Callable[..., Any] | None = None,
     on_progress: Callable[[str, int, int], None] | None = None,
 ) -> SmartTocResult:
@@ -649,6 +667,9 @@ async def extract_smart_toc(
     started = time.perf_counter()
 
     client = vision_client
+    if client is None and not allow_client_resolution:
+        # A sparse cached parse may need a TOC, but does not authorize a paid call.
+        return empty
     if client is None:
         try:
             from deeptutor.services.llm.vision_bridge import resolve_vision_client
@@ -702,6 +723,8 @@ async def extract_smart_toc(
         "If none of the images contain a Table of Contents, return {\"entries\":[]}."
     )
 
+    confirmed_toc_pages: set[int] = set()
+
     async def _run_batch(
         batch: list[tuple[int, bytes, float]],
         call_timeout: float,
@@ -712,9 +735,10 @@ async def extract_smart_toc(
         pages_label = ", ".join(str(p) for p, _, _ in batch)
         user_text = (
             "Extract the complete Table of Contents hierarchy and printed page numbers from "
-            f"{len(batch)} front-matter page image(s) (PDF page {pages_label}). Return compact JSON only."
+            f"{len(batch)} front-matter page image(s) (PDF page {pages_label}). "
+            "Include toc_pages with only the PDF page numbers that contain TOC entries. Return compact JSON only."
         )
-        return await _invoke_vlm(
+        response = await _invoke_vlm(
             client,
             system_prompt=sys_prompt,
             user_text=user_text,
@@ -723,6 +747,18 @@ async def extract_smart_toc(
             max_tokens=max_tokens,
             semaphore=semaphore,
         )
+        if _parse_toc_entries_json(response):
+            if len(batch) == 1:
+                confirmed_toc_pages.add(batch[0][0])
+            else:
+                from deeptutor.utils.json_parser import parse_json_response
+
+                parsed = parse_json_response(response, fallback=None)
+                declared = parsed.get("toc_pages") if isinstance(parsed, dict) else None
+                if isinstance(declared, list):
+                    allowed = {p for p, _, _ in batch}
+                    confirmed_toc_pages.update(p for p in declared if type(p) is int and p in allowed)
+        return response
 
     def _merge_parsed_responses(responses: list[Any]) -> list[dict[str, Any]]:
         merged: list[dict[str, Any]] = []
@@ -859,14 +895,15 @@ async def extract_smart_toc(
         source,
         raw_entries,
         extraction,
-        max_toc_page=max(candidate_pages),
+        max_toc_page=max(confirmed_toc_pages, default=0),
         client=client if remaining >= 1.0 else None,
         timeout_sec=max(0.5, remaining),
         dpi=dpi,
         offset_probe_fn=offset_probe_fn,
     )
 
-    entries = _finalize_entries(raw_entries, offset=offset, unit_count=unit_count)
+    # Keep the legacy outline preview while publishing the unknown offset as null.
+    entries = _finalize_entries(raw_entries, offset=offset or 0, unit_count=unit_count)
     if not entries:
         return empty
 

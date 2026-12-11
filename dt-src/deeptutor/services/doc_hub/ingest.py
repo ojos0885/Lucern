@@ -334,7 +334,8 @@ def _cached_extraction_from_dir(source: Path, snapshot: Path, cache_dir: Path):
                     extractor=cached_engine,
                     has_raw_view=True,
                     title=title,
-                    outline=pdf_outline or md_outline,
+                    # Bookmark locations address sheets, not Markdown sections.
+                    outline=md_outline,
                     render_mode="pdf",
                 )
         return extract_material(snapshot)
@@ -521,6 +522,7 @@ async def ingest_kb_sources(
     progress_callback=None,
     phase_callback=None,
     parsing_progress_callback=None,
+    vision_client=None,
 ):
     """Use shared IR for managed files. Linked collections keep their original external source."""
     from deeptutor.knowledge.kb_types import is_connected_kb
@@ -670,7 +672,7 @@ async def ingest_kb_sources(
                 force_recompute=did_upgrade,
             )
             _emit_step(file_idx, source, "page_evidence", 40)
-            if source.suffix.lower() == ".pdf" and cached_hit_dir is None:
+            if source.suffix.lower() == ".pdf":
                 try:
                     from deeptutor.api.contracts.responses.books import SmartTocEntryPayload
                     from deeptutor.reading.smart_toc import (
@@ -705,6 +707,8 @@ async def ingest_kb_sources(
                         smart_res = await extract_smart_toc(
                             source,
                             doc_ext,
+                            vision_client=vision_client,
+                            allow_client_resolution=False,  # on-demand extraction resolves its own client
                             timeout_sec=65.0,
                             on_progress=_on_toc_progress,
                         )

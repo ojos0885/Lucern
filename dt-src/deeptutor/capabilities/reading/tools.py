@@ -306,6 +306,7 @@ class SearchMaterialTool(_ReadingToolBase):
                     [probe_loc],
                     language=language,
                     binding_state=stop_state,
+                    allow_vlm=False,  # a search miss never authorizes paid OCR
                 )
                 if bridge.recovered_pages:
                     manifest = await asyncio.to_thread(store.manifest, material_id)
@@ -321,8 +322,9 @@ class SearchMaterialTool(_ReadingToolBase):
                             "hits": [],
                             "render_mode": manifest.render_mode,
                             "scanned_pdf_no_text_layer": True,
-                            "no_further_page_reads": True,
-                            "stop_loss_triggered": True,
+                            "no_further_page_reads": bridge.no_further_page_reads,
+                            "stop_loss_triggered": bridge.stop_loss_triggered,
+                            "page_failures": bridge.page_failures,
                         },
                     )
             if result.is_empty:
@@ -442,24 +444,6 @@ class ReadMaterialTool(_ReadingToolBase):
             stop_state = {}
             self._fallback_stop_loss = stop_state
 
-        probed_set = stop_state.get("scanned_no_text_probed")
-        if isinstance(probed_set, set) and f"reading:{material_id}" in probed_set:
-            manifest_cached = await asyncio.to_thread(store.manifest, material_id)
-            from deeptutor.reading.scanned_page_bridge import stop_loss_message
-
-            return ToolResult(
-                content=stop_loss_message(manifest_cached.filename, language=language),
-                metadata={
-                    "material_id": material_id,
-                    "material_revision": manifest_cached.revision,
-                    "locators": [],
-                    "scanned_pdf_no_text_layer": True,
-                    "no_further_page_reads": True,
-                    "stop_loss_triggered": True,
-                    "stop_loss_short_circuit": True,
-                },
-            )
-
         expected = binding.get("video_revision") if isinstance(binding, dict) else None
 
         def read_snapshot():
@@ -480,6 +464,7 @@ class ReadMaterialTool(_ReadingToolBase):
             return manifest, rendered, stamps, empty_locs
 
         manifest, rendered, stamps, empty_locs = await asyncio.to_thread(read_snapshot)
+        page_failures = {}
         bridge_engine = ""
         if rendered.is_empty or empty_locs:
             bridge = await bridge_scanned_reading_pages(
@@ -489,10 +474,11 @@ class ReadMaterialTool(_ReadingToolBase):
                 language=language,
                 binding_state=stop_state,
             )
+            page_failures = bridge.page_failures
             if bridge.recovered_pages:
                 bridge_engine = bridge.engine
                 manifest, rendered, stamps, empty_locs = await asyncio.to_thread(read_snapshot)
-            elif bridge.scanned_pdf_no_text_layer or rendered.is_empty:
+            elif rendered.is_empty or len(empty_locs) == len(rendered.locators):
                 return ToolResult(
                     content=bridge.message
                     or (
@@ -504,8 +490,10 @@ class ReadMaterialTool(_ReadingToolBase):
                         "material_revision": manifest.revision,
                         "locators": list(rendered.locators),
                         "scanned_pdf_no_text_layer": True,
-                        "no_further_page_reads": True,
+                        "no_further_page_reads": bridge.no_further_page_reads,
                         "stop_loss_triggered": bridge.stop_loss_triggered,
+                        "stop_loss_short_circuit": bridge.stop_loss_short_circuit,
+                        "page_failures": bridge.page_failures,
                     },
                 )
         timing = ""
@@ -584,6 +572,7 @@ class ReadMaterialTool(_ReadingToolBase):
                 "locators": list(rendered.locators),
                 "truncated": rendered.truncated,
                 **({"ocr_bridge_engine": bridge_engine} if bridge_engine else {}),
+                **({"page_failures": page_failures} if page_failures else {}),
                 **video_metadata,
             },
         )

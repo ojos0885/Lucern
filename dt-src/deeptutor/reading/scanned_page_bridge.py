@@ -39,6 +39,8 @@ class ScannedBridgeResult:
     no_further_page_reads: bool = False
     stop_loss_triggered: bool = False
     message: str = ""
+    page_failures: dict[int, str] = field(default_factory=dict)
+    stop_loss_short_circuit: bool = False
 
 
 def _is_usable_ocr_text(text: str) -> bool:
@@ -110,23 +112,28 @@ def _try_local_ocr_sync(png_bytes: bytes, *, language: str = "en") -> tuple[str,
     if not png_bytes:
         return "", ""
 
+    status = "engine_unavailable"
     try:
         from deeptutor.reading.vision_ocr import _run_rapidocr_on_png, is_local_ocr_available
 
         if is_local_ocr_available():
+            status = "blank"
             text = _run_rapidocr_on_png(png_bytes)
             if _is_usable_ocr_text(text):
                 return text.strip(), "rapidocr"
     except ImportError:
         pass
     except Exception as exc:  # noqa: BLE001
+        status = "temporary_failure"
         logger.debug("RapidOCR page extraction failed (%s): %s", type(exc).__name__, exc)
 
     tess_text = _run_tesseract_on_png(png_bytes, language=language)
     if _is_usable_ocr_text(tess_text):
         return tess_text.strip(), "tesseract"
 
-    return "", ""
+    if status == "engine_unavailable" and shutil.which("tesseract"):
+        status = "blank"
+    return "", status
 
 
 def _ocr_no_thinking_kwargs(client: Any) -> dict[str, Any]:
@@ -208,17 +215,17 @@ async def _try_adaptive_vlm_page(
 ) -> tuple[str, str]:
     """Level 2 adaptive VLM page transcription into KaTeX Markdown."""
     if not png_bytes:
-        return "", ""
+        return "", "undecodable"
     try:
         from deeptutor.services.llm.vision_bridge import resolve_vision_client
 
         client, source_tag = resolve_vision_client()
     except Exception as exc:  # noqa: BLE001
         logger.debug("Adaptive VLM resolution failed (%s): %s", type(exc).__name__, exc)
-        return "", ""
+        return "", "temporary_failure"
 
     if client is None:
-        return "", ""
+        return "", "engine_unavailable"
 
     zh = str(language or "en").lower().startswith("zh")
     sys_p = (
@@ -285,6 +292,7 @@ async def _try_adaptive_vlm_page(
             text = str(raw or "").strip()
             if text:
                 return text, model_name
+            return "", "blank"
         except (TimeoutError, asyncio.TimeoutError) as exc:
             err_desc = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
             logger.warning(
@@ -305,7 +313,7 @@ async def _try_adaptive_vlm_page(
                 err_desc,
             )
             break
-    return "", ""
+    return "", "temporary_failure"
 
 
 def stop_loss_message(filename: str, *, language: str = "en") -> str:
@@ -350,25 +358,28 @@ async def _recognize_single_page(
     *,
     language: str = "en",
     timeout_sec: float = 45.0,
+    allow_vlm: bool = True,
 ) -> tuple[str, str]:
     """Render 1 PDF page and run Level 1 (local OCR) -> Level 2 (adaptive VLM)."""
     try:
         from deeptutor.reading.vision_ocr import render_pdf_page_png
     except ImportError:
-        return "", ""
+        return "", "undecodable"
 
     try:
         png_bytes = await asyncio.to_thread(render_pdf_page_png, pdf_path, locator, dpi=125)
     except Exception as exc:  # noqa: BLE001
         logger.debug("Render page %s failed (%s): %s", locator, type(exc).__name__, exc)
-        return "", ""
+        return "", "undecodable"
     if not png_bytes:
-        return "", ""
+        return "", "undecodable"
 
     text, eng = await asyncio.to_thread(_try_local_ocr_sync, png_bytes, language=language)
     if text:
         return text, eng
 
+    if not allow_vlm:
+        return "", "budget_exhausted" if eng == "engine_unavailable" else eng
     vlm_text, vlm_model = await _try_adaptive_vlm_page(
         png_bytes,
         language=language,
@@ -377,7 +388,68 @@ async def _recognize_single_page(
     if vlm_text:
         return vlm_text, f"vlm:{vlm_model}"
 
+    if vlm_model == "engine_unavailable":
+        return "", eng or "temporary_failure"
+    return "", vlm_model or "temporary_failure"
+
+
+async def _probe_missing_page(
+    path, locator, *, identity, revision, state, key, language, deadline,
+    per_page_timeout, failures, event_sink, allow_vlm=True,
+):
+    """Called only AFTER cache lookup, including after a sibling stops probing."""
+    page_key = (identity, revision, locator)
+    prior = state.setdefault("scanned_page_failures", {}) if isinstance(state, dict) else {}
+    if _has_stop_loss(state, key):
+        failures[locator] = "engine_unavailable"
+        return "", ""
+    if page_key in prior:
+        failures[locator] = prior[page_key]
+        return "", ""
+    remaining = deadline - time.monotonic()
+    if remaining < 5.0 or per_page_timeout <= 0:
+        failures[locator] = "budget_exhausted"
+        return "", ""
+    await _emit_bridge_progress(
+        event_sink, f"正在识别扫描页第 {locator} 页…" if language.lower().startswith("zh")
+        else f"Running OCR on scanned page {locator}…",
+    )
+    timeout = min(float(per_page_timeout), remaining)
+    try:
+        text, result = await asyncio.wait_for(
+            _recognize_single_page(
+                path, locator, language=language, timeout_sec=timeout,
+                **({} if allow_vlm else {"allow_vlm": False}),
+            ), timeout=timeout,
+        )
+    except TimeoutError:
+        text, result = "", "budget_exhausted" if timeout == remaining else "temporary_failure"
+    except Exception:
+        text, result = "", "temporary_failure"
+    if text:
+        return text, result
+    reason = result or "temporary_failure"
+    failures[locator] = reason
+    if reason == "engine_unavailable":
+        _record_stop_loss(state, key)
+    elif reason != "budget_exhausted" and len(prior) < 128:
+        prior[page_key] = reason
     return "", ""
+
+
+def _bridge_result(recovered, engine, failures, stopped_before, filename, language):
+    unavailable = "engine_unavailable" in failures.values()
+    return ScannedBridgeResult(
+        recovered_pages=recovered, engine=engine, page_failures=failures,
+        scanned_pdf_no_text_layer=bool(failures) and not recovered,
+        no_further_page_reads=unavailable, stop_loss_triggered=unavailable,
+        stop_loss_short_circuit=unavailable and stopped_before,
+        message=stop_loss_message(filename, language=language) if unavailable else (
+            ("本次未能识别指定页，可查看其他页面。" if language.lower().startswith("zh")
+             else "No text recovered on the requested page. Other pages may still be readable.")
+            if failures and not recovered else ""
+        ),
+    )
 
 
 async def bridge_scanned_reading_pages(
@@ -391,6 +463,7 @@ async def bridge_scanned_reading_pages(
     per_page_timeout_sec: float = 45.0,
     max_total_seconds: float = 65.0,
     event_sink: Any | None = None,
+    allow_vlm: bool = True,
 ) -> ScannedBridgeResult:
     """On-demand OCR/VLM bridge for empty/scanned pages in ``ReadingStore``."""
     try:
@@ -401,18 +474,13 @@ async def bridge_scanned_reading_pages(
 
     filename = getattr(manifest, "filename", "") or material_id
     state_key = f"reading:{material_id}"
-    if _has_stop_loss(binding_state, state_key):
-        return ScannedBridgeResult(
-            scanned_pdf_no_text_layer=True,
-            no_further_page_reads=True,
-            stop_loss_triggered=True,
-            message=stop_loss_message(filename, language=language),
-        )
+    stopped_before = _has_stop_loss(binding_state, state_key)
+    failures: dict[int, str] = {}
 
     if raw_pdf is None or not raw_pdf.is_file() or raw_pdf.suffix.lower() != ".pdf":
         return ScannedBridgeResult()
 
-    targets = [int(loc) for loc in locators if int(loc) >= 1][:max_pages]
+    targets = list(dict.fromkeys(int(loc) for loc in locators if int(loc) >= 1))[:max(0, max_pages)]
     if not targets:
         return ScannedBridgeResult()
 
@@ -433,22 +501,9 @@ async def bridge_scanned_reading_pages(
             cache = None
 
     source_hash = str(getattr(manifest, "source_hash", "") or material_id)
-    zh = str(language or "en").lower().startswith("zh")
-    deadline = time.monotonic() + max(5.0, float(max_total_seconds))
+    deadline = time.monotonic() + max(0.0, float(max_total_seconds))
 
-    for idx, loc in enumerate(targets):
-        if _has_stop_loss(binding_state, state_key):
-            if not recovered:
-                return ScannedBridgeResult(
-                    recovered_pages={},
-                    engine="none",
-                    scanned_pdf_no_text_layer=True,
-                    no_further_page_reads=True,
-                    stop_loss_triggered=True,
-                    message=stop_loss_message(filename, language=language),
-                )
-            break
-
+    for loc in targets:
         # Check SQLite VisionOcrCache before running OCR/VLM
         cached_md = ""
         if cache is not None:
@@ -475,37 +530,13 @@ async def bridge_scanned_reading_pages(
             recovered[loc] = cached_md
             continue
 
-        remaining = deadline - time.monotonic()
-        if recovered and remaining < 5.0:
-            break
-
-        await _emit_bridge_progress(
-            event_sink,
-            (
-                f"正在识别扫描页第 {loc} 页（{idx + 1}/{len(targets)}）..."
-                if zh
-                else f"Running OCR on scanned page {loc} ({idx + 1}/{len(targets)})..."
-            ),
-        )
-        page_timeout = min(float(per_page_timeout_sec), max(5.0, remaining))
-        text, eng = await _recognize_single_page(
-            raw_pdf,
-            loc,
-            language=language,
-            timeout_sec=page_timeout,
+        text, eng = await _probe_missing_page(
+            raw_pdf, loc, identity=material_id, revision=manifest.revision,
+            state=binding_state, key=state_key, language=language, deadline=deadline,
+            per_page_timeout=per_page_timeout_sec, failures=failures, event_sink=event_sink,
+            allow_vlm=allow_vlm,
         )
         if not text:
-            # 1-probe stop-loss on first uncached page failure
-            if idx == 0 and not recovered:
-                _record_stop_loss(binding_state, state_key)
-                return ScannedBridgeResult(
-                    recovered_pages={},
-                    engine="none",
-                    scanned_pdf_no_text_layer=True,
-                    no_further_page_reads=True,
-                    stop_loss_triggered=True,
-                    message=stop_loss_message(filename, language=language),
-                )
             continue
 
         engine_used = eng
@@ -529,7 +560,7 @@ async def bridge_scanned_reading_pages(
             except Exception:
                 pass
 
-    return ScannedBridgeResult(recovered_pages=recovered, engine=engine_used)
+    return _bridge_result(recovered, engine_used, failures, stopped_before, filename, language)
 
 
 async def bridge_scanned_kb_pages(
@@ -546,22 +577,19 @@ async def bridge_scanned_kb_pages(
     per_page_timeout_sec: float = 45.0,
     max_total_seconds: float = 65.0,
     event_sink: Any | None = None,
+    revision: int | None = None,
+    allow_vlm: bool = True,
 ) -> ScannedBridgeResult:
     """On-demand OCR/VLM bridge for empty/scanned KB PDF pages."""
     filename = pdf_path.name if pdf_path else "document.pdf"
     key = state_key or f"kb:{source_digest or filename}"
-    if _has_stop_loss(stop_loss_state, key):
-        return ScannedBridgeResult(
-            scanned_pdf_no_text_layer=True,
-            no_further_page_reads=True,
-            stop_loss_triggered=True,
-            message=stop_loss_message(filename, language=language),
-        )
+    stopped_before = _has_stop_loss(stop_loss_state, key)
+    failures: dict[int, str] = {}
 
     if not pdf_path or not pdf_path.is_file() or (not is_pdf and pdf_path.suffix.lower() != ".pdf"):
         return ScannedBridgeResult()
 
-    targets = [int(p) for p in page_numbers if int(p) >= 1][:max_pages]
+    targets = list(dict.fromkeys(int(p) for p in page_numbers if int(p) >= 1))[:max(0, max_pages)]
     if not targets:
         return ScannedBridgeResult()
 
@@ -582,22 +610,9 @@ async def bridge_scanned_kb_pages(
 
     recovered: dict[int, str] = {}
     engine_used = "none"
-    zh = str(language or "en").lower().startswith("zh")
-    deadline = time.monotonic() + max(5.0, float(max_total_seconds))
+    deadline = time.monotonic() + max(0.0, float(max_total_seconds))
 
-    for idx, pno in enumerate(targets):
-        if _has_stop_loss(stop_loss_state, key):
-            if not recovered:
-                return ScannedBridgeResult(
-                    recovered_pages={},
-                    engine="none",
-                    scanned_pdf_no_text_layer=True,
-                    no_further_page_reads=True,
-                    stop_loss_triggered=True,
-                    message=stop_loss_message(filename, language=language),
-                )
-            break
-
+    for pno in targets:
         if lookup_cached_page_ocr is not None and cache_root is not None and source_digest:
             try:
                 hit = await asyncio.to_thread(lookup_cached_page_ocr, cache_root, source_digest, pno)
@@ -608,36 +623,13 @@ async def bridge_scanned_kb_pages(
             except Exception:
                 pass
 
-        remaining = deadline - time.monotonic()
-        if recovered and remaining < 5.0:
-            break
-
-        await _emit_bridge_progress(
-            event_sink,
-            (
-                f"正在识别扫描页第 {pno} 页（{idx + 1}/{len(targets)}）..."
-                if zh
-                else f"Running OCR on scanned page {pno} ({idx + 1}/{len(targets)})..."
-            ),
-        )
-        page_timeout = min(float(per_page_timeout_sec), max(5.0, remaining))
-        text, eng = await _recognize_single_page(
-            pdf_path,
-            pno,
-            language=language,
-            timeout_sec=page_timeout,
+        text, eng = await _probe_missing_page(
+            pdf_path, pno, identity=source_digest or key, revision=revision,
+            state=stop_loss_state, key=key, language=language, deadline=deadline,
+            per_page_timeout=per_page_timeout_sec, failures=failures, event_sink=event_sink,
+            allow_vlm=allow_vlm,
         )
         if not text:
-            if idx == 0 and not recovered:
-                _record_stop_loss(stop_loss_state, key)
-                return ScannedBridgeResult(
-                    recovered_pages={},
-                    engine="none",
-                    scanned_pdf_no_text_layer=True,
-                    no_further_page_reads=True,
-                    stop_loss_triggered=True,
-                    message=stop_loss_message(filename, language=language),
-                )
             continue
 
         engine_used = eng
@@ -656,7 +648,7 @@ async def bridge_scanned_kb_pages(
             except Exception:
                 pass
 
-    return ScannedBridgeResult(recovered_pages=recovered, engine=engine_used)
+    return _bridge_result(recovered, engine_used, failures, stopped_before, filename, language)
 
 
 __all__ = [

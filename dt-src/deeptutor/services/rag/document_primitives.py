@@ -107,7 +107,13 @@ def scoped_documents(hub, scope):
     )
     with hub.connect(read_only=True) as con:
         rows = con.execute(
-            """SELECT d.doc_id,d.filename,d.active_rev FROM documents d WHERE
+            """SELECT d.doc_id,d.filename,d.active_rev,
+                      CASE WHEN json_extract(m.metadata_json,'$.unit')='page' THEN 'physical_page'
+                           ELSE coalesce(json_extract(m.metadata_json,'$.unit'),
+                                         json_extract(m.metadata_json,'$.locator_kind'),
+                                         CASE WHEN lower(d.filename) LIKE '%.pdf' THEN 'physical_page' END)
+                      END AS locator_kind
+               FROM documents d LEFT JOIN ir_source_meta m ON m.doc_id=d.doc_id WHERE
             EXISTS(SELECT 1 FROM collection_documents c WHERE c.doc_id=d.doc_id AND c.collection_kind=? AND c.collection_id IN(SELECT value FROM json_each(?)))
             AND (? IS NULL OR d.doc_id IN(SELECT value FROM json_each(?)) OR EXISTS(SELECT 1 FROM doc_aliases a WHERE a.doc_id=d.doc_id AND a.alias IN(SELECT value FROM json_each(?))))
             AND (? IS NULL OR d.doc_id IN(SELECT value FROM json_each(?)) OR d.filename IN(SELECT value FROM json_each(?)) OR EXISTS(SELECT 1 FROM doc_aliases a WHERE a.doc_id=d.doc_id AND a.alias IN(SELECT value FROM json_each(?))))
@@ -127,7 +133,8 @@ def scoped_documents(hub, scope):
                 published,
             ),
         ).fetchall()
-        docs = {r["doc_id"]: dict(r) for r in rows}
+        docs = {r["doc_id"]: dict(r) for r in rows
+                if not (scope.page_window and r["locator_kind"] == "section")}
         if not docs:
             return docs
 
@@ -240,9 +247,16 @@ def read_source(
     }
     if docs[doc].get("doc_role"):
         out["doc_role"] = docs[doc]["doc_role"]
+    kind = row.get("locator_kind") or docs[doc].get("locator_kind")
+    if kind:
+        out["locator_kind"] = kind
     if str(docs[doc]["filename"]).lower().endswith(".pdf"):
-        out["physical_page"] = page
-        out["page"] = page
+        out["locator_kind"] = kind or "physical_page"  # pre-unit legacy PDF
+        physical = row.get("physical_page", page if out["locator_kind"] == "physical_page" else None)
+        out["physical_page"] = physical
+        if physical is None:
+            return out
+        out["page"] = physical
         if row.get("page_label"):
             out["page_label"] = row["page_label"]
     if include_visuals and hasattr(hub, "page_blocks"):
@@ -259,17 +273,64 @@ def read_source(
     return out
 
 
+def _table_width(line):
+    line = line.strip()
+    if line.count("|") >= 2:
+        return len(line.strip("|").split("|"))
+    if "<tr" in line.lower():
+        return len(re.findall(r"<t[dh]\b", line, re.I))
+    return 0
+
+
+def link_table_neighbors(hub, scope, docs, sources, *, full_pages=False):
+    """Link only adjacent table edges. No new hit, OCR request or larger page grant."""
+    low, high = scope.page_window or (1, 2**31 - 1)
+    pages = {(r["doc_id"], r["locator"]): r.get("evidence_text", "")
+             for r in sources if full_pages and "doc_id" in r and "locator" in r}
+    probes = 0
+
+    def page_text(doc, loc):
+        nonlocal probes
+        if (doc, loc) not in pages and probes < 4:
+            probes += 1
+            row = read_source(hub, docs, doc, loc, full_page=True)
+            pages[doc, loc] = row["evidence_text"] if row else ""
+        return pages.get((doc, loc), "").strip()
+
+    for row in sources:
+        doc, loc = row.get("doc_id"), row.get("locator")
+        if doc not in docs or not row.get("physical_page") or not isinstance(loc, int):
+            continue
+        snippet = row.get("evidence_text") or ""
+        if "|" not in snippet and "<tr" not in snippet.lower():
+            continue
+        lines = page_text(doc, loc).splitlines()
+        if not lines:
+            continue
+        for step, edge in ((-1, lines[0]), (1, lines[-1])):
+            neighbor = loc + step
+            width = _table_width(edge)
+            if width < 2 or not low <= neighbor <= high:
+                continue
+            other = page_text(doc, neighbor).splitlines()
+            if other and _table_width(other[-1 if step < 0 else 0]) == width:
+                key = "previous" if step < 0 else "next"
+                row.setdefault("table_neighbors", {})[key] = neighbor
+
+
 def doc_read(hub, scope, doc_id, start_locator, end_locator=None, *, include_visuals=False):
     docs = scoped_documents(hub, scope)
     if doc_id not in docs:
         return []
     lo, hi = scope.page_window or (1, 2**31 - 1)
     start, end = max(lo, int(start_locator)), min(hi, int(end_locator or start_locator))
-    return [
+    sources = [
         r
         for p in range(start, min(end, start + 23) + 1)
         if (r := read_source(hub, docs, doc_id, p, include_visuals=include_visuals, full_page=True))
     ]
+    link_table_neighbors(hub, scope, docs, sources, full_pages=True)
+    return sources
 
 
 async def doc_search(router, scope, query, *, budget=None):

@@ -1645,10 +1645,7 @@ class KbFilesTool(_PromptHintsMixin, BaseTool):
             )
 
         if action == "read_pages":
-            from deeptutor.reading.scanned_page_bridge import (
-                bridge_scanned_kb_pages,
-                stop_loss_message,
-            )
+            from deeptutor.reading.scanned_page_bridge import bridge_scanned_kb_pages
             from deeptutor.services.llm.vision_bridge import primary_llm_supports_vision
             from deeptutor.services.rag.source_pages import _resolve_reading_cache_root
             from deeptutor.services.rag.source_visuals import source_file
@@ -1661,26 +1658,7 @@ class KbFilesTool(_PromptHintsMixin, BaseTool):
                 raise ValueError("end_page must be an integer >= start_page.")
 
             state_key = f"kb:{kb_name}:{source_path}"
-            probed_set = stop_state.get("scanned_no_text_probed")
-            if (
-                source_path.lower().endswith(".pdf")
-                and isinstance(probed_set, set)
-                and state_key in probed_set
-            ):
-                return ToolResult(
-                    content=stop_loss_message(source_path, language=language),
-                    metadata={
-                        "action": "read_pages",
-                        "kb_name": kb_name,
-                        "source_path": source_path,
-                        "start_page": raw_start,
-                        "end_page": raw_end or raw_start,
-                        "scanned_pdf_no_text_layer": True,
-                        "no_further_page_reads": True,
-                        "stop_loss_triggered": True,
-                        "stop_loss_short_circuit": True,
-                    },
-                )
+            page_failures = {}
 
             raw_vision_flag = kwargs.get("_vision_supported")
             vision_supported = (
@@ -1722,8 +1700,10 @@ class KbFilesTool(_PromptHintsMixin, BaseTool):
                     language=language,
                     state_key=state_key,
                     stop_loss_state=stop_state,
+                    allow_vlm=not attached_visual_set,
                     event_sink=kwargs.get("event_sink"),
                 )
+                page_failures = bridge.page_failures
                 if bridge.recovered_pages:
                     bridge_engine = bridge.engine
                     for row in info["pages"]:
@@ -1749,8 +1729,10 @@ class KbFilesTool(_PromptHintsMixin, BaseTool):
                             "chars_truncated": info["chars_truncated"],
                             "visual_on_hit_pages": [],
                             "scanned_pdf_no_text_layer": True,
-                            "no_further_page_reads": True,
-                            "stop_loss_triggered": True,
+                            "no_further_page_reads": bridge.no_further_page_reads,
+                            "stop_loss_triggered": bridge.stop_loss_triggered,
+                            "stop_loss_short_circuit": bridge.stop_loss_short_circuit,
+                            "page_failures": page_failures,
                         },
                     )
 
@@ -1785,6 +1767,12 @@ class KbFilesTool(_PromptHintsMixin, BaseTool):
                     "page_range_clamped": info["page_range_clamped"],
                     "chars_truncated": info["chars_truncated"],
                     **({"ocr_bridge_engine": bridge_engine} if bridge_engine else {}),
+                    "page_failures": page_failures,
+                    "page_evidence": [
+                        {"locator": p["page"], "has_text": bool(str(p.get("text") or "").strip()),
+                         "has_image": p["page"] in attached_visual_set, "failure": page_failures.get(p["page"])}
+                        for p in info["pages"]
+                    ],
                     "visual_on_hit_pages": [
                         {"document_key": source_path, "page": pno}
                         for pno in info["attached_page_images"]

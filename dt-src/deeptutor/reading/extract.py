@@ -107,6 +107,11 @@ class Extraction:
     page_labels: tuple[str, ...] = ()
 
     @property
+    def locator_kind(self) -> str:
+        """Only page-aligned extractions can identify PDF sheets by ordinal."""
+        return "physical_page" if self.unit == "page" else self.unit
+
+    @property
     def needs_vision_ocr_pages(self) -> tuple[int, ...]:
         return tuple(sorted(set(self.scan_empty_pages + self.garbled_text_pages + self.formula_review_pages)))
 

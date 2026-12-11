@@ -647,7 +647,7 @@ async def unified_book_ingest(
     )
     searchable_text_ratio = compute_searchable_text_ratio(extraction.units)
 
-    # 2. Smart TOC extraction for scanned PDFs without bookmarks or parse_cache
+    # 2. Judge the effective extraction even when a cached parse was reused.
     toc_source: TocSource = "none"
     printed_page_offset: int | None = None
     smart_entries: list[SmartTocEntryPayload] = []
@@ -663,12 +663,13 @@ async def unified_book_ingest(
         smart_entries = _outline_to_smart_entries(
             extraction.outline, len(extraction.units), existing_ir_rows=existing_ir_rows
         )
-    elif not parse_cache_reused and is_scanned_without_toc(extraction):
+    elif is_scanned_without_toc(extraction):
         try:
             smart_res = await extract_smart_toc(
                 path,
                 extraction,
                 vision_client=vision_client,
+                allow_client_resolution=False,  # automatic ingest requires an explicit client
                 offset_probe_fn=offset_probe_fn,
             )
         except Exception as exc:  # noqa: BLE001

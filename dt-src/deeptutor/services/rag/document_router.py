@@ -19,6 +19,7 @@ from .document_primitives import (
     RetrievalScope,
     TurnRetrievalBudget,
     doc_outline,
+    link_table_neighbors,
     read_source,
     scoped_documents,
 )
@@ -157,6 +158,8 @@ class DocumentRetrievalRouter:
         pages = []
         term = ""
         if (m := _PAGE.search(query)) and len(docs) == 1:
+            if next(iter(docs.values())).get("locator_kind") == "section":
+                return []
             lo = int(m[1] or m[3])
             hi = int(m[2] or m[4] or lo)
             pages = [(next(iter(docs)), p) for p in range(max(lo, low), min(hi, high, lo + 23) + 1)]
@@ -718,7 +721,11 @@ class DocumentRetrievalRouter:
             doc, start, end = target
             filename = docs[doc]["filename"]
             end = min(end, start + 3, page_counts.get(doc) or 0)
+            meta = meta_by_doc[doc]
+            uncalibrated = (meta.get("toc_source") == "vision_smart_toc"
+                            and meta.get("printed_page_offset") is None)
             if (1 <= start <= end and filename.lower().endswith(".pdf")
+                    and (requested_pages is not None or not uncalibrated)
                     and meta_by_doc[doc].get("unit", "page") == "page"
                     and sum(d["filename"] == filename for d in docs.values()) == 1):
                 next_call = {
@@ -808,6 +815,7 @@ class DocumentRetrievalRouter:
             sources = self._structured(scope, docs, query)
             # A specific page request cannot be answered from a different authorized page.
             if sources or (len(docs) == 1 and _PAGE.search(query)):
+                link_table_neighbors(self.hub, scope, docs, sources[:scope.top_k])
                 return RetrievalBundle(0, sources[: scope.top_k])
 
             granted = set(docs)
@@ -888,6 +896,7 @@ class DocumentRetrievalRouter:
                 bundle_notes: list[dict],
                 fallback_reason: str | None = None,
             ) -> RetrievalBundle:
+                link_table_neighbors(self.hub, scope, docs, bundle_sources)
                 if cache is not None and cache_key is not None and bundle_sources:
                     cache.put(cache_key, stage=bundle_stage, sources=bundle_sources)
                 return RetrievalBundle(bundle_stage, bundle_sources, bundle_notes, fallback_reason=fallback_reason)
