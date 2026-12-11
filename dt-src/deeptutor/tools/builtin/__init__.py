@@ -1815,6 +1815,8 @@ class WebSearchTool(_PromptHintsMixin, BaseTool):
         from deeptutor.tools.web_search import web_search
 
         query = kwargs.get("query", "")
+        if not isinstance(query, str) or not query.strip():
+            return ToolResult(content="A non-empty search query is required.", success=False)
         output_dir = kwargs.get("output_dir")
         verbose = kwargs.get("verbose", False)
         result = await asyncio.to_thread(
@@ -1822,6 +1824,10 @@ class WebSearchTool(_PromptHintsMixin, BaseTool):
             query=query,
             output_dir=output_dir,
             verbose=verbose,
+            **{name: kwargs[name] for name in (
+                "time_range", "date_from", "date_to", "language", "region",
+                "site", "include_domains", "exclude_domains", "freshness",
+            ) if name in kwargs},
         )
 
         if isinstance(result, dict):

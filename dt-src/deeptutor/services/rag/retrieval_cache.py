@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 import copy
+import re
 from pathlib import Path
 import threading
 import time
@@ -31,8 +32,12 @@ RetrievalCacheKey = tuple[
 
 
 def normalize_cache_query(query: str) -> str:
-    """Normalize whitespace and case for hot-book retrieval cache keys."""
-    return " ".join((query or "").split()).casefold()
+    """Normalize plain prose only. Keep exact phrases, operators and qualifiers."""
+    raw = (query or "").strip()
+    prose = raw[:-1].rstrip() if raw.endswith(("?", "？")) else raw
+    if not re.fullmatch(r"[^\W\d_]+(?:\s+[^\W\d_]+)*", prose):
+        return raw
+    return " ".join(prose.split()).casefold()
 
 
 def resolve_cache_owner_id() -> str | None:

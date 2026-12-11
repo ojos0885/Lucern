@@ -330,66 +330,85 @@ class DocumentRetrievalRouter:
             if not grounded_pool:
                 return []
 
-            # Evaluate statistical abstention once across the full Top-5 candidate pool
-            # with model-family Z-score, dual-channel overlap, and FTS5 smoothed IDF (ADR-FLYWHEEL-V2 B1).
             from .abstention_calibrator import score_abstention_probability
             from .fts_chunks import FtsHit
 
-            top5 = grounded_pool[:5]
-            any_lex_supported = any(
-                _supported(query, FtsHit(h.doc_id, h.locator, k, txt, cosine.get(k, 0)))
-                for k, h, txt in top5
-            )
-            dense_sorted = sorted(
-                (h for h in vector if h.doc_id in docs and h.chunk_id),
-                key=lambda item: -float(item.score or 0.0),
-            )[:5]
-            lex_sorted = sorted(
-                (h for h in lexical if h.doc_id in docs and h.chunk_id),
-                key=lambda item: -float(item.score or 0.0),
-            )[:5]
-            embedder_model = ""
-            try:
-                from deeptutor.services.embedding.config import get_embedding_config
+            # Calibrate each embedding space independently. Do not let a good
+            # lexical match or a high cosine in one model admit another group.
+            groups = defaultdict(list)
+            group_by_chunk = {}
+            doc_groups = defaultdict(set)
+            for key, hit, _ in grounded_pool:
+                if key in cosine:
+                    meta = getattr(hit, "metadata", None) or {}
+                    # A visual hit cites its parent text chunk. That text is not
+                    # the embedded image: its term overlap cannot calibrate the
+                    # image. Use the existing uncalibrated guard when no image
+                    # model is installed, and still verify the asset below.
+                    mode = "image" if meta.get("asset_sha256") else "hybrid"
+                    group = (meta.get("embedding_signature", ""), meta.get("embedder_model", ""), mode)
+                    group_by_chunk[key] = group
+                    if mode == "hybrid":
+                        doc_groups[hit.doc_id].add(group)
+            for item in grounded_pool:
+                key, hit, _ = item
+                group = group_by_chunk.get(key)
+                if group is None and len(doc_groups[hit.doc_id]) == 1:
+                    group = next(iter(doc_groups[hit.doc_id]))
+                groups[group].append(item)
 
-                embedder_model = str(getattr(get_embedding_config(), "model", "") or "")
-            except Exception:
-                embedder_model = ""
-            idf_weights = None
+            weights = None
             if hasattr(self.fts, "idf_weights_for_terms"):
                 try:
-                    idf_weights = self.fts.idf_weights_for_terms(query)
+                    weights = self.fts.idf_weights_for_terms(query)
                 except Exception:
-                    idf_weights = None
-            cal_verdict = None
-            if dense_sorted:
-                cal_verdict = score_abstention_probability(
+                    pass
+
+            rejected = set()
+            calibrated = set()
+            for group, pool in groups.items():
+                if group is None:
+                    continue
+                keys = {k for k, _, _ in pool}
+                dense_ids = sorted((k for k in keys if k in cosine), key=lambda k: (-cosine[k], k))[:5]
+                if not dense_ids:
+                    continue
+                lex = sorted(
+                    (h for h in lexical if h.chunk_id in keys and h.doc_id in docs),
+                    key=lambda h: -float(h.score or 0.0),
+                )[:5]
+                top5 = pool[:5]
+                first = top5[0][0]
+                verdict = score_abstention_probability(
                     query,
-                    [
-                        {
-                            "text": txt,
-                            "score": cosine.get(k, scores.get(k, 0.0)),
-                            "metadata": {"doc_id": h.doc_id, "document_key": h.doc_id},
-                        }
-                        for k, h, txt in top5
-                    ],
-                    mode="hybrid",
-                    embedder_model=embedder_model,
-                    dense_scores=[float(h.score) for h in dense_sorted if h.score is not None],
-                    dense_top5_ids=[h.chunk_id for h in dense_sorted],
-                    lex_top5_ids=[h.chunk_id for h in lex_sorted],
-                    rrf_top1=scores.get(top5[0][0], 0.0),
-                    lex_bm25_top1=float(lex_sorted[0].score) if lex_sorted and lex_sorted[0].score is not None else None,
-                    idf_weights=idf_weights,
+                    [{"text": text, "score": cosine.get(k, scores[k]),
+                      "metadata": {"doc_id": hit.doc_id, "document_key": hit.doc_id}}
+                     for k, hit, text in top5],
+                    mode=group[2],
+                    embedder_model=group[1],
+                    dense_scores=[float(cosine[k]) for k in dense_ids],
+                    dense_top5_ids=dense_ids,
+                    dense_rr_top1_cosine=cosine.get(first),
+                    lex_top5_ids=[h.chunk_id for h in lex],
+                    rrf_top1=scores[first],
+                    lex_bm25_top1=float(lex[0].score) if lex and lex[0].score is not None else None,
+                    idf_weights=weights,
                 )
-            if cal_verdict is not None and cal_verdict.get("abstain") and not any_lex_supported:
-                return []
+                if verdict is not None:
+                    calibrated.update(keys)
+                    if verdict.get("abstain") and not any(
+                        _supported(query, FtsHit(h.doc_id, h.locator, k, text, cosine.get(k, 0)))
+                        for k, h, text in top5
+                    ):
+                        rejected.update(keys)
 
             rows = []
             for key, hit, text in grounded_pool:
                 grounded = FtsHit(hit.doc_id, hit.locator, key, text, cosine.get(key, 0))
                 raw_cos = cosine.get(key, -1.0)
-                if cal_verdict is None and raw_cos < 0.72 and not _supported(query, grounded):
+                if key in rejected:
+                    continue
+                if key not in calibrated and raw_cos < 0.72 and not _supported(query, grounded):
                     continue
                 source = read_source(
                     self.hub,
@@ -411,6 +430,9 @@ class DocumentRetrievalRouter:
                         if visual is None or not (self.hub.root / "assets" / asset).is_file():
                             continue
                         source["image_name"], source["image_mime"] = visual
+                        source["image_sha256"] = asset
+                    if key in group_by_chunk:
+                        source["embedding_signature"], source["embedder_model"] = group_by_chunk[key][:2]
                     source.update(rrf_score=scores[key], cosine=cosine.get(key))
                     rows.append(source)
                 if len(rows) >= scope.top_k:
@@ -824,10 +846,6 @@ class DocumentRetrievalRouter:
             cache_key = None
             if cache is not None and hasattr(self.hub, "root"):
                 assets_dir = Path(self.hub.root) / "assets"
-                try:
-                    assets_mtime = assets_dir.stat().st_mtime_ns
-                except OSError:
-                    assets_mtime = None
                 cache_key = cache.build_key(
                     owner_id=owner_id,
                     hub_root=self.hub.root,
@@ -841,7 +859,7 @@ class DocumentRetrievalRouter:
                         scope.published_doc_ids,
                         tuple(sorted(scope.doc_roles)) if scope.doc_roles is not None else None,
                         scope.doc_role_overrides,
-                        assets_mtime,
+                        scope.collection_kind,
                     ),
                     mode=scope.mode_hint,
                     query=query,
@@ -857,7 +875,11 @@ class DocumentRetrievalRouter:
                                 "SELECT blob_sha256 FROM ir_assets WHERE doc_id=? AND locator=? AND name=?",
                                 (s.get("doc_id"), s.get("locator"), s.get("image_name")),
                             ).fetchone()
-                            if row is None or not (assets_dir / row[0]).is_file():
+                            if (
+                                row is None
+                                or row[0] != s.get("image_sha256")
+                                or not (assets_dir / row[0]).is_file()
+                            ):
                                 assets_valid = False
                                 break
                         if not assets_valid:
@@ -890,6 +912,8 @@ class DocumentRetrievalRouter:
             mode = scope.mode_hint
             macro = bool(_MACRO.search(query))
 
+            vector_fallback_reason: str | None = None
+
             def _cache_and_return(
                 bundle_stage: int,
                 bundle_sources: list[dict],
@@ -897,7 +921,8 @@ class DocumentRetrievalRouter:
                 fallback_reason: str | None = None,
             ) -> RetrievalBundle:
                 link_table_neighbors(self.hub, scope, docs, bundle_sources)
-                if cache is not None and cache_key is not None and bundle_sources:
+                fallback_reason = fallback_reason or vector_fallback_reason
+                if cache is not None and cache_key is not None and bundle_sources and not fallback_reason:
                     cache.put(cache_key, stage=bundle_stage, sources=bundle_sources)
                 return RetrievalBundle(bundle_stage, bundle_sources, bundle_notes, fallback_reason=fallback_reason)
 
@@ -924,7 +949,6 @@ class DocumentRetrievalRouter:
 
             stage = 1
             vector = []
-            vector_fallback_reason: str | None = None
             if scope.embedding_ready and self.vector_search and mode not in {"lexical", "tree"}:
                 async def _run_vector():
                     if inspect.iscoroutinefunction(self.vector_search):
@@ -949,7 +973,9 @@ class DocumentRetrievalRouter:
                 async def _guarded_vector():
                     nonlocal vector_fallback_reason
                     try:
-                        return await asyncio.wait_for(_run_vector(), timeout=_VECTOR_SOFT_TIMEOUT_SECONDS)
+                        hits = await asyncio.wait_for(_run_vector(), timeout=_VECTOR_SOFT_TIMEOUT_SECONDS)
+                        vector_fallback_reason = getattr(hits, "fallback_reason", None)
+                        return hits
                     except (asyncio.TimeoutError, TimeoutError):
                         vector_fallback_reason = "vector_soft_timeout"
                         return []

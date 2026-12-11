@@ -335,6 +335,18 @@ def _prepare_search_plan(
     return plan
 
 
+def _signed_hits(config, hits):
+    """Carry the query's actual vector space, never endpoint or credentials."""
+    from deeptutor.services.rag.embedding_signature import signature_from_config
+
+    signature = signature_from_config(config)
+    fingerprint = signature.hash()
+    for hit in hits:
+        yield replace(hit, metadata={
+            **hit.metadata, "embedder_model": signature.model, "embedding_signature": fingerprint,
+        })
+
+
 def _finalize_vector_results(results, *, top_k: int):
     ordered = sorted(results, key=lambda hit: (-hit.score, hit.chunk_id, hit.kb_id))
     unique = {}
@@ -345,6 +357,12 @@ def _finalize_vector_results(results, *, top_k: int):
             hit = replace(hit, chunk_id=source_id)
         unique.setdefault(hit.chunk_id, hit)
     return list(unique.values())[:top_k]
+
+
+class _DegradedHits(list):
+    """Keep the list contract while signalling partial provider failure to caches."""
+
+    fallback_reason = "vector_unavailable"
 
 
 async def search_native_vectors_async(
@@ -365,15 +383,20 @@ async def search_native_vectors_async(
     if not plan:
         return []
 
+    degraded = False
+
     async def _search_group(config, candidates):
+        nonlocal degraded
         try:
             client = get_embedding_client(config)
             vecs = await client.embed([query], input_type="search_query")
             if not vecs:
+                degraded = True
                 return []
             vec = vecs[0]
             matching = [(pool, kb, docs) for pool, dim, kb, docs in candidates if len(vec) == dim]
             if not matching:
+                degraded = True
                 return []
             sem = asyncio.Semaphore(2)
 
@@ -391,9 +414,10 @@ async def search_native_vectors_async(
             batches = await asyncio.gather(*(_scan(pool, kb, docs) for pool, kb, docs in matching))
             merged = []
             for batch in batches:
-                merged.extend(batch)
+                merged.extend(_signed_hits(config, batch))
             return merged
         except (EmbeddingProviderError, httpx.TransportError, ConnectionError, TimeoutError, OSError) as exc:
+            degraded = True
             logger.warning(
                 "Native vector search degraded to lexical/FTS5 (fallback_reason=%s: %s)",
                 type(exc).__name__,
@@ -402,8 +426,8 @@ async def search_native_vectors_async(
             return []
 
     group_hits = await asyncio.gather(*(_search_group(cfg, cands) for cfg, cands in plan))
-    results = [hit for batch in group_hits for hit in batch]
-    return _finalize_vector_results(results, top_k=top_k)
+    results = _finalize_vector_results([hit for batch in group_hits for hit in batch], top_k=top_k)
+    return _DegradedHits(results) if degraded else results
 
 
 def search_native_vectors(
@@ -447,7 +471,7 @@ def search_native_vectors(
                         )
                     )
                 for task in tasks:
-                    results.extend(task.result())
+                    results.extend(_signed_hits(config, task.result()))
         return _finalize_vector_results(results, top_k=top_k)
 
     try:

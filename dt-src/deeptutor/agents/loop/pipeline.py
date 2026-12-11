@@ -196,7 +196,7 @@ def _rag_cache_bucket_key(kwargs: dict[str, Any]) -> tuple[Any, ...]:
             return ("set", frozenset(map(freeze, value)))
         return (type(value).__name__, repr(value))
 
-    return tuple(sorted((k, freeze(v)) for k, v in kwargs.items() if k != "query"))
+    return tuple(sorted((k, freeze(v)) for k, v in kwargs.items() if k not in {"query", "event_sink"}))
 
 
 def _rag_reorder_key(query, kwargs):
@@ -204,7 +204,7 @@ def _rag_reorder_key(query, kwargs):
         return ()
     if kwargs.get("scope") not in (None, "", "book", "all") or kwargs.get("_turn_page_window"):
         return ()
-    if any(k not in {"query", "mode", "scope", "kb_name"} and not k.startswith("_")
+    if any(k not in {"query", "mode", "scope", "kb_name", "event_sink"} and not k.startswith("_")
            for k, value in kwargs.items() if value is not None):
         return ()
     return _rag_query_tokens(query)
@@ -1515,6 +1515,7 @@ class AgenticLoopPipeline:
         stream: StreamBus | None = None,
         retrieve_meta: dict[str, Any] | None = None,
         context: UnifiedContext | None = None,
+        canonical_name: str | None = None,
     ) -> dict[str, Any]:
         from deeptutor.runtime.agentic import execute_tool_call
 
@@ -1528,6 +1529,7 @@ class AgenticLoopPipeline:
             registry=registry,
             tool_name=tool_name,
             tool_args=tool_args,
+            search_context=context if (canonical_name or tool_name) == "web_search" else None,
             stream=stream,
             source=self.event_source,
             stage=self.event_stage,
@@ -1710,6 +1712,8 @@ class AgenticLoopPipeline:
                 approved_exec["tool_name"],
                 approved_exec["exec_args"],
                 stream=stream,
+                context=context if approved_exec.get("canonical") == "web_search" else None,
+                canonical_name=approved_exec.get("canonical"),
             )
             exec_sources = exec_res.get("sources") or []
             if exec_sources:

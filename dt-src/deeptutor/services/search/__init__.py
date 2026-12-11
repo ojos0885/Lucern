@@ -198,6 +198,8 @@ def web_search(
     failures: list[str] = []
     response: WebSearchResponse | None = None
     supports_answer = False
+    from .turn import record_provider_attempt
+
     for candidate in attempts:
         candidate_kwargs = dict(provider_kwargs)
         if candidate != provider_name:
@@ -209,6 +211,7 @@ def web_search(
             if candidate_base_url:
                 candidate_kwargs["base_url"] = candidate_base_url
         try:
+            record_provider_attempt()
             response, supports_answer = _run_provider(candidate, query, candidate_kwargs)
         except Exception as exc:
             _logger.error(f"[{candidate}] Search failed: {exc}")

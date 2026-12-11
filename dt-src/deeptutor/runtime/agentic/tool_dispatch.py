@@ -264,7 +264,13 @@ async def dispatch_tool_calls(
     # stays intact for the next API call. Duplicate ``ask_user`` calls are
     # also hidden from the user-facing trace stream to avoid duplicate Ask
     # Me rows/cards during the live turn.
-    duplicate_of = _detect_duplicate_calls(prepared)
+    # Searches coalesce after each caller's authorization and validation. Keep
+    # one result and one call ID per request, including exact duplicates.
+    duplicate_of = {
+        i: primary for i, primary in _detect_duplicate_calls(prepared).items()
+        if context.active_capability not in (None, "", "chat", "deep_research")
+        or _resolve_tool_request(registry, prepared[i][1], raw_args[i])[0] != "web_search"
+    }
     suppress_ui_indices = {idx for idx in duplicate_of if prepared[idx][1] in PAUSE_LAST_TOOLS}
     per_tool_trace_meta = _build_per_tool_trace_meta(
         prepared,
@@ -419,6 +425,7 @@ async def dispatch_tool_calls(
             start_retrieval_message=start_retrieval_message,
             tool_error_message_factory=tool_error_message_factory,
             retrieve_label=retrieve_label,
+            search_context=context if canonical == "web_search" else None,
             tool_timeout=None if policy_exempt else tool_timeout,
             tool_max_retries=0 if policy_exempt else tool_max_retries,
         )
@@ -866,6 +873,7 @@ async def execute_tool_call(
     tool_error_message_factory: ToolErrorMessageFactory | None = None,
     tool_timeout: float | None = None,
     tool_max_retries: int = 0,
+    search_context: UnifiedContext | None = None,
 ) -> dict[str, Any]:
     """Run one tool, streaming its state (and any intermediate progress) into
     the tool's own sub-trace.
@@ -961,7 +969,12 @@ async def execute_tool_call(
                 )
 
     try:
-        result = await _execute_with_policy()
+        if search_context is not None:
+            from deeptutor.services.search.turn import execute_turn_search
+
+            result = await execute_turn_search(search_context, tool_args, _execute_with_policy)
+        else:
+            result = await _execute_with_policy()
         if status_meta is not None:
             await stream.progress(
                 (

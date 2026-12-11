@@ -633,12 +633,13 @@ def extract_abstention_features_28d(
         d2 = d_vals[1] if len(d_vals) >= 2 else d_vals[0]
         dense_margin_1_2_z = (d_vals[0] - d2) / sig_emb
         dense_margin_1_5_z = (d_vals[0] - d_vals[-1]) / sig_emb
-        rr_cos = (
-            float(dense_rr_top1_cosine)
+        # A lexical-only fusion winner has no observed cosine. Use the
+        # model-family mean (neutral Z) instead of borrowing another hit's score.
+        dense_rr_top1_cosine_z = (
+            (float(dense_rr_top1_cosine) - mu_emb) / sig_emb
             if isinstance(dense_rr_top1_cosine, (int, float)) and math.isfinite(dense_rr_top1_cosine)
-            else d_vals[0]
+            else 0.0
         )
-        dense_rr_top1_cosine_z = (rr_cos - mu_emb) / sig_emb
     else:
         dense_top1_z = 0.0
         dense_top3_mean_z = 0.0
