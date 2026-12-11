@@ -267,8 +267,10 @@ jobs:
           cp -f out/signed/*-Setup.exe out/
           node -e "import('./scripts/sign-windows.mjs').then(async m => { const fs = await import('node:fs'); const files = fs.readdirSync('out').filter(f => f.endsWith('-Setup.exe') || f.endsWith('-Portable.zip')).sort().map(f => 'out/' + f); await m.generateSha256Sums(files, 'out/SHA256SUMS.txt'); });"
 
-      - name: Attest the shipped desktop SBOM
+      - name: Attest the shipped desktop SBOM (attempt 1)
+        id: attest_sbom_1
         if: env.PUBLISH == 'true'
+        continue-on-error: true
         uses: actions/attest@v4
         with:
           subject-path: |
@@ -277,8 +279,70 @@ jobs:
             dt-src/apps/desktop/out/*-Portable.zip
           sbom-path: dt-src/apps/desktop/out/${{ steps.inventory.outputs.name }}
 
-      - name: Attest SLSA build provenance (GitHub Sigstore)
+      - name: Wait before SBOM attestation retry 2
+        if: env.PUBLISH == 'true' && steps.attest_sbom_1.outcome != 'success'
+        run: sleep 15
+
+      - name: Attest the shipped desktop SBOM (attempt 2)
+        id: attest_sbom_2
+        if: env.PUBLISH == 'true' && steps.attest_sbom_1.outcome != 'success'
+        continue-on-error: true
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            dt-src/apps/desktop/out/*.dmg
+            dt-src/apps/desktop/out/*-Setup.exe
+            dt-src/apps/desktop/out/*-Portable.zip
+          sbom-path: dt-src/apps/desktop/out/${{ steps.inventory.outputs.name }}
+
+      - name: Wait before SBOM attestation retry 3
+        if: env.PUBLISH == 'true' && steps.attest_sbom_1.outcome != 'success' && steps.attest_sbom_2.outcome != 'success'
+        run: sleep 30
+
+      - name: Attest the shipped desktop SBOM (attempt 3)
+        id: attest_sbom_3
+        if: env.PUBLISH == 'true' && steps.attest_sbom_1.outcome != 'success' && steps.attest_sbom_2.outcome != 'success'
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            dt-src/apps/desktop/out/*.dmg
+            dt-src/apps/desktop/out/*-Setup.exe
+            dt-src/apps/desktop/out/*-Portable.zip
+          sbom-path: dt-src/apps/desktop/out/${{ steps.inventory.outputs.name }}
+
+      - name: Attest SLSA build provenance (attempt 1)
+        id: attest_prov_1
         if: env.PUBLISH == 'true'
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            dt-src/apps/desktop/out/*.dmg
+            dt-src/apps/desktop/out/*-Setup.exe
+            dt-src/apps/desktop/out/*-Portable.zip
+
+      - name: Wait before provenance attestation retry 2
+        if: env.PUBLISH == 'true' && steps.attest_prov_1.outcome != 'success'
+        run: sleep 15
+
+      - name: Attest SLSA build provenance (attempt 2)
+        id: attest_prov_2
+        if: env.PUBLISH == 'true' && steps.attest_prov_1.outcome != 'success'
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            dt-src/apps/desktop/out/*.dmg
+            dt-src/apps/desktop/out/*-Setup.exe
+            dt-src/apps/desktop/out/*-Portable.zip
+
+      - name: Wait before provenance attestation retry 3
+        if: env.PUBLISH == 'true' && steps.attest_prov_1.outcome != 'success' && steps.attest_prov_2.outcome != 'success'
+        run: sleep 30
+
+      - name: Attest SLSA build provenance (attempt 3)
+        id: attest_prov_3
+        if: env.PUBLISH == 'true' && steps.attest_prov_1.outcome != 'success' && steps.attest_prov_2.outcome != 'success'
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
