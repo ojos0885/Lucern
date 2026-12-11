@@ -47,7 +47,7 @@ def test_validate_screenshot_accepts_png_and_rejects_non_images():
 def test_submit_user_feedback_archives_locally_and_builds_issue_handoff(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    monkeypatch.delenv("LUCERN_FEEDBACK_RELAY_URL", raising=False)
+    monkeypatch.setenv("LUCERN_FEEDBACK_RELAY_URL", "off")
     monkeypatch.delenv("LUCERN_FEEDBACK_GITHUB_TOKEN", raising=False)
     monkeypatch.setattr(
         "deeptutor.services.feedback_intake.feedback_storage_root",
@@ -75,3 +75,36 @@ def test_submit_user_feedback_archives_locally_and_builds_issue_handoff(
     local_dir = Path(res["local_dir"])
     assert (local_dir / "report.md").is_file()
     assert (local_dir / "screenshot-1.png").read_bytes() == TINY_PNG
+
+
+def test_submit_user_feedback_uses_default_relay_url(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    from deeptutor.services import feedback_intake
+
+    monkeypatch.delenv("LUCERN_FEEDBACK_RELAY_URL", raising=False)
+    monkeypatch.delenv("LUCERN_FEEDBACK_GITHUB_TOKEN", raising=False)
+    monkeypatch.setattr(feedback_intake, "feedback_storage_root", lambda: tmp_path)
+
+    captured: dict[str, object] = {}
+
+    async def fake_relay(relay_url: str, **kwargs):
+        captured["relay_url"] = relay_url
+        captured["shots"] = len(kwargs.get("screenshots") or [])
+        return True, "https://github.com/ojos0885/Lucern/blob/feedback/reports/2026-12/FB-test.md", ""
+
+    monkeypatch.setattr(feedback_intake, "_push_via_relay", fake_relay)
+
+    data_url = "data:image/png;base64," + base64.b64encode(TINY_PNG).decode("ascii")
+    res = asyncio.run(
+        submit_user_feedback(
+            category="bug",
+            title="默认中转直传测试",
+            description="验证默认使用已部署的 Cloudflare Worker 中转",
+            screenshots_raw=[{"filename": "shot.png", "data_url": data_url}],
+        )
+    )
+    assert captured["relay_url"] == feedback_intake.DEFAULT_FEEDBACK_RELAY_URL
+    assert captured["shots"] == 1
+    assert res["delivered"] == "remote_branch"
+    assert res["branch_url"].endswith("FB-test.md")

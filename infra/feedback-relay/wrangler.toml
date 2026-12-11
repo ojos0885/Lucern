@@ -1,0 +1,13 @@
+name = "lucern-feedback-relay"
+main = "worker.js"
+compatibility_date = "2026-12-11"
+workers_dev = true
+
+[vars]
+GITHUB_REPO = "ojos0885/Lucern"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true

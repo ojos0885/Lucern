@@ -34,9 +34,10 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_FEEDBACK_REPO = "ojos0885/Lucern"
 DEFAULT_FEEDBACK_BRANCH = "feedback"
+DEFAULT_FEEDBACK_RELAY_URL = "https://lucern-feedback-relay.lucern-relay.workers.dev"
 MAX_SCREENSHOTS = 3
 MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024  # 5 MiB per image
-MAX_REMOTE_SCREENSHOT_BYTES = 2 * 1024 * 1024  # 2 MiB for relay/GitHub dispatch payload
+MAX_REMOTE_SCREENSHOT_BYTES = 4 * 1024 * 1024  # 4 MiB per image for Cloudflare Worker / Contents API
 
 CATEGORY_LABELS_ZH = {
     "bug": "功能异常",
@@ -239,7 +240,7 @@ async def _push_via_relay(
     contact: str,
     diagnostics: dict[str, str],
     screenshots: list[ValidatedScreenshot],
-) -> tuple[bool, str]:
+) -> tuple[bool, str, str]:
     payload = {
         "feedback_id": feedback_id,
         "category": category,
@@ -258,14 +259,21 @@ async def _push_via_relay(
         ],
     }
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
+        async with httpx.AsyncClient(timeout=25.0) as client:
             res = await client.post(relay_url, json=payload)
             if 200 <= res.status_code < 300:
-                return True, ""
-            return False, f"HTTP {res.status_code}"
+                report_url = ""
+                try:
+                    data = res.json()
+                    if isinstance(data, dict):
+                        report_url = str(data.get("report_url") or data.get("branch_url") or "").strip()
+                except Exception:
+                    pass
+                return True, report_url, ""
+            return False, "", f"HTTP {res.status_code}"
     except Exception as exc:
         logger.warning("Feedback relay dispatch failed: %s", exc)
-        return False, str(exc)
+        return False, "", str(exc)
 
 
 async def _push_directly_to_github_branch(
@@ -423,11 +431,17 @@ async def submit_user_feedback(
     remote_url = branch_url
     remote_error = ""
 
-    relay_url = os.environ.get("LUCERN_FEEDBACK_RELAY_URL", "").strip()
+    raw_relay_env = os.environ.get("LUCERN_FEEDBACK_RELAY_URL")
+    if raw_relay_env is None:
+        relay_url = DEFAULT_FEEDBACK_RELAY_URL
+    elif raw_relay_env.strip().lower() in {"", "off", "false", "0", "none"}:
+        relay_url = ""
+    else:
+        relay_url = raw_relay_env.strip()
     gh_token = os.environ.get("LUCERN_FEEDBACK_GITHUB_TOKEN", "").strip()
 
     if relay_url:
-        ok, err = await _push_via_relay(
+        ok, report_url, err = await _push_via_relay(
             relay_url,
             feedback_id=feedback_id,
             category=norm_category,
@@ -439,6 +453,8 @@ async def submit_user_feedback(
         )
         if ok:
             delivered = "remote_branch"
+            if report_url:
+                remote_url = report_url
         else:
             remote_error = err
     elif gh_token:
