@@ -1,0 +1,499 @@
+export type SubjectId =
+  | "general"
+  | "j_math"
+  | "h_math"
+  | "u_calc"
+  | "u_linalg"
+  | "u_prob"
+  | "j_phys"
+  | "h_phys"
+  | "j_chem"
+  | "h_chem"
+  | "h_bio"
+  | "cs"
+  | "econ"
+  | "history"
+  | "law"
+  | "med";
+
+export type ArchetypeId =
+  | "brace_taxonomy"
+  | "axiom_derivation"
+  | "decision_router"
+  | "pathway_web"
+  | "contrast_matrix"
+  | "chrono_causal_lane";
+
+export type AspectTarget = "a4_landscape" | "a3_poster" | "infinite_canvas";
+
+export type NodeTier =
+  | "root"
+  | "pillar"
+  | "concept"
+  | "axiom"
+  | "law"
+  | "corollary"
+  | "decision"
+  | "species"
+  | "milestone"
+  | "example"
+  | "redline";
+
+export type ZoomLevel = "L1" | "L2" | "L3";
+
+export type AxisPosition =
+  | "center"
+  | "up_1"
+  | "up_2"
+  | "down_1"
+  | "down_2"
+  | "side_left"
+  | "side_right";
+
+export type EdgeKind =
+  | "brace_child"
+  | "derives_up"
+  | "derives_down"
+  | "decision_yes"
+  | "decision_no"
+  | "decision_branch"
+  | "transforms"
+  | "contrasts"
+  | "causal_next"
+  | "cross_link";
+
+export type HeatTier = "critical" | "warning" | "mastered" | "unreviewed";
+
+export type GroundingType =
+  | "verbatim_source"
+  | "ai_synthesis"
+  | "user_note"
+  | "mistake_record";
+
+export type FooterKind = "method_summary" | "contrast_strip" | "cram_redlines";
+
+export type CellTone = "high" | "low" | "neutral" | "accent";
+
+export type ClozeMode = "none" | "formulas" | "redlines" | "all";
+
+export type SourceRole = "textbook" | "slides" | "notes" | "mistakes";
+
+export interface SourceDescriptor {
+  materialId: string;
+  title?: string;
+  role: SourceRole;
+  authorityWeight?: number;
+  sourceSha256?: string;
+  unitCount?: number;
+}
+
+export interface SourceAnchor {
+  materialId: string;
+  locator?: number | null;
+  quote?: string;
+  groundingType: GroundingType;
+  matchScore?: number;
+  bboxNorm?: [number, number, number, number] | null;
+}
+
+export interface FigureCandidateAlternative {
+  locator: number;
+  bboxNorm: [number, number, number, number];
+  caption?: string;
+  score?: number;
+}
+
+export interface FigureCropRef {
+  track: "visual_asset" | "zero_vlm" | "vlm" | "user_manual" | "inline_svg_schematic";
+  assetId?: string;
+  materialId?: string;
+  locator?: number;
+  bboxNorm?: [number, number, number, number];
+  caption?: string;
+  figureLabel?: string;
+  confidence?: number;
+  placement?: "right_rail" | "inline_below" | "side_card";
+  candidateAlternatives?: FigureCandidateAlternative[];
+}
+
+export interface FormulaItem {
+  id: string;
+  label?: string;
+  latex: string;
+  isCoreLaw?: boolean;
+  hasTallFraction?: boolean;
+  clozeable?: boolean;
+  clozeMaskLatex?: string;
+  katexVerified?: boolean;
+  note?: string;
+}
+
+export interface MicroExampleBlock {
+  title?: string;
+  stem: string;
+  solutionSteps: string[];
+  keyResultLatex?: string;
+  sympyVerified?: "verified" | "not_applicable" | "flagged" | "skipped";
+  fromMistakeEntryId?: number | null;
+}
+
+export interface SmallMultiplesSlots {
+  features?: string[];
+  laws?: string[];
+  corollaries?: string[];
+  specialCases?: string[];
+  applications?: string[];
+}
+
+export interface ConditionBadge {
+  lines?: string[];
+  latex?: string;
+  clozeable?: boolean;
+}
+
+export interface RedlineBlock {
+  label?: string;
+  text: string;
+  latex?: string;
+  clozeable?: boolean;
+}
+
+export interface FsrsHydratedMetrics {
+  heatTier?: HeatTier;
+  avgRetrievability?: number | null;
+  examRetrievability?: number | null;
+  mistakeCount?: number;
+  dueCount?: number;
+  occlusionLapses?: number;
+  misconceptionTags?: string[];
+}
+
+export type ExamTag =
+  | "high_freq"
+  | "classroom_emphasis"
+  | "pitfall"
+  | "critical_boundary"
+  | "multi_process";
+
+export interface SheetNode {
+  id: string;
+  parentId?: string | null;
+  orderIndex?: number;
+  tier: NodeTier;
+  zoomLevel: ZoomLevel;
+  axisPosition?: AxisPosition;
+  laneId?: string;
+  title: string;
+  subtitle?: string;
+  conditionBadge?: ConditionBadge;
+  slots?: SmallMultiplesSlots;
+  formulas?: FormulaItem[];
+  redline?: RedlineBlock;
+  microExample?: MicroExampleBlock;
+  figureCrop?: FigureCropRef;
+  sourceAnchors?: SourceAnchor[];
+  examTags?: ExamTag[];
+  pinnedMistakeIds?: number[];
+  fsrsMetrics?: FsrsHydratedMetrics;
+}
+
+export interface SheetEdge {
+  id: string;
+  source: string;
+  target: string;
+  kind: EdgeKind;
+  conditionLabel?: string;
+  conditionLatex?: string;
+  bidirectional?: boolean;
+  clozeable?: boolean;
+}
+
+export interface ContrastMatrixColumn {
+  key: string;
+  label: string;
+  isClozeTarget?: boolean;
+  isRedlineColumn?: boolean;
+}
+
+export interface ContrastMatrixRow {
+  rowId: string;
+  nodeId?: string;
+  itemLabel: string;
+  zoomLevel?: ZoomLevel;
+  heatTier?: HeatTier;
+  cells: Record<string, string>;
+  cellTones?: Record<string, CellTone>;
+  cellNotes?: Record<string, string>;
+  figureCrop?: FigureCropRef;
+  sourceLocator?: number;
+}
+
+export interface ContrastMatrixGroup {
+  groupId: string;
+  title: string;
+  subtitle?: string;
+  columns: ContrastMatrixColumn[];
+  rows: ContrastMatrixRow[];
+}
+
+export interface ContrastMatrixPayload {
+  groups: ContrastMatrixGroup[];
+}
+
+export interface FooterModuleItem {
+  index: number;
+  text: string;
+  highlight?: boolean;
+  clozeable?: boolean;
+}
+
+export interface FooterModule {
+  kind: FooterKind;
+  title: string;
+  items: FooterModuleItem[];
+}
+
+export interface PageBudgetMetrics {
+  estimatedWidthPx?: number;
+  estimatedHeightPx?: number;
+  aspectRatio?: number;
+  whitespaceRatio?: number;
+  maxBranchFanOut?: number;
+  leafSlotCount?: number;
+  overflowRatio?: number;
+  splitTriggered?: boolean;
+}
+
+export interface ChronoLaneConfig {
+  laneId: string;
+  label: string;
+  timeMarker?: string;
+}
+
+export interface ArchetypeLayoutConfig {
+  direction?: "LR" | "TB" | "BIDIRECTIONAL_Y" | "RADIAL_HUB";
+  rootOrientation?: "vertical_rl" | "horizontal_pill";
+  maxDepth?: number;
+  centerAxiomNodeId?: string;
+  upwardAxisLabel?: string;
+  downwardAxisLabel?: string;
+  lanes?: ChronoLaneConfig[];
+  elkAlgorithm?: "layered" | "stress";
+}
+
+export interface KnowledgeSheetPage {
+  pageId: string;
+  pageOrder?: number;
+  title: string;
+  coreThesis?: string;
+  primaryArchetype: ArchetypeId;
+  aspectTarget: AspectTarget;
+  pageSpan?: [number, number];
+  layoutConfig?: ArchetypeLayoutConfig;
+  nodes: SheetNode[];
+  edges: SheetEdge[];
+  contrastMatrix?: ContrastMatrixPayload;
+  footerModule?: FooterModule;
+  budgetMetrics?: PageBudgetMetrics;
+}
+
+export interface NodePatch {
+  titleOverride?: string | null;
+  subtitleOverride?: string | null;
+  collapsed?: boolean | null;
+  hidden?: boolean | null;
+  orderIndex?: number | null;
+  editedSlots?: SmallMultiplesSlots | null;
+  redlineOverride?: string | null;
+  customNote?: string | null;
+  figureOverride?: FigureCropRef | null;
+  pinnedMistakeIds?: number[] | null;
+  migratedFrom?: string | null;
+  updatedAt?: string;
+}
+
+export interface DetachedOverride {
+  originalNodeId: string;
+  originalTitle?: string;
+  patch: NodePatch;
+  detachedAt: string;
+}
+
+export interface UserOverridesLayer {
+  version: number;
+  pageOrder?: string[];
+  nodes: Record<string, NodePatch>;
+  detachedOverrides?: DetachedOverride[];
+}
+
+export interface VerificationSummary {
+  totalFormulas?: number;
+  katexPassed?: number;
+  katexAutoFixed?: number;
+  katexFailedIds?: string[];
+  verbatimAnchorCount?: number;
+  downgradedToSynthesisCount?: number;
+  sympyCheckedCount?: number;
+  sympyFlaggedIds?: string[];
+}
+
+export interface KnowledgeSheetDeck {
+  schemaVersion: "1.0.0";
+  deckId: string;
+  title: string;
+  subtitle?: string;
+  subjectId: SubjectId;
+  language: string;
+  aiBaseRev?: number;
+  materialRevision?: number;
+  generatedAt?: string;
+  sources: SourceDescriptor[];
+  atlasOverviewPageId?: string | null;
+  pages: KnowledgeSheetPage[];
+  userOverrides: UserOverridesLayer;
+  verificationSummary?: VerificationSummary;
+}
+
+export interface KnowledgeSheetScope {
+  mode?: "full" | "pages" | "chapters";
+  page_range?: [number, number] | null;
+  toc_node_ids?: string[];
+}
+
+export interface ExtraSheetSource {
+  material_id: string;
+  role: SourceRole;
+}
+
+export interface StreamKnowledgeSheetRequest {
+  scope?: KnowledgeSheetScope;
+  extra_sources?: ExtraSheetSource[];
+  aspect_target?: AspectTarget;
+  preferred_archetype?: "auto" | "brace_taxonomy" | "axiom_derivation" | "contrast_matrix";
+  language?: string;
+  exam_date?: string | null;
+  enable_figures?: boolean;
+  force_rebuild?: boolean;
+}
+
+export interface KnowledgeSheetSummaryItem {
+  deck_id: string;
+  workspace_id: string;
+  primary_material_id: string;
+  title: string;
+  subtitle?: string | null;
+  subject_id: string;
+  language: string;
+  active_ai_rev: number;
+  material_revision: number;
+  status: "ready" | "partial" | string;
+  page_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ListKnowledgeSheetsResponse {
+  items: KnowledgeSheetSummaryItem[];
+}
+
+export interface KnowledgeSheetHeatmapSummary {
+  critical_nodes: number;
+  warning_nodes: number;
+  mastered_nodes: number;
+  unreviewed_nodes: number;
+  occlusion_alert_nodes?: number;
+  due_nodes?: number;
+}
+
+export interface GetKnowledgeSheetResponse {
+  deck: KnowledgeSheetDeck;
+  status?: string;
+  workspace_id: string;
+  exam_date?: string | null;
+  exam_days_left?: number | null;
+  heatmap_summary: KnowledgeSheetHeatmapSummary;
+}
+
+export interface DeleteKnowledgeSheetResponse {
+  ok: boolean;
+  deck_id: string;
+}
+
+export interface SseSkeletonEvent {
+  deck_id: string;
+  revision: number;
+  pages: KnowledgeSheetPage[];
+  fsrs_heatmap?: KnowledgeSheetHeatmapSummary;
+}
+
+export interface SseBudgetPlanPage {
+  page_id: string;
+  title: string;
+  primaryArchetype: ArchetypeId;
+  page_span?: [number, number];
+  branch_plan?: unknown[];
+}
+
+export interface SseBudgetPlanEvent {
+  pages: SseBudgetPlanPage[];
+  split_reason?: string;
+}
+
+export interface SseBranchDeltaEvent {
+  page_id: string;
+  branch_id: string;
+  nodes: SheetNode[];
+  edges?: SheetEdge[];
+  status: "streaming" | "complete";
+  progress: { done: number; total: number };
+}
+
+export interface SseFigureCandidatesEvent {
+  page_id: string;
+  attachments: Array<{
+    node_id: string;
+    figureCrop: FigureCropRef;
+  }>;
+}
+
+export interface SseVerificationReportEvent {
+  katex_fixed_count: number;
+  katex_failed_ids: string[];
+  downgraded_anchors: number;
+  sympy_verified_count: number;
+  whitespace_ratio?: number;
+}
+
+export interface SseDoneEvent {
+  deck_id: string;
+  ai_base_rev: number;
+  etag?: string;
+  elapsed_ms: number;
+  token_usage?: Record<string, number>;
+}
+
+export interface SseErrorEvent {
+  code: string;
+  message: string;
+  recoverable: boolean;
+  partial_deck_saved?: boolean;
+}
+
+export interface DesktopSheetPdfExportOptions {
+  deckId: string;
+  materialId: string;
+  workspaceId?: string;
+  pageIds?: string[];
+  pageSize?: "A4" | "A3";
+  landscape?: boolean;
+  zoomLevel?: ZoomLevel;
+  clozeMode?: ClozeMode;
+  suggestedFilename?: string;
+}
+
+export interface DesktopSheetPdfExportResult {
+  ok: boolean;
+  canceled?: boolean;
+  filePath?: string;
+  error?: string;
+}

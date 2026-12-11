@@ -1,0 +1,326 @@
+/* Pure-White High-Sharpness Print Theme & Multi-Page Atlas Print Rules */
+
+.ks-print-route {
+  min-height: 100vh;
+  background: rgb(59 55 51);
+  color: rgb(17 17 17);
+  font-family: var(--dt-font-ui);
+}
+
+.ks-print-preview-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 18px;
+  background: rgb(30 27 24);
+  color: rgb(247 245 240);
+  border-bottom: 1px solid rgb(68 62 55);
+  font-size: 12.5px;
+}
+
+.ks-print-preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ks-print-zoom-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(253 245 225);
+  color: rgb(107 59 0);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ks-print-action-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgb(168 75 24);
+  background: rgb(168 75 24);
+  color: white;
+  font-family: var(--dt-font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ks-print-action-btn:hover {
+  opacity: 0.92;
+}
+
+.ks-print-pages-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 18px 44px;
+}
+
+.ks-print-theme {
+  --secondary: rgb(242 242 242);
+  --info: rgb(30 58 95);
+  --info-surface: rgb(242 246 250);
+  --dt-state-verified: rgb(27 94 56);
+  --dt-state-verified-wash: rgb(244 248 245);
+  --dt-state-practicing: rgb(107 68 0);
+  --dt-state-practicing-wash: rgb(250 247 240);
+  --dt-state-decaying: rgb(136 19 19);
+  --dt-state-decaying-wash: rgb(255 246 246);
+
+  --ks-sheet-bg: white;
+  --ks-sheet-border: rgb(212 212 212);
+  --ks-ink: rgb(17 17 17);
+  --ks-ink-2: rgb(38 38 38);
+  --ks-ink-muted: rgb(82 82 82);
+  --ks-hairline: rgb(17 17 17 / 0.12);
+  --ks-hairline-strong: rgb(17 17 17 / 0.42);
+
+  --ks-brace-l1: rgb(31 31 31);
+  --ks-brace-l2: rgb(59 59 59);
+  --ks-brace-l3: rgb(92 92 92);
+
+  --ks-cond-bg: white;
+  --ks-cond-border: rgb(43 43 43);
+  --ks-cond-ink: rgb(17 17 17);
+
+  --ks-core-wash: rgb(244 244 244);
+  --ks-core-border: rgb(58 58 58);
+  --ks-core-ink: rgb(15 15 15);
+
+  --ks-redline-wash: rgb(255 245 245);
+  --ks-redline-border: rgb(153 27 27);
+  --ks-redline-ink: rgb(136 19 19);
+
+  --ks-example-bg: rgb(250 250 250);
+  --ks-example-border: rgb(207 207 207);
+
+  --ks-footer-bg: rgb(250 250 250);
+  --ks-footer-border: rgb(85 85 85);
+
+  --ks-cloze-bg: white;
+  --ks-cloze-border: rgb(90 90 90);
+  --ks-cloze-ink: rgb(102 102 102);
+
+  --ks-svg-stroke: rgb(24 24 24);
+  --ks-svg-muted: rgb(82 82 82);
+  --ks-svg-accent: rgb(154 52 18);
+  --ks-svg-info: rgb(30 58 95);
+}
+
+.ks-page-frame {
+  background: white;
+  border: 1px solid rgb(34 34 34);
+  box-shadow: 0 20px 54px rgb(0 0 0 / 0.42);
+  padding: 18px 24px 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: fit-content;
+  max-width: calc(100vw - 36px);
+}
+
+.ks-print-scale-viewport {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ks-page-frame .ks-sheet-inner {
+  width: var(--ks-design-width, 1330px);
+}
+
+.ks-print-theme .ks-subject-tag {
+  background: rgb(243 243 243);
+  color: rgb(34 34 34);
+  border: 1px solid rgb(153 153 153);
+}
+
+.ks-print-theme .ks-footer-num {
+  color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-axiom-tier.is-center {
+  background: rgb(245 245 245);
+  border-top-color: rgb(17 17 17);
+  border-bottom-color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-axiom-tier.is-center .ks-tier-pill {
+  border-color: rgb(17 17 17);
+  background: rgb(244 244 244);
+}
+
+.ks-print-theme .ks-arrow-cond strong {
+  color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-micro-example {
+  border-left-color: rgb(51 51 51);
+}
+
+.ks-print-theme .ks-micro-example-title {
+  color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-matrix-table th {
+  background: rgb(242 242 242);
+  color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-matrix-table tbody tr:nth-child(even) td {
+  background: rgb(250 250 250);
+}
+
+.ks-print-theme .ks-bias-high {
+  border: 1px solid rgb(201 138 138);
+}
+
+.ks-print-theme .ks-bias-low {
+  border: 1px solid rgb(154 180 204);
+}
+
+.ks-print-theme .ks-bias-neutral {
+  background: rgb(242 242 242);
+  color: rgb(34 34 34);
+  border: 1px solid rgb(187 187 187);
+}
+
+.ks-print-theme .ks-cloze-target.is-masked::after {
+  content: attr(data-cloze-print-hint);
+  font-weight: 500;
+}
+
+.ks-print-theme .ks-src-chip {
+  display: none;
+}
+
+.ks-print-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  margin-top: 10px;
+  border-top: 1px solid rgb(212 212 212);
+  font-size: 9.5px;
+  color: rgb(85 85 85);
+  font-variant-numeric: tabular-nums;
+  width: var(--ks-design-width, 1330px);
+}
+
+/* Isolate root layout sibling overlays on print route */
+body.ks-print-body [data-ks-print-root] ~ * {
+  display: none !important;
+}
+
+@media print {
+  html,
+  body,
+  body.ks-print-body {
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Hide root layout overlays (ToastViewport, BillingBudgetNotifier, DesktopUpdateNotifier) */
+  body:has([data-ks-print-root]) > *:not([data-ks-print-root]):not(:has([data-ks-print-root])),
+  [data-ks-print-root] ~ * {
+    display: none !important;
+  }
+
+  .ks-print-preview-bar,
+  .ks-toolbar,
+  .ks-status-strip,
+  .ks-src-chip,
+  .ks-screen-only-hint {
+    display: none !important;
+  }
+
+  .ks-print-route {
+    background: white !important;
+    min-height: 0 !important;
+  }
+
+  .ks-print-pages-stack {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+  }
+
+  .ks-page-frame {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  .ks-page-frame:not(:last-child) {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .ks-print-scale-viewport {
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  .ks-page-frame .ks-sheet-inner {
+    width: var(--ks-design-width, 1330px) !important;
+    margin-inline: auto !important;
+    transform: none !important;
+    zoom: var(--ks-print-zoom, 0.74);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ks-page-frame .ks-print-footer {
+    display: flex !important;
+    width: var(--ks-design-width, 1330px) !important;
+    margin-inline: auto !important;
+    margin-top: 6px !important;
+    zoom: var(--ks-print-zoom, 0.74);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ks-l2-branch,
+  .ks-axiom-tier,
+  .ks-matrix-group,
+  .ks-footer-module,
+  .ks-micro-example {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  @supports not (zoom: 1) {
+    .ks-page-frame .ks-sheet-inner,
+    .ks-page-frame .ks-print-footer {
+      zoom: 1 !important;
+      margin-inline: 0 !important;
+      transform: scale(var(--ks-print-zoom, 0.74)) !important;
+      transform-origin: top left !important;
+    }
+  }
+}

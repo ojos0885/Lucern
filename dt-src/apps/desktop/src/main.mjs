@@ -34,6 +34,7 @@ import { DESKTOP_PALETTES, normalizePaletteId, resolveDesktopThemePalette } from
 import { attachContentLayout } from './content-layout.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
+import { createSheetPdfExportHandler } from './sheet-pdf-export.mjs';
 import { extractClipboardApiKeyCandidate } from './clipboard-key.mjs';
 import { createSafeUpgradeBackup, recoverCoreStateV2Backup } from './backup-maintenance.mjs';
 import { CrashLoopBreaker, isQuitSignalArgv, resolveQuitFlagAction } from './crash-breaker.mjs';
@@ -1273,6 +1274,14 @@ if (singleInstanceAction === 'exit-immediately') {
     getContentOrigin: () => contentOrigin,
     showOpenDialog: (win, opts) => dialog.showOpenDialog(win, opts),
   });
+  const sheetPdfExporter = createSheetPdfExportHandler({
+    assertTrustedContent: pathPicker.assertTrustedContent,
+    getWindow: () => window,
+    getContentOrigin: () => contentOrigin,
+    isQuitting: () => quitting || exitAllowed,
+    showSaveDialog: (win, opts) => dialog.showSaveDialog(win, opts),
+    createBrowserWindow: opts => new BrowserWindow(opts),
+  });
   ipcMain.handle('desktop:export-diagnostics', (event, options) => {
     const check = () => pathPicker.assertTrustedContent(event);
     check();
@@ -1311,6 +1320,7 @@ if (singleInstanceAction === 'exit-immediately') {
   });
   ipcMain.handle('desktop:pick-directory', (event, title) => pathPicker.pickDirectory(event, title));
   ipcMain.handle('desktop:pick-file', (event, options) => pathPicker.pickFile(event, options));
+  ipcMain.handle('desktop:export-knowledge-sheet-pdf', (event, options) => sheetPdfExporter.exportPdf(event, options));
   ipcMain.handle('desktop:consume-setup-handoff', event => {
     pathPicker.assertTrustedContent(event);
     return setupHandoff.consumePendingUri();

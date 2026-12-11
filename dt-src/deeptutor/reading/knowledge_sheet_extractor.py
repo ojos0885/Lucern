@@ -1,0 +1,2290 @@
+"""2-stage low-Token Map-Reduce Knowledge Sheet Extractor + Stage 3 Four Hard Gates."""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+from difflib import SequenceMatcher
+import hashlib
+import inspect
+import json
+import logging
+from pathlib import Path
+import re
+import subprocess
+import time
+from typing import Any, Awaitable, Callable, Mapping, Sequence
+
+from deeptutor.reading.concept_map import _collect_page_learning_telemetry, _parse_exam_target
+from deeptutor.reading.formula_repair import (
+    _has_unbalanced_latex_dollars,
+    _has_unclosed_latex_env,
+    repair_type1_math_text,
+    sniff_formula_anomalies,
+)
+from deeptutor.reading.knowledge_sheet import resolve_workspace_id, strip_fsrs_metrics
+from deeptutor.reading.models import ReadingError
+from deeptutor.reading.sheet_budgeter import (
+    DEFAULT_ASPECT_TARGET,
+    budget_and_split_pages,
+    estimate_page_metrics,
+)
+from deeptutor.reading.store import ReadingStore
+from deeptutor.utils.json_parser import parse_json_response, strip_thinking_blocks
+from deeptutor.utils.latex.json_escape import sanitize_latex_json_escapes
+
+logger = logging.getLogger(__name__)
+
+_SCHEMA_PATH = Path(__file__).resolve().parent / "schemas" / "knowledge_sheet.schema.json"
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_KATEX_DIR = _REPO_ROOT / "web" / "node_modules" / "katex"
+
+VALID_ARCHETYPES = ("brace_taxonomy", "axiom_derivation", "contrast_matrix")
+VALID_TIERS = {
+    "root",
+    "pillar",
+    "concept",
+    "axiom",
+    "law",
+    "corollary",
+    "decision",
+    "species",
+    "milestone",
+    "example",
+    "redline",
+}
+
+_THINK_CLOSED_RE = re.compile(
+    r"(?:<\s*(think(?:ing)?|thought|reasoning)\b[^>]*>.*?<\s*/\s*\1\s*>|<\|begin_of_thought\|>.*?<\|end_of_thought\|>)",
+    flags=re.DOTALL | re.IGNORECASE,
+)
+
+# Level-1 ASCII control character corruption recovery (SPEC-02 §2.5)
+_CTRL_RECOVERY_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\x0c(rac|box|lat|orall|ootnote|rown)(?![A-Za-z])"), r"\\\\f\1"),
+    (
+        re.compile(
+            r"\x09(an|anh|ext|extrm|extbf|extit|extsf|exttt|extnormal|extstyle|frac|heta|au|herefore|ilde|op|ag|imes|riangle|riangleq|riangleleft|riangleright|iny|binom)(?![A-Za-z])"
+        ),
+        r"\\\\t\1",
+    ),
+    (
+        re.compile(
+            r"\x08(eta|egin|ar|oldsymbol|f|inom|ig|igl|igr|igg|iggl|iggr|ox|oxed|mod|ot|owtie|reve|ackslash|lacktriangle|ullet|igcap|igcup|igoplus|igotimes|igvee|igwedge)(?![A-Za-z])"
+        ),
+        r"\\\\b\1",
+    ),
+    (
+        re.compile(
+            r"\x0d(ho|ight|ightarrow|ightleftharpoons|angle|brace|ceil|floor|m|oman|ef|enewcommand|ule|aisebox)(?![A-Za-z])"
+        ),
+        r"\\\\r\1",
+    ),
+)
+
+_UNICODE_MATH_REPLACEMENTS: tuple[tuple[str, str], ...] = (
+    ("≠", r"\neq "),
+    ("⊥", r"\perp "),
+    ("∥", r"\parallel "),
+    ("×", r"\times "),
+    ("÷", r"\div "),
+    ("±", r"\pm "),
+    ("≤", r"\le "),
+    ("≥", r"\ge "),
+    ("（", "("),
+    ("）", ")"),
+    ("，", ","),
+    ("＝", "="),
+    ("＋", "+"),
+    ("－", "-"),
+)
+
+_INLINE_MATH_RE = re.compile(r"\$([^$\n]+)\$")
+_NORM_STRIP_RE = re.compile(r"[\s\u3000,，。.;；:：!！?？'\"`“”‘’()（）\[\]【】{}<>《》\-—_·•|\\/$]+")
+
+
+# ---------------------------------------------------------------------------
+# Deterministic Semantic IDs & Hashing
+# ---------------------------------------------------------------------------
+
+def _safe_slug(raw: str, *, max_len: int = 16, fallback: str = "node") -> str:
+    ascii_only = re.sub(r"[^A-Za-z0-9]+", "_", str(raw or "")).strip("_").lower()
+    if not ascii_only:
+        ascii_only = hashlib.sha1(str(raw or fallback).encode("utf-8")).hexdigest()[:6]
+    return ascii_only[:max_len] or fallback
+
+
+def make_node_id(
+    page_slug: str,
+    tier: str,
+    parent_slug: str,
+    title: str,
+    primary_locator: int | None,
+) -> str:
+    """Deterministic semantic anchor ID: ks_{page_slug}_{tier[0]}_{sha1(...)[:8]}."""
+    p_slug = _safe_slug(page_slug, max_len=12, fallback="pg")
+    t_ch = (str(tier or "c").strip()[:1] or "c").lower()
+    if not t_ch.isalnum():
+        t_ch = "c"
+    norm_title = re.sub(r"\s+", " ", str(title or "").strip()).lower()
+    loc_str = str(primary_locator if primary_locator is not None else 0)
+    digest = hashlib.sha1(f"{parent_slug}|{norm_title}|{loc_str}".encode("utf-8")).hexdigest()[:8]
+    raw_id = f"ks_{p_slug}_{t_ch}_{digest}"
+    return raw_id[:64]
+
+
+def make_deck_id(material_id: str, scope_hash: str) -> str:
+    digest = hashlib.sha1(f"{material_id}|{scope_hash}|{time.time_ns()}".encode("utf-8")).hexdigest()[:12]
+    return f"ksd_{digest}"
+
+
+def compute_scope_hash(
+    scope: Mapping[str, Any] | None,
+    *,
+    aspect_target: str = DEFAULT_ASPECT_TARGET,
+    preferred_archetype: str = "auto",
+    language: str = "zh",
+    extra_sources: Sequence[Mapping[str, Any]] = (),
+) -> str:
+    payload = {
+        "scope": dict(scope or {"mode": "full"}),
+        "aspect_target": aspect_target,
+        "preferred_archetype": preferred_archetype,
+        "language": language,
+        "extra_sources": [dict(s) for s in extra_sources],
+    }
+    raw = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
+
+
+# ---------------------------------------------------------------------------
+# Stage 0: Zero-Token Pre-Check (< 50ms)
+# ---------------------------------------------------------------------------
+
+@dataclass(slots=True)
+class Stage0Context:
+    material_id: str
+    title: str
+    subject_id: str
+    language: str
+    unit_count: int
+    material_revision: int
+    source_sha256: str
+    outline: list[dict[str, Any]]
+    target_locators: list[int]
+    unit_texts: dict[int, str]
+    compressed_pages: dict[int, str]
+    anomalies: dict[int, dict[str, Any]]
+    is_pdf: bool
+    raw_path: Path | None
+    extra_sources: list[dict[str, Any]] = field(default_factory=list)
+
+
+def _resolve_scope_locators(
+    unit_count: int,
+    outline: Sequence[Any],
+    scope: Mapping[str, Any] | None,
+) -> list[int]:
+    if unit_count <= 0:
+        return [1]
+    sc = scope or {}
+    mode = str(sc.get("mode") or "full")
+    if mode == "pages" and isinstance(sc.get("page_range"), (list, tuple)) and len(sc["page_range"]) == 2:
+        try:
+            start = max(1, min(unit_count, int(sc["page_range"][0])))
+            end = max(start, min(unit_count, int(sc["page_range"][1])))
+            return list(range(start, end + 1))
+        except (TypeError, ValueError):
+            pass
+    if mode == "chapters" and isinstance(sc.get("toc_node_ids"), list) and sc["toc_node_ids"]:
+        wanted = {str(x).strip() for x in sc["toc_node_ids"] if str(x).strip()}
+        ranges: list[int] = []
+        entries = list(outline)
+        for idx, entry in enumerate(entries):
+            eid = str(getattr(entry, "node_id", "") or f"toc_{idx + 1}")
+            title = str(getattr(entry, "title", "") or "")
+            if eid in wanted or title in wanted or str(idx + 1) in wanted:
+                s = max(1, min(unit_count, int(getattr(entry, "locator", 1) or 1)))
+                e = unit_count
+                if idx + 1 < len(entries):
+                    nxt_loc = int(getattr(entries[idx + 1], "locator", unit_count) or unit_count)
+                    if nxt_loc > s:
+                        e = min(unit_count, nxt_loc - 1)
+                ranges.extend(range(s, e + 1))
+        if ranges:
+            return sorted(set(ranges))
+    return list(range(1, unit_count + 1))
+
+
+def _compress_page_context(
+    repaired_text: str,
+    *,
+    layout_blocks: Sequence[Mapping[str, Any]] | None = None,
+    max_chars: int = 680,
+) -> str:
+    """Rank headings & equation-dense lines and compress page context to ~450-700 chars."""
+    if layout_blocks:
+        ranked: list[tuple[int, str]] = []
+        for blk in layout_blocks:
+            btype = str(blk.get("block_type") or "")
+            txt = str(blk.get("text") or "").strip()
+            if not txt:
+                continue
+            prio = 3 if btype == "title" else (2 if "equation" in btype or "$" in txt or "=" in txt else 1)
+            ranked.append((prio, txt))
+        if ranked:
+            ranked.sort(key=lambda item: -item[0])
+            chosen: list[str] = []
+            total = 0
+            for _, chunk in ranked:
+                if total + len(chunk) + 1 > max_chars:
+                    if total < 450:
+                        chosen.append(chunk[: max_chars - total])
+                    break
+                chosen.append(chunk)
+                total += len(chunk) + 1
+            if chosen:
+                return "\n".join(chosen).strip()
+
+    lines = [ln.strip() for ln in str(repaired_text or "").splitlines() if ln.strip()]
+    if not lines:
+        return ""
+
+    # Prioritize definition/theorem/equation/redline lines
+    scored_lines: list[tuple[int, int, str]] = []
+    kw_re = re.compile(r"(定义|定理|公理|推论|定律|公式|注意|易错|条件|Theorem|Definition|Law|\$|=)")
+    for idx, ln in enumerate(lines):
+        if len(ln) <= 3 and ln.isdigit():
+            continue  # skip bare page numbers
+        score = 2 if kw_re.search(ln) else (1 if idx < 3 else 0)
+        scored_lines.append((score, idx, ln))
+
+    scored_lines.sort(key=lambda item: (-item[0], item[1]))
+    kept_indices: list[int] = []
+    acc = 0
+    for _, idx, ln in scored_lines:
+        if acc + len(ln) + 1 > max_chars:
+            if acc < 420:
+                kept_indices.append(idx)
+            break
+        kept_indices.append(idx)
+        acc += len(ln) + 1
+    kept_indices.sort()
+    result = "\n".join(lines[i] for i in kept_indices)
+    return result[:max_chars].strip()
+
+
+def _infer_subject_id(title: str, sample_text: str) -> str:
+    combined = f"{title} {sample_text}".lower()
+    if any(k in combined for k in ("牛顿", "动量", "加速度", "力学", "电路", "物理", "physics", "kinematics")):
+        return "h_phys"
+    if any(k in combined for k in ("微积分", "导数", "积分", "极限", "calculus")):
+        return "u_calc"
+    if any(k in combined for k in ("线性代数", "矩阵", "特征值", "linear algebra")):
+        return "u_linalg"
+    if any(k in combined for k in ("概率", "随机变量", "正态分布", "probability")):
+        return "u_prob"
+    if any(k in combined for k in ("函数", "方程", "几何", "数学", "math")):
+        return "h_math"
+    if any(k in combined for k in ("化学", "反应", "摩尔", "chemistry")):
+        return "h_chem"
+    if any(k in combined for k in ("生物", "细胞", "遗传", "biology")):
+        return "h_bio"
+    if any(k in combined for k in ("算法", "数据结构", "transformer", "attention", "计算机", "computer")):
+        return "cs"
+    return "general"
+
+
+def run_stage0_precheck(
+    store: ReadingStore,
+    material_id: str,
+    *,
+    scope: Mapping[str, Any] | None = None,
+    language: str = "zh",
+    extra_sources: Sequence[Mapping[str, Any]] = (),
+    enable_pdfium_layout: bool = True,
+) -> Stage0Context:
+    """Zero-token local pre-check (< 50ms)."""
+    mid = store._validate_id(material_id)
+    manifest = store.manifest(mid)
+    unit_count = max(1, int(manifest.unit_count or 1))
+    raw_outline = store.outline(mid)
+    target_locs = _resolve_scope_locators(unit_count, raw_outline, scope)
+
+    outline_dicts: list[dict[str, Any]] = []
+    for idx, entry in enumerate(raw_outline[:60]):
+        loc = max(1, min(unit_count, int(getattr(entry, "locator", 1) or 1)))
+        if target_locs and (loc < target_locs[0] or loc > target_locs[-1]):
+            continue
+        outline_dicts.append(
+            {
+                "index": idx,
+                "title": str(getattr(entry, "title", "") or f"Section {idx + 1}").strip()[:120],
+                "level": max(1, min(4, int(getattr(entry, "level", 1) or 1))),
+                "locator": loc,
+            }
+        )
+
+    raw_pdf: Path | None = None
+    try:
+        raw_pdf = store.raw_path(mid)
+    except Exception:
+        raw_pdf = None
+    is_pdf = bool(manifest.render_mode == "pdf" and raw_pdf is not None and raw_pdf.is_file())
+
+    unit_texts: dict[int, str] = {}
+    compressed_pages: dict[int, str] = {}
+    anomalies: dict[int, dict[str, Any]] = {}
+
+    # Keep Stage 0 strictly fast (< 50ms): only invoke PDFium layout blocks on modest ranges
+    use_pdfium = enable_pdfium_layout and is_pdf and len(target_locs) <= 16
+    pdfium_fn = None
+    if use_pdfium:
+        try:
+            from deeptutor.services.pdf_backend.pdfium_engine import extract_pdfium_layout_blocks
+
+            pdfium_fn = extract_pdfium_layout_blocks
+        except Exception:
+            pdfium_fn = None
+
+    started = time.perf_counter()
+    for loc in target_locs:
+        try:
+            raw_txt = store.revision_unit_text(mid, manifest.revision, loc)
+        except Exception:
+            try:
+                raw_txt = store.unit_text(mid, loc)
+            except Exception:
+                raw_txt = ""
+        repaired_txt, _ = repair_type1_math_text(raw_txt or "")
+        unit_texts[loc] = repaired_txt
+        rep = sniff_formula_anomalies(repaired_txt)
+        if rep.corrupted:
+            anomalies[loc] = rep.to_dict()
+
+        blocks = None
+        if pdfium_fn is not None and raw_pdf is not None and (time.perf_counter() - started) < 0.035:
+            try:
+                layout_res = pdfium_fn(raw_pdf, loc)
+                if isinstance(layout_res, dict):
+                    blocks = layout_res.get("blocks")
+            except Exception:
+                blocks = None
+        compressed_pages[loc] = _compress_page_context(repaired_txt, layout_blocks=blocks)
+
+    title = (manifest.title or manifest.filename or mid).strip()[:160]
+    sample_body = " ".join(compressed_pages.get(loc, "") for loc in target_locs[:3])
+    subject_id = _infer_subject_id(title, sample_body)
+
+    sha = str(getattr(manifest, "source_hash", "") or "")
+    if not re.fullmatch(r"[0-9a-f]{16,64}", sha):
+        sha = hashlib.sha256(mid.encode("utf-8")).hexdigest()[:16]
+
+    return Stage0Context(
+        material_id=mid,
+        title=title,
+        subject_id=subject_id,
+        language=language or "zh",
+        unit_count=unit_count,
+        material_revision=max(1, int(manifest.revision or 1)),
+        source_sha256=sha,
+        outline=outline_dicts,
+        target_locators=target_locs,
+        unit_texts=unit_texts,
+        compressed_pages=compressed_pages,
+        anomalies=anomalies,
+        is_pdf=is_pdf,
+        raw_path=raw_pdf,
+        extra_sources=[dict(s) for s in extra_sources],
+    )
+
+
+# ---------------------------------------------------------------------------
+# Skeleton-First Builder (< 300ms, 0 LLM Tokens)
+# ---------------------------------------------------------------------------
+
+def build_skeleton_payload(
+    stage0: Stage0Context,
+    *,
+    deck_id: str,
+    db_path: Path | None,
+    preferred_archetype: str = "auto",
+    aspect_target: str = DEFAULT_ASPECT_TARGET,
+    exam_date: str | None = None,
+) -> dict[str, Any]:
+    """Build valid L1 KnowledgeSheetPage skeleton + live FSRS heatmap in < 300ms (0 LLM tokens)."""
+    exam_parsed = _parse_exam_target(exam_date)
+    exam_ts = exam_parsed[2] if exam_parsed else None
+    telemetry = _collect_page_learning_telemetry(db_path, stage0.material_id, exam_ts=exam_ts)
+
+    page_id = "pg_skeleton_1"
+    root_id = make_node_id(page_id, "root", "root", stage0.title, stage0.target_locators[0])
+
+    # Choose 2..5 L1 pillars from outline or evenly sampled target_locators
+    l1_entries: list[tuple[str, int]] = []
+    top_outline = [e for e in stage0.outline if int(e.get("level") or 1) == 1] or stage0.outline
+    if top_outline:
+        for entry in top_outline[:5]:
+            l1_entries.append((str(entry["title"]), int(entry["locator"])))
+    else:
+        locs = stage0.target_locators
+        step = max(1, len(locs) // min(4, len(locs)))
+        sampled = locs[::step][:4]
+        zh = stage0.language.lower().startswith("zh")
+        for loc in sampled:
+            txt = (stage0.compressed_pages.get(loc) or "").splitlines()
+            heading = txt[0][:36] if txt else (f"第 {loc} 页要点" if zh else f"Page {loc}")
+            l1_entries.append((heading, loc))
+
+    nodes: list[dict[str, Any]] = [
+        {
+            "id": root_id,
+            "parentId": None,
+            "orderIndex": 0,
+            "tier": "root",
+            "zoomLevel": "L1",
+            "title": stage0.title[:140],
+        }
+    ]
+    edges: list[dict[str, Any]] = []
+
+    from deeptutor.reading.knowledge_sheet import _compute_metrics_for_pages, summarize_deck_heatmap
+
+    for idx, (ptitle, loc) in enumerate(l1_entries):
+        pid = make_node_id(page_id, "pillar", root_id, ptitle, loc)
+        fsrs = _compute_metrics_for_pages([loc], telemetry, exam_active=exam_ts is not None)
+        nodes.append(
+            {
+                "id": pid,
+                "parentId": root_id,
+                "orderIndex": idx,
+                "tier": "pillar",
+                "zoomLevel": "L1",
+                "title": ptitle[:140],
+                "sourceAnchors": [
+                    {
+                        "materialId": stage0.material_id,
+                        "locator": loc,
+                        "quote": ptitle[:160],
+                        "groundingType": "verbatim_source",
+                        "matchScore": 0.9,
+                    }
+                ],
+                "fsrsMetrics": fsrs,
+            }
+        )
+        edges.append(
+            {
+                "id": f"e_skel_{idx}",
+                "source": root_id,
+                "target": pid,
+                "kind": "brace_child",
+            }
+        )
+
+    archetype = (
+        preferred_archetype
+        if preferred_archetype in VALID_ARCHETYPES
+        else "brace_taxonomy"
+    )
+    page: dict[str, Any] = {
+        "pageId": page_id,
+        "pageOrder": 0,
+        "title": stage0.title[:120],
+        "primaryArchetype": archetype,
+        "aspectTarget": aspect_target if aspect_target in {"a4_landscape", "a3_poster", "infinite_canvas"} else DEFAULT_ASPECT_TARGET,
+        "pageSpan": [stage0.target_locators[0], stage0.target_locators[-1]],
+        "nodes": nodes,
+        "edges": edges,
+    }
+    if archetype == "axiom_derivation":
+        center_id = nodes[1]["id"] if len(nodes) > 1 else root_id
+        page["layoutConfig"] = {
+            "direction": "BIDIRECTIONAL_Y",
+            "centerAxiomNodeId": center_id,
+            "upwardAxisLabel": "前置推导",
+            "downwardAxisLabel": "推论延伸",
+        }
+    elif archetype == "contrast_matrix":
+        page["contrastMatrix"] = {
+            "groups": [
+                {
+                    "groupId": "grp_skel",
+                    "title": stage0.title[:120],
+                    "columns": [
+                        {"key": "cond", "label": "核心条件"},
+                        {"key": "note", "label": "要点"},
+                    ],
+                    "rows": [
+                        {
+                            "rowId": f"r_skel_{idx}",
+                            "itemLabel": ptitle[:96],
+                            "cells": {"cond": "待提炼", "note": f"p.{loc}"},
+                            "sourceLocator": loc,
+                        }
+                        for idx, (ptitle, loc) in enumerate(l1_entries[:2] or [(stage0.title, 1), ("补充", 1)])
+                    ],
+                }
+            ]
+        }
+    else:
+        page["layoutConfig"] = {
+            "direction": "LR",
+            "rootOrientation": "vertical_rl",
+            "maxDepth": 3,
+        }
+
+    page["budgetMetrics"] = estimate_page_metrics(page)
+    heatmap = summarize_deck_heatmap({"pages": [page]})
+    return {
+        "deck_id": deck_id,
+        "revision": 1,
+        "pages": [page],
+        "fsrs_heatmap": heatmap,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Stage 1: Architect (<= 1,200 output tokens)
+# ---------------------------------------------------------------------------
+
+def _architect_system_prompt(unit_count: int) -> str:
+    return (
+        "你是 Lucern 知识架构师（Architect）。你的任务是将教材/讲义目录与每节摘要规划为出版级知识图集（Atlas Deck）骨架。\n"
+        "硬性规则：\n"
+        "1. 【Cowan 4±1 铁律】任意一级分支的子节点数严格控制在 2~5 个；若某节并列概念超过 5 个，必须归纳抽象为 2~4 个上位支柱（pillar）。\n"
+        "2. 【版式路由】为每一页选择最贴合学科认知结构的 primaryArchetype：\n"
+        "   - brace_taxonomy：概念树/运动或力的性质分类/公式派生体系\n"
+        "   - axiom_derivation：围绕 1~2 条中心公理向不同维度（如时间/位移）推导的定律网\n"
+        "   - contrast_matrix：≥3 组易混方法/实验电路/定理适用条件的横向多维对照\n"
+        "3. 【防面条化分图】单页预计叶节点槽位上限为 26；超出时拆成多张专题页。\n"
+        f"4. 【页码忠实】pageSpan 必须严格落在输入提供的页码范围内 [1, {unit_count}]，严禁编造页码。\n"
+        "5. 仅输出合法 JSON，不输出任何解释或 Markdown 围栏以外文本。"
+    )
+
+
+def _fallback_architect_plan(
+    stage0: Stage0Context,
+    *,
+    preferred_archetype: str = "auto",
+) -> dict[str, Any]:
+    locs = stage0.target_locators or [1]
+    start_loc, end_loc = locs[0], locs[-1]
+    archetype = (
+        preferred_archetype
+        if preferred_archetype in VALID_ARCHETYPES
+        else "brace_taxonomy"
+    )
+
+    entries = [e for e in stage0.outline if int(e.get("level") or 1) == 1] or stage0.outline
+    branches: list[dict[str, Any]] = []
+    if entries:
+        selected = entries[:5]
+        for idx, entry in enumerate(selected):
+            b_start = max(start_loc, min(end_loc, int(entry["locator"])))
+            b_end = end_loc
+            if idx + 1 < len(selected):
+                nxt = int(selected[idx + 1]["locator"])
+                b_end = max(b_start, min(end_loc, nxt - 1))
+            sub_concepts = [
+                str(sub["title"])[:80]
+                for sub in stage0.outline
+                if int(sub.get("level") or 1) >= 2 and b_start <= int(sub["locator"]) <= b_end
+            ][:4]
+            if not sub_concepts:
+                sub_concepts = [str(entry["title"])[:80]]
+            branches.append(
+                {
+                    "branchId": f"b_{idx + 1}",
+                    "title": str(entry["title"])[:80],
+                    "pageSpan": [b_start, b_end],
+                    "subConcepts": sub_concepts,
+                }
+            )
+    else:
+        # Partition target_locators into 2..4 contiguous branches
+        n_branches = min(4, max(2 if len(locs) >= 2 else 1, (len(locs) + 3) // 4))
+        chunk = max(1, (len(locs) + n_branches - 1) // n_branches)
+        for idx in range(0, len(locs), chunk):
+            sub_locs = locs[idx : idx + chunk]
+            if not sub_locs:
+                continue
+            first_line = (stage0.compressed_pages.get(sub_locs[0]) or "").splitlines()
+            b_title = first_line[0][:36] if first_line else f"专题 {len(branches) + 1}"
+            branches.append(
+                {
+                    "branchId": f"b_{len(branches) + 1}",
+                    "title": b_title,
+                    "pageSpan": [sub_locs[0], sub_locs[-1]],
+                    "subConcepts": [b_title],
+                }
+            )
+
+    return {
+        "atlasSplit": False,
+        "pages": [
+            {
+                "pageId": "pg_main",
+                "title": stage0.title[:120],
+                "coreThesis": f"{stage0.title} 核心知识体系与判据约束"[:200],
+                "primaryArchetype": archetype,
+                "pageSpan": [start_loc, end_loc],
+                "footerKind": "method_summary",
+                "branches": branches[:5],
+            }
+        ],
+    }
+
+
+def _normalize_architect_plan(
+    raw_plan: Any,
+    stage0: Stage0Context,
+    *,
+    preferred_archetype: str = "auto",
+) -> dict[str, Any]:
+    if not isinstance(raw_plan, Mapping) or not isinstance(raw_plan.get("pages"), list) or not raw_plan["pages"]:
+        return _fallback_architect_plan(stage0, preferred_archetype=preferred_archetype)
+
+    u_min = stage0.target_locators[0] if stage0.target_locators else 1
+    u_max = stage0.target_locators[-1] if stage0.target_locators else stage0.unit_count
+
+    def _clamp_span(span: Any) -> list[int]:
+        if isinstance(span, (list, tuple)) and len(span) >= 2:
+            try:
+                s = max(1, min(stage0.unit_count, int(span[0])))
+                e = max(s, min(stage0.unit_count, int(span[1])))
+                return [s, e]
+            except (TypeError, ValueError):
+                pass
+        return [u_min, u_max]
+
+    norm_pages: list[dict[str, Any]] = []
+    for p_idx, rp in enumerate(raw_plan["pages"][:6]):
+        if not isinstance(rp, Mapping):
+            continue
+        p_id = re.sub(r"[^A-Za-z0-9_-]", "_", str(rp.get("pageId") or f"pg_{p_idx + 1}"))[:48]
+        if len(p_id) < 2:
+            p_id = f"pg_{p_idx + 1}"
+        p_title = str(rp.get("title") or stage0.title).strip()[:120] or stage0.title[:120]
+        arch = str(rp.get("primaryArchetype") or "brace_taxonomy").strip()
+        if preferred_archetype in VALID_ARCHETYPES:
+            arch = preferred_archetype
+        elif arch not in VALID_ARCHETYPES:
+            arch = "brace_taxonomy"
+        p_span = _clamp_span(rp.get("pageSpan"))
+
+        raw_branches = rp.get("branches") if isinstance(rp.get("branches"), list) else []
+        norm_branches: list[dict[str, Any]] = []
+        for b_idx, rb in enumerate(raw_branches[:5]):
+            if not isinstance(rb, Mapping):
+                continue
+            b_title = str(rb.get("title") or "").strip()[:80]
+            if not b_title:
+                continue
+            b_id = re.sub(r"[^A-Za-z0-9_-]", "_", str(rb.get("branchId") or f"b_{p_idx}_{b_idx}"))[:32]
+            b_span = _clamp_span(rb.get("pageSpan") or p_span)
+            sub_c = [
+                str(x).strip()[:80]
+                for x in (rb.get("subConcepts") or [])
+                if str(x or "").strip()
+            ][:5]
+            if not sub_c:
+                sub_c = [b_title]
+            norm_branches.append(
+                {
+                    "branchId": b_id,
+                    "title": b_title,
+                    "pageSpan": b_span,
+                    "subConcepts": sub_c,
+                }
+            )
+        if not norm_branches:
+            continue
+        norm_pages.append(
+            {
+                "pageId": p_id,
+                "title": p_title,
+                "coreThesis": str(rp.get("coreThesis") or "").strip()[:200],
+                "primaryArchetype": arch,
+                "pageSpan": p_span,
+                "footerKind": str(rp.get("footerKind") or "method_summary"),
+                "branches": norm_branches,
+            }
+        )
+
+    if not norm_pages:
+        return _fallback_architect_plan(stage0, preferred_archetype=preferred_archetype)
+    return {
+        "atlasSplit": bool(raw_plan.get("atlasSplit") or len(norm_pages) > 1),
+        "pages": norm_pages,
+    }
+
+
+async def run_stage1_architect(
+    stage0: Stage0Context,
+    *,
+    preferred_archetype: str = "auto",
+    llm_complete: Callable[..., Awaitable[str]] | None = None,
+) -> tuple[dict[str, Any], dict[str, int]]:
+    """Run Stage 1 Architect (<= 1,200 output tokens) with deterministic outline fallback."""
+    from deeptutor.services.llm import complete as default_complete
+
+    caller = llm_complete or default_complete
+    outline_lines = "\n".join(
+        f"- [p.{e['locator']}] (L{e['level']}) {e['title']}"
+        for e in stage0.outline[:40]
+    )
+    summary_lines = "\n".join(
+        f"[p.{loc}] {stage0.compressed_pages.get(loc, '')[:280]}"
+        for loc in stage0.target_locators[:12]
+    )
+    arch_hint = (
+        f"Prefer primaryArchetype='{preferred_archetype}'."
+        if preferred_archetype in VALID_ARCHETYPES
+        else "Choose optimal primaryArchetype per page."
+    )
+    prompt = (
+        f"Material Title: {stage0.title}\n"
+        f"Language: {stage0.language}\n"
+        f"Unit Range: [1, {stage0.unit_count}] (scope: {stage0.target_locators[0]}..{stage0.target_locators[-1]})\n"
+        f"{arch_hint}\n\n"
+        f"Outline:\n{outline_lines or '(none)'}\n\n"
+        f"Page Summaries:\n{summary_lines or '(none)'}\n\n"
+        'Output ONLY valid JSON: {"atlasSplit": false, "pages": [{"pageId": "pg_1", "title": "...", '
+        '"coreThesis": "...", "primaryArchetype": "brace_taxonomy|axiom_derivation|contrast_matrix", '
+        '"pageSpan": [1, N], "footerKind": "method_summary", '
+        '"branches": [{"branchId": "b_1", "title": "...", "pageSpan": [1, N], "subConcepts": ["..."]}]}]}'
+    )
+    tokens_used = {"prompt_chars": len(prompt), "completion_chars": 0}
+    try:
+        raw = await caller(
+            prompt,
+            system_prompt=_architect_system_prompt(stage0.unit_count),
+            max_tokens=1200,
+            temperature=0.2,
+        )
+        tokens_used["completion_chars"] = len(str(raw or ""))
+        cleaned, _ = strip_thinking_blocks(str(raw or ""))
+        cleaned = recover_ascii_control_chars(cleaned)
+        parsed = parse_json_response(cleaned or str(raw or ""), fallback=None)
+        plan = _normalize_architect_plan(parsed, stage0, preferred_archetype=preferred_archetype)
+        return plan, tokens_used
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Stage 1 Architect fell back to outline plan: %s", exc)
+        return _fallback_architect_plan(stage0, preferred_archetype=preferred_archetype), tokens_used
+
+
+# ---------------------------------------------------------------------------
+# Stage 2: 4-Level Resilient Streaming Parser + Branch Curator
+# ---------------------------------------------------------------------------
+
+def recover_ascii_control_chars(text: str) -> str:
+    """Level 1: Restore real ASCII control bytes eaten from single-backslash TeX commands."""
+    out = str(text or "")
+    for pat, repl in _CTRL_RECOVERY_RULES:
+        out = pat.sub(repl, out)
+    return out
+
+
+def level1_clean_json_text(text: str) -> str:
+    """Level 1 pipeline: strip thinking blocks, recover control chars, sanitize LaTeX escapes."""
+    cleaned, _ = strip_thinking_blocks(str(text or ""))
+    if not cleaned:
+        # Fallback if unclosed think block stripped everything; try stripping only closed blocks
+        cleaned = _THINK_CLOSED_RE.sub("", str(text or "")).strip()
+    cleaned = recover_ascii_control_chars(cleaned)
+    cleaned = sanitize_latex_json_escapes(cleaned)
+    return cleaned
+
+
+class IncrementalNodeHarvester:
+    """Level 2: Streaming brace-depth scanner harvesting complete SheetNode objects from `"nodes": [...]`."""
+
+    def __init__(self) -> None:
+        self._buf = ""
+        self._nodes_array_start: int | None = None
+        self._scan_pos = 0
+        self._in_array = False
+        self._in_string = False
+        self._escape = False
+        self._obj_depth = 0
+        self._obj_start: int | None = None
+        self._seen_keys: set[str] = set()
+
+    def feed(self, chunk: str) -> list[dict[str, Any]]:
+        if not chunk:
+            return []
+        self._buf += chunk
+        # Strip closed think blocks on the fly so thinking prose never interferes
+        if "</think>" in self._buf or "</thinking>" in self._buf or "<|end_of_thought|>" in self._buf:
+            stripped = _THINK_CLOSED_RE.sub("", self._buf)
+            if len(stripped) != len(self._buf):
+                self._buf = stripped
+                # Reset scan pointers safely when think prefix was removed
+                self._nodes_array_start = None
+                self._scan_pos = 0
+                self._in_array = False
+                self._in_string = False
+                self._escape = False
+                self._obj_depth = 0
+                self._obj_start = None
+
+        # Wait if currently inside an unclosed <think> tag without close tag yet
+        lower = self._buf.lower()
+        if ("<think" in lower or "<|begin_of_thought|>" in lower) and "</think" not in lower and "<|end_of_thought|>" not in lower:
+            return []
+
+        if self._nodes_array_start is None:
+            m = re.search(r'"nodes"\s*:\s*\[', self._buf)
+            if not m:
+                return []
+            self._nodes_array_start = m.end()
+            self._scan_pos = m.end()
+            self._in_array = True
+
+        harvested: list[dict[str, Any]] = []
+        n = len(self._buf)
+        while self._scan_pos < n and self._in_array:
+            ch = self._buf[self._scan_pos]
+            if self._in_string:
+                if self._escape:
+                    self._escape = False
+                elif ch == "\\":
+                    self._escape = True
+                elif ch == '"':
+                    self._in_string = False
+                self._scan_pos += 1
+                continue
+
+            if ch == '"':
+                self._in_string = True
+            elif ch == "{":
+                if self._obj_depth == 0:
+                    self._obj_start = self._scan_pos
+                self._obj_depth += 1
+            elif ch == "}":
+                if self._obj_depth > 0:
+                    self._obj_depth -= 1
+                    if self._obj_depth == 0 and self._obj_start is not None:
+                        raw_obj = self._buf[self._obj_start : self._scan_pos + 1]
+                        self._obj_start = None
+                        node = self._try_parse_node(raw_obj)
+                        if node is not None:
+                            dedup = str(node.get("id") or node.get("title") or "")
+                            if dedup and dedup not in self._seen_keys:
+                                self._seen_keys.add(dedup)
+                                harvested.append(node)
+            elif ch == "]" and self._obj_depth == 0:
+                self._in_array = False
+            self._scan_pos += 1
+
+        return harvested
+
+    @staticmethod
+    def _try_parse_node(raw_obj: str) -> dict[str, Any] | None:
+        cleaned = sanitize_latex_json_escapes(recover_ascii_control_chars(raw_obj))
+        try:
+            obj = json.loads(cleaned)
+        except Exception:
+            obj = parse_json_response(cleaned, fallback=None)
+        if not isinstance(obj, dict):
+            return None
+        title = str(obj.get("title") or "").strip()
+        if not title:
+            return None
+        return obj
+
+
+def parse_branch_response_level3(
+    raw_text: str,
+    *,
+    already_harvested: Sequence[dict[str, Any]] = (),
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Level 3: Parse full/truncated buffer via json_repair & discard malformed trailing tail."""
+    cleaned = level1_clean_json_text(raw_text)
+    parsed = parse_json_response(cleaned, fallback=None)
+
+    nodes_out: list[dict[str, Any]] = []
+    edges_out: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+
+    if isinstance(parsed, dict):
+        raw_nodes = parsed.get("nodes")
+        if isinstance(raw_nodes, list):
+            for item in raw_nodes:
+                if not isinstance(item, dict):
+                    continue
+                title = str(item.get("title") or "").strip()
+                nid = str(item.get("id") or "").strip()
+                # Discard incomplete trailing tail lacking id or title
+                if not title or (not nid and item is raw_nodes[-1]):
+                    continue
+                key = nid or title
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    nodes_out.append(item)
+        raw_edges = parsed.get("edges")
+        if isinstance(raw_edges, list):
+            for edge in raw_edges:
+                if isinstance(edge, dict) and edge.get("source") and edge.get("target"):
+                    edges_out.append(edge)
+
+    # Merge any Level 2 harvested nodes that Level 3 might have missed
+    for h in already_harvested:
+        key = str(h.get("id") or h.get("title") or "").strip()
+        if key and key not in seen_keys:
+            seen_keys.add(key)
+            nodes_out.append(h)
+
+    return nodes_out, edges_out
+
+
+def _branch_curator_system_prompt(branch_title: str) -> str:
+    return (
+        f"你是 Lucern 学科精炼引擎（Branch Curator）。只针对当前分支「{branch_title}」从下方带 [p.X] 标注的原文中提炼出版级高密度知识节点。\n"
+        "必须遵守 6 条铁律：\n"
+        "1. 【去废话、高密度】每条描述限 28 字内；同级概念严格填充统一槽位 (features/laws/corollaries/specialCases/applications)。\n"
+        "2. 【核心判据与前提红线】每个概念提炼简短判据条件 conditionBadge，并标出 1 条最易丢分的 redline。\n"
+        "3. 【LaTeX 安全格式】所有公式字段使用纯 KaTeX 语法（不含外层 $ 符），JSON 字符串内所有反斜杠必须双写（如 \"\\\\frac{1}{2}at^2\"、\"\\\\tan\\\\theta\"、\"\\\\perp\"、\"\\\\neq\"）。\n"
+        "4. 【母公式克制】仅对本支最核心的 1~2 条底层规律标记 isCoreLaw: true，推论标记 false。\n"
+        "5. 【严格溯源】每个节点附带 sourceAnchors：locator 为原文真实整数页码，quote 为该页真实短摘录；若属补充归纳，设 groundingType=\"ai_synthesis\" 且 locator=null，绝不编造页码！\n"
+        "6. 仅输出紧凑 JSON 对象 {\"nodes\":[...],\"edges\":[...]}，总节点数 3~8 个。"
+    )
+
+
+def _normalize_sheet_node(
+    raw: Mapping[str, Any],
+    *,
+    page_slug: str,
+    default_parent_id: str,
+    material_id: str,
+    default_locator: int,
+    order_index: int,
+    unit_count: int,
+    archetype: str,
+) -> dict[str, Any]:
+    title = str(raw.get("title") or f"Concept {order_index + 1}").strip()[:140]
+    tier = str(raw.get("tier") or "concept").strip().lower()
+    if tier not in VALID_TIERS or tier == "root":
+        tier = "concept"
+    zoom = str(raw.get("zoomLevel") or "L1").strip().upper()
+    if zoom not in {"L1", "L2", "L3"}:
+        zoom = "L1"
+
+    parent_id = str(raw.get("parentId") or "").strip() or default_parent_id
+    if not re.fullmatch(r"^[A-Za-z0-9_-]{2,64}$", parent_id):
+        parent_id = default_parent_id
+
+    # Extract primary locator for deterministic ID
+    anchors_in = raw.get("sourceAnchors") if isinstance(raw.get("sourceAnchors"), list) else []
+    primary_loc: int | None = default_locator
+    anchors_out: list[dict[str, Any]] = []
+    for a in anchors_in[:8]:
+        if not isinstance(a, Mapping):
+            continue
+        gtype = str(a.get("groundingType") or "verbatim_source").strip()
+        if gtype not in {"verbatim_source", "ai_synthesis", "user_note", "mistake_record"}:
+            gtype = "verbatim_source"
+        loc_raw = a.get("locator")
+        loc_val: int | None = None
+        if isinstance(loc_raw, int) and not isinstance(loc_raw, bool) and 1 <= loc_raw <= unit_count:
+            loc_val = loc_raw
+        elif isinstance(loc_raw, str) and loc_raw.strip().isdigit():
+            v = int(loc_raw.strip())
+            if 1 <= v <= unit_count:
+                loc_val = v
+        if gtype == "ai_synthesis":
+            loc_val = None
+        elif gtype == "verbatim_source" and loc_val is None:
+            gtype = "ai_synthesis"
+        anchor_obj: dict[str, Any] = {
+            "materialId": str(a.get("materialId") or material_id)[:80],
+            "locator": loc_val,
+            "groundingType": gtype,
+        }
+        quote = str(a.get("quote") or "").strip()[:160]
+        if quote:
+            anchor_obj["quote"] = quote
+        if isinstance(a.get("matchScore"), (int, float)):
+            anchor_obj["matchScore"] = max(0.0, min(1.0, float(a["matchScore"])))
+        anchors_out.append(anchor_obj)
+        if loc_val is not None and primary_loc == default_locator:
+            primary_loc = loc_val
+
+    if not anchors_out:
+        anchors_out.append(
+            {
+                "materialId": material_id,
+                "locator": default_locator,
+                "quote": title[:160],
+                "groundingType": "verbatim_source",
+            }
+        )
+
+    node_id = make_node_id(page_slug, tier, parent_id, title, primary_loc)
+
+    node: dict[str, Any] = {
+        "id": node_id,
+        "parentId": parent_id,
+        "orderIndex": max(0, int(raw.get("orderIndex") if isinstance(raw.get("orderIndex"), int) else order_index)),
+        "tier": tier,
+        "zoomLevel": zoom,
+        "title": title,
+        "sourceAnchors": anchors_out,
+    }
+
+    if raw.get("subtitle"):
+        sub = str(raw["subtitle"]).strip()[:140]
+        if sub:
+            node["subtitle"] = sub
+
+    if archetype == "axiom_derivation":
+        ax = str(raw.get("axisPosition") or "").strip()
+        if ax in {"center", "up_1", "up_2", "down_1", "down_2", "side_left", "side_right"}:
+            node["axisPosition"] = ax
+
+    cb = raw.get("conditionBadge")
+    if isinstance(cb, Mapping):
+        lines = [str(x).strip()[:80] for x in (cb.get("lines") or []) if str(x or "").strip()][:4]
+        latex = str(cb.get("latex") or "").strip()[:240]
+        if lines or latex:
+            cb_obj: dict[str, Any] = {"clozeable": bool(cb.get("clozeable", True))}
+            if lines:
+                cb_obj["lines"] = lines
+            if latex:
+                cb_obj["latex"] = latex
+            node["conditionBadge"] = cb_obj
+
+    slots_raw = raw.get("slots")
+    if isinstance(slots_raw, Mapping):
+        slots_obj: dict[str, list[str]] = {}
+        limits = {"features": (6, 260), "laws": (8, 320), "corollaries": (8, 320), "specialCases": (6, 320), "applications": (6, 280)}
+        for skey, (max_items, max_len) in limits.items():
+            vals = slots_raw.get(skey)
+            if isinstance(vals, list):
+                cleaned_vals = [str(v).strip()[:max_len] for v in vals if str(v or "").strip()][:max_items]
+                if cleaned_vals:
+                    slots_obj[skey] = cleaned_vals
+        if slots_obj:
+            node["slots"] = slots_obj
+
+    forms_raw = raw.get("formulas")
+    if isinstance(forms_raw, list):
+        forms_out: list[dict[str, Any]] = []
+        for f_idx, rf in enumerate(forms_raw[:12]):
+            if not isinstance(rf, Mapping):
+                continue
+            flatex = str(rf.get("latex") or "").strip()[:480]
+            if not flatex:
+                continue
+            fid = re.sub(r"[^A-Za-z0-9_-]", "_", str(rf.get("id") or f"{node_id}_f{f_idx}"))[:48]
+            f_obj: dict[str, Any] = {
+                "id": fid or f"f_{f_idx}",
+                "latex": flatex,
+                "isCoreLaw": bool(rf.get("isCoreLaw", False)),
+                "hasTallFraction": bool(rf.get("hasTallFraction") or "\\frac" in flatex),
+                "clozeable": bool(rf.get("clozeable", True)),
+                "katexVerified": bool(rf.get("katexVerified", False)),
+            }
+            if rf.get("label"):
+                f_obj["label"] = str(rf["label"]).strip()[:64]
+            if rf.get("clozeMaskLatex"):
+                f_obj["clozeMaskLatex"] = str(rf["clozeMaskLatex"]).strip()[:480]
+            if rf.get("note"):
+                f_obj["note"] = str(rf["note"]).strip()[:180]
+            forms_out.append(f_obj)
+        if forms_out:
+            node["formulas"] = forms_out
+
+    rl = raw.get("redline")
+    if isinstance(rl, Mapping) and str(rl.get("text") or "").strip():
+        rl_obj: dict[str, Any] = {
+            "label": (str(rl.get("label") or "前提红线").strip()[:32] or "前提红线"),
+            "text": str(rl["text"]).strip()[:280],
+            "clozeable": bool(rl.get("clozeable", True)),
+        }
+        if rl.get("latex"):
+            rl_obj["latex"] = str(rl["latex"]).strip()[:240]
+        node["redline"] = rl_obj
+
+    ex = raw.get("microExample")
+    if isinstance(ex, Mapping) and str(ex.get("stem") or "").strip():
+        steps = [str(s).strip()[:320] for s in (ex.get("solutionSteps") or []) if str(s or "").strip()][:6]
+        if not steps:
+            steps = ["结合核心公式代入求解"]
+        ex_obj: dict[str, Any] = {
+            "stem": str(ex["stem"]).strip()[:480],
+            "solutionSteps": steps,
+            "sympyVerified": "not_applicable",
+        }
+        if ex.get("title"):
+            ex_obj["title"] = str(ex["title"]).strip()[:96]
+        if ex.get("keyResultLatex"):
+            ex_obj["keyResultLatex"] = str(ex["keyResultLatex"]).strip()[:240]
+        node["microExample"] = ex_obj
+
+    if isinstance(raw.get("examTags"), list):
+        valid_tags = {"high_freq", "classroom_emphasis", "pitfall", "critical_boundary", "multi_process"}
+        tags = [str(t) for t in raw["examTags"] if str(t) in valid_tags][:6]
+        if tags:
+            node["examTags"] = tags
+
+    return node
+
+
+def _build_branch_context(stage0: Stage0Context, page_span: Sequence[int], max_chars: int = 4800) -> str:
+    s = max(1, int(page_span[0]))
+    e = max(s, min(stage0.unit_count, int(page_span[1])))
+    chunks: list[str] = []
+    acc = 0
+    for loc in range(s, e + 1):
+        txt = stage0.compressed_pages.get(loc) or stage0.unit_texts.get(loc, "")[:680]
+        piece = f"[p.{loc}] {txt}"
+        if acc + len(piece) + 2 > max_chars:
+            rem = max_chars - acc
+            if rem > 40:
+                chunks.append(piece[:rem])
+            break
+        chunks.append(piece)
+        acc += len(piece) + 2
+    return "\n\n".join(chunks)[:max_chars]
+
+
+async def _stream_branch_llm(
+    prompt: str,
+    system_prompt: str,
+    *,
+    llm_stream: Callable[..., Any] | None = None,
+    llm_complete: Callable[..., Awaitable[str]] | None = None,
+    max_tokens: int = 1800,
+):
+    from deeptutor.services.llm import stream as default_stream
+
+    streamer = llm_stream or default_stream
+    if llm_complete is not None and llm_stream is None:
+        res = await llm_complete(
+            prompt,
+            system_prompt=system_prompt,
+            max_tokens=max_tokens,
+            temperature=0.2,
+        )
+        yield str(res or "")
+        return
+
+    gen = streamer(
+        prompt,
+        system_prompt=system_prompt,
+        max_tokens=max_tokens,
+        temperature=0.2,
+    )
+    if inspect.isawaitable(gen) and not hasattr(gen, "__aiter__"):
+        res = await gen
+        yield str(res or "")
+        return
+    async for chunk in gen:
+        if chunk:
+            yield str(chunk)
+
+
+async def curate_single_branch(
+    stage0: Stage0Context,
+    *,
+    page_id: str,
+    root_id: str,
+    branch_plan: Mapping[str, Any],
+    branch_index: int,
+    archetype: str,
+    semaphore: asyncio.Semaphore,
+    llm_stream: Callable[..., Any] | None = None,
+    llm_complete: Callable[..., Awaitable[str]] | None = None,
+    on_streaming_node: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], dict[str, int]]:
+    """Curate one L1 branch with Semaphore(3), <=4800 input chars, <=1800 output tokens, and 4-level parser."""
+    b_title = str(branch_plan.get("title") or f"分支 {branch_index + 1}")
+    b_span = branch_plan.get("pageSpan") or [1, stage0.unit_count]
+    default_loc = max(1, min(stage0.unit_count, int(b_span[0])))
+    sub_concepts = [str(s) for s in (branch_plan.get("subConcepts") or []) if str(s).strip()]
+
+    pillar_id = make_node_id(page_id, "pillar", root_id, b_title, default_loc)
+    pillar_node: dict[str, Any] = {
+        "id": pillar_id,
+        "parentId": root_id,
+        "orderIndex": branch_index,
+        "tier": "pillar",
+        "zoomLevel": "L1",
+        "title": b_title[:140],
+        "sourceAnchors": [
+            {
+                "materialId": stage0.material_id,
+                "locator": default_loc,
+                "quote": b_title[:160],
+                "groundingType": "verbatim_source",
+            }
+        ],
+    }
+
+    context_text = _build_branch_context(stage0, b_span, max_chars=4800)
+    prompt = (
+        f"Page Archetype: {archetype}\n"
+        f"Branch: {b_title} (p.{b_span[0]}..p.{b_span[1]})\n"
+        f"Planned subConcepts: {json.dumps(sub_concepts, ensure_ascii=False)}\n"
+        f"Language: {stage0.language}\n\n"
+        f"Source Excerpts:\n{context_text}\n\n"
+        'Return compact JSON: {"nodes": [...], "edges": [...]}'
+    )[:5200]
+
+    harvester = IncrementalNodeHarvester()
+    harvested_raw: list[dict[str, Any]] = []
+    full_buffer: list[str] = []
+    token_stats = {"prompt_chars": len(prompt), "completion_chars": 0}
+
+    async with semaphore:
+        try:
+            async for chunk in _stream_branch_llm(
+                prompt,
+                _branch_curator_system_prompt(b_title),
+                llm_stream=llm_stream,
+                llm_complete=llm_complete,
+                max_tokens=1800,
+            ):
+                full_buffer.append(chunk)
+                token_stats["completion_chars"] += len(chunk)
+                newly = harvester.feed(chunk)
+                for raw_n in newly:
+                    harvested_raw.append(raw_n)
+                    if on_streaming_node is not None:
+                        norm = _normalize_sheet_node(
+                            raw_n,
+                            page_slug=page_id,
+                            default_parent_id=pillar_id,
+                            material_id=stage0.material_id,
+                            default_locator=default_loc,
+                            order_index=len(harvested_raw) - 1,
+                            unit_count=stage0.unit_count,
+                            archetype=archetype,
+                        )
+                        await on_streaming_node(norm)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Branch curator stream failed for %s: %s", b_title, exc)
+
+        raw_joined = "".join(full_buffer)
+        l3_nodes, l3_edges = parse_branch_response_level3(raw_joined, already_harvested=harvested_raw)
+
+        # Level 4: Missing subConcept single micro-retry (max_tokens=700)
+        if sub_concepts:
+            present_titles = " ".join(str(n.get("title") or "").lower() for n in l3_nodes)
+            missing = [
+                sc
+                for sc in sub_concepts
+                if sc.lower() not in present_titles
+                and not any(
+                    SequenceMatcher(None, sc.lower(), str(n.get("title") or "").lower()).ratio() >= 0.96
+                    for n in l3_nodes
+                )
+            ]
+            if missing and (llm_complete is not None or llm_stream is None):
+                from deeptutor.services.llm import complete as default_complete
+
+                completer = llm_complete or default_complete
+                for miss_title in missing[:2]:
+                    micro_prompt = (
+                        f"为分支「{b_title}」补全缺失的子概念「{miss_title}」，"
+                        f"仅返回 1 个完整 SheetNode JSON 对象（含 title, slots, formulas, redline, sourceAnchors）。\n"
+                        f"参考原文：\n{context_text[:2000]}"
+                    )
+                    try:
+                        micro_raw = await completer(
+                            micro_prompt,
+                            system_prompt=_branch_curator_system_prompt(b_title),
+                            max_tokens=700,
+                            temperature=0.2,
+                        )
+                        token_stats["completion_chars"] += len(str(micro_raw or ""))
+                        micro_clean = level1_clean_json_text(str(micro_raw or ""))
+                        micro_parsed = parse_json_response(micro_clean, fallback=None)
+                        if isinstance(micro_parsed, dict):
+                            cand_list = (
+                                micro_parsed["nodes"]
+                                if isinstance(micro_parsed.get("nodes"), list)
+                                else ([micro_parsed] if micro_parsed.get("title") else [])
+                            )
+                            for c in cand_list:
+                                if isinstance(c, dict) and c.get("title"):
+                                    l3_nodes.append(c)
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as exc:  # noqa: BLE001
+                        logger.debug("Level 4 micro-retry skipped for %s: %s", miss_title, exc)
+
+    # Fallback synthesis if LLM returned nothing usable (e.g. offline/mock error)
+    if not l3_nodes:
+        for s_idx, sc_title in enumerate(sub_concepts or [b_title]):
+            excerpt = (stage0.compressed_pages.get(default_loc) or stage0.unit_texts.get(default_loc, ""))[:140]
+            l3_nodes.append(
+                {
+                    "title": sc_title,
+                    "tier": "concept",
+                    "zoomLevel": "L1",
+                    "slots": {"features": [excerpt or f"详见 p.{default_loc}"]},
+                    "sourceAnchors": [
+                        {
+                            "materialId": stage0.material_id,
+                            "locator": default_loc,
+                            "quote": excerpt[:80] or sc_title,
+                            "groundingType": "verbatim_source",
+                        }
+                    ],
+                }
+            )
+
+    # Normalize nodes & build deterministic IDs + remap parentId / edges
+    id_remap: dict[str, str] = {}
+    normalized_children: list[dict[str, Any]] = []
+    for idx, raw_n in enumerate(l3_nodes[:12]):
+        raw_id = str(raw_n.get("id") or "").strip()
+        norm_n = _normalize_sheet_node(
+            raw_n,
+            page_slug=page_id,
+            default_parent_id=pillar_id,
+            material_id=stage0.material_id,
+            default_locator=default_loc,
+            order_index=idx,
+            unit_count=stage0.unit_count,
+            archetype=archetype,
+        )
+        if raw_id:
+            id_remap[raw_id] = norm_n["id"]
+        normalized_children.append(norm_n)
+
+    valid_ids = {pillar_id} | {n["id"] for n in normalized_children}
+    for n in normalized_children:
+        pid = n.get("parentId")
+        if pid in id_remap and id_remap[pid] != n["id"]:
+            n["parentId"] = id_remap[pid]
+        elif pid not in valid_ids:
+            n["parentId"] = pillar_id
+
+    edges_out: list[dict[str, Any]] = [
+        {
+            "id": f"e_{pillar_id}_{n['id']}"[:64],
+            "source": n["parentId"],
+            "target": n["id"],
+            "kind": "brace_child",
+        }
+        for n in normalized_children
+    ]
+    for e_idx, re_edge in enumerate(l3_edges):
+        src = id_remap.get(str(re_edge.get("source") or ""), str(re_edge.get("source") or ""))
+        tgt = id_remap.get(str(re_edge.get("target") or ""), str(re_edge.get("target") or ""))
+        kind = str(re_edge.get("kind") or "brace_child")
+        if src in valid_ids and tgt in valid_ids and src != tgt and kind in {
+            "brace_child",
+            "derives_up",
+            "derives_down",
+            "cross_link",
+            "contrasts",
+        }:
+            if not any(e["source"] == src and e["target"] == tgt for e in edges_out):
+                edge_obj: dict[str, Any] = {
+                    "id": f"e_b_{branch_index}_{e_idx}_{src[:8]}"[:64],
+                    "source": src,
+                    "target": tgt,
+                    "kind": kind,
+                }
+                if re_edge.get("conditionLabel"):
+                    edge_obj["conditionLabel"] = str(re_edge["conditionLabel"])[:120]
+                if re_edge.get("conditionLatex"):
+                    edge_obj["conditionLatex"] = str(re_edge["conditionLatex"])[:180]
+                edges_out.append(edge_obj)
+
+    return pillar_node, normalized_children, edges_out, token_stats
+
+
+# ---------------------------------------------------------------------------
+# Stage 3: Four Hard Gates
+# ---------------------------------------------------------------------------
+
+def micro_fix_latex(expr: str) -> tuple[str, bool]:
+    """Deterministic whitelist repairs for KaTeX expressions."""
+    raw = str(expr or "").strip()
+    if not raw:
+        return "", False
+
+    fixed = raw
+    # Strip accidental outer math delimiters
+    if fixed.startswith("$$") and fixed.endswith("$$") and len(fixed) > 4:
+        fixed = fixed[2:-2].strip()
+    elif fixed.startswith("$") and fixed.endswith("$") and len(fixed) > 2:
+        fixed = fixed[1:-1].strip()
+    elif fixed.startswith(r"\[") and fixed.endswith(r"\]") and len(fixed) > 4:
+        fixed = fixed[2:-2].strip()
+    elif fixed.startswith(r"\(") and fixed.endswith(r"\)") and len(fixed) > 4:
+        fixed = fixed[2:-2].strip()
+
+    # Whitelist macro normalization
+    fixed = re.sub(r"\\tg(?![A-Za-z])", r"\\tan", fixed)
+    fixed = re.sub(r"\\ctg(?![A-Za-z])", r"\\cot", fixed)
+    fixed = re.sub(r"\\arctg(?![A-Za-z])", r"\\arctan", fixed)
+    fixed = re.sub(r"\\sh(?![A-Za-z])", r"\\sinh", fixed)
+    fixed = re.sub(r"\\ch(?![A-Za-z])", r"\\cosh", fixed)
+
+    for src, dst in _UNICODE_MATH_REPLACEMENTS:
+        if src in fixed:
+            fixed = fixed.replace(src, dst)
+
+    fixed = re.sub(r"[ \t]{2,}", " ", fixed).strip()
+    return fixed, (fixed != raw)
+
+
+def _has_balanced_braces(expr: str) -> bool:
+    depth = 0
+    i = 0
+    n = len(expr)
+    while i < n:
+        ch = expr[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth < 0:
+                return False
+        i += 1
+    return depth == 0
+
+
+def _has_valid_frac_args(expr: str) -> bool:
+    """Verify every \\frac / \\dfrac / \\tfrac has two balanced {...} arguments (or 2 single-char tokens)."""
+    i = 0
+    n = len(expr)
+    for m in re.finditer(r"\\(?:d|t)?frac(?![A-Za-z])", expr):
+        pos = m.end()
+        for _arg in range(2):
+            while pos < n and expr[pos].isspace():
+                pos += 1
+            if pos >= n:
+                return False
+            if expr[pos] == "{":
+                depth = 0
+                while pos < n:
+                    if expr[pos] == "\\":
+                        pos += 2
+                        continue
+                    if expr[pos] == "{":
+                        depth += 1
+                    elif expr[pos] == "}":
+                        depth -= 1
+                        if depth == 0:
+                            pos += 1
+                            break
+                    pos += 1
+                else:
+                    return False
+                if depth != 0:
+                    return False
+            else:
+                # Single token like \frac12
+                pos += 1
+    return True
+
+
+def _structural_katex_check(expr: str) -> bool:
+    if not expr or not expr.strip():
+        return False
+    if _has_unclosed_latex_env(expr):
+        return False
+    if not _has_balanced_braces(expr):
+        return False
+    if not _has_valid_frac_args(expr):
+        return False
+    return True
+
+
+def validate_katex_batch(expressions: Sequence[str]) -> list[bool] | None:
+    """Validate expressions via Node + web/node_modules/katex if available; None if Node/katex unavailable."""
+    if not expressions or not _KATEX_DIR.is_dir():
+        return None
+    script = (
+        "const katex = require(process.argv[1]);\n"
+        "const fs = require('fs');\n"
+        "const input = JSON.parse(fs.readFileSync(0, 'utf8'));\n"
+        "const out = input.map(expr => {\n"
+        "  try { katex.renderToString(String(expr), { throwOnError: true, strict: 'ignore' }); return true; }\n"
+        "  catch (e) { return false; }\n"
+        "});\n"
+        "process.stdout.write(JSON.stringify(out));\n"
+    )
+    try:
+        proc = subprocess.run(
+            ["node", "-e", script, str(_KATEX_DIR)],
+            input=json.dumps(list(expressions), ensure_ascii=False),
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            timeout=5.0,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            parsed = json.loads(proc.stdout)
+            if isinstance(parsed, list) and len(parsed) == len(expressions):
+                return [bool(v) for v in parsed]
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("Node KaTeX validator unavailable, falling back to structural check: %s", exc)
+    return None
+
+
+def apply_gate1_katex(deck: dict[str, Any], *, use_node_katex: bool = True) -> dict[str, Any]:
+    """Stage 3 Gate 1: KaTeX syntax check & deterministic micro-fix across all math fields."""
+    auto_fixed_count = 0
+    expr_refs: list[tuple[str, str, Callable[[bool], None]]] = []
+
+    def _fix_inline_text(text: str) -> str:
+        nonlocal auto_fixed_count
+        if "$" not in text:
+            return text
+        if _has_unbalanced_latex_dollars(text):
+            # Strip trailing stray unclosed '$' to prevent KaTeX crash
+            last_idx = text.rfind("$")
+            if last_idx >= 0:
+                text = text[:last_idx] + text[last_idx + 1 :]
+                auto_fixed_count += 1
+
+        def _repl(match: re.Match[str]) -> str:
+            nonlocal auto_fixed_count
+            inner, changed = micro_fix_latex(match.group(1))
+            if changed:
+                auto_fixed_count += 1
+            return f"${inner}$"
+
+        return _INLINE_MATH_RE.sub(_repl, text)
+
+    for page in deck.get("pages") or []:
+        for node in page.get("nodes") or []:
+            cb = node.get("conditionBadge")
+            if isinstance(cb, dict) and cb.get("latex"):
+                fixed, changed = micro_fix_latex(cb["latex"])
+                if changed:
+                    cb["latex"] = fixed
+                    auto_fixed_count += 1
+
+            rl = node.get("redline")
+            if isinstance(rl, dict):
+                if rl.get("text"):
+                    rl["text"] = _fix_inline_text(rl["text"])
+                if rl.get("latex"):
+                    fixed, changed = micro_fix_latex(rl["latex"])
+                    if changed:
+                        rl["latex"] = fixed
+                        auto_fixed_count += 1
+
+            ex = node.get("microExample")
+            if isinstance(ex, dict) and ex.get("keyResultLatex"):
+                fixed, changed = micro_fix_latex(ex["keyResultLatex"])
+                if changed:
+                    ex["keyResultLatex"] = fixed
+                    auto_fixed_count += 1
+
+            slots = node.get("slots")
+            if isinstance(slots, dict):
+                for skey in ("features", "laws", "corollaries", "specialCases", "applications"):
+                    if isinstance(slots.get(skey), list):
+                        slots[skey] = [_fix_inline_text(str(item)) for item in slots[skey]]
+
+            for f in node.get("formulas") or []:
+                if not isinstance(f, dict):
+                    continue
+                fixed, changed = micro_fix_latex(str(f.get("latex") or ""))
+                if changed:
+                    auto_fixed_count += 1
+                f["latex"] = fixed or "x"
+                if f.get("clozeMaskLatex"):
+                    mf, mchanged = micro_fix_latex(str(f["clozeMaskLatex"]))
+                    if mchanged:
+                        auto_fixed_count += 1
+                    f["clozeMaskLatex"] = mf
+
+                def _setter(ok: bool, item: dict[str, Any] = f) -> None:
+                    item["katexVerified"] = bool(ok)
+
+                expr_refs.append((str(f.get("id") or "f"), f["latex"], _setter))
+
+        for edge in page.get("edges") or []:
+            if isinstance(edge, dict) and edge.get("conditionLatex"):
+                fixed, changed = micro_fix_latex(edge["conditionLatex"])
+                if changed:
+                    edge["conditionLatex"] = fixed
+                    auto_fixed_count += 1
+
+        cm = page.get("contrastMatrix")
+        if isinstance(cm, dict):
+            for grp in cm.get("groups") or []:
+                for row in grp.get("rows") or []:
+                    cells = row.get("cells")
+                    if isinstance(cells, dict):
+                        for ck, cv in list(cells.items()):
+                            cells[ck] = _fix_inline_text(str(cv))
+
+        fm = page.get("footerModule")
+        if isinstance(fm, dict):
+            for item in fm.get("items") or []:
+                if isinstance(item, dict) and item.get("text"):
+                    item["text"] = _fix_inline_text(str(item["text"]))
+
+    expressions = [e for _, e, _ in expr_refs]
+    node_results = validate_katex_batch(expressions) if (use_node_katex and expressions) else None
+
+    passed = 0
+    failed_ids: list[str] = []
+    for idx, (fid, expr, setter) in enumerate(expr_refs):
+        struct_ok = _structural_katex_check(expr)
+        node_ok = True if node_results is None else bool(node_results[idx])
+        ok = struct_ok and node_ok
+        setter(ok)
+        if ok:
+            passed += 1
+        else:
+            failed_ids.append(fid)
+
+    return {
+        "totalFormulas": len(expr_refs),
+        "katexPassed": passed,
+        "katexAutoFixed": auto_fixed_count,
+        "katexFailedIds": failed_ids,
+    }
+
+
+def _normalize_for_grounding(text: str) -> str:
+    return _NORM_STRIP_RE.sub("", str(text or "")).lower()
+
+
+def compute_quote_match_score(quote: str, page_text: str) -> float:
+    """Compute normalized substring / SequenceMatcher + bigram coverage score in [0.0, 1.0]."""
+    nq = _normalize_for_grounding(quote)
+    np = _normalize_for_grounding(page_text)
+    if not nq or not np:
+        return 0.0
+    if nq in np:
+        return 1.0
+
+    # Sliding window SequenceMatcher across page text
+    q_len = len(nq)
+    best_seq = 0.0
+    if len(np) <= q_len * 2:
+        best_seq = SequenceMatcher(None, nq, np).ratio()
+    else:
+        step = max(4, q_len // 3)
+        win = min(len(np), max(q_len + 12, int(q_len * 1.4)))
+        for i in range(0, max(1, len(np) - win + 1), step):
+            r = SequenceMatcher(None, nq, np[i : i + win]).ratio()
+            if r > best_seq:
+                best_seq = r
+                if best_seq >= 0.85:
+                    break
+
+    # 2-gram / token coverage
+    q_grams = {nq[i : i + 2] for i in range(max(1, len(nq) - 1))}
+    p_grams = {np[i : i + 2] for i in range(max(1, len(np) - 1))}
+    gram_cov = (len(q_grams & p_grams) / max(1, len(q_grams))) if q_grams else 0.0
+
+    return round(max(best_seq, 0.9 * gram_cov), 4)
+
+
+def apply_gate2_provenance(
+    deck: dict[str, Any],
+    stage0: Stage0Context,
+    store: ReadingStore,
+) -> dict[str, int]:
+    """Stage 3 Gate 2: Provenance Grounding with +-1 adjacent check and ai_synthesis downgrade."""
+    verbatim_count = 0
+    downgraded_count = 0
+
+    pdfium_bbox_fn = None
+    if stage0.is_pdf and stage0.raw_path is not None:
+        try:
+            from deeptutor.services.pdf_backend.pdfium_engine import resolve_quote_bbox_norm
+
+            pdfium_bbox_fn = resolve_quote_bbox_norm
+        except Exception:
+            pdfium_bbox_fn = None
+
+    def _unit_text(mid: str, loc: int) -> str:
+        if mid == stage0.material_id and loc in stage0.unit_texts:
+            return stage0.unit_texts[loc]
+        try:
+            return store.unit_text(mid, loc)
+        except Exception:
+            return ""
+
+    for page in deck.get("pages") or []:
+        for node in page.get("nodes") or []:
+            for anchor in node.get("sourceAnchors") or []:
+                if not isinstance(anchor, dict):
+                    continue
+                gtype = str(anchor.get("groundingType") or "verbatim_source")
+                if gtype in {"user_note", "mistake_record"}:
+                    continue
+                if gtype == "ai_synthesis":
+                    anchor["locator"] = None
+                    anchor.pop("bboxNorm", None)
+                    continue
+
+                anchor_mid = str(anchor.get("materialId") or stage0.material_id)
+                loc = anchor.get("locator")
+                if not isinstance(loc, int) or isinstance(loc, bool) or not (1 <= loc <= stage0.unit_count):
+                    anchor["groundingType"] = "ai_synthesis"
+                    anchor["locator"] = None
+                    anchor.pop("bboxNorm", None)
+                    anchor["matchScore"] = 0.0
+                    downgraded_count += 1
+                    continue
+
+                quote = str(anchor.get("quote") or "").strip()
+                if not quote:
+                    # Fallback to node title if quote omitted
+                    quote = str(node.get("title") or "").strip()
+
+                page_txt = _unit_text(anchor_mid, loc)
+                score = compute_quote_match_score(quote, page_txt)
+                chosen_loc = loc
+
+                if score < 0.55:
+                    for adj in (loc - 1, loc + 1):
+                        if 1 <= adj <= stage0.unit_count:
+                            adj_txt = _unit_text(anchor_mid, adj)
+                            adj_score = compute_quote_match_score(quote, adj_txt)
+                            if adj_score >= 0.55:
+                                chosen_loc = adj
+                                score = adj_score
+                                break
+
+                if score >= 0.55:
+                    anchor["groundingType"] = "verbatim_source"
+                    anchor["locator"] = chosen_loc
+                    anchor["matchScore"] = round(score, 3)
+                    verbatim_count += 1
+                    if (
+                        pdfium_bbox_fn is not None
+                        and anchor_mid == stage0.material_id
+                        and stage0.raw_path is not None
+                        and quote
+                    ):
+                        try:
+                            bbox = pdfium_bbox_fn(stage0.raw_path, chosen_loc, quote)
+                            if bbox is not None:
+                                anchor["bboxNorm"] = [round(float(v), 4) for v in bbox]
+                        except Exception:
+                            pass
+                else:
+                    anchor["groundingType"] = "ai_synthesis"
+                    anchor["locator"] = None
+                    anchor.pop("bboxNorm", None)
+                    anchor["matchScore"] = round(score, 3)
+                    downgraded_count += 1
+
+    return {
+        "verbatimAnchorCount": verbatim_count,
+        "downgradedToSynthesisCount": downgraded_count,
+    }
+
+
+def apply_gate3_visual_weight(deck: dict[str, Any]) -> None:
+    """Stage 3 Gate 3: Global Visual Weight Normalizer (isCoreLaw <= 8/page, max 1 redline/L2 concept)."""
+    for page in deck.get("pages") or []:
+        nodes = [n for n in (page.get("nodes") or []) if isinstance(n, dict)]
+        by_id = {str(n.get("id") or ""): n for n in nodes if n.get("id")}
+
+        def _l2_concept_ancestor(node: Mapping[str, Any]) -> str:
+            cur: Mapping[str, Any] | None = node
+            seen: set[str] = set()
+            while cur is not None:
+                cid = str(cur.get("id") or "")
+                if cid in seen:
+                    break
+                seen.add(cid)
+                if cur.get("tier") in {"concept", "axiom"}:
+                    return cid
+                pid = str(cur.get("parentId") or "")
+                cur = by_id.get(pid)
+            return str(node.get("id") or "")
+
+        # 1. Cap isCoreLaw <= 8 per page
+        candidates: list[tuple[tuple[int, int, int, int, int], str, dict[str, Any]]] = []
+        for n_idx, node in enumerate(nodes):
+            tier_prio = 0 if node.get("tier") in {"axiom", "law", "concept"} else 1
+            tags = set(node.get("examTags") or [])
+            freq_prio = 0 if "high_freq" in tags else 1
+            l2_key = _l2_concept_ancestor(node)
+            for f_idx, formula in enumerate(node.get("formulas") or []):
+                if isinstance(formula, dict) and formula.get("isCoreLaw"):
+                    eq_prio = 0 if "=" in str(formula.get("latex") or "") else 1
+                    candidates.append(
+                        ((tier_prio, eq_prio, freq_prio, n_idx, f_idx), l2_key, formula)
+                    )
+
+        if len(candidates) > 8:
+            candidates.sort(key=lambda item: item[0])
+            kept_per_l2: dict[str, int] = {}
+            kept_formulas: set[int] = set()
+            # First pass: up to 2 per L2 concept
+            for _, l2_key, formula in candidates:
+                if len(kept_formulas) >= 8:
+                    break
+                if kept_per_l2.get(l2_key, 0) < 2:
+                    kept_per_l2[l2_key] = kept_per_l2.get(l2_key, 0) + 1
+                    kept_formulas.add(id(formula))
+            # Second pass: fill remaining slots up to 8
+            for _, _, formula in candidates:
+                if len(kept_formulas) >= 8:
+                    break
+                if id(formula) not in kept_formulas:
+                    kept_formulas.add(id(formula))
+            # Downgrade excess
+            for _, _, formula in candidates:
+                if id(formula) not in kept_formulas:
+                    formula["isCoreLaw"] = False
+
+        # 2. Cap max 1 redline per L2 concept
+        seen_redline_l2: set[str] = set()
+        for node in nodes:
+            if not node.get("redline"):
+                continue
+            l2_key = _l2_concept_ancestor(node)
+            if l2_key in seen_redline_l2:
+                node.pop("redline", None)
+            else:
+                seen_redline_l2.add(l2_key)
+
+
+def _finalize_archetype_page_fields(
+    page: dict[str, Any],
+    *,
+    stage0: Stage0Context,
+) -> None:
+    arch = str(page.get("primaryArchetype") or "brace_taxonomy")
+    nodes = [n for n in (page.get("nodes") or []) if isinstance(n, dict)]
+    edges = [e for e in (page.get("edges") or []) if isinstance(e, dict)]
+
+    if arch == "axiom_derivation":
+        center_node = next(
+            (n for n in nodes if n.get("axisPosition") == "center" or n.get("tier") == "axiom"),
+            nodes[0] if nodes else None,
+        )
+        if center_node is not None:
+            center_id = str(center_node["id"])
+            center_node["axisPosition"] = "center"
+            non_center = [n for n in nodes if n["id"] != center_id]
+            half = max(1, len(non_center) // 2)
+            for idx, n in enumerate(non_center):
+                if not n.get("axisPosition"):
+                    n["axisPosition"] = "up_1" if idx < half else "down_1"
+            page["layoutConfig"] = {
+                "direction": "BIDIRECTIONAL_Y",
+                "centerAxiomNodeId": center_id,
+                "upwardAxisLabel": "前置/动量联系",
+                "downwardAxisLabel": "推论/能量联系",
+            }
+    elif arch == "contrast_matrix":
+        if not isinstance(page.get("contrastMatrix"), dict) or not page["contrastMatrix"].get("groups"):
+            concept_nodes = [n for n in nodes if n.get("tier") != "root"]
+            rows: list[dict[str, Any]] = []
+            for idx, cn in enumerate(concept_nodes[:10]):
+                cb_lines = (cn.get("conditionBadge") or {}).get("lines") or []
+                cond_txt = "；".join(cb_lines) if cb_lines else "核心判据"
+                forms = cn.get("formulas") or []
+                form_txt = f"${forms[0]['latex']}$" if forms else "—"
+                rl_txt = str((cn.get("redline") or {}).get("text") or "注意边界与适用前提")
+                loc = None
+                for a in cn.get("sourceAnchors") or []:
+                    if isinstance(a.get("locator"), int):
+                        loc = int(a["locator"])
+                        break
+                row_obj: dict[str, Any] = {
+                    "rowId": f"row_{idx + 1}",
+                    "nodeId": cn["id"],
+                    "itemLabel": cn["title"][:96],
+                    "zoomLevel": cn.get("zoomLevel", "L1"),
+                    "cells": {
+                        "cond": cond_txt[:360],
+                        "formula": form_txt[:360],
+                        "redline": rl_txt[:360],
+                    },
+                    "cellTones": {"cond": "neutral", "formula": "accent", "redline": "high"},
+                }
+                if loc is not None:
+                    row_obj["sourceLocator"] = loc
+                rows.append(row_obj)
+            # Schema requires minItems: 2 on rows
+            while len(rows) < 2:
+                idx = len(rows) + 1
+                rows.append(
+                    {
+                        "rowId": f"row_pad_{idx}",
+                        "itemLabel": f"{page['title'][:64]} · 要点 {idx}",
+                        "zoomLevel": "L1",
+                        "cells": {"cond": "常规条件", "formula": "—", "redline": "核对原文前提"},
+                    }
+                )
+            page["contrastMatrix"] = {
+                "groups": [
+                    {
+                        "groupId": f"grp_{page['pageId']}"[:48],
+                        "title": page["title"][:120],
+                        "columns": [
+                            {"key": "cond", "label": "选用判据条件", "isClozeTarget": True},
+                            {"key": "formula", "label": "核心表达", "isClozeTarget": True},
+                            {"key": "redline", "label": "防坑红线", "isClozeTarget": True, "isRedlineColumn": True},
+                        ],
+                        "rows": rows,
+                    }
+                ]
+            }
+    else:
+        page.setdefault(
+            "layoutConfig",
+            {"direction": "LR", "rootOrientation": "vertical_rl", "maxDepth": 4},
+        )
+    page["edges"] = edges
+
+
+def validate_deck_schema(deck: Mapping[str, Any]) -> None:
+    from jsonschema import Draft202012Validator
+
+    schema = json.loads(_SCHEMA_PATH.read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema)
+    errors = list(validator.iter_errors(deck))
+    if errors:
+        first = errors[0]
+        path = ".".join(str(p) for p in first.absolute_path)
+        raise ReadingError(f"Generated KnowledgeSheetDeck failed schema check at '{path}': {first.message}")
+
+
+# ---------------------------------------------------------------------------
+# End-to-End Orchestration
+# ---------------------------------------------------------------------------
+
+async def extract_knowledge_sheet_deck(
+    store: ReadingStore,
+    material_id: str,
+    *,
+    deck_id: str,
+    db_path: Path | None = None,
+    scope: Mapping[str, Any] | None = None,
+    extra_sources: Sequence[Mapping[str, Any]] = (),
+    aspect_target: str = DEFAULT_ASPECT_TARGET,
+    preferred_archetype: str = "auto",
+    language: str = "zh",
+    exam_date: str | None = None,
+    enable_figures: bool = True,
+    ai_base_rev: int = 1,
+    llm_complete: Callable[..., Awaitable[str]] | None = None,
+    llm_stream: Callable[..., Any] | None = None,
+    on_event: Callable[[str, dict[str, Any]], Awaitable[None]] | None = None,
+    cancel_event: asyncio.Event | None = None,
+    use_node_katex: bool = True,
+) -> tuple[dict[str, Any] | None, dict[str, Any], dict[str, Any], str]:
+    """Run full Stage 0 -> Skeleton -> Stage 1 -> Stage 2 -> Stage 3 extraction pipeline.
+
+    Returns ``(deck_or_none_if_aborted_under_50pct, verification_report, token_usage, status)``.
+    """
+    mid = store._validate_id(material_id)
+    stage0 = await asyncio.to_thread(
+        run_stage0_precheck,
+        store,
+        mid,
+        scope=scope,
+        language=language,
+        extra_sources=extra_sources,
+    )
+
+    async def _emit(event_name: str, payload: dict[str, Any]) -> None:
+        if on_event is not None:
+            await on_event(event_name, payload)
+
+    # 1. Skeleton-First (< 300ms, 0 LLM tokens)
+    skeleton_payload = await asyncio.to_thread(
+        build_skeleton_payload,
+        stage0,
+        deck_id=deck_id,
+        db_path=db_path,
+        preferred_archetype=preferred_archetype,
+        aspect_target=aspect_target,
+        exam_date=exam_date,
+    )
+    await _emit("skeleton", skeleton_payload)
+
+    if cancel_event is not None and cancel_event.is_set():
+        return None, {}, {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0}, "cancelled"
+
+    # 2. Stage 1 Architect
+    plan, arch_tokens = await run_stage1_architect(
+        stage0,
+        preferred_archetype=preferred_archetype,
+        llm_complete=llm_complete,
+    )
+    budget_plan_pages = []
+    total_branches = 0
+    for p in plan["pages"]:
+        total_branches += len(p["branches"])
+        budget_plan_pages.append(
+            {
+                "page_id": p["pageId"],
+                "title": p["title"],
+                "primaryArchetype": p["primaryArchetype"],
+                "page_span": p["pageSpan"],
+                "branch_plan": p["branches"],
+            }
+        )
+    await _emit(
+        "budget_plan",
+        {
+            "pages": budget_plan_pages,
+            "split_reason": "atlas_multi_page" if len(plan["pages"]) > 1 else "single_page",
+        },
+    )
+
+    if cancel_event is not None and cancel_event.is_set():
+        return None, {}, {"estimated_prompt_tokens": 0, "estimated_completion_tokens": 0}, "cancelled"
+
+    # 3. Stage 2 Branch Curator (Semaphore(3))
+    sem = asyncio.Semaphore(3)
+    done_branches = 0
+    total_branches = max(1, total_branches)
+    branch_token_stats = {"prompt_chars": arch_tokens["prompt_chars"], "completion_chars": arch_tokens["completion_chars"]}
+
+    assembled_pages: list[dict[str, Any]] = []
+    partial_aborted = False
+
+    for p_idx, p_plan in enumerate(plan["pages"]):
+        if cancel_event is not None and cancel_event.is_set():
+            partial_aborted = True
+            break
+
+        p_id = p_plan["pageId"]
+        p_title = p_plan["title"]
+        p_arch = p_plan["primaryArchetype"]
+        p_span = p_plan["pageSpan"]
+        first_loc = max(1, min(stage0.unit_count, int(p_span[0])))
+        root_id = make_node_id(p_id, "root", "root", p_title, first_loc)
+        root_node: dict[str, Any] = {
+            "id": root_id,
+            "parentId": None,
+            "orderIndex": 0,
+            "tier": "root",
+            "zoomLevel": "L1",
+            "title": p_title[:140],
+        }
+
+        completed_results: dict[int, tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]] = {}
+
+        async def _run_branch(b_idx: int, b_plan: dict[str, Any]):
+            nonlocal done_branches
+            b_id = b_plan["branchId"]
+
+            async def _on_stream_node(node: dict[str, Any]) -> None:
+                await _emit(
+                    "branch_delta",
+                    {
+                        "page_id": p_id,
+                        "branch_id": b_id,
+                        "nodes": [node],
+                        "edges": [],
+                        "status": "streaming",
+                        "progress": {"done": done_branches, "total": total_branches},
+                    },
+                )
+
+            pillar_n, child_ns, b_edges, t_stats = await curate_single_branch(
+                stage0,
+                page_id=p_id,
+                root_id=root_id,
+                branch_plan=b_plan,
+                branch_index=b_idx,
+                archetype=p_arch,
+                semaphore=sem,
+                llm_stream=llm_stream,
+                llm_complete=llm_complete,
+                on_streaming_node=_on_stream_node,
+            )
+            branch_token_stats["prompt_chars"] += t_stats["prompt_chars"]
+            branch_token_stats["completion_chars"] += t_stats["completion_chars"]
+            done_branches += 1
+            completed_results[b_idx] = (pillar_n, child_ns, b_edges)
+            await _emit(
+                "branch_delta",
+                {
+                    "page_id": p_id,
+                    "branch_id": b_id,
+                    "nodes": [pillar_n, *child_ns],
+                    "edges": b_edges,
+                    "status": "complete",
+                    "progress": {"done": done_branches, "total": total_branches},
+                },
+            )
+            return pillar_n, child_ns, b_edges
+
+        tasks = [
+            asyncio.create_task(_run_branch(b_idx, b_plan))
+            for b_idx, b_plan in enumerate(p_plan["branches"])
+        ]
+
+        async def _watch_cancel() -> None:
+            if cancel_event is None:
+                return
+            await cancel_event.wait()
+            for t in tasks:
+                if not t.done():
+                    t.cancel()
+
+        cancel_watcher = asyncio.create_task(_watch_cancel()) if cancel_event is not None else None
+        try:
+            await asyncio.gather(*tasks, return_exceptions=False)
+        except asyncio.CancelledError:
+            partial_aborted = True
+            for t in tasks:
+                if not t.done():
+                    t.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+        finally:
+            if cancel_watcher is not None and not cancel_watcher.done():
+                cancel_watcher.cancel()
+                try:
+                    await cancel_watcher
+                except asyncio.CancelledError:
+                    pass
+
+        if completed_results:
+            page_nodes: list[dict[str, Any]] = [root_node]
+            page_edges: list[dict[str, Any]] = []
+            for b_idx in sorted(completed_results):
+                pillar_n, child_ns, b_edges = completed_results[b_idx]
+                page_nodes.append(pillar_n)
+                page_nodes.extend(child_ns)
+                page_edges.append(
+                    {
+                        "id": f"e_root_{pillar_n['id']}"[:64],
+                        "source": root_id,
+                        "target": pillar_n["id"],
+                        "kind": "brace_child",
+                    }
+                )
+                page_edges.extend(b_edges)
+
+            page_dict: dict[str, Any] = {
+                "pageId": p_id,
+                "pageOrder": p_idx,
+                "title": p_title,
+                "primaryArchetype": p_arch,
+                "aspectTarget": aspect_target if aspect_target in {"a4_landscape", "a3_poster", "infinite_canvas"} else DEFAULT_ASPECT_TARGET,
+                "pageSpan": p_span,
+                "nodes": page_nodes,
+                "edges": page_edges,
+            }
+            if p_plan.get("coreThesis"):
+                page_dict["coreThesis"] = p_plan["coreThesis"]
+            _finalize_archetype_page_fields(page_dict, stage0=stage0)
+            assembled_pages.append(page_dict)
+
+            if enable_figures and not partial_aborted:
+                await _emit("figure_candidates", {"page_id": p_id, "attachments": []})
+
+        if partial_aborted:
+            break
+
+    if partial_aborted and (done_branches * 2 < total_branches or not assembled_pages):
+        return (
+            None,
+            {},
+            {
+                "estimated_prompt_tokens": max(1, branch_token_stats["prompt_chars"] // 4),
+                "estimated_completion_tokens": max(0, branch_token_stats["completion_chars"] // 4),
+            },
+            "cancelled",
+        )
+
+    # 4. Stage 3 Four Hard Gates
+    sources_desc: list[dict[str, Any]] = [
+        {
+            "materialId": mid,
+            "title": stage0.title,
+            "role": "textbook",
+            "authorityWeight": 1.0,
+            "sourceSha256": stage0.source_sha256,
+            "unitCount": stage0.unit_count,
+        }
+    ]
+    for ex in stage0.extra_sources:
+        emid = str(ex.get("material_id") or "").strip()
+        if emid and emid != mid:
+            erole = str(ex.get("role") or "notes")
+            weight_map = {"textbook": 1.0, "slides": 0.8, "mistakes": 0.75, "notes": 0.6}
+            sources_desc.append(
+                {
+                    "materialId": emid,
+                    "role": erole if erole in weight_map else "notes",
+                    "authorityWeight": weight_map.get(erole, 0.6),
+                }
+            )
+
+    deck: dict[str, Any] = {
+        "schemaVersion": "1.0.0",
+        "deckId": deck_id,
+        "title": stage0.title,
+        "subjectId": stage0.subject_id,
+        "language": stage0.language,
+        "aiBaseRev": ai_base_rev,
+        "materialRevision": stage0.material_revision,
+        "sources": sources_desc,
+        "atlasOverviewPageId": None,
+        "pages": assembled_pages,
+        "userOverrides": {"version": 1, "nodes": {}, "detachedOverrides": []},
+    }
+
+    # Gate 1: KaTeX syntax & micro-fix
+    katex_summary = await asyncio.to_thread(apply_gate1_katex, deck, use_node_katex=use_node_katex)
+
+    # Gate 2: Provenance grounding
+    prov_summary = await asyncio.to_thread(apply_gate2_provenance, deck, stage0, store)
+
+    # Gate 3: Global Visual Weight Normalizer
+    apply_gate3_visual_weight(deck)
+
+    # Gate 4: Page Budgeter & Cowan 4+-1 DP + Schema validation
+    final_pages, overview_id, _split_triggered = budget_and_split_pages(
+        deck["pages"], synthesize_overview=True
+    )
+    deck["pages"] = final_pages
+    deck["atlasOverviewPageId"] = overview_id
+    deck["verificationSummary"] = {
+        **katex_summary,
+        **prov_summary,
+        "sympyCheckedCount": 0,
+        "sympyFlaggedIds": [],
+    }
+    deck = strip_fsrs_metrics(deck)
+    validate_deck_schema(deck)
+
+    whitespace_avg = round(
+        sum(float((p.get("budgetMetrics") or {}).get("whitespaceRatio") or 0.25) for p in final_pages)
+        / max(1, len(final_pages)),
+        3,
+    )
+    verification_report = {
+        "katex_fixed_count": katex_summary["katexAutoFixed"],
+        "katex_failed_ids": katex_summary["katexFailedIds"],
+        "downgraded_anchors": prov_summary["downgradedToSynthesisCount"],
+        "sympy_verified_count": 0,
+        "whitespace_ratio": whitespace_avg,
+    }
+    if not partial_aborted:
+        await _emit("verification_report", verification_report)
+
+    token_usage = {
+        "estimated_prompt_tokens": max(1, branch_token_stats["prompt_chars"] // 4),
+        "estimated_completion_tokens": max(1, branch_token_stats["completion_chars"] // 4),
+    }
+    status = "partial" if partial_aborted else "ready"
+    return deck, verification_report, token_usage, status

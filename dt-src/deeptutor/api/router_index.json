@@ -1,5 +1,5 @@
 {
-  "fingerprint": "6ef492555e4567b1d32562558a40066d74a43ad270c10766e3608e4a773bf687",
+  "fingerprint": "218c8adeb77245df89536569b437ba66cc9e6ed41174f680ba4ca34df63580a8",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3236,6 +3236,46 @@
         "methods": [
           "POST"
         ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/stream",
+        "name": "stream_knowledge_sheet_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets",
+        "name": "list_material_knowledge_sheets_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}",
+        "name": "get_material_knowledge_sheet_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/knowledge-sheets/{deck_id}",
+        "name": "get_knowledge_sheet_by_id_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}",
+        "name": "delete_material_knowledge_sheet_endpoint",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
       }
     ],
     "deeptutor.api.routers.reading_extensions:router": [
@@ -6410,6 +6450,22 @@
         ]
       },
       {
+        "path": "/update/desktop/stage-complete",
+        "name": "complete_desktop_runtime_stage",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/update/desktop/restart",
+        "name": "restart_desktop_for_update",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "path": "/update",
         "name": "request_managed_update",
         "kind": "http",
@@ -6452,6 +6508,22 @@
       {
         "path": "/test/search",
         "name": "test_search_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/feedback",
+        "name": "submit_feedback",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/feedback/reveal",
+        "name": "reveal_feedback_folder",
         "kind": "http",
         "methods": [
           "POST"

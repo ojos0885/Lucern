@@ -14593,6 +14593,25 @@
         "title": "DeleteKnowledgeBaseRequest",
         "type": "object"
       },
+      "DeleteKnowledgeSheetResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "deck_id"
+        ],
+        "title": "DeleteKnowledgeSheetResponse",
+        "type": "object"
+      },
       "DeleteLabSnapshotResponse": {
         "additionalProperties": false,
         "properties": {
@@ -14890,6 +14909,34 @@
         "title": "DeleteWorkspaceResponse",
         "type": "object"
       },
+      "DesktopRuntimeStageRequest": {
+        "properties": {
+          "error": {
+            "default": "",
+            "title": "Error",
+            "type": "string"
+          },
+          "fallback_to_installer": {
+            "default": true,
+            "title": "Fallback To Installer",
+            "type": "boolean"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "runtime_id": {
+            "default": "",
+            "title": "Runtime Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "DesktopRuntimeStageRequest",
+        "type": "object"
+      },
       "DesktopTicket": {
         "properties": {
           "action": {
@@ -14901,6 +14948,39 @@
           "action"
         ],
         "title": "DesktopTicket",
+        "type": "object"
+      },
+      "DesktopUpdateApplyRequest": {
+        "properties": {
+          "confirmation": {
+            "const": "update-and-restart",
+            "default": "update-and-restart",
+            "title": "Confirmation",
+            "type": "string"
+          },
+          "prefer_runtime": {
+            "default": true,
+            "title": "Prefer Runtime",
+            "type": "boolean"
+          },
+          "shell_version": {
+            "default": "",
+            "title": "Shell Version",
+            "type": "string"
+          }
+        },
+        "title": "DesktopUpdateApplyRequest",
+        "type": "object"
+      },
+      "DesktopUpdateRestartRequest": {
+        "properties": {
+          "handled_by_shell": {
+            "default": false,
+            "title": "Handled By Shell",
+            "type": "boolean"
+          }
+        },
+        "title": "DesktopUpdateRestartRequest",
         "type": "object"
       },
       "DetachCourseResourceResponse": {
@@ -20541,6 +20621,24 @@
         "title": "FamilyProxyQuotaResponse",
         "type": "object"
       },
+      "FeedbackScreenshotItem": {
+        "properties": {
+          "data_url": {
+            "title": "Data Url",
+            "type": "string"
+          },
+          "filename": {
+            "default": "screenshot.png",
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_url"
+        ],
+        "title": "FeedbackScreenshotItem",
+        "type": "object"
+      },
       "FetchModelsFromProviderResponse": {
         "additionalProperties": true,
         "properties": {
@@ -23915,6 +24013,11 @@
             "title": "Installer Path",
             "type": "string"
           },
+          "manifest_path": {
+            "default": "",
+            "title": "Manifest Path",
+            "type": "string"
+          },
           "percent": {
             "title": "Percent",
             "type": "integer"
@@ -23934,6 +24037,18 @@
                 "type": "string"
               },
               {
+                "const": "staging",
+                "type": "string"
+              },
+              {
+                "const": "ready_to_restart",
+                "type": "string"
+              },
+              {
+                "const": "restarting",
+                "type": "string"
+              },
+              {
                 "const": "launching",
                 "type": "string"
               },
@@ -23947,6 +24062,24 @@
               }
             ],
             "title": "Status"
+          },
+          "strategy": {
+            "anyOf": [
+              {
+                "const": "",
+                "type": "string"
+              },
+              {
+                "const": "runtime",
+                "type": "string"
+              },
+              {
+                "const": "installer",
+                "type": "string"
+              }
+            ],
+            "default": "",
+            "title": "Strategy"
           },
           "total_bytes": {
             "title": "Total Bytes",
@@ -25661,6 +25794,63 @@
           "source_path_id"
         ],
         "title": "GetKcRegistryEndpointResponseKcsItem",
+        "type": "object"
+      },
+      "GetKnowledgeSheetResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "deck": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Deck",
+            "type": "object"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "exam_days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Days Left"
+          },
+          "heatmap_summary": {
+            "$ref": "#/components/schemas/KnowledgeSheetHeatmapSummary"
+          },
+          "status": {
+            "default": "ready",
+            "enum": [
+              "ready",
+              "partial"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deck",
+          "workspace_id",
+          "heatmap_summary"
+        ],
+        "title": "GetKnowledgeSheetResponse",
         "type": "object"
       },
       "GetLabSnapshotResponse": {
@@ -39828,6 +40018,197 @@
         "title": "KnowledgePointInput",
         "type": "object"
       },
+      "KnowledgeSheetExtraSourceRequest": {
+        "properties": {
+          "material_id": {
+            "maxLength": 80,
+            "minLength": 4,
+            "title": "Material Id",
+            "type": "string"
+          },
+          "role": {
+            "default": "notes",
+            "enum": [
+              "textbook",
+              "slides",
+              "notes",
+              "mistakes"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "material_id"
+        ],
+        "title": "KnowledgeSheetExtraSourceRequest",
+        "type": "object"
+      },
+      "KnowledgeSheetHeatmapSummary": {
+        "additionalProperties": true,
+        "properties": {
+          "critical_nodes": {
+            "title": "Critical Nodes",
+            "type": "integer"
+          },
+          "mastered_nodes": {
+            "title": "Mastered Nodes",
+            "type": "integer"
+          },
+          "occlusion_alert_nodes": {
+            "title": "Occlusion Alert Nodes",
+            "type": "integer"
+          },
+          "unreviewed_nodes": {
+            "title": "Unreviewed Nodes",
+            "type": "integer"
+          },
+          "warning_nodes": {
+            "title": "Warning Nodes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "critical_nodes",
+          "warning_nodes",
+          "mastered_nodes",
+          "unreviewed_nodes",
+          "occlusion_alert_nodes"
+        ],
+        "title": "KnowledgeSheetHeatmapSummary",
+        "type": "object"
+      },
+      "KnowledgeSheetScopeRequest": {
+        "properties": {
+          "mode": {
+            "default": "full",
+            "enum": [
+              "full",
+              "pages",
+              "chapters"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "page_range": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Range"
+          },
+          "toc_node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Toc Node Ids",
+            "type": "array"
+          }
+        },
+        "title": "KnowledgeSheetScopeRequest",
+        "type": "object"
+      },
+      "KnowledgeSheetSummaryItem": {
+        "additionalProperties": true,
+        "properties": {
+          "active_ai_rev": {
+            "title": "Active Ai Rev",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "deck_id": {
+            "title": "Deck Id",
+            "type": "string"
+          },
+          "language": {
+            "default": "zh",
+            "title": "Language",
+            "type": "string"
+          },
+          "material_revision": {
+            "title": "Material Revision",
+            "type": "integer"
+          },
+          "page_count": {
+            "title": "Page Count",
+            "type": "integer"
+          },
+          "primary_material_id": {
+            "title": "Primary Material Id",
+            "type": "string"
+          },
+          "source_material_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Material Ids",
+            "type": "array"
+          },
+          "status": {
+            "default": "ready",
+            "enum": [
+              "ready",
+              "partial"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_id": {
+            "title": "Subject Id",
+            "type": "string"
+          },
+          "subtitle": {
+            "default": "",
+            "title": "Subtitle",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deck_id",
+          "workspace_id",
+          "primary_material_id",
+          "source_material_ids",
+          "title",
+          "subject_id",
+          "active_ai_rev",
+          "material_revision",
+          "page_count",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "KnowledgeSheetSummaryItem",
+        "type": "object"
+      },
       "KnowledgeType": {
         "enum": [
           "memory",
@@ -42848,6 +43229,23 @@
           "type"
         ],
         "title": "ListKbRawFilesResponseFilesItem",
+        "type": "object"
+      },
+      "ListKnowledgeSheetsResponse": {
+        "additionalProperties": true,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSheetSummaryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ListKnowledgeSheetsResponse",
         "type": "object"
       },
       "ListLabSnapshotsResponse": {
@@ -64796,6 +65194,19 @@
         "title": "RetagEntryKcEndpointResponse",
         "type": "object"
       },
+      "RevealFeedbackFolderRequest": {
+        "properties": {
+          "feedback_id": {
+            "title": "Feedback Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feedback_id"
+        ],
+        "title": "RevealFeedbackFolderRequest",
+        "type": "object"
+      },
       "RevealRenderFileResponse": {
         "additionalProperties": true,
         "properties": {
@@ -73077,6 +73488,72 @@
         "title": "Strategy",
         "type": "string"
       },
+      "StreamKnowledgeSheetRequest": {
+        "properties": {
+          "aspect_target": {
+            "default": "a4_landscape",
+            "enum": [
+              "a4_landscape",
+              "a3_poster",
+              "infinite_canvas"
+            ],
+            "title": "Aspect Target",
+            "type": "string"
+          },
+          "enable_figures": {
+            "default": true,
+            "title": "Enable Figures",
+            "type": "boolean"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "extra_sources": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSheetExtraSourceRequest"
+            },
+            "maxItems": 12,
+            "title": "Extra Sources",
+            "type": "array"
+          },
+          "force_rebuild": {
+            "default": false,
+            "title": "Force Rebuild",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "zh",
+            "maxLength": 16,
+            "title": "Language",
+            "type": "string"
+          },
+          "preferred_archetype": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "brace_taxonomy",
+              "axiom_derivation",
+              "contrast_matrix"
+            ],
+            "title": "Preferred Archetype",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/KnowledgeSheetScopeRequest"
+          }
+        },
+        "title": "StreamKnowledgeSheetRequest",
+        "type": "object"
+      },
       "StructureQuestionRequest": {
         "additionalProperties": false,
         "properties": {
@@ -73882,6 +74359,65 @@
           "user_answer"
         ],
         "title": "SubmitChapterBossCheckpointEndpointResponseResultsItem",
+        "type": "object"
+      },
+      "SubmitFeedbackRequest": {
+        "properties": {
+          "category": {
+            "default": "bug",
+            "enum": [
+              "bug",
+              "ui",
+              "rag",
+              "idea"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "contact": {
+            "default": "",
+            "title": "Contact",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "diagnostics": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnostics"
+          },
+          "include_diagnostics": {
+            "default": true,
+            "title": "Include Diagnostics",
+            "type": "boolean"
+          },
+          "screenshots": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FeedbackScreenshotItem"
+            },
+            "title": "Screenshots",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "title": "SubmitFeedbackRequest",
         "type": "object"
       },
       "SubmitQuizAnswersResponse": {
@@ -132341,6 +132877,98 @@
         "x-contract-surface": "browser"
       }
     },
+    "/api/reading/knowledge-sheets/{deck_id}": {
+      "get": {
+        "operationId": "get_knowledge_sheet_by_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exam_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exam Date"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetKnowledgeSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Knowledge Sheet By Id Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
     "/api/reading/library/duplicate-check": {
       "post": {
         "description": "Say what the library already holds, before anything is uploaded.\n\nIdentical bytes are answered from the content id the browser computed;\na same-name-different-content upload is the genuinely ambiguous case and\nis reported separately so the client can ask instead of guessing.",
@@ -135376,6 +136004,378 @@
           }
         },
         "summary": "Mount Material In Knowledge Base",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets": {
+      "get": {
+        "operationId": "list_material_knowledge_sheets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListKnowledgeSheetsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Material Knowledge Sheets Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets/stream": {
+      "post": {
+        "description": "Skeleton-First SSE endpoint for Knowledge Sheet generation with Single-Flight and 12s heartbeat.",
+        "operationId": "stream_knowledge_sheet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StreamKnowledgeSheetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream Knowledge Sheet Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}": {
+      "delete": {
+        "operationId": "delete_material_knowledge_sheet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteKnowledgeSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Material Knowledge Sheet Endpoint",
+        "tags": [
+          "reading"
+        ],
+        "x-contract-surface": "browser"
+      },
+      "get": {
+        "operationId": "get_material_knowledge_sheet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deck_id",
+            "required": true,
+            "schema": {
+              "title": "Deck Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exam_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exam Date"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetKnowledgeSheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Material Knowledge Sheet Endpoint",
         "tags": [
           "reading"
         ],
@@ -158539,6 +159539,156 @@
         "x-contract-surface": "admin"
       }
     },
+    "/api/system/feedback": {
+      "post": {
+        "description": "Persist redacted user feedback + screenshots locally and route to the feedback branch.",
+        "operationId": "submit_feedback_api_system_feedback_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitFeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Feedback",
+        "tags": [
+          "system"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/system/feedback/reveal": {
+      "post": {
+        "description": "Open the local archived feedback folder so users can drag saved screenshots.",
+        "operationId": "reveal_feedback_folder_api_system_feedback_reveal_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevealFeedbackFolderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reveal Feedback Folder",
+        "tags": [
+          "system"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
     "/api/system/hardware": {
       "get": {
         "description": "Read-only, bounded and cached; never import models or upload telemetry.",
@@ -159538,7 +160688,7 @@
     },
     "/api/system/update/desktop/apply": {
       "post": {
-        "description": "Download, SHA-256 verify, and launch the latest Windows desktop installer.",
+        "description": "Download & stage the signed runtime bundle (Plan 2) or silent installer fallback (Plan 1).",
         "operationId": "apply_desktop_update_api_system_update_desktop_apply_post",
         "parameters": [
           {
@@ -159578,7 +160728,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ManagedUpdateRequest"
+                "$ref": "#/components/schemas/DesktopUpdateApplyRequest"
               }
             }
           },
@@ -159607,6 +160757,160 @@
           }
         },
         "summary": "Apply Desktop Update",
+        "tags": [
+          "system"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/system/update/desktop/restart": {
+      "post": {
+        "description": "Mark restarting (when handled via Electron IPC) or launch staged silent /S /AUTOSTART fallback.",
+        "operationId": "restart_desktop_for_update_api_system_update_desktop_restart_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesktopUpdateRestartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDesktopUpdateStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restart Desktop For Update",
+        "tags": [
+          "system"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/system/update/desktop/stage-complete": {
+      "post": {
+        "description": "Mark Electron parallel runtime staging complete (ready_to_restart) or trigger Plan 1 fallback.",
+        "operationId": "complete_desktop_runtime_stage_api_system_update_desktop_stage_complete_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesktopRuntimeStageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDesktopUpdateStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Complete Desktop Runtime Stage",
         "tags": [
           "system"
         ],

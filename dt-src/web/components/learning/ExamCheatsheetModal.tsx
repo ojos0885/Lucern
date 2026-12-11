@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -9,6 +10,7 @@ import {
   Copy,
   FileText,
   Loader2,
+  Network,
   Printer,
   Save,
   Sparkles,
@@ -23,8 +25,15 @@ import {
   type ExamCheatsheetResponse,
 } from "@/lib/closed-loop-api";
 import { outcomeRequest } from "@/lib/learning-outcomes-api";
+import { listMaterials, type MaterialInfo } from "@/lib/reading-api";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
+import { Dialog } from "@/shared/ui/Dialog";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
+
+const LazyKnowledgeSheetWorkbench = dynamic(
+  () => import("@/features/knowledge-sheet/KnowledgeSheetWorkbench"),
+  { ssr: false },
+);
 
 export function ExamCheatsheetModal({
   open,
@@ -84,6 +93,10 @@ export function ExamCheatsheetModal({
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [sheetUpgradeOpen, setSheetUpgradeOpen] = useState(false);
+  const [materialsLoading, setMaterialsLoading] = useState(false);
+  const [materials, setMaterials] = useState<MaterialInfo[]>([]);
+  const [selectedMaterialId, setSelectedMaterialId] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -125,6 +138,23 @@ export function ExamCheatsheetModal({
   }, [open, i18n.language, pathId, courseFilter]);
 
   if (!open) return null;
+
+  async function handleOpenSheetUpgrade() {
+    setSheetUpgradeOpen(true);
+    if (materials.length > 0 || materialsLoading) return;
+    setMaterialsLoading(true);
+    try {
+      const items = await listMaterials();
+      setMaterials(items);
+      if (items.length > 0 && !selectedMaterialId) {
+        setSelectedMaterialId(items[0].material_id);
+      }
+    } catch {
+      setMaterials([]);
+    } finally {
+      setMaterialsLoading(false);
+    }
+  }
 
   async function handleCopy() {
     if (!sheet?.markdown) return;
@@ -633,6 +663,19 @@ export function ExamCheatsheetModal({
               </button>
               <button
                 type="button"
+                data-testid="cheatsheet-upgrade-knowledge-sheet-btn"
+                onClick={() => void handleOpenSheetUpgrade()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground hover:opacity-90"
+              >
+                <Network size={13} aria-hidden="true" />
+                <span>
+                  {t("knowledgeSheet.upgradeFromCheatsheetBtn", {
+                    defaultValue: "升级为全景知识挂图",
+                  })}
+                </span>
+              </button>
+              <button
+                type="button"
                 data-testid="cheatsheet-print-a4-btn"
                 onClick={() => window.print()}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
@@ -664,6 +707,66 @@ export function ExamCheatsheetModal({
           )}
         </div>
       </div>
+      {sheetUpgradeOpen ? (
+        <Dialog
+          open={sheetUpgradeOpen}
+          onClose={() => setSheetUpgradeOpen(false)}
+          title={t("knowledgeSheet.upgradeDialogTitle", {
+            defaultValue: "全景知识挂图工作台",
+          })}
+          closeLabel={t("Close")}
+          size="xl"
+          className="max-w-[96vw]"
+        >
+          {materialsLoading ? (
+            <div className="flex items-center justify-center gap-2 py-10 text-xs text-muted-foreground">
+              <Loader2
+                size={16}
+                className="animate-spin motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+              <span>{t("Loading")}</span>
+            </div>
+          ) : materials.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              {t("knowledgeSheet.noMaterialsForUpgrade", {
+                defaultValue: "请先在沉浸阅读中上传教材或讲义，再生成全景知识挂图。",
+              })}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {materials.length > 1 ? (
+                <div className="flex items-center gap-2 text-xs">
+                  <label htmlFor="ks-upgrade-material-select" className="font-medium text-foreground">
+                    {t("knowledgeSheet.selectMaterialLabel", { defaultValue: "关联阅读资料：" })}
+                  </label>
+                  <select
+                    id="ks-upgrade-material-select"
+                    value={selectedMaterialId}
+                    onChange={(e) => setSelectedMaterialId(e.target.value)}
+                    className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-foreground"
+                  >
+                    {materials.map((m) => (
+                      <option key={m.material_id} value={m.material_id}>
+                        {m.title || m.filename}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
+              {selectedMaterialId ? (
+                <LazyKnowledgeSheetWorkbench
+                  materialId={selectedMaterialId}
+                  materialTitle={
+                    materials.find((m) => m.material_id === selectedMaterialId)?.title ||
+                    sheet?.title
+                  }
+                />
+              ) : null}
+            </div>
+          )}
+        </Dialog>
+      ) : null}
     </>
   );
 }

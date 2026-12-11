@@ -1013,3 +1013,46 @@ class AudioChunkUploadResponse(ResponsePayload):
     total_chunks: int
     finalize: bool
     status: str
+
+
+class KnowledgeSheetSummaryItem(ResponsePayload):
+    deck_id: str
+    workspace_id: str
+    primary_material_id: str
+    source_material_ids: list[str]
+    title: str
+    subtitle: str = ""
+    subject_id: str
+    language: str = "zh"
+    active_ai_rev: int
+    material_revision: int
+    status: Literal["ready", "partial"] = "ready"
+    page_count: int
+    created_at: float
+    updated_at: float
+
+
+class ListKnowledgeSheetsResponse(ResponsePayload):
+    items: list[KnowledgeSheetSummaryItem]
+
+
+class KnowledgeSheetHeatmapSummary(ResponsePayload):
+    critical_nodes: int
+    warning_nodes: int
+    mastered_nodes: int
+    unreviewed_nodes: int
+    occlusion_alert_nodes: int
+
+
+class GetKnowledgeSheetResponse(ResponsePayload):
+    deck: dict[str, JsonValue]
+    status: Literal["ready", "partial"] = "ready"
+    workspace_id: str
+    exam_date: str | None = None
+    exam_days_left: int | None = None
+    heatmap_summary: KnowledgeSheetHeatmapSummary
+
+
+class DeleteKnowledgeSheetResponse(ResponsePayload):
+    ok: bool
+    deck_id: str
