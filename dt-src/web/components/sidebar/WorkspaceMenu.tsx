@@ -10,7 +10,7 @@ import { useMenuPopover } from '@/shared/ui/useMenuPopover'
 import Tooltip from '@/shared/ui/Tooltip'
 import { useWorkspaceChoices } from '@/components/workspaces/useWorkspaceChoices'
 import { VersionBadge } from '@/components/sidebar/VersionBadge'
-import { clientEditionLabel } from '@/lib/version'
+import { brandVersionLabel, clientEditionLabel } from '@/lib/version'
 import FeatureHelpLink from '@/components/help/FeatureHelpLink'
 
 const WorkspaceMenuPaceStatus = dynamic(
@@ -245,7 +245,7 @@ export function WorkspaceMenu({
               className="min-w-0 truncate"
               title={clientEditionLabel(process.env.NEXT_PUBLIC_APP_VERSION)}
             >
-              {clientEditionLabel(process.env.NEXT_PUBLIC_APP_VERSION, undefined, 'short')}
+              {brandVersionLabel(process.env.NEXT_PUBLIC_APP_VERSION)}
             </span>
             <VersionBadge onNavigate={close} />
           </div>

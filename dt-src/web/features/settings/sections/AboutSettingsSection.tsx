@@ -43,6 +43,7 @@ import {
   type UpdateJobStatus,
 } from "@/lib/app-update";
 import {
+  brandVersionLabel,
   clientEdition,
   normalizeVersionTag,
   type ClientEdition,
@@ -292,7 +293,7 @@ export default function AboutSettingsPage() {
               {t("Running version")}
             </div>
             <div className="font-serif text-[38px] font-semibold leading-none tracking-[-0.035em] text-[var(--foreground)]">
-              {edition.short} {currentVersion}
+              {brandVersionLabel(currentVersion)}
             </div>
             <div className="mt-2 text-[13px] text-[var(--muted-foreground)]">
               {edition.full} {currentVersion}

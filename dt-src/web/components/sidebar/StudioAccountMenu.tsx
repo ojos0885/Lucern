@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { AnchoredMenu } from "@/shared/ui/AnchoredMenu";
 import Tooltip from "@/shared/ui/Tooltip";
 import { VersionBadge } from "@/components/sidebar/VersionBadge";
-import { clientEditionLabel } from "@/lib/version";
+import { brandVersionLabel, clientEditionLabel } from "@/lib/version";
 import {
   AUTH_STATUS_UPDATED_EVENT,
   fetchAuthStatus,
@@ -125,7 +125,7 @@ export function StudioAccountMenu({
               className="min-w-0 truncate"
               title={clientEditionLabel(process.env.NEXT_PUBLIC_APP_VERSION)}
             >
-              {clientEditionLabel(process.env.NEXT_PUBLIC_APP_VERSION, undefined, "short")}
+              {brandVersionLabel(process.env.NEXT_PUBLIC_APP_VERSION)}
             </span>
             <VersionBadge onNavigate={close} />
           </div>

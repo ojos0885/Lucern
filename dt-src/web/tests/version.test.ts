@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clientEditionLabel, normalizeVersionTag } from "../lib/version";
+import { brandVersionLabel, clientEditionLabel, normalizeVersionTag } from "../lib/version";
 
 test("normalizeVersionTag accepts bare semver and major.minor releases", () => {
   assert.equal(normalizeVersionTag("1.4.0"), "v1.4.0");
@@ -69,4 +69,10 @@ test("clientEditionLabel still recognises 1.7.0 shells", () => {
 
 test("clientEditionLabel omits an unparseable version", () => {
   assert.equal(clientEditionLabel(undefined, ""), "Lucern Web");
+});
+
+test("brandVersionLabel renders concise product name with normalized version", () => {
+  assert.equal(brandVersionLabel("1.0"), "Lucern v1.0");
+  assert.equal(brandVersionLabel("v1.0"), "Lucern v1.0");
+  assert.equal(brandVersionLabel(undefined), "Lucern");
 });

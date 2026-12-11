@@ -52,7 +52,13 @@ export function clientEdition(userAgent?: string | null): ClientEdition {
   return (platform && EDITIONS[platform]) || WEB;
 }
 
-/** ``Open DeepTutor for MacOS with Apple Silicon v1.7.1`` / ``Open DeepTutor Web v1.7.1``. */
+/** ``Lucern v1.0`` — concise product version label for menus and About hero headings. */
+export function brandVersionLabel(version: string | null | undefined): string {
+  const tag = normalizeVersionTag(version);
+  return tag ? `Lucern ${tag}` : "Lucern";
+}
+
+/** ``Lucern for Windows v1.0`` / ``Lucern Web v1.0``. */
 export function clientEditionLabel(
   version: string | null | undefined,
   userAgent?: string | null,
