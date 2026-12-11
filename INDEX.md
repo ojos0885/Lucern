@@ -1,6 +1,7 @@
 # Lucern 用户反馈整改总表
 
-> 本表由 `.github/workflows/feedback-intake.yml` 自动更新，按提交时间倒序排列。
+> 本表由远程反馈中转与自动化工作流更新，按提交时间倒序排列。
 
 | 编号 | 时间 (UTC) | 分类 | 摘要 | 版本 | 截图 | 详情 |
 |---|---|---|---|---|---|---|
+| FB-20261211-smoke-test | 2026-12-11 08:52 UTC | 优化建议 | [连通性验收] Cloudflare Worker 远程反馈与截图直传实测 | Lucern v1.0 | 1 张 | [查看](./reports/2026-12/FB-20261211-smoke-test.md) |
