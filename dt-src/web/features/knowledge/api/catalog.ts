@@ -1,0 +1,32 @@
+export {
+  connectLinkedFolder,
+  connectObsidianVault,
+  createKnowledgeBase,
+  deleteKnowledgeBase,
+  getKnowledgeUploadPolicy,
+  ingestUnifiedBook,
+  invalidateKnowledgeCaches,
+  listKnowledgeBases,
+  listRagProviders,
+  probeLinkedFolder,
+  readCachedKnowledgeBases,
+  readCachedRagProviders,
+  readCachedUploadPolicy,
+  readErrorDetail,
+  reindexKnowledgeBase,
+  retryKnowledgeBase,
+  setDefaultKnowledgeBase,
+  updateKnowledgeBaseSubject,
+} from "./client";
+
+export type {
+  IndexingLLMSelection,
+  KnowledgeBaseSummary,
+  KnowledgeTaskResponse,
+  KnowledgeUploadPolicy,
+  LinkedFolderProbe,
+  RagProviderSummary,
+  SmartTocEntryPayload,
+  UnifiedBookIngestResponse,
+  UpdateKbSubjectResponse,
+} from "../model/types";

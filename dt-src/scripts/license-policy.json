@@ -1,0 +1,163 @@
+{
+  "allow": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSD-3-Clause-Open-MPI",
+    "CC0-1.0",
+    "CNRI-Python",
+    "HPND",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "MIT-CMU",
+    "PSF-2.0",
+    "Unlicense",
+    "Zlib"
+  ],
+  "mandatoryNotice": [
+    "CC-BY-4.0",
+    "MPL-2.0"
+  ],
+  "denyPackage": [
+    "fitz",
+    "pymupdf",
+    "pymupdf4llm",
+    "pyte",
+    "gsap",
+    "edge-tts",
+    "python-telegram-bot",
+    "av"
+  ],
+  "optionalProfiles": {
+    "video-local": [
+      "av"
+    ],
+    "partners": [
+      "python-telegram-bot"
+    ]
+  },
+  "aliases": {
+    "Apache Software License": "Apache-2.0",
+    "Apache": "Apache-2.0",
+    "Apache 2.0": "Apache-2.0",
+    "Apache License 2.0": "Apache-2.0",
+    "Apache License, Version 2.0": "Apache-2.0",
+    "MIT License": "MIT",
+    "MIT/X11": "MIT",
+    "PSF": "PSF-2.0",
+    "PSFL": "PSF-2.0",
+    "Python Software Foundation License": "PSF-2.0",
+    "Mozilla Public License 2.0 (MPL 2.0)": "MPL-2.0",
+    "ISC License (ISCL)": "ISC",
+    "ISC License": "ISC"
+  },
+  "gccRuntime": {
+    "expression": "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "component": "GCC compiler runtime",
+    "notices": [
+      "OpenBLAS",
+      "GCC Runtime Library Exception"
+    ],
+    "authority": "https://www.gnu.org/licenses/gcc-exception-3.1.html"
+  },
+  "npmOverrides": {
+    "buffers@0.1.1": {
+      "license": "MIT",
+      "integrity": "sha512-9q/rDEGSb/Qsvv2qvzIzdluL5k7AaJOTrw23z9reQthrbF7is4CtlT0DXyO1oei2DCp4uojjzQ7igaSHp1kAEQ==",
+      "evidence": "https://github.com/bitpay/node-buffers/commit/1b745ee35d33eb166e15ef1866073a07c6d7de87",
+      "reason": "The author licensed 0.1.1 MIT/X11. Its index.js matches SHA256 97801e296ba5f3c32242f647e1daac5917e300367fed7935ab1e62f40adb1b8a."
+    },
+    "format@0.2.2": {
+      "license": "MIT",
+      "integrity": "sha512-wzsgA6WOq+09wrU1tsJ09udeR/YZRaeArL9e1wPbFg3GG2yDnC2ldKpxs4xunpFF9DgqCqOIra3bc1HWrJ37Ww==",
+      "evidence": "https://registry.npmjs.org/format/-/format-0.2.2.tgz",
+      "reason": "The verified package.json declares MIT in legacy licenses[].type."
+    },
+    "khroma@2.1.0": {
+      "license": "MIT",
+      "integrity": "sha512-Ls993zuzfayK269Svk9hzpeGUKob/sIgZzyHYdjQoAdQetRKpOLj+k/QQQ/6Qi0Yz65mlROrfd+Ev+1+7dz9Kw==",
+      "evidence": "https://registry.npmjs.org/khroma/-/khroma-2.1.0.tgz",
+      "reason": "The verified tarball contains the upstream MIT license."
+    }
+  },
+  "pythonOverrides": {
+    "qrcode@8.2": {
+      "declaration": "BSD",
+      "license": "BSD-3-Clause AND MIT",
+      "files": {
+        "LICENSE": "40dfb903c94ee3f789500131311186548ecba5cefd3557623d7700e2522ab994"
+      },
+      "evidence": "https://pypi.org/project/qrcode/8.2/"
+    },
+    "dirtyjson@1.0.8": {
+      "declaration": "MIT",
+      "license": "MIT OR AFL-2.1",
+      "files": {
+        "LICENSE.txt": "e7bafeb422dd47aee32f00cbb65882eff2db1ed7ce93a274fc7014dc50794c4b"
+      },
+      "evidence": "https://pypi.org/project/dirtyjson/1.0.8/"
+    },
+    "python-dateutil@2.9.0.post0": {
+      "declaration": "Dual License",
+      "license": "Apache-2.0 AND BSD-3-Clause",
+      "files": {
+        "LICENSE": "ba00f51a0d92823b5a1cde27d8b5b9d2321e67ed8da9bc163eff96d5e17e577e"
+      },
+      "evidence": "https://pypi.org/project/python-dateutil/2.9.0.post0/"
+    },
+    "pypdfium2@5.10.1": {
+      "declaration": "BSD-3-Clause, Apache-2.0, dependency licenses",
+      "license": "BSD-3-Clause AND Apache-2.0 AND CC-BY-4.0",
+      "files": {
+        "LICENSES/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "LICENSES/BSD-3-Clause.txt": "a6d11f0694c0137e9b02924b9d33a159f6c72f220fa4655bb2e1ea3654377d39",
+        "LICENSES/CC-BY-4.0.txt": "419896aea50c15d6e40c5b4baf4bd346f78223b9a354c7357ad00262afdc08ec"
+      },
+      "evidence": "https://pypi.org/project/pypdfium2/5.10.1/"
+    }
+  },
+  "windowsCrtReview": {
+    "id": "U4-WINDOWS-CPP-RUNTIME",
+    "target": "windows-x64",
+    "reason": "The Windows NumPy wheel distributes a private MSVCP140 DLL. Its wheel notices do not identify this file's redistribution terms.",
+    "resolution": "Strip NumPy's private msvcp140-*.dll and ship verified official App-Local Microsoft Visual Studio Redistributable CRT DLLs listed in approvedAppLocalCrtSha256 with THIRD_PARTY_NOTICES.md disclosure before release.",
+    "source": "https://pypi.org/project/numpy/2.5.5/#files",
+    "filename": "msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+    "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde",
+    "approvedAppLocalCrtSha256": {
+      "msvcp140.dll": [],
+      "msvcp140_1.dll": [],
+      "vcruntime140.dll": [],
+      "vcruntime140_1.dll": [],
+      "concrt140.dll": []
+    }
+  },
+  "u4Blocker": {
+    "id": "U4-LXML-GNU-ICONV",
+    "target": "windows-x64",
+    "license": "LGPL-2.1-or-later",
+    "reason": "Upstream Windows lxml wheels statically link GNU libiconv in etree.pyd. Other targets carrying the same payload are subject to the same lean rule.",
+    "resolution": "Before desktop release, use a verified win-iconv build or complete the LGPL-2.1 source/relink disclosure and obtain an explicit distribution decision.",
+    "source": "https://github.com/lxml/libxml2-win-binaries/blob/master/build.ps1",
+    "referenceArtifact": "lxml-6.2.0-cp312-cp312-win_amd64.whl",
+    "referenceEtreeSha256": "7167fff1b4fdcc6d0ab4ddc1932f4879641b771df09edb3bc5d5dea5caa28103",
+    "approvedWindowsEtreeSha256": [],
+    "tableSources": "https://github.com/winlibs/libiconv/tree/accac417318a3eef7402685a268cab8037e62ba1/source/lib",
+    "tables": [
+      {
+        "name": "gbkext1_2uni_page81",
+        "prefix": "024e044e054e064e0f4e124e174e1f4e",
+        "length": 12160,
+        "sha256": "da29193802cc5a35bfd84e25c546e4d84f7bd61a140a5bd6b92c5ec0912080cd"
+      },
+      {
+        "name": "big5_2uni_pagea1",
+        "prefix": "00300cff013002300eff22201bff1aff",
+        "length": 12242,
+        "sha256": "5330e8dde1e4720de4d7ba90845a9e78429da21e8211e3229c5660607cdf2b1e"
+      }
+    ]
+  }
+}

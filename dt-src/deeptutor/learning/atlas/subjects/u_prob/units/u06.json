@@ -1,0 +1,993 @@
+{
+  "unit_id": "u_prob.u06",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_prob.u06.t01.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t01",
+      "name_zh": "依概率收敛 $P(\\lvert Y_n-a\\rvert\\ge\\varepsilon)\\to 0$ 含义与非必然收敛辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k1"
+      ],
+      "misconception_codes": [
+        "up_conv_prob_vs_sure",
+        "up_lln_vs_clt_confuse"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t01.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t01",
+      "name_zh": "依概率收敛连续映射与四则运算保收敛性质判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k1"
+      ],
+      "misconception_codes": [
+        "up_conv_prob_vs_sure",
+        "up_chebyshev_bound_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":2,"seed":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t01.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t01",
+      "name_zh": "用大数定律破除“连出十次正面下一次必出反面”赌徒谬误",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t01.s1",
+        "u_prob.u01.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_conv_prob_vs_sure",
+        "up_indep_vs_mut_excl"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":20,"seed":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t02.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t02",
+      "name_zh": "切比雪夫大数定律条件（独立/不相关且方差一致有界）与证明链",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t01.s1",
+        "u_prob.u05.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k1"
+      ],
+      "misconception_codes": [
+        "up_chebyshev_bound_dir",
+        "up_lln_vs_clt_confuse"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":10,"seed":67}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t02.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t02",
+      "name_zh": "判定给定非同分布序列（如 $\\mathrm{Var}(X_k)=k^\\alpha$）是否服从切比雪夫 LLN",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k1"
+      ],
+      "misconception_codes": [
+        "up_chebyshev_bound_dir",
+        "up_clt_finite_var_cond"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":30,"seed":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t02.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t02",
+      "name_zh": "样本二阶矩 $\\frac{1}{n}\\sum X_i^2 \\xrightarrow{P} E(X^2)$ 及高阶矩依概率收敛推广",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t02.s2",
+        "u_prob.u05.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_origin_vs_central_moment",
+        "up_conv_prob_vs_sure"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":1,"seed":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t03.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t03",
+      "name_zh": "伯努利大数定律：频率 $f_n=S_n/n \\xrightarrow{P} p$ 的理论基石",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t02.s1",
+        "u_prob.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k2"
+      ],
+      "misconception_codes": [
+        "up_conv_prob_vs_sure",
+        "up_lln_vs_clt_confuse"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"bernoulli","n":20,"seed":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t03.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t03",
+      "name_zh": "辛钦大数定律条件（i.i.d. 仅需有限期望 $\\mu$，无需方差存在）辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k2"
+      ],
+      "misconception_codes": [
+        "up_lln_vs_clt_confuse",
+        "up_clt_finite_var_cond"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t03.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t03",
+      "name_zh": "蒙特卡洛随机投点法积分近似的辛钦大数定律原理",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t03.s2",
+        "u_prob.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k2"
+      ],
+      "misconception_codes": [
+        "up_conv_prob_vs_sure",
+        "up_geom_prob_measure_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":40,"seed":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t04.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t04",
+      "name_zh": "林德伯格-莱维 CLT 条件（i.i.d. + 有限非零方差 $\\sigma^2$）与标准化形式",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t03.s2",
+        "u_prob.u05.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k3"
+      ],
+      "misconception_codes": [
+        "up_clt_finite_var_cond",
+        "up_clt_sqrt_n_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t04.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t04",
+      "name_zh": "区分样本和 $\\sum X_i\\approx N(n\\mu,n\\sigma^2)$ 与样本均值 $\\bar{X}\\approx N(\\mu,\\sigma^2/n)$ 标准化",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t04.s1",
+        "u_prob.u02.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k3"
+      ],
+      "misconception_codes": [
+        "up_clt_sqrt_n_scale_err",
+        "up_normal_std_var_sd"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":16,"seed":63}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t04.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t04",
+      "name_zh": "电梯载重/零件总长/机器总耗电求和型 CLT 正态查表近似",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k3"
+      ],
+      "misconception_codes": [
+        "up_clt_sqrt_n_scale_err",
+        "up_normal_sym_quantile_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":49}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t04.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t04",
+      "name_zh": "利用 CLT 求和分布极限 $\\lim_{n\\to\\infty} P(\\sum X_i \\le n\\mu + c\\sqrt{n})$ 考研压轴题",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_clt_sqrt_n_scale_err",
+        "up_lln_vs_clt_confuse"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":3,"seed":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t05.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t05",
+      "name_zh": "LLN（依概率缩向单点 $\\mu$）与 CLT（放大 $\\sqrt{n}$ 现正态钟形）对比",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t04.s1",
+        "u_prob.u06.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_lln_vs_clt_confuse",
+        "up_clt_sqrt_n_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":1,"seed":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t05.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t05",
+      "name_zh": "柯西分布等方差无穷分布不满足经典 CLT 的边界失效辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t04.s1",
+        "u_prob.u05.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k3"
+      ],
+      "misconception_codes": [
+        "up_clt_finite_var_cond",
+        "up_expect_abs_conv_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":16,"seed":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t05.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t05",
+      "name_zh": "结合交互直方图解释偏态母体经抽样均值快速正态化的经验门槛（$n\\ge 30$）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_clt_finite_var_cond",
+        "up_clt_sqrt_n_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":4,"seed":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t06.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t06",
+      "name_zh": "棣莫弗-拉普拉斯定理：$B(n,p)$ 标准化分母 $\\sqrt{np(1-p)}$（勿漏开方）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t04.s2",
+        "u_prob.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k4"
+      ],
+      "misconception_codes": [
+        "up_de_moivre_npq_sqrt",
+        "up_clt_sqrt_n_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":10,"seed":76}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t06.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t06",
+      "name_zh": "大样本比例/合格率 $\\hat{p}=S_n/n\\approx N(p, p(1-p)/n)$ 概率近似",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k4"
+      ],
+      "misconception_codes": [
+        "up_de_moivre_npq_sqrt",
+        "up_normal_std_var_sd"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":40,"seed":55}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t06.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t06",
+      "name_zh": "离散整数近似连续正态时的 $\\pm 0.5$ 连续性修正方向精确判定",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k4"
+      ],
+      "misconception_codes": [
+        "up_clt_continuity_corr_dir",
+        "up_de_moivre_npq_sqrt"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":30,"seed":80}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t06.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t06",
+      "name_zh": "二项分布近似方法决策：泊松近似（$p$ 极小）vs 正态近似（$np,nq\\ge 5$）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t06.s1",
+        "u_prob.u02.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_binom_poisson_param",
+        "up_de_moivre_npq_sqrt"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"bernoulli","n":30,"seed":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t07.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t07",
+      "name_zh": "由 CLT 给定误差限 $\\lvert\\bar{X}-\\mu\\rvert\\le\\varepsilon$ 与保证率反求最小样本量 $n$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t04.s2",
+        "u_prob.u02.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k5"
+      ],
+      "misconception_codes": [
+        "up_clt_sqrt_n_scale_err",
+        "up_ci_sample_size_floor"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":4,"seed":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t07.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t07",
+      "name_zh": "航班超售/考场座位/共享设备冗余容量设计与风险概率平衡",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k5"
+      ],
+      "misconception_codes": [
+        "up_de_moivre_npq_sqrt",
+        "up_clt_continuity_corr_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":16,"seed":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u06.t07.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u06",
+      "topic_id": "u_prob.u06.t07",
+      "name_zh": "对比切比雪夫界与 CLT 近似在样本量规划中的保守度差异",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u06.t07.s1",
+        "u_prob.u05.t11.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m6.k5"
+      ],
+      "misconception_codes": [
+        "up_chebyshev_bound_dir",
+        "up_clt_sqrt_n_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_clt_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_clt_sampling_sim_v1",
+        "default_params": {"pop":"exp_skew","n":5,"seed":9}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+short_description: "确定性统计资料组内历年真题各考纲模块的分值占比、导出可溯源 CSV，并严格对照教材/讲义池抽取考场动作链。"
+when_to_use: "凡涉及统计多套真题各章分值占比、考频排序、高频模块权重、导出题账 CSV，或根据高频靶点切教材提炼考场解题动作链时，必须优先调用本工具。"
+input_format: "{\"kb_name\": \"挂载的知识库名称\", \"action\": \"analyze_weights|build_action_chains|export_csv\", \"study_mode\": \"auto|standard|kaoyan_competition\"}。"
+guideline: "三步闭环：1) 先调用 action='analyze_weights' 由 Python 确定性解析 past_exam 池并按最大余额法严格归一化至 100.0%，附完整题号溯源与三类诚实红线；2) 再调用 action='build_action_chains' 严格仅在 textbook/slides 知识池中为高频靶点抽取「触发关键词 → 边界适用前提 → 标准步骤」动作链；3) 需要独立复核时调用 action='export_csv' 导出 UTF-8 BOM 逐题台账。"
+note: "严禁绕过本工具用 rag 片段或模型记忆裸算、估算考频或百分比。若返回 small_sample_warning=true（真题 < 3 套或 < 3 年）或 ocr_review_required=true（扫描页/缺字体映射），必须原样向用户坦诚披露红线警示；若为考研压轴或竞赛模式（preserve_derivations=true），严禁删减定理推导过程与低频变式；标准模式下亦不得省略公式/定理的适用边界前提。"
+phase: "exploration"

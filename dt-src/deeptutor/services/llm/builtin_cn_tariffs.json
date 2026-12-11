@@ -1,0 +1,233 @@
+[
+  {
+    "schema_version": 1,
+    "price_id": "sf-v41-flash-20261106-v1",
+    "source": "official_public_price",
+    "source_url": "https://www.siliconflow.cn/pricing",
+    "observed_at": 1793923200.0,
+    "valid_from": 1793923200.0,
+    "expires_at": 1794528000.0,
+    "currency": "CNY",
+    "unit_tokens": 1000000,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "channel": "siliconflow",
+    "range_reason": "provider_time_of_charge",
+    "rates": {
+      "input": [
+        "1",
+        "2"
+      ],
+      "output": [
+        "4",
+        "8"
+      ],
+      "cache_read": [
+        "0.02",
+        "0.04"
+      ],
+      "cache_write": [
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "schema_version": 1,
+    "price_id": "siliconflow-deepseek-v4.1-flash-20261126",
+    "source": "official_public_price",
+    "source_url": "https://www.siliconflow.cn/models/deepseek-ai%2FDeepSeek-V4.1-Flash",
+    "observed_at": 1795719300,
+    "valid_from": 1795719300,
+    "expires_at": 1796324100,
+    "currency": "CNY",
+    "unit_tokens": 1000000,
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "channel": "siliconflow",
+    "rates": {
+      "input": [
+        "1",
+        "2"
+      ],
+      "output": [
+        "4",
+        "8"
+      ],
+      "cache_read": [
+        "0.02",
+        "0.04"
+      ],
+      "cache_write": null
+    },
+    "range_reason": "provider_time_of_charge"
+  },
+  {
+    "schema_version": 1,
+    "price_id": "deepseek-deepseek-flash-20261126",
+    "source": "official_public_price",
+    "source_url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "observed_at": 1795719300,
+    "valid_from": 1795719300,
+    "expires_at": 1796324100,
+    "currency": "CNY",
+    "unit_tokens": 1000000,
+    "model": "deepseek-flash",
+    "channel": "deepseek",
+    "rates": {
+      "input": [
+        "1",
+        "2"
+      ],
+      "output": [
+        "4",
+        "8"
+      ],
+      "cache_read": [
+        "0.02",
+        "0.04"
+      ],
+      "cache_write": null
+    },
+    "range_reason": "provider_time_of_charge"
+  },
+  {
+    "schema_version": 1,
+    "price_id": "deepseek-deepseek-v4-pro-20261126",
+    "source": "official_public_price",
+    "source_url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "observed_at": 1795719300,
+    "valid_from": 1795719300,
+    "expires_at": 1796324100,
+    "currency": "CNY",
+    "unit_tokens": 1000000,
+    "model": "deepseek-v4-pro",
+    "channel": "deepseek",
+    "rates": {
+      "input": [
+        "4.5",
+        "9"
+      ],
+      "output": [
+        "13.5",
+        "27"
+      ],
+      "cache_read": [
+        "0.15",
+        "0.30"
+      ],
+      "cache_write": null
+    },
+    "range_reason": "provider_time_of_charge"
+  },
+  {
+    "schema_version": 1,
+    "price_id": "zhipu-glm-5.3-20261126",
+    "source": "official_public_price",
+    "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+    "observed_at": 1795719300,
+    "valid_from": 1795719300,
+    "expires_at": 1796324100,
+    "currency": "CNY",
+    "unit_tokens": 1000000,
+    "model": "glm-5.3",
+    "channel": "zhipu",
+    "rates": {
+      "input": [
+        "8",
+        "8"
+      ],
+      "output": [
+        "28",
+        "28"
+      ],
+      "cache_read": [
+        "2",
+        "2"
+      ],
+      "cache_write": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "price_id": "zhipu-glm-5.3-flash-20261126",
+    "source": "official_public_price",
+    "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+    "observed_at": 1795719300,
+    "valid_from": 1795719300,
+    "expires_at": 1796324100,
+    "currency": "CNY",
+    "unit_tokens": 1000000,
+    "model": "glm-5.3-flash",
+    "channel": "zhipu",
+    "rates": {
+      "input": [
+        "0.8",
+        "0.8"
+      ],
+      "output": [
+        "2.8",
+        "2.8"
+      ],
+      "cache_read": [
+        "0.23",
+        "0.23"
+      ],
+      "cache_write": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "price_id": "zhipu-glm-5.3-flashx-20261126",
+    "source": "official_public_price",
+    "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+    "observed_at": 1795719300,
+    "valid_from": 1795719300,
+    "expires_at": 1796324100,
+    "currency": "CNY",
+    "unit_tokens": 1000000,
+    "model": "glm-5.3-flashx",
+    "channel": "zhipu",
+    "rates": {
+      "input": [
+        "2",
+        "2"
+      ],
+      "output": [
+        "7",
+        "7"
+      ],
+      "cache_read": [
+        "0.57",
+        "0.57"
+      ],
+      "cache_write": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "price_id": "zhipu-glm-4.7-flash-20261126",
+    "source": "official_public_price",
+    "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+    "observed_at": 1795719300,
+    "valid_from": 1795719300,
+    "expires_at": 1796324100,
+    "currency": "CNY",
+    "unit_tokens": 1000000,
+    "model": "glm-4.7-flash",
+    "channel": "zhipu",
+    "rates": {
+      "input": [
+        "0",
+        "0"
+      ],
+      "output": [
+        "0",
+        "0"
+      ],
+      "cache_read": [
+        "0",
+        "0"
+      ],
+      "cache_write": null
+    }
+  }
+]

@@ -1,0 +1,1600 @@
+{
+  "unit_id": "u_prob.u05",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_prob.u05.t01.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t01",
+      "name_zh": "数学期望作为概率质量重心直觉与离散/连续定义公式",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u02.t01.s2",
+        "u_prob.u02.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k1"
+      ],
+      "misconception_codes": [
+        "up_expect_var_e_x2_err",
+        "up_pmf_pdf_norm_const"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":0.5,"rho":0.19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t01.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t01",
+      "name_zh": "离散分布律与分段连续密度（含对称简化）数学期望精确计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k1"
+      ],
+      "misconception_codes": [
+        "up_expect_var_e_x2_err",
+        "up_expect_abs_conv_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":0.5,"preset":"quadratic_uncorr"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t01.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t01",
+      "name_zh": "数学期望存在必须绝对收敛（柯西分布期望不存在反例）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t01.s1",
+        "u_calc.u05.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_prob.u05.t01.s3",
+          "target_subject": "u_calc",
+          "target_kc_id": "u_calc.u05.t10.s2",
+          "legacy_v1_hint": "u_calc.m6.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "无穷区间反常积分绝对收敛与条件收敛"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k1"
+      ],
+      "misconception_codes": [
+        "up_expect_abs_conv_miss",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"variance_inertia","preset":"cauchy_diverge","mu":0.2,"rho":-0.19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t01.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t01",
+      "name_zh": "非负随机变量尾积分期望公式 $E(X)=\\int_0^\\infty P(X>t)\\,dt$ 技巧",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t01.s2",
+        "u_prob.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_expect_abs_conv_miss",
+        "up_exp_memoryless_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":1.0,"sigma":0.8,"preset":"skew_right"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t02.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t02",
+      "name_zh": "LOTUS 法则算 $E[g(X)]$ 与 $E[g(X,Y)]$（严防误写 $E[g(X)]=g(E[X])$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t01.s2",
+        "u_prob.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k2"
+      ],
+      "misconception_codes": [
+        "up_lotus_nonlinear_swap",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":0.5,"sigma":1.03}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t02.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t02",
+      "name_zh": "期望线性性 $E[aX+bY+c]=aE(X)+bE(Y)+c$（无需独立！）与独立积 $E(XY)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k2"
+      ],
+      "misconception_codes": [
+        "up_expect_prod_nonindep",
+        "up_lotus_nonlinear_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":0.5,"preset":"quadratic_uncorr","sigma":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t02.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t02",
+      "name_zh": "报童/库存收益截断函数 $E[\\min(X,c)]$ 商业期望最优决策",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t02.s1",
+        "u_prob.u02.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k2"
+      ],
+      "misconception_codes": [
+        "up_lotus_nonlinear_swap",
+        "up_mixed_rv_jump_integral"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":1.0,"sigma":1.4,"k_sigma":2.25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t03.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t03",
+      "name_zh": "示性随机变量 $I_A$ 满足 $E(I_A)=P(A)$ 构造思想",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t02.s2",
+        "u_prob.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_expect_prod_nonindep",
+        "up_binom_poisson_param"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":-0.5,"sigma":1.2,"rho":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t03.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t03",
+      "name_zh": "指示变量秒解信封错配、空盒数、混合验血分组期望",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k2"
+      ],
+      "misconception_codes": [
+        "up_expect_prod_nonindep",
+        "up_sampling_replace_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":1.0,"sigma":0.8,"skew":-0.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t03.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t03",
+      "name_zh": "非独立超几何分布借助指示变量拆解求期望 $nM/N$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t03.s2",
+        "u_prob.u02.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_hypergeom_vs_binom_cond",
+        "up_expect_prod_nonindep"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":1.0,"sigma":0.8,"preset":"cauchy_diverge"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t04.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t04",
+      "name_zh": "离散核心分布（0-1/二项/泊松；几何分布拓展）期望与方差速记与公式校验",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t02.s2",
+        "u_prob.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k3"
+      ],
+      "misconception_codes": [
+        "up_binom_poisson_param",
+        "up_geom_dist_shift_k"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"variance_inertia","sigma":0.8,"rho":-0.38}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t04.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t04",
+      "name_zh": "连续三大分布（均匀/指数 $1/\\lambda, 1/\\lambda^2$/正态）期望与方差速记",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t02.s2",
+        "u_prob.u02.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k3"
+      ],
+      "misconception_codes": [
+        "up_exp_memoryless_err",
+        "up_normal_std_var_sd"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"variance_inertia","sigma":0.8,"rho":0.19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t04.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t04",
+      "name_zh": "利用常见分布期望方差反推二阶矩 $E(X^2)=\\mathrm{Var}(X)+[E(X)]^2$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t04.s1",
+        "u_prob.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k3"
+      ],
+      "misconception_codes": [
+        "up_expect_var_e_x2_err",
+        "up_exp_memoryless_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"moments","preset":"skew_right","skew":0.5,"mu":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t05.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t05",
+      "name_zh": "方差度量离散程度本质与非负性（$\\mathrm{Var}(X)=0\\iff P(X=c)=1$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_expect_var_e_x2_err",
+        "up_var_scale_no_square"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"variance_inertia","sigma":1.0,"mu":0.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t05.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t05",
+      "name_zh": "用计算公式 $\\mathrm{Var}(X)=E(X^2)-[E(X)]^2$ 算离散与连续方差",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t05.s1",
+        "u_prob.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k4"
+      ],
+      "misconception_codes": [
+        "up_expect_var_e_x2_err",
+        "up_lotus_nonlinear_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"variance_inertia","sigma":1.0,"mu":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t05.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t05",
+      "name_zh": "区分标准差与方差量纲及最小均方预测 $E[(X-c)^2]$ 在 $c=E(X)$ 取极小",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_normal_std_var_sd",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"variance_inertia","sigma":1.3,"mu":0.2,"k_sigma":2.75}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t05.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t05",
+      "name_zh": "混合型分布与分段函数分布的方差精准分步计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t05.s2",
+        "u_prob.u02.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_mixed_rv_jump_integral",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"variance_inertia","sigma":1.6,"mu":-0.2,"k_sigma":3.25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t06.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t06",
+      "name_zh": "$\\mathrm{Var}(aX+b)=a^2\\mathrm{Var}(X)$（系数必平方、平移常数消去）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k4"
+      ],
+      "misconception_codes": [
+        "up_var_scale_no_square",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_linear_scale"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":0.5,"skew":0.2,"sigma":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t06.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t06",
+      "name_zh": "任意变量标准化 $X^*=(X-\\mu)/\\sigma$ 满足 $E(X^*)=0,\\mathrm{Var}(X^*)=1$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k4"
+      ],
+      "misconception_codes": [
+        "up_normal_std_var_sd",
+        "up_var_scale_no_square"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_linear_scale"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":0.5,"k_sigma":2.25,"sigma":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t06.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t06",
+      "name_zh": "负系数变换 $\\mathrm{Var}(-aX+b)=a^2\\mathrm{Var}(X)$ 符号陷阱与逆向反求",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k4"
+      ],
+      "misconception_codes": [
+        "up_var_scale_no_square",
+        "up_corr_linear_scale_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_linear_scale"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":1.0,"sigma":0.8,"rho":0.19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t07.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t07",
+      "name_zh": "协方差 $\\mathrm{Cov}(X,Y)=E(XY)-E(X)E(Y)$ 协同变动方向意义",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k5"
+      ],
+      "misconception_codes": [
+        "up_expect_prod_nonindep",
+        "up_var_sum_drop_cov"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_sum_cov"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","rho":0.6,"mu":0.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t07.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t07",
+      "name_zh": "由离散联合表或非矩形连续密度计算 $\\mathrm{Cov}(X,Y)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t07.s1",
+        "u_prob.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k5"
+      ],
+      "misconception_codes": [
+        "up_expect_prod_nonindep",
+        "up_joint_pdf_region_lim"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_sum_cov"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"discrete_balance","mu":-3.0,"rho":0.19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t07.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t07",
+      "name_zh": "协方差双线性展开 $\\mathrm{Cov}(aX+bY, cU+dV)$ 化简（不靠积分）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k5"
+      ],
+      "misconception_codes": [
+        "up_var_sum_drop_cov",
+        "up_var_scale_no_square"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_sum_cov"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","rho":0.6,"preset":"quadratic_uncorr","k_sigma":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t07.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t07",
+      "name_zh": "用 $X+Y$ 与 $X-Y$ 协方差为 0 判等方差（如正态变换构造独立变量）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t07.s3",
+        "u_prob.u04.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_uncorr_vs_indep_trap",
+        "up_var_sum_drop_cov"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_sum_cov"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","preset":"quadratic_uncorr","rho":0.0,"sigma":1.66}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t08.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t08",
+      "name_zh": "和差方差 $\\mathrm{Var}(X\\pm Y)=\\mathrm{Var}(X)+\\mathrm{Var}(Y)\\pm 2\\mathrm{Cov}(X,Y)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t07.s1",
+        "u_prob.u05.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k6"
+      ],
+      "misconception_codes": [
+        "up_var_sum_drop_cov",
+        "up_var_scale_no_square"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_sum_cov"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","rho":0.6,"preset":"quadratic_uncorr","mu":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t08.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t08",
+      "name_zh": "二元/三元线性组合方差 $\\mathrm{Var}(aX+bY)$ 完整展开与交叉项符号",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k6"
+      ],
+      "misconception_codes": [
+        "up_var_sum_drop_cov",
+        "up_var_scale_no_square"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_sum_cov"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"variance_inertia","sigma":1.0,"preset":"quadratic_uncorr","k_sigma":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t08.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t08",
+      "name_zh": "独立同分布样本均值方差 $\\mathrm{Var}(\\bar{X})=\\sigma^2/n$ 的精确推导",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k6"
+      ],
+      "misconception_codes": [
+        "up_clt_sqrt_n_scale_err",
+        "up_var_scale_no_square"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_linear_scale"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"variance_inertia","sigma":1.0,"mu":2.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t08.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t08",
+      "name_zh": "双资产负相关投资组合最小风险权重优化设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k6"
+      ],
+      "misconception_codes": [
+        "up_var_sum_drop_cov",
+        "up_corr_linear_scale_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_sum_cov"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","preset":"portfolio_hedge","rho":-0.65,"sigma":1.4,"mu":2.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t09.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t09",
+      "name_zh": "相关系数 $\\rho_{XY}=\\frac{\\mathrm{Cov}(X,Y)}{\\sqrt{D(X)}\\sqrt{D(Y)}}$ 无量纲化与 $\\lvert\\rho\\rvert\\le 1$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_corr_linear_scale_sign",
+        "up_var_sum_drop_cov"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_sum_cov"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","rho":0.6,"k_sigma":1.75,"mu":-1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t09.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t09",
+      "name_zh": "线性变换不变性与符号律 $\\rho_{aX+b,cY+d}=\\mathrm{sgn}(ac)\\rho_{XY}$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k5"
+      ],
+      "misconception_codes": [
+        "up_corr_linear_scale_sign",
+        "up_var_scale_no_square"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_sum_cov"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"variance_inertia","sigma":1.6,"mu":-0.2,"k_sigma":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t09.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t09",
+      "name_zh": "$\\lvert\\rho_{XY}\\rvert=1\\iff$ 线性关系与 $\\rho=0$ 仅表无线性相关（不排斥二次相关）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t09.s1",
+        "u_prob.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_uncorr_vs_indep_trap",
+        "up_corr_linear_scale_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_uncorr_indep"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","preset":"quadratic_uncorr","rho":0.0,"k_sigma":3.25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t10.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t10",
+      "name_zh": "$k$ 阶原点矩 $A_k=E(X^k)$ 与中心矩 $B_k=E[(X-\\mu)^k]$ 区分及高阶矩计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_origin_vs_central_moment",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"moments","preset":"skew_right","skew":0.5,"k_sigma":2.0,"mu":1.0,"sigma":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t10.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t10",
+      "name_zh": "标准正态各阶原点矩递推（奇阶为 0，偶阶 $(2k-1)!!$）与三阶/四阶矩",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t10.s1",
+        "u_prob.u02.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k7"
+      ],
+      "misconception_codes": [
+        "up_origin_vs_central_moment",
+        "up_normal_std_var_sd"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"moments","preset":"skew_right","skew":0.5,"rho":-0.57}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t10.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t10",
+      "name_zh": "多维协方差矩阵对称正半定结构（对角为方差非标准差）",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t07.s3",
+        "u_prob.u05.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_origin_vs_central_moment",
+        "up_var_sum_drop_cov"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_var_sum_cov"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","rho":0.6,"mu":-0.2,"k_sigma":1.75}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t11.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t11",
+      "name_zh": "马尔可夫不等式 $P(X\\ge a)\\le E(X)/a$（非负前提）与切比雪夫推导",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k7"
+      ],
+      "misconception_codes": [
+        "up_chebyshev_bound_dir",
+        "up_prob_out_of_bounds"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"chebyshev","k_sigma":2.0,"mu":0.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t11.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t11",
+      "name_zh": "切比雪夫尾部上界 $P(\\lvert X-\\mu\\rvert\\ge\\varepsilon)\\le \\sigma^2/\\varepsilon^2$ 与中心下界双向估计",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k7"
+      ],
+      "misconception_codes": [
+        "up_chebyshev_bound_dir",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"chebyshev","k_sigma":2.0,"skew":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u05.t11.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u05",
+      "topic_id": "u_prob.u05.t11",
+      "name_zh": "未知分布下由切比雪夫不等式反求保障概率所需最小样本量 $n$",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t11.s2",
+        "u_prob.u05.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m5.k7"
+      ],
+      "misconception_codes": [
+        "up_chebyshev_bound_dir",
+        "up_clt_sqrt_n_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chebyshev"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"chebyshev","k_sigma":3.0,"sigma":1.4,"preset":"quadratic_uncorr"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

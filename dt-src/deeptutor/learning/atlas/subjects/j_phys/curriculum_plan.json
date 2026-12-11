@@ -1,0 +1,3856 @@
+{
+  "schema_version": "curriculum_plan_v1",
+  "subject_id": "j_phys",
+  "discipline_family": "physics",
+  "grade_band": "junior_high",
+  "name_zh": "初中物理",
+  "name_en": "Junior High Physics",
+  "symbol_preset": "physics",
+  "default_verifier_plugin": "physics",
+  "official_standard_ref": {
+    "document": "义务教育物理课程标准（2022年版）",
+    "issuing_authority": "中华人民共和国教育部",
+    "year": 2022,
+    "band": "第四学段（8–9年级）"
+  },
+  "edition_aliases": [
+    "人教版(PEP 2012/2024)",
+    "沪科版",
+    "苏科版",
+    "北师大版",
+    "教科版"
+  ],
+  "curriculum_spine_zh": "机械运动与测量 → 声光热物态 → 力学压强浮力简单机械 → 内能电路欧姆定律电功率电磁",
+  "semesters": [
+    {
+      "semester_id": "sem_3",
+      "order": 3,
+      "name_zh": "八年级上册"
+    },
+    {
+      "semester_id": "sem_4",
+      "order": 4,
+      "name_zh": "八年级下册"
+    },
+    {
+      "semester_id": "sem_5",
+      "order": 5,
+      "name_zh": "九年级上册"
+    },
+    {
+      "semester_id": "sem_6",
+      "order": 6,
+      "name_zh": "九年级下册"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "j_phys.u01",
+      "module_id": "j_phys.u01",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 1,
+      "name_zh": "机械运动与基本测量",
+      "core_literacy_goals_zh": [
+        "建立国际单位制与测量精度意识（分度值/估读/误差）",
+        "树立“运动和静止的相对性”时空观念",
+        "掌握速度比值定义、图像表征与变速平均速度测算。"
+      ],
+      "prereq_units": [],
+      "successor_units": [
+        "j_phys.u02",
+        "j_phys.u06",
+        "j_phys.u08"
+      ],
+      "core_problem_models_zh": [
+        "① 磨损刻度尺与停表读数",
+        "② 参照物双向互判与风向旗帜模型",
+        "③ $\\text{km/h}\\leftrightarrow\\text{m/s}$ 单位锁",
+        "④ $s$-$t$/$v$-$t$ 图像面积斜率转化",
+        "⑤ 分段路程/时间平均速度",
+        "⑥ 列车过桥与相遇追及建模。"
+      ],
+      "misconception_alerts": [
+        "jp_si_area_vol_unit_err",
+        "jp_reading_parallax_div_err",
+        "jp_ruler_zero_offset_miss",
+        "jp_rel_motion_ref_swap",
+        "jp_speed_unit_unconverted",
+        "jp_avg_speed_arith_mean",
+        "jp_st_vt_graph_mix",
+        "jp_rel_motion_same_dir_err"
+      ],
+      "mandatory_experiments": [
+        "M1 用刻度尺测量长度，用表测量时间（`u01.t01`）",
+        "M2 测量物体运动的速度（`u01.t06`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u01.t01.s1",
+          "j_phys.u01.t01.s2",
+          "j_phys.u01.t02.s1",
+          "j_phys.u01.t03.s1",
+          "j_phys.u01.t03.s2",
+          "j_phys.u01.t04.s1",
+          "j_phys.u01.t04.s2",
+          "j_phys.u01.t05.s1",
+          "j_phys.u01.t05.s2",
+          "j_phys.u01.t06.s1",
+          "j_phys.u01.t06.s2"
+        ],
+        "B": [
+          "j_phys.u01.t01.s3",
+          "j_phys.u01.t01.s4",
+          "j_phys.u01.t02.s2",
+          "j_phys.u01.t03.s3",
+          "j_phys.u01.t04.s3",
+          "j_phys.u01.t05.s3",
+          "j_phys.u01.t07.s1",
+          "j_phys.u01.t07.s2"
+        ],
+        "C": [
+          "j_phys.u01.t02.s3",
+          "j_phys.u01.t06.s3",
+          "j_phys.u01.t06.s4",
+          "j_phys.u01.t07.s3",
+          "j_phys.u01.t08.s1",
+          "j_phys.u01.t08.s2",
+          "j_phys.u01.t08.s3"
+        ]
+      },
+      "recommended_hours": 3.0,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u01.t01",
+          "title_zh": "长度与时间的规范测量",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u01.t02",
+          "title_zh": "参照物与机械运动的相对性",
+          "est_minutes": 20,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u01.t03",
+          "title_zh": "速度的定义与单位换算锁",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u01.t04",
+          "title_zh": "匀速直线运动与 $s$-$t$、$v$-$t$ 图像",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u01.t05",
+          "title_zh": "变速运动与全程平均速度测算",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u01.t06",
+          "title_zh": "实验探究：斜面小车测平均速度",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u01.t07",
+          "title_zh": "列车过桥、钻隧道与安全通行建模",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u01.t08",
+          "title_zh": "相遇、追及与多过程运动综合",
+          "est_minutes": 20,
+          "tier": "C"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u01.t01",
+          "unit_id": "j_phys.u01",
+          "title_zh": "长度与时间的规范测量",
+          "textbook_section": "八上 §1.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u01.t01.s1",
+            "j_phys.u01.t01.s2",
+            "j_phys.u01.t01.s3",
+            "j_phys.u01.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u01.t02",
+          "unit_id": "j_phys.u01",
+          "title_zh": "参照物与机械运动的相对性",
+          "textbook_section": "八上 §1.2",
+          "est_minutes": 20,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u01.t02.s1",
+            "j_phys.u01.t02.s2",
+            "j_phys.u01.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u01.t03",
+          "unit_id": "j_phys.u01",
+          "title_zh": "速度的定义与单位换算锁",
+          "textbook_section": "八上 §1.3",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u01.t03.s1",
+            "j_phys.u01.t03.s2",
+            "j_phys.u01.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u01.t04",
+          "unit_id": "j_phys.u01",
+          "title_zh": "匀速直线运动与 $s$-$t$、$v$-$t$ 图像",
+          "textbook_section": "八上 §1.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u01.t04.s1",
+            "j_phys.u01.t04.s2",
+            "j_phys.u01.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u01.t05",
+          "unit_id": "j_phys.u01",
+          "title_zh": "变速运动与全程平均速度测算",
+          "textbook_section": "八上 §1.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u01.t05.s1",
+            "j_phys.u01.t05.s2",
+            "j_phys.u01.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u01.t06",
+          "unit_id": "j_phys.u01",
+          "title_zh": "实验探究：斜面小车测平均速度",
+          "textbook_section": "八上 §1.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u01.t06.s1",
+            "j_phys.u01.t06.s2",
+            "j_phys.u01.t06.s3",
+            "j_phys.u01.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u01.t07",
+          "unit_id": "j_phys.u01",
+          "title_zh": "列车过桥、钻隧道与安全通行建模",
+          "textbook_section": "八上 §1.3 拓展",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u01.t07.s1",
+            "j_phys.u01.t07.s2",
+            "j_phys.u01.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u01.t08",
+          "unit_id": "j_phys.u01",
+          "title_zh": "相遇、追及与多过程运动综合",
+          "textbook_section": "八上 Ch.1 综合",
+          "est_minutes": 20,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u01.t08.s1",
+            "j_phys.u01.t08.s2",
+            "j_phys.u01.t08.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u02",
+      "module_id": "j_phys.u02",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 2,
+      "name_zh": "声现象与波动启蒙",
+      "core_literacy_goals_zh": [
+        "认识声音由振动产生且需介质传播",
+        "区分音调、响度、音色的物理决定因素与示波器波形表征",
+        "理解次/超声波应用与噪声控制三途径。"
+      ],
+      "prereq_units": [
+        "j_phys.u01"
+      ],
+      "successor_units": [
+        "j_phys.u04",
+        "j_phys.u12"
+      ],
+      "core_problem_models_zh": [
+        "① 真空铃理想推理",
+        "② 管乐/弦乐/水瓶敲击吹奏音调对比",
+        "③ 示波器波形图判别",
+        "④ 静止与运动声源回声测距",
+        "⑤ 噪声三阶段防治与隔音材料控制变量对比。"
+      ],
+      "misconception_alerts": [
+        "jp_sound_vibrate_stop_err",
+        "jp_sound_vacuum_propagate",
+        "jp_sound_pitch_loud_mix",
+        "jp_echo_roundtrip_half_miss",
+        "jp_ultrasound_info_energy_mix",
+        "jp_noise_control_stage_mix"
+      ],
+      "mandatory_experiments": [
+        "演示/探究声的产生、真空罩传声、尺子伸出桌沿探究音调响度",
+        "2024 跨学科实践：制作隔音房间模型（`u02.t06`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u02.t01.s1",
+          "j_phys.u02.t01.s2",
+          "j_phys.u02.t01.s3",
+          "j_phys.u02.t02.s1",
+          "j_phys.u02.t02.s2",
+          "j_phys.u02.t05.s1"
+        ],
+        "B": [
+          "j_phys.u02.t02.s3",
+          "j_phys.u02.t03.s1",
+          "j_phys.u02.t03.s2",
+          "j_phys.u02.t04.s1",
+          "j_phys.u02.t04.s2",
+          "j_phys.u02.t04.s3",
+          "j_phys.u02.t06.s1",
+          "j_phys.u02.t06.s2",
+          "j_phys.u02.t06.s3"
+        ],
+        "C": [
+          "j_phys.u02.t03.s3",
+          "j_phys.u02.t05.s2",
+          "j_phys.u02.t05.s3",
+          "j_phys.u02.t05.s4"
+        ]
+      },
+      "recommended_hours": 2.0,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u02.t01",
+          "title_zh": "声音的产生、介质传播与声速规律",
+          "est_minutes": 20,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u02.t02",
+          "title_zh": "声音的三特性：音调、响度与音色",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u02.t03",
+          "title_zh": "示波器波形图与乐器发声辨析",
+          "est_minutes": 20,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u02.t04",
+          "title_zh": "声的利用（信息 vs 能量）与超声波/次声波",
+          "est_minutes": 18,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u02.t05",
+          "title_zh": "回声定位、回声测距与多介质传声差",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u02.t06",
+          "title_zh": "噪声危害控制与跨学科实践：制作隔音房间模型",
+          "est_minutes": 18,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u02.t01",
+          "unit_id": "j_phys.u02",
+          "title_zh": "声音的产生、介质传播与声速规律",
+          "textbook_section": "八上 §2.1",
+          "est_minutes": 20,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u02.t01.s1",
+            "j_phys.u02.t01.s2",
+            "j_phys.u02.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u02.t02",
+          "unit_id": "j_phys.u02",
+          "title_zh": "声音的三特性：音调、响度与音色",
+          "textbook_section": "八上 §2.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u02.t02.s1",
+            "j_phys.u02.t02.s2",
+            "j_phys.u02.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u02.t03",
+          "unit_id": "j_phys.u02",
+          "title_zh": "示波器波形图与乐器发声辨析",
+          "textbook_section": "八上 §2.2",
+          "est_minutes": 20,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u02.t03.s1",
+            "j_phys.u02.t03.s2",
+            "j_phys.u02.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u02.t04",
+          "unit_id": "j_phys.u02",
+          "title_zh": "声的利用（信息 vs 能量）与超声波/次声波",
+          "textbook_section": "八上 §2.3",
+          "est_minutes": 18,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u02.t04.s1",
+            "j_phys.u02.t04.s2",
+            "j_phys.u02.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u02.t05",
+          "unit_id": "j_phys.u02",
+          "title_zh": "回声定位、回声测距与多介质传声差",
+          "textbook_section": "八上 §2.1, §2.3",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u02.t05.s1",
+            "j_phys.u02.t05.s2",
+            "j_phys.u02.t05.s3",
+            "j_phys.u02.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u02.t06",
+          "unit_id": "j_phys.u02",
+          "title_zh": "噪声危害控制与跨学科实践：制作隔音房间模型",
+          "textbook_section": "八上 §2.4–2.5(2024) / §2.4(2012)",
+          "est_minutes": 18,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u02.t06.s1",
+            "j_phys.u02.t06.s2",
+            "j_phys.u02.t06.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u03",
+      "module_id": "j_phys.u03",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 3,
+      "name_zh": "物态变化与热现象",
+      "core_literacy_goals_zh": [
+        "规范使用液体温度计并理解摄氏温标",
+        "辨析六种物态变化及吸放热方向",
+        "读懂晶体/非晶体熔凝曲线与水沸腾温度-时间曲线。"
+      ],
+      "prereq_units": [
+        "j_phys.u09"
+      ],
+      "successor_units": [
+        "j_phys.u09"
+      ],
+      "core_problem_models_zh": [
+        "① 零下/不准确温度计比例修正",
+        "② 晶体 vs 非晶体熔凝图像与固液共存态",
+        "③ 影响蒸发快慢三因素",
+        "④ 水沸腾气泡与气压-沸点关系",
+        "⑤ 霜露雾凇/碘锤/干冰“白气”辨析",
+        "⑥ 厨房烹饪防烫与节热建模。"
+      ],
+      "misconception_alerts": [
+        "jp_thermo_below_zero_read",
+        "jp_thermo_contact_constriction_err",
+        "jp_phase_change_heat_dir",
+        "jp_crystal_melt_temp_rise",
+        "jp_boil_pressure_temp_mix",
+        "jp_white_vapor_gas_err"
+      ],
+      "mandatory_experiments": [
+        "M3 用常见温度计测量温度（`u03.t01`）",
+        "I1 探究水在沸腾前后温度变化的特点（`u03.t05`）",
+        "2024 跨学科实践：探索厨房中的物态变化问题（`u03.t08`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u03.t01.s1",
+          "j_phys.u03.t01.s2",
+          "j_phys.u03.t02.s1",
+          "j_phys.u03.t02.s2",
+          "j_phys.u03.t04.s1",
+          "j_phys.u03.t05.s1",
+          "j_phys.u03.t05.s2",
+          "j_phys.u03.t05.s3",
+          "j_phys.u03.t06.s1",
+          "j_phys.u03.t06.s2",
+          "j_phys.u03.t07.s1",
+          "j_phys.u03.t07.s2"
+        ],
+        "B": [
+          "j_phys.u03.t01.s3",
+          "j_phys.u03.t02.s3",
+          "j_phys.u03.t03.s1",
+          "j_phys.u03.t04.s2",
+          "j_phys.u03.t04.s3",
+          "j_phys.u03.t06.s3",
+          "j_phys.u03.t07.s3",
+          "j_phys.u03.t08.s1",
+          "j_phys.u03.t08.s2"
+        ],
+        "C": [
+          "j_phys.u03.t01.s4",
+          "j_phys.u03.t03.s2",
+          "j_phys.u03.t03.s3",
+          "j_phys.u03.t05.s4",
+          "j_phys.u03.t08.s3"
+        ]
+      },
+      "recommended_hours": 3.0,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u03.t01",
+          "title_zh": "温度计原理、摄氏温标与规范读数",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u03.t02",
+          "title_zh": "熔化与凝固：晶体与非晶体图像对比",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u03.t03",
+          "title_zh": "晶体熔化凝固条件与冰水混合物辨析",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u03.t04",
+          "title_zh": "汽化之一：蒸发吸热致冷与快慢三因素",
+          "est_minutes": 20,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u03.t05",
+          "title_zh": "汽化之二：探究水沸腾前后温度变化",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u03.t06",
+          "title_zh": "液化放热、“白气”本质与液化两途径",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u03.t07",
+          "title_zh": "升华、凝华与六种物态变化循环网",
+          "est_minutes": 23,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u03.t08",
+          "title_zh": "跨学科实践：自然水循环与厨房物态变化问题",
+          "est_minutes": 20,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u03.t01",
+          "unit_id": "j_phys.u03",
+          "title_zh": "温度计原理、摄氏温标与规范读数",
+          "textbook_section": "八上 §3.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u03.t01.s1",
+            "j_phys.u03.t01.s2",
+            "j_phys.u03.t01.s3",
+            "j_phys.u03.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u03.t02",
+          "unit_id": "j_phys.u03",
+          "title_zh": "熔化与凝固：晶体与非晶体图像对比",
+          "textbook_section": "八上 §3.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u03.t02.s1",
+            "j_phys.u03.t02.s2",
+            "j_phys.u03.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u03.t03",
+          "unit_id": "j_phys.u03",
+          "title_zh": "晶体熔化凝固条件与冰水混合物辨析",
+          "textbook_section": "八上 §3.2",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u03.t03.s1",
+            "j_phys.u03.t03.s2",
+            "j_phys.u03.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u03.t04",
+          "unit_id": "j_phys.u03",
+          "title_zh": "汽化之一：蒸发吸热致冷与快慢三因素",
+          "textbook_section": "八上 §3.3",
+          "est_minutes": 20,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u03.t04.s1",
+            "j_phys.u03.t04.s2",
+            "j_phys.u03.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u03.t05",
+          "unit_id": "j_phys.u03",
+          "title_zh": "汽化之二：探究水沸腾前后温度变化",
+          "textbook_section": "八上 §3.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u03.t05.s1",
+            "j_phys.u03.t05.s2",
+            "j_phys.u03.t05.s3",
+            "j_phys.u03.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u03.t06",
+          "unit_id": "j_phys.u03",
+          "title_zh": "液化放热、“白气”本质与液化两途径",
+          "textbook_section": "八上 §3.3",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u03.t06.s1",
+            "j_phys.u03.t06.s2",
+            "j_phys.u03.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u03.t07",
+          "unit_id": "j_phys.u03",
+          "title_zh": "升华、凝华与六种物态变化循环网",
+          "textbook_section": "八上 §3.4",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u03.t07.s1",
+            "j_phys.u03.t07.s2",
+            "j_phys.u03.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u03.t08",
+          "unit_id": "j_phys.u03",
+          "title_zh": "跨学科实践：自然水循环与厨房物态变化问题",
+          "textbook_section": "八上 §3.5(2024) / Ch.3 拓展(2012)",
+          "est_minutes": 20,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u03.t08.s1",
+            "j_phys.u03.t08.s2",
+            "j_phys.u03.t08.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u04",
+      "module_id": "j_phys.u04",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 4,
+      "name_zh": "光现象与凸透镜成像",
+      "core_literacy_goals_zh": [
+        "掌握光在同种均匀介质中沿直线传播、反射定律、平面镜对称成像、折射定性规律与色散",
+        "精通凸透镜成像全区间规律、动态调节与近/远视矫正。"
+      ],
+      "prereq_units": [],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "① 小孔成像实像与日食月食",
+        "② 镜面旋转与反射角计算",
+        "③ 平面镜视场与等效替代实验",
+        "④ 水中鱼/岸上鸟视深折射作图",
+        "⑤ 凸透镜五区间成像与 $f$ 范围不等式反推",
+        "⑥ 物距动态调节/放眼镜片/挡半镜",
+        "⑦ 望远镜视角放大原理。"
+      ],
+      "misconception_alerts": [
+        "jp_light_rectilinear_pinhole_err",
+        "jp_pinhole_image_shape_err",
+        "jp_light_angle_surface_err",
+        "jp_reflect_causal_order_err",
+        "jp_plane_mirror_size_err",
+        "jp_refract_air_angle_small",
+        "jp_color_ir_uv_mix",
+        "jp_lens_converge_diverge_err",
+        "jp_convex_lens_focal_err",
+        "jp_lens_dynamic_dir_err",
+        "jp_myopia_hyperopia_lens_swap"
+      ],
+      "mandatory_experiments": [
+        "I2 探究光的反射定律（`u04.t02`）",
+        "I3 探究平面镜成像的特点（`u04.t04`）",
+        "I4 探究凸透镜成像的规律（`u04.t08`）",
+        "2024 跨学科实践：制作望远镜（`u04.t12`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u04.t01.s1",
+          "j_phys.u04.t01.s2",
+          "j_phys.u04.t02.s1",
+          "j_phys.u04.t02.s2",
+          "j_phys.u04.t04.s1",
+          "j_phys.u04.t05.s1",
+          "j_phys.u04.t05.s2",
+          "j_phys.u04.t07.s1",
+          "j_phys.u04.t07.s2",
+          "j_phys.u04.t08.s1",
+          "j_phys.u04.t08.s2",
+          "j_phys.u04.t08.s3",
+          "j_phys.u04.t09.s1",
+          "j_phys.u04.t11.s1",
+          "j_phys.u04.t11.s2"
+        ],
+        "B": [
+          "j_phys.u04.t01.s3",
+          "j_phys.u04.t02.s3",
+          "j_phys.u04.t02.s4",
+          "j_phys.u04.t03.s1",
+          "j_phys.u04.t03.s2",
+          "j_phys.u04.t04.s2",
+          "j_phys.u04.t05.s3",
+          "j_phys.u04.t06.s1",
+          "j_phys.u04.t06.s2",
+          "j_phys.u04.t06.s3",
+          "j_phys.u04.t07.s3",
+          "j_phys.u04.t09.s2",
+          "j_phys.u04.t09.s3",
+          "j_phys.u04.t10.s1",
+          "j_phys.u04.t10.s2",
+          "j_phys.u04.t11.s3"
+        ],
+        "C": [
+          "j_phys.u04.t03.s3",
+          "j_phys.u04.t04.s3",
+          "j_phys.u04.t04.s4",
+          "j_phys.u04.t08.s4",
+          "j_phys.u04.t10.s3",
+          "j_phys.u04.t12.s1",
+          "j_phys.u04.t12.s2",
+          "j_phys.u04.t12.s3"
+        ]
+      },
+      "recommended_hours": 4.5,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u04.t01",
+          "title_zh": "光的直线传播、光速与小孔成像",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u04.t02",
+          "title_zh": "探究光的反射定律与漫/镜面反射",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u04.t03",
+          "title_zh": "光的反射规范作图与镜面旋转角计算",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u04.t04",
+          "title_zh": "探究平面镜成像特点与对称作图",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u04.t05",
+          "title_zh": "光的折射规律、视深虚像与光路作图",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u04.t06",
+          "title_zh": "光的色散、色光三原色与不可见光",
+          "est_minutes": 18,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u04.t07",
+          "title_zh": "凸/凹透镜对光的作用与三条特殊光线作图",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u04.t08",
+          "title_zh": "探究凸透镜成像的规律",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u04.t09",
+          "title_zh": "照相机、投影仪、放大镜与凸透镜焦距反推",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u04.t10",
+          "title_zh": "凸透镜动态调节、半镜遮挡与物像移动速度",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u04.t11",
+          "title_zh": "眼睛成像机制与近视/远视透镜矫正",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u04.t12",
+          "title_zh": "显微镜、望远镜与跨学科实践：制作望远镜",
+          "est_minutes": 18,
+          "tier": "C"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u04.t01",
+          "unit_id": "j_phys.u04",
+          "title_zh": "光的直线传播、光速与小孔成像",
+          "textbook_section": "八上 §4.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u04.t01.s1",
+            "j_phys.u04.t01.s2",
+            "j_phys.u04.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t02",
+          "unit_id": "j_phys.u04",
+          "title_zh": "探究光的反射定律与漫/镜面反射",
+          "textbook_section": "八上 §4.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u04.t02.s1",
+            "j_phys.u04.t02.s2",
+            "j_phys.u04.t02.s3",
+            "j_phys.u04.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t03",
+          "unit_id": "j_phys.u04",
+          "title_zh": "光的反射规范作图与镜面旋转角计算",
+          "textbook_section": "八上 §4.2",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u04.t03.s1",
+            "j_phys.u04.t03.s2",
+            "j_phys.u04.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t04",
+          "unit_id": "j_phys.u04",
+          "title_zh": "探究平面镜成像特点与对称作图",
+          "textbook_section": "八上 §4.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u04.t04.s1",
+            "j_phys.u04.t04.s2",
+            "j_phys.u04.t04.s3",
+            "j_phys.u04.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t05",
+          "unit_id": "j_phys.u04",
+          "title_zh": "光的折射规律、视深虚像与光路作图",
+          "textbook_section": "八上 §4.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u04.t05.s1",
+            "j_phys.u04.t05.s2",
+            "j_phys.u04.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t06",
+          "unit_id": "j_phys.u04",
+          "title_zh": "光的色散、色光三原色与不可见光",
+          "textbook_section": "八上 §4.5",
+          "est_minutes": 18,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u04.t06.s1",
+            "j_phys.u04.t06.s2",
+            "j_phys.u04.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t07",
+          "unit_id": "j_phys.u04",
+          "title_zh": "凸/凹透镜对光的作用与三条特殊光线作图",
+          "textbook_section": "八上 §5.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u04.t07.s1",
+            "j_phys.u04.t07.s2",
+            "j_phys.u04.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t08",
+          "unit_id": "j_phys.u04",
+          "title_zh": "探究凸透镜成像的规律",
+          "textbook_section": "八上 §5.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u04.t08.s1",
+            "j_phys.u04.t08.s2",
+            "j_phys.u04.t08.s3",
+            "j_phys.u04.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t09",
+          "unit_id": "j_phys.u04",
+          "title_zh": "照相机、投影仪、放大镜与凸透镜焦距反推",
+          "textbook_section": "八上 §5.2–5.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m1.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u04.t09.s1",
+            "j_phys.u04.t09.s2",
+            "j_phys.u04.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t10",
+          "unit_id": "j_phys.u04",
+          "title_zh": "凸透镜动态调节、半镜遮挡与物像移动速度",
+          "textbook_section": "八上 §5.3 深化",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u04.t10.s1",
+            "j_phys.u04.t10.s2",
+            "j_phys.u04.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t11",
+          "unit_id": "j_phys.u04",
+          "title_zh": "眼睛成像机制与近视/远视透镜矫正",
+          "textbook_section": "八上 §5.4",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u04.t11.s1",
+            "j_phys.u04.t11.s2",
+            "j_phys.u04.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u04.t12",
+          "unit_id": "j_phys.u04",
+          "title_zh": "显微镜、望远镜与跨学科实践：制作望远镜",
+          "textbook_section": "八上 §5.5(2024 望远镜实践 / 2012 显望)",
+          "est_minutes": 18,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u04.t12.s1",
+            "j_phys.u04.t12.s2",
+            "j_phys.u04.t12.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u05",
+      "module_id": "j_phys.u05",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 5,
+      "name_zh": "质量、密度与物质测量",
+      "core_literacy_goals_zh": [
+        "理解质量是物体属性、密度是物质特性",
+        "熟练操作托盘天平与量筒测量固液密度",
+        "掌握 $m$-$V$ 图像与空心、合金、瓶装等体积/等质量比例问题。"
+      ],
+      "prereq_units": [
+        "j_phys.u01",
+        "j_phys.u03"
+      ],
+      "successor_units": [
+        "j_phys.u06",
+        "j_phys.u07"
+      ],
+      "core_problem_models_zh": [
+        "① 托盘天平调平/读数/误差（放反/锈蚀/磨损）",
+        "② $\\text{g/cm}^3 \\leftrightarrow \\text{kg/m}^3$ 换算与 $m$-$V$ 图像比值",
+        "③ 常规固液密度测算与误差方向分析",
+        "④ 特殊测密度（吸水/漂浮/无量筒/无天平）",
+        "⑤ 空心球判别与注液求总重",
+        "⑥ 瓶子装水装油等体积问题与冰水互变。"
+      ],
+      "misconception_alerts": [
+        "jp_balance_scale_mass_err",
+        "jp_balance_nut_dir_swap",
+        "jp_formula_causal_reverse",
+        "jp_density_mass_unit_mix",
+        "jp_si_area_vol_unit_err",
+        "jp_density_exp_order_bias"
+      ],
+      "mandatory_experiments": [
+        "M4 用托盘天平测量物体的质量（`u05.t02`）",
+        "M5 测量固体和液体的密度（`u05.t05`, `u05.t06`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u05.t01.s1",
+          "j_phys.u05.t01.s2",
+          "j_phys.u05.t02.s1",
+          "j_phys.u05.t02.s2",
+          "j_phys.u05.t03.s1",
+          "j_phys.u05.t03.s2",
+          "j_phys.u05.t04.s1",
+          "j_phys.u05.t05.s1",
+          "j_phys.u05.t05.s2",
+          "j_phys.u05.t06.s1"
+        ],
+        "B": [
+          "j_phys.u05.t01.s3",
+          "j_phys.u05.t02.s4",
+          "j_phys.u05.t03.s3",
+          "j_phys.u05.t04.s2",
+          "j_phys.u05.t04.s3",
+          "j_phys.u05.t05.s3",
+          "j_phys.u05.t06.s2",
+          "j_phys.u05.t07.s1",
+          "j_phys.u05.t07.s3",
+          "j_phys.u05.t08.s1"
+        ],
+        "C": [
+          "j_phys.u05.t02.s3",
+          "j_phys.u05.t05.s4",
+          "j_phys.u05.t06.s3",
+          "j_phys.u05.t07.s2",
+          "j_phys.u05.t08.s2",
+          "j_phys.u05.t08.s3"
+        ]
+      },
+      "recommended_hours": 3.0,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u05.t01",
+          "title_zh": "质量的属性本质、单位换算与量级估测",
+          "est_minutes": 20,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u05.t02",
+          "title_zh": "托盘天平的调节、读数与误差分析",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u05.t03",
+          "title_zh": "密度的物理本质、公式与单位换算锁",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u05.t04",
+          "title_zh": "$m$-$V$ 图像分析与等质量/等体积比例法",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u05.t05",
+          "title_zh": "实验测量固体密度与顺序误差分析",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u05.t06",
+          "title_zh": "实验测量液体密度与特殊替代测量法",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u05.t07",
+          "title_zh": "密度应用：空心球判别、合金混合与冰水互变",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u05.t08",
+          "title_zh": "密度与温度（水 $4^\\circ\\text{C}$ 反常膨胀）及瓶装液体综合",
+          "est_minutes": 20,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u05.t01",
+          "unit_id": "j_phys.u05",
+          "title_zh": "质量的属性本质、单位换算与量级估测",
+          "textbook_section": "八上 §6.1",
+          "est_minutes": 20,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u05.t01.s1",
+            "j_phys.u05.t01.s2",
+            "j_phys.u05.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u05.t02",
+          "unit_id": "j_phys.u05",
+          "title_zh": "托盘天平的调节、读数与误差分析",
+          "textbook_section": "八上 §6.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u05.t02.s1",
+            "j_phys.u05.t02.s2",
+            "j_phys.u05.t02.s3",
+            "j_phys.u05.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u05.t03",
+          "unit_id": "j_phys.u05",
+          "title_zh": "密度的物理本质、公式与单位换算锁",
+          "textbook_section": "八上 §6.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u05.t03.s1",
+            "j_phys.u05.t03.s2",
+            "j_phys.u05.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u05.t04",
+          "unit_id": "j_phys.u05",
+          "title_zh": "$m$-$V$ 图像分析与等质量/等体积比例法",
+          "textbook_section": "八上 §6.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u05.t04.s1",
+            "j_phys.u05.t04.s2",
+            "j_phys.u05.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u05.t05",
+          "unit_id": "j_phys.u05",
+          "title_zh": "实验测量固体密度与顺序误差分析",
+          "textbook_section": "八上 §6.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u05.t05.s1",
+            "j_phys.u05.t05.s2",
+            "j_phys.u05.t05.s3",
+            "j_phys.u05.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u05.t06",
+          "unit_id": "j_phys.u05",
+          "title_zh": "实验测量液体密度与特殊替代测量法",
+          "textbook_section": "八上 §6.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u05.t06.s1",
+            "j_phys.u05.t06.s2",
+            "j_phys.u05.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u05.t07",
+          "unit_id": "j_phys.u05",
+          "title_zh": "密度应用：空心球判别、合金混合与冰水互变",
+          "textbook_section": "八上 §6.4",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u05.t07.s1",
+            "j_phys.u05.t07.s2",
+            "j_phys.u05.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u05.t08",
+          "unit_id": "j_phys.u05",
+          "title_zh": "密度与温度（水 $4^\\circ\\text{C}$ 反常膨胀）及瓶装液体综合",
+          "textbook_section": "八上 §6.4 深化",
+          "est_minutes": 20,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u05.t08.s1",
+            "j_phys.u05.t08.s2",
+            "j_phys.u05.t08.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u06",
+      "module_id": "j_phys.u06",
+      "semester_id": "sem_4",
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 6,
+      "name_zh": "力与运动（力学基础）",
+      "core_literacy_goals_zh": [
+        "建立力的相互性与三要素观念",
+        "掌握弹力、重力、静/滑动摩擦力分析",
+        "深刻理解牛顿第一定律、惯性本质与二力平衡/同一直线二力合成。"
+      ],
+      "prereq_units": [
+        "j_phys.u01",
+        "j_phys.u05"
+      ],
+      "successor_units": [
+        "j_phys.u07",
+        "j_phys.u08"
+      ],
+      "core_problem_models_zh": [
+        "① 力的示意图与相互作用力辨析",
+        "② 弹簧伸长量与测力计两端受力读数",
+        "③ 重力竖直向下（含斜面）与 $G=mg$",
+        "④ 伽利略斜面理想实验与惯性解释三段论",
+        "⑤ 二力平衡 vs 相互作用力",
+        "⑥ 推箱/爬杆/传送带静动摩擦力方向与大小",
+        "⑦ 叠块整体隔离初步与 $F$-$t$/$v$-$t$ 联动判摩擦。"
+      ],
+      "misconception_alerts": [
+        "jp_gravity_dir_mass_mix",
+        "jp_spring_scale_two_ends",
+        "jp_force_sustain_motion",
+        "jp_inertia_force_miscon",
+        "jp_inertia_speed_depend",
+        "jp_action_reaction_vs_balance",
+        "jp_friction_dir_motion",
+        "jp_static_fric_vs_push",
+        "jp_kinetic_fric_speed_area",
+        "jp_net_force_motion_dir_err"
+      ],
+      "mandatory_experiments": [
+        "M6 用弹簧测力计测量力（`u06.t03`）",
+        "I5 探究滑动摩擦力大小与哪些因素有关（`u06.t10`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u06.t01.s1",
+          "j_phys.u06.t01.s2",
+          "j_phys.u06.t01.s3",
+          "j_phys.u06.t02.s1",
+          "j_phys.u06.t02.s2",
+          "j_phys.u06.t03.s1",
+          "j_phys.u06.t03.s2",
+          "j_phys.u06.t03.s3",
+          "j_phys.u06.t04.s1",
+          "j_phys.u06.t04.s2",
+          "j_phys.u06.t05.s1",
+          "j_phys.u06.t05.s2",
+          "j_phys.u06.t06.s1",
+          "j_phys.u06.t06.s2",
+          "j_phys.u06.t07.s1",
+          "j_phys.u06.t07.s2",
+          "j_phys.u06.t07.s3",
+          "j_phys.u06.t09.s1",
+          "j_phys.u06.t09.s2",
+          "j_phys.u06.t10.s1",
+          "j_phys.u06.t10.s2"
+        ],
+        "B": [
+          "j_phys.u06.t02.s3",
+          "j_phys.u06.t04.s3",
+          "j_phys.u06.t05.s3",
+          "j_phys.u06.t06.s3",
+          "j_phys.u06.t08.s1",
+          "j_phys.u06.t08.s2",
+          "j_phys.u06.t09.s3",
+          "j_phys.u06.t10.s3",
+          "j_phys.u06.t10.s4"
+        ],
+        "C": [
+          "j_phys.u06.t03.s4",
+          "j_phys.u06.t08.s3",
+          "j_phys.u06.t11.s1",
+          "j_phys.u06.t11.s2",
+          "j_phys.u06.t11.s3",
+          "j_phys.u06.t11.s4"
+        ]
+      },
+      "recommended_hours": 4.5,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u06.t01",
+          "title_zh": "力的概念、作用效果与力的相互性",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u06.t02",
+          "title_zh": "力的三要素与规范受力示意图（FBD 启蒙）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u06.t03",
+          "title_zh": "弹力、弹簧伸长规律与测力计测量",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u06.t04",
+          "title_zh": "重力 $G=mg$、方向竖直向下与重心",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u06.t05",
+          "title_zh": "伽利略斜面阻力实验与牛顿第一定律",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u06.t06",
+          "title_zh": "惯性本质、前概念纠偏与三段论解释",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u06.t07",
+          "title_zh": "二力平衡条件与相互作用力精准区分",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u06.t08",
+          "title_zh": "同一直线二力合成与运动状态变化判别",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u06.t09",
+          "title_zh": "摩擦力的产生、方向判别与静摩擦平衡求解",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u06.t10",
+          "title_zh": "实验探究：滑动摩擦力影响因素",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u06.t11",
+          "title_zh": "多物体叠块摩擦与 $F$-$t$/$v$-$t$ 图像综合",
+          "est_minutes": 25,
+          "tier": "C"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u06.t01",
+          "unit_id": "j_phys.u06",
+          "title_zh": "力的概念、作用效果与力的相互性",
+          "textbook_section": "八下 §7.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u06.t01.s1",
+            "j_phys.u06.t01.s2",
+            "j_phys.u06.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u06.t02",
+          "unit_id": "j_phys.u06",
+          "title_zh": "力的三要素与规范受力示意图（FBD 启蒙）",
+          "textbook_section": "八下 §7.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u06.t02.s1",
+            "j_phys.u06.t02.s2",
+            "j_phys.u06.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u06.t03",
+          "unit_id": "j_phys.u06",
+          "title_zh": "弹力、弹簧伸长规律与测力计测量",
+          "textbook_section": "八下 §7.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u06.t03.s1",
+            "j_phys.u06.t03.s2",
+            "j_phys.u06.t03.s3",
+            "j_phys.u06.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u06.t04",
+          "unit_id": "j_phys.u06",
+          "title_zh": "重力 $G=mg$、方向竖直向下与重心",
+          "textbook_section": "八下 §7.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u06.t04.s1",
+            "j_phys.u06.t04.s2",
+            "j_phys.u06.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u06.t05",
+          "unit_id": "j_phys.u06",
+          "title_zh": "伽利略斜面阻力实验与牛顿第一定律",
+          "textbook_section": "八下 §8.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k7"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u06.t05.s1",
+            "j_phys.u06.t05.s2",
+            "j_phys.u06.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u06.t06",
+          "unit_id": "j_phys.u06",
+          "title_zh": "惯性本质、前概念纠偏与三段论解释",
+          "textbook_section": "八下 §8.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k7"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u06.t06.s1",
+            "j_phys.u06.t06.s2",
+            "j_phys.u06.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u06.t07",
+          "unit_id": "j_phys.u06",
+          "title_zh": "二力平衡条件与相互作用力精准区分",
+          "textbook_section": "八下 §8.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k7"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u06.t07.s1",
+            "j_phys.u06.t07.s2",
+            "j_phys.u06.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u06.t08",
+          "unit_id": "j_phys.u06",
+          "title_zh": "同一直线二力合成与运动状态变化判别",
+          "textbook_section": "八下 §8.4(2024 新增) / §8.2 拓展(2012)",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u06.t08.s1",
+            "j_phys.u06.t08.s2",
+            "j_phys.u06.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u06.t09",
+          "unit_id": "j_phys.u06",
+          "title_zh": "摩擦力的产生、方向判别与静摩擦平衡求解",
+          "textbook_section": "八下 §8.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u06.t09.s1",
+            "j_phys.u06.t09.s2",
+            "j_phys.u06.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u06.t10",
+          "unit_id": "j_phys.u06",
+          "title_zh": "实验探究：滑动摩擦力影响因素",
+          "textbook_section": "八下 §8.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m3.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u06.t10.s1",
+            "j_phys.u06.t10.s2",
+            "j_phys.u06.t10.s3",
+            "j_phys.u06.t10.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u06.t11",
+          "unit_id": "j_phys.u06",
+          "title_zh": "多物体叠块摩擦与 $F$-$t$/$v$-$t$ 图像综合",
+          "textbook_section": "八下 Ch.7–8 综合",
+          "est_minutes": 25,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u06.t11.s1",
+            "j_phys.u06.t11.s2",
+            "j_phys.u06.t11.s3",
+            "j_phys.u06.t11.s4"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u07",
+      "module_id": "j_phys.u07",
+      "semester_id": "sem_4",
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 7,
+      "name_zh": "压强与浮力",
+      "core_literacy_goals_zh": [
+        "精通固体压强 $p=F/S$ 与柱体 $p=\\rho gh$、液体压强自由液面深度本质、连通器、大气压强与流体压强流速关系",
+        "精通称重法/压力差法/阿基米德原理/平衡法四法求浮力与浮沉应用。"
+      ],
+      "prereq_units": [
+        "j_phys.u05",
+        "j_phys.u06"
+      ],
+      "successor_units": [
+        "j_phys.u08"
+      ],
+      "core_problem_models_zh": [
+        "① 有效接触面积叠放与柱体横/竖切割",
+        "② 自由液面深度 $h$ 与三类容器（柱/广口/缩口）$F_\\text{底}$ vs $G_\\text{液}$",
+        "③ U 形管压强计探究",
+        "④ 连通器船闸与托里拆利大气压",
+        "⑤ 伯努利机翼/吸管/地铁安全线",
+        "⑥ 称重法与压力差法",
+        "⑦ 阿基米德溢水杯与 $V_\\text{排}$ 判定",
+        "⑧ 浮沉条件、密度计/潜水艇/轮船",
+        "⑨ 冰块融化、放入捞出与剪断细线液面/容器底压强变化。"
+      ],
+      "misconception_alerts": [
+        "jp_solid_pressure_area_err",
+        "jp_si_area_vol_unit_err",
+        "jp_solid_cut_pressure_err",
+        "jp_liquid_pressure_area",
+        "jp_liquid_depth_from_bottom",
+        "jp_vessel_shape_force_mix",
+        "jp_pressure_gauge_u_conn",
+        "jp_atm_exist_suction_err",
+        "jp_atm_torricelli_tilt_err",
+        "jp_bernoulli_flow_p_invert",
+        "jp_buoyancy_weighing_swap",
+        "jp_buoyancy_v_disp_mix",
+        "jp_buoyancy_depth_increase",
+        "jp_buoyancy_sink_bottom_zero",
+        "jp_float_sink_density_err",
+        "jp_hydrometer_scale_dir_err",
+        "jp_ice_melt_level_err"
+      ],
+      "mandatory_experiments": [
+        "I6 探究液体压强与哪些因素有关（`u07.t04`）",
+        "I7 探究浮力大小与哪些因素有关（`u07.t08`）",
+        "阿基米德原理溢水杯实验（`u07.t09`）",
+        "2024 跨学科实践：制作简易活塞式抽水机（`§9.4`，`u07.t06.s4`）与制作微型密度计（`§10.4`，`u07.t13`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u07.t01.s1",
+          "j_phys.u07.t01.s2",
+          "j_phys.u07.t03.s1",
+          "j_phys.u07.t03.s2",
+          "j_phys.u07.t03.s3",
+          "j_phys.u07.t04.s1",
+          "j_phys.u07.t04.s2",
+          "j_phys.u07.t06.s1",
+          "j_phys.u07.t06.s2",
+          "j_phys.u07.t08.s1",
+          "j_phys.u07.t08.s2",
+          "j_phys.u07.t08.s3",
+          "j_phys.u07.t09.s1",
+          "j_phys.u07.t09.s2",
+          "j_phys.u07.t10.s1",
+          "j_phys.u07.t10.s2",
+          "j_phys.u07.t10.s3"
+        ],
+        "B": [
+          "j_phys.u07.t01.s3",
+          "j_phys.u07.t02.s1",
+          "j_phys.u07.t02.s2",
+          "j_phys.u07.t04.s3",
+          "j_phys.u07.t05.s1",
+          "j_phys.u07.t05.s2",
+          "j_phys.u07.t06.s3",
+          "j_phys.u07.t06.s4",
+          "j_phys.u07.t07.s1",
+          "j_phys.u07.t07.s2",
+          "j_phys.u07.t07.s3",
+          "j_phys.u07.t09.s3",
+          "j_phys.u07.t09.s4",
+          "j_phys.u07.t11.s1",
+          "j_phys.u07.t11.s2",
+          "j_phys.u07.t11.s3",
+          "j_phys.u07.t13.s1",
+          "j_phys.u07.t13.s2"
+        ],
+        "C": [
+          "j_phys.u07.t02.s3",
+          "j_phys.u07.t03.s4",
+          "j_phys.u07.t05.s3",
+          "j_phys.u07.t08.s4",
+          "j_phys.u07.t12.s1",
+          "j_phys.u07.t12.s2",
+          "j_phys.u07.t12.s3",
+          "j_phys.u07.t12.s4",
+          "j_phys.u07.t13.s3"
+        ]
+      },
+      "recommended_hours": 5.4167,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u07.t01",
+          "title_zh": "压力与固体压强 $p=F/S$ 及有效受力面积",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u07.t02",
+          "title_zh": "柱体压强 $p=\\rho gh$、切割叠放与比例计算",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u07.t03",
+          "title_zh": "液体压强 $p=\\rho gh$、自由液面深度与容器形状",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u07.t04",
+          "title_zh": "实验探究：液体压强影响因素",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u07.t05",
+          "title_zh": "连通器原理、船闸与液柱平衡（归位液体压强后）",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u07.t06",
+          "title_zh": "大气压强、托里拆利与跨学科实践：简易活塞式抽水机",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u07.t07",
+          "title_zh": "流体压强与流速关系（伯努利定性模型 · 补齐）",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u07.t08",
+          "title_zh": "浮力产生原因、称重法与探究浮力因素",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u07.t09",
+          "title_zh": "阿基米德原理与 $V_\\text{排}$ 精准判定",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u07.t10",
+          "title_zh": "物体浮沉条件（力判法与实心密度比法）",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u07.t11",
+          "title_zh": "浮沉应用：轮船、潜水艇、密度计与热气球",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u07.t12",
+          "title_zh": "压强浮力综合：冰块融化、放入捞出与液面变化",
+          "est_minutes": 25,
+          "tier": "C"
+        },
+        {
+          "topic_id": "j_phys.u07.t13",
+          "title_zh": "浮力测密度与跨学科实践：制作微型密度计",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u07.t01",
+          "unit_id": "j_phys.u07",
+          "title_zh": "压力与固体压强 $p=F/S$ 及有效受力面积",
+          "textbook_section": "八下 §9.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t01.s1",
+            "j_phys.u07.t01.s2",
+            "j_phys.u07.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t02",
+          "unit_id": "j_phys.u07",
+          "title_zh": "柱体压强 $p=\\rho gh$、切割叠放与比例计算",
+          "textbook_section": "八下 §9.1 深化",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t02.s1",
+            "j_phys.u07.t02.s2",
+            "j_phys.u07.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t03",
+          "unit_id": "j_phys.u07",
+          "title_zh": "液体压强 $p=\\rho gh$、自由液面深度与容器形状",
+          "textbook_section": "八下 §9.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t03.s1",
+            "j_phys.u07.t03.s2",
+            "j_phys.u07.t03.s3",
+            "j_phys.u07.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t04",
+          "unit_id": "j_phys.u07",
+          "title_zh": "实验探究：液体压强影响因素",
+          "textbook_section": "八下 §9.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t04.s1",
+            "j_phys.u07.t04.s2",
+            "j_phys.u07.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t05",
+          "unit_id": "j_phys.u07",
+          "title_zh": "连通器原理、船闸与液柱平衡（归位液体压强后）",
+          "textbook_section": "八下 §9.2",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t05.s1",
+            "j_phys.u07.t05.s2",
+            "j_phys.u07.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t06",
+          "unit_id": "j_phys.u07",
+          "title_zh": "大气压强、托里拆利与跨学科实践：简易活塞式抽水机",
+          "textbook_section": "八下 §9.3–9.4(2024 含抽水机) / §9.3(2012)",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t06.s1",
+            "j_phys.u07.t06.s2",
+            "j_phys.u07.t06.s3",
+            "j_phys.u07.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t07",
+          "unit_id": "j_phys.u07",
+          "title_zh": "流体压强与流速关系（伯努利定性模型 · 补齐）",
+          "textbook_section": "八下 §9.5(2024) / §9.4(2012)",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u07.t07.s1",
+            "j_phys.u07.t07.s2",
+            "j_phys.u07.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t08",
+          "unit_id": "j_phys.u07",
+          "title_zh": "浮力产生原因、称重法与探究浮力因素",
+          "textbook_section": "八下 §10.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t08.s1",
+            "j_phys.u07.t08.s2",
+            "j_phys.u07.t08.s3",
+            "j_phys.u07.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t09",
+          "unit_id": "j_phys.u07",
+          "title_zh": "阿基米德原理与 $V_\\text{排}$ 精准判定",
+          "textbook_section": "八下 §10.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t09.s1",
+            "j_phys.u07.t09.s2",
+            "j_phys.u07.t09.s3",
+            "j_phys.u07.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t10",
+          "unit_id": "j_phys.u07",
+          "title_zh": "物体浮沉条件（力判法与实心密度比法）",
+          "textbook_section": "八下 §10.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t10.s1",
+            "j_phys.u07.t10.s2",
+            "j_phys.u07.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t11",
+          "unit_id": "j_phys.u07",
+          "title_zh": "浮沉应用：轮船、潜水艇、密度计与热气球",
+          "textbook_section": "八下 §10.3",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t11.s1",
+            "j_phys.u07.t11.s2",
+            "j_phys.u07.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t12",
+          "unit_id": "j_phys.u07",
+          "title_zh": "压强浮力综合：冰块融化、放入捞出与液面变化",
+          "textbook_section": "八下 Ch.9–10 压轴",
+          "est_minutes": 25,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k7"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t12.s1",
+            "j_phys.u07.t12.s2",
+            "j_phys.u07.t12.s3",
+            "j_phys.u07.t12.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u07.t13",
+          "unit_id": "j_phys.u07",
+          "title_zh": "浮力测密度与跨学科实践：制作微型密度计",
+          "textbook_section": "八下 §10.4(2024) / Ch.10 拓展(2012)",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m4.k7"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u07.t13.s1",
+            "j_phys.u07.t13.s2",
+            "j_phys.u07.t13.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u08",
+      "module_id": "j_phys.u08",
+      "semester_id": "sem_4",
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 8,
+      "name_zh": "功、功率、机械能与简单机械",
+      "core_literacy_goals_zh": [
+        "掌握做功两要素、功率 $P=W/t=Fv$",
+        "补齐现仓缺失的动能/重力势能/弹性势能及机械能转化守恒",
+        "掌握杠杆垂直力臂作图、杠杆平衡与动态最小力、定/动滑轮与滑轮组绕线、机械效率计算与提升策略。"
+      ],
+      "prereq_units": [
+        "j_phys.u06",
+        "j_phys.u07"
+      ],
+      "successor_units": [
+        "j_phys.u09"
+      ],
+      "core_problem_models_zh": [
+        "① 三类不做功判别与 $W=Fs$",
+        "② $P=W/t=Fv$ 爬楼与汽车爬坡换挡",
+        "③ 动能/势能影响因素与变质量情境（洒水车/热气球）",
+        "④ 单摆/蹦极/卫星机械能转化与摩擦耗散",
+        "⑤ 杠杆五要素、垂直力臂与最小动力作图",
+        "⑥ 杠杆动态转动平衡与杆秤刻度原理",
+        "⑦ 竖直/水平滑轮组绕线与机械效率",
+        "⑧ 滑轮组+浮力/斜面综合效率。"
+      ],
+      "misconception_alerts": [
+        "jp_work_zero_perp_miss",
+        "jp_power_vs_work_mix",
+        "jp_ke_pe_factor_miss",
+        "jp_mech_energy_conserv_fric",
+        "jp_lever_arm_rod_len",
+        "jp_lever_balance_torque_err",
+        "jp_pulley_rope_n_count",
+        "jp_mech_efficiency_err"
+      ],
+      "mandatory_experiments": [
+        "I8 探究杠杆的平衡条件（`u08.t07`）",
+        "探究动能/势能影响因素（`u08.t03`）",
+        "测量滑轮组机械效率（`u08.t10`）",
+        "2024 跨学科实践：制作简易杆秤（`u08.t08`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u08.t01.s1",
+          "j_phys.u08.t01.s2",
+          "j_phys.u08.t02.s1",
+          "j_phys.u08.t02.s2",
+          "j_phys.u08.t03.s1",
+          "j_phys.u08.t03.s2",
+          "j_phys.u08.t04.s1",
+          "j_phys.u08.t04.s2",
+          "j_phys.u08.t05.s1",
+          "j_phys.u08.t05.s2",
+          "j_phys.u08.t07.s1",
+          "j_phys.u08.t07.s2",
+          "j_phys.u08.t09.s1",
+          "j_phys.u08.t09.s2",
+          "j_phys.u08.t09.s3",
+          "j_phys.u08.t10.s1",
+          "j_phys.u08.t10.s2"
+        ],
+        "B": [
+          "j_phys.u08.t01.s3",
+          "j_phys.u08.t02.s3",
+          "j_phys.u08.t03.s3",
+          "j_phys.u08.t05.s3",
+          "j_phys.u08.t06.s1",
+          "j_phys.u08.t06.s2",
+          "j_phys.u08.t07.s3",
+          "j_phys.u08.t08.s1",
+          "j_phys.u08.t08.s2",
+          "j_phys.u08.t09.s4",
+          "j_phys.u08.t10.s3",
+          "j_phys.u08.t10.s4",
+          "j_phys.u08.t11.s1"
+        ],
+        "C": [
+          "j_phys.u08.t04.s3",
+          "j_phys.u08.t06.s3",
+          "j_phys.u08.t07.s4",
+          "j_phys.u08.t08.s3",
+          "j_phys.u08.t11.s2",
+          "j_phys.u08.t11.s3"
+        ]
+      },
+      "recommended_hours": 4.5,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u08.t01",
+          "title_zh": "功的物理定义、三类不做功与 $W=Fs$ 计算",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u08.t02",
+          "title_zh": "功率 $P=W/t=Fv$ 物理意义与变式应用",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u08.t03",
+          "title_zh": "动能、重力势能与弹性势能影响因素（补齐）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u08.t04",
+          "title_zh": "机械能及其转化与守恒/摩擦耗散（补齐）",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u08.t05",
+          "title_zh": "杠杆五要素与垂直力臂规范作图",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u08.t06",
+          "title_zh": "杠杆最小动力作图与动态转动平衡分析",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u08.t07",
+          "title_zh": "实验探究：杠杆平衡条件与分类",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u08.t08",
+          "title_zh": "杠杆平衡综合与跨学科实践：制作简易杆秤",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u08.t09",
+          "title_zh": "定滑轮、动滑轮与滑轮组绕线及受力计算",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u08.t10",
+          "title_zh": "有用功、总功与滑轮组机械效率测定",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u08.t11",
+          "title_zh": "斜面/杠杆效率与滑轮组+浮力综合压轴",
+          "est_minutes": 23,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u08.t01",
+          "unit_id": "j_phys.u08",
+          "title_zh": "功的物理定义、三类不做功与 $W=Fs$ 计算",
+          "textbook_section": "八下 §11.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m5.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u08.t01.s1",
+            "j_phys.u08.t01.s2",
+            "j_phys.u08.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u08.t02",
+          "unit_id": "j_phys.u08",
+          "title_zh": "功率 $P=W/t=Fv$ 物理意义与变式应用",
+          "textbook_section": "八下 §11.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m5.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u08.t02.s1",
+            "j_phys.u08.t02.s2",
+            "j_phys.u08.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u08.t03",
+          "unit_id": "j_phys.u08",
+          "title_zh": "动能、重力势能与弹性势能影响因素（补齐）",
+          "textbook_section": "八下 §11.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u08.t03.s1",
+            "j_phys.u08.t03.s2",
+            "j_phys.u08.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u08.t04",
+          "unit_id": "j_phys.u08",
+          "title_zh": "机械能及其转化与守恒/摩擦耗散（补齐）",
+          "textbook_section": "八下 §11.4",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u08.t04.s1",
+            "j_phys.u08.t04.s2",
+            "j_phys.u08.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u08.t05",
+          "unit_id": "j_phys.u08",
+          "title_zh": "杠杆五要素与垂直力臂规范作图",
+          "textbook_section": "八下 §12.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m5.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u08.t05.s1",
+            "j_phys.u08.t05.s2",
+            "j_phys.u08.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u08.t06",
+          "unit_id": "j_phys.u08",
+          "title_zh": "杠杆最小动力作图与动态转动平衡分析",
+          "textbook_section": "八下 §12.1 深化",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m5.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u08.t06.s1",
+            "j_phys.u08.t06.s2",
+            "j_phys.u08.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u08.t07",
+          "unit_id": "j_phys.u08",
+          "title_zh": "实验探究：杠杆平衡条件与分类",
+          "textbook_section": "八下 §12.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m5.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u08.t07.s1",
+            "j_phys.u08.t07.s2",
+            "j_phys.u08.t07.s3",
+            "j_phys.u08.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u08.t08",
+          "unit_id": "j_phys.u08",
+          "title_zh": "杠杆平衡综合与跨学科实践：制作简易杆秤",
+          "textbook_section": "八下 §12.2(2024 杆秤实践) / §12.1 拓展(2012)",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m5.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u08.t08.s1",
+            "j_phys.u08.t08.s2",
+            "j_phys.u08.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u08.t09",
+          "unit_id": "j_phys.u08",
+          "title_zh": "定滑轮、动滑轮与滑轮组绕线及受力计算",
+          "textbook_section": "八下 §12.3(2024) / §12.2(2012)",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m5.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u08.t09.s1",
+            "j_phys.u08.t09.s2",
+            "j_phys.u08.t09.s3",
+            "j_phys.u08.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u08.t10",
+          "unit_id": "j_phys.u08",
+          "title_zh": "有用功、总功与滑轮组机械效率测定",
+          "textbook_section": "八下 §12.4(2024) / §12.3(2012)",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m5.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u08.t10.s1",
+            "j_phys.u08.t10.s2",
+            "j_phys.u08.t10.s3",
+            "j_phys.u08.t10.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u08.t11",
+          "unit_id": "j_phys.u08",
+          "title_zh": "斜面/杠杆效率与滑轮组+浮力综合压轴",
+          "textbook_section": "八下 §12.4 深化(2024) / §12.3 深化(2012)",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m5.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u08.t11.s1",
+            "j_phys.u08.t11.s2",
+            "j_phys.u08.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u09",
+      "module_id": "j_phys.u09",
+      "semester_id": "sem_5",
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 9,
+      "name_zh": "内能、比热容与热机（从八上归位九年级）",
+      "core_literacy_goals_zh": [
+        "从微观分子动理论理解内能及做功/热传递两改变途径",
+        "深入理解比热容物质特性并熟练完成 $Q=cm\\Delta t$ 与热平衡计算",
+        "掌握热值、四冲程内燃机工作原理、热机效率与能量守恒定律。"
+      ],
+      "prereq_units": [
+        "j_phys.u03",
+        "j_phys.u08"
+      ],
+      "successor_units": [
+        "j_phys.u11"
+      ],
+      "core_problem_models_zh": [
+        "① 扩散现象与分子间引斥力",
+        "② 温度/内能/热量辩证辨析与两途径等效",
+        "③ 比较不同物质吸热能力（控制质量与相同热源加热时间转换法）",
+        "④ $Q=cm\\Delta t$ 温差计算、1 atm 水温 $100^\\circ\\text{C}$ 截断与图像求比热容比",
+        "⑤ 热平衡方程",
+        "⑥ 四冲程气门活塞判读与转速 2:1 换算",
+        "⑦ 热值 $Q=mq/Vq$ 与热机效率计算。"
+      ],
+      "misconception_alerts": [
+        "jp_molecular_macro_diffusion_err",
+        "jp_molecular_force_spacing_err",
+        "jp_heat_contain_temp_mix",
+        "jp_heat_transfer_energy_dir",
+        "jp_formula_causal_reverse",
+        "jp_specific_heat_compare_err",
+        "jp_specific_heat_dt_err",
+        "jp_engine_stroke_valves_mix",
+        "jp_heat_engine_eff_err"
+      ],
+      "mandatory_experiments": [
+        "比较不同物质吸热情况探究（`u09.t03`）",
+        "压缩空气引火仪/水蒸气推塞演示",
+        "2024 跨学科实践：制作简易热机模型（`u09.t08`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u09.t01.s1",
+          "j_phys.u09.t02.s1",
+          "j_phys.u09.t02.s2",
+          "j_phys.u09.t03.s1",
+          "j_phys.u09.t03.s2",
+          "j_phys.u09.t03.s3",
+          "j_phys.u09.t04.s1",
+          "j_phys.u09.t06.s1",
+          "j_phys.u09.t06.s2",
+          "j_phys.u09.t07.s1",
+          "j_phys.u09.t07.s2"
+        ],
+        "B": [
+          "j_phys.u09.t01.s2",
+          "j_phys.u09.t01.s3",
+          "j_phys.u09.t02.s3",
+          "j_phys.u09.t03.s4",
+          "j_phys.u09.t04.s2",
+          "j_phys.u09.t05.s1",
+          "j_phys.u09.t05.s2",
+          "j_phys.u09.t06.s3",
+          "j_phys.u09.t07.s3",
+          "j_phys.u09.t08.s1",
+          "j_phys.u09.t08.s2"
+        ],
+        "C": [
+          "j_phys.u09.t04.s3",
+          "j_phys.u09.t05.s3",
+          "j_phys.u09.t07.s4",
+          "j_phys.u09.t08.s3"
+        ]
+      },
+      "recommended_hours": 3.0,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u09.t01",
+          "title_zh": "分子动理论初步、扩散现象与分子间作用力",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u09.t02",
+          "title_zh": "内能、温度与热量辩证关系及改变内能两途径",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u09.t03",
+          "title_zh": "实验探究：比较不同物质吸热能力与比热容概念",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u09.t04",
+          "title_zh": "热量公式 $Q=cm\\Delta t$、沸点截断与比热容图像",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u09.t05",
+          "title_zh": "热平衡方程与多物质混合末温计算",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u09.t06",
+          "title_zh": "四冲程内燃机工作原理、冲程判别与转速换算",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u09.t07",
+          "title_zh": "燃料热值 $Q=mq/Vq$ 与热机效率计算",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u09.t08",
+          "title_zh": "能量转化守恒与跨学科实践：制作简易热机模型",
+          "est_minutes": 20,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u09.t01",
+          "unit_id": "j_phys.u09",
+          "title_zh": "分子动理论初步、扩散现象与分子间作用力",
+          "textbook_section": "九全 §13.2(2024)/§13.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u09.t01.s1",
+            "j_phys.u09.t01.s2",
+            "j_phys.u09.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u09.t02",
+          "unit_id": "j_phys.u09",
+          "title_zh": "内能、温度与热量辩证关系及改变内能两途径",
+          "textbook_section": "九全 §13.3(2024)/§13.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u09.t02.s1",
+            "j_phys.u09.t02.s2",
+            "j_phys.u09.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u09.t03",
+          "unit_id": "j_phys.u09",
+          "title_zh": "实验探究：比较不同物质吸热能力与比热容概念",
+          "textbook_section": "九全 §13.1(2024)/§13.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u09.t03.s1",
+            "j_phys.u09.t03.s2",
+            "j_phys.u09.t03.s3",
+            "j_phys.u09.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u09.t04",
+          "unit_id": "j_phys.u09",
+          "title_zh": "热量公式 $Q=cm\\Delta t$、沸点截断与比热容图像",
+          "textbook_section": "九全 §13.1(2024)/§13.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u09.t04.s1",
+            "j_phys.u09.t04.s2",
+            "j_phys.u09.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u09.t05",
+          "unit_id": "j_phys.u09",
+          "title_zh": "热平衡方程与多物质混合末温计算",
+          "textbook_section": "九全 Ch.13 深化",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u09.t05.s1",
+            "j_phys.u09.t05.s2",
+            "j_phys.u09.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u09.t06",
+          "unit_id": "j_phys.u09",
+          "title_zh": "四冲程内燃机工作原理、冲程判别与转速换算",
+          "textbook_section": "九全 §14.2(2024)/§14.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u09.t06.s1",
+            "j_phys.u09.t06.s2",
+            "j_phys.u09.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u09.t07",
+          "unit_id": "j_phys.u09",
+          "title_zh": "燃料热值 $Q=mq/Vq$ 与热机效率计算",
+          "textbook_section": "九全 §14.3(2024)/§14.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m2.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u09.t07.s1",
+            "j_phys.u09.t07.s2",
+            "j_phys.u09.t07.s3",
+            "j_phys.u09.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u09.t08",
+          "unit_id": "j_phys.u09",
+          "title_zh": "能量转化守恒与跨学科实践：制作简易热机模型",
+          "textbook_section": "九全 §14.1, §14.4(2024) / §14.3(2012)",
+          "est_minutes": 20,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u09.t08.s1",
+            "j_phys.u09.t08.s2",
+            "j_phys.u09.t08.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u10",
+      "module_id": "j_phys.u10",
+      "semester_id": "sem_5",
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 10,
+      "name_zh": "电路、电压电阻与欧姆定律（中考电学基石与重灾区之一）",
+      "core_literacy_goals_zh": [
+        "理解电荷转移与电流方向规定",
+        "精通串并联识别、电流表/电压表规范操作与串并联电流电压规律",
+        "理解电阻影响因素与滑动变阻器",
+        "掌握探究欧姆定律、欧姆定律同一性计算、伏安法测电阻、动态电路与电路故障诊断。"
+      ],
+      "prereq_units": [],
+      "successor_units": [
+        "j_phys.u11",
+        "j_phys.u12"
+      ],
+      "core_problem_models_zh": [
+        "① 验电器与电子转移方向",
+        "② 去表法/节点法串并联识别与开关设计",
+        "③ 电表双量程 5 倍读数与选表",
+        "④ 串并联 $I, U$ 规律与换不同规格灯泡实验",
+        "⑤ 影响电阻因素与滑动变阻器“一上一下”",
+        "⑥ 探究 $I$-$U$-$R$ 控制变量与滑变“换大调大”门槛",
+        "⑦ 串并联欧姆计算与分压分流比",
+        "⑧ 伏安法与单表缺表（安阻/伏阻）测电阻",
+        "⑨ 动态电路（滑片/开关/敏电阻）变化与安全极值范围",
+        "⑩ 断路/短路故障树诊断。"
+      ],
+      "misconception_alerts": [
+        "jp_charge_create_proton_move",
+        "jp_charge_attract_current_err",
+        "jp_short_open_state_mix",
+        "jp_series_parallel_id_err",
+        "jp_meter_range_5x_read_err",
+        "jp_series_current_attenuate",
+        "jp_resistance_depend_ui",
+        "jp_rheostat_slide_dir_err",
+        "jp_ohm_exp_rheostat_role",
+        "jp_ohm_local_mismatch",
+        "jp_parallel_r_sum_trap",
+        "jp_circuit_fault_open_short"
+      ],
+      "mandatory_experiments": [
+        "M7 用电流表测量电流（`u10.t03`）",
+        "M8 用电压表测量电压（`u10.t05`）",
+        "M9 用电流表和电压表测量电阻（`u10.t11`）",
+        "I9 探究串并联电路中电流、电压的特点（`u10.t04`, `u10.t06`）",
+        "I10 探究电流与电压、电阻的关系（`u10.t09`）",
+        "2024 跨学科实践：制作简易调光台灯（`§16.5`，`u10.t08.s3`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u10.t01.s1",
+          "j_phys.u10.t01.s2",
+          "j_phys.u10.t01.s3",
+          "j_phys.u10.t02.s1",
+          "j_phys.u10.t02.s2",
+          "j_phys.u10.t03.s1",
+          "j_phys.u10.t03.s2",
+          "j_phys.u10.t04.s1",
+          "j_phys.u10.t04.s2",
+          "j_phys.u10.t05.s1",
+          "j_phys.u10.t05.s2",
+          "j_phys.u10.t06.s1",
+          "j_phys.u10.t07.s1",
+          "j_phys.u10.t08.s1",
+          "j_phys.u10.t08.s2",
+          "j_phys.u10.t09.s1",
+          "j_phys.u10.t09.s2",
+          "j_phys.u10.t10.s1",
+          "j_phys.u10.t10.s2",
+          "j_phys.u10.t11.s1",
+          "j_phys.u10.t11.s2",
+          "j_phys.u10.t12.s1"
+        ],
+        "B": [
+          "j_phys.u10.t02.s3",
+          "j_phys.u10.t03.s3",
+          "j_phys.u10.t03.s4",
+          "j_phys.u10.t04.s3",
+          "j_phys.u10.t05.s3",
+          "j_phys.u10.t05.s4",
+          "j_phys.u10.t06.s2",
+          "j_phys.u10.t06.s3",
+          "j_phys.u10.t07.s2",
+          "j_phys.u10.t07.s3",
+          "j_phys.u10.t08.s3",
+          "j_phys.u10.t09.s4",
+          "j_phys.u10.t10.s3",
+          "j_phys.u10.t11.s3",
+          "j_phys.u10.t12.s2",
+          "j_phys.u10.t13.s1",
+          "j_phys.u10.t13.s2"
+        ],
+        "C": [
+          "j_phys.u10.t09.s3",
+          "j_phys.u10.t11.s4",
+          "j_phys.u10.t12.s3",
+          "j_phys.u10.t13.s3"
+        ]
+      },
+      "recommended_hours": 5.0,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u10.t01",
+          "title_zh": "两种电荷、电子转移、电路组成与电流方向",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t02",
+          "title_zh": "串并联电路识别（去表法/节点法）与开关设计",
+          "est_minutes": 23,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t03",
+          "title_zh": "电流表规范使用与双量程读数",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t04",
+          "title_zh": "实验探究：串并联电路电流规律",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t05",
+          "title_zh": "电压概念与电压表规范使用读数",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t06",
+          "title_zh": "实验探究：串并联电路电压规律",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t07",
+          "title_zh": "电阻的决定因素、半导体与超导体",
+          "est_minutes": 20,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t08",
+          "title_zh": "滑动变阻器、电阻箱与跨学科实践：制作简易调光台灯",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t09",
+          "title_zh": "实验探究：电流与电压、电阻关系",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t10",
+          "title_zh": "欧姆定律同一性、串并联等效电阻与分压分流",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t11",
+          "title_zh": "伏安法测电阻与缺表单表测量法",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t12",
+          "title_zh": "动态电路分析（滑片/开关/敏电阻）与安全极值",
+          "est_minutes": 23,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u10.t13",
+          "title_zh": "串并联电路故障树诊断（断路 vs 短路）",
+          "est_minutes": 20,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u10.t01",
+          "unit_id": "j_phys.u10",
+          "title_zh": "两种电荷、电子转移、电路组成与电流方向",
+          "textbook_section": "九全 §15.1–15.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m6.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u10.t01.s1",
+            "j_phys.u10.t01.s2",
+            "j_phys.u10.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t02",
+          "unit_id": "j_phys.u10",
+          "title_zh": "串并联电路识别（去表法/节点法）与开关设计",
+          "textbook_section": "九全 §15.3",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m6.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u10.t02.s1",
+            "j_phys.u10.t02.s2",
+            "j_phys.u10.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t03",
+          "unit_id": "j_phys.u10",
+          "title_zh": "电流表规范使用与双量程读数",
+          "textbook_section": "九全 §15.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u10.t03.s1",
+            "j_phys.u10.t03.s2",
+            "j_phys.u10.t03.s3",
+            "j_phys.u10.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t04",
+          "unit_id": "j_phys.u10",
+          "title_zh": "实验探究：串并联电路电流规律",
+          "textbook_section": "九全 §15.5",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m6.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u10.t04.s1",
+            "j_phys.u10.t04.s2",
+            "j_phys.u10.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t05",
+          "unit_id": "j_phys.u10",
+          "title_zh": "电压概念与电压表规范使用读数",
+          "textbook_section": "九全 §16.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u10.t05.s1",
+            "j_phys.u10.t05.s2",
+            "j_phys.u10.t05.s3",
+            "j_phys.u10.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t06",
+          "unit_id": "j_phys.u10",
+          "title_zh": "实验探究：串并联电路电压规律",
+          "textbook_section": "九全 §16.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m6.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u10.t06.s1",
+            "j_phys.u10.t06.s2",
+            "j_phys.u10.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t07",
+          "unit_id": "j_phys.u10",
+          "title_zh": "电阻的决定因素、半导体与超导体",
+          "textbook_section": "九全 §16.3",
+          "est_minutes": 20,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u10.t07.s1",
+            "j_phys.u10.t07.s2",
+            "j_phys.u10.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t08",
+          "unit_id": "j_phys.u10",
+          "title_zh": "滑动变阻器、电阻箱与跨学科实践：制作简易调光台灯",
+          "textbook_section": "九全 §16.4–16.5(2024 含调光台灯) / §16.4(2012)",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m6.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u10.t08.s1",
+            "j_phys.u10.t08.s2",
+            "j_phys.u10.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t09",
+          "unit_id": "j_phys.u10",
+          "title_zh": "实验探究：电流与电压、电阻关系",
+          "textbook_section": "九全 §17.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m6.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u10.t09.s1",
+            "j_phys.u10.t09.s2",
+            "j_phys.u10.t09.s3",
+            "j_phys.u10.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t10",
+          "unit_id": "j_phys.u10",
+          "title_zh": "欧姆定律同一性、串并联等效电阻与分压分流",
+          "textbook_section": "九全 §17.2, §17.4",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m6.k4",
+            "j_phys.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u10.t10.s1",
+            "j_phys.u10.t10.s2",
+            "j_phys.u10.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t11",
+          "unit_id": "j_phys.u10",
+          "title_zh": "伏安法测电阻与缺表单表测量法",
+          "textbook_section": "九全 §17.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m6.k7"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u10.t11.s1",
+            "j_phys.u10.t11.s2",
+            "j_phys.u10.t11.s3",
+            "j_phys.u10.t11.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t12",
+          "unit_id": "j_phys.u10",
+          "title_zh": "动态电路分析（滑片/开关/敏电阻）与安全极值",
+          "textbook_section": "九全 §17.4(2024/2012 均保留)",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m6.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u10.t12.s1",
+            "j_phys.u10.t12.s2",
+            "j_phys.u10.t12.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u10.t13",
+          "unit_id": "j_phys.u10",
+          "title_zh": "串并联电路故障树诊断（断路 vs 短路）",
+          "textbook_section": "九全 Ch.15–17 综合",
+          "est_minutes": 20,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m6.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u10.t13.s1",
+            "j_phys.u10.t13.s2",
+            "j_phys.u10.t13.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u11",
+      "module_id": "j_phys.u11",
+      "semester_id": "sem_6",
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 11,
+      "name_zh": "电功、电功率、焦耳定律与生活用电（中考电学压轴区）",
+      "core_literacy_goals_zh": [
+        "掌握电能/电功与电能表转数测功率",
+        "精通电功率四公式优选、额定与实际功率、测小灯泡电功率、动态功率极值与多挡位电热器",
+        "理解焦耳定律并严分纯电阻与非纯电阻",
+        "掌握家庭电路连接、试电笔查零线断路与安全用电。"
+      ],
+      "prereq_units": [
+        "j_phys.u09",
+        "j_phys.u10"
+      ],
+      "successor_units": [
+        "j_phys.u12"
+      ],
+      "core_problem_models_zh": [
+        "① 电能表 $\\text{kW}\\cdot\\text{h}\\leftrightarrow\\text{J}$ 与转数测实功率",
+        "② 串并联电功率比值",
+        "③ 铭牌求 $R, I_\\text{额}$、实际功率平方律与 $I$-$U$ 曲线交点",
+        "④ 伏安法/单表法测小灯泡额定功率与灯丝变阻",
+        "⑤ 动态电路功率极值与 $\\Delta U/\\Delta I$",
+        "⑥ 多挡位电热器（串并切换/单双开关）功率比与电热烧水效率",
+        "⑦ 焦耳定律探究（控制电流/电阻与 U 形管液柱/温度计转换法）及电动机非纯电阻核算",
+        "⑧ 家庭电路接线、跳闸双因与进户零线断路试电笔排查。"
+      ],
+      "misconception_alerts": [
+        "jp_power_series_parallel",
+        "jp_rated_actual_bright_err",
+        "jp_multi_gear_heater_swap",
+        "jp_joule_non_pure_r_err",
+        "jp_house_circuit_safe_err",
+        "jp_circuit_fault_open_short",
+        "jp_ohm_local_mismatch",
+        "jp_rheostat_slide_dir_err"
+      ],
+      "mandatory_experiments": [
+        "测量小灯泡电功率（`u11.t05`）",
+        "探究电流产生热量与电流、电阻、通电时间的关系（`u11.t08`）",
+        "2024 跨学科实践：为家庭节约用电提建议（`§18.3`，`u11.t01.s3`）与为家庭电路做设计（`§19.3`，`u11.t10.s2`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u11.t01.s1",
+          "j_phys.u11.t01.s2",
+          "j_phys.u11.t02.s1",
+          "j_phys.u11.t02.s2",
+          "j_phys.u11.t03.s1",
+          "j_phys.u11.t03.s2",
+          "j_phys.u11.t04.s1",
+          "j_phys.u11.t04.s2",
+          "j_phys.u11.t05.s1",
+          "j_phys.u11.t08.s1",
+          "j_phys.u11.t08.s2",
+          "j_phys.u11.t09.s1",
+          "j_phys.u11.t09.s2",
+          "j_phys.u11.t10.s1",
+          "j_phys.u11.t10.s2",
+          "j_phys.u11.t10.s3",
+          "j_phys.u11.t11.s1",
+          "j_phys.u11.t11.s3"
+        ],
+        "B": [
+          "j_phys.u11.t01.s3",
+          "j_phys.u11.t02.s3",
+          "j_phys.u11.t05.s2",
+          "j_phys.u11.t05.s3",
+          "j_phys.u11.t07.s1",
+          "j_phys.u11.t07.s2",
+          "j_phys.u11.t07.s3",
+          "j_phys.u11.t08.s3",
+          "j_phys.u11.t11.s2"
+        ],
+        "C": [
+          "j_phys.u11.t03.s3",
+          "j_phys.u11.t04.s3",
+          "j_phys.u11.t05.s4",
+          "j_phys.u11.t06.s1",
+          "j_phys.u11.t06.s2",
+          "j_phys.u11.t06.s3",
+          "j_phys.u11.t06.s4",
+          "j_phys.u11.t08.s4",
+          "j_phys.u11.t09.s3"
+        ]
+      },
+      "recommended_hours": 4.5,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u11.t01",
+          "title_zh": "电能、电功、电能表与跨学科实践：家庭节约用电建议",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u11.t02",
+          "title_zh": "电功率物理意义、四公式优选与串并联比例",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u11.t03",
+          "title_zh": "串并联灯泡亮暗比较（破除额定功率决定亮度）",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u11.t04",
+          "title_zh": "额定与实际电功率平方律及非线性 $I$-$U$ 曲线",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u11.t05",
+          "title_zh": "实验测量小灯泡电功率与缺表法测额功",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u11.t06",
+          "title_zh": "动态电路电功率极值、比例与 $\\Delta P$ 综合",
+          "est_minutes": 25,
+          "tier": "C"
+        },
+        {
+          "topic_id": "j_phys.u11.t07",
+          "title_zh": "多挡位电热器高低挡切换与电热烧水效率",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u11.t08",
+          "title_zh": "实验探究焦耳定律与 $Q=I^2Rt$ 计算",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u11.t09",
+          "title_zh": "纯电阻 vs 非纯电阻（电动机）电能与焦耳热辨析",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u11.t10",
+          "title_zh": "家庭电路组成、试电笔与跨学科实践：为家庭电路做设计",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u11.t11",
+          "title_zh": "电流过大双因、零线断路故障与安全用电原则",
+          "est_minutes": 24,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u11.t01",
+          "unit_id": "j_phys.u11",
+          "title_zh": "电能、电功、电能表与跨学科实践：家庭节约用电建议",
+          "textbook_section": "九全 §18.1, §18.3(2024 节约用电) / §18.1(2012)",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m7.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u11.t01.s1",
+            "j_phys.u11.t01.s2",
+            "j_phys.u11.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u11.t02",
+          "unit_id": "j_phys.u11",
+          "title_zh": "电功率物理意义、四公式优选与串并联比例",
+          "textbook_section": "九全 §18.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m7.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u11.t02.s1",
+            "j_phys.u11.t02.s2",
+            "j_phys.u11.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u11.t03",
+          "unit_id": "j_phys.u11",
+          "title_zh": "串并联灯泡亮暗比较（破除额定功率决定亮度）",
+          "textbook_section": "九全 §18.2 深化",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m7.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u11.t03.s1",
+            "j_phys.u11.t03.s2",
+            "j_phys.u11.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u11.t04",
+          "unit_id": "j_phys.u11",
+          "title_zh": "额定与实际电功率平方律及非线性 $I$-$U$ 曲线",
+          "textbook_section": "九全 §18.2 深化",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m7.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u11.t04.s1",
+            "j_phys.u11.t04.s2",
+            "j_phys.u11.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u11.t05",
+          "unit_id": "j_phys.u11",
+          "title_zh": "实验测量小灯泡电功率与缺表法测额功",
+          "textbook_section": "九全 §18.2 拓展实验(2024) / §18.3(2012)",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m7.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u11.t05.s1",
+            "j_phys.u11.t05.s2",
+            "j_phys.u11.t05.s3",
+            "j_phys.u11.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u11.t06",
+          "unit_id": "j_phys.u11",
+          "title_zh": "动态电路电功率极值、比例与 $\\Delta P$ 综合",
+          "textbook_section": "九全 Ch.18 压轴",
+          "est_minutes": 25,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u11.t06.s1",
+            "j_phys.u11.t06.s2",
+            "j_phys.u11.t06.s3",
+            "j_phys.u11.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u11.t07",
+          "unit_id": "j_phys.u11",
+          "title_zh": "多挡位电热器高低挡切换与电热烧水效率",
+          "textbook_section": "九全 §18.4 综合(2024/2012)",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u11.t07.s1",
+            "j_phys.u11.t07.s2",
+            "j_phys.u11.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u11.t08",
+          "unit_id": "j_phys.u11",
+          "title_zh": "实验探究焦耳定律与 $Q=I^2Rt$ 计算",
+          "textbook_section": "九全 §18.4",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m7.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u11.t08.s1",
+            "j_phys.u11.t08.s2",
+            "j_phys.u11.t08.s3",
+            "j_phys.u11.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u11.t09",
+          "unit_id": "j_phys.u11",
+          "title_zh": "纯电阻 vs 非纯电阻（电动机）电能与焦耳热辨析",
+          "textbook_section": "九全 §18.4 深化",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m7.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u11.t09.s1",
+            "j_phys.u11.t09.s2",
+            "j_phys.u11.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u11.t10",
+          "unit_id": "j_phys.u11",
+          "title_zh": "家庭电路组成、试电笔与跨学科实践：为家庭电路做设计",
+          "textbook_section": "九全 §19.2–19.3(2024 含电路设计) / §19.1(2012)",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m7.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u11.t10.s1",
+            "j_phys.u11.t10.s2",
+            "j_phys.u11.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u11.t11",
+          "unit_id": "j_phys.u11",
+          "title_zh": "电流过大双因、零线断路故障与安全用电原则",
+          "textbook_section": "九全 §19.1–19.2(2024) / §19.2–19.3(2012)",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m7.k7"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u11.t11.s1",
+            "j_phys.u11.t11.s2",
+            "j_phys.u11.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "j_phys.u12",
+      "module_id": "j_phys.u12",
+      "semester_id": "sem_6",
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 12,
+      "name_zh": "电与磁、信息传递与能源（补齐能源可持续发展）",
+      "core_literacy_goals_zh": [
+        "建立磁场与磁感线（外 N→S、内 S→N）模型",
+        "掌握奥斯特实验、安培定则与电磁铁/电磁继电器自动控制",
+        "严格区分电动机（通电受力）与发电机（电磁感应）原理图与能量转化",
+        "掌握电磁波 $c=\\lambda f$ 与信息通信",
+        "补齐现仓空白的能源分类、核裂变/核聚变、太阳能与能源可持续发展。"
+      ],
+      "prereq_units": [],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "① 磁体磁性/地磁场与磁感线闭合方向",
+        "② 安培定则双向（由电流判极性、由极性画绕线）",
+        "③ 电磁铁影响因素与温控/水位电磁继电器电路设计",
+        "④ 电动机原理、换向器作用与扬声器",
+        "⑤ 电磁感应三条件、发电机与动圈话筒",
+        "⑥ 电磁波谱、真空传播与 $c=\\lambda f$ 计算",
+        "⑦ 一次/二次、可再生/不可再生、核裂变（核电站）vs 核聚变（太阳）与能量转移方向性。"
+      ],
+      "misconception_alerts": [
+        "jp_magnet_pole_field_err",
+        "jp_mag_field_line_geomag_err",
+        "jp_ampere_right_hand_err",
+        "jp_motor_commutator_force_err",
+        "jp_motor_vs_gen_principle",
+        "jp_em_induction_parallel_cut",
+        "jp_em_wave_medium_comm_err",
+        "jp_energy_primary_sec_err",
+        "jp_energy_renew_nuclear_mix"
+      ],
+      "mandatory_experiments": [
+        "I11 探究通电螺线管外部磁场的方向（`u12.t02`）",
+        "I12 探究导体在磁场中运动时产生感应电流的条件（`u12.t05`）",
+        "探究电磁铁磁性强弱因素（`u12.t03`）",
+        "2024 跨学科实践：制作简易直流电动机（`§20.5`，`u12.t04.s3`）与为节约能源设计方案（`§22.3`，`u12.t07.s3`）。"
+      ],
+      "kc_tiers": {
+        "A": [
+          "j_phys.u12.t01.s1",
+          "j_phys.u12.t01.s2",
+          "j_phys.u12.t02.s1",
+          "j_phys.u12.t02.s2",
+          "j_phys.u12.t04.s1",
+          "j_phys.u12.t04.s2",
+          "j_phys.u12.t05.s1",
+          "j_phys.u12.t05.s2"
+        ],
+        "B": [
+          "j_phys.u12.t01.s3",
+          "j_phys.u12.t02.s3",
+          "j_phys.u12.t02.s4",
+          "j_phys.u12.t03.s1",
+          "j_phys.u12.t03.s2",
+          "j_phys.u12.t04.s3",
+          "j_phys.u12.t05.s3",
+          "j_phys.u12.t05.s4",
+          "j_phys.u12.t06.s1",
+          "j_phys.u12.t06.s2",
+          "j_phys.u12.t06.s3",
+          "j_phys.u12.t07.s1",
+          "j_phys.u12.t07.s2",
+          "j_phys.u12.t07.s3"
+        ],
+        "C": [
+          "j_phys.u12.t03.s3"
+        ]
+      },
+      "recommended_hours": 2.5833,
+      "lesson_splits": [
+        {
+          "topic_id": "j_phys.u12.t01",
+          "title_zh": "磁现象、磁场、磁感线模型与地磁场",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u12.t02",
+          "title_zh": "奥斯特实验与探究通电螺线管磁场方向",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u12.t03",
+          "title_zh": "电磁铁磁性强弱与电磁继电器自动控制",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u12.t04",
+          "title_zh": "磁场对通电导体作用、直流电动机与跨学科实践：制作简易直流电动机",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u12.t05",
+          "title_zh": "探究产生感应电流的条件与发电机",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "j_phys.u12.t06",
+          "title_zh": "电磁波、波速公式 $c=\\lambda f$ 与现代信息通信",
+          "est_minutes": 21,
+          "tier": "B"
+        },
+        {
+          "topic_id": "j_phys.u12.t07",
+          "title_zh": "能源分类、核能与跨学科实践：为节约能源设计方案（补齐）",
+          "est_minutes": 20,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "j_phys.u12.t01",
+          "unit_id": "j_phys.u12",
+          "title_zh": "磁现象、磁场、磁感线模型与地磁场",
+          "textbook_section": "九全 §20.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m8.k1"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u12.t01.s1",
+            "j_phys.u12.t01.s2",
+            "j_phys.u12.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u12.t02",
+          "unit_id": "j_phys.u12",
+          "title_zh": "奥斯特实验与探究通电螺线管磁场方向",
+          "textbook_section": "九全 §20.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m8.k2"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u12.t02.s1",
+            "j_phys.u12.t02.s2",
+            "j_phys.u12.t02.s3",
+            "j_phys.u12.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u12.t03",
+          "unit_id": "j_phys.u12",
+          "title_zh": "电磁铁磁性强弱与电磁继电器自动控制",
+          "textbook_section": "九全 §20.3",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m8.k3"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u12.t03.s1",
+            "j_phys.u12.t03.s2",
+            "j_phys.u12.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u12.t04",
+          "unit_id": "j_phys.u12",
+          "title_zh": "磁场对通电导体作用、直流电动机与跨学科实践：制作简易直流电动机",
+          "textbook_section": "九全 §20.4–20.5(2024 含电动机实践) / §20.4(2012)",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u12.t04.s1",
+            "j_phys.u12.t04.s2",
+            "j_phys.u12.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u12.t05",
+          "unit_id": "j_phys.u12",
+          "title_zh": "探究产生感应电流的条件与发电机",
+          "textbook_section": "九全 §20.6(2024) / §20.5(2012)",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m8.k5"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u12.t05.s1",
+            "j_phys.u12.t05.s2",
+            "j_phys.u12.t05.s3",
+            "j_phys.u12.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u12.t06",
+          "unit_id": "j_phys.u12",
+          "title_zh": "电磁波、波速公式 $c=\\lambda f$ 与现代信息通信",
+          "textbook_section": "九全 Ch.21 电磁波及其应用(§21.1–21.3, 2024) / 信息的传递(§21.1–21.4, 2012)",
+          "est_minutes": 21,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "j_phys.m8.k6"
+          ],
+          "sub_kc_ids": [
+            "j_phys.u12.t06.s1",
+            "j_phys.u12.t06.s2",
+            "j_phys.u12.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "j_phys.u12.t07",
+          "unit_id": "j_phys.u12",
+          "title_zh": "能源分类、核能与跨学科实践：为节约能源设计方案（补齐）",
+          "textbook_section": "九全 Ch.22 (§22.1–22.3, 2024 含节能方案 / §22.1–22.4, 2012)",
+          "est_minutes": 20,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "j_phys.u12.t07.s1",
+            "j_phys.u12.t07.s2",
+            "j_phys.u12.t07.s3"
+          ]
+        }
+      ]
+    }
+  ]
+}

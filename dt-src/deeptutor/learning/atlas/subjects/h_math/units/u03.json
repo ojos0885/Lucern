@@ -1,0 +1,1298 @@
+{
+  "unit_id": "h_math.u03",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_math.u03.t01.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t01",
+      "name_zh": "$n$ 次方根奇偶分类与 $\\sqrt[2k]{a^{2k}}=\\lvert a\\rvert$ 绝对值防漏",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t02.s1",
+        "j_math.u07.t01.s2",
+        "j_math.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u03.t01.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t01.s2",
+          "legacy_v1_hint": "j_math.m1.k4, j_math.m1.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "同底数幂运算与 $\\sqrt{x^2}=|x|$ 化简"
+        },
+        {
+          "source_kc_id": "h_math.u03.t01.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u08.t02.s1",
+          "legacy_v1_hint": "j_math.m1.k4, j_math.m1.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "同底数幂运算与 $\\sqrt{x^2}=|x|$ 化简"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k1"
+      ],
+      "misconception_codes": [
+        "hm_even_root_abs_drop",
+        "domain_boundary_omitted",
+        "hm_abs_neg_branch_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t01.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t01",
+      "name_zh": "根式与分数指数幂互化及同底数有理指数幂综合化简求值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k1"
+      ],
+      "misconception_codes": [
+        "hm_even_root_abs_drop",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":13}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t01.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t01",
+      "name_zh": "已知 $a^x+a^{-x}=k$ 配方求 $a^{2x}+a^{-2x}$ 及 $a^{x/2}-a^{-x/2}$ 正负判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_even_root_abs_drop",
+        "formula_misapplied",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":4.0,"show_pow":false,"show_diag":true,"x_max":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t02.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t02",
+      "name_zh": "指数函数 $y=a^x\\ (a>0,a\\neq 1)$ 图像特征、定点 $(0,1)$ 与渐近线 $y=0$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t01.s2",
+        "h_math.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_exp_base_mono_swap",
+        "domain_boundary_omitted",
+        "hm_func_shift_reflect_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":11},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u03.t02.exp_base_branches"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t02.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t02",
+      "name_zh": "利用指数函数单调性解指数不等式与求复合指数型函数值域",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t02.s1",
+        "h_math.u02.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k2"
+      ],
+      "misconception_codes": [
+        "hm_exp_base_mono_swap",
+        "hm_composite_mono_domain_miss",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t02.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t02",
+      "name_zh": "含参底数 $a>1$ vs $0<a<1$ 分类求闭区间最值与换元 $t=a^x>0$ 二次最值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_exp_base_mono_swap",
+        "domain_boundary_omitted",
+        "hm_quad_ineq_param_a0_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":3.0,"show_pow":false,"show_diag":true,"x_max":13}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t03.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t03",
+      "name_zh": "对数定义、指对等价互化 ($a^b=N\\Leftrightarrow \\log_a N=b$) 及 $\\lg/\\ln$ 恒等式",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_log_arg_domain_drop",
+        "hm_exp_base_mono_swap",
+        "hm_log_sum_as_prod_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t03.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t03",
+      "name_zh": "对数积商幂三大降级运算律及逆用合并化简求值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k3"
+      ],
+      "misconception_codes": [
+        "hm_log_sum_as_prod_err",
+        "hm_log_arg_domain_drop",
+        "hm_even_root_abs_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":14}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t03.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t03",
+      "name_zh": "含未知数对数式化简中真数正负符号保持（如 $\\log_a x^2=2\\log_a\\lvert x\\rvert$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t03.s2",
+        "h_math.u03.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_log_arg_domain_drop",
+        "hm_even_root_abs_drop",
+        "hm_log_sum_as_prod_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":13}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t04.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t04",
+      "name_zh": "换底公式 $\\log_a b=\\frac{\\ln b}{\\ln a}$ 推导及推论 $\\log_{a^m} b^n=\\frac{n}{m}\\log_a b$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_log_change_base_err",
+        "hm_log_sum_as_prod_err",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t04.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t04",
+      "name_zh": "换底公式连乘消元（$\\log_a b\\cdot\\log_b c=\\log_a c$）与跨底对数表示",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k3"
+      ],
+      "misconception_codes": [
+        "hm_log_change_base_err",
+        "hm_log_sum_as_prod_err",
+        "hm_log_arg_domain_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t04.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t04",
+      "name_zh": "连等指对条件（$2^x=3^y=6^z=k$）取对数求倒数和综合",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_log_change_base_err",
+        "hm_log_sum_as_prod_err",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t05.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t05",
+      "name_zh": "对数函数定义域（真数 $>0$、底数 $a>0$ 且 $a\\neq 1$）与恒过定点 $(1,0)$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 4,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t03.s1",
+        "h_math.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k4"
+      ],
+      "misconception_codes": [
+        "hm_log_arg_domain_drop",
+        "hm_exp_base_mono_swap",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u03.t05.log_fixed_point"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t05.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t05",
+      "name_zh": "解对数方程与不等式（先锁原式真数 $>0$，再按底数分类去对数）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t05.s1",
+        "h_math.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_log_arg_domain_drop",
+        "hm_exp_base_mono_swap",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t05.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t05",
+      "name_zh": "对数型复合函数 $\\log_a(x^2+bx+c)$ “定义域为 $\\mathbb{R}$”vs“值域为 $\\mathbb{R}$”经典辨析",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t05.s2",
+        "h_math.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k4"
+      ],
+      "misconception_codes": [
+        "hm_log_arg_domain_drop",
+        "hm_quad_ineq_param_a0_miss",
+        "hm_composite_mono_domain_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t05.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t05",
+      "name_zh": "典型对数奇函数模型 $\\ln\\frac{a-x}{a+x}$ 与 $\\ln(\\sqrt{x^2+1}+x)$ 奇偶单调应用",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t05.s2",
+        "h_math.u02.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_parity_domain_sym_miss",
+        "hm_log_arg_domain_drop",
+        "hm_log_sum_as_prod_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t06.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t06",
+      "name_zh": "同底 $y=a^x$ 与 $y=\\log_a x$ 互为反函数（定义域值域互换、关于 $y=x$ 对称）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t05.s1",
+        "h_math.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_exp_log_inv_sym_err",
+        "hm_func_shift_reflect_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.26,"show_pow":false,"show_diag":true,"x_max":13},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u03.t06.exp_log_inverse"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t06.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t06",
+      "name_zh": "利用反函数对称性求 $a^x+x=c$ 与 $\\log_a x+x=c$ 两根之和 $x_1+x_2$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_exp_log_inv_sym_err",
+        "hm_log_arg_domain_drop",
+        "hm_func_shift_reflect_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":17},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u03.t06.exp_log_sum_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t06.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t06",
+      "name_zh": "指对复合函数单调区间求解（严守真数 $>0$ 截断外层单调区）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t06.s1",
+        "h_math.u02.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_composite_mono_domain_miss",
+        "hm_log_arg_domain_drop",
+        "hm_monotone_interval_union"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t07.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t07",
+      "name_zh": "同底/同指直接比与引入临界中间量 $0, 1, \\frac{1}{2}$ 分层定序",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t02.s2",
+        "h_math.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_exp_base_mono_swap",
+        "hm_log_arg_domain_drop",
+        "hm_log_change_base_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.26,"show_pow":false,"show_diag":true,"x_max":15},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u03.t07.growth_race"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t07.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t07",
+      "name_zh": "异底对数利用糖水不等式/换底作商及底数图像高低比大小",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t07.s1",
+        "h_math.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k2"
+      ],
+      "misconception_codes": [
+        "hm_log_change_base_err",
+        "hm_exp_base_mono_swap",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.26,"show_pow":false,"show_diag":true,"x_max":19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t07.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t07",
+      "name_zh": "高考精细估值比大小：利用常用放缩与单调函数构造比较指对幂",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_exp_base_mono_swap",
+        "hm_log_change_base_err",
+        "hm_exp_log_inv_sym_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t08.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t08",
+      "name_zh": "趋于 $+\\infty$ 时“指数爆炸 $>$ 任意正幂 $>$ 对数增长”的渐近定序",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t05.s1",
+        "h_math.u02.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k6"
+      ],
+      "misconception_codes": [
+        "hm_power_func_quad_dom_err",
+        "hm_log_arg_domain_drop",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.26,"show_pow":false,"show_diag":true,"x_max":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t08.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t08",
+      "name_zh": "对比不同区间上 $a^x$、$x^n$、$\\log_a x$ 交点与大小切换阈值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k6"
+      ],
+      "misconception_codes": [
+        "hm_power_func_quad_dom_err",
+        "hm_ineq_endpt_eq_err",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.32,"show_pow":false,"show_diag":true,"x_max":19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t08.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t08",
+      "name_zh": "根据离散实验散点数据择优拟合线性/指数/对数增长模型",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_exp_base_mono_swap",
+        "hm_log_sum_as_prod_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.38,"show_pow":false,"show_diag":true,"x_max":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t09.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t09",
+      "name_zh": "零点是实数（非点坐标）及零点存在定理连续+异号“至少一个”本质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t04.s1",
+        "h_math.u03.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k7"
+      ],
+      "misconception_codes": [
+        "hm_zero_thm_endpt_miss",
+        "converse_confusion",
+        "hm_set_rep_var_confused"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t09.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t09",
+      "name_zh": "单调超越方程零点所在相邻整数区间定位与二分法步数/精度估算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k7"
+      ],
+      "misconception_codes": [
+        "hm_zero_thm_endpt_miss",
+        "hm_ineq_endpt_eq_err",
+        "hm_log_arg_domain_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.26,"show_pow":false,"show_diag":true,"x_max":18},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u03.t09.zero_bisection"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t09.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t09",
+      "name_zh": "函数零点、方程实根与两函数图像交点“三者互化”求参数范围",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t09.s2",
+        "h_math.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_zero_thm_endpt_miss",
+        "hm_func_shift_reflect_err",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":1.0,"show_pow":false,"show_diag":true,"x_max":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t10.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t10",
+      "name_zh": "半衰期、牛顿冷却、人口阻滞与里氏震级/分贝对数方程换算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t04.s2",
+        "h_math.u03.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_log_sum_as_prod_err",
+        "hm_log_change_base_err",
+        "hm_log_arg_domain_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.32,"show_pow":false,"show_diag":true,"x_max":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t10.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t10",
+      "name_zh": "分段含指对函数多零点之和/积取值范围（换元消参法）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t09.s3",
+        "h_math.u02.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_piecewise_branch_err",
+        "hm_log_arg_domain_drop",
+        "hm_zero_thm_endpt_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t10.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t10",
+      "name_zh": "恒等变形 $x=e^{\\ln x}$ 与指对同构单调函数求解超越方程",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t06.s2",
+        "h_math.u03.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_exp_log_inv_sym_err",
+        "hm_log_arg_domain_drop",
+        "hm_composite_inner_dom"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.32,"show_pow":false,"show_diag":true,"x_max":13},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u03.t10.isomorphic_exp_log"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u03.t10.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u03",
+      "topic_id": "h_math.u03.t10",
+      "name_zh": "数学建模：多方案金融复利与药物代谢血药浓度安全窗口探究",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u03.t10.s1",
+        "h_math.u03.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_exp_base_mono_swap",
+        "hm_log_arg_domain_drop",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_log_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":0.2,"show_pow":false,"show_diag":true,"x_max":9}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

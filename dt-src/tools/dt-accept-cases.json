@@ -1,0 +1,806 @@
+{
+  "schema": 3,
+  "textbook": {
+    "title": "Calculus, Third Edition",
+    "author": "Gilbert Strang",
+    "publisher": "Wellesley-Cambridge Press",
+    "file": "MIT微积分.pdf",
+    "pages": 706,
+    "kb": "MIT微积分-Strang",
+    "page_rule": "页号差 13：PDF 页号 − 13 = 印刷页号（PDF 索引差 = 12，0-based）",
+    "page_offset": 13
+  },
+  "note": "schema 3固定案例断言：最终答案必须为严格JSON，包含page对象与answers对象。page声明basis（printed或pdf）及整数number；answers必须具有answer_spec的全部且仅有这些语义字段，每个完整字符串值只与该字段accepted中的完整表达式比较。所有accepted使用普通ASCII数学写法。旧keywords与answer_groups仅保留为历史说明，不参与新判分。PASS仅表示这些固定断言通过，不代表推导或额外教学解释已通过人工验收；正确但未收录的等价写法应人工复核。",
+  "cases": [
+    {
+      "id": "A01",
+      "answer_spec": {
+        "impact_time": {
+          "description": "从开始运动到撞墙的时间，单位为秒；只写数值",
+          "accepted": [
+            "0.2",
+            "1/5"
+          ]
+        },
+        "velocity_before_impact": {
+          "description": "撞墙前的速度v(t)，单位为ft/s",
+          "accepted": [
+            "20"
+          ]
+        },
+        "position_before_impact": {
+          "description": "撞墙前的位置f(t)，以起点为零点，单位为ft，t以秒计",
+          "accepted": [
+            "20*t",
+            "20t"
+          ]
+        },
+        "velocity_after_impact": {
+          "description": "撞墙后的速度v(t)，单位为ft/s",
+          "accepted": [
+            "0"
+          ]
+        },
+        "position_after_impact": {
+          "description": "撞墙后的位置f(t)，以起点为零点，单位为ft",
+          "accepted": [
+            "4"
+          ]
+        }
+      },
+      "section": "1.1",
+      "page": 57,
+      "problem": "9",
+      "condition": "一辆车以 v = 20 ft/sec 撞上距离 f = 4 ft 的砖墙。分别写出撞墙前、撞墙后 v(t) 与 f(t) 的分段公式。",
+      "expected": "t ≤ 0.2 s 时 v(t) = 20、f(t) = 20t；t > 0.2 s 时 v(t) = 0、f(t) = 4（撞上就停在 4 ft 处）。",
+      "keywords": [
+        "20t",
+        "0.2",
+        "4"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "v(t)=20"
+        ],
+        [
+          "v(t)=0"
+        ],
+        [
+          "f(t)=20t"
+        ],
+        [
+          "f(t)=4"
+        ],
+        [
+          "t≤0.2",
+          "t≤0.2s",
+          "t<=0.2",
+          "t<0.2",
+          "t=0.2"
+        ]
+      ]
+    },
+    {
+      "id": "A02",
+      "answer_spec": {
+        "derivative": {
+          "description": "函数y对x的导数dy/dx",
+          "accepted": [
+            "-2*x",
+            "-2x"
+          ]
+        },
+        "slope_at_given_point": {
+          "description": "题目指定点处的斜率",
+          "accepted": [
+            "-6"
+          ]
+        }
+      },
+      "section": "2.1",
+      "page": 92,
+      "problem": "7",
+      "condition": "对曲线 y(x) = 1 − x²，求 x = 3 处的斜率。",
+      "expected": "dy/dx = −2x，在 x = 3 处斜率为 −6。",
+      "keywords": [
+        "-2x",
+        "−2x",
+        "-6",
+        "−6"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "-2x"
+        ],
+        [
+          "-6"
+        ]
+      ]
+    },
+    {
+      "id": "A03",
+      "answer_spec": {
+        "difference_quotient": {
+          "description": "以非零h表示横坐标增量时的差商(y(x+h)-y(x))/h",
+          "accepted": [
+            "2+3*(2*x+h)",
+            "2+6*x+3*h",
+            "2+3*(2x+h)",
+            "2+6x+3h"
+          ]
+        },
+        "derivative": {
+          "description": "差商在h趋于零时得到的导数dy/dx",
+          "accepted": [
+            "2+6*x",
+            "2+6x"
+          ]
+        }
+      },
+      "section": "2.1",
+      "page": 92,
+      "problem": "10",
+      "condition": "对 y(x) = 1 + 2x + 3x²，先求 Δy/Δx，再求 dy/dx。",
+      "expected": "Δy/Δx = 2 + 3(2x + h)，取 h→0 得 dy/dx = 2 + 6x。",
+      "keywords": [
+        "2+6x",
+        "6x"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "2+3(2x+h)",
+          "2+6x+3h"
+        ],
+        [
+          "2+6x"
+        ]
+      ]
+    },
+    {
+      "id": "A04",
+      "answer_spec": {
+        "antiderivative": {
+          "description": "一个满足题目导数要求的函数f(x)；可加任意常数C",
+          "accepted": [
+            "x^7/7",
+            "x^7/7+C"
+          ]
+        }
+      },
+      "section": "2.2",
+      "page": 99,
+      "problem": "2",
+      "condition": "找一个函数，使它的导数等于 x⁶。",
+      "expected": "f(x) = x⁷/7（加任意常数 C）。",
+      "keywords": [
+        "x7/7",
+        "x^7/7",
+        "\\frac{x^{7}}{7}",
+        "x⁷/7"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "x^7/7",
+          "\\frac{x^{7}}{7}"
+        ]
+      ]
+    },
+    {
+      "id": "A05",
+      "answer_spec": {
+        "derivative_first": {
+          "description": "题面列出的第一个函数的导数",
+          "accepted": [
+            "x^(-2/3)",
+            "1/x^(2/3)"
+          ]
+        },
+        "derivative_second": {
+          "description": "题面列出的第二个函数的导数",
+          "accepted": [
+            "x^(-4/3)",
+            "1/x^(4/3)"
+          ]
+        },
+        "derivative_third": {
+          "description": "题面列出的第三个函数的导数",
+          "accepted": [
+            "-(1/9)*x^(-4/3)",
+            "-x^(-4/3)/9",
+            "-1/(9*x^(4/3))"
+          ]
+        }
+      },
+      "section": "2.2",
+      "page": 100,
+      "problem": "13",
+      "condition": "求 3x^{1/3}、−3x^{−1/3}、(3x^{1/3})^{−1} 三个函数的导数。",
+      "expected": "分别得 x^{−2/3}、x^{−4/3}、−(1/9)x^{−4/3}。",
+      "keywords": [
+        "x−2/3",
+        "x^{-2/3}",
+        "x−4/3",
+        "x^{-4/3}",
+        "1/9"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "x^{-2/3}"
+        ],
+        [
+          "x^{-4/3}"
+        ],
+        [
+          "-(1/9)x^{-4/3}",
+          "-1/9x^{-4/3}",
+          "-\\frac{1}{9}x^{-4/3}"
+        ]
+      ]
+    },
+    {
+      "id": "A06",
+      "answer_spec": {
+        "difference_quotient": {
+          "description": "以非零h表示横坐标增量时，经代数化简的差商Δy/h",
+          "accepted": [
+            "1/(sqrt(x+h)+sqrt(x))",
+            "1/(sqrt(x)+sqrt(x+h))"
+          ]
+        },
+        "derivative": {
+          "description": "原函数可微处的导数dy/dx",
+          "accepted": [
+            "1/(2*sqrt(x))",
+            "1/(2sqrt(x))"
+          ]
+        }
+      },
+      "section": "2.2",
+      "page": 100,
+      "problem": "21",
+      "condition": "用代数方法（先算 Δy/h 再令 h→0）求 y = √x 的斜率。",
+      "expected": "Δy/h = 1/(√(x+h)+√x)，取极限得 dy/dx = 1/(2√x)。",
+      "keywords": [
+        "1/(2\\sqrt{x})",
+        "1/(2√x)",
+        "2√x",
+        "2\\sqrt{x}"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "1/(sqrt(x+h)+sqrtx)",
+          "1/(√(x+h)+√x)"
+        ],
+        [
+          "1/(2sqrtx)",
+          "\\frac{1}{2\\sqrt{x}}"
+        ]
+      ]
+    },
+    {
+      "id": "A07",
+      "answer_spec": {
+        "derivative": {
+          "description": "题面整个函数对x的导数",
+          "accepted": [
+            "-x^2*sin(x)+4*x*cos(x)+2*sin(x)",
+            "4*x*cos(x)+(2-x^2)*sin(x)",
+            "(2-x^2)*sin(x)+4*x*cos(x)"
+          ]
+        }
+      },
+      "section": "2.5",
+      "page": 122,
+      "problem": "7",
+      "condition": "求 x² cos x + 2x sin x 的导数。",
+      "expected": "−x² sin x + 4x cos x + 2 sin x。",
+      "keywords": [
+        "4x\\cos x",
+        "4xcos x",
+        "-x2 sin x",
+        "−x²sin x"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "-x^2sinx+4xcosx+2sinx",
+          "4xcosx+(2-x^2)sinx",
+          "(2-x^2)sinx+4xcosx"
+        ]
+      ]
+    },
+    {
+      "id": "A08",
+      "answer_spec": {
+        "convergence_condition": {
+          "description": "实数参数r使数列具有有限极限的完整取值条件",
+          "accepted": [
+            "-1<r<1",
+            "abs(r)<1",
+            "|r|<1"
+          ]
+        },
+        "limit": {
+          "description": "在上述收敛范围内，数列在n趋于无穷时的极限",
+          "accepted": [
+            "1/(1-r)"
+          ]
+        }
+      },
+      "section": "2.6",
+      "page": 130,
+      "problem": "37",
+      "condition": "已知 aₙ = 1 + r + r² + … + r^{n−1} = (1 − rⁿ)/(1 − r)，求 n→∞ 时的极限，并说明对哪些 r 极限存在。",
+      "expected": "当 |r| < 1 时 aₙ → 1/(1 − r)；|r| ≥ 1 时极限不存在（r = 1 时发散到无穷）。",
+      "keywords": [
+        "1/(1-r)",
+        "1/(1−r)",
+        "|r|<1",
+        "|r| < 1"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "1/(1-r)",
+          "\\frac{1}{1-r}"
+        ],
+        [
+          "|r|<1",
+          "-1<r<1"
+        ]
+      ]
+    },
+    {
+      "id": "A09",
+      "answer_spec": {
+        "minimum_value": {
+          "description": "给定闭区间内的最小函数值",
+          "accepted": [
+            "0"
+          ]
+        },
+        "minimum_at": {
+          "description": "达到最小值时的自变量x",
+          "accepted": [
+            "0"
+          ]
+        },
+        "maximum_value": {
+          "description": "给定闭区间内的最大函数值",
+          "accepted": [
+            "2*pi",
+            "2pi"
+          ]
+        },
+        "maximum_at": {
+          "description": "达到最大值时的自变量x",
+          "accepted": [
+            "2*pi",
+            "2pi"
+          ]
+        }
+      },
+      "section": "3.2",
+      "page": 150,
+      "problem": "10",
+      "condition": "在 0 ≤ x ≤ 2π 上求 f(x) = x + sin x 的最大值与最小值。",
+      "expected": "f′(x) = 1 + cos x ≥ 0，函数单调不减；最小值 f(0) = 0，最大值 f(2π) = 2π。",
+      "keywords": [
+        "2\\pi",
+        "2π",
+        "1+\\cos x",
+        "1+cos x"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "f(0)=0"
+        ],
+        [
+          "f(2pi)=2pi"
+        ]
+      ]
+    },
+    {
+      "id": "A10",
+      "answer_spec": {
+        "derivative": {
+          "description": "复合函数z对x的导数dz/dx",
+          "accepted": [
+            "-(2*x+1)*sin(x^2+x+1)",
+            "-sin(x^2+x+1)*(2*x+1)"
+          ]
+        }
+      },
+      "section": "4.1",
+      "page": 209,
+      "problem": "9",
+      "condition": "用链式法则求 z = cos(x² + x + 1) 的导数。",
+      "expected": "dz/dx = −(2x + 1) sin(x² + x + 1)。",
+      "keywords": [
+        "-(2x+1)",
+        "−(2x + 1)",
+        "2x+1",
+        "\\sin(x^{2}"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "-(2x+1)sin(x^2+x+1)",
+          "-sin(x^2+x+1)(2x+1)"
+        ]
+      ]
+    },
+    {
+      "id": "A11",
+      "answer_spec": {
+        "derivative": {
+          "description": "函数z对x的导数dz/dx",
+          "accepted": [
+            "17*cos(17*x)",
+            "17*cos(17x)"
+          ]
+        }
+      },
+      "section": "4.1",
+      "page": 209,
+      "problem": "11",
+      "condition": "求 z = sin 17x 的导数。",
+      "expected": "dz/dx = 17 cos 17x。",
+      "keywords": [
+        "17\\cos 17x",
+        "17cos17x",
+        "17 cos 17x",
+        "17\\cos(17x)"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "17cos17x",
+          "17cos(17x)"
+        ]
+      ]
+    },
+    {
+      "id": "A12",
+      "answer_spec": {
+        "derivative": {
+          "description": "函数z对x的导数dz/dx",
+          "accepted": [
+            "2*x*sin(x)+x^2*cos(x)",
+            "x^2*cos(x)+2*x*sin(x)"
+          ]
+        }
+      },
+      "section": "4.1",
+      "page": 209,
+      "problem": "15",
+      "condition": "求 z = x² sin x 的导数。",
+      "expected": "用乘积法则得 dz/dx = 2x sin x + x² cos x。",
+      "keywords": [
+        "2x\\sin x",
+        "2x sin x",
+        "x^{2}\\cos x",
+        "x2 cos x"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "2xsinx+x^2cosx",
+          "x^2cosx+2xsinx"
+        ]
+      ],
+      "forbidden_patterns": [
+        "2xcosx[-,，:：]*(?:那是|是)sin\\(x\\^2\\)的导数",
+        "sin\\(x\\^2\\)的导数(?:为|是|=)2xcosx(?![a-z0-9^])"
+      ]
+    },
+    {
+      "id": "A13",
+      "answer_spec": {
+        "antiderivative": {
+          "description": "题面多项式的一个原函数；可加任意常数C",
+          "accepted": [
+            "x^5+(2/3)*x^6+C",
+            "x^5+2*x^6/3+C",
+            "x^5+(2/3)*x^6",
+            "x^5+2*x^6/3"
+          ]
+        }
+      },
+      "section": "5.2",
+      "page": 239,
+      "problem": "1",
+      "condition": "求 5x⁴ + 4x⁵ 的原函数。",
+      "expected": "x⁵ + (2/3)x⁶ + C。",
+      "keywords": [
+        "2/3",
+        "x5",
+        "x⁵",
+        "x6",
+        "x⁶"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "x^5+(2/3)x^6",
+          "x^5+2/3x^6",
+          "x^5+\\frac{2}{3}x^6"
+        ]
+      ]
+    },
+    {
+      "id": "A14",
+      "answer_spec": {
+        "limit": {
+          "description": "题面给出的极限值",
+          "accepted": [
+            "1"
+          ]
+        }
+      },
+      "section": "6.4",
+      "page": 316,
+      "problem": "51",
+      "condition": "计算 lim(x→0) ln(1 + x)/x。",
+      "expected": "极限为 1（这也是 ln 在 x = 1 处的斜率，即 ln 的导数在 1 处取值）。",
+      "keywords": [
+        "1"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "1"
+        ]
+      ],
+      "result_value": "1",
+      "result_labels": [
+        "极限",
+        "limit"
+      ]
+    },
+    {
+      "id": "A15",
+      "answer_spec": {
+        "limit": {
+          "description": "题面给出的极限值",
+          "accepted": [
+            "1"
+          ]
+        }
+      },
+      "section": "6.4",
+      "page": 316,
+      "problem": "52",
+      "condition": "计算 lim(x→0) (eˣ − 1)/x。",
+      "expected": "极限为 1（eˣ 在 x = 0 处的斜率）。",
+      "keywords": [
+        "1"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "1"
+        ]
+      ],
+      "result_value": "1",
+      "result_labels": [
+        "极限",
+        "limit"
+      ]
+    },
+    {
+      "id": "A16",
+      "answer_spec": {
+        "fraction_first": {
+          "description": "题面第一个循环小数的分数表示",
+          "accepted": [
+            "29/33",
+            "87/99"
+          ]
+        },
+        "series_first": {
+          "description": "题面第一个循环小数的无穷几何级数；用sum(a*r^n,n=0..infinity)或含...的展开式表示",
+          "accepted": [
+            "sum(0.87*0.01^n,n=0..infinity)",
+            "0.87*(1+0.01+0.01^2+...)"
+          ]
+        },
+        "fraction_second": {
+          "description": "题面第二个循环小数的分数表示",
+          "accepted": [
+            "41/333",
+            "123/999"
+          ]
+        },
+        "series_second": {
+          "description": "题面第二个循环小数的无穷几何级数；用sum(a*r^n,n=0..infinity)或含...的展开式表示",
+          "accepted": [
+            "sum(0.123*0.001^n,n=0..infinity)",
+            "0.123*(1+0.001+0.001^2+...)"
+          ]
+        }
+      },
+      "section": "10.1",
+      "page": 438,
+      "problem": "13",
+      "condition": "把循环小数 0.878787… 和 0.123123… 写成分数，并写成几何级数。",
+      "expected": "0.878787… = 87/99 = 29/33 = 0.87(1 + 0.01 + 0.01² + …)；0.123123… = 123/999 = 41/333 = 0.123(1 + 0.001 + 0.001² + …)。",
+      "keywords": [
+        "29/33",
+        "41/333",
+        "87/99",
+        "123/999"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "29/33",
+          "87/99"
+        ],
+        [
+          "41/333",
+          "123/999"
+        ]
+      ]
+    },
+    {
+      "id": "A17",
+      "answer_spec": {
+        "total_distance": {
+          "description": "篮球从开始下落到无限次反弹所经过的总路程，单位为英尺；只写数值",
+          "accepted": [
+            "40"
+          ]
+        }
+      },
+      "section": "10.1",
+      "page": 438,
+      "problem": "2",
+      "condition": "一个篮球从 10 英尺高处落下，每次弹回上一次高度的 3/5（第一次弹起 6 英尺）。问它永远弹下去总共走过多远？",
+      "expected": "总路程 = 10 + 2(6 + 3.6 + 2.16 + …) = 10 + 2·6/(1 − 3/5) = 10 + 30 = 40 英尺。",
+      "keywords": [
+        "40"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "40"
+        ]
+      ],
+      "result_value": "40",
+      "result_labels": [
+        "总路程",
+        "总距离",
+        "total distance"
+      ]
+    },
+    {
+      "id": "A18",
+      "answer_spec": {
+        "dot_product": {
+          "description": "两个给定向量的点积V·W",
+          "accepted": [
+            "-3"
+          ]
+        },
+        "angle_radians": {
+          "description": "两个给定向量的夹角，以弧度为单位",
+          "accepted": [
+            "pi"
+          ]
+        }
+      },
+      "section": "11.1",
+      "page": 473,
+      "problem": "1",
+      "condition": "求 V = (1, 1, 1) 与 W = (−1, −1, −1) 的点积，并说明这两个向量的夹角。",
+      "expected": "V·W = −1−1−1 = −3，夹角为 π（180°），方向相反。",
+      "keywords": [
+        "-3",
+        "−3",
+        "π",
+        "pi"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "-3"
+        ],
+        [
+          "pi",
+          "180°",
+          "180度"
+        ]
+      ]
+    },
+    {
+      "id": "A19",
+      "answer_spec": {
+        "f_x": {
+          "description": "在原函数定义域内，保持y不变时对x的偏导数f_x",
+          "accepted": [
+            "-2*y/(x-y)^2",
+            "(-2*y)/(x-y)^2"
+          ]
+        },
+        "f_y": {
+          "description": "在原函数定义域内，保持x不变时对y的偏导数f_y",
+          "accepted": [
+            "2*x/(x-y)^2",
+            "(2*x)/(x-y)^2"
+          ]
+        }
+      },
+      "section": "13.2",
+      "page": 552,
+      "problem": "5",
+      "condition": "求 f(x, y) = (x + y)/(x − y) 的两个偏导数。",
+      "expected": "f_x = −2y/(x − y)²，f_y = 2x/(x − y)²。",
+      "keywords": [
+        "-2y",
+        "−2y",
+        "2x",
+        "(x-y)^{2}",
+        "(x − y)2"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "-2y/(x-y)^2",
+          "\\frac{-2y}{(x-y)^2}"
+        ],
+        [
+          "2x/(x-y)^2",
+          "\\frac{2x}{(x-y)^2}"
+        ]
+      ]
+    },
+    {
+      "id": "A20",
+      "answer_spec": {
+        "f_x": {
+          "description": "在原函数定义域内，保持y不变时对x的偏导数f_x",
+          "accepted": [
+            "-y/(x^2+y^2)"
+          ]
+        },
+        "f_y": {
+          "description": "在原函数定义域内，保持x不变时对y的偏导数f_y",
+          "accepted": [
+            "x/(x^2+y^2)"
+          ]
+        }
+      },
+      "section": "13.2",
+      "page": 552,
+      "problem": "11",
+      "condition": "求 f(x, y) = arctan(y/x) 的两个偏导数。",
+      "expected": "f_x = −y/(x² + y²)，f_y = x/(x² + y²)。",
+      "keywords": [
+        "x^{2}+y^{2}",
+        "x2 + y2",
+        "x²+y²",
+        "-y",
+        "−y"
+      ],
+      "page_must_hit": true,
+      "answer_groups": [
+        [
+          "-y/(x^2+y^2)",
+          "\\frac{-y}{x^2+y^2}"
+        ],
+        [
+          "x/(x^2+y^2)",
+          "\\frac{x}{x^2+y^2}"
+        ]
+      ]
+    }
+  ]
+}

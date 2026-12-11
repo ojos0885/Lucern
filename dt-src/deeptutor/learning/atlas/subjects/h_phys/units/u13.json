@@ -1,0 +1,955 @@
+{
+  "unit_id": "h_phys.u13",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_phys.u13.t01.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t01",
+      "name_zh": "普朗克能量子 $\\varepsilon=h\\nu$ 与黑体辐射曲线（升温峰值左移短波、总强度骤增）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u07.t12.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k5"
+      ],
+      "misconception_codes": [
+        "hp_photoelectric_hnu_err",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":4.5,"metal":"Cs","n_upper":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t01.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t01",
+      "name_zh": "光电效应“频率定能否发生与 $E_{km}$、光强定饱和光电流、瞬时性”实验规律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k5"
+      ],
+      "misconception_codes": [
+        "hp_photoelectric_hnu_err",
+        "hp_optics_medium_ray_geom_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":5.0,"metal":"Na","n_upper":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t01.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t01",
+      "name_zh": "逸出功 $W_0=h\\nu_0$ 仅由金属材料决定及极限波长 $\\lambda_0=c/\\nu_0$ 判别",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 10,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t01.s2",
+        "h_phys.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k5"
+      ],
+      "misconception_codes": [
+        "hp_photoelectric_hnu_err",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":5.5,"metal":"Zn","n_upper":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t02.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t02",
+      "name_zh": "爱因斯坦光电效应方程 $E_{km}=h\\nu-W_0=eU_c$ 物理含义、遏止电压与 $\\text{eV}/\\text{J}$ 换算",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t01.s3",
+        "h_phys.u06.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k5"
+      ],
+      "misconception_codes": [
+        "hp_photoelectric_hnu_err",
+        "hp_ep_neg_charge_phi_err",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":6.0,"metal":"Pt","n_upper":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t02.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t02",
+      "name_zh": "$E_{km}$-$\\nu$ 与 $U_c$-$\\nu$ 图像斜率（$h$ 或 $h/e$，各金属平行）及横纵截距含义",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t02.s1",
+        "h_phys.u01.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k5"
+      ],
+      "misconception_codes": [
+        "hp_photoelectric_uc_nu_intercept",
+        "hp_photoelectric_hnu_err",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":6.5,"metal":"Cs","n_upper":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t02.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t02",
+      "name_zh": "光电管正向加速与反向遏止 $I$-$U$ 伏安曲线（同频不同光强 vs 同光强不同频）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k5"
+      ],
+      "misconception_codes": [
+        "hp_photoelectric_hnu_err",
+        "hp_photoelectric_uc_nu_intercept"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":7.0,"metal":"Na","n_upper":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t02.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t02",
+      "name_zh": "光电管外接滑动变阻器正反向电压极性切换与最大光电流估算",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t02.s3",
+        "h_phys.u07.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k5"
+      ],
+      "misconception_codes": [
+        "hp_photoelectric_uc_nu_intercept",
+        "hp_divider_vs_limiter_choice",
+        "hp_photoelectric_hnu_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":7.5,"metal":"Zn","n_upper":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t03.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t03",
+      "name_zh": "光的波粒二象性（高频强粒子性、低频强波动性；少量粒子性、大量统计波动性）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t02.s1",
+        "h_phys.u09.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_de_broglie_ek_rel_err",
+        "hp_photoelectric_hnu_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":8.0,"metal":"Pt","n_upper":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t03.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t03",
+      "name_zh": "康普顿效应证明光子具动量 $p=h/\\lambda$（散射光子波长变长）与德布罗意波 $\\lambda=h/p$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t03.s1",
+        "h_phys.u08.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_de_broglie_ek_rel_err",
+        "hp_momentum_scalar_add",
+        "hp_photoelectric_hnu_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":8.5,"metal":"Cs","n_upper":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t03.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t03",
+      "name_zh": "经同一电压 $U$ 加速的电子/质子德布罗意波长比 $\\lambda=\\frac{h}{\\sqrt{2mqU}}$ 计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t03.s2",
+        "h_phys.u06.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_de_broglie_ek_rel_err",
+        "hp_e_particle_parabola_err",
+        "hp_kinetic_thm_frame_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":9.0,"metal":"Na","n_upper":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t04.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t04",
+      "name_zh": "汤姆孙阴极射线发现电子（测比荷）与密立根油滴测元电荷物理学史对应",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_coulomb_field_dir_err",
+        "hp_lorentz_work_nonzero"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":9.5,"metal":"Zn","n_upper":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t04.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t04",
+      "name_zh": "$\\alpha$ 粒子散射实验现象（极少数大角度偏转）与卢瑟福核式结构推理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t04.s1",
+        "h_phys.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_coulomb_field_dir_err",
+        "hp_ep_neg_charge_phi_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":10.0,"metal":"Pt","n_upper":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t04.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t04",
+      "name_zh": "$\\alpha$ 粒子正对金核散射最近距离（库仑势能与动能转化估算核半径上限）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t04.s2",
+        "h_phys.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ep_neg_charge_phi_err",
+        "hp_coulomb_field_dir_err",
+        "hp_kinetic_thm_frame_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"photoelectric","freq":4.5,"metal":"Cs","n_upper":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t05.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t05",
+      "name_zh": "玻尔三条假设（定态、跃迁 $h\\nu=E_m-E_n$、轨道量子化）与能级公式 $E_n=-13.6/n^2\\text{ eV}$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t02.s1",
+        "h_phys.u13.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_bohr_absorb_photon_vs_elec",
+        "hp_photoelectric_hnu_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"bohr","freq":5.0,"metal":"Na","n_upper":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t05.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t05",
+      "name_zh": "一群氢原子跃迁发光谱线数 $C_n^2=\\frac{n(n-1)}{2}$ vs 单个氢原子至多 $n-1$ 种辨析",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_bohr_group_vs_single_lines",
+        "hp_bohr_absorb_photon_vs_elec"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"bohr","freq":5.5,"metal":"Zn","n_upper":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t05.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t05",
+      "name_zh": "吸收光子（须精准等于 $\\Delta E$ 或 $\\ge\\lvert E_n \\rvert$ 电离）vs 实物电子碰撞（$E_k\\ge\\Delta E$ 即可）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_bohr_absorb_photon_vs_elec",
+        "hp_bohr_group_vs_single_lines",
+        "hp_photoelectric_hnu_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"bohr","freq":6.0,"metal":"Pt","n_upper":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t05.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t05",
+      "name_zh": "氢原子高能级跃迁光照射金属引发光电效应与电子轨道 $E_k/E_p$ 变化联动",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t05.s3",
+        "h_phys.u13.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_bohr_absorb_photon_vs_elec",
+        "hp_photoelectric_hnu_err",
+        "hp_bohr_group_vs_single_lines"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {"mode":"bohr","freq":6.5,"metal":"Cs","n_upper":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t06.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t06",
+      "name_zh": "原子核组成（质子/中子核子数）、同位素与 $\\alpha/\\beta/\\gamma$ 三种射线穿透电离及磁场偏转",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t04.s2",
+        "h_phys.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_nuclear_ray_particle_err",
+        "hp_nuclear_az_conserv_err",
+        "hp_lorentz_work_nonzero"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":2.0,"m2":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t06.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t06",
+      "name_zh": "核反应方程质量数 $A$ 与电荷数 $Z$ 双守恒（$\\alpha/\\beta^-$ 衰变次数求解及人工核反应）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 10,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_nuclear_az_conserv_err",
+        "hp_nuclear_ray_particle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":4.0,"v2":-4.0,"m2":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t06.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t06",
+      "name_zh": "半衰期 $m=m_0(1/2)^{t/\\tau}$ 宏观统计规律（仅由核内部决定，与温压化合态及单核无关）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_half_life_micro_single_atom",
+        "hp_nuclear_az_conserv_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":5.0,"m2":3.0,"v2":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t07.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t07",
+      "name_zh": "核力短程强相互作用、结合能与比结合能（越大核越稳定，铁附近最大）辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_binding_energy_per_nucleon",
+        "hp_nuclear_az_conserv_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":5.0,"m2":3.0,"v2":-4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t07.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t07",
+      "name_zh": "质量亏损与质能方程 $\\Delta E=\\Delta m c^2$（$1\\text{ u}\\approx 931.5\\text{ MeV}$；质量亏损非质量消灭）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_binding_energy_per_nucleon",
+        "hp_nuclear_az_conserv_err",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":3.0,"m2":1.0,"v1":5.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t07.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t07",
+      "name_zh": "重核裂变（链式反应临界体积）、轻核聚变与静止核衰变在匀强磁场中双圆轨迹（内切/外切）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t07.s2",
+        "h_phys.u08.t08.s1",
+        "h_phys.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_binding_energy_per_nucleon",
+        "hp_momentum_scalar_add",
+        "hp_lorentz_work_nonzero"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":3.0,"m2":1.0,"v2":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u13.t07.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u13",
+      "topic_id": "h_phys.u13.t07",
+      "name_zh": "【选必三 §5.5】“基本”粒子分类（光子、轻子、强子与夸克模型）及高能粒子探测初步",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u13.t06.s1",
+        "h_phys.u13.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k6"
+      ],
+      "misconception_codes": [
+        "hp_nuclear_ray_particle_err",
+        "hp_nuclear_az_conserv_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_photoelectric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":5.0,"m2":3.0,"v2":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

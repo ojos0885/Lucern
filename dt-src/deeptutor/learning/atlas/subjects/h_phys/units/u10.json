@@ -1,0 +1,1932 @@
+{
+  "unit_id": "h_phys.u10",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_phys.u10.t01.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t01",
+      "name_zh": "左手定则判安培力方向与通电直导线间“同向相吸、反向相斥”规律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u07.t12.s1",
+        "j_phys.u12.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_phys.u10.t01.s1",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u12.t04.s1",
+          "legacy_v1_hint": "j_phys.m8.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "磁场对通电导体作用与电动机"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k1"
+      ],
+      "misconception_codes": [
+        "hp_ampere_lhr_angle_err",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_ampere_force"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":92},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.ampere_force_rail"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t01.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t01",
+      "name_zh": "安培力 $F=BIL\\sin\\theta$ 与弯曲导线首尾有效长度计算（闭合线圈合力零）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k1"
+      ],
+      "misconception_codes": [
+        "hp_ampere_lhr_angle_err",
+        "hp_fbd_missing_force",
+        "hp_force_parallelogram_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_ampere_force"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":55},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.ampere_force_rail"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t01.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t01",
+      "name_zh": "斜面导轨通电导体棒受力侧视图转化与静摩擦/最小磁感应强度极值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t01.s2",
+        "h_phys.u02.t08.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k1"
+      ],
+      "misconception_codes": [
+        "hp_ampere_lhr_angle_err",
+        "hp_incline_sin_cos_swap",
+        "hp_static_vs_kinetic_fric"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_incline_decomp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":110}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t01.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t01",
+      "name_zh": "非匀强磁场下通电线圈移动/转动趋势（电流元法与等效磁针法）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k1"
+      ],
+      "misconception_codes": [
+        "hp_ampere_lhr_angle_err",
+        "hp_fbd_missing_force",
+        "hp_force_parallelogram_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_ampere_force"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":56}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t02.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t02",
+      "name_zh": "洛伦兹力 $f=qvB\\sin\\theta$ 左手定则（四指指正电荷运动方向，负电荷反向）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t01.s1",
+        "h_phys.u07.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k3"
+      ],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_ampere_lhr_angle_err",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":60},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.lorentz_helix"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t02.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t02",
+      "name_zh": "洛伦兹力永不做功核心证明（$\\vec{f}\\perp\\vec{v}\\Rightarrow P=0$，不改动能只改方向）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t02.s1",
+        "h_phys.u05.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k3"
+      ],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_work_angle_cos_omitted",
+        "hp_ampere_lhr_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":73},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.lorentz_no_work"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t02.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t02",
+      "name_zh": "洛伦兹力与电场力宏观对比（运动依赖性、做功与否及动量变化）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t02.s2",
+        "h_phys.u06.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k3"
+      ],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_ep_neg_charge_phi_err",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":53,"v_scale":38},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.lorentz_no_work"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t03.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t03",
+      "name_zh": "洛伦兹力充当向心力推导 $R=\\frac{mv}{qB}$ 与周期 $T=\\frac{2\\pi m}{qB}$（与速率 $v$ 无关）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t02.s2",
+        "h_phys.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k2"
+      ],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_centripetal_extra_force",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":105},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.lorentz_helix"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t03.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t03",
+      "name_zh": "不同比荷粒子（质子/氘核/$\\alpha$ 粒子）经同加速电场进磁场 $R$ 与 $T$ 比例计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t03.s1",
+        "h_phys.u06.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k2"
+      ],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_e_particle_parabola_err",
+        "hp_centripetal_extra_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":91}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t03.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t03",
+      "name_zh": "速度偏向角等于轨迹圆心角 $\\theta$ 及磁场中运动时间 $t=\\frac{\\theta}{2\\pi}T$ 计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k2"
+      ],
+      "misconception_codes": [
+        "hp_mag_circle_center_geom_err",
+        "hp_lorentz_work_nonzero",
+        "hp_centripetal_extra_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":48},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.cyclotron_spiral"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t03.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t03",
+      "name_zh": "定圆心双通法（速度垂线交点 / 弦中垂线交点）与弦切角几何反求半径",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k2"
+      ],
+      "misconception_codes": [
+        "hp_mag_circle_center_geom_err",
+        "hp_lorentz_work_nonzero",
+        "hp_centripetal_extra_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":50}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t04.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t04",
+      "name_zh": "有界磁场单边直线对称进出规律与双边平行边界相切临界几何判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t03.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k2"
+      ],
+      "misconception_codes": [
+        "hp_mag_circle_center_geom_err",
+        "hp_lorentz_work_nonzero",
+        "hp_centripetal_extra_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"parallel","mode":"scale","alpha":53,"v_scale":48}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t04.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t04",
+      "name_zh": "圆形有界磁场“径向入射必径向射出”几何定理与磁聚焦/磁发散条件（$R=r$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k2"
+      ],
+      "misconception_codes": [
+        "hp_mag_circle_center_geom_err",
+        "hp_centripetal_extra_force",
+        "hp_lorentz_work_nonzero"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"circle","mode":"scale","alpha":60,"v_scale":57}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t04.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t04",
+      "name_zh": "动态圆“放缩圆法”（同向异速求临界）与“旋转圆法”（同速异向求最大覆盖）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k2"
+      ],
+      "misconception_codes": [
+        "hp_mag_circle_center_geom_err",
+        "hp_centripetal_extra_force",
+        "hp_lorentz_work_nonzero"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"rotate","alpha":37,"v_scale":57}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t04.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t04",
+      "name_zh": "最小矩形/圆形磁场区域面积覆盖设计（弦长确定最小包络圆）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k2"
+      ],
+      "misconception_codes": [
+        "hp_mag_circle_center_geom_err",
+        "hp_lorentz_work_nonzero",
+        "hp_centripetal_extra_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"circle","mode":"scale","alpha":37,"v_scale":50}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t05.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t05",
+      "name_zh": "速度选择器（$v=E/B$ 择速不择电性、单向进入）与质谱仪分选原理辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t03.s2",
+        "h_phys.u06.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_coulomb_field_dir_err",
+        "hp_e_particle_parabola_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":94}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t05.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t05",
+      "name_zh": "回旋加速器交流同步频率与最大动能 $E_{km}=\\frac{q^2 B^2 R^2}{2m}$（与加速电压 $U$ 无关）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_centripetal_extra_force",
+        "hp_mag_circle_center_geom_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":45,"v_scale":107},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.cyclotron_spiral"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t05.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t05",
+      "name_zh": "电磁流量计与磁流体发电机稳定电动势 $E=Bdv$ 及等效内阻电路",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t05.s1",
+        "h_phys.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_internal_res_omitted",
+        "hp_coulomb_field_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":59},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.hall_effect_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t05.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t05",
+      "name_zh": "霍尔效应载流子正负（金属电子 vs P 型空穴）判上下板电势高低与 $U_H=\\frac{BI}{nqd}$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t05.s3",
+        "h_phys.u07.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ampere_lhr_angle_err",
+        "hp_lorentz_work_nonzero",
+        "hp_ep_neg_charge_phi_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_ampere_force"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":40},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.hall_effect_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t06.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t06",
+      "name_zh": "组合场（先电后磁 / 先磁后电）交界处速度衔接与运动性质转换判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t04.s1",
+        "h_phys.u06.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_mag_circle_center_geom_err",
+        "hp_e_particle_parabola_err",
+        "hp_lorentz_work_nonzero"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":53,"v_scale":51}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t06.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t06",
+      "name_zh": "重力+电场+磁场三场正交匀速直线运动及撤去电场后的匀速圆周运动（$mg=qE$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t06.s1",
+        "h_phys.u06.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_equiv_gravity_lowest_pt",
+        "hp_centripetal_extra_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":60,"v_scale":74}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t06.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t06",
+      "name_zh": "复合场变速率曲线运动“配速法”（分解为匀速直线 + 匀速圆周求最值高度）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_mag_circle_center_geom_err",
+        "hp_equiv_gravity_lowest_pt"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":37,"v_scale":103}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t06.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t06",
+      "name_zh": "绝缘杆/斜面套环带电体在磁场中变弹力变摩擦动力学与最大速度分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t06.s2",
+        "h_phys.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_lorentz_work_nonzero",
+        "hp_static_vs_kinetic_fric",
+        "hp_incline_sin_cos_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lorentz_zero_work"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_mag_boundary_circle_v1",
+        "default_params": {"bound":"single","mode":"scale","alpha":37,"v_scale":109}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t07.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t07",
+      "name_zh": "磁通量 $\\Phi=BS\\cos\\theta$（有效投影面积、正反面穿入相减、与匝数 $N$ 无关）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u07.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k4"
+      ],
+      "misconception_codes": [
+        "hp_flux_area_proj_angle_err",
+        "hp_derived_unit_decomp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"R":9.1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.em_flux_coil_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t07.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t07",
+      "name_zh": "线圈翻转 $180^\\circ$ 磁通量变化量 $\\Delta\\Phi=2BS$ 与电磁感应闭合回路条件",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k4"
+      ],
+      "misconception_codes": [
+        "hp_flux_area_proj_angle_err",
+        "hp_vector_sign_unassigned"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"F":8.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.em_flux_coil_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t07.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t07",
+      "name_zh": "产生感应电动势（不闭合也可）与产生感应电流（必须闭合）区分",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k4"
+      ],
+      "misconception_codes": [
+        "hp_flux_area_proj_angle_err",
+        "hp_circuit_series_parallel_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.2,"R":2.2,"F":6.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t08.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t08",
+      "name_zh": "【实验#17】试触法定电流计指针偏转与电流流向对应关系",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k6"
+      ],
+      "misconception_codes": [
+        "hp_lenz_induce_b_dir_err",
+        "hp_flux_area_proj_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"R":4.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t08.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t08",
+      "name_zh": "楞次定律“增反减同”四步法判定感应电流方向（严防误判总与原 $B$ 反向）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t08.s1",
+        "j_phys.u12.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_phys.u10.t08.s2",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u12.t05.s1",
+          "legacy_v1_hint": "j_phys.m8.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "法拉第电磁感应现象与发电机"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k6"
+      ],
+      "misconception_codes": [
+        "hp_lenz_induce_b_dir_err",
+        "hp_flux_area_proj_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"R":4.6,"F":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t08.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t08",
+      "name_zh": "楞次定律能量守恒推论“来拒去留、增缩减扩”快判相对运动与形变趋势",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k6"
+      ],
+      "misconception_codes": [
+        "hp_lenz_induce_b_dir_err",
+        "hp_ampere_lhr_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"R":1.9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t08.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t08",
+      "name_zh": "右手定则（动生切割定向）与左手定则（安培力定向）“左力右电”联合判别",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t08.s2",
+        "h_phys.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k6"
+      ],
+      "misconception_codes": [
+        "hp_ampere_lhr_angle_err",
+        "hp_lenz_induce_b_dir_err",
+        "hp_flux_area_proj_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"R":2.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t09.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t09",
+      "name_zh": "法拉第定律 $E=N\\frac{\\Delta\\Phi}{\\Delta t}$（多匝必乘 $N$；区分 $\\Phi, \\Delta\\Phi, \\Delta\\Phi/\\Delta t$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k5"
+      ],
+      "misconception_codes": [
+        "hp_faraday_turns_n_drop",
+        "hp_flux_area_proj_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":0.5,"R":9.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t09.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t09",
+      "name_zh": "感生电动势 $E=N S\\frac{\\Delta B}{\\Delta t}$（$S$ 为有磁场有效面积）定量计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k5"
+      ],
+      "misconception_codes": [
+        "hp_faraday_turns_n_drop",
+        "hp_flux_area_proj_angle_err",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"F":8.0,"R":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t09.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t09",
+      "name_zh": "动生平动切割 $E=BLv\\sin\\theta$（有效切割长度与导体棒电源正负极电势高低）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t09.s1",
+        "h_phys.u10.t08.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k5"
+      ],
+      "misconception_codes": [
+        "hp_faraday_turns_n_drop",
+        "hp_lenz_induce_b_dir_err",
+        "hp_vector_sign_unassigned"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"F":4.0,"R":3.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.faraday_rod_cut"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t09.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t09",
+      "name_zh": "导体棒绕端点转动切割电动势 $E=\\frac{1}{2}BL^2\\omega$（取中点平均线速度）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t09.s3",
+        "h_phys.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k5"
+      ],
+      "misconception_codes": [
+        "hp_rot_rod_emf_half_omit",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.5,"R":1.8,"F":5.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.faraday_rod_cut"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t10.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t10",
+      "name_zh": "切割导体/变化线圈等效电源模型（内阻判定、电动势 $E$ 与路端电压 $U$ 辨析）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t09.s3",
+        "h_phys.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k5"
+      ],
+      "misconception_codes": [
+        "hp_internal_res_omitted",
+        "hp_circuit_series_parallel_eq_err",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"F":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t10.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t10",
+      "name_zh": "电磁感应过程流过横截面电荷量 $q=N\\frac{\\Delta\\Phi}{R_{\\text{总}}}$（与快慢无关、须用平均电流）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k5"
+      ],
+      "misconception_codes": [
+        "hp_rod_charge_q_avg_vs_inst",
+        "hp_faraday_turns_n_drop",
+        "hp_internal_res_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":2.0,"F":9.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t10.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t10",
+      "name_zh": "线框匀速进出磁场与变磁场 $i$-$t$、$F$-$t$、$U$-$t$ 图像排除与定量绘制",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t10.s1",
+        "h_phys.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k5"
+      ],
+      "misconception_codes": [
+        "hp_lenz_induce_b_dir_err",
+        "hp_xt_vt_slope_area_mix",
+        "hp_internal_res_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_lenz_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.5,"R":1.8,"F":9.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t11.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t11",
+      "name_zh": "涡流热效应/电磁阻尼与电磁驱动（同步滞后转动）原理及应用辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_lenz_induce_b_dir_err",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.2,"R":2.2,"F":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t11.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t11",
+      "name_zh": "自感电动势 $E=L\\frac{\\Delta I}{\\Delta t}$ 与通电延时、断电闪亮条件（$I_L > I_{\\text{灯}}$）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t09.s1",
+        "h_phys.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_self_induct_flash_cond_err",
+        "hp_lenz_induce_b_dir_err",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.2,"R":2.2,"F":5.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t11.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t11",
+      "name_zh": "自感通断电支路电流 $I$-$t$ 图像（含反向衰减判别）与日光灯/互感原理",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_self_induct_flash_cond_err",
+        "hp_xt_vt_slope_area_mix",
+        "hp_lenz_induce_b_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.5,"R":7.0,"F":6.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t12.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t12",
+      "name_zh": "恒力拉单杆切割“速度增→安培力增→加速度趋零”动态趋稳本质与终速条件",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t10.s1",
+        "h_phys.u03.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k7"
+      ],
+      "misconception_codes": [
+        "hp_accel_dir_vel_dir_mix",
+        "hp_internal_res_omitted",
+        "hp_ampere_lhr_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.2,"R":2.2,"F":8.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.coupled_double_rod"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t12.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t12",
+      "name_zh": "单杆切割能量守恒求焦耳热（克服安培力做功 $Q_{\\text{总}}=-W_{\\text{安}}$ 及串并联热分配）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t12.s1",
+        "h_phys.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k7"
+      ],
+      "misconception_codes": [
+        "hp_energy_conserv_noncons",
+        "hp_internal_res_omitted",
+        "hp_kinetic_thm_frame_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":0.7,"R":1.8,"F":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t12.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t12",
+      "name_zh": "单杆仅凭初速滑动减速用动量定理 $-B^2L^2x/R = m\\Delta v$ 求解总位移与电荷量",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 11,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t12.s2",
+        "h_phys.u10.t10.s2",
+        "h_phys.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k7"
+      ],
+      "misconception_codes": [
+        "hp_rod_charge_q_avg_vs_inst",
+        "hp_impulse_thm_net_force",
+        "hp_momentum_scalar_add"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.5,"R":1.8,"F":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t13.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t13",
+      "name_zh": "单杆连电容器导轨充放电电流 $i=CBL a$ 物理本质与匀加速条件辨析",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t12.s1",
+        "h_phys.u06.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k7"
+      ],
+      "misconception_codes": [
+        "hp_cap_const_q_vs_u",
+        "hp_rod_charge_q_avg_vs_inst",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"cap","B":1.5,"R":1.8,"F":9.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t13.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t13",
+      "name_zh": "等宽导轨光滑双杆切割系统动量守恒求共速、焦耳热与间距变化量",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t12.s3",
+        "h_phys.u08.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k7"
+      ],
+      "misconception_codes": [
+        "hp_inelastic_loss_err",
+        "hp_rod_charge_q_avg_vs_inst",
+        "hp_momentum_scalar_add"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"double","B":1.5,"R":1.8,"F":10.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_phys.u10.coupled_double_rod"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t13.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t13",
+      "name_zh": "不等宽导轨双杆（合外安培力不为零、改用双杆动量定理消冲量 $B L_1 q, B L_2 q$）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t13.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k7"
+      ],
+      "misconception_codes": [
+        "hp_sys_mom_dir_component_miss",
+        "hp_rod_charge_q_avg_vs_inst",
+        "hp_impulse_thm_net_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"double","B":2.0,"R":1.8,"F":10.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u10.t13.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u10",
+      "topic_id": "h_phys.u10.t13",
+      "name_zh": "斜面导轨/线框自由下落进出磁场多过程动能、热能与动量综合设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t12.s3",
+        "h_phys.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m8.k7"
+      ],
+      "misconception_codes": [
+        "hp_energy_conserv_noncons",
+        "hp_incline_sin_cos_swap",
+        "hp_rod_charge_q_avg_vs_inst"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":2.0,"R":1.8,"F":8.0}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

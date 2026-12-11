@@ -1,0 +1,1747 @@
+{
+  "unit_id": "u_linalg.u02",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_linalg.u02.t01.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t01",
+      "name_zh": "同型矩阵加法数乘前提与单位/对角/数量阵区分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k1"
+      ],
+      "misconception_codes": [
+        "ul_matmul_dim_mismatch",
+        "ul_mat_scalar_entry_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"diag_inv","step":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t01.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t01",
+      "name_zh": "矩阵线性组合运算与数乘全元素缩放",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k1"
+      ],
+      "misconception_codes": [
+        "ul_mat_scalar_entry_partial",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t01.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t01",
+      "name_zh": "矩阵数乘 $kA$ 与行列式 $\\det(kA)$ 提公因子对比",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t01.s2",
+        "u_linalg.u01.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k1"
+      ],
+      "misconception_codes": [
+        "ul_det_scalar_power_drop",
+        "ul_mat_scalar_entry_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_scalar_pow"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t02.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t02",
+      "name_zh": "对称阵 ($A^T=A$) 与反对称阵 ($A^T=-A$, 主对角全 $0$) 定义",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k1"
+      ],
+      "misconception_codes": [
+        "ul_skew_sym_diag_nonzero",
+        "ul_mat_transpose_entry_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"diag_inv","step":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t02.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t02",
+      "name_zh": "任意方阵唯一拆分为对称阵与反对称阵之和",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k1"
+      ],
+      "misconception_codes": [
+        "ul_skew_sym_diag_nonzero",
+        "ul_mat_transpose_entry_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t02.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t02",
+      "name_zh": "奇数阶反对称阵行列式必为零、$A^TA$ 必对称与 $A^TA=O\\Rightarrow A=O$ 证明",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t02.s1",
+        "u_linalg.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k1"
+      ],
+      "misconception_codes": [
+        "ul_skew_sym_diag_nonzero",
+        "ul_det_scalar_power_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_scalar_pow"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t03.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t03",
+      "name_zh": "矩阵相乘 $(m\\times k)(k\\times n)\\to m\\times n$ 内维匹配判别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k2"
+      ],
+      "misconception_codes": [
+        "ul_matmul_dim_mismatch",
+        "ul_matmul_hadamard_entrywise"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":2.0,"b":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t03.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t03",
+      "name_zh": "标准矩阵乘法计算与行/列线性组合视角",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k2"
+      ],
+      "misconception_codes": [
+        "ul_matmul_hadamard_entrywise",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":2.0,"c":1.0,"b":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t03.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t03",
+      "name_zh": "行向量乘列向量（$1\\times 1$ 标量）vs 列向量乘行向量（外积方阵 $\\alpha\\beta^T$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k2"
+      ],
+      "misconception_codes": [
+        "ul_matmul_dim_mismatch",
+        "ul_rank1_power_trace_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":2.0,"d":-1.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t03.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t03",
+      "name_zh": "转置反序律 $(AB)^T=B^TA^T$ 抽象验证与维度追踪",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t03.s2",
+        "u_linalg.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k2"
+      ],
+      "misconception_codes": [
+        "ul_inv_trans_order_keep",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_reverse_order_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"ab_ba","a":2.0,"b":-1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t04.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t04",
+      "name_zh": "矩阵非交换律与 $(A+B)^2\\neq A^2+2AB+B^2$ 展开校验",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k3"
+      ],
+      "misconception_codes": [
+        "ul_matmul_commute_assume",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_noncommutativity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"ab_ba","a":2.0,"d":-1.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t04.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t04",
+      "name_zh": "零因子 $AB=O$ 与消去律 $AB=AC$ 失效反例构造",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k3"
+      ],
+      "misconception_codes": [
+        "ul_zero_divisor_cancel",
+        "ul_matmul_commute_assume"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_noncommutativity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"ab_ba","a":2.0,"b":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t04.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t04",
+      "name_zh": "可交换矩阵条件判定（含与 $A$ 可交换矩阵通式求解）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k3"
+      ],
+      "misconception_codes": [
+        "ul_matmul_commute_assume",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"ab_ba","a":2.0,"b":-1.0,"c":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t04.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t04",
+      "name_zh": "方阵乘积行列式 $\\det(AB)=\\det(A)\\det(B)$ 与复合式 $\\det(kA^TB)$ 精确求值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t03.s2",
+        "u_linalg.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k4",
+        "u_linalg.m2.k3"
+      ],
+      "misconception_codes": [
+        "ul_det_scalar_power_drop",
+        "ul_det_sum_linear_split",
+        "ul_det_perm_inv_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_scalar_pow"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"ab_ba","a":2.0,"c":1.0,"b":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t05.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t05",
+      "name_zh": "矩阵多项式 $f(A)$ 常数项补 $E$ 与提公因式规范",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k3"
+      ],
+      "misconception_codes": [
+        "ul_mat_poly_identity_drop",
+        "ul_matmul_commute_assume"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_noncommutativity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":2,"title_zh":"矩阵多项式 f(A) 常数项补 E 与提公因式规范"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t05.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t05",
+      "name_zh": "外积方阵 $A=\\alpha\\beta^T$ 高次幂 $A^n=(\\beta^T\\alpha)^{n-1}A$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t03.s3",
+        "u_linalg.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k3"
+      ],
+      "misconception_codes": [
+        "ul_rank1_power_trace_err",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":4,"title_zh":"外积方阵 A=αβT 高次幂 An=(βTα)n-1A"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t05.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t05",
+      "name_zh": "拆分为 $kE+N$（$N$ 幂零）用二项式定理求高次幂 $A^n$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t05.s1",
+        "u_linalg.u02.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k3"
+      ],
+      "misconception_codes": [
+        "ul_matmul_commute_assume",
+        "ul_mat_poly_identity_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":3,"title_zh":"拆分为 kE+N（N 幂零）用二项式定理求高次幂 An"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t06.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t06",
+      "name_zh": "逆矩阵定义、唯一性及单侧乘积 $AB=E\\Rightarrow BA=E$（方阵）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t04.s2",
+        "u_linalg.u02.t04.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k4"
+      ],
+      "misconception_codes": [
+        "ul_zero_divisor_cancel",
+        "ul_invertible_chain_non_square"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_noncommutativity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"ab_ba","a":2.0,"d":1.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t06.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t06",
+      "name_zh": "二阶矩阵逆口诀“主对调、副变号、除以行列式”速算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k4"
+      ],
+      "misconception_codes": [
+        "ul_det_perm_inv_sign",
+        "ul_invertible_chain_non_square"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1.0,"b":-1.0,"c":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t06.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t06",
+      "name_zh": "逆矩阵运算误区辨析：$(A+B)^{-1}\\neq A^{-1}+B^{-1}$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k4"
+      ],
+      "misconception_codes": [
+        "ul_mat_sum_inv_split",
+        "ul_det_sum_linear_split"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_noncommutativity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":1.2,"b":0.7,"d":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t07.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t07",
+      "name_zh": "伴随矩阵 $A^*=(A_{ji})$ 必须转置与核心恒等式 $AA^*=\\lvert A\\rvert E$",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t05.s1",
+        "u_linalg.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k4"
+      ],
+      "misconception_codes": [
+        "ul_adjugate_trans_err",
+        "ul_det_cofactor_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"adj","step":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t07.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t07",
+      "name_zh": "用伴随矩阵求三阶可逆矩阵逆 $A^{-1}=\\frac{1}{\\lvert A\\rvert}A^*$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t07.s1",
+        "u_linalg.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k4"
+      ],
+      "misconception_codes": [
+        "ul_adjugate_trans_err",
+        "ul_det_cofactor_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"adj","step":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t07.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t07",
+      "name_zh": "伴随矩阵复合公式 $\\lvert A^*\\rvert=\\lvert A\\rvert^{n-1}$, $(kA)^*=k^{n-1}A^*$, $(A^*)^{-1}$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t07.s1",
+        "u_linalg.u02.t04.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k4"
+      ],
+      "misconception_codes": [
+        "ul_adjugate_scalar_pow_err",
+        "ul_det_scalar_power_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_scalar_pow"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"adj","step":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t07.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t07",
+      "name_zh": "不可逆矩阵伴随恒等式与 $(A^*)^*=\\lvert A\\rvert^{n-2}A$ 高阶推导",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k4"
+      ],
+      "misconception_codes": [
+        "ul_adjugate_scalar_pow_err",
+        "ul_zero_divisor_cancel"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_scalar_pow"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"adj","step":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t08.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t08",
+      "name_zh": "穿脱反序律 $(AB)^{-1}=B^{-1}A^{-1}$ 与 $(A^T)^{-1}=(A^{-1})^T$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t06.s1",
+        "u_linalg.u02.t03.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k5"
+      ],
+      "misconception_codes": [
+        "ul_inv_trans_order_keep",
+        "ul_matmul_commute_assume"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_reverse_order_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"ab_ba","a":2.0,"c":-0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t08.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t08",
+      "name_zh": "多层复合逆与转置表达式展开验证（含 $(kA^TB)^{-1}$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k5"
+      ],
+      "misconception_codes": [
+        "ul_inv_trans_order_keep",
+        "ul_det_scalar_power_drop",
+        "ul_matmul_commute_assume"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_reverse_order_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":2.0,"b":-1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t08.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t08",
+      "name_zh": "抽象矩阵多项式 $A^2+aA+bE=O$ 凑因子证明可逆并求逆",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t08.s1",
+        "u_linalg.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k5"
+      ],
+      "misconception_codes": [
+        "ul_mat_poly_identity_drop",
+        "ul_zero_divisor_cancel"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_noncommutativity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":-1.5,"b":0.3,"c":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t09.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t09",
+      "name_zh": "$AX=B$ 左乘 $A^{-1}$ 与 $XA=B$ 右乘 $A^{-1}$ 方向辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k5"
+      ],
+      "misconception_codes": [
+        "ul_mat_eq_side_swap",
+        "ul_matmul_commute_assume"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_noncommutativity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":2.0,"c":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t09.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t09",
+      "name_zh": "求解标准矩阵方程 $AX=B$, $XA=B$ 与 $AXB=C$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t09.s1",
+        "u_linalg.u02.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k5"
+      ],
+      "misconception_codes": [
+        "ul_mat_eq_side_swap",
+        "ul_inv_trans_order_keep"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":2.0,"b":2.0,"c":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t09.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t09",
+      "name_zh": "移项提公因式解 $AX+B=X+C$（补写 $E$ 并区分左右提）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t09.s2",
+        "u_linalg.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k5"
+      ],
+      "misconception_codes": [
+        "ul_mat_poly_identity_drop",
+        "ul_mat_eq_side_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":2.0,"d":0.0,"b":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t09.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t09",
+      "name_zh": "含伴随矩阵的矩阵方程（如 $A^*X=A^{-1}+2X$）恒等化简求解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t09.s3",
+        "u_linalg.u02.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k5"
+      ],
+      "misconception_codes": [
+        "ul_adjugate_trans_err",
+        "ul_mat_eq_side_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"2d_det","a":2.2,"b":0.3,"c":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t10.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t10",
+      "name_zh": "分块矩阵乘法子块列分法与行分法相容条件",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k6"
+      ],
+      "misconception_codes": [
+        "ul_matmul_dim_mismatch",
+        "ul_matmul_hadamard_entrywise"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":3,"title_zh":"分块矩阵乘法子块列分法与行分法相容条件"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t10.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t10",
+      "name_zh": "分块矩阵乘法计算与分块转置（子块位置与内部双转置）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t10.s1",
+        "u_linalg.u02.t03.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k6"
+      ],
+      "misconception_codes": [
+        "ul_inv_trans_order_keep",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":1,"title_zh":"分块矩阵乘法计算与分块转置（子块位置与内部双转置）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t10.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t10",
+      "name_zh": "分块上三角矩阵高次幂计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k6"
+      ],
+      "misconception_codes": [
+        "ul_matmul_commute_assume",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":4,"title_zh":"分块上三角矩阵高次幂计算"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t11.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t11",
+      "name_zh": "主对角分块矩阵求逆与副对角分块求逆交换位置对比",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t10.s2",
+        "u_linalg.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k6"
+      ],
+      "misconception_codes": [
+        "ul_block_inv_diag_err",
+        "ul_inv_trans_order_keep"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"anti_inv","step":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t11.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t11",
+      "name_zh": "分块主/副对角 4 阶矩阵快速求逆与伴随计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k6"
+      ],
+      "misconception_codes": [
+        "ul_block_inv_diag_err",
+        "ul_adjugate_trans_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"adj","step":4,"title_zh":"分块主/副对角 4 阶矩阵快速求逆与伴随计算"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t11.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t11",
+      "name_zh": "分块上三角阵 $\\begin{pmatrix}A&C\\\\O&B\\end{pmatrix}^{-1}=\\begin{pmatrix}A^{-1}&-A^{-1}CB^{-1}\\\\O&B^{-1}\\end{pmatrix}$ 推导",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t11.s2",
+        "u_linalg.u02.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k6"
+      ],
+      "misconception_codes": [
+        "ul_mat_eq_side_swap",
+        "ul_block_inv_diag_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":4,"title_zh":"分块上三角阵 [[A, C], [O, B]]⁻¹ = [[A⁻¹, -A⁻¹CB⁻¹], [O, B⁻¹]] 推导"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t12.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t12",
+      "name_zh": "按列分块 $AB=(A\\beta_1,\\dots,A\\beta_n)$ 与按行分块视角",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t10.s1",
+        "u_linalg.u02.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k6"
+      ],
+      "misconception_codes": [
+        "ul_matmul_dim_mismatch",
+        "ul_matmul_commute_assume"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":3,"title_zh":"按列分块 AB=(Aβ₁, …, Aβₙ) 与按行分块视角"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t12.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t12",
+      "name_zh": "$A^TA=O\\Rightarrow A=O$ 与迹恒等式 $\\mathrm{tr}(AB)=\\mathrm{tr}(BA)$",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t12.s1",
+        "u_linalg.u02.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k6"
+      ],
+      "misconception_codes": [
+        "ul_zero_divisor_cancel",
+        "ul_matmul_commute_assume"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_noncommutativity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":4,"title_zh":"ATA=O⇒ A=O 与迹恒等式 tr(AB)=tr(BA)"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u02.t12.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u02",
+      "topic_id": "u_linalg.u02.t12",
+      "name_zh": "分块 Schur 补思想化简复杂 4 阶行列式与矩阵方程",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t11.s3",
+        "u_linalg.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m2.k6"
+      ],
+      "misconception_codes": [
+        "ul_det_block_antidiag_sign",
+        "ul_block_inv_diag_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_block_matrix_inverse_v1",
+        "default_params": {"mode":"mul","step":1,"title_zh":"分块 Schur 补思想化简复杂 4 阶行列式与矩阵方程"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

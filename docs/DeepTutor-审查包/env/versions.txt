@@ -1,0 +1,52 @@
+# Runtime manifest (captured 2026-10-26)
+
+## OS / hardware
+Microsoft Windows 11 ??? ??? 10.0.26200
+AMD Ryzen 9 7945HX with Radeon Graphics        
+
+
+Name          : NVIDIA GeForce RTX 4060 Laptop GPU
+DriverVersion : 32.0.16.1062
+AdapterRAM    : 4293918720
+
+
+
+NVIDIA GeForce RTX 4060 Laptop GPU, 8188 MiB, 610.62
+
+## toolchain
+Python 3.13.1
+v22.23.4
+10.9.9
+Python 3.13.1
+Usage: deeptutor [OPTIONS] COMMAND [ARGS]...
+Try 'deeptutor --help' for help.
+mineru, version 3.4.5
+
+## key package versions
+bm25s==0.3.15
+certifi==2026.10.23
+faiss-cpu==1.15.1
+fastapi==0.162.0
+httpx==0.28.1
+llama-index==0.14.25
+mineru==3.4.5
+mineru-vl-utils==1.2.1
+numpy==2.5.4
+openai==2.54.0
+pydantic==2.14.1
+sentence-transformers==5.7.0
+tokenizers==0.22.2
+torch==2.14.1+cu126
+torchvision==0.29.1+cu126
+transformers==4.57.6
+uvicorn==0.54.0
+
+## user-level environment variables (set with setx / [Environment]::SetEnvironmentVariable)
+DEEPTUTOR_EMBED_CONCURRENCY=4
+DEEPTUTOR_MINERU_BACKEND=pipeline
+DEEPTUTOR_RERANK_FP16=1
+HF_HOME=C:\Users\gao\Documents\deepseek-harness\default-workspace\deeptutor-home\.cache\huggingface
+MINERU_MODEL_SOURCE=modelscope
+MINERU_TOOLS_CONFIG_JSON=C:\Users\gao\Documents\deepseek-harness\default-workspace\deeptutor-home\.cache\mineru.json
+MODELSCOPE_CACHE=C:\Users\gao\Documents\deepseek-harness\default-workspace\deeptutor-home\.cache\modelscope
+PYTHONIOENCODING=utf-8

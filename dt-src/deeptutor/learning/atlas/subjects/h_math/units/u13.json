@@ -1,0 +1,1568 @@
+{
+  "unit_id": "h_math.u13",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_math.u13.t01.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t01",
+      "name_zh": "瞬时变化率、导数极限定义系数比 $\\frac{a-b}{c}f'(x_0)$ 与切线斜率几何意义",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t04.s1",
+        "h_math.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k1"
+      ],
+      "misconception_codes": [
+        "hm_deriv_def_h_coef_err",
+        "hm_deriv_secant_vs_tangent",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"tangent","x0":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t01.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t01",
+      "name_zh": "割线逼近切线求瞬时速度与简单函数用定义求导数标准演算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_def_h_coef_err",
+        "hm_deriv_secant_vs_tangent",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"tangent","x0":3.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u13.t01.secant_to_tangent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t01.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t01",
+      "name_zh": "由函数图像直观比较不同点切线斜率大小与导函数图像反推原函数形态",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_secant_vs_tangent",
+        "hm_deriv_def_h_coef_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"tangent","x0":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t02.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t02",
+      "name_zh": "八类基本初等函数导数公式表精准速记与线性组合求导（含 $a^x\\ln a, \\log_a x$）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t01.s2",
+        "h_math.u03.t05.s1",
+        "h_math.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k2"
+      ],
+      "misconception_codes": [
+        "hm_deriv_elem_formula_err",
+        "sign_inversion",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":0.5,"x0":0.57}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t02.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t02",
+      "name_zh": "导数乘积法则 $(uv)'=u'v+uv'$ 与商法则 $(u/v)'=\\frac{u'v-uv'}{v^2}$ 规范运算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k2"
+      ],
+      "misconception_codes": [
+        "hm_deriv_prod_quot_rule_err",
+        "formula_misapplied",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":1.0,"x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t02.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t02",
+      "name_zh": "含常数导数值 $f'(x_0)$ 的函数解析式先求导再赋值解方程（破“对常数误求导”）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_elem_formula_err",
+        "hm_deriv_prod_quot_rule_err",
+        "hm_deriv_def_h_coef_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":3.0,"x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t03.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t03",
+      "name_zh": "复合函数剥层分解 $y=f(u), u=g(x)$ 与链式法则 $y'_x=f'(u)\\cdot g'(x)$ 原理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t02.s2",
+        "h_math.u02.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_chain_inner_drop",
+        "hm_composite_inner_dom",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":1.0,"x0":1.38}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t03.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t03",
+      "name_zh": "常见复合函数（$e^{ax+b}, \\ln(ax^2+c), \\sin(\\omega x+\\varphi)$）链式与乘商混合求导",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k2"
+      ],
+      "misconception_codes": [
+        "hm_deriv_chain_inner_drop",
+        "formula_misapplied",
+        "hm_deriv_elem_formula_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-1.0,"x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t03.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t03",
+      "name_zh": "奇偶函数求导奇偶性互换规律与抽象复合函数对称中心/周期导数关系",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t03.s2",
+        "h_math.u02.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_chain_inner_drop",
+        "hm_parity_domain_sym_miss",
+        "hm_sym_period_formula_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":1.5,"x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t04.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t04",
+      "name_zh": "曲线切线“在某点处”（唯一切点）与“过某点”（点在曲线上也可能有双切线！）本质辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t03.s2",
+        "h_math.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k1"
+      ],
+      "misconception_codes": [
+        "hm_tangent_point_vs_pass",
+        "hm_line_slope_undef",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"tangent","x0":2.0,"a":-1.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u13.t04.tangent_at_vs_through"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t04.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t04",
+      "name_zh": "“设切点 $(x_0,f(x_0))$ → 列斜率等式 $f'(x_0)=\\frac{f(x_0)-y_P}{x_0-x_P}$”求解切线与切线条数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k1"
+      ],
+      "misconception_codes": [
+        "hm_tangent_point_vs_pass",
+        "hm_deriv_prod_quot_rule_err",
+        "hm_deriv_chain_inner_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"tangent","x0":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t04.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t04",
+      "name_zh": "两曲线公切线求解（同切点 vs 异切点双设 $(x_1,f(x_1)), (x_2,g(x_2))$ 消元）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_tangent_point_vs_pass",
+        "hm_log_arg_domain_drop",
+        "hm_deriv_chain_inner_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"tangent","x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t05.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t05",
+      "name_zh": "$f'(x)>0$ 与严格递增的充分非必要辨析（允许孤立驻点如 $x^3$）及定义域优先铁律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t03.s2",
+        "h_math.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_mono_param_eq_boundary_drop",
+        "hm_monotone_interval_union",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":1.0,"x0":1.65},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u13.t05.deriv_sign_x3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t05.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t05",
+      "name_zh": "求含 $\\ln x, e^x$ 分式/多项式单调区间标准四步（定域→求导通分→求驻点→列表禁 $\\cup$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k3"
+      ],
+      "misconception_codes": [
+        "hm_log_arg_domain_drop",
+        "hm_monotone_interval_union",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-0.93,"x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t05.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t05",
+      "name_zh": "已知区间单调反求参数范围（列 $f'(x)\\ge 0$ 或 $\\le 0$ 恒成立并检验不恒为零）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_mono_param_eq_boundary_drop",
+        "hm_quad_ineq_param_a0_miss",
+        "hm_abs_neg_branch_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-0.5,"x0":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t05.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t05",
+      "name_zh": "抽象导数不等式 $xf'(x)+f(x)>0$ 等经典“逆用乘商求导构造原函数”解不等式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t05.s2",
+        "h_math.u13.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_prod_quot_rule_err",
+        "hm_log_arg_domain_drop",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-0.86,"x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t06.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t06",
+      "name_zh": "驻点 $f'(x_0)=0$ 仅为极值必要非充分条件（必验左右变号！）与局部极值 vs 全局最值区别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k3"
+      ],
+      "misconception_codes": [
+        "hm_deriv_sign_not_checked",
+        "converse_confusion",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_extremum_sign"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"cubic","x0":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t06.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t06",
+      "name_zh": "求无参函数极大/极小值与闭区间 $[a,b]$ 最值（极值点与区间端点值逐一比对）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t06.s1",
+        "j_math.u11.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u13.t06.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u11.t11.s2",
+          "legacy_v1_hint": "j_math.m4.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "二次函数配方顶点与闭区间最值"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k3"
+      ],
+      "misconception_codes": [
+        "hm_deriv_closed_int_endpt_miss",
+        "hm_deriv_x_vs_fx_value_swap",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_extremum_sign"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"cubic","x0":3.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u13.t06.closed_int_extrema"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t06.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t06",
+      "name_zh": "已知三次/超越函数在某点取极值反求参数（必回代检验导数左右变号剔除增解！）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k4"
+      ],
+      "misconception_codes": [
+        "hm_deriv_sign_not_checked",
+        "hm_deriv_x_vs_fx_value_swap",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_extremum_sign"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"cubic","x0":1.77}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t07.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t07",
+      "name_zh": "含参导数分类讨论决策树：定义域截断 → 分子最高次系数符号 → $\\Delta$ 符号 → 根与域端点及两根排序",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t06.s2",
+        "h_math.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_param_root_order_miss",
+        "hm_quad_ineq_param_a0_miss",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-1.0,"x0":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t07.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t07",
+      "name_zh": "可因式分解含参导数（如 $\\frac{(x-1)(ax-1)}{x}, x>0$）完整四分支单调区间求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k4"
+      ],
+      "misconception_codes": [
+        "hm_deriv_param_root_order_miss",
+        "hm_monotone_interval_union",
+        "hm_log_arg_domain_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":2.0,"x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t07.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t07",
+      "name_zh": "含参闭区间最值（按驻点落在区间左/内/右分段）及含 $e^x$ 不可分解分子分类",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 11,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_param_root_order_miss",
+        "hm_deriv_closed_int_endpt_miss",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-0.79,"x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t08.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t08",
+      "name_zh": "实际应用导数最优化建模（圆柱最省料、边际成本利润最大化，严守实际自变量域）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "domain_boundary_omitted",
+        "hm_deriv_closed_int_endpt_miss",
+        "hm_deriv_x_vs_fx_value_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_extremum_sign"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":1.5,"x0":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t08.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t08",
+      "name_zh": "作差/作商构造辅助函数 $g(x)$ 并利用单调极值证明超越不等式（如 $e^{x-1}\\ge 1+\\ln x$）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t06.s2",
+        "h_math.u03.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k5"
+      ],
+      "misconception_codes": [
+        "hm_deriv_sign_not_checked",
+        "hm_log_arg_domain_drop",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"cubic","x0":3.0,"a":-1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t08.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t08",
+      "name_zh": "二次求导判一阶导正负与双函数“凹凸隔离”（$f(x)_{\\max} \\le g(x)_{\\min}$）证复杂不等式",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_sign_not_checked",
+        "hm_am_gm_eq_unverified",
+        "hm_deriv_param_root_order_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":2.0,"x0":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t09.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t09",
+      "name_zh": "四类双量词不等式（$\\forall\\forall, \\forall\\exists, \\exists\\forall, \\exists\\exists$）与两函数最值大小等价翻译",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t06.s2",
+        "h_math.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_const_hold_exist_quant_swap",
+        "hm_quantifier_neg_err",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-0.93,"x0":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t09.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t09",
+      "name_zh": "参变分离法解单量词恒成立（先判分母正负避免变号失误，遇 $0/0$ 临界用界值验证）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t09.s1",
+        "h_math.u13.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k5"
+      ],
+      "misconception_codes": [
+        "hm_ineq_endpt_eq_err",
+        "hm_const_hold_exist_quant_swap",
+        "hm_deriv_x_vs_fx_value_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-0.72,"x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t09.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t09",
+      "name_zh": "端点效应“必要性探路（$f(x_0)=0\\Rightarrow f'(x_0)\\ge 0$）+ 充分性补证”解决半参恒成立",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t09.s2",
+        "h_math.u13.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k5"
+      ],
+      "misconception_codes": [
+        "hm_deriv_chain_inner_drop",
+        "hm_const_hold_exist_quant_swap",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-1.0,"x0":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t10.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t10",
+      "name_zh": "导数判零点三要素：单调区间划分 + 极值正负 + 端点/无穷趋势找精确异号参照点",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t06.s2",
+        "h_math.u03.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_zero_deriv_limit_trend_miss",
+        "hm_zero_thm_endpt_miss",
+        "hm_deriv_sign_not_checked"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"cubic","x0":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t10.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t10",
+      "name_zh": "参变分离结合函数草图（含渐近线趋势 $x e^{-x}\\to 0^+$）判定方程实根个数与求参范围",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t10.s1",
+        "h_math.u13.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k6"
+      ],
+      "misconception_codes": [
+        "hm_zero_deriv_limit_trend_miss",
+        "hm_ineq_endpt_eq_err",
+        "hm_deriv_x_vs_fx_value_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-0.65,"x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t10.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t10",
+      "name_zh": "三次函数与含参超越函数不可分离时按极值乘积符号分类讨论零点个数",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 11,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t10.s2",
+        "h_math.u13.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k6"
+      ],
+      "misconception_codes": [
+        "hm_zero_deriv_limit_trend_miss",
+        "hm_deriv_param_root_order_miss",
+        "hm_zero_thm_endpt_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"cubic","x0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t11.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t11",
+      "name_zh": "隐零点“设而不求”核心思想：证明导数零点存在唯一并定窄区间 $(a,b)$",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t10.s1",
+        "h_math.u13.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_zero_deriv_limit_trend_miss",
+        "hm_deriv_hidden_zero_subst_err",
+        "hm_zero_thm_endpt_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"cubic","x0":3.0,"a":-0.93}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t11.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t11",
+      "name_zh": "隐零点整体代换（如 $e^{x_0}=1/x_0\\Rightarrow -\\ln x_0=x_0$）化超越最值为代数式定号/求整参",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_am_gm_eq_unverified",
+        "sign_inversion",
+        "hm_deriv_hidden_zero_subst_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"cubic","x0":1.77,"a":-1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t11.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t11",
+      "name_zh": "黄金切线放缩（$e^x\\ge x+1, \\ln x\\le x-1$）与导数指对同构（$xe^x$ 与 $x+\\ln x$）压轴降维",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t11.s2",
+        "h_math.u03.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_exp_log_inv_sym_err",
+        "hm_deriv_hidden_zero_subst_err",
+        "hm_const_hold_exist_quant_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"tangent","x0":1.1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u13.t11.tangent_ineq_exp_ln"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t11.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t11",
+      "name_zh": "双变量不等式比值代换（令 $t=x_2/x_1>1$）消元化单变量导数证明",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t11.s3",
+        "h_math.u13.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_param_root_order_miss",
+        "hm_log_sum_as_prod_err",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-0.93,"x0":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t12.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t12",
+      "name_zh": "二阶导数 $f''(x)$ 正负与曲线凹凸性、拐点（必左右变号）及切线位于曲线上/下方的几何直观",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t06.s1",
+        "h_math.u13.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k7"
+      ],
+      "misconception_codes": [
+        "hm_deriv_sign_not_checked",
+        "hm_tangent_point_vs_pass",
+        "hm_extremum_shift_sym_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"tangent","x0":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t12.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t12",
+      "name_zh": "极值点偏移直观成因（一侧陡峭一侧平缓）及对数均值不等式 (ALG) 辅助工具边界",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t12.s1",
+        "h_math.u13.t11.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_extremum_shift_sym_dir_err",
+        "hm_deriv_sign_not_checked",
+        "hm_log_arg_domain_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"cubic","x0":1.3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u13.t12.inflection_shift"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t12.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t12",
+      "name_zh": "对称构造辅助函数 $F(x)=f(x)-f(2x_0-x)$（或乘积型 $f(x)-f(x_0^2/x)$）严证极值点偏移",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m9.k7"
+      ],
+      "misconception_codes": [
+        "hm_deriv_chain_inner_drop",
+        "hm_extremum_shift_sym_dir_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"cubic","x0":3.0,"a":-0.86}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u13.t12.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u13",
+      "topic_id": "h_math.u13.t12",
+      "name_zh": "三角与指对混合压轴（含 $\\sin x, \\cos x$ 多重求导与泰勒局部多项式放缩直觉）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u13.t12.s1",
+        "h_math.u13.t11.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_deriv_chain_inner_drop",
+        "hm_trig_quadrant_sign",
+        "hm_zero_deriv_limit_trend_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_deriv_tangent_param"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_deriv_param_v1",
+        "default_params": {"mode":"param","a":-0.86,"x0":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

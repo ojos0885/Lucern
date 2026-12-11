@@ -1,0 +1,29 @@
+--- patches/provider_probe.py.orig	2026-10-26 02:54:46.599006800 -0400
++++ .venv/Lib/site-packages/deeptutor/services/settings/provider_probe.py	2026-10-26 02:54:50.027056200 -0400
+@@ -92,14 +92,20 @@
+     params: dict[str, str | int] = (
+         {"api-version": api_version} if api_version and binding in {"azure", "azure_openai"} else {}
+     )
+-    if binding == "ollama":
++    # DashScope is registered under several vendor names (``dashscope``,
++    # ``aliyun``, ``bailian``) and every one of them shares the same native
++    # catalog. An embedding-only connection stores the inference endpoint
++    # (``/api/v1/services/embeddings/...``) instead of ``/api/v1``, so the old
++    # string surgery appended ``/models`` to a path that does not exist and the
++    # list request always failed with HTTP 400.
++    name = str(binding or "").strip().lower().replace("-", "_")
++    if name == "ollama":
+         path = path.removesuffix("/v1") + "/api/tags"
+-    elif binding == "dashscope" and (parsed.hostname or "").endswith(".aliyuncs.com"):
++    elif name in {"dashscope", "aliyun", "bailian"} and (
++        parsed.hostname or ""
++    ).endswith(".aliyuncs.com"):
+         # The official native catalog includes capability metadata and pagination.
+-        path = path.replace("/compatible-mode/v1", "/api/v1")
+-        if "/services/" in path:
+-            path = path.split("/services/", 1)[0]
+-        path += "/models"
++        path = "/api/v1/models"
+         params = {"page_no": 1, "page_size": 100}
+     else:
+         path += "/models"

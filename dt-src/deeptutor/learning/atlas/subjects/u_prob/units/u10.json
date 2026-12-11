@@ -1,0 +1,1533 @@
+{
+  "unit_id": "u_prob.u10",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_prob.u10.t01.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t01",
+      "name_zh": "统计反证逻辑与立项铁律：等号（$=,\\le,\\ge$）必在 $H_0$，待证研究主张放 $H_1$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u07.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k1"
+      ],
+      "misconception_codes": [
+        "up_h0_h1_claim_placement",
+        "up_accept_h0_proves_true"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":34}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t01.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t01",
+      "name_zh": "依实际问题方向准确区分双侧（$\\neq$）、右侧（$>$）、左侧（$<$）检验与拒绝域",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k1"
+      ],
+      "misconception_codes": [
+        "up_h0_h1_claim_placement",
+        "up_one_vs_two_tail_crit"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":26}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t01.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t01",
+      "name_zh": "熟记并执行标准 5 步检验骨架（立假设→选统计量→定拒绝域→算观测值/$p$→下结论）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k1"
+      ],
+      "misconception_codes": [
+        "up_h0_h1_claim_placement",
+        "up_pval_reject_inverted"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":60,"seed":37}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t01.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t01",
+      "name_zh": "拒绝域边界值（临界值）随单侧 $\\alpha$ 与双侧 $\\alpha/2$ 精确标定",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t01.s2",
+        "u_prob.u07.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_one_vs_two_tail_crit",
+        "up_upper_vs_lower_quantile"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"delta":0.45,"seed":99}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t02.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t02",
+      "name_zh": "$p$ 值本质（在 $H_0$ 为真下出现至少同样极端样本的条件概率），破除 $P(H_0\\mid\\text{数据})$ 谬误",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k2"
+      ],
+      "misconception_codes": [
+        "up_pval_as_prob_h0_true",
+        "up_pval_reject_inverted"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":69}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t02.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t02",
+      "name_zh": "依据 $p\\le\\alpha$ 拒绝 $H_0$、$p>\\alpha$ 不能拒绝 $H_0$ 做出精确决策（含双侧 $p=2P(Z>\\lvert z_0\\rvert)$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k2"
+      ],
+      "misconception_codes": [
+        "up_pval_reject_inverted",
+        "up_one_vs_two_tail_crit",
+        "up_accept_h0_proves_true"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t02.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t02",
+      "name_zh": "辨析“不能拒绝 $H_0$”绝不等价于“证明 $H_0$ 为真”的统计证据非对称性",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k2"
+      ],
+      "misconception_codes": [
+        "up_accept_h0_proves_true",
+        "up_pval_as_prob_h0_true"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":93}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t02.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t02",
+      "name_zh": "统计显著性（$p<\\alpha$）vs 实际效应显著性（大样本放大微小差异）辨析",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_pval_as_prob_h0_true",
+        "up_accept_h0_proves_true"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"seed":23,"delta":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t03.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t03",
+      "name_zh": "精准区分第一类错误（弃真 $\\alpha$）与第二类错误（存伪 $\\beta$）及“固定 $n$ 不可同降”",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k3"
+      ],
+      "misconception_codes": [
+        "up_type1_alpha_type2_beta",
+        "up_power_beta_shift_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_error_types"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":45}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t03.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t03",
+      "name_zh": "结合医疗诊断/安全质检成本权衡决定优先控制 $\\alpha$ 还是 $\\beta$",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k3"
+      ],
+      "misconception_codes": [
+        "up_type1_alpha_type2_beta",
+        "up_h0_h1_claim_placement"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_error_types"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":99,"alpha":0.05,"n":60,"seed":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t03.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t03",
+      "name_zh": "已知备择真值 $\\mu_1$ 精确计算正态 $Z$ 检验的第二类错误率 $\\beta(\\mu_1)$ 与功效 $1-\\beta$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t03.s1",
+        "u_prob.u02.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k3"
+      ],
+      "misconception_codes": [
+        "up_power_beta_shift_dir",
+        "up_type1_alpha_type2_beta"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_error_types"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":17,"delta":0.38}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t03.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t03",
+      "name_zh": "同时给定 $(\\alpha,\\beta)$ 与最小可检效应 $\\Delta=\\lvert\\mu_1-\\mu_0\\rvert$ 反求所需最小样本量 $n$",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t03.s3",
+        "u_prob.u02.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k3"
+      ],
+      "misconception_codes": [
+        "up_power_beta_shift_dir",
+        "up_ci_sample_size_floor"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_error_types"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.07,"n":60,"seed":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t04.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t04",
+      "name_zh": "证明并运用双侧 $1-\\alpha$ 置信区间 $\\iff$ 水平 $\\alpha$ 双侧假设检验的严格等价对偶",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t03.s2",
+        "u_prob.u10.t01.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k2"
+      ],
+      "misconception_codes": [
+        "up_ht_ci_duality_mismatch",
+        "up_ci_prob_interp_fallacy"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"delta":1.28}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t04.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t04",
+      "name_zh": "利用已有单/双侧置信区间不重算统计量秒判多个备择零假设 $\\mu_0$ 是否被拒绝",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k2"
+      ],
+      "misconception_codes": [
+        "up_ht_ci_duality_mismatch",
+        "up_ci_one_sided_alpha_half"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":51}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t04.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t04",
+      "name_zh": "将假设检验与置信区间结合报告效应大小（点估计+CI+$p$ 值）的规范统计陈述",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t04.s2",
+        "u_prob.u10.t02.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ht_ci_duality_mismatch",
+        "up_accept_h0_proves_true"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"delta":1.2,"n":60,"seed":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t05.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t05",
+      "name_zh": "单正态总体均值已知 $\\sigma$ 完整 5 步 $Z$ 检验（双侧与单侧全流程）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t01.s4",
+        "u_prob.u09.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
+        "up_one_vs_two_tail_crit"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"delta":0.74}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t05.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t05",
+      "name_zh": "单正态总体均值未知 $\\sigma$ 完整 5 步 $t(n-1)$ 检验（含统计量、自由度与决策）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t05.s1",
+        "u_prob.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k4"
+      ],
+      "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
+        "up_chi2_t_f_dof_err",
+        "up_pval_reject_inverted"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":49}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t05.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t05",
+      "name_zh": "单正态均值单侧检验与已知 $p$ 值反推拒绝最小显著性水平 $\\alpha$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t05.s2",
+        "u_prob.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_one_vs_two_tail_crit",
+        "up_pval_reject_inverted"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":17,"delta":0.56}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t06.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t06",
+      "name_zh": "单正态总体方差 $\\sigma^2=\\sigma_0^2$ 的 $\\chi^2(n-1)$ 双侧与单侧显著性检验",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t01.s4",
+        "u_prob.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_chi2_t_f_dof_err",
+        "up_ci_var_chi2_bounds_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":17,"delta":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t06.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t06",
+      "name_zh": "0-1 总体大样本比率 $H_0:p=p_0$ 的 $Z$ 检验（分母用原假设下 $\\sqrt{p_0(1-p_0)/n}$！）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t05.s1",
+        "u_prob.u06.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k4"
+      ],
+      "misconception_codes": [
+        "up_de_moivre_npq_sqrt",
+        "up_ci_known_vs_unknown_s"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":35,"seed":17,"delta":1.46}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t06.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t06",
+      "name_zh": "方差检验中精度提升（左侧检验 $\\sigma^2<\\sigma_0^2$）与波动恶化（右侧检验）方向判定",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_h0_h1_claim_placement",
+        "up_upper_vs_lower_quantile"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":90,"alpha":0.05,"n":35,"seed":17,"delta":0.38}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t07.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t07",
+      "name_zh": "双独立正态总体方差已知均值差 $Z$ 检验（含非零差值 $\\delta_0$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t05.s1",
+        "u_prob.u09.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_normal_add_sd_not_var",
+        "up_one_vs_two_tail_crit"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":1.7,"noise":0.9,"alpha_pct":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t07.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t07",
+      "name_zh": "双独立正态总体方差齐性合并方差 $S_w^2$ 与双样本 $t(n_1+n_2-2)$ 完整 5 步检验",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t07.s1",
+        "u_prob.u09.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k4"
+      ],
+      "misconception_codes": [
+        "up_ci_pooled_var_sw_err",
+        "up_chi2_t_f_dof_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"noisy","group_gap":2.1,"noise":1.1,"alpha_pct":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t07.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t07",
+      "name_zh": "双总体比率差 $H_0:p_1=p_2$ 合并比率 $\\hat{p}$ 大样本 $Z$ 检验（A/B 测试核心）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t06.s2",
+        "u_prob.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_de_moivre_npq_sqrt",
+        "up_ci_pooled_var_sw_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":1.2,"noise":0.7,"alpha_pct":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t07.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t07",
+      "name_zh": "互联网 A/B 实验全流程统计检验设计与假阳性/最小样本量把控",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t07.s3",
+        "u_prob.u10.t03.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_type1_alpha_type2_beta",
+        "up_pval_as_prob_h0_true"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":0.5,"noise":0.3,"alpha_pct":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t08.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t08",
+      "name_zh": "配对样本 $t$ 检验：逐对作差 $d_i=x_i-y_i$ 化归单样本 $t(n-1)$ 检验",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t05.s2",
+        "u_prob.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_paired_vs_indep_mix",
+        "up_chi2_t_f_dof_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"noisy","group_gap":0.9,"noise":0.5,"alpha_pct":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t08.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t08",
+      "name_zh": "实验情境中快速决策“配对 $t$ 检验”vs“独立双样本 $t$ 检验”并解释自由度差异",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t08.s1",
+        "u_prob.u10.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k4"
+      ],
+      "misconception_codes": [
+        "up_ci_paired_vs_indep_mix",
+        "up_var_sum_drop_cov"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":1.3,"noise":0.7,"alpha_pct":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t08.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t08",
+      "name_zh": "错把配对数据按独立双样本检验导致方差高估、功效下降（漏检真效应）诊断",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t08.s2",
+        "u_prob.u10.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_paired_vs_indep_mix",
+        "up_power_beta_shift_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":1.7,"noise":0.9,"alpha_pct":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t09.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t09",
+      "name_zh": "双正态总体方差齐性检验 $F=S_1^2/S_2^2\\sim F(n_1-1,n_2-1)$ 双侧与单侧拒绝域",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t06.s1",
+        "u_prob.u09.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_var_ratio_f_swap",
+        "up_one_vs_two_tail_crit"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"noisy","group_gap":2.1,"noise":1.1,"alpha_pct":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t09.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t09",
+      "name_zh": "先做 $F$ 检验验方差齐性再决定选用合并 $t$ 检验的两阶段串联流程",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t09.s1",
+        "u_prob.u10.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k4"
+      ],
+      "misconception_codes": [
+        "up_ci_pooled_var_sw_err",
+        "up_ci_var_ratio_f_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":2.5,"noise":1.3,"alpha_pct":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t09.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t09",
+      "name_zh": "恒把较大样本方差置分子时双侧 $F$ 检验临界值直接查 $F_{\\alpha/2}$ 的工程捷径与限制",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_var_ratio_f_swap",
+        "up_upper_vs_lower_quantile"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_hypothesis_decision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"linear_clean","group_gap":0.5,"noise":0.3,"alpha_pct":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t10.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t10",
+      "name_zh": "皮尔逊 $\\chi^2=\\sum\\frac{(O_i-E_i)^2}{E_i}$ 拟合优度原理（仅右侧拒绝域 + $E_i\\ge 5$ 合并准则）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t01.s3",
+        "u_prob.u07.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_chi2_gof_dof_param_miss",
+        "up_one_vs_two_tail_crit"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chi2_gof_conting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"chi2","p1":5.0,"tail":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t10.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t10",
+      "name_zh": "分布参数完全已知（df $=k-1$）的均匀/多项比例 $\\chi^2$ 拟合优度精确计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k4"
+      ],
+      "misconception_codes": [
+        "up_chi2_gof_dof_param_miss",
+        "up_pval_reject_inverted",
+        "up_chi2_t_f_dof_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chi2_gof_conting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"chi2","p1":-3.0,"tail":"two","alpha":0.06}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t10.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t10",
+      "name_zh": "含 $r$ 个未知参数需由样本先估（如泊松 $r=1$、正态 $r=2$）的 df $=k-1-r$ 拟合优度检验",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t10.s2",
+        "u_prob.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_chi2_gof_dof_param_miss",
+        "up_chi2_t_f_dof_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chi2_gof_conting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"chi2","p1":-2.24,"tail":"two","alpha":0.01}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t11.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t11",
+      "name_zh": "$r\\times c$ 列联表独立性原假设下理论期望频数 $E_{ij}=R_i C_j / n$ 推导与计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t10.s1",
+        "u_prob.u04.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_chi2_conting_exp_dof",
+        "up_discrete_marginal_row_col"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chi2_gof_conting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"chi2","p1":-1.86,"tail":"two","alpha":0.01}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t11.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t11",
+      "name_zh": "列联表独立性 $\\chi^2$ 统计量计算与自由度 $\\text{df}=(r-1)(c-1)$ 判定决策",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k4"
+      ],
+      "misconception_codes": [
+        "up_chi2_conting_exp_dof",
+        "up_pval_reject_inverted"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chi2_gof_conting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"chi2","p1":5.0,"tail":"two","alpha":0.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u10.t11.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u10",
+      "topic_id": "u_prob.u10.t11",
+      "name_zh": "列联表独立性检验 vs 多总体分布齐性检验场景辨析与 $2\\times 2$ 耶茨连续性修正",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_chi2_conting_exp_dof",
+        "up_clt_continuity_corr_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_chi2_gof_conting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_dist_family_explorer_v1",
+        "default_params": {"dist":"chi2","p1":5.0,"tail":"left","alpha":0.01}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

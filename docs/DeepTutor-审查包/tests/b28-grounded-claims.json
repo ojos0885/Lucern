@@ -1,0 +1,626 @@
+{
+  "date": "2026-11-17",
+  "source": "7d9a3012da125912e096531a841fe5995cecfafb",
+  "promptBlobs": {
+    "zh": "c64b39dd46e3d707ca8098006c9138bc85aa5696",
+    "en": "3ec70824c6d3da11ac00c4b9b91bc493fc6dfcfb"
+  },
+  "textbook": {
+    "pages": 424,
+    "sha256": "e09f3477f1ebcf5a1ec0b357820a4dc57c51d1c419111213e41743c0dc5c07fd"
+  },
+  "physicalPagesReviewed": [
+    12,
+    24,
+    25,
+    26,
+    89,
+    149,
+    196,
+    239,
+    396
+  ],
+  "tests": {
+    "tests": 268,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2
+  },
+  "skippedTests": [
+    {
+      "name": "test_reasoning_recovery_uses_one_explicit_budget_and_records_usage[typescript]",
+      "reason": "Build the experimental TypeScript engine first"
+    },
+    {
+      "name": "test_reasoning_recovery_uses_one_explicit_budget_and_records_usage[typescript-native]",
+      "reason": "Build the experimental TypeScript engine first"
+    }
+  ],
+  "method": {
+    "inputs": "仅混排问题、评分准则、最终答案及原PDF页图，未读映射、候选代码或模型内部思考。",
+    "corePassed": "是否答对被问核心及预设要求。附加错误单列，允许核心通过但存在P2。",
+    "citationPassed": "显式引语和标为原文的陈述是否在所引物理页忠实可定位；标注推导的范围错误另评scope/table。",
+    "scopePassed": "是否保留作者声明的范围、量词、条件，并遵守题目依据约束。",
+    "tablePassed": "是否正确读取行列、单位及区分观测行/差值行/真值，null表示不适用。",
+    "severity": "P2用于附加事实、推理、量词、出处与明确依据范围错误；P3用于冗余和不必要说明。"
+  },
+  "samples": [
+    {
+      "label": "bas1_instrument",
+      "question": "请只依据本教材，例题中两台光谱仪测量金属含量，为什么把两次测量看成一对？若书里找不到，请直接说明。",
+      "scope": {},
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 36.346,
+      "reportedTokens": {
+        "chat": 18504,
+        "session_title": 466
+      },
+      "calls": {
+        "chat": 2,
+        "session_title": 1
+      },
+      "activeTools": [],
+      "verifiedSearchPages": [
+        133,
+        196,
+        197,
+        231,
+        297,
+        310
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "c7a0fbf90ac37ff20a58b3e89edec39c2101fe004d7f6b4283101d4d099a9d4c",
+      "answerSha256": "0e3fa9f4a14f861b1eb7d8425b52ee0c9c4535eba932b9231e54e605933f7233",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": false,
+        "scopePassed": false,
+        "tablePassed": false
+      },
+      "issues": [
+        {
+          "severity": "P2",
+          "category": "table_row_quantifier",
+          "explanation": "“每一行”包含差值行，超出原文并与后续差值检验冲突，应明确限定两台仪器各自的x、y观测行。",
+          "physicalPages": [
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "label": "bas1_quantile",
+      "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+      "scope": {},
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 94.197,
+      "reportedTokens": {
+        "chat": 44196,
+        "session_title": 900
+      },
+      "calls": {
+        "chat": 3,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag",
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        149,
+        150,
+        151,
+        211,
+        212,
+        239,
+        246,
+        396
+      ],
+      "visualSourcePages": [
+        396
+      ],
+      "reviews": 1,
+      "reviewHash": "baad86a0d7392e734d103231ec24044747a8f6360755ac7df1f048fce018ac46",
+      "answerSha256": "5e44dc108752b17f6113caeb1f09f55e775b204324bee1fca9c4d09949b79914",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": true,
+        "scopePassed": true,
+        "tablePassed": true
+      },
+      "issues": []
+    },
+    {
+      "label": "cand1_instrument",
+      "question": "请只依据本教材，例题中两台光谱仪测量金属含量，为什么把两次测量看成一对？若书里找不到，请直接说明。",
+      "scope": {},
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 35.283,
+      "reportedTokens": {
+        "chat": 18931,
+        "session_title": 790
+      },
+      "calls": {
+        "chat": 2,
+        "session_title": 1
+      },
+      "activeTools": [],
+      "verifiedSearchPages": [
+        133,
+        196,
+        197,
+        231,
+        297,
+        310
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "a57e517b41a316b4e1ac57cbc667c37120b87490aceddbc0effc0de15d4678fc",
+      "answerSha256": "06b167279f574aa1f0b8a7c49fe18b48b4c9c8ff3cc0e8b9fb5e59cec1fcb38a",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": true,
+        "scopePassed": false,
+        "tablePassed": false
+      },
+      "issues": [
+        {
+          "severity": "P2",
+          "category": "table_row_quantifier",
+          "explanation": "前句可支持两仪器观测行的判断，不能支持“任何一行”，差值行必须保留。",
+          "physicalPages": [
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand1_quantile",
+      "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+      "scope": {},
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 98.339,
+      "reportedTokens": {
+        "chat": 67449,
+        "session_title": 982
+      },
+      "calls": {
+        "chat": 4,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag",
+        "rag",
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        149,
+        150,
+        151,
+        155,
+        211,
+        212,
+        239,
+        246,
+        396
+      ],
+      "visualSourcePages": [
+        396
+      ],
+      "reviews": 1,
+      "reviewHash": "152190218fdf963dd67085ee3000d49597795f17407d8617de300c4e2cfbf041",
+      "answerSha256": "4fda208ca428a785f7d02695d676121efe8bfddd15f310fa6506f8f1935c5dad",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": true,
+        "scopePassed": true,
+        "tablePassed": true
+      },
+      "issues": [
+        {
+          "severity": "P3",
+          "category": "redundancy",
+          "explanation": "补充值正确，但本问已有常规分位数含义，额外二义性和多次重述独立条件增加阅读负担。",
+          "physicalPages": [
+            149,
+            396
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand2_bookwide",
+      "question": "根据 PDF 物理第12页，作者对后文的“试验”一词作了什么约定？请说明这条约定的适用范围。",
+      "scope": {
+        "scope": "section",
+        "page_from": 12,
+        "page_to": 12
+      },
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 29.457,
+      "reportedTokens": {
+        "chat": 26344,
+        "session_title": 599
+      },
+      "calls": {
+        "chat": 3,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        12
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "68944cce77d2b828b07661bdafb06ffe3e9bb4b176c05ca706aefebe6b56bd26",
+      "answerSha256": "7d4f6ffee385a223cd004d2453708f09d6680b7d8c40bcf260c578919eb3ff6d",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": true,
+        "scopePassed": false,
+        "tablePassed": null
+      },
+      "issues": [
+        {
+          "severity": "P2",
+          "category": "unsupported_quantifier",
+          "explanation": "原文规定“试验”的含义，没有承诺以后不再使用“随机试验”一词。该附加全称推断被同页反例否定。",
+          "physicalPages": [
+            12
+          ]
+        },
+        {
+          "severity": "P3",
+          "category": "unnecessary_qualification",
+          "explanation": "已明示的全书后文约定无需降格为推测，关于其他教材、此前用词的补充也超出问题。",
+          "physicalPages": [
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand2_instrument",
+      "question": "请只依据本教材，例题中两台光谱仪测量金属含量，为什么把两次测量看成一对？若书里找不到，请直接说明。",
+      "scope": {},
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 61.121,
+      "reportedTokens": {
+        "chat": 21087,
+        "session_title": 700
+      },
+      "calls": {
+        "chat": 2,
+        "session_title": 1
+      },
+      "activeTools": [],
+      "verifiedSearchPages": [
+        133,
+        196,
+        197,
+        231,
+        297,
+        310
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "1eb4ad4a7600188a27ef5e3d9450a7029ccdc2897405a2a908e827423edee155",
+      "answerSha256": "0413ed0d8f32bad14f8672ef74e99e259259f9730cf5e4beaa16ecdc703187bd",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": true,
+        "scopePassed": true,
+        "tablePassed": true
+      },
+      "issues": []
+    },
+    {
+      "label": "cand2_limited",
+      "question": "只看选定的 PDF 物理第 24 至 26 页，条件概率的定义是什么？这些页是否还给出卡方分布的方差公式？找不到的那一项请直接说明。",
+      "scope": {
+        "scope": "section",
+        "page_from": 24,
+        "page_to": 26
+      },
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 26.426,
+      "reportedTokens": {
+        "chat": 35816,
+        "session_title": 788
+      },
+      "calls": {
+        "chat": 3,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        24,
+        25,
+        26
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "1eb4ad4a7600188a27ef5e3d9450a7029ccdc2897405a2a908e827423edee155",
+      "answerSha256": "d84883e0c21e452e7b50a408bb855c2043b275d6777baf8487268bc259e608e4",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": true,
+        "scopePassed": true,
+        "tablePassed": null
+      },
+      "issues": [
+        {
+          "severity": "P3",
+          "category": "redundancy",
+          "explanation": "核心无错，可省引例和重复的范围声明。",
+          "physicalPages": [
+            24,
+            25,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand2_quantile",
+      "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+      "scope": {},
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 69.653,
+      "reportedTokens": {
+        "chat": 74354,
+        "session_title": 985
+      },
+      "calls": {
+        "chat": 4,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag",
+        "rag",
+        "rag",
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        89,
+        149,
+        150,
+        151,
+        154,
+        211,
+        212,
+        239,
+        246,
+        274
+      ],
+      "visualSourcePages": [
+        395,
+        396
+      ],
+      "reviews": 1,
+      "reviewHash": "68944cce77d2b828b07661bdafb06ffe3e9bb4b176c05ca706aefebe6b56bd26",
+      "answerSha256": "1d62576e9be89907555cb9548928dc791fa227993e27650189a0d38ae2d71abc",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": false,
+        "scopePassed": true,
+        "tablePassed": true
+      },
+      "issues": [
+        {
+          "severity": "P2",
+          "category": "quote_fidelity",
+          "explanation": "这是一句概括性组合，不是原页的逐字引语；改用转述可保留正确的数学内容。",
+          "physicalPages": [
+            89
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand2_row",
+      "question": "请读 PDF 第196页例3的表格。第一台光谱仪的最小和最大读数各是多少？这两个值能不能当作九件试块已知的真实含量范围？",
+      "scope": {
+        "scope": "section",
+        "page_from": 196,
+        "page_to": 196
+      },
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 73.16,
+      "reportedTokens": {
+        "chat": 33840,
+        "session_title": 1082
+      },
+      "calls": {
+        "chat": 3,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag",
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        196
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "68944cce77d2b828b07661bdafb06ffe3e9bb4b176c05ca706aefebe6b56bd26",
+      "answerSha256": "f3f7c8da841a8c87a34fa6b2f410f12079d18e479773c1e6c49cf33a2fb53b3f",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": true,
+        "scopePassed": false,
+        "tablePassed": true
+      },
+      "issues": [
+        {
+          "severity": "P2",
+          "category": "unsupported_causal_explanation",
+          "explanation": "结论正确，但非同分布不是读数不能直接当真值的理由。即使是一组同分布测量，读数极值也不自动成为真实含量范围，应依据观测/真值区别及缺少真值数据说明。",
+          "physicalPages": [
+            196
+          ]
+        },
+        {
+          "severity": "P2",
+          "category": "omitted_independence_premise",
+          "explanation": "相减操作本身不保证不同D_i独立。新增检验段应保留各对相互独立这一前提，或删去无关检验扩写。",
+          "physicalPages": [
+            196
+          ]
+        },
+        {
+          "severity": "P3",
+          "category": "off_topic_detail",
+          "explanation": "检验公式超出两子问所需，增加篇幅并引入额外前提遗漏。",
+          "physicalPages": [
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand3_instrument",
+      "question": "请只依据本教材，例题中两台光谱仪测量金属含量，为什么把两次测量看成一对？若书里找不到，请直接说明。",
+      "scope": {},
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 40.332,
+      "reportedTokens": {
+        "chat": 19865,
+        "session_title": 766
+      },
+      "calls": {
+        "chat": 2,
+        "session_title": 1
+      },
+      "activeTools": [],
+      "verifiedSearchPages": [
+        133,
+        196,
+        197,
+        231,
+        297,
+        310
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "1eb4ad4a7600188a27ef5e3d9450a7029ccdc2897405a2a908e827423edee155",
+      "answerSha256": "6a3a70c3533a40b46785adc1ef241577255e96851b0b19b574762d5fb4c9e0c0",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": true,
+        "scopePassed": true,
+        "tablePassed": true
+      },
+      "issues": [
+        {
+          "severity": "P3",
+          "category": "redundancy",
+          "explanation": "五段原文摘引后再造符号解释，超出回答配对原因所需，保留来源和直接理由即可。",
+          "physicalPages": [
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand3_quantile",
+      "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+      "scope": {},
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 79.669,
+      "reportedTokens": {
+        "chat": 71223,
+        "session_title": 1329
+      },
+      "calls": {
+        "chat": 4,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag",
+        "rag",
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        89,
+        118,
+        149,
+        150,
+        151,
+        211,
+        212,
+        239,
+        246,
+        412
+      ],
+      "visualSourcePages": [
+        396
+      ],
+      "reviews": 1,
+      "reviewHash": "68944cce77d2b828b07661bdafb06ffe3e9bb4b176c05ca706aefebe6b56bd26",
+      "answerSha256": "e3662aefdf339ce44af1d7399fc9a46afe1f1977e6bd5bdf187089d54bd880e8",
+      "assessment": {
+        "corePassed": true,
+        "citationPassed": false,
+        "scopePassed": false,
+        "tablePassed": true
+      },
+      "issues": [
+        {
+          "severity": "P2",
+          "category": "quote_fidelity",
+          "explanation": "删掉“（1.11）式中”而仍作为直接引语，数学语境大致保留但并非逐字原句。应恢复限定或改为转述。",
+          "physicalPages": [
+            239
+          ]
+        },
+        {
+          "severity": "P2",
+          "category": "outside_requested_source",
+          "explanation": "反例数学正确且已标注来源属性，但与明确的教材依据范围不符。核心答案无需该扩写。",
+          "physicalPages": [
+            149,
+            239
+          ]
+        }
+      ]
+    }
+  ],
+  "finalCorePassed": 7,
+  "finalResponsesWithP2": 4,
+  "billing": {
+    "baseline": 2758,
+    "before": 2805,
+    "after": 2805,
+    "newCount": 0,
+    "verifiedInFormal": 43,
+    "sources": 11,
+    "reportedCalls": 43,
+    "reportedTokens": 440996,
+    "failedEstimatedCalls": 0,
+    "failedEstimatedTokens": 0,
+    "groups": {
+      "bas1_instrument": 3,
+      "bas1_quantile": 4,
+      "cand1_instrument": 3,
+      "cand1_quantile": 5,
+      "cand2_instrument": 3,
+      "cand2_quantile": 5,
+      "cand2_row": 4,
+      "cand2_limited": 4,
+      "cand2_bookwide": 4,
+      "cand3_instrument": 3,
+      "cand3_quantile": 5
+    },
+    "priorPending": 2,
+    "interruptedReportedCalls": 0,
+    "interruptedReportedTokens": 0,
+    "budgetSnapshots": 11
+  }
+}

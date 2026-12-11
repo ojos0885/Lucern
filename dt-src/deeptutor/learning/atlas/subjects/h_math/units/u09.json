@@ -1,0 +1,1154 @@
+{
+  "unit_id": "h_math.u09",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_math.u09.t01.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t01",
+      "name_zh": "空间任意两向量恒共面认识及空间向量共面充要定理 $\\vec{p}=x\\vec{a}+y\\vec{b}$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u05.t03.s1",
+        "h_math.u07.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_vec_zero_parallel_trap",
+        "hm_skew_line_def_non_coplanar",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":79},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.coplanar_vectors"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t01.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t01",
+      "name_zh": "平行六面体中空间向量加减线性表示与四点共面系数和为 1（$x+y+z=1$）求参",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t01.s1",
+        "h_math.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_vec_collinear_coord_err",
+        "hm_vec_zero_parallel_trap",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":31},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.coplanar_vectors"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t01.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t01",
+      "name_zh": "利用共面定理判定空间四点是否共面及空间线面平行的向量证法",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t01.s2",
+        "h_math.u05.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_solid_geom_perp_miss",
+        "hm_vec_zero_parallel_trap",
+        "hm_skew_line_def_non_coplanar"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":49},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.coplanar_vectors"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t02.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t02",
+      "name_zh": "空间向量基本定理（三个不共面向量作基底）与空间数量积运算律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t01.s1",
+        "h_math.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_vector_angle_origin",
+        "hm_vec_dot_cancel_law",
+        "hm_vec_zero_parallel_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vec_dot_sign"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":-50},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.basis_parallelepiped"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t02.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t02",
+      "name_zh": "空间基底法（非建系平行六面体/正四面体）用 $\\lvert \\vec{a}+\\vec{b}+\\vec{c}\\rvert^2$ 算体对角线长",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t02.s1",
+        "h_math.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_vector_angle_origin",
+        "hm_vec_dot_cancel_law",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vec_dot_sign"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":60,"yaw":50,"pitch":0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.basis_parallelepiped"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t02.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t02",
+      "name_zh": "空间基底法求异面直线所成角余弦（必加绝对值）与证异面垂直",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t02.s2",
+        "h_math.u07.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_vector_angle_origin",
+        "sign_inversion",
+        "hm_solid_geom_perp_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":65,"yaw":-180,"pitch":77},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.skew_vector_angle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t03.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t03",
+      "name_zh": "右手空间直角坐标系建系先证三轴两两垂直规范与对称点坐标规律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t02.s1",
+        "h_math.u07.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_space_coord_axis_nonorthog",
+        "hm_solid_geom_perp_miss",
+        "hm_vec_collinear_coord_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":-17},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.coord_axes_cube"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t03.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t03",
+      "name_zh": "空间向量坐标加减、数乘、数量积、模长、平行比例与垂直内积为零计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t03.s1",
+        "h_math.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m7.k5"
+      ],
+      "misconception_codes": [
+        "hm_space_coord_axis_nonorthog",
+        "sign_inversion",
+        "hm_vec_collinear_coord_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":-43},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.coord_axes_cube"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t03.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t03",
+      "name_zh": "非直棱柱/斜四棱锥中借面面垂直或底面高线寻找两两垂直三轴精准写点坐标",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t03.s2",
+        "h_math.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_space_coord_axis_nonorthog",
+        "hm_solid_geom_perp_miss",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-21},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.coord_axes_cube"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t04.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t04",
+      "name_zh": "直线方向向量与平面法向量（非零且垂直面内两不共线向量）定义及不唯一性",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_normal_vec_zero_or_sign",
+        "hm_vec_zero_parallel_trap",
+        "hm_solid_geom_perp_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":true,"line_ang":45,"yaw":35,"pitch":-20},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.plane_normal_vector"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t04.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t04",
+      "name_zh": "列 $\\vec{n}\\cdot\\vec{u}=0, \\vec{n}\\cdot\\vec{v}=0$ 齐次方程组并巧赋非零值求解平面法向量",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m7.k5"
+      ],
+      "misconception_codes": [
+        "hm_normal_vec_zero_or_sign",
+        "hm_vec_collinear_coord_err",
+        "hm_space_coord_axis_nonorthog"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":true,"line_ang":45,"yaw":50,"pitch":-11},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.plane_normal_vector"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t04.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t04",
+      "name_zh": "坐标平面法向量直读与截距式平面法向量速算及正交双验（$\\vec{n}\\cdot\\vec{u}=0$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_normal_vec_zero_or_sign",
+        "hm_space_coord_axis_nonorthog",
+        "hm_vec_collinear_coord_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":true,"line_ang":65,"yaw":50,"pitch":-79},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.plane_normal_vector"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t05.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t05",
+      "name_zh": "空间平行与垂直的向量等价表（线面平行 $\\vec{d}\\cdot\\vec{n}=0$ 必补写“线在面外”！）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t04.s2",
+        "h_math.u07.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_solid_geom_perp_miss",
+        "hm_normal_vec_zero_or_sign",
+        "hm_vec_collinear_coord_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":55,"yaw":35,"pitch":68},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.vec_parallel_perp"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t05.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t05",
+      "name_zh": "用法向量内积为零证线面平行/面面垂直，用法向量共线证线面垂直/面面平行",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_solid_geom_perp_miss",
+        "hm_vec_collinear_coord_err",
+        "hm_space_coord_axis_nonorthog"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":true,"line_ang":65,"yaw":50,"pitch":-54},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.vec_parallel_perp"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t05.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t05",
+      "name_zh": "含参坐标向量平行垂直条件反求动点位置比例系数 $\\lambda$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_normal_vec_zero_or_sign",
+        "hm_vec_collinear_coord_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-18},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.vec_parallel_perp"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t06.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t06",
+      "name_zh": "点到直线距离勾股投影法 $d=\\sqrt{\\lvert \\vec{a}\\rvert^2-(\\vec{a}\\cdot\\vec{u})^2}$ 与点面距法向投影原理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t04.s2",
+        "h_math.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_point_plane_dist_norm_drop",
+        "hm_vec_proj_scalar_vs_vec",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":15},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.point_plane_dist"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t06.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t06",
+      "name_zh": "点到平面距离标准公式 $d=\\frac{\\lvert \\overrightarrow{PA}\\cdot\\vec{n}\\rvert}{\\lvert \\vec{n}\\rvert}$（转化线面距与面面距）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m7.k6"
+      ],
+      "misconception_codes": [
+        "hm_point_plane_dist_norm_drop",
+        "hm_normal_vec_zero_or_sign",
+        "hm_space_coord_axis_nonorthog"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":42},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.point_plane_dist"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t06.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t06",
+      "name_zh": "已知点面距或三棱锥体积反推含参点坐标或两异面直线公垂距",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t06.s2",
+        "h_math.u07.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_point_plane_dist_norm_drop",
+        "hm_abs_neg_branch_drop",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":68},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.point_plane_dist"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t07.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t07",
+      "name_zh": "异面直线角 $\\cos\\theta=\\lvert \\cos\\langle\\vec{u},\\vec{v}\\rangle\\rvert$ vs 线面角 $\\sin\\theta=\\lvert \\cos\\langle\\vec{d},\\vec{n}\\rangle\\rvert$ 几何互余本质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t04.s2",
+        "h_math.u07.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_plane_sin_cos_swap",
+        "hm_vector_angle_origin",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":-67},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.skew_vector_angle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t07.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t07",
+      "name_zh": "建系求法向量计算线面角正弦值（及同角转化余弦/正切值）全流程",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m7.k6"
+      ],
+      "misconception_codes": [
+        "hm_line_plane_sin_cos_swap",
+        "hm_normal_vec_zero_or_sign",
+        "hm_space_coord_axis_nonorthog"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":true,"line_ang":45,"yaw":50,"pitch":-37},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.line_plane_angle_sin"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t07.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t07",
+      "name_zh": "动点在棱上滑动时求线面角正弦最大值（转化为二次函数/基本不等式最值）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t07.s2",
+        "h_math.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_plane_sin_cos_swap",
+        "hm_am_gm_eq_unverified",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-79},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.line_plane_angle_sin"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t08.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t08",
+      "name_zh": "“两平面夹角”$[0,\\frac{\\pi}{2}]$ 与“二面角”$[0,\\pi]$ 区分及法向量“一进一出同角”判锐钝",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t04.s2",
+        "h_math.u07.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_dihedral_acute_obtuse_blind",
+        "hm_dihedral_angle_not_perp",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":true,"line_ang":45,"yaw":35,"pitch":57},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.dihedral_normals"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t08.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t08",
+      "name_zh": "求两平面法向量计算夹角余弦值并结合几何直观确定二面角余弦/正弦值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m7.k6"
+      ],
+      "misconception_codes": [
+        "hm_dihedral_acute_obtuse_blind",
+        "hm_normal_vec_zero_or_sign",
+        "hm_line_plane_sin_cos_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":true,"line_ang":45,"yaw":50,"pitch":-64},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.dihedral_normals"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t08.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t08",
+      "name_zh": "已知二面角或两平面夹角大小反求几何体高/棱长或动点参数（注意 $\\pm$ 双解验范围）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_dihedral_acute_obtuse_blind",
+        "hm_abs_neg_branch_drop",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":true,"line_ang":65,"yaw":50,"pitch":67},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.dihedral_normals"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t09.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t09",
+      "name_zh": "翻折大题“先几何证垂直建系→再设 $\\overrightarrow{AP}=\\lambda\\overrightarrow{AB}\\ (\\lambda\\in[0,1])$”规范拆步",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t03.s3",
+        "h_math.u07.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_space_coord_axis_nonorthog",
+        "hm_plane_perp_prop_intersect",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_space_normal_vec"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-80},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.fold_coord_strategy"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t09.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t09",
+      "name_zh": "动点存在性方程求解后检验 $\\lambda\\in[0,1]$（或线段延长线）与锐钝角相容性",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t09.s1",
+        "h_math.u09.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_dihedral_acute_obtuse_blind",
+        "hm_ineq_endpt_eq_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":true,"line_ang":65,"yaw":50,"pitch":-76},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.fold_coord_strategy"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t09.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t09",
+      "name_zh": "空间动点球面/圆弧轨迹结合向量建系求线面角与二面角极值",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t09.s2",
+        "h_math.u09.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_plane_sin_cos_swap",
+        "hm_dihedral_acute_obtuse_blind",
+        "hm_space_coord_axis_nonorthog"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":true,"line_ang":70,"yaw":50,"pitch":13},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.fold_coord_strategy"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u09.t09.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u09",
+      "topic_id": "h_math.u09.t09",
+      "name_zh": "向量法与几何法（等体积/三垂线）在复杂四棱锥大题中的协同最优策略选择",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u09.t09.s2",
+        "h_math.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_space_coord_axis_nonorthog",
+        "hm_point_plane_dist_norm_drop",
+        "hm_dihedral_acute_obtuse_blind"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_angle_dist"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_space_vec_3d_v1",
+        "default_params": {"flip_n":false,"line_ang":70,"yaw":50,"pitch":52},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u09.fold_coord_strategy"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

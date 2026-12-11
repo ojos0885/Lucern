@@ -1,0 +1,358 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { resolveEffectiveUiPreset } from "../model/surface-visibility";
+import type {
+  CognitiveBand,
+  CognitiveSubBand,
+  LearningProfileResponse,
+  LearningProfileSummary,
+  LearningProfileUpdate,
+  UiSurfacePreset,
+} from "../model/types";
+import {
+  fetchLearningProfile,
+  saveLearningProfile,
+} from "../transport/learning-profile-api";
+
+interface StoreSnapshot {
+  data: LearningProfileResponse | null;
+  summary: LearningProfileSummary | null;
+  loading: boolean;
+  saving: boolean;
+  error: string | null;
+  attempted: boolean;
+}
+
+interface StoreEntry {
+  snapshot: StoreSnapshot;
+  inFlight: Promise<void> | null;
+}
+
+const DEFAULT_SNAPSHOT: StoreSnapshot = Object.freeze({
+  data: null,
+  summary: null,
+  loading: false,
+  saving: false,
+  error: null,
+  attempted: false,
+});
+
+const storeEntries = new Map<string, StoreEntry>();
+const listeners = new Set<() => void>();
+
+function scopeKeyFor(workspaceId?: string): string {
+  const trimmed = workspaceId?.trim();
+  return trimmed ? trimmed : "__active__";
+}
+
+function getOrCreateEntry(key: string): StoreEntry {
+  let entry = storeEntries.get(key);
+  if (!entry) {
+    entry = {
+      snapshot: DEFAULT_SNAPSHOT,
+      inFlight: null,
+    };
+    storeEntries.set(key, entry);
+  }
+  return entry;
+}
+
+function emit(): void {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+function patchEntry(key: string, partial: Partial<StoreSnapshot>): void {
+  const entry = getOrCreateEntry(key);
+  entry.snapshot = {
+    ...entry.snapshot,
+    ...partial,
+  };
+  emit();
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function summaryFromResponse(
+  response: LearningProfileResponse,
+): LearningProfileSummary {
+  const eff = response.effective;
+  return {
+    initialized: eff.initialized ?? false,
+    cognitive_band: eff.cognitive_band ?? "undergrad_exam",
+    sub_band: eff.sub_band ?? "default",
+    ui_surface_preset: resolveEffectiveUiPreset(eff),
+    show_all_pro_tools: false,
+    focus_spoiler_lock: eff.focus_spoiler_lock ?? false,
+    auto_adapt_mastery: eff.auto_adapt_mastery ?? true,
+    has_workspace_override: eff.has_workspace_override ?? false,
+    source_scope: eff.source_scope ?? "default",
+  };
+}
+
+export function hydrateLearningProfileFromSummary(
+  summary?: LearningProfileSummary | null,
+  workspaceId?: string,
+): void {
+  if (!summary) return;
+  const key = scopeKeyFor(workspaceId);
+  const entry = getOrCreateEntry(key);
+  const existingData = entry.snapshot.data;
+  const nextData = existingData
+    ? {
+        ...existingData,
+        effective: {
+          ...existingData.effective,
+          ...summary,
+        },
+      }
+    : null;
+  patchEntry(key, {
+    summary,
+    ...(nextData ? { data: nextData } : {}),
+  });
+}
+
+export async function refreshLearningProfile(
+  workspaceId?: string,
+): Promise<void> {
+  const key = scopeKeyFor(workspaceId);
+  const entry = getOrCreateEntry(key);
+  if (entry.inFlight) {
+    return entry.inFlight;
+  }
+
+  patchEntry(key, { loading: true, error: null });
+  const request = fetchLearningProfile("effective", workspaceId)
+    .then((response) => {
+      patchEntry(key, {
+        data: response,
+        summary: summaryFromResponse(response),
+        loading: false,
+        error: null,
+        attempted: true,
+      });
+    })
+    .catch((err) => {
+      patchEntry(key, {
+        loading: false,
+        error:
+          err instanceof Error
+            ? err.message
+            : "Failed to load learning profile.",
+        attempted: true,
+      });
+    })
+    .finally(() => {
+      const current = storeEntries.get(key);
+      if (current && current.inFlight === request) {
+        current.inFlight = null;
+      }
+    });
+
+  entry.inFlight = request;
+  return request;
+}
+
+async function mutateLearningProfile(
+  scope: "account" | "workspace",
+  patch: Partial<LearningProfileUpdate>,
+  workspaceId?: string,
+): Promise<LearningProfileResponse | null> {
+  const key = scopeKeyFor(workspaceId);
+  patchEntry(key, { saving: true, error: null });
+  try {
+    const response = await saveLearningProfile({ ...patch, scope }, workspaceId);
+    patchEntry(key, {
+      data: response,
+      summary: summaryFromResponse(response),
+      saving: false,
+      error: null,
+      attempted: true,
+    });
+    if (scope === "account") {
+      for (const [otherKey, otherEntry] of storeEntries.entries()) {
+        if (otherKey !== key) {
+          otherEntry.snapshot = { ...otherEntry.snapshot, attempted: false };
+        }
+      }
+    } else if (key !== "__active__") {
+      const active = storeEntries.get("__active__");
+      if (active) active.snapshot = { ...active.snapshot, attempted: false };
+    }
+    emit();
+    return response;
+  } catch (err) {
+    patchEntry(key, {
+      saving: false,
+      error: err instanceof Error ? err.message : "Failed to save learning profile.",
+    });
+    return null;
+  }
+}
+
+export function updateAccountLearningProfile(
+  patch: Partial<LearningProfileUpdate>,
+  workspaceId?: string,
+): Promise<LearningProfileResponse | null> {
+  return mutateLearningProfile("account", patch, workspaceId);
+}
+
+export function updateWorkspaceLearningProfile(
+  patch: Partial<LearningProfileUpdate>,
+  workspaceId?: string,
+): Promise<LearningProfileResponse | null> {
+  return mutateLearningProfile("workspace", patch, workspaceId);
+}
+
+export async function clearWorkspaceLearningOverride(
+  workspaceId?: string,
+): Promise<LearningProfileResponse | null> {
+  return updateWorkspaceLearningProfile({ clear: true }, workspaceId);
+}
+
+export function subscribeLearningProfile(listener: () => void): () => void {
+  return subscribe(listener);
+}
+
+export function getEffectiveSurfaceFlags(workspaceId?: string): {
+  effectiveUiPreset: UiSurfacePreset;
+} {
+  const entry = getOrCreateEntry(scopeKeyFor(workspaceId));
+  const eff = entry.snapshot.data?.effective ?? entry.snapshot.summary ?? null;
+  return {
+    effectiveUiPreset: resolveEffectiveUiPreset({
+      cognitive_band: eff?.cognitive_band ?? "undergrad_exam",
+      ui_surface_preset: eff?.ui_surface_preset ?? null,
+    }),
+  };
+}
+
+export function hasAttemptedLearningProfile(workspaceId?: string): boolean {
+  const entry = getOrCreateEntry(scopeKeyFor(workspaceId));
+  return entry.snapshot.attempted || entry.inFlight !== null;
+}
+
+export interface UseCognitiveProfileResult {
+  data: LearningProfileResponse | null;
+  loading: boolean;
+  saving: boolean;
+  error: string | null;
+  initialized: boolean;
+  effectiveBand: CognitiveBand;
+  effectiveSubBand: CognitiveSubBand;
+  effectiveUiPreset: UiSurfacePreset;
+  focusSpoilerLock: boolean;
+  autoAdaptMastery: boolean;
+  refresh: () => Promise<void>;
+  hydrateFromSummary: (
+    summary?: LearningProfileSummary | null,
+    targetWorkspaceId?: string,
+  ) => void;
+  updateAccount: (
+    patch: Partial<LearningProfileUpdate>,
+  ) => Promise<LearningProfileResponse | null>;
+  updateWorkspace: (
+    patch: Partial<LearningProfileUpdate>,
+    targetWorkspaceId?: string,
+  ) => Promise<LearningProfileResponse | null>;
+  clearWorkspaceOverride: (
+    targetWorkspaceId?: string,
+  ) => Promise<LearningProfileResponse | null>;
+}
+
+export function useCognitiveProfile(
+  workspaceId?: string,
+): UseCognitiveProfileResult {
+  const key = scopeKeyFor(workspaceId);
+
+  const snapshot = useSyncExternalStore(
+    subscribe,
+    () => getOrCreateEntry(key).snapshot,
+    () => DEFAULT_SNAPSHOT,
+  );
+
+  useEffect(() => {
+    const entry = getOrCreateEntry(key);
+    if (!entry.snapshot.attempted && !entry.inFlight) {
+      void refreshLearningProfile(workspaceId);
+    }
+  }, [key, workspaceId]);
+
+  const refresh = useCallback(
+    () => refreshLearningProfile(workspaceId),
+    [workspaceId],
+  );
+
+  const hydrateFromSummary = useCallback(
+    (summary?: LearningProfileSummary | null, targetWorkspaceId?: string) => {
+      hydrateLearningProfileFromSummary(
+        summary,
+        targetWorkspaceId ?? workspaceId,
+      );
+    },
+    [workspaceId],
+  );
+
+  const updateAccount = useCallback(
+    (patch: Partial<LearningProfileUpdate>) =>
+      updateAccountLearningProfile(patch, workspaceId),
+    [workspaceId],
+  );
+
+  const updateWorkspace = useCallback(
+    (patch: Partial<LearningProfileUpdate>, targetWorkspaceId?: string) =>
+      updateWorkspaceLearningProfile(patch, targetWorkspaceId ?? workspaceId),
+    [workspaceId],
+  );
+
+  const clearWorkspaceOverride = useCallback(
+    (targetWorkspaceId?: string) =>
+      clearWorkspaceLearningOverride(targetWorkspaceId ?? workspaceId),
+    [workspaceId],
+  );
+
+  return useMemo(() => {
+    const effective = snapshot.data?.effective ?? snapshot.summary ?? null;
+    const effectiveBand: CognitiveBand =
+      effective?.cognitive_band ?? "undergrad_exam";
+    const effectiveSubBand: CognitiveSubBand =
+      effective?.sub_band ?? "default";
+    const effectiveUiPreset = resolveEffectiveUiPreset({
+      cognitive_band: effectiveBand,
+      ui_surface_preset: effective?.ui_surface_preset ?? null,
+    });
+
+    return {
+      data: snapshot.data,
+      loading: snapshot.loading,
+      saving: snapshot.saving,
+      error: snapshot.error,
+      initialized: Boolean(effective?.initialized),
+      effectiveBand,
+      effectiveSubBand,
+      effectiveUiPreset,
+      focusSpoilerLock: Boolean(effective?.focus_spoiler_lock),
+      autoAdaptMastery: effective?.auto_adapt_mastery ?? true,
+      refresh,
+      hydrateFromSummary,
+      updateAccount,
+      updateWorkspace,
+      clearWorkspaceOverride,
+    };
+  }, [
+    snapshot,
+    refresh,
+    hydrateFromSummary,
+    updateAccount,
+    updateWorkspace,
+    clearWorkspaceOverride,
+  ]);
+}

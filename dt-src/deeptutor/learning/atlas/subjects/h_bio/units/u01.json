@@ -1,0 +1,1052 @@
+{
+  "unit_id": "h_bio.u01",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_bio.u01.t01.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t01",
+      "name_zh": "细胞学说要点、不完全归纳法与生物界统一性",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_prokaryote_virus_mix",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t01.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t01",
+      "name_zh": "细胞至生物圈九大结构层次顺序及动植物/单细胞差异",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_prokaryote_virus_mix",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t01.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t01",
+      "name_zh": "病毒非细胞寄生特性与生命系统层次边界判别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_prokaryote_virus_mix",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t02.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t02",
+      "name_zh": "原核与真核细胞本质区别（核膜/拟核/核糖体/细胞壁）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_prokaryote_virus_mix",
+        "hb_organelle_membrane_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t02.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t02",
+      "name_zh": "高倍显微镜“找→移→转→调”操作流程与视野明暗调节",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_microscope_move_mag_err",
+        "hb_prokaryote_virus_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t02.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t02",
+      "name_zh": "倒像同向移动装片与放大倍数切换后视野细胞数定量推算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_microscope_move_mag_err",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t03.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t03",
+      "name_zh": "大量/微量元素、鲜重/干重占比及生物界与非生物界统一性差异性",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t01.s1",
+        "j_chem.u03.t07.s1",
+        "j_chem.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u01.t03.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u03.t07.s1",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "常见化学元素符号、分子/离子微粒构成与化合物分类"
+        },
+        {
+          "source_kc_id": "h_bio.u01.t03.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u03.t05.s2",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "常见化学元素符号、分子/离子微粒构成与化合物分类"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k1"
+      ],
+      "misconception_codes": [
+        "hb_water_salt_func_mix",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t03.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t03",
+      "name_zh": "自由水与结合水相互转化及自由水/结合水比值对代谢和抗逆性调控",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k1"
+      ],
+      "misconception_codes": [
+        "hb_water_salt_func_mix",
+        "hb_osmosis_conc_dir_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t03.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t03",
+      "name_zh": "无机盐存在形式、生理功能及必需矿质元素溶液培养对照实验设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k1"
+      ],
+      "misconception_codes": [
+        "hb_water_salt_func_mix",
+        "hb_control_var_multi_change",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t04.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t04",
+      "name_zh": "单糖/二糖/多糖分布与还原性判别（区分蔗糖淀粉与麦芽糖葡萄糖）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k2"
+      ],
+      "misconception_codes": [
+        "hb_sugar_lipid_energy_mix",
+        "hb_reagent_fehling_biuret_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t04.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t04",
+      "name_zh": "脂肪/磷脂/固醇结构功能对比及等质量糖脂氧化耗氧放能差异（C/H比例）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k2"
+      ],
+      "misconception_codes": [
+        "hb_sugar_lipid_energy_mix",
+        "hb_macromolecule_monomer_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t04.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t04",
+      "name_zh": "种子萌发与成熟过程中糖类-脂肪相互转化及鲜干重曲线分析",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k2"
+      ],
+      "misconception_codes": [
+        "hb_sugar_lipid_energy_mix",
+        "hb_water_salt_func_mix",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t05.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t05",
+      "name_zh": "斐林试剂、双缩脲试剂、碘液与苏丹III配制成分及显色原理辨析",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_reagent_fehling_biuret_mix",
+        "hb_sugar_lipid_energy_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t05.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t05",
+      "name_zh": "选材原则（无色/浅色）与还原糖水浴加热、蛋白质先A后B规范操作",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_reagent_fehling_biuret_mix",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t05.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t05",
+      "name_zh": "脂肪显微鉴定 50% 酒精洗浮色目的及试剂加量过多/未加热异常排错",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_reagent_fehling_biuret_mix",
+        "hb_microscope_move_mag_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t05.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t05",
+      "name_zh": "未知待测液（含淀粉/蔗糖/酶制剂）组合显色鉴定方案设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_reagent_fehling_biuret_mix",
+        "hb_blank_vs_mutual_control_err",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t06.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t06",
+      "name_zh": "构成蛋白质氨基酸结构通式判别（同碳连接 $-\\text{NH}_2$ 与 $-\\text{COOH}$）与 R 基识别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k3"
+      ],
+      "misconception_codes": [
+        "hb_peptide_bond_water_err",
+        "hb_amino_r_group_atom_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t06.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t06",
+      "name_zh": "直链多肽肽键数、脱去水分子数、至少游离氨基/羧基数与分子量计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t06.s1",
+        "j_chem.u04.t08.s1"
+      ],
+      "soft_reference_ids": [
+        "h_chem.u02.t06.s1",
+        "h_chem.u12.t04.s2"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u01.t06.s2",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u04.t08.s1",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "化学式原子个数统计与相对分子质量守恒计算"
+        },
+        {
+          "source_kc_id": "h_bio.u01.t06.s2",
+          "target_subject": "h_chem",
+          "target_kc_id": "h_chem.u02.t06.s1",
+          "legacy_v1_hint": "h_chem.m1.k1, h_chem.m8.k3",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "物质的量及有机氨基/羧基缩合形成酰胺键"
+        },
+        {
+          "source_kc_id": "h_bio.u01.t06.s2",
+          "target_subject": "h_chem",
+          "target_kc_id": "h_chem.u12.t04.s2",
+          "legacy_v1_hint": "h_chem.m1.k1, h_chem.m8.k3",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "物质的量及有机氨基/羧基缩合形成酰胺键"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k3"
+      ],
+      "misconception_codes": [
+        "hb_peptide_bond_water_err",
+        "hb_amino_r_group_atom_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_peptide_stoich"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t06.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t06",
+      "name_zh": "环状多肽（$n$ 个肽键）与含 $k$ 个二硫键（$-2k$）变式分子量校正",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k3"
+      ],
+      "misconception_codes": [
+        "hb_peptide_bond_water_err",
+        "hb_amino_r_group_atom_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_peptide_stoich"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t06.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t06",
+      "name_zh": "利用 N、O、S 原子守恒反推未知多肽中含特定 R 基的氨基酸数目",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k3"
+      ],
+      "misconception_codes": [
+        "hb_amino_r_group_atom_omit",
+        "hb_peptide_bond_water_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_peptide_stoich"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t07.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t07",
+      "name_zh": "蛋白质结构多样性四原因（种类/数目/排列顺序/空间结构）与功能对应",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_protein_denat_peptide_break",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t07.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t07",
+      "name_zh": "高温/过酸碱变性（破坏空间结构、肽键不断、仍遇双缩脲变紫）vs 盐析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_protein_denat_peptide_break",
+        "hb_reagent_fehling_biuret_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t07.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t07",
+      "name_zh": "蛋白质水解断键耗水与多肽切段计算（结合肽酶专一性位点）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t07.s2",
+        "h_bio.u01.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_peptide_bond_water_err",
+        "hb_protein_denat_peptide_break"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_peptide_stoich"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t08.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t08",
+      "name_zh": "DNA 与 RNA 五碳糖、含氮碱基（T vs U）、链数及真原核分布对比",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k4"
+      ],
+      "misconception_codes": [
+        "hb_dna_base_pair_swap",
+        "hb_nucleic_hydrolysis_products"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t08.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t08",
+      "name_zh": "细胞生物（8种核苷酸/5种碱基）与病毒（4种/4种）初步与彻底水解产物计数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 11,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k4"
+      ],
+      "misconception_codes": [
+        "hb_nucleic_hydrolysis_products",
+        "hb_prokaryote_virus_mix",
+        "hb_dna_base_pair_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u01.t08.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u01",
+      "topic_id": "h_bio.u01.t08",
+      "name_zh": "以碳链为骨架的三大生物大分子（多糖/蛋白质/核酸）与非大分子（脂肪/ATP）辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t08.s2",
+        "h_bio.u01.t04.s2",
+        "h_bio.u01.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k4"
+      ],
+      "misconception_codes": [
+        "hb_macromolecule_monomer_err",
+        "hb_sugar_lipid_energy_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

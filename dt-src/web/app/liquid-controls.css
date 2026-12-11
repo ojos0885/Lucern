@@ -1,0 +1,74 @@
+:is([data-liquid-control], .dt-studio-header-btn, .liquid-field, .liquid-button, .liquid-primary) {
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, border-color, box-shadow, color, opacity, scale, translate;
+  transition-duration: var(--dt-duration-short);
+  transition-timing-function: var(--dt-ease-standard);
+}
+
+:is(
+  [data-liquid-control="button"],
+  [data-liquid-control="primary"],
+  [data-liquid-control="icon"],
+  [data-liquid-control="tab"],
+  .dt-studio-header-btn,
+  .liquid-button,
+  .liquid-primary
+):not([data-composer-send]):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:active, [data-key-pressed="true"]) {
+  scale: 0.975;
+  translate: 0 0.5px;
+  transition-duration: var(--dt-duration-short);
+}
+
+[data-liquid-control="switch"] > span {
+  transition:
+    transform var(--dt-duration-medium) var(--dt-ease-standard),
+    scale var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+[data-liquid-control="switch"]:not(:disabled):not([aria-disabled="true"]):active > span {
+  scale: 0.93 0.96;
+}
+
+kbd[data-key-pressed="true"],
+[data-key-pressed="true"] kbd {
+  scale: 0.92;
+  translate: 0 1px;
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background-color: color-mix(in srgb, var(--primary) 14%, var(--muted));
+  color: var(--primary);
+  transition:
+    scale var(--dt-duration-short) var(--dt-ease-standard),
+    translate var(--dt-duration-short) var(--dt-ease-standard),
+    background-color var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-liquid-control], .dt-studio-header-btn, .liquid-field, .liquid-button, .liquid-primary),
+  [data-liquid-control="switch"] > span,
+  kbd[data-key-pressed="true"],
+  [data-key-pressed="true"] kbd {
+    transition: none !important;
+    scale: none !important;
+    translate: none !important;
+  }
+
+  :is([data-liquid-control], .dt-studio-header-btn):is(:hover, :active, [data-key-pressed="true"]),
+  [data-liquid-control="switch"]:active > span {
+    scale: none !important;
+    translate: none !important;
+  }
+}
+
+@media (pointer: coarse) {
+  button[data-liquid-control], button[role="combobox"] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(button[data-liquid-control], button[role="combobox"]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

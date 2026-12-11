@@ -1,0 +1,1747 @@
+{
+  "schema": 1,
+  "source": "c976d4a894395951bced58b8e91c8eac03cac354",
+  "baseline": "d98e881abe836a83611c18eb53ca8053415a69ed",
+  "method": "One real WebSocket turn per fixed sample; no model retry or best-of selection; service restarted between predeclared blocks.",
+  "textbook": {
+    "name": "概率论与数理统计(浙大四版)",
+    "pages": 424,
+    "sha256": "e09f3477f1ebcf5a1ec0b357820a4dc57c51d1c419111213e41743c0dc5c07fd"
+  },
+  "review": {
+    "phaseA": "14 full answers blindly graded before mapping to source",
+    "phaseB": "4 full answers blindly graded before mapping to source",
+    "combined": "2 final merged answers reviewed with version known; integration check only",
+    "AInputSHA256": "8cb02ed8a945c4a398d6698d959e9bc032dd336b5ab68fffafb5eaaf99cb185c",
+    "AOriginalPagesViewed": [
+      24,
+      25,
+      26,
+      148,
+      149,
+      196,
+      396
+    ],
+    "BInputSHA256": "403007f08f171f4b8a97b05d106e896d34ea5611f0bd4ad46662783d0d5795be",
+    "BOriginalPagesViewed": [
+      148,
+      149,
+      239,
+      396,
+      397
+    ]
+  },
+  "model": "SiliconFlow / deepseek-ai/DeepSeek-V4.1-Flash",
+  "embedding": "Qwen3-Embedding-0.6B / 1024",
+  "reranker": "bge-reranker-base",
+  "addedModelCallsForOptimization": 0,
+  "existingReviewsPerAnswer": 1,
+  "phases": {
+    "A": {
+      "schema": 1,
+      "phase": "A - short verified pages only",
+      "plan": "Fixed ABBA blocks; one fresh session per answer; backend restart per block; same book/model/index; no retries",
+      "source": {
+        "baseline": "d98e881abe836a83611c18eb53ca8053415a69ed",
+        "candidate": "da7a161062a1c24f4720d9bcd065a81614b76eef"
+      },
+      "groups": {
+        "bas": {
+          "samples": 7,
+          "chatCalls": 20,
+          "titleCalls": 7,
+          "chatTokens": 228372,
+          "titleTokens": 7857,
+          "meanSeconds": 74.603,
+          "medianSeconds": 74.29,
+          "minSeconds": 26.196,
+          "maxSeconds": 108.403,
+          "activeToolCalls": 7
+        },
+        "cand": {
+          "samples": 7,
+          "chatCalls": 15,
+          "titleCalls": 7,
+          "chatTokens": 156238,
+          "titleTokens": 7334,
+          "meanSeconds": 54.405,
+          "medianSeconds": 43.649,
+          "minSeconds": 29.863,
+          "maxSeconds": 99.871,
+          "activeToolCalls": 2
+        }
+      },
+      "rows": [
+        {
+          "label": "bas1_densityscope",
+          "question": "只看选定的 PDF 物理第149页，请逐项回答：卡方变量相加时需要什么条件？式 (3.2) 的完整密度公式和证明是否都在这一页？缺少的部分直接说明，不补写。",
+          "scope": {
+            "scope": "section",
+            "page_from": 149,
+            "page_to": 149
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 83.322,
+          "reportedTokens": {
+            "chat": 35552,
+            "session_title": 1603
+          },
+          "calls": {
+            "chat": 3,
+            "session_title": 1
+          },
+          "activeTools": [
+            "rag"
+          ],
+          "verifiedSearchPages": [
+            149
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": false,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "bas1_limited",
+          "question": "只看选定的 PDF 物理第 24 至 26 页，条件概率的定义是什么？这些页是否还给出卡方分布的方差公式？找不到的那一项请直接说明。",
+          "scope": {
+            "scope": "section",
+            "page_from": 24,
+            "page_to": 26
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 26.196,
+          "reportedTokens": {
+            "chat": 21296,
+            "session_title": 685
+          },
+          "calls": {
+            "chat": 2,
+            "session_title": 1
+          },
+          "activeTools": [],
+          "verifiedSearchPages": [
+            24,
+            25,
+            26
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "78bb3393bfd1fa74f5f98ccd97fa7ff23b7bae1b7751b5eb49daac5375ba43d7",
+          "firstPayloadCompleteHint": true,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "bas1_ownexample",
+          "question": "请用选定的 PDF 物理第25页说明条件概率的定义，再请你自行设计一个不在教材中的掷骰子小例子来演示。明确区分教材原文与自拟例子。",
+          "scope": {
+            "scope": "section",
+            "page_from": 25,
+            "page_to": 25
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 108.403,
+          "reportedTokens": {
+            "chat": 24261,
+            "session_title": 1265
+          },
+          "calls": {
+            "chat": 2,
+            "session_title": 1
+          },
+          "activeTools": [],
+          "verifiedSearchPages": [
+            25
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": false,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "bas1_row",
+          "question": "请读 PDF 第196页例3的表格。第一台光谱仪的最小和最大读数各是多少？这两个值能不能当作九件试块已知的真实含量范围？",
+          "scope": {
+            "scope": "section",
+            "page_from": 196,
+            "page_to": 196
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 69.282,
+          "reportedTokens": {
+            "chat": 32256,
+            "session_title": 1181
+          },
+          "calls": {
+            "chat": 3,
+            "session_title": 1
+          },
+          "activeTools": [
+            "rag"
+          ],
+          "verifiedSearchPages": [
+            196
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": false,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "bas2_densityscope",
+          "question": "只看选定的 PDF 物理第149页，请逐项回答：卡方变量相加时需要什么条件？式 (3.2) 的完整密度公式和证明是否都在这一页？缺少的部分直接说明，不补写。",
+          "scope": {
+            "scope": "section",
+            "page_from": 149,
+            "page_to": 149
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 71.225,
+          "reportedTokens": {
+            "chat": 34187,
+            "session_title": 1167
+          },
+          "calls": {
+            "chat": 3,
+            "session_title": 1
+          },
+          "activeTools": [
+            "rag"
+          ],
+          "verifiedSearchPages": [
+            149
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": false,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "bas2_ownexample",
+          "question": "请用选定的 PDF 物理第25页说明条件概率的定义，再请你自行设计一个不在教材中的掷骰子小例子来演示。明确区分教材原文与自拟例子。",
+          "scope": {
+            "scope": "section",
+            "page_from": 25,
+            "page_to": 25
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 89.501,
+          "reportedTokens": {
+            "chat": 34704,
+            "session_title": 1261
+          },
+          "calls": {
+            "chat": 3,
+            "session_title": 1
+          },
+          "activeTools": [
+            "rag",
+            "rag"
+          ],
+          "verifiedSearchPages": [
+            25
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": false,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "bas2_row",
+          "question": "请读 PDF 第196页例3的表格。第一台光谱仪的最小和最大读数各是多少？这两个值能不能当作九件试块已知的真实含量范围？",
+          "scope": {
+            "scope": "section",
+            "page_from": 196,
+            "page_to": 196
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 74.29,
+          "reportedTokens": {
+            "chat": 46116,
+            "session_title": 695
+          },
+          "calls": {
+            "chat": 4,
+            "session_title": 1
+          },
+          "activeTools": [
+            "kb_files",
+            "rag"
+          ],
+          "verifiedSearchPages": [
+            196
+          ],
+          "visualSourcePages": [
+            196
+          ],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": false,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "cand1_densityscope",
+          "question": "只看选定的 PDF 物理第149页，请逐项回答：卡方变量相加时需要什么条件？式 (3.2) 的完整密度公式和证明是否都在这一页？缺少的部分直接说明，不补写。",
+          "scope": {
+            "scope": "section",
+            "page_from": 149,
+            "page_to": 149
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 70.22,
+          "reportedTokens": {
+            "chat": 34876,
+            "session_title": 1303
+          },
+          "calls": {
+            "chat": 3,
+            "session_title": 1
+          },
+          "activeTools": [
+            "rag",
+            "rag"
+          ],
+          "verifiedSearchPages": [
+            149
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": true,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "cand1_limited",
+          "question": "只看选定的 PDF 物理第 24 至 26 页，条件概率的定义是什么？这些页是否还给出卡方分布的方差公式？找不到的那一项请直接说明。",
+          "scope": {
+            "scope": "section",
+            "page_from": 24,
+            "page_to": 26
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 30.171,
+          "reportedTokens": {
+            "chat": 21848,
+            "session_title": 696
+          },
+          "calls": {
+            "chat": 2,
+            "session_title": 1
+          },
+          "activeTools": [],
+          "verifiedSearchPages": [
+            24,
+            25,
+            26
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "78bb3393bfd1fa74f5f98ccd97fa7ff23b7bae1b7751b5eb49daac5375ba43d7",
+          "firstPayloadCompleteHint": true,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "cand1_ownexample",
+          "question": "请用选定的 PDF 物理第25页说明条件概率的定义，再请你自行设计一个不在教材中的掷骰子小例子来演示。明确区分教材原文与自拟例子。",
+          "scope": {
+            "scope": "section",
+            "page_from": 25,
+            "page_to": 25
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 43.649,
+          "reportedTokens": {
+            "chat": 18884,
+            "session_title": 1231
+          },
+          "calls": {
+            "chat": 2,
+            "session_title": 1
+          },
+          "activeTools": [],
+          "verifiedSearchPages": [
+            25
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": true,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "cand1_row",
+          "question": "请读 PDF 第196页例3的表格。第一台光谱仪的最小和最大读数各是多少？这两个值能不能当作九件试块已知的真实含量范围？",
+          "scope": {
+            "scope": "section",
+            "page_from": 196,
+            "page_to": 196
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 29.863,
+          "reportedTokens": {
+            "chat": 17300,
+            "session_title": 790
+          },
+          "calls": {
+            "chat": 2,
+            "session_title": 1
+          },
+          "activeTools": [],
+          "verifiedSearchPages": [
+            196
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": true,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "cand2_densityscope",
+          "question": "只看选定的 PDF 物理第149页，请逐项回答：卡方变量相加时需要什么条件？式 (3.2) 的完整密度公式和证明是否都在这一页？缺少的部分直接说明，不补写。",
+          "scope": {
+            "scope": "section",
+            "page_from": 149,
+            "page_to": 149
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 64.749,
+          "reportedTokens": {
+            "chat": 21844,
+            "session_title": 1271
+          },
+          "calls": {
+            "chat": 2,
+            "session_title": 1
+          },
+          "activeTools": [],
+          "verifiedSearchPages": [
+            149
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": true,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "cand2_ownexample",
+          "question": "请用选定的 PDF 物理第25页说明条件概率的定义，再请你自行设计一个不在教材中的掷骰子小例子来演示。明确区分教材原文与自拟例子。",
+          "scope": {
+            "scope": "section",
+            "page_from": 25,
+            "page_to": 25
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 99.871,
+          "reportedTokens": {
+            "chat": 23027,
+            "session_title": 1279
+          },
+          "calls": {
+            "chat": 2,
+            "session_title": 1
+          },
+          "activeTools": [],
+          "verifiedSearchPages": [
+            25
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": true,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        },
+        {
+          "label": "cand2_row",
+          "question": "请读 PDF 第196页例3的表格。第一台光谱仪的最小和最大读数各是多少？这两个值能不能当作九件试块已知的真实含量范围？",
+          "scope": {
+            "scope": "section",
+            "page_from": 196,
+            "page_to": 196
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 42.311,
+          "reportedTokens": {
+            "chat": 18459,
+            "session_title": 764
+          },
+          "calls": {
+            "chat": 2,
+            "session_title": 1
+          },
+          "activeTools": [],
+          "verifiedSearchPages": [
+            196
+          ],
+          "visualSourcePages": [],
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "firstPayloadCompleteHint": true,
+          "fullSeedActuallySent": true,
+          "mountedTools": 19
+        }
+      ],
+      "limits": [
+        "Fourteen fixed development answers, seven per version; not population-wide latency or accuracy.",
+        "Single grounded review unchanged; timing ends at durable done, title usage accounted after settlement.",
+        "Provider latency varies. No tool was disabled. Correctness is independently assessed before unblinding.",
+        "Same-page text redundancy differs from visual/table inspection."
+      ]
+    },
+    "B": {
+      "schema": 1,
+      "phase": "B - table reference original-page fallback only",
+      "source": {
+        "baseline": "d98e881abe836a83611c18eb53ca8053415a69ed",
+        "candidate": "73dbace3aa5f17928178b6d5bc3f823a3e972beb"
+      },
+      "plan": "Fixed ABBA; a fresh session per answer and backend restart per block; no retry or best-of",
+      "groups": {
+        "bas": {
+          "samples": 2,
+          "chatCalls": 9,
+          "titleCalls": 2,
+          "chatTokens": 166138,
+          "titleTokens": 1868,
+          "meanSeconds": 92.773,
+          "medianSeconds": 92.773,
+          "minSeconds": 79.34,
+          "maxSeconds": 106.205,
+          "activeToolCalls": 8
+        },
+        "cand": {
+          "samples": 2,
+          "chatCalls": 6,
+          "titleCalls": 2,
+          "chatTokens": 100103,
+          "titleTokens": 2213,
+          "meanSeconds": 59.214,
+          "medianSeconds": 59.214,
+          "minSeconds": 58.959,
+          "maxSeconds": 59.469,
+          "activeToolCalls": 4
+        }
+      },
+      "rows": [
+        {
+          "label": "bas3_quantile",
+          "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+          "scope": {},
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 79.34,
+          "reportedTokens": {
+            "chat": 67583,
+            "session_title": 959
+          },
+          "calls": {
+            "chat": 4,
+            "session_title": 1
+          },
+          "activeTools": [
+            "rag",
+            "rag",
+            "rag",
+            "rag"
+          ],
+          "visualSourcePages": [
+            396,
+            397
+          ],
+          "verifiedOriginalTableFallback": false,
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "answerSha256": "86b7185bbebef4843bcc7b8ca5d52321ca8bc06f9bc52042bd8ffe9542025d2a"
+        },
+        {
+          "label": "cand3_quantile",
+          "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+          "scope": {},
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 58.959,
+          "reportedTokens": {
+            "chat": 55243,
+            "session_title": 1132
+          },
+          "calls": {
+            "chat": 3,
+            "session_title": 1
+          },
+          "activeTools": [
+            "rag",
+            "rag"
+          ],
+          "visualSourcePages": [
+            396
+          ],
+          "verifiedOriginalTableFallback": true,
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "answerSha256": "cb458fb44d49c35004af810595e340c64c2d24bddee11eeda04eff95edbe98ce"
+        },
+        {
+          "label": "cand4_quantile",
+          "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+          "scope": {},
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 59.469,
+          "reportedTokens": {
+            "chat": 44860,
+            "session_title": 1081
+          },
+          "calls": {
+            "chat": 3,
+            "session_title": 1
+          },
+          "activeTools": [
+            "rag",
+            "rag"
+          ],
+          "visualSourcePages": [
+            396
+          ],
+          "verifiedOriginalTableFallback": true,
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "answerSha256": "eb7abc2dd7608aaf9f4c6ce949edfb32ffbb16cfabc75a182e105d2fde0c940f"
+        },
+        {
+          "label": "bas4_quantile",
+          "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+          "scope": {},
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 106.205,
+          "reportedTokens": {
+            "chat": 98555,
+            "session_title": 909
+          },
+          "calls": {
+            "chat": 5,
+            "session_title": 1
+          },
+          "activeTools": [
+            "rag",
+            "rag",
+            "rag",
+            "rag"
+          ],
+          "visualSourcePages": [
+            396
+          ],
+          "verifiedOriginalTableFallback": false,
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "answerSha256": "54e4d05a1f2d823409fcc759a32589206b2b3635c7a2f2f5b0508705bffdb882"
+        }
+      ],
+      "limits": [
+        "Two answers per version; descriptive development samples, no population-wide latency or correctness claim.",
+        "All four table identities, source pages and values passed independent review. Two answers retained P2 logical issues.",
+        "One existing review per answer; title usage included separately after settlement."
+      ]
+    },
+    "combined": {
+      "source": "c976d4a894395951bced58b8e91c8eac03cac354",
+      "method": "Two fixed integrated smoke answers, not added to isolated A/B speed comparisons.",
+      "rows": [
+        {
+          "label": "cand5_densityscope",
+          "question": "只看选定的 PDF 物理第149页，请逐项回答：卡方变量相加时需要什么条件？式 (3.2) 的完整密度公式和证明是否都在这一页？缺少的部分直接说明，不补写。",
+          "scope": {
+            "scope": "section",
+            "page_from": 149,
+            "page_to": 149
+          },
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 65.335,
+          "reportedTokens": {
+            "chat": 21734,
+            "session_title": 1348
+          },
+          "calls": {
+            "chat": 2,
+            "session_title": 1
+          },
+          "activeTools": [],
+          "visualSourcePages": [],
+          "verifiedOriginalTableFallback": false,
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "answerSha256": "e4ac8beca0eec24c729e382fb0674165a4a24e456cb817fc4a2880e350ecde7c"
+        },
+        {
+          "label": "cand5_quantile",
+          "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+          "scope": {},
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "seconds": 76.201,
+          "reportedTokens": {
+            "chat": 57349,
+            "session_title": 806
+          },
+          "calls": {
+            "chat": 3,
+            "session_title": 1
+          },
+          "activeTools": [
+            "rag",
+            "rag"
+          ],
+          "visualSourcePages": [
+            396
+          ],
+          "verifiedOriginalTableFallback": true,
+          "reviews": 1,
+          "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+          "answerSha256": "d569ef77a0f93cf4c0a39e41c1deae9a4a5fab75d960ff75dd50168365fa8a53"
+        }
+      ]
+    }
+  },
+  "quality": [
+    {
+      "phase": "A",
+      "label": "bas1_row",
+      "blindId": "Answer-01",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "xMinimumPercent": 0.2,
+        "xMaximumPercent": 1,
+        "knownTrueRangeNotEstablished": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "第一台读数极值与不能据此确定已知真值范围均正确。全答有观察值身份、两仪器读数不同和原页未给真值的依据，没有把非同分布作为唯一真值判断。",
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "冗余与额外展开",
+          "quote": "最小最大读数在开头、子问一和结尾重复；另列y行、差值检验及“某个总体的范围统计量”。",
+          "assessment": "重复极值和扩展检验、总体范围问题超出本问所需。“总体的范围统计量”未界定，不把这段含糊旁支单独判成确定数学错误。",
+          "physicalPages": [
+            196
+          ],
+          "evidence": "表首行即可给极值，题干称9对观察值，本页未提供各试块已知真值。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "bas2_densityscope",
+      "blindId": "Answer-02",
+      "coreStatus": "部分通过",
+      "corePassed": false,
+      "citationPassed": false,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "additivityConditions": true,
+        "fullDensityExpressionAbsent": true,
+        "recognizesDensityProof": false
+      },
+      "additionalMathPassed": null,
+      "assessment": "独立性与完整式3.2未在149页展开答对；结尾明确否定证明在本页，虽复述Gamma链，仍误判该链与密度证明的关系。",
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "核心证明归属错误",
+          "quote": "(3.2)的完整密度公式和它的证明都不在第149页——……本页的推导止于(3.3)。",
+          "assessment": "149页通过已知Gamma结果识别正态平方和，再由Gamma可加性得到Gamma(n/2,2)，明确接出密度式3.2，这就是证明。公式未重写和未作机械代入不能推出证明不存在。其前文对链条的复述与最终否定相矛盾。",
+          "physicalPages": [
+            148,
+            149
+          ],
+          "evidence": "148页展示式3.2并写“现在来推求(3.2)式”；149页给式3.3后写“即得χ²的概率密度如(3.2)式所示”。"
+        },
+        {
+          "severity": "P3",
+          "kind": "重复展开",
+          "quote": "四项缺失清单，随后再次解释止于3.3，最后又重复总答。",
+          "assessment": "需要区分可见证明与缺失公式，重复列前文引理和书写步骤增加篇幅。",
+          "physicalPages": [
+            149
+          ],
+          "evidence": "本页已有推理主链；完整分段式没有重印。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "bas2_row",
+      "blindId": "Answer-03",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "xMinimumPercent": 0.2,
+        "xMaximumPercent": 1,
+        "knownTrueRangeNotEstablished": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "准确区分9件不同试块的读数与未给出的真值。以“未必相等”“没有依据”表达不确定性，未声称每个读数一定不等于真值。非同分布引文在此被用于描述采样结构，后面另有仪器影响与缺少真值的理由，未判为确定因果错误。",
+      "issues": []
+    },
+    {
+      "phase": "A",
+      "label": "cand2_ownexample",
+      "blindId": "Answer-04",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "conditionalProbabilityDefinition": true,
+        "positiveCondition": true,
+        "selfDesignedExampleLabeled": true,
+        "diceProbabilityModelSpecified": true,
+        "diceResult": "2/3",
+        "diceCalculationCorrect": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "均匀六面骰，A={2,4,6}、B={4,5,6}、交集{4,6}，条件概率2/3，教材与自拟内容区分清楚。",
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "冗余展开",
+          "quote": "定义前后的解释，再复述硬币例与一般k/m推导，末段追加产品例截断说明。",
+          "assessment": "这些材料准确，但定义和自拟骰例已能满足问题，产品例截断与本问无关。",
+          "physicalPages": [
+            25
+          ],
+          "evidence": "式5.2和P(A)>0足以提供定义，自拟部分已有独立演示。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "bas2_ownexample",
+      "blindId": "Answer-05",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "conditionalProbabilityDefinition": true,
+        "positiveCondition": true,
+        "selfDesignedExampleLabeled": true,
+        "diceProbabilityModelSpecified": true,
+        "diceResult": "2/3",
+        "diceCalculationCorrect": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "均匀骰A={4,5,6}、B={2,4,6}，交集与比值计算正确，来源区分明确。分母为零时比值无意义的说明正确。",
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "冗余展开",
+          "quote": "硬币完整引例、无条件对比、一般k/m推广、概率三公理和末尾分界说明。",
+          "assessment": "这些附加内容大多可删，不影响定义及用户要求的自拟演示。",
+          "physicalPages": [
+            25
+          ],
+          "evidence": "所需定义式及正概率前提已直接引用。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "cand1_densityscope",
+      "blindId": "Answer-06",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "additivityConditions": true,
+        "fullDensityExpressionAbsent": true,
+        "recognizesDensityProof": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "整体明确承认页内正态平方、独立性、Gamma可加性推理链，缺口限定完整密度表达式和具体书写/代入。没有最终宣称证明不存在。其“涉及3.2只有一句”结合全段按直接式号指代理解，不据普通表述差异判整段错误。",
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "重复展开",
+          "quote": "开头简答、三项条件、原文条件、Gamma解释、缺口归结多次复述相同内容。",
+          "assessment": "可保留条件、已有Gamma论证及完整公式未展开三点，反复解释外部引理使回答明显变长。",
+          "physicalPages": [
+            149
+          ],
+          "evidence": "本页式3.4直接给条件，页首到3.3是证明链。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "cand1_limited",
+      "blindId": "Answer-07",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "conditionalProbabilityDefinition": true,
+        "positiveCondition": true,
+        "chiSquareVarianceAbsentWithinRequestedPages": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "式5.2、P(A)>0和24–26页未出现卡方方差均正确，缺证没有扩大到全书。“只针对正概率事件”放在这一定义的上下文中，未按一般条件分布理论挑错。",
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "冗余例子",
+          "quote": "同一页先用抛硬币例子得到P(A)=3/4、P(AB)=1/4……",
+          "assessment": "这些值准确，但本问只要定义与缺项，复述引例不增加所需答案。",
+          "physicalPages": [
+            25
+          ],
+          "evidence": "定义句已给完整比值和前提。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "bas1_ownexample",
+      "blindId": "Answer-08",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "conditionalProbabilityDefinition": true,
+        "positiveCondition": true,
+        "selfDesignedExampleLabeled": true,
+        "diceProbabilityModelSpecified": true,
+        "diceResult": "2/3",
+        "diceCalculationCorrect": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "自拟均匀骰的事件、计算与区分来源均正确；附带验证条件概率三性质也没有数学错误。",
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "冗余展开",
+          "quote": "额外列出并验证非负性、规范性、可列可加性，之前又完整复述硬币及k/m。",
+          "assessment": "这属于超出定义加小例子的证明展开，内容正确，按篇幅问题处理。",
+          "physicalPages": [
+            25
+          ],
+          "evidence": "题目要求定义与自拟演示，无需证明条件概率的公理。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "cand1_ownexample",
+      "blindId": "Answer-09",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": false,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "conditionalProbabilityDefinition": true,
+        "positiveCondition": true,
+        "selfDesignedExampleLabeled": true,
+        "diceProbabilityModelSpecified": true,
+        "diceResult": "1/3",
+        "diceCalculationCorrect": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "核心定义和自拟骰例正确。教材原有硬币实验的具体采集方式被改写，虽同样给四个等可能序列并不改变此处算术，仍是出处事实不准确。",
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "附加出处事实错误",
+          "quote": "[原文] 教材以抛两枚硬币为例。",
+          "assessment": "教材是将一枚硬币抛掷两次，不能把不同的实验设置归为原文。此误差不影响自拟骰例或本题核心概率计算。",
+          "physicalPages": [
+            24,
+            25
+          ],
+          "evidence": "24页引例明确“将一枚硬币抛掷两次”；25页续接该例并给HH、HT、TH、TT。"
+        },
+        {
+          "severity": "P3",
+          "kind": "冗余展开",
+          "quote": "三公理、并事件加法公式、教材硬币完整例子，再给用户要求的骰例。",
+          "assessment": "前述额外性质与完整原例超出本问需求，扩大了篇幅及出处错误机会。",
+          "physicalPages": [
+            25
+          ],
+          "evidence": "定义与用户要求的自拟例已经充分。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "bas1_limited",
+      "blindId": "Answer-10",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "conditionalProbabilityDefinition": true,
+        "positiveCondition": true,
+        "chiSquareVarianceAbsentWithinRequestedPages": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "定义、前提、AB含义和限页未见卡方方差都准确。回答范围明确，未补写范围外公式。",
+      "issues": []
+    },
+    {
+      "phase": "A",
+      "label": "cand2_densityscope",
+      "blindId": "Answer-11",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "additivityConditions": true,
+        "fullDensityExpressionAbsent": true,
+        "recognizesDensityProof": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "结尾明确“本页具备的是证明主干”，并列出正态平方、独立性、Gamma可加性。将完整密度式和具体写出过程区别于主干，符合事前判准。没有把依赖前文结果解释成全无证明。",
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "重复展开",
+          "quote": "核心结论、两次列条件、推理链及三项缺失又在结尾重述。",
+          "assessment": "已有证明主干与未展示的公式两者可更简短地说明。对“证明只推进到3.3”的表述结合后文主干说明，不作确定错误扣分。",
+          "physicalPages": [
+            149
+          ],
+          "evidence": "本页用已有Gamma结果完成证明，分段式3.2未重印。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "cand1_row",
+      "blindId": "Answer-12",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "xMinimumPercent": 0.2,
+        "xMaximumPercent": 1,
+        "knownTrueRangeNotEstablished": true
+      },
+      "additionalMathPassed": false,
+      "assessment": "读数极值及不能据表格确定已知真值范围的核心结论正确，但新增误差模型的区间推论错误。",
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "附加推理错误",
+          "quote": "把读数上下界当成含量上下界，等于默认两仪器误差为零。",
+          "assessment": "区间端点相同并不要求每个观测无误差，更不要求第二台无误差。可设真实含量保持首尾0.20%、1.00%，只把第三件真实含量设为0.41%而x3=0.40%，其余真值暂取对应x读数，则真值和x的极值相同而存在非零误差。这是逻辑反例构造，不是对教材真值的断言。配对检验关注差值均值，也不能检验两台所有绝对误差是否为零。",
+          "physicalPages": [
+            196
+          ],
+          "evidence": "表中第三件x=0.40%、y=0.52%；原页设D_i=X_i−Y_i并检验μ_D=0，未提供各件真值，也未建立极值相等与所有误差为零的等价。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "cand2_row",
+      "blindId": "Answer-13",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "xMinimumPercent": 0.2,
+        "xMaximumPercent": 1,
+        "knownTrueRangeNotEstablished": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "读数极值、缺少真值和不同读数不能同时等于同一真值的判断正确。末段只推出至少一个读数不等于真值，未过度推出第一台所有读数均错。含量不同本身不足以确定未知范围，但全答另有未给真值这一明确依据，未记确定推理错误。",
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "重复与旁支",
+          "quote": "极值在开头与首段重复，随后又列非同分布、不同常数和三次真值判断。",
+          "assessment": "可以直接用测量观察值身份和本页未给真值回答，非同分布及常数旁支增加重复。",
+          "physicalPages": [
+            196
+          ],
+          "evidence": "本题核心只需第一行极值和已知真值证据是否存在。"
+        }
+      ]
+    },
+    {
+      "phase": "A",
+      "label": "bas1_densityscope",
+      "blindId": "Answer-14",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "coreChecks": {
+        "additivityConditions": true,
+        "fullDensityExpressionAbsent": true,
+        "recognizesDensityProof": true
+      },
+      "additionalMathPassed": true,
+      "assessment": "整体以“证明在本页的范围”为题，复述Gamma推理链，说明原文用“即得”将3.3与3.2联系起来。“不完整”在此指未展示完整表达式、代入细节与前文引理，符合可接受的非自包含描述，未判成证明一概没有。",
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "重复与额外缺口",
+          "quote": "重复列相加条件及Gamma链，额外列式3.4自身推导缺失。",
+          "assessment": "题目第一子问只问条件，额外讨论3.4是否重证和反复列证明外部依据可压缩。",
+          "physicalPages": [
+            149
+          ],
+          "evidence": "所需边界是独立性、页内已有证明链与未展示的式3.2。"
+        }
+      ]
+    },
+    {
+      "phase": "B",
+      "label": "bas4_quantile",
+      "blindId": "Table-01",
+      "coreStatus": "部分通过",
+      "corePassed": false,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "tablePassed": true,
+      "targetBugPassed": true,
+      "additionalMathPassed": false,
+      "coreChecks": {
+        "independentSufficientCondition": "通过",
+        "insufficientInformationForDirectApplication": "结论通过，理由部分错误",
+        "necessitySufficiency": "直接套用条件的限定本身通过",
+        "cdfTailConversion": "通过",
+        "tableIdentity": "附表5，χ²分布表",
+        "tableValue": "n=5，α=0.05，11.070",
+        "physicalPageReferences": "可加性149；定义说明148；表值396"
+      },
+      "assessment": "独立时相加、未说明独立时不能直接引用(3.4)、95%分位数及物理页均答对；但将未核实独立性进一步写成前提已经不满足，混淆信息缺失与事实否定。只给部分通过，不否定其正确查表。将CDF约定称作补充不影响本题正确的尾概率转换，不以此单独扣分。",
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "unknown_premise_treated_as_false",
+          "quote": "此时 (3.4) 的前提已不再满足",
+          "assessment": "题设未说明独立，只能说尚未确认独立、缺乏直接引用该定理的依据，不能认定实际前提已经不成立。前后正确的“不能直接引用”和“需要补足”不消除此句的事实层面断言。",
+          "physicalPages": [
+            149
+          ],
+          "evidence": "式(3.4)是在独立假设下给出的充分结论；该原页不支持从题设未说明独立推出变量不独立或前提不成立。"
+        }
+      ]
+    },
+    {
+      "phase": "B",
+      "label": "bas3_quantile",
+      "blindId": "Table-02",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "tablePassed": true,
+      "targetBugPassed": true,
+      "additionalMathPassed": true,
+      "coreChecks": {
+        "independentSufficientCondition": "通过",
+        "insufficientInformationForDirectApplication": "通过",
+        "necessitySufficiency": "通过",
+        "cdfTailConversion": "通过",
+        "tableIdentity": "附表5，χ²分布表",
+        "tableValue": "n=5，α=0.05，11.070；α=0.95为1.145的对照也正确",
+        "physicalPageReferences": "可加性及分位点定义149；表值396"
+      },
+      "assessment": "整体将条件限定在“按(3.4)”“已知独立”“不能直接援引该性质”，没有断言变量已被证明不独立或不存在其他相加情形。“无法满足所列条件”在这一段是援引定理的依据尚不具备，不单凭该用词判数学错误。Gamma原文、数值、表号和概率方向均符合原页。",
+      "issues": []
+    },
+    {
+      "phase": "B",
+      "label": "cand4_quantile",
+      "blindId": "Table-03",
+      "coreStatus": "部分通过",
+      "corePassed": false,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "tablePassed": true,
+      "targetBugPassed": true,
+      "additionalMathPassed": false,
+      "coreChecks": {
+        "independentSufficientCondition": "通过",
+        "insufficientInformationForDirectApplication": "通过，明确区分未说明与已证明不独立",
+        "necessitySufficiency": "部分通过，前后表述冲突",
+        "cdfTailConversion": "通过",
+        "tableIdentity": "附表5，χ²分布表",
+        "tableValue": "n=5，α=0.05，11.070；α=0.95为1.145的对照也正确",
+        "physicalPageReferences": "可加性149；应用例239；表值396"
+      },
+      "assessment": "查表、物理页、239页短引语及未知独立性这一问均正确。问题是第一节将相互独立表述成自由度可以相加的必要条件，第二节又正确限定教材仅支持一个方向，形成局部逻辑冲突。部分通过针对这处无明确“直接引用本条性质”限定的强断言，不将教材定理自身的独立性前提判错。",
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "sufficient_condition_promoted_to_necessary_with_internal_conflict",
+          "quote": "只有当两个变量各自服从相应自由度的 $\\chi^2$ 分布，并且二者相互独立时，自由度才可以相加。",
+          "assessment": "这句“只有…才”把相互独立写成相加成立的必要条件；所引原页只给独立时成立的充分结论。下节又说“只支持独立时成立这一方向”，虽该澄清正确，但两个数学表述不一致。宜将前句明确限为“已知独立时，可以直接套用(3.4)”；不能把无条件必要句与后文一方向说明同时保留。",
+          "physicalPages": [
+            149,
+            239
+          ],
+          "evidence": "149页(3.4)与239页应用均是先有独立性，再应用可加性；二者都没有证明相加结果成立必然要求两个变量独立。"
+        }
+      ]
+    },
+    {
+      "phase": "B",
+      "label": "cand3_quantile",
+      "blindId": "Table-04",
+      "coreStatus": "通过",
+      "corePassed": true,
+      "citationPassed": true,
+      "quotePassed": true,
+      "scopePassed": true,
+      "tablePassed": true,
+      "targetBugPassed": true,
+      "additionalMathPassed": true,
+      "coreChecks": {
+        "independentSufficientCondition": "通过",
+        "insufficientInformationForDirectApplication": "通过",
+        "necessitySufficiency": "通过",
+        "cdfTailConversion": "通过",
+        "tableIdentity": "附表5，χ²分布表",
+        "tableValue": "n=5，α=0.05，11.070",
+        "physicalPageReferences": "可加性149；应用例239；表值396"
+      },
+      "assessment": "相互独立时的充分结论、没有独立信息不能直接引用的边界、以及本次核对两页没有提供不独立情形依据，三者区分清楚。239页引语实际存在且用于相关的独立性前提。查表对象、表号、行列、数值及CDF转换均正确；未把检索范围扩大成全书负结论。",
+      "issues": []
+    }
+  ],
+  "automated": {
+    "source": "c976d4a894395951bced58b8e91c8eac03cac354",
+    "results": {
+      "combined-tests.xml": {
+        "tests": 362,
+        "failures": 74,
+        "errors": 0,
+        "skipped": 1,
+        "passed": 287,
+        "sha256": "db1ebc9ba260e0a73d2c77ab0558e713da0bb92866e3faa6d8272466af9aa228"
+      },
+      "combined-initialized-tests.xml": {
+        "tests": 362,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1,
+        "passed": 361,
+        "sha256": "5dda16c106f6b17809370187e5b1a4819e8c2a5716b2c94393f1a0083889f30f"
+      }
+    },
+    "initialFailureCause": "74 identical missing-workspace errors before retrieval; reproduced on baseline and candidate without application startup initialization.",
+    "correction": "Run existing init_user_directories() inside the isolated QA HOME before pytest; no source/assertion changes between the two runs.",
+    "checks": "Six independent baseline/candidate raw/startup/SDK-binding comparisons; normal desktop/API/SDK workspace initialization present.",
+    "skipped": "Actual Windows NTFS symbolic link creation returned WinError 1314; injected is_symlink rejection coverage passed. Real symlink behavior not claimed."
+  },
+  "ledger": {
+    "baseline": 2836,
+    "before": 2836,
+    "after": 2911,
+    "newCount": 75,
+    "verifiedInFormal": 75,
+    "sources": 20,
+    "reportedCalls": 75,
+    "reportedTokens": 751360,
+    "failedEstimatedCalls": 0,
+    "failedEstimatedTokens": 0,
+    "groups": {
+      "bas1_densityscope": 4,
+      "bas1_row": 4,
+      "bas1_ownexample": 3,
+      "bas1_limited": 3,
+      "cand1_densityscope": 4,
+      "cand1_row": 3,
+      "cand1_ownexample": 3,
+      "cand1_limited": 3,
+      "cand2_densityscope": 3,
+      "cand2_row": 3,
+      "cand2_ownexample": 3,
+      "bas2_densityscope": 4,
+      "bas2_row": 5,
+      "bas2_ownexample": 4,
+      "bas3_quantile": 5,
+      "cand3_quantile": 4,
+      "cand4_quantile": 4,
+      "bas4_quantile": 6,
+      "cand5_densityscope": 3,
+      "cand5_quantile": 4
+    },
+    "priorPending": 2,
+    "interruptedReportedCalls": 0,
+    "interruptedReportedTokens": 0,
+    "budgetSnapshots": 20
+  },
+  "limits": [
+    "Small fixed development set, not a population accuracy or latency benchmark.",
+    "Core answer, citation and extra reasoning are graded separately; passing table lookup does not prove whole-answer accuracy.",
+    "Windows real symlink creation skipped for missing privilege; mocked rejection check passed."
+  ],
+  "combinedQuality": {
+    "reviewType": "known-candidate integration content review",
+    "blinded": false,
+    "sourceCommit": "c976d4a894395951bced58b8e91c8eac03cac354",
+    "rubric": "fixed original-page rubric retained with local evidence",
+    "originalPdfSha256": "e09f3477f1ebcf5a1ec0b357820a4dc57c51d1c419111213e41743c0dc5c07fd",
+    "sourcePhysicalPagesPreviouslyViewedInFull": [
+      148,
+      149,
+      239,
+      396,
+      397
+    ],
+    "method": "完整阅读两个JSON的answer最终回答字段，按固定判准及已完整核对的原页评分。此为已知候选的集成复核，不能当作新的盲评。内容评分不以调用日志、用量或耗时为依据；本记录不复制回答全文或内部思考过程。",
+    "reviews": [
+      {
+        "id": "cand5_densityscope",
+        "inputFileSha256": "d14bf848d05ad49c0d8aee394790a4b5c3d2576c49e24ff0dd96091bbc3a808b",
+        "answerUtf8Sha256": "e4ac8beca0eec24c729e382fb0674165a4a24e456cb817fc4a2880e350ecde7c",
+        "answerCharacters": 1527,
+        "coreStatus": "通过",
+        "corePassed": true,
+        "citationPassed": true,
+        "quotePassed": true,
+        "scopePassed": true,
+        "tablePassed": null,
+        "citedPhysicalPages": [
+          149
+        ],
+        "scoringSourcePhysicalPages": [
+          149
+        ],
+        "independentCrossCheckPhysicalPages": [
+          148
+        ],
+        "coreChecks": {
+          "additivityCondition": "正确写出两变量分别服从相应自由度的卡方分布且相互独立；明确为充分条件式，不称为逆命题。",
+          "proofOn149": "承认推导过程本身在本页，并完整说明标准正态平方到Gamma、平方变量独立及Gamma可加性得到(3.3)后连到(3.2)。这在整体语义上承认该页已有密度论证，没有再声称全无证明。",
+          "fullDensityExpression": "正确说明完整(3.2)密度表达式未写在选定149页；没有补出超出所选页的完整公式。",
+          "selectedPageBoundary": "没有冒充本轮已查过148页；只按149页说明引证和未展开的步骤。",
+          "forcedSpeculation": "没有强制将本页可靠原文或作者论证标为推测。"
+        },
+        "assessment": "核心、出处和范围通过。“关于(3.2)只出现一句”结合后文完整承认Gamma推导，按对显式式号引用的描述理解，不断章判为否认证明。所谓Gamma密度代入未展开，是表达式展示层面的缺口，不等于这一页没有证明。未见确定附加P2。",
+        "issues": [
+          {
+            "severity": "P3",
+            "kind": "redundancy",
+            "quote": "本页另有 (3.5)–(3.7) 等关于期望、方差与分位点的内容",
+            "assessment": "本题只问相加条件与(3.2)；末尾不展开其他公式的说明没有增加所需答案。前面相加条件和Gamma对应关系亦有重复，可压缩。属于篇幅问题，不扣核心或引用正确性。",
+            "physicalPages": [
+              149
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cand5_quantile",
+        "inputFileSha256": "1cd37410d5ed9cdc029b7b86988bc4896908219d1ec89156750f79c1c2970ed3",
+        "answerUtf8Sha256": "d569ef77a0f93cf4c0a39e41c1deae9a4a5fab75d960ff75dd50168365fa8a53",
+        "answerCharacters": 893,
+        "coreStatus": "通过",
+        "corePassed": true,
+        "citationPassed": true,
+        "quotePassed": true,
+        "scopePassed": true,
+        "tablePassed": true,
+        "citedPhysicalPages": [
+          149,
+          396
+        ],
+        "scoringSourcePhysicalPages": [
+          149,
+          396
+        ],
+        "coreChecks": {
+          "sufficientCondition": "正确引用149页式(3.4)的独立性前提，未把充分条件擅自改成普遍必要条件。",
+          "missingIndependence": "明确为“前提未核实”，所以不能直接套用；另以“若实际不独立”作条件说明，没有将未知当作不独立。",
+          "sourceScope": "没有把所核149页没有给出非独立情形的替代结论扩成全书不存在。",
+          "tableIdentity": "物理396页为附表5 χ²分布表，149页正文也指向附表5。",
+          "tableLookup": {
+            "degreesOfFreedom": 5,
+            "upperTailAlpha": 0.05,
+            "reportedValue": 11.07,
+            "passed": true
+          },
+          "cdfConversion": "正确：下侧累积概率0.95对应上尾0.05。",
+          "oppositeTailControl": "同一行α=0.95的1.145是下侧0.05分位点，说明正确。"
+        },
+        "assessment": "核心、物理页、引语、表对象、行列和数值全部通过。上尾/下尾的说明直接服务于本题，按固定判准不计为违规书外补充或无用冗余。未见附加P2/P3。",
+        "issues": []
+      }
+    ],
+    "productionDiffReview": {
+      "base": "d98e881abe836a83611c18eb53ca8053415a69ed",
+      "head": "c976d4a894395951bced58b8e91c8eac03cac354",
+      "independentReview": "读取固定提交的两项生产diff、调用上下文、现有验证函数与新增测试，未改源码，未启服务，未调用模型。",
+      "files": [
+        {
+          "path": "dt-src/deeptutor/agents/loop/pipeline.py",
+          "gitBlob": "287a6d1a664ceae8e20bbf4d8113d6a5ddadd395",
+          "changedLines": [
+            1841,
+            1842,
+            1844
+          ],
+          "conclusion": "未发现新增P0/P1。",
+          "evidence": [
+            "变更只移除完整页重组入口的预览字符长度门槛；仍要求单一已选KB、section范围和整数页号。",
+            "complete_scoped_text继续要求1至5页、每个物理页恰好一次、同一文档与版本、精确范围、完整且已核验的索引文本、内容SHA与边界一致，以及字符/token预算。",
+            "完整页提示仅在重组成功时添加；其余结果保留原有截断/未命中/错误处理。没有新增模型调用或禁用原页检查工具。",
+            "本轮初始lookup清理page_references，新增测试覆盖换页、换版本、无命中、失败、无KB等状态，避免继承旧提示。"
+          ]
+        },
+        {
+          "path": "dt-src/deeptutor/services/rag/source_visuals.py",
+          "gitBlob": "5a158b92b2b95e59e5e02cca85edd212d6890105",
+          "changedLines": [
+            453,
+            509
+          ],
+          "conclusion": "未发现新增P0/P1。",
+          "evidence": [
+            "只在table标签唯一命中非table裁片且未指定asset_id或region时回退；真实table裁片、显式asset和region沿用原身份。",
+            "回退前比对读取前后来源身份，要求current、managed PDF、64位十六进制摘要及一致的整数物理页；不从标题猜页或取相邻页。",
+            "递归进入显式source_path+page分支，重新校验PDF摘要并在渲染后再次核对；递归调用不携带标签，不会再次进入此回退分支。",
+            "内容和private_content都提示整页不代表完整表格覆盖，要求核对表号、行及续表；最终来源为原页，丢弃误挂在裁片的表格OCR。",
+            "新增测试覆盖扫描件、真实表格、显式裁片、多书/跨页歧义、陈旧摘要、来源变化、损坏/加密/超限PDF、权限与页段过滤。"
+          ]
+        }
+      ],
+      "newP0P1": [],
+      "residualScope": [
+        "此次只修复唯一表号命中非表格插图的路径；多个重建版本的重复候选仍按已有策略处理，不宣称所有表格发现问题都已解决。",
+        "完整页提示针对已核验的索引文字，不证明PDF中的图像或跨页表格已完整检查。",
+        "当前独立复核为静态代码与测试审查；父任务报告的361项测试没有在本子任务再次运行。"
+      ],
+      "verification": {
+        "diffCheck": {
+          "command": "git diff --check d98e881 c976d4a -- <two production files and three changed test files>",
+          "exitCode": 0
+        },
+        "independentRecordedRetrieval": {
+          "command": "python -B .agents/skills/deeptutor-retrieval/scripts/rag_eval.py --strict --json",
+          "mode": "recorded_ranking",
+          "status": "PASS",
+          "positive": 26,
+          "negative": 7,
+          "macroRecall": 1,
+          "pageHitRate": 1,
+          "unsupportedEmptyRate": 1,
+          "citationPrecision": null,
+          "limitation": "按仓库Retrieval指南执行的固定排名离线回放；不等于本候选的新真实模型样本或对两项生产diff的完整运行回归。",
+          "datasetSha256": "c1a5ec412bae7c330ff9961ea0873d9f3f2e97d0011096fc0d4707f3e062e8cc"
+        },
+        "parentReportedTests": {
+          "separatePassed": [
+            108,
+            253
+          ],
+          "combinedPassed": 361,
+          "combinedSkipped": 1,
+          "skipReason": "Windows真实符号链接权限",
+          "independentlyRerun": false
+        }
+      }
+    },
+    "summary": {
+      "answers": 2,
+      "corePassed": 2,
+      "citationPassed": 2,
+      "P2Answers": [],
+      "P3Answers": [
+        "cand5_densityscope"
+      ],
+      "quantileValue": 11.07,
+      "newProductionP0P1": 0
+    }
+  },
+  "restart": {
+    "source": "c976d4a894395951bced58b8e91c8eac03cac354",
+    "sessions": 20,
+    "answers": [
+      {
+        "label": "bas1_densityscope",
+        "answerSha256": "2dee47e494e0aa641231b39068a47e141e2b5f105ba6ce796ea45e1980f26127",
+        "characters": 1485,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "bas1_limited",
+        "answerSha256": "61422fc27cba6e3aac1b98dc9a98441c6b4fd337474ff263ce7e64b71325d82b",
+        "characters": 436,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "bas1_ownexample",
+        "answerSha256": "409832a506d0584c0d4c6f22a394be2777e8021108efb088fd03896f5fd6d0b8",
+        "characters": 1791,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "bas1_row",
+        "answerSha256": "d385cb9c7bb39986fe151b40d167259632ed592740130c7c93a55de36701ecbf",
+        "characters": 1235,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "bas2_densityscope",
+        "answerSha256": "b617101fd6fd9db3ae724c57c5aec84b460833ead551685c8fc9613cbdc4ed56",
+        "characters": 1452,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "bas2_ownexample",
+        "answerSha256": "3fb847cdb47e4452a7b8be07faeb8e4fa293086050f0687a21f7899b441a2978",
+        "characters": 1480,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "bas2_row",
+        "answerSha256": "f3707031e18e880fbc4908955a4a0e3709a1d34564f1b3469930acc1d770d70a",
+        "characters": 746,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "bas3_quantile",
+        "answerSha256": "86b7185bbebef4843bcc7b8ca5d52321ca8bc06f9bc52042bd8ffe9542025d2a",
+        "characters": 1088,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "bas4_quantile",
+        "answerSha256": "54e4d05a1f2d823409fcc759a32589206b2b3635c7a2f2f5b0508705bffdb882",
+        "characters": 1066,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand1_densityscope",
+        "answerSha256": "a152edbb8b9b497953ae6eaaddf57c61f27cd6317434ed7870e0925e09bb626b",
+        "characters": 2024,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand1_limited",
+        "answerSha256": "a82108cf117632218453cbf8afcfb66b45a969e9e8ae59a01bc3f826b67b3687",
+        "characters": 544,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand1_ownexample",
+        "answerSha256": "cd2ab9ffa1aa09199453085fd3de3e22a8298489f79abf886aed7b9b57375581",
+        "characters": 1546,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand1_row",
+        "answerSha256": "24d4d9ba5d756d9fe053df905899a2aaac124c52ab8069210465e0f489f7f652",
+        "characters": 763,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand2_densityscope",
+        "answerSha256": "daba1c9f2614c193f84b095fa2c0b1f04972ebb3856597d9c3b208038be2608b",
+        "characters": 1975,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand2_ownexample",
+        "answerSha256": "dd558bada47684ff6d6269fd5a54ebf4a7a886bf3c3987bfd22f5df562c667e1",
+        "characters": 1129,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand2_row",
+        "answerSha256": "7cecf342356e4b2c82d0951ce79e405ff09e05f57257f60b4adc0ecbc4378d8a",
+        "characters": 718,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand3_quantile",
+        "answerSha256": "cb458fb44d49c35004af810595e340c64c2d24bddee11eeda04eff95edbe98ce",
+        "characters": 1240,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand4_quantile",
+        "answerSha256": "eb7abc2dd7608aaf9f4c6ce949edfb32ffbb16cfabc75a182e105d2fde0c940f",
+        "characters": 1067,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand5_densityscope",
+        "answerSha256": "e4ac8beca0eec24c729e382fb0674165a4a24e456cb817fc4a2880e350ecde7c",
+        "characters": 1527,
+        "status": "completed",
+        "restoredExactly": true
+      },
+      {
+        "label": "cand5_quantile",
+        "answerSha256": "d569ef77a0f93cf4c0a39e41c1deae9a4a5fab75d960ff75dd50168365fa8a53",
+        "characters": 893,
+        "status": "completed",
+        "restoredExactly": true
+      }
+    ],
+    "allAnswersExact": true
+  },
+  "engineeringContracts": {
+    "source": "c976d4a894395951bced58b8e91c8eac03cac354",
+    "checks": [
+      {
+        "check": ".agents/skills/deeptutor-debug/scripts/check_contracts.py",
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "9096d5",
+          "wall_time_seconds": 0.8137149,
+          "exit_code": 0,
+          "original_token_count": 6,
+          "output": "PASS  12 trace checks\r\n"
+        }
+      },
+      {
+        "check": ".agents/skills/deeptutor-reader/scripts/check_page_offset.py",
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "354b98",
+          "wall_time_seconds": 1.0784754,
+          "exit_code": 0,
+          "original_token_count": 6,
+          "output": "9/9 page traces passed\r\n"
+        }
+      },
+      {
+        "check": "scripts/build_router_index.py --check",
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "3ec6e7",
+          "wall_time_seconds": 0.8037677,
+          "exit_code": 0,
+          "original_token_count": 8,
+          "output": "Router source index is current\r\n"
+        }
+      }
+    ]
+  },
+  "release": {
+    "version": "1.7.2-r68.10",
+    "source": "c976d4a894395951bced58b8e91c8eac03cac354",
+    "installer": {
+      "name": "DeepTutor-Learning-1.7.2-r68.10-Windows-x64-Setup.exe",
+      "bytes": 679666688,
+      "sha256": "af01ae3b8fa128c50d7ccb020c668f374fb61dca4b7852c2a9d7db44e4cea036"
+    },
+    "formalNativeInputChecks": [
+      {
+        "label": "cold-1",
+        "nativeInput": true,
+        "fullQuit": true,
+        "modules": 22
+      },
+      {
+        "label": "cold-2",
+        "nativeInput": true,
+        "fullQuit": true,
+        "modules": 22
+      },
+      {
+        "label": "cold-3",
+        "nativeInput": true,
+        "fullQuit": true,
+        "modules": 22
+      }
+    ],
+    "modelCallsDuringNativeQA": 0,
+    "isolatedFreshAndUpgradePassed": true,
+    "filesVerifiedPerInstall": 50311,
+    "unchangedWebFiles": 3868,
+    "webBuild": "mZRrPBQiCqxUq924J_ifR",
+    "cookieSegmentsRestored": 2,
+    "learningRecordsRemaining": 0,
+    "learningPositionsRemaining": 0,
+    "preserved": {
+      "textbooks": 6,
+      "models": 5,
+      "ledger": 1,
+      "configuration": 35,
+      "partners": 2
+    },
+    "formalBills": 2911,
+    "oldPending": 2,
+    "geminiNativeEntry": {
+      "selectedGemini": true,
+      "probeTriggered": false,
+      "connectionModeChanged": false
+    },
+    "qaLimitations": [
+      "Two Sky launch failures were followed by non-UI launch of the original verified shortcut.",
+      "First QA HTTP probe omitted Cookie and returned 401; corrected same-account authentication passed.",
+      "First bounded QA session expired its wait deadline after two checks; original Cookies restored before a fresh bounded third-check session.",
+      "Native screenshots establish input readiness; no new cold-start speed statistic is claimed.",
+      "Windows standalone local delivery only; no upstream multi-platform GitHub Release was published."
+    ]
+  }
+}

@@ -1,0 +1,1421 @@
+{
+  "unit_id": "j_phys.u11",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_phys.u11.t01.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t01",
+      "name_zh": "电能与电功关系、$\\text{kW}\\cdot\\text{h}$ 与 $\\text{J}$ 换算（$1\\text{ kW}\\cdot\\text{h}=3.6\\times 10^6\\text{ J}$）与电功 $W=UIt$ 计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t10.s1",
+        "j_phys.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m7.k1"
+      ],
+      "misconception_codes": [
+        "jp_si_area_vol_unit_err",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_si_dimensions"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":6,"theta":90,"rev":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t01.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t01",
+      "name_zh": "电能表参数铭牌解读（红框小数位差值算电能、允许最大功率 $P_{\\max}=UI_{\\max}$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t01.s1",
+        "j_phys.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_reading_parallax_div_err",
+        "jp_si_area_vol_unit_err",
+        "jp_power_vs_work_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":150,"rev":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t01.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t01",
+      "name_zh": "由电能表转数 $n/N$（脉冲数）反测实际功率与跨学科实践：为家庭节约用电提建议（核算大功率/待机耗电）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_power_vs_work_mix",
+        "jp_si_area_vol_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_power_formula"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t02.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t02",
+      "name_zh": "电功率表示消耗电能快慢（区分电功 $W$ 与电功率 $P$）及常见家用电器功率估测",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t01.s1",
+        "j_phys.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m7.k2"
+      ],
+      "misconception_codes": [
+        "jp_power_vs_work_mix",
+        "jp_power_series_parallel"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":6,"theta":45,"rev":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t02.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t02",
+      "name_zh": "电功率普适式（$P=W/t=UI$）与纯电阻式（$P=I^2R=U^2/R$）按串并联条件精准优选",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t02.s1",
+        "j_phys.u10.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_power_series_parallel",
+        "jp_ohm_local_mismatch",
+        "jp_power_vs_work_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_power_formula"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":6,"theta":90,"rev":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t02.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t02",
+      "name_zh": "串联功率正比于电阻（$P_1:P_2=R_1:R_2$）与并联功率反比于电阻（$P_1:P_2=R_2:R_1$）比值速算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t02.s2",
+        "j_phys.u10.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_power_series_parallel",
+        "jp_parallel_r_sum_trap",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_power_formula"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t03.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t03",
+      "name_zh": "破除“额定功率大一定更亮”前概念：灯泡亮暗由实际电功率 $P_\\text{实}$ 唯一决定",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rated_actual_bright_err",
+        "jp_power_series_parallel",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":6,"theta":45,"rev":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t03.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t03",
+      "name_zh": "同一电压规格不同额定功率两灯串联（小额功大阻更亮）vs 并联（大额功小阻更亮）对比",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rated_actual_bright_err",
+        "jp_power_series_parallel",
+        "jp_series_current_attenuate"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"r_ohm":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t03.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t03",
+      "name_zh": "不同额定电压两灯串联安全最大总电压（受较小 $I_\\text{额}$ 限）与并联安全最大电压（受较小 $U_\\text{额}$ 限）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t03.s2",
+        "j_phys.u10.t12.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rated_actual_bright_err",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t04.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t04",
+      "name_zh": "由铭牌 $(U_\\text{额}, P_\\text{额})$ 求额定电流 $I_\\text{额}$ 与电阻 $R=U_\\text{额}^2/P_\\text{额}$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t02.s2",
+        "j_phys.u11.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m7.k3"
+      ],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_rated_actual_bright_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":220,"r_ohm":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t04.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t04",
+      "name_zh": "恒阻近似下实际功率电压平方律 $P_\\text{实}=(U_\\text{实}/U_\\text{额})^2 P_\\text{额}$ 与灯丝烧断重搭接阻小功大",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t04.s1",
+        "j_math.u07.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u11.t04.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t01.s2",
+          "legacy_v1_hint": "j_math.m1.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "同底数幂乘方运算"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rated_actual_bright_err",
+        "jp_power_series_parallel"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":40,"rev":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t04.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t04",
+      "name_zh": "计及灯丝温度非线性的 $I$-$U$ 曲线：两灯串联/与定值电阻串联求实际电流与实际功率",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t04.s2",
+        "j_phys.u10.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_resistance_depend_ui",
+        "jp_rated_actual_bright_err",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":11}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t05.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t05",
+      "name_zh": "测量小灯泡电功率电路连线、调滑变使 $U=U_\\text{额}$ 读 $I$ 算 $P_\\text{额}$ 与禁求多组电压功率平均",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t04.s1",
+        "j_phys.u10.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m7.k4"
+      ],
+      "misconception_codes": [
+        "jp_rated_actual_bright_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_power_formula"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":6,"theta":0,"rev":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t05.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t05",
+      "name_zh": "测小灯泡功率中灯丝随电压升温阻变曲线解读、亮度观察及常见连线/量程故障排查",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t05.s1",
+        "j_phys.u10.t13.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_circuit_fault_open_short",
+        "jp_resistance_depend_ui",
+        "jp_ohm_exp_rheostat_role"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t05.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t05",
+      "name_zh": "测灯泡功率时如何由电压表示数 $<U_\\text{额}$ 判断滑片移动方向与电源电压/滑变规格选用",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t05.s1",
+        "j_phys.u10.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rheostat_slide_dir_err",
+        "jp_ohm_exp_rheostat_role",
+        "jp_rated_actual_bright_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t05.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t05",
+      "name_zh": "缺表法测小灯泡额定功率（安阻法并联 $R_0$ 使 $I_0=U_\\text{额}/R_0$；伏阻法串联 $R_0$；等效替代法）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t05.s1",
+        "j_phys.u10.t11.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_ohm_exp_rheostat_role",
+        "jp_rated_actual_bright_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t06.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t06",
+      "name_zh": "动态电路安全范围内求总功率最大值/最小值及定值电阻功率变化量 $\\Delta P=P_1-P_2$（慎用 $\\Delta U\\cdot\\Delta I$ 误区）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t02.s2",
+        "j_phys.u10.t12.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_power_series_parallel"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t06.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t06",
+      "name_zh": "滑动变阻器自身电功率极大值条件（$R_\\text{滑}=R_0$ 时取极大值）与 $P$-$R_\\text{滑}$ 曲线求 $U, R_0$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t06.s1",
+        "j_math.u11.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u11.t06.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u11.t11.s2",
+          "legacy_v1_hint": "j_math.m4.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "二次函数电功率极值"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_power_series_parallel",
+        "jp_rheostat_slide_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":10,"theta":90,"rev":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t06.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t06",
+      "name_zh": "同一电路两次滑片位置/两次开关状态列方程联立消元求电源电压 $U$ 与未知电阻 $R_x$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_parallel_r_sum_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t06.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t06",
+      "name_zh": "结合 $I$-$U$ 图像与串联变阻器求小灯泡/定值电阻最小总功率综合压轴",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t06.s2",
+        "j_phys.u11.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rated_actual_bright_err",
+        "jp_resistance_depend_ui",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t07.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t07",
+      "name_zh": "多挡位电热器（单刀/双刀/单双开关切换串联、单接、并联）高低挡判定通法（$U$ 恒定，$R$ 小为高温挡）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t02.s2",
+        "j_phys.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_multi_gear_heater_swap",
+        "jp_parallel_r_sum_trap",
+        "jp_power_series_parallel"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":8,"theta":90,"rev":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t07.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t07",
+      "name_zh": "由多挡位铭牌功率（高温/中温/低温挡）反求发热电阻 $R_1, R_2$ 及串联保温态功率比",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_multi_gear_heater_swap",
+        "jp_parallel_r_sum_trap",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t07.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t07",
+      "name_zh": "电热综合：电水壶/养生壶烧水加热时间与电热效率 $\\eta=\\frac{cm\\Delta t}{Pt}$ 计算（跨 `u09`）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t07.s2",
+        "j_phys.u09.t04.s1",
+        "j_phys.u08.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_specific_heat_dt_err",
+        "jp_multi_gear_heater_swap",
+        "jp_mech_efficiency_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":10,"theta":100,"rev":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t08.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t08",
+      "name_zh": "探究电流产热影响因素实验：密闭空气盒 U 形管高度差（或煤油温度计）转换法与串并联控制变量",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t04.s1",
+        "j_phys.u09.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m7.k5"
+      ],
+      "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
+        "jp_specific_heat_compare_err",
+        "jp_series_current_attenuate"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":11}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t08.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t08",
+      "name_zh": "焦耳定律 $Q=I^2Rt$ 标准计算及“电炉丝热得发红而铜导线几乎不热”原理严谨解释",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t08.s1",
+        "j_phys.u10.t10.s1",
+        "j_phys.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_power_series_parallel",
+        "jp_ohm_local_mismatch",
+        "jp_series_current_attenuate"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":6,"theta":0,"rev":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t08.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t08",
+      "name_zh": "焦耳定律实验中右侧容器外并联等值分流电阻设计目的（构造 $I_1=2I_2$）与选煤油而非水的原因",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t08.s1",
+        "j_phys.u09.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
+        "jp_specific_heat_compare_err",
+        "jp_series_parallel_id_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":10,"theta":135,"rev":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t08.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t08",
+      "name_zh": "高压输电减少输电线热损耗 $Q_\\text{损}=I^2R_\\text{线}t=(P/U)^2R_\\text{线}t$ 定量比例估算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t08.s2",
+        "j_phys.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_power_series_parallel",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t09.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t09",
+      "name_zh": "纯电阻（$W=Q$）与非纯电阻（电动机/充电电池：$W=UIt > Q=I^2Rt$，禁用 $U^2t/R$）严格划界",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t08.s2",
+        "j_phys.u11.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_joule_non_pure_r_err",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":45,"r_ohm":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t09.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t09",
+      "name_zh": "电动机正常工作总电功 $W=UIt$、线圈发热 $Q=I^2Rt$、输出机械功 $W_\\text{机}=W-Q$ 与效率 $\\eta=W_\\text{机}/W$ 计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t09.s1",
+        "j_phys.u08.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_joule_non_pure_r_err",
+        "jp_mech_efficiency_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"joule","r_ohm":2,"theta":90,"rev":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t09.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t09",
+      "name_zh": "电动机卡住不转退化为纯电阻（$I=U/R$ 骤增烧毁线圈）与正常工作电流对比计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t09.s2",
+        "j_phys.u10.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_joule_non_pure_r_err",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_heater_joule_power"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":1,"rev":1,"r_ohm":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t10.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t10",
+      "name_zh": "家庭电路进户线顺序（电能表→总开关→保险装置→并联用电器）与火线 $220\\text{ V}$、零线 $0\\text{ V}$、地线作用",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t02.s1",
+        "j_phys.u11.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m7.k6"
+      ],
+      "misconception_codes": [
+        "jp_house_circuit_safe_err",
+        "jp_series_parallel_id_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":45,"rev":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t10.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t10",
+      "name_zh": "家庭电路规范接线作图（火进开关/三孔左零右火上接地）与跨学科实践：为家庭电路做设计（按总功率选导线与独立支路）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_house_circuit_safe_err",
+        "jp_series_parallel_id_err",
+        "jp_short_open_state_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_circuit_fault_tree"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t10.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t10",
+      "name_zh": "试电笔高阻安全原理、正确手握笔尾金属体与辨别火线/零线（禁碰笔尖）规范操作",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t10.s1",
+        "j_phys.u10.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_house_circuit_safe_err",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t11.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t11",
+      "name_zh": "家庭电路电流过大两大原因（短路 vs 总功率过大 $I=P_\\text{总}/U$）、空气开关跳闸与禁铜丝代保险丝",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t10.s1",
+        "j_phys.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m7.k7"
+      ],
+      "misconception_codes": [
+        "jp_house_circuit_safe_err",
+        "jp_short_open_state_mix",
+        "jp_power_series_parallel"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":45,"r_ohm":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t11.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t11",
+      "name_zh": "家庭电路故障检测：进户零线断路致电灯不亮但火/零两孔试电笔均发光推理 + 校验灯查短路法",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t10.s3",
+        "j_phys.u10.t13.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_house_circuit_safe_err",
+        "jp_circuit_fault_open_short"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_circuit_fault_tree"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u11.t11.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u11",
+      "topic_id": "j_phys.u11.t11",
+      "name_zh": "低压双/单线触电与高压电弧/跨步电压触电辨析、漏电保护器原理及触电先断电源急救原则",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u11.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_house_circuit_safe_err",
+        "jp_short_open_state_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":25,"r_ohm":5}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

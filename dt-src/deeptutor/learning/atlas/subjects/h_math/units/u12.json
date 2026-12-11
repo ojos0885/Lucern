@@ -1,0 +1,1288 @@
+{
+  "unit_id": "h_math.u12",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_math.u12.t01.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t01",
+      "name_zh": "数列作为定义域为 $\\mathbb{N}^*$ 的离散函数本质与数列单调性差分判别（$a_{n+1}-a_n$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k1"
+      ],
+      "misconception_codes": [
+        "hm_seq_mono_discrete_vs_cont",
+        "domain_boundary_omitted",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u12.t01.seq_discrete_pts"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t01.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t01",
+      "name_zh": "观察前几项归纳通项与递推数列周期性定位求大下标项 $a_{2026}$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k1"
+      ],
+      "misconception_codes": [
+        "hm_seq_mono_discrete_vs_cont",
+        "hm_sym_period_formula_swap",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"n_cur":1},
+        "scene_id": "h_math.u12.t01.seq_discrete_pts"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t01.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t01",
+      "name_zh": "分式或二次型数列最大项求解（解离散不等式组 $a_n\\ge a_{n-1}$ 且 $a_n\\ge a_{n+1}$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_mono_discrete_vs_cont",
+        "hm_ineq_endpt_eq_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"n_cur":2},
+        "scene_id": "h_math.u12.t01.seq_discrete_pts"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t02.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t02",
+      "name_zh": "$a_n=S_n-S_{n-1}$ 仅对 $n\\ge 2$ 成立前提及能否与 $a_1=S_1$ 合并的充要判据",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_n1_not_checked",
+        "sign_inversion",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_n1_check"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u12.t02.sn_an_diff"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t02.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t02",
+      "name_zh": "已知 $S_n$ 显式表达式求 $a_n$（必写 $n=1$ 与 $n\\ge 2$ 两步，不能合写必用分段式）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t02.s1",
+        "j_math.u11.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u12.t02.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u11.t04.s2",
+          "legacy_v1_hint": "j_math.m4.k1",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "一元二次方程因式分解与配方法求解"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k2"
+      ],
+      "misconception_codes": [
+        "hm_seq_n1_not_checked",
+        "sign_inversion",
+        "hm_piecewise_branch_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_n1_check"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"c":0.0},
+        "scene_id": "h_math.u12.t02.sn_an_diff"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t02.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t02",
+      "name_zh": "已知 $S_n$ 与 $a_n$ 递推混合关系作差消 $S_n$（或代换消 $a_n$）求通项及前 $n$ 项积 $T_n$ 类比",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k2"
+      ],
+      "misconception_codes": [
+        "hm_seq_n1_not_checked",
+        "hm_seq_mono_discrete_vs_cont",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_n1_check"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"c":1.0},
+        "scene_id": "h_math.u12.t02.sn_an_diff"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t03.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t03",
+      "name_zh": "等差定义 $a_{n+1}-a_n=d$（常数）、通项一次函数特征与等差中项 $2A=a+b$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_arith_geom_index_err",
+        "hm_seq_mono_discrete_vs_cont",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u12.t03.arith_linear_bars"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t03.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t03",
+      "name_zh": "基本量法 ($a_1,d$) 与下标和性质（$m+n=p+q\\Rightarrow a_m+a_n=a_p+a_q$，严守左右项数相等）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k3"
+      ],
+      "misconception_codes": [
+        "hm_arith_geom_index_err",
+        "sign_inversion",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a1":1.0},
+        "scene_id": "h_math.u12.t03.arith_linear_bars"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t03.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t03",
+      "name_zh": "证明一个新数列为等差数列的规范步骤（验 $b_{n+1}-b_n=$ 常数，不可仅用前三项！）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "converse_confusion",
+        "domain_boundary_omitted",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a1":1.5},
+        "scene_id": "h_math.u12.t03.arith_linear_bars"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t04.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t04",
+      "name_zh": "倒序相加法推导 $S_n$ 与等差 $S_n=An^2+Bn$（无常数项 $C=0$！）充要特征辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t03.s2",
+        "h_math.u12.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_arith_sum_quad_const_miss",
+        "hm_seq_n1_not_checked",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u12.t04.arith_reverse_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t04.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t04",
+      "name_zh": "等差中项求和 $S_{2n-1}=(2n-1)a_n$、片段和性质与 $\\frac{S_n}{n}$ 仍为等差数列应用",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k3"
+      ],
+      "misconception_codes": [
+        "hm_arith_geom_index_err",
+        "hm_arith_sum_quad_const_miss",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a1":1.0},
+        "scene_id": "h_math.u12.t04.arith_reverse_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t04.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t04",
+      "name_zh": "等差 $S_n$ 最值双法（通项变号法 $a_n\\ge 0, a_{n+1}\\le 0$ 与二次函数最近整数对称轴）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t04.s2",
+        "h_math.u12.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_mono_discrete_vs_cont",
+        "hm_arith_sum_quad_const_miss",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u12.t04.arith_seq_dual"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t05.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t05",
+      "name_zh": "等比数列各项非零 ($a_n\\neq 0, q\\neq 0$)、等比中项 $G=\\pm\\sqrt{ab}$ 双号与奇数项同号限制",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t03.s1",
+        "h_math.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_geom_mean_single_sign",
+        "hm_arith_geom_index_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u12.t05.geom_seq_signs"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t05.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t05",
+      "name_zh": "等比数列基本量法与下标积性质（$m+n=p+q\\Rightarrow a_m a_n=a_p a_q$）及取对数转等差",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t05.s1",
+        "h_math.u03.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k4"
+      ],
+      "misconception_codes": [
+        "hm_geom_mean_single_sign",
+        "hm_arith_geom_index_err",
+        "hm_log_sum_as_prod_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a1":-1.0},
+        "scene_id": "h_math.u12.t05.geom_seq_signs"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t05.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t05",
+      "name_zh": "结合 $a_1, q$ 符号判断等比数列单调性（四类组合，破“$q>1$ 必递增”误区！）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_mono_discrete_vs_cont",
+        "hm_exp_base_mono_swap",
+        "hm_geom_mean_single_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a1":1.0},
+        "scene_id": "h_math.u12.t05.geom_seq_signs"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t06.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t06",
+      "name_zh": "错位相减推导等比 $S_n$ 过程中为何必须分离 $q=1$ 分支及 $S_n=Aq^n-A$ 系数特征",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_geom_sum_q1_omitted",
+        "hm_arith_sum_quad_const_miss",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_q1_case"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u12.t06.geom_sum_q1"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t06.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t06",
+      "name_zh": "含参公比求和、等比片段和性质（注意 $q=-1$ 且 $k$ 为偶数时片段和为 0 陷阱！）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k4"
+      ],
+      "misconception_codes": [
+        "hm_geom_sum_q1_omitted",
+        "hm_geom_mean_single_sign",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_q1_case"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"q":0.5},
+        "scene_id": "h_math.u12.t06.geom_sum_q1"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t06.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t06",
+      "name_zh": "含参等比前 $n$ 项和完整分 $q=1$ 与 $q\\neq 1$ 讨论及等额本息分期还款建模",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k4"
+      ],
+      "misconception_codes": [
+        "hm_geom_sum_q1_omitted",
+        "domain_boundary_omitted",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_q1_case"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"q":0.75},
+        "scene_id": "h_math.u12.t06.geom_sum_q1"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t07.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t07",
+      "name_zh": "累加法（$a_{n+1}-a_n=f(n)$）与累乘法（$a_{n+1}/a_n=f(n)$）项数边界与 $n=1$ 检验",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t04.s2",
+        "h_math.u12.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_n1_not_checked",
+        "hm_arith_geom_index_err",
+        "hm_seq_recur_const_shift_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"arith_geom","n":2,"q":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t07.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t07",
+      "name_zh": "待定系数法构造辅助等比数列 $a_{n+1}+\\lambda=p(a_n+\\lambda)$（核对首项 $a_1+\\lambda$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_recur_const_shift_err",
+        "sign_inversion",
+        "hm_geom_sum_q1_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"arith_geom","n":3,"q":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t07.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t07",
+      "name_zh": "分式递推取倒数法与 $a_{n+1}=pa_n+q^n$ 两边同除 $q^{n+1}$ 降维构造",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_recur_const_shift_err",
+        "formula_misapplied",
+        "hm_geom_sum_q1_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"arith_geom","n":4,"q":2.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t07.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t07",
+      "name_zh": "奇偶分段递推与 $S_n, a_n$ 二次关系式因式分解求通项综合",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t07.s2",
+        "h_math.u12.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_n1_not_checked",
+        "hm_seq_recur_const_shift_err",
+        "hm_piecewise_branch_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"arith_geom","n":5,"q":2.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t08.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t08",
+      "name_zh": "分组求和（等差+等比）与含 $(-1)^n$ 奇偶并项求和（需分 $n$ 奇偶讨论）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t04.s2",
+        "h_math.u12.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_geom_sum_q1_omitted",
+        "hm_seq_telescoping_rem",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"arith_geom","n":6,"q":-1.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t08.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t08",
+      "name_zh": "裂项相消通法（有理分式 $\\frac{1}{n(n+d)}$、根式有理化与指数裂项）必通分回验系数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k5"
+      ],
+      "misconception_codes": [
+        "hm_seq_telescoping_rem",
+        "formula_misapplied",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u12.t08.telescoping_bars"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t08.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t08",
+      "name_zh": "隔项相消裂项（如 $\\frac{1}{n(n+2)}$）首尾对称剩余两项精准留项核验",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_telescoping_rem",
+        "hm_arith_geom_index_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"telescope","n":8,"q":-0.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t09.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t09",
+      "name_zh": "差比数列 $c_n=(An+B)q^n$ 识别及错位相减标准 4 步（写 $S_n$ → 乘 $q$ 错位 → 相减留末项负号 → 除 $1-q$）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t06.s2",
+        "h_math.u12.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_telescoping_rem",
+        "hm_geom_sum_q1_omitted",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"arith_geom","n":9,"q":-0.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t09.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t09",
+      "name_zh": "错位相减完整符号运算并用 $n=1, n=2$ 代入自检（100% 捕获末项符号与项数错）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k5"
+      ],
+      "misconception_codes": [
+        "hm_seq_telescoping_rem",
+        "sign_inversion",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"arith_geom","n":10,"q":0.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t09.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t09",
+      "name_zh": "错位相减结果单调性分析与结合数列和求不等式最小正整数 $n$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t09.s2",
+        "h_math.u12.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_telescoping_rem",
+        "hm_seq_mono_discrete_vs_cont",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"arith_geom","n":2,"q":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t10.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t10",
+      "name_zh": "数学归纳法多米诺原理：基础步 $n=n_0$ 验证与归纳步必须显式使用 $n=k$ 假设",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k6"
+      ],
+      "misconception_codes": [
+        "hm_induction_hypo_unused",
+        "domain_boundary_omitted",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"induction","n":3,"q":0.9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t10.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t10",
+      "name_zh": "用数学归纳法证明恒等式、整除命题与先猜想后证明数列通项",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m6.k6"
+      ],
+      "misconception_codes": [
+        "hm_induction_hypo_unused",
+        "formula_misapplied",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"induction","n":4,"q":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t10.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t10",
+      "name_zh": "数列不等式放缩压轴（裂项放缩 $\\frac{1}{n^2}<\\frac{1}{n(n-1)}$ 与放缩成等比求和证明）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t08.s2",
+        "h_math.u12.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_seq_telescoping_rem",
+        "hm_ineq_endpt_eq_err",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"telescope","n":5,"q":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u12.t10.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u12",
+      "topic_id": "h_math.u12.t10",
+      "name_zh": "新高考“新定义数列”（等和/等积/周期/子列抽样）结构推理压轴",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u12.t07.s4",
+        "h_math.u12.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_arith_geom_index_err",
+        "hm_seq_mono_discrete_vs_cont",
+        "hm_induction_hypo_unused"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_seq_general_sum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_seq_induction_v1",
+        "default_params": {"mode":"arith_geom","n":6,"q":2.1}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

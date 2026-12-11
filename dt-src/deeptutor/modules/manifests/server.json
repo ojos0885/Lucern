@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "id": "server",
+  "distribution": "deeptutor-server",
+  "requires": [],
+  "optional": [],
+  "paths": [
+    "deeptutor/api"
+  ],
+  "capabilities": {},
+  "loops": {},
+  "tools": {},
+  "routes": [
+    {
+      "reference": "deeptutor.api.routers.auth:router",
+      "options": {
+        "prefix": "/api/auth",
+        "tags": [
+          "auth"
+        ]
+      },
+      "auth": "public",
+      "order": 542
+    },
+    {
+      "reference": "deeptutor.api.routers.outputs:router",
+      "options": {
+        "prefix": "/files/outputs",
+        "tags": [
+          "outputs"
+        ]
+      },
+      "auth": "public",
+      "order": 543
+    },
+    {
+      "reference": "deeptutor.api.routers.workspace:files_router",
+      "options": {
+        "prefix": "/files/workspace-items",
+        "tags": [
+          "workspace"
+        ]
+      },
+      "auth": "public",
+      "order": 546
+    },
+    {
+      "reference": "deeptutor.api.routers.multi_user:router",
+      "options": {
+        "prefix": "/api/multi-user",
+        "tags": [
+          "multi-user"
+        ]
+      },
+      "auth": "learning",
+      "order": 566
+    },
+    {
+      "reference": "deeptutor.api.routers.file_preview:router",
+      "options": {
+        "prefix": "/api/file-preview",
+        "tags": [
+          "file-preview"
+        ]
+      },
+      "auth": "authenticated",
+      "order": 584
+    },
+    {
+      "reference": "deeptutor.api.routers.imports:router",
+      "options": {
+        "prefix": "/api/imports",
+        "tags": [
+          "imports"
+        ]
+      },
+      "auth": "learning",
+      "order": 590
+    },
+    {
+      "reference": "deeptutor.api.routers.dashboard:router",
+      "options": {
+        "prefix": "/api/dashboard",
+        "tags": [
+          "dashboard"
+        ]
+      },
+      "auth": "learning",
+      "order": 596
+    },
+    {
+      "reference": "deeptutor.api.routers.file_library:router",
+      "options": {
+        "prefix": "/files/library",
+        "tags": [
+          "library"
+        ]
+      },
+      "auth": "learning",
+      "order": 608
+    },
+    {
+      "reference": "deeptutor.api.routers.learning_journal:router",
+      "options": {
+        "prefix": "/api/learning-journal",
+        "tags": [
+          "learning-journal"
+        ]
+      },
+      "auth": "learning",
+      "order": 665
+    },
+    {
+      "reference": "deeptutor.api.routers.capabilities_settings:router",
+      "options": {
+        "prefix": "/api/capabilities",
+        "tags": [
+          "capabilities"
+        ]
+      },
+      "auth": "learning",
+      "order": 671
+    },
+    {
+      "reference": "deeptutor.api.routers.capabilities:router",
+      "options": {
+        "prefix": "/api/capabilities",
+        "tags": [
+          "capabilities"
+        ]
+      },
+      "auth": "learning",
+      "order": 677
+    },
+    {
+      "reference": "deeptutor.api.routers.sessions:router",
+      "options": {
+        "prefix": "/api/sessions",
+        "tags": [
+          "sessions"
+        ]
+      },
+      "auth": "learning",
+      "order": 683
+    },
+    {
+      "reference": "deeptutor.api.routers.settings:public_router",
+      "options": {
+        "prefix": "/api/settings",
+        "tags": [
+          "settings"
+        ]
+      },
+      "auth": "public",
+      "order": 705
+    },
+    {
+      "reference": "deeptutor.api.routers.settings:router",
+      "options": {
+        "prefix": "/api/settings",
+        "tags": [
+          "settings"
+        ]
+      },
+      "auth": "learning",
+      "order": 710
+    },
+    {
+      "reference": "deeptutor.api.routers.workspace:settings_router",
+      "options": {
+        "prefix": "/api/settings/workspace",
+        "tags": [
+          "workspace-settings"
+        ]
+      },
+      "auth": "learning",
+      "order": 716
+    },
+    {
+      "reference": "deeptutor.api.routers.skills:router",
+      "options": {
+        "prefix": "/api/skills",
+        "tags": [
+          "skills"
+        ]
+      },
+      "auth": "learning",
+      "order": 754
+    },
+    {
+      "reference": "deeptutor.api.routers.personas:router",
+      "options": {
+        "prefix": "/api",
+        "tags": [
+          "personas"
+        ]
+      },
+      "auth": "learning",
+      "order": 763
+    },
+    {
+      "reference": "deeptutor.api.routers.creations:router",
+      "options": {
+        "prefix": "/api/creations",
+        "tags": [
+          "creations"
+        ]
+      },
+      "auth": "learning",
+      "order": 845
+    },
+    {
+      "reference": "deeptutor.api.routers.tools:router",
+      "options": {
+        "prefix": "/api/tools",
+        "tags": [
+          "tools"
+        ]
+      },
+      "auth": "learning",
+      "order": 769
+    },
+    {
+      "reference": "deeptutor.api.routers.system:router",
+      "options": {
+        "prefix": "/api/system",
+        "tags": [
+          "system"
+        ]
+      },
+      "auth": "learning",
+      "order": 772
+    },
+    {
+      "reference": "deeptutor.api.routers.agent_config:router",
+      "options": {
+        "prefix": "/api/agent-config",
+        "tags": [
+          "agent-config"
+        ]
+      },
+      "auth": "learning",
+      "order": 790
+    },
+    {
+      "reference": "deeptutor.api.routers.attachments:router",
+      "options": {
+        "prefix": "/files/attachments",
+        "tags": [
+          "attachments"
+        ]
+      },
+      "auth": "learning",
+      "order": 821
+    },
+    {
+      "reference": "deeptutor.api.routers.unified_ws:router",
+      "options": {
+        "tags": [
+          "unified-ws"
+        ]
+      },
+      "auth": "public",
+      "order": 838
+    },
+    {
+      "reference": "deeptutor.api.routers.quiz_judge:router",
+      "options": {
+        "prefix": "/ws",
+        "tags": [
+          "quiz-judge"
+        ]
+      },
+      "auth": "public",
+      "order": 842
+    },
+    {
+      "reference": "deeptutor.api.account_page:router",
+      "options": {
+        "tags": [
+          "account"
+        ]
+      },
+      "auth": "public",
+      "order": 1000
+    },
+    {
+      "reference": "deeptutor.api.warmup:router",
+      "options": {
+        "tags": [
+          "warmup"
+        ]
+      },
+      "auth": "public",
+      "order": 1001
+    },
+    {
+      "reference": "deeptutor.api.routers.provider_funds:router",
+      "options": {
+        "prefix": "/api/settings/provider-funds",
+        "tags": [
+          "settings"
+        ]
+      },
+      "auth": "admin",
+      "order": 1005
+    },
+    {
+      "reference": "deeptutor.api.routers.billing:router",
+      "options": {
+        "prefix": "/api/settings/billing",
+        "tags": [
+          "settings"
+        ]
+      },
+      "auth": "admin",
+      "order": 1006
+    },
+    {
+      "reference": "deeptutor.api.routers.model_routing:billing",
+      "options": {
+        "prefix": "/api/billing",
+        "tags": [
+          "billing"
+        ]
+      },
+      "auth": "authenticated",
+      "order": 1006
+    },
+    {
+      "reference": "deeptutor.api.routers.model_routing:routing",
+      "options": {
+        "prefix": "/api/routing",
+        "tags": [
+          "routing"
+        ]
+      },
+      "auth": "authenticated",
+      "order": 1006
+    },
+    {
+      "reference": "deeptutor.api.routers.study_duration:router",
+      "options": {
+        "prefix": "/api/settings/study-duration",
+        "tags": [
+          "settings"
+        ]
+      },
+      "auth": "admin",
+      "order": 1007
+    },
+    {
+      "reference": "deeptutor.api.routers.backup:router",
+      "options": {
+        "prefix": "/api/settings/backup",
+        "tags": [
+          "backup"
+        ]
+      },
+      "auth": "admin",
+      "order": 1008
+    }
+  ],
+  "commands": [],
+  "navigation": [],
+  "services": [],
+  "requirements": [
+    "fastapi>=0.100.0",
+    "uvicorn[standard]>=0.24.0",
+    "websockets>=12.0",
+    "python-multipart>=0.0.6",
+    "bcrypt>=4.0.0",
+    "PyJWT[crypto]>=2.8.0,<3.0.0"
+  ],
+  "executables": []
+}

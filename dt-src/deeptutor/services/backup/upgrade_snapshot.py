@@ -1,0 +1,437 @@
+"""Slim core-state-v2 upgrade snapshot builder (ADR-A2 §3.1).
+
+Captures only Class A SQLite databases (via ``sqlite3.Connection.backup`` + WAL seal +
+``PRAGMA quick_check(1)``) and allowlisted mutable config files (raw bytes verbatim,
+never decrypting A1 SecretsVault ciphertexts), while zero-copy skipping large PDFs,
+videos, parse_cache, sync_blobs, vector pools, and logs.
+"""
+
+from __future__ import annotations
+
+import argparse
+from contextlib import closing
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import sys
+import time
+from typing import Any
+
+from deeptutor.runtime.runtime_lock import is_desktop_runtime_locked
+from deeptutor.services.backup.engine import _no_links, _requires_index_backup
+
+SQLITE_MAGIC = b"SQLite format 3\x00"
+MAX_CONFIG_BYTES = 2 * 1024 * 1024
+MIN_FREE_FLOOR_BYTES = 256 * 1024 * 1024
+PER_DB_TIMEOUT_S = 15.0
+TOTAL_TIMEOUT_S = 90.0
+
+_SKIP_DIR_NAMES = frozenset(
+    {
+        "parse_cache",
+        ".vector-pools",
+        "electron-profile",
+        "backups",
+        "sync_blobs",
+        "raw",
+        "node_modules",
+        ".git",
+        "__pycache__",
+        ".venv",
+        ".quarantine",
+    }
+)
+
+_SKIP_REL_PREFIXES = (
+    "user/runtime",
+    "user/logs",
+    "user/settings/webdav_backups",
+    "user/settings/network-gateway/runtime",
+)
+
+# Pure derived / transient SQLite DBs skipped in core-state-v2 (Class B / Class C).
+_SKIP_SQLITE_NAMES = frozenset(
+    {
+        "ai_artifact_cache.sqlite3",
+        "paper_api_cache.sqlite3",
+        "paper_graph_cache.sqlite3",
+        "paper_evidence_matrix.sqlite3",
+        "queries-v1.sqlite3",
+        "session_handoff.sqlite3",
+        "workspace-activity.sqlite3",
+        "readers.sqlite3",
+        "page_fts.sqlite3",
+        "vision_ocr_cache.sqlite3",
+        "vector_meta.sqlite3",
+        "vector_pools.sqlite3",
+        "retirements.sqlite3",
+    }
+)
+
+_FTS_CONDITIONAL_NAMES = frozenset({"reading_fts.sqlite3", "doc_fts.sqlite3"})
+_CONFIG_SUFFIXES = frozenset({".json", ".yaml", ".yml"})
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while chunk := handle.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _is_sqlite_file(path: Path) -> bool:
+    try:
+        with path.open("rb") as handle:
+            return handle.read(16) == SQLITE_MAGIC
+    except OSError:
+        return False
+
+
+def _discover_external_workspaces(main_data_root: Path) -> list[dict[str, str]]:
+    """Read-only inspect workspaces.sqlite3 to locate external <root>/.deeptutor/data dirs."""
+    found: list[dict[str, str]] = []
+    seen: set[Path] = set()
+    candidates = [main_data_root / "user" / ".runtime" / "workspaces.sqlite3"]
+    users_dir = main_data_root / "users"
+    if users_dir.is_dir():
+        for user_dir in sorted(users_dir.iterdir()):
+            if user_dir.is_dir():
+                candidates.append(user_dir / "user" / ".runtime" / "workspaces.sqlite3")
+
+    for ws_db in candidates:
+        if not ws_db.is_file() or not _is_sqlite_file(ws_db):
+            continue
+        try:
+            uri = ws_db.resolve().as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(uri, uri=True, timeout=5.0)) as conn:
+                rows = conn.execute("SELECT id, payload FROM workspaces").fetchall()
+        except sqlite3.Error:
+            continue
+        for ws_id, raw_payload in rows:
+            try:
+                payload = json.loads(raw_payload)
+            except (TypeError, ValueError):
+                continue
+            raw_root = str(payload.get("root_path") or payload.get("root") or "").strip()
+            if not raw_root:
+                continue
+            ext_data = Path(raw_root) / ".deeptutor" / "data"
+            try:
+                resolved = _no_links(ext_data).resolve()
+            except Exception:
+                continue
+            if not resolved.is_dir() or resolved == main_data_root.resolve() or resolved in seen:
+                continue
+            seen.add(resolved)
+            ws_key = hashlib.sha256(str(resolved).encode("utf-8")).hexdigest()[:12]
+            found.append(
+                {
+                    "id": str(ws_id or ws_key),
+                    "key": ws_key,
+                    "data_root": str(resolved),
+                }
+            )
+    return found
+
+
+def _should_skip_rel(rel_posix: str) -> bool:
+    parts = rel_posix.split("/")
+    if any(part in _SKIP_DIR_NAMES for part in parts[:-1]):
+        return True
+    if any(part.startswith("version-") for part in parts[:-1]):
+        return True
+    if rel_posix.endswith(".lock"):
+        return True
+    lowered = rel_posix.lower()
+    for prefix in _SKIP_REL_PREFIXES:
+        if lowered == prefix or lowered.startswith(prefix + "/"):
+            return True
+        if f"/{prefix}/" in lowered or lowered.endswith(f"/{prefix}"):
+            return True
+    return False
+
+
+def _is_allowlisted_config(rel_posix: str) -> bool:
+    lowered = rel_posix.lower()
+    if lowered.endswith(".lock"):
+        return False
+    if "network-gateway/runtime/" in lowered or "webdav_backups/" in lowered:
+        return False
+    exact = {
+        "system/auth/users.json",
+        "user/auth_users.json",
+        "user/routing_policy.json",
+        "user/.runtime/knowledge-move-aliases.json",
+        "knowledge_bases/kb_config.json",
+    }
+    if lowered in exact:
+        return True
+    parts = lowered.split("/")
+    if len(parts) >= 3 and parts[0] == "user" and parts[1] == "settings":
+        return Path(rel_posix).suffix.lower() in _CONFIG_SUFFIXES
+    if len(parts) >= 5 and parts[0] == "users" and parts[2] == "user" and parts[3] == "settings":
+        return Path(rel_posix).suffix.lower() in _CONFIG_SUFFIXES
+    if len(parts) == 4 and parts[0] == "users" and parts[2] == "knowledge_bases" and parts[3] == "kb_config.json":
+        return True
+    return False
+
+
+def _scan_scope(
+    data_root: Path,
+    *,
+    scope: str,
+    prefix: str,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], bool]:
+    sqlite_items: list[dict[str, Any]] = []
+    config_items: list[dict[str, Any]] = []
+    rebuild_fts = False
+    if not data_root.is_dir():
+        return sqlite_items, config_items, rebuild_fts
+
+    for dirpath, dirnames, filenames in os.walk(data_root, followlinks=False):
+        current = Path(dirpath)
+        rel_dir = current.relative_to(data_root).as_posix()
+        # Prune heavy/skipped directories in-place so 15GB media folders are never traversed.
+        pruned: list[str] = []
+        for name in sorted(dirnames):
+            candidate = current / name
+            if candidate.is_symlink():
+                continue
+            rel_child = f"{rel_dir}/{name}" if rel_dir != "." else name
+            if name in _SKIP_DIR_NAMES or name.startswith("version-") or _should_skip_rel(rel_child + "/x"):
+                continue
+            pruned.append(name)
+        dirnames[:] = pruned
+
+        for filename in sorted(filenames):
+            file_path = current / filename
+            if file_path.is_symlink():
+                continue
+            rel_posix = file_path.relative_to(data_root).as_posix()
+            if _should_skip_rel(rel_posix):
+                continue
+            lower_name = filename.lower()
+            if lower_name.endswith(("-wal", "-shm", "-journal")):
+                continue
+            if _is_allowlisted_config(rel_posix):
+                size = file_path.stat().st_size
+                if size <= MAX_CONFIG_BYTES:
+                    config_items.append(
+                        {
+                            "kind": "config",
+                            "scope": scope,
+                            "source": file_path,
+                            "rel_path": f"{prefix}/{rel_posix}",
+                            "data_rel_path": rel_posix,
+                            "size": size,
+                        }
+                    )
+                continue
+            if lower_name in _SKIP_SQLITE_NAMES:
+                continue
+            if Path(filename).suffix.lower() in {".sqlite3", ".sqlite", ".db"} and _is_sqlite_file(file_path):
+                if lower_name in _FTS_CONDITIONAL_NAMES:
+                    try:
+                        needs_backup = _requires_index_backup(file_path)
+                    except sqlite3.Error:
+                        # Conservative Class A promotion if unreadable/corrupt FTS cannot be proven derived.
+                        needs_backup = True
+                    if not needs_backup:
+                        rebuild_fts = True
+                        continue
+                sqlite_items.append(
+                    {
+                        "kind": "sqlite",
+                        "scope": scope,
+                        "source": file_path,
+                        "rel_path": f"{prefix}/{rel_posix}",
+                        "data_rel_path": rel_posix,
+                        "size": file_path.stat().st_size,
+                    }
+                )
+    return sqlite_items, config_items, rebuild_fts
+
+
+def _backup_sqlite_database(source: Path, dest: Path, *, deadline: float) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    db_deadline = min(deadline, time.monotonic() + PER_DB_TIMEOUT_S)
+    src = sqlite3.connect(str(source), timeout=5.0)
+    try:
+        # Flush WAL into main DB if possible while checking for active busy writers.
+        try:
+            busy, frames, written = src.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+            if busy != 0:
+                raise RuntimeError(f"checkpoint busy ({written}/{frames} frames)")
+        except sqlite3.OperationalError as exc:
+            if "database is locked" in str(exc).lower() or "busy" in str(exc).lower():
+                raise RuntimeError(f"checkpoint busy: {exc}") from exc
+            raise
+
+        dst = sqlite3.connect(str(dest), timeout=5.0)
+        try:
+            def _progress(_status: int, _remaining: int, _total: int) -> None:
+                if time.monotonic() > db_deadline:
+                    raise TimeoutError(f"SQLite backup timed out for {source.name}")
+
+            src.backup(dst, pages=256, progress=_progress)
+            dst.execute("PRAGMA journal_mode=DELETE").fetchone()
+            check = dst.execute("PRAGMA quick_check(1)").fetchone()
+            if not check or str(check[0]).lower() != "ok":
+                raise sqlite3.DatabaseError(f"quick_check failed for snapshot {source.name}: {check}")
+        finally:
+            dst.close()
+    finally:
+        src.close()
+
+
+def create_core_state_v2_snapshot(
+    *,
+    runtime_home: Path,
+    user_root: Path,
+    runtime_id: str,
+    now_ms: int | None = None,
+    min_free_bytes: int = MIN_FREE_FLOOR_BYTES,
+) -> dict[str, Any]:
+    runtime_home = _no_links(Path(runtime_home)).resolve()
+    user_root = _no_links(Path(user_root)).resolve()
+    main_data_root = runtime_home / "data"
+    if is_desktop_runtime_locked(runtime_home):
+        raise RuntimeError("Cannot create upgrade snapshot while another Lucern desktop instance holds desktop-runtime.lock")
+
+    ts = int(now_ms if now_ms is not None else time.time() * 1000)
+    backups_dir = user_root / "backups"
+    backups_dir.mkdir(parents=True, exist_ok=True)
+    staging = backups_dir / f".staging-before-{runtime_id}-{ts}"
+    final_dir = backups_dir / f"before-{runtime_id}-{ts}"
+
+    sqlite_items, config_items, rebuild_fts = _scan_scope(main_data_root, scope="main", prefix="data")
+    external_workspaces = _discover_external_workspaces(main_data_root)
+    for ws in external_workspaces:
+        ws_root = Path(ws["data_root"])
+        ws_sql, ws_cfg, ws_rebuild = _scan_scope(
+            ws_root,
+            scope=f"external:{ws['key']}",
+            prefix=f"external/{ws['key']}/data",
+        )
+        sqlite_items.extend(ws_sql)
+        config_items.extend(ws_cfg)
+        rebuild_fts = rebuild_fts or ws_rebuild
+
+    estimated_bytes = sum(item["size"] for item in sqlite_items) + sum(item["size"] for item in config_items)
+    free_bytes = shutil.disk_usage(backups_dir).free
+    required_free = max(int(min_free_bytes), 2 * estimated_bytes)
+    if free_bytes < required_free:
+        raise RuntimeError(
+            f"Insufficient free disk space for core-state-v2 snapshot: free={free_bytes}, required={required_free}"
+        )
+
+    deadline = time.monotonic() + TOTAL_TIMEOUT_S
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True, exist_ok=True)
+    entries: list[dict[str, Any]] = []
+    errors: list[str] = []
+    checkpointed = 0
+
+    try:
+        for item in sqlite_items:
+            if time.monotonic() > deadline:
+                raise TimeoutError("core-state-v2 total snapshot budget exceeded (90s)")
+            target = staging / item["rel_path"]
+            try:
+                _backup_sqlite_database(item["source"], target, deadline=deadline)
+            except Exception as exc:
+                errors.append(f"{item['source']}: {exc}")
+                raise
+            checkpointed += 1
+            entries.append(
+                {
+                    "kind": "sqlite",
+                    "scope": item["scope"],
+                    "relPath": item["rel_path"],
+                    "dataRelPath": item["data_rel_path"],
+                    "targetPath": str(item["source"]) if item["scope"] != "main" else None,
+                    "size": target.stat().st_size,
+                    "sha256": _sha256_file(target),
+                }
+            )
+
+        for item in config_items:
+            if time.monotonic() > deadline:
+                raise TimeoutError("core-state-v2 total snapshot budget exceeded (90s)")
+            target = staging / item["rel_path"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(item["source"], target)
+            entries.append(
+                {
+                    "kind": "config",
+                    "scope": item["scope"],
+                    "relPath": item["rel_path"],
+                    "dataRelPath": item["data_rel_path"],
+                    "targetPath": str(item["source"]) if item["scope"] != "main" else None,
+                    "size": target.stat().st_size,
+                    "sha256": _sha256_file(target),
+                }
+            )
+
+        manifest = {
+            "formatVersion": 2,
+            "kind": "core-state-v2",
+            "runtimeId": runtime_id,
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+            "rebuild_fts_on_rollback": rebuild_fts,
+            "external_workspaces": external_workspaces,
+            "entries": entries,
+        }
+        (staging / "backup-manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        if final_dir.exists():
+            shutil.rmtree(final_dir)
+        os.replace(staging, final_dir)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+
+    return {
+        "backup": str(final_dir),
+        "kind": "core-state-v2",
+        "formatVersion": 2,
+        "checkpoint": {
+            "checked": len(sqlite_items),
+            "checkpointed": checkpointed,
+            "errors": errors,
+        },
+        "configCount": len(config_items),
+        "totalBytes": sum(entry["size"] for entry in entries),
+        "rebuildFtsOnRollback": rebuild_fts,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Create a slim core-state-v2 Lucern upgrade snapshot.")
+    parser.add_argument("--home", required=True, help="Runtime workspace home (containing data/)")
+    parser.add_argument("--user-root", required=True, help="Desktop userRoot (containing backups/)")
+    parser.add_argument("--runtime-id", required=True, help="Target runtime ID")
+    parser.add_argument("--now", type=int, default=None, help="Timestamp override in ms")
+    parser.add_argument("--min-free-bytes", type=int, default=MIN_FREE_FLOOR_BYTES)
+    args = parser.parse_args(argv)
+    result = create_core_state_v2_snapshot(
+        runtime_home=Path(args.home),
+        user_root=Path(args.user_root),
+        runtime_id=args.runtime_id,
+        now_ms=args.now,
+        min_free_bytes=args.min_free_bytes,
+    )
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

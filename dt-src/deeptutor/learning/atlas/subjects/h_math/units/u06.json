@@ -1,0 +1,814 @@
+{
+  "unit_id": "h_math.u06",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_math.u06.t01.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t01",
+      "name_zh": "复数代数形式 $a+bi\\ (a,b\\in\\mathbb{R})$ 实部/虚部识别（虚部为 $b$ 非 $bi$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_imag_part_with_i",
+        "hm_complex_pure_imag_re0",
+        "hm_complex_order_compare"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u06.t01.complex_axis_type"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t01.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t01",
+      "name_zh": "复数分类（实数、虚数、纯虚数必验 $a=0$ 且 $b\\neq 0$）与复数相等解方程",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_pure_imag_re0",
+        "hm_complex_imag_part_with_i",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":-2.5},
+        "scene_id": "h_math.u06.t01.complex_axis_type"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t01.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t01",
+      "name_zh": "复数不可比大小判别及“复数能比大小即隐含皆为实数”反推参数",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_order_compare",
+        "hm_complex_pure_imag_re0",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":-2.0},
+        "scene_id": "h_math.u06.t01.complex_axis_type"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t02.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t02",
+      "name_zh": "复数 $a+bi$、复平面点 $(a,b)$ 与向量 $\\overrightarrow{OZ}$ 三重一一对应与象限判别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t01.s1",
+        "h_math.u05.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_imag_part_with_i",
+        "hm_complex_mod_vs_square",
+        "hm_complex_pure_imag_re0"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u06.t02.argand_conjugate"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t02.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t02",
+      "name_zh": "共轭复数 $\\bar{z}=a-bi$ 轴对称性质与复数模长 $\\lvert z\\rvert=\\sqrt{a^2+b^2}$ 标准计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_mod_vs_square",
+        "hm_complex_imag_part_with_i",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":-2.5},
+        "scene_id": "h_math.u06.t02.argand_conjugate"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t02.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t02",
+      "name_zh": "辨析 $\\lvert z\\rvert^2=z\\bar{z}=a^2+b^2$ 与 $z^2=a^2-b^2+2abi$ 及模长不等式圆盘轨迹",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_mod_vs_square",
+        "hm_complex_order_compare",
+        "hm_complex_imag_part_with_i"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":-2.0},
+        "scene_id": "h_math.u06.t02.argand_conjugate"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t03.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t03",
+      "name_zh": "复数加减实虚部分别合并及 $\\lvert z_1-z_2\\rvert$ 表示复平面两点距离的几何意义",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t02.s2",
+        "h_math.u05.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_mod_vs_square",
+        "hm_complex_imag_part_with_i",
+        "hm_vector_angle_origin"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u06.t03.complex_dist_para"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t03.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t03",
+      "name_zh": "复数加减代数运算与平行四边形顶点复数坐标求解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_imag_part_with_i",
+        "hm_complex_mod_vs_square",
+        "hm_vec_collinear_coord_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x2":0.5},
+        "scene_id": "h_math.u06.t03.complex_dist_para"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t03.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t03",
+      "name_zh": "结合 $\\lvert z-z_0\\rvert=r$ 与复数模三角不等式 $\\lvert\\lvert z_1\\rvert-\\lvert z_2\\rvert\\rvert\\le\\lvert z_1\\pm z_2\\rvert \\le\\lvert z_1\\rvert +\\lvert z_2\\rvert$ 求最值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_mod_vs_square",
+        "hm_abs_neg_branch_drop",
+        "hm_complex_order_compare"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u06.t03.complex_circle_ineq"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t04.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t04",
+      "name_zh": "复数乘法展开 $i^2=-1$ 规则、共轭分配律及模乘除性质 $\\lvert z_1/z_2\\rvert=\\lvert z_1\\rvert /\\lvert z_2\\rvert$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_div_conj_sign",
+        "hm_complex_mod_vs_square",
+        "hm_complex_i_power_cycle"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u06.t04.complex_mul_rot90"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t04.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t04",
+      "name_zh": "复数除法分子分母同乘共轭复数实数化标准运算（分母为 $c^2+d^2$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_div_conj_sign",
+        "hm_complex_imag_part_with_i",
+        "hm_complex_mod_vs_square"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":1.0},
+        "scene_id": "h_math.u06.t04.complex_mul_rot90"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t04.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t04",
+      "name_zh": "虚数单位四周期幂 $i^n$、$(1\\pm i)^2=\\pm 2i$ 与 $\\frac{1+i}{1-i}=i$ 速算化简",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_i_power_cycle",
+        "hm_complex_div_conj_sign",
+        "hm_complex_imag_part_with_i"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":1.25},
+        "scene_id": "h_math.u06.t04.complex_mul_rot90"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t04.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t04",
+      "name_zh": "已知含 $z$ 与 $\\bar{z}$ 混合方程（设 $z=a+bi$ 待定系数）解复数并求模",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t04.s3",
+        "h_math.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_div_conj_sign",
+        "hm_complex_pure_imag_re0",
+        "hm_complex_mod_vs_square"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":1.5},
+        "scene_id": "h_math.u06.t04.complex_mul_rot90"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t05.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t05",
+      "name_zh": "实系数一元二次方程 $\\Delta<0$ 求根公式与虚根成对共轭定理（虚系数反例！）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 4,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t04.s2",
+        "j_math.u11.t03.s1",
+        "j_math.u11.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u06.t05.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u11.t03.s1",
+          "legacy_v1_hint": "j_math.m4.k2, j_math.m4.k3",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "一元二次方程判别式 $\\Delta <0$ 与求根公式"
+        },
+        {
+          "source_kc_id": "h_math.u06.t05.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u11.t03.s2",
+          "legacy_v1_hint": "j_math.m4.k2, j_math.m4.k3",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "一元二次方程判别式 $\\Delta <0$ 与求根公式"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_pure_imag_re0",
+        "hm_complex_div_conj_sign",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u06.t05.conjugate_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t05.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t05",
+      "name_zh": "已知实系数二次方程一虚根利用韦达定理反求实参数与高次幂求值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_mod_vs_square",
+        "hm_complex_div_conj_sign",
+        "hm_complex_i_power_cycle"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"b":-2.0},
+        "scene_id": "h_math.u06.t05.conjugate_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t05.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t05",
+      "name_zh": "复平面轨迹（圆、垂直平分线、椭圆）转化平面几何距离求最值",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t03.s3",
+        "h_math.u06.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_mod_vs_square",
+        "hm_complex_imag_part_with_i",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u06.t05.complex_locus_ellipse"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t05.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t05",
+      "name_zh": "三次单位根 $\\omega=-\\frac{1}{2}+\\frac{\\sqrt{3}}{2}i$ 性质（$\\omega^3=1,1+\\omega+\\omega^2=0$）降次计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t05.s2",
+        "h_math.u06.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_i_power_cycle",
+        "hm_complex_mod_vs_square",
+        "hm_complex_div_conj_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"r":0.8},
+        "scene_id": "h_math.u06.t05.complex_locus_ellipse"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t06.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t06",
+      "name_zh": "复数三角形式 $r(\\cos\\theta+i\\sin\\theta)$ 四要素（$r>0$、同角、中间加号、主辐角）",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t02.s2",
+        "h_math.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_trig_arg_quad",
+        "hm_trig_quadrant_sign",
+        "hm_complex_mod_vs_square"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u06.t06.complex_trig_rot"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t06.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t06",
+      "name_zh": "复数代数形式与三角形式互化及“模相乘除、辐角相加减”乘除运算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t06.s1",
+        "h_math.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_trig_arg_quad",
+        "hm_trig_double_angle_err",
+        "hm_complex_div_conj_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"th1":15.0},
+        "scene_id": "h_math.u06.t06.complex_trig_rot"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u06.t06.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u06",
+      "topic_id": "h_math.u06.t06",
+      "name_zh": "复数乘除旋转伸缩几何应用（如向量逆时针旋转 $\\theta$ 即乘 $\\cos\\theta+i\\sin\\theta$）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u06.t06.s2",
+        "h_math.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_complex_trig_arg_quad",
+        "hm_vector_angle_origin",
+        "hm_trig_quadrant_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_complex_arith_mod_conj"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"th1":20.0},
+        "scene_id": "h_math.u06.t06.complex_trig_rot"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

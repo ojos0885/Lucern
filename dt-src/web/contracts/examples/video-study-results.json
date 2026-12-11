@@ -1,0 +1,92 @@
+{
+  "points_complete": {
+    "turn_id": "sample-points",
+    "session_id": "sample-session",
+    "workspace_id": "sample-course",
+    "material_id": "sample-video",
+    "revision": 2,
+    "current_revision": 2,
+    "task": "points",
+    "status": "completed",
+    "answer": "已知条件缩小了样本空间。 [00:12](/learning/reading/sample-course/sessions/sample-session?material=sample-video&rev=2&dt_workspace=&at=12&cue=2)",
+    "article_id": null,
+    "coverage": {
+      "complete_segments": 4,
+      "total_segments": 4,
+      "partial_segments": [],
+      "status": "complete"
+    },
+    "citations": [
+      {
+        "seconds": 12,
+        "locator": 2,
+        "href": "/learning/reading/sample-course/sessions/sample-session?material=sample-video&rev=2&dt_workspace=&at=12&cue=2"
+      }
+    ]
+  },
+  "article_after_correction": {
+    "turn_id": "sample-article",
+    "session_id": "sample-session",
+    "workspace_id": "sample-course",
+    "material_id": "sample-video",
+    "revision": 2,
+    "current_revision": 3,
+    "task": "article",
+    "status": "completed",
+    "answer": "## 条件与样本空间\n\n在给定范围内重新计算概率。 [00:12](/learning/reading/sample-course/sessions/sample-session?material=sample-video&rev=2&dt_workspace=&at=12&cue=2)",
+    "article_id": "ffffffffffffffffffffffffffffffff",
+    "coverage": {
+      "complete_segments": 4,
+      "total_segments": 4,
+      "partial_segments": [],
+      "status": "complete"
+    },
+    "citations": [
+      {
+        "seconds": 12,
+        "locator": 2,
+        "href": "/learning/reading/sample-course/sessions/sample-session?material=sample-video&rev=2&dt_workspace=&at=12&cue=2"
+      }
+    ]
+  },
+  "truncated_then_cancelled": {
+    "turn_id": "sample-cancel",
+    "session_id": "sample-session",
+    "workspace_id": "sample-course",
+    "material_id": "sample-video",
+    "revision": 2,
+    "current_revision": 2,
+    "task": "points",
+    "status": "cancelled",
+    "answer": "",
+    "article_id": null,
+    "coverage": {
+      "complete_segments": 1,
+      "total_segments": 4,
+      "partial_segments": [
+        2
+      ],
+      "status": "partial"
+    },
+    "citations": []
+  },
+  "cancelled_before_read": {
+    "turn_id": "sample-stop",
+    "session_id": "sample-session",
+    "workspace_id": "sample-course",
+    "material_id": "sample-video",
+    "revision": 2,
+    "current_revision": 2,
+    "task": "article",
+    "status": "cancelled",
+    "answer": "",
+    "article_id": null,
+    "coverage": {
+      "complete_segments": 0,
+      "total_segments": null,
+      "partial_segments": [],
+      "status": "unknown"
+    },
+    "citations": []
+  }
+}

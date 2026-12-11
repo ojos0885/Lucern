@@ -1,0 +1,262 @@
+name: Pull request checks
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: Commit to compare for lint and formatting (defaults to the parent)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+concurrency:
+  group: ci-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: dt-src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ruff==0.16.0 import-linter==2.11 'bandit[toml]==1.9.4'
+      - name: Guard new Ruff diagnostics, undefined names and edited-line formatting
+        env:
+          LINT_REF: ${{ github.event.pull_request.base.sha || inputs.base_ref }}
+        run: |
+          base=$(git rev-parse --verify --end-of-options "${LINT_REF:-HEAD^}^{commit}")
+          git worktree add --quiet --detach "$RUNNER_TEMP/lucern-lint-base" "$base"
+          python scripts/check_ruff_delta.py --base "$RUNNER_TEMP/lucern-lint-base/dt-src"
+      - run: lint-imports
+      - run: python scripts/check_architecture.py
+      - name: Guard new and high severity Bandit findings and report egress changes
+        run: python scripts/check_security_delta.py --base "$RUNNER_TEMP/lucern-lint-base/dt-src"
+
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: dt-src
+    env:
+      PYTHONUTF8: "1"
+      DEEPTUTOR_HOME: ${{ github.workspace }}/.ci-runtime
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: dt-src/requirements/*.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -r requirements/full.txt pytest pytest-asyncio
+      - name: Check repository hygiene from the Git root
+        working-directory: .
+        run: python dt-src/scripts/check_repo_hygiene.py
+      - name: Check runtime and frontend contracts
+        run: |
+          python scripts/build_router_index.py --check
+          python scripts/export_frontend_contracts.py --check
+          python .agents/skills/deeptutor-debug/scripts/check_contracts.py
+          python .agents/skills/deeptutor-reader/scripts/check_page_offset.py
+          python .agents/skills/deeptutor-retrieval/scripts/rag_eval.py
+      - name: Deterministic three-dimensional evaluation
+        run: python -m deeptutor.eval.runner --split main --output eval-main.json
+      - name: Compare browser contracts with the base revision
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          git show "$BASE_REF:dt-src/web/contracts/schema/openapi.json" > "$RUNNER_TEMP/base-schema.json"
+          python scripts/check_openapi_breaking.py "$RUNNER_TEMP/base-schema.json" web/contracts/schema/openapi.json
+      - name: Test domain invariants, access policies and published contracts
+        run: python -m pytest -q tests/invariants tests/api/test_frontend_contract_export.py tests/test_release_workflow_guards.py
+
+  knowledge-wheel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: dt-src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: dt-src/requirements/modules/knowledge.txt
+      - run: python -m pip install setuptools wheel
+      - run: python scripts/build_modules.py --module core --module parsing --module knowledge --output "$RUNNER_TEMP/wheels"
+      - name: Retrieve a cited PDF page using the installed knowledge module
+        env:
+          DEEPTUTOR_HOME: ${{ runner.temp }}/wheel-smoke-home
+          HF_HUB_OFFLINE: "1"
+        run: |
+          python -m venv "$RUNNER_TEMP/knowledge-env"
+          python_bin="$RUNNER_TEMP/knowledge-env/bin/python"
+          "$python_bin" -m pip install "$RUNNER_TEMP/wheels/"*.whl
+          "$python_bin" -m pip check
+          "$python_bin" -I scripts/check_knowledge_wheel.py
+      - name: Start the server wheel with only the knowledge module installed
+        env:
+          DEEPTUTOR_HOME: ${{ runner.temp }}/knowledge-server-home
+          HF_HUB_OFFLINE: "1"
+        run: |
+          python scripts/build_modules.py --module server --output "$RUNNER_TEMP/wheels"
+          python_bin="$RUNNER_TEMP/knowledge-env/bin/python"
+          "$python_bin" -m pip install "$RUNNER_TEMP/wheels/"/deeptutor_server-*.whl
+          "$python_bin" -m pip check
+          "$python_bin" -I scripts/check_knowledge_wheel.py --server
+      - name: Compare both installed retrieval channels on scoped bilingual questions
+        if: matrix.python == '3.13'
+        env:
+          DEEPTUTOR_HOME: ${{ runner.temp }}/hybrid-eval-home
+          HF_HUB_OFFLINE: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+        run: |
+          python_bin="$RUNNER_TEMP/knowledge-env/bin/python"
+          version=$("$python_bin" -I -c "from importlib.metadata import version; print(version('deeptutor'))")
+          "$python_bin" -m pip install --find-links "$RUNNER_TEMP/wheels" "deeptutor[rag-eval]==$version"
+          "$python_bin" -I -m deeptutor.services.rag.eval.hybrid_ab tests/fixtures/retrieval_hybrid.json --require-all --output "$RUNNER_TEMP/hybrid-ab.json"
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: dt-src/web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dt-src/web/package-lock.json
+      - run: npm ci --legacy-peer-deps
+      - run: npm run check
+        env:
+          UI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise the Chromium smoke suite against the standalone build
+        run: npx playwright test --project=smoke-chromium
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: chromium-smoke-trace
+          path: dt-src/web/test-results
+          if-no-files-found: ignore
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: dt-src/apps/desktop
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dt-src/apps/desktop/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  browser-clipper:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test dt-src/apps/browser-clipper/test/*.test.mjs
+
+  license-compliance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: dt-src
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: dt-src/requirements/*.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dt-src/web/package-lock.json
+      - name: Isolate license tests
+        run: |
+          echo "DEEPTUTOR_DATA_DIR=$RUNNER_TEMP/lucern-license-data" >> "$GITHUB_ENV"
+          echo "DEEPTUTOR_HOME=$RUNNER_TEMP/lucern-license-home" >> "$GITHUB_ENV"
+      - run: python -m pip install -r requirements/full.txt pytest
+      - run: npm ci
+        working-directory: dt-src/web
+      - run: npm run build
+        working-directory: dt-src/web
+      - run: python -m pytest -q tests/invariants/test_license_and_pdf_boundary.py tests/invariants/test_license_policy.py
+      - run: python scripts/check_licenses.py --report "$RUNNER_TEMP/license-report.json" --sbom-dir "$RUNNER_TEMP/sbom"
+      - name: Validate all three software inventories
+        run: |
+          node apps/desktop/scripts/emit-desktop-shell-sbom.mjs --output "$RUNNER_TEMP/sbom/sbom-desktop.cdx.json" \
+            --python "$RUNNER_TEMP/sbom/sbom-python.cdx.json" --web "$RUNNER_TEMP/sbom/sbom-web.cdx.json" \
+            --merged-output "$RUNNER_TEMP/sbom/Lucern-review.cdx.json" --release-tag "review-$GITHUB_SHA" --target source-review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: license-review
+          path: |
+            ${{ runner.temp }}/license-report.json
+            ${{ runner.temp }}/sbom/*.cdx.json
+
+  ci-gate:
+    if: always()
+    needs: [static, backend, knowledge-wheel, web, desktop, browser-clipper, license-compliance]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check every required result
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          results = {name: job["result"] for name, job in json.loads(os.environ["RESULTS"]).items()}
+          print(results)
+          raise SystemExit(any(status != "success" for status in results.values()))
+          PY

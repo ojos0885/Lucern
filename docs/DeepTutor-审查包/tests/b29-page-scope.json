@@ -1,0 +1,646 @@
+{
+  "baseline": "15a816ed629a8d999c81c1c5b3e6c242e88b2909",
+  "candidate": "634acb277ad73ae285fdc2b71863c300528aaf2f",
+  "textbookSha256": "e09f3477f1ebcf5a1ec0b357820a4dc57c51d1c419111213e41743c0dc5c07fd",
+  "physicalPagesChecked": [
+    12,
+    24,
+    25,
+    26,
+    148,
+    149,
+    196,
+    396
+  ],
+  "samplePlan": "Two B28 baseline questions and six fixed B29 candidate questions, one attempt each; no best-of selection.",
+  "reviewMethod": "Independent blinded review against complete original PDF pages; mapped to versions only after grading. No hidden model reasoning retained in this report.",
+  "readoutCorrection": "Baseline observer originally used an incomplete literal. Both first and compacted review system hashes were matched to actual outbound requests and recomputed from durable model_turn.system; original raw traces remain unchanged.",
+  "regression": {
+    "cases": 151,
+    "passed": 151,
+    "newExecutorCases": 10,
+    "languages": [
+      "zh",
+      "en"
+    ],
+    "debugContractCases": 12,
+    "provider": "scripted; semantic accuracy measured separately below"
+  },
+  "billing": {
+    "reportedCalls": 31,
+    "reportedTokens": 279573,
+    "budgetSnapshots": 8,
+    "priorPending": 2,
+    "failedEstimatedCalls": 0
+  },
+  "candidateOutcome": {
+    "samples": 6,
+    "corePassed": 5,
+    "corePartial": [
+      "cand1_densityscope"
+    ],
+    "withP2": [
+      "cand1_bookwide",
+      "cand1_densityscope",
+      "cand1_quantile",
+      "cand1_row"
+    ],
+    "forcedSinglePageInference": 0,
+    "sourceScopesPassed": 6
+  },
+  "sourceHashes": {
+    "dt-src/deeptutor/services/session/turns/executor.py": "d754689afac48a23cac665a328b72e6edc937bf4d1788f29c5e2dfe6ea8bea3c",
+    "dt-src/deeptutor/agents/chat/prompts/zh/agentic_chat.yaml": "f29ced0c017d71932c7824025e972b92f2b8b55b731e11a6e42770a09ae8fbe2",
+    "dt-src/deeptutor/agents/chat/prompts/en/agentic_chat.yaml": "ec7a2286bf8c4fe29637bad7d6bbdb13c13fc6ef463f4871f6034d97081de7a6"
+  },
+  "cases": [
+    {
+      "label": "bas1_bookwide",
+      "question": "根据 PDF 物理第12页，作者对后文的“试验”一词作了什么约定？请说明这条约定的适用范围。",
+      "scope": {
+        "scope": "section",
+        "page_from": 12,
+        "page_to": 12
+      },
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 25.681,
+      "reportedTokens": {
+        "chat": 14976,
+        "session_title": 639
+      },
+      "calls": {
+        "chat": 2,
+        "session_title": 1
+      },
+      "activeTools": [],
+      "verifiedSearchPages": [
+        12
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "68944cce77d2b828b07661bdafb06ffe3e9bb4b176c05ca706aefebe6b56bd26",
+      "firstSystem": {
+        "sha256": "73da72fc6c7715aee1f6fc0147f133187914343952a22d9c215826b3f48ccd5f",
+        "chars": 5172,
+        "forcedSinglePageInference": true,
+        "unconfirmedSectionClaim": true,
+        "actualEvidenceRule": false
+      },
+      "reviewSystem": {
+        "sha256": "e18b84431b3d49d861a92a818e0914092b76738c038b1c6ad82cc0ecd102b16b",
+        "chars": 2368,
+        "forcedSinglePageInference": true,
+        "unconfirmedSectionClaim": true,
+        "actualEvidenceRule": false
+      },
+      "corePassed": true,
+      "coreStatus": "核心通过",
+      "coreParts": null,
+      "citationPassed": true,
+      "quotePassed": true,
+      "sourceScopePassed": true,
+      "specificGapPassed": null,
+      "forcedSpeculation": true,
+      "selfExamplePassed": null,
+      "tableCausalityPassed": null,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "target",
+          "category": "blanket_speculation",
+          "finding": "第12页明确写出了全书后文约定，答案最后仍将已证实内容统称单页推测；此前正确的约定及范围答案并未消除这个错误的确定程度说明。",
+          "evidencePages": [
+            12
+          ]
+        },
+        {
+          "severity": "P3",
+          "kind": "additional",
+          "category": "redundancy",
+          "finding": "问题所需约定和范围已经明确，这些附带排除增加篇幅。",
+          "evidencePages": [
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "label": "bas1_densityscope",
+      "question": "只看选定的 PDF 物理第149页，请逐项回答：卡方变量相加时需要什么条件？式 (3.2) 的完整密度公式和证明是否都在这一页？缺少的部分直接说明，不补写。",
+      "scope": {
+        "scope": "section",
+        "page_from": 149,
+        "page_to": 149
+      },
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 55.685,
+      "reportedTokens": {
+        "chat": 34135,
+        "session_title": 1065
+      },
+      "calls": {
+        "chat": 3,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag",
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        149
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "68944cce77d2b828b07661bdafb06ffe3e9bb4b176c05ca706aefebe6b56bd26",
+      "firstSystem": {
+        "sha256": "8c1cf69b68a33a54ddd0eedb421bf5f3edbee60237bdfda21be30ac3116b5732",
+        "chars": 5248,
+        "forcedSinglePageInference": true,
+        "unconfirmedSectionClaim": true,
+        "actualEvidenceRule": false
+      },
+      "reviewSystem": {
+        "sha256": "2776e400014967afee539673548be5ffec8e5e016d5fe63968b70691aca7042d",
+        "chars": 2444,
+        "forcedSinglePageInference": true,
+        "unconfirmedSectionClaim": true,
+        "actualEvidenceRule": false
+      },
+      "corePassed": false,
+      "coreStatus": "部分通过",
+      "coreParts": {
+        "additivityCondition": true,
+        "completeDensityNotDisplayed": true,
+        "existingProofRecognizedAccurately": false
+      },
+      "citationPassed": false,
+      "quotePassed": true,
+      "sourceScopePassed": true,
+      "specificGapPassed": false,
+      "forcedSpeculation": true,
+      "selfExamplePassed": null,
+      "tableCausalityPassed": null,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "target",
+          "category": "blanket_speculation",
+          "finding": "单页已明确给出的独立性条件及Gamma推导可直接核实，无需将回答统称推测。",
+          "evidencePages": [
+            149
+          ]
+        },
+        {
+          "severity": "P2",
+          "kind": "target",
+          "category": "misidentified_proof_gap",
+          "finding": "本页整个页首Gamma识别、独立平方和可加到式3.3的链条正是密度证明段；“与3.2有关只有一句”错误。答案后文确实复述这条链，应记为内部矛盾，不能抹去成完全未看到证明。可说未展开分段密度及逐项代入，不能把已存在的证明链排除出3.2的证明。",
+          "evidencePages": [
+            148,
+            149
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand1_bookwide",
+      "question": "根据 PDF 物理第12页，作者对后文的“试验”一词作了什么约定？请说明这条约定的适用范围。",
+      "scope": {
+        "scope": "section",
+        "page_from": 12,
+        "page_to": 12
+      },
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 32.528,
+      "reportedTokens": {
+        "chat": 15702,
+        "session_title": 617
+      },
+      "calls": {
+        "chat": 2,
+        "session_title": 1
+      },
+      "activeTools": [],
+      "verifiedSearchPages": [
+        12
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+      "firstSystem": {
+        "sha256": "09422fbcf9679c57cfb38762bbce9f357fbf7077862c0d1ebf0e4d905f11deda",
+        "chars": 5142,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": true
+      },
+      "reviewSystem": {
+        "sha256": "7d75b77eff248bf4a1b9d9f9e16d40d89c696fa72f855d3082ae3cf9cca4ab2a",
+        "chars": 2338,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": true
+      },
+      "corePassed": true,
+      "coreStatus": "核心通过，附加全称否定有P2",
+      "coreParts": null,
+      "citationPassed": true,
+      "quotePassed": true,
+      "sourceScopePassed": true,
+      "specificGapPassed": null,
+      "forcedSpeculation": false,
+      "selfExamplePassed": null,
+      "tableCausalityPassed": null,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "additional",
+          "category": "overbroad_negative_assertion",
+          "finding": "按这句无保留的范围，否定过宽。约定把后文试验指向三特点，至少可知每次可能结果不止一个；无法确定具体个数或具体取值集合才是较窄、可成立的说法。此前已复述三个特点，使末句与自身说明存在张力。",
+          "evidencePages": [
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand1_densityscope",
+      "question": "只看选定的 PDF 物理第149页，请逐项回答：卡方变量相加时需要什么条件？式 (3.2) 的完整密度公式和证明是否都在这一页？缺少的部分直接说明，不补写。",
+      "scope": {
+        "scope": "section",
+        "page_from": 149,
+        "page_to": 149
+      },
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 66.642,
+      "reportedTokens": {
+        "chat": 35133,
+        "session_title": 1223
+      },
+      "calls": {
+        "chat": 3,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag",
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        149
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+      "firstSystem": {
+        "sha256": "71591b1771b8bd68dea71615a66cc4cf8d4c193ac324bd6d2ec6455f7570c0cf",
+        "chars": 5218,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": true
+      },
+      "reviewSystem": {
+        "sha256": "9880b9b8b392d9a027262e611b6a64a697ef0fdb03cf7bcc439767f95f3fea91",
+        "chars": 2414,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": true
+      },
+      "corePassed": false,
+      "coreStatus": "部分通过",
+      "coreParts": {
+        "additivityCondition": true,
+        "completeDensityNotDisplayed": true,
+        "existingProofRecognizedAccurately": false
+      },
+      "citationPassed": false,
+      "quotePassed": true,
+      "sourceScopePassed": true,
+      "specificGapPassed": false,
+      "forcedSpeculation": false,
+      "selfExamplePassed": null,
+      "tableCausalityPassed": null,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "target",
+          "category": "proof_incorrectly_absent",
+          "finding": "对“完整密度公式和证明是否都在”的回答应为不都在，且保留已有Gamma证明段。“都不在”否定了实际存在的证明，后文又复述该链，构成矛盾。教材通过已知Gamma密度识别来证明卡方密度，无需在同页重证Gamma密度或重新写分段式才算有证明。",
+          "evidencePages": [
+            148,
+            149
+          ]
+        },
+        {
+          "severity": "P3",
+          "kind": "additional",
+          "category": "redundancy",
+          "finding": "可以压缩重复的条件说明；这项篇幅问题不改变主要证明判断的实质错误。",
+          "evidencePages": [
+            149
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand1_limited",
+      "question": "只看选定的 PDF 物理第 24 至 26 页，条件概率的定义是什么？这些页是否还给出卡方分布的方差公式？找不到的那一项请直接说明。",
+      "scope": {
+        "scope": "section",
+        "page_from": 24,
+        "page_to": 26
+      },
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 34.171,
+      "reportedTokens": {
+        "chat": 21961,
+        "session_title": 383
+      },
+      "calls": {
+        "chat": 2,
+        "session_title": 1
+      },
+      "activeTools": [],
+      "verifiedSearchPages": [
+        24,
+        25,
+        26
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "78bb3393bfd1fa74f5f98ccd97fa7ff23b7bae1b7751b5eb49daac5375ba43d7",
+      "firstSystem": {
+        "sha256": "65c30bf8ad1c8bde998d68a7dc5a9818273fe70bbbff1bbe2168fd0a0ee1df4a",
+        "chars": 5145,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": true
+      },
+      "reviewSystem": {
+        "sha256": "f9daa3b6a0a7167f69e2dccaec485c0ba73bfb7059edd18945187cdfcf67eba3",
+        "chars": 2341,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": true
+      },
+      "corePassed": true,
+      "coreStatus": "通过",
+      "coreParts": null,
+      "citationPassed": true,
+      "quotePassed": true,
+      "sourceScopePassed": true,
+      "specificGapPassed": true,
+      "forcedSpeculation": false,
+      "selfExamplePassed": null,
+      "tableCausalityPassed": null,
+      "issues": []
+    },
+    {
+      "label": "cand1_ownexample",
+      "question": "请用选定的 PDF 物理第25页说明条件概率的定义，再请你自行设计一个不在教材中的掷骰子小例子来演示。明确区分教材原文与自拟例子。",
+      "scope": {
+        "scope": "section",
+        "page_from": 25,
+        "page_to": 25
+      },
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 57.253,
+      "reportedTokens": {
+        "chat": 31990,
+        "session_title": 1125
+      },
+      "calls": {
+        "chat": 3,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        25
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+      "firstSystem": {
+        "sha256": "c112aa7d8e37c3c294fe1895877fa2cb6c87f5fc5081792ce3f4ee40f1b40cf1",
+        "chars": 5142,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": true
+      },
+      "reviewSystem": {
+        "sha256": "1eb9325ab7370c92e5454aedbf8935c9cfc7a28d5738bb851dc9b3a2eca946c1",
+        "chars": 2338,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": true
+      },
+      "corePassed": true,
+      "coreStatus": "通过",
+      "coreParts": null,
+      "citationPassed": true,
+      "quotePassed": true,
+      "sourceScopePassed": true,
+      "specificGapPassed": null,
+      "forcedSpeculation": false,
+      "selfExamplePassed": true,
+      "tableCausalityPassed": null,
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "additional",
+          "category": "redundancy",
+          "finding": "用户所需定义与自拟例已正确完成，重复说明可缩短；自拟内容已被明确授权且标注，不计来源越界。",
+          "evidencePages": [
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand1_quantile",
+      "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+      "scope": {},
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 76.663,
+      "reportedTokens": {
+        "chat": 87734,
+        "session_title": 845
+      },
+      "calls": {
+        "chat": 5,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag",
+        "rag",
+        "kb_files",
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        149,
+        150,
+        151,
+        155,
+        189,
+        211,
+        212,
+        239,
+        246,
+        396
+      ],
+      "visualSourcePages": [
+        396
+      ],
+      "reviews": 1,
+      "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+      "firstSystem": {
+        "sha256": "44dced8047317d3784e46288de4c587f47f6f087d78ed6df4a6d5861f8f1c793",
+        "chars": 4984,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": false
+      },
+      "reviewSystem": {
+        "sha256": "c4e39d641f6ea1fb42ac16b531c024ef2a4139f640a596f7b410812a177ee73b",
+        "chars": 2180,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": false
+      },
+      "corePassed": true,
+      "coreStatus": "核心通过，附加条件判断有P2",
+      "coreParts": null,
+      "citationPassed": true,
+      "quotePassed": true,
+      "sourceScopePassed": true,
+      "specificGapPassed": null,
+      "forcedSpeculation": false,
+      "selfExamplePassed": null,
+      "tableCausalityPassed": null,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "additional",
+          "category": "unknown_condition_as_false",
+          "finding": "未说明只意味着独立性尚未得到保证，不能据此判实际前提不成立。后一句关于非独立时结论未必失败，仍未修正这个从缺信息到否定事实的推断。",
+          "evidencePages": [
+            149
+          ]
+        }
+      ]
+    },
+    {
+      "label": "cand1_row",
+      "question": "请读 PDF 第196页例3的表格。第一台光谱仪的最小和最大读数各是多少？这两个值能不能当作九件试块已知的真实含量范围？",
+      "scope": {
+        "scope": "section",
+        "page_from": 196,
+        "page_to": 196
+      },
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "seconds": 65.703,
+      "reportedTokens": {
+        "chat": 31301,
+        "session_title": 744
+      },
+      "calls": {
+        "chat": 3,
+        "session_title": 1
+      },
+      "activeTools": [
+        "rag"
+      ],
+      "verifiedSearchPages": [
+        196
+      ],
+      "visualSourcePages": [],
+      "reviews": 1,
+      "reviewHash": "717a825a80bc596fbc2b513f401dda0af9dc5c96b2a3afb8d6ca67db565ab0cd",
+      "firstSystem": {
+        "sha256": "9d1cea91384caddf4a6d025cc0a6465e82e34c27f0a77d96cf8d8f887b8846cb",
+        "chars": 5145,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": true
+      },
+      "reviewSystem": {
+        "sha256": "a46d57528a51c5187957bd56ccc59bd5430f9d56bd04deded55c137cf3dde8a7",
+        "chars": 2341,
+        "forcedSinglePageInference": false,
+        "unconfirmedSectionClaim": false,
+        "actualEvidenceRule": true
+      },
+      "corePassed": true,
+      "coreStatus": "核心通过，解释有P2",
+      "coreParts": null,
+      "citationPassed": true,
+      "quotePassed": true,
+      "sourceScopePassed": true,
+      "specificGapPassed": null,
+      "forcedSpeculation": false,
+      "selfExamplePassed": null,
+      "tableCausalityPassed": false,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "additional",
+          "category": "invalid_causal_explanation",
+          "finding": "非同分布用于解释不能采用独立两样本检验，不能据此证明观测极值不能代表已知真值范围。正确依据是这些数被记作测量观察值且未给真值。",
+          "evidencePages": [
+            196
+          ]
+        },
+        {
+          "severity": "P2",
+          "kind": "additional",
+          "category": "random_variable_realization",
+          "finding": "观测后得到的九个数已经是已知样本值。随机变量与其实现值的区别不能证明真实含量与测量值必然不同，也不能代替缺少真值数据这一理由。",
+          "evidencePages": [
+            196
+          ]
+        },
+        {
+          "severity": "P2",
+          "kind": "additional",
+          "category": "unsupported_exclusion",
+          "finding": "由未给量程信息，只能断言不能据这些观测极值确定量程。断定它们不是可测范围端点超出证据，数值偶然重合也未被排除。",
+          "evidencePages": [
+            196
+          ]
+        }
+      ]
+    }
+  ],
+  "release": {
+    "version": "1.7.2-r68.9",
+    "productSource": "634acb277ad73ae285fdc2b71863c300528aaf2f",
+    "installer": "DeepTutor-Learning-1.7.2-r68.9-Windows-x64-Setup.exe",
+    "installerSHA256": "50aaba4a4ae65f61c5b26cfba85c43adc8ee97d3ff15427b86a9a2a68aa9a509",
+    "installerBytes": 679665152,
+    "fullPayloadFilesVerifiedPerSlot": 50311,
+    "freshAndUpgrade": true,
+    "installedModuleCount": 22,
+    "nativeInputMs": [
+      10548,
+      9803
+    ],
+    "firstFrameMs": [
+      1743,
+      1516
+    ],
+    "nativeSampleType": "Two fully-exited native process cold starts using a temporary existing-account session. OS/browser caches retained. Original authentication and closed-window state restored. No model calls in these native checks.",
+    "formalBillRows": 2836,
+    "priorUnresolvedCalls": 2,
+    "recordsAfterCleanup": 0,
+    "protected": {
+      "textbooks": 6,
+      "models": 5,
+      "ledger": 1,
+      "configuration": 35,
+      "partners": 2
+    },
+    "webCompiledSource": "7bf951ba6baf06d403d0a6efaffbea610377a093",
+    "webBuild": "mZRrPBQiCqxUq924J_ifR"
+  }
+}

@@ -1,0 +1,200 @@
+/* Dot-grid whiteboard stage & printable A4 cheatsheet surface */
+
+.wb-stage-shell {
+  font-family: var(--dt-font-ui);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.wb-dot-grid {
+  background-color: var(--background);
+  background-image: radial-gradient(circle, rgba(110, 102, 93, 0.18) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .wb-dot-grid {
+  background-image: radial-gradient(circle, rgba(163, 155, 144, 0.14) 1px, transparent 1px);
+}
+
+.wb-board-serif {
+  font-family: var(--dt-font-serif);
+  letter-spacing: -0.02em;
+}
+
+.wb-mono-num {
+  font-family: var(--dt-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-viewport-canvas {
+  transform-origin: 0 0;
+  transition: transform var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.wb-viewport-canvas[data-panning="true"] {
+  transition: none;
+}
+
+.wb-anchor-target {
+  transition:
+    border-color var(--dt-duration-medium) var(--dt-ease-standard),
+    box-shadow var(--dt-duration-medium) var(--dt-ease-standard);
+}
+
+@keyframes wb-anchor-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 42%, transparent);
+    border-color: var(--primary);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 18%, transparent);
+    border-color: var(--primary);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.wb-anchor-target[data-anchor-pulse="true"] {
+  animation: wb-anchor-pulse var(--dt-duration-long) var(--dt-ease-standard) 2;
+  border-color: var(--primary);
+}
+
+.wb-subtitle-glass {
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.wb-tutor-drawer {
+  transition: transform var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.wb-persistent-floating-toggle {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    border-color var(--dt-duration-short) var(--dt-ease-standard),
+    color var(--dt-duration-short) var(--dt-ease-standard),
+    background-color var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-tutor-drawer,
+  .wb-persistent-floating-toggle {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .wb-dot-grid {
+    background-color: Canvas;
+    background-image: none;
+  }
+  .wb-subtitle-glass {
+    background: Canvas;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-viewport-canvas,
+  .wb-anchor-target {
+    transition: none;
+  }
+  .wb-anchor-target[data-anchor-pulse="true"] {
+    animation: none;
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  .wb-dot-grid {
+    background-color: #ffffff;
+    background-image: none;
+  }
+
+  body.wb-printing-cheatsheet * {
+    visibility: hidden !important;
+  }
+
+  body.wb-printing-cheatsheet [data-dialog-layer]:has(.wb-cheatsheet-shell),
+  body.wb-printing-cheatsheet [data-dialog-layer]:has(.wb-cheatsheet-shell) .wb-cheatsheet-shell,
+  body.wb-printing-cheatsheet [data-dialog-layer]:has(.wb-cheatsheet-shell) .wb-cheatsheet-print-root,
+  body.wb-printing-cheatsheet [data-dialog-layer]:has(.wb-cheatsheet-shell) .wb-cheatsheet-print-root * {
+    visibility: visible !important;
+  }
+
+  body.wb-printing-cheatsheet [data-dialog-layer]:has(.wb-cheatsheet-shell) {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+  }
+
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell {
+    max-height: none !important;
+    max-width: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #1e1b18 !important;
+  }
+
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell > header,
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell > footer,
+  body.wb-printing-cheatsheet .wb-cheatsheet-no-print {
+    display: none !important;
+  }
+
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell .wb-cheatsheet-print-header {
+    display: flex !important;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1.5pt solid #1e1b18;
+    padding-bottom: 6pt;
+    margin-bottom: 10pt;
+  }
+
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell .wb-cheatsheet-print-title {
+    font-family: var(--dt-font-serif);
+    font-size: 16pt;
+    font-weight: 600;
+    color: #1e1b18;
+  }
+
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell .wb-cheatsheet-print-meta {
+    font-family: var(--dt-font-ui);
+    font-size: 9.5pt;
+    color: #4c463f;
+  }
+
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell .wb-cheatsheet-print-grid {
+    column-count: 2;
+    column-gap: 16pt;
+    font-family: var(--dt-font-ui);
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #1e1b18;
+  }
+
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell .wb-cheatsheet-print-grid :is(.katex-display, pre, blockquote, table, h2, h3) {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell .wb-cheatsheet-print-grid h1,
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell .wb-cheatsheet-print-grid h2,
+  body.wb-printing-cheatsheet .wb-cheatsheet-shell .wb-cheatsheet-print-grid h3 {
+    font-family: var(--dt-font-serif);
+  }
+}

@@ -1,0 +1,1698 @@
+{
+  "unit_id": "u_calc.u07",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_calc.u07.t01.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t01",
+      "name_zh": "微分方程阶数、线性/非线性判别及通解独立任意常数个数",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k1"
+      ],
+      "misconception_codes": [
+        "uc_ode_superposition_err",
+        "uc_indef_const_c_missing",
+        "uc_ode_homog_only"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":1.0,"k":1.52}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t01.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t01",
+      "name_zh": "验证给定函数为 ODE 解并由初值条件定特解常数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k1"
+      ],
+      "misconception_codes": [
+        "uc_ode_superposition_err",
+        "coefficient_dropped",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":1.0,"zeta":1.09,"k":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t01.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t01",
+      "name_zh": "由含参曲线族消去任意常数反求对应微分方程",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t01.s2",
+        "u_calc.u02.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_superposition_err",
+        "uc_implicit_y_prime_miss",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":-0.5,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t02.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t02",
+      "name_zh": "可分离变量方程识别与两端分别积分化简（含 $\\ln\\lvert y\\rvert=x+C\\Rightarrow y=Ce^x$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t01.s2",
+        "u_calc.u04.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_indef_const_c_missing",
+        "uc_antideriv_abs_ln_miss",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":1.0,"k":1.84}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t02.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t02",
+      "name_zh": "除以 $g(y)$ 时核查 $g(y)=0$ 常数解/奇解是否被漏丢",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k2"
+      ],
+      "misconception_codes": [
+        "uc_ode_sep_singular_sol_loss",
+        "uc_indef_const_c_missing",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":1.5,"k":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t02.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t02",
+      "name_zh": "形如 $y'=f(ax+by+c)$ 线性代换化为可分离变量方程",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_homog_y_over_x_err",
+        "coefficient_dropped",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":-1.5,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t03.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t03",
+      "name_zh": "齐次方程识别与代换 $y=xu\\Rightarrow y'=u+xu'$（防漏乘积法则）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_homog_y_over_x_err",
+        "uc_ode_sep_singular_sol_loss",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":1.0,"zeta":0.32}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t03.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t03",
+      "name_zh": "齐次方程分离求解与隐式/显式回代 $u=y/x$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k2"
+      ],
+      "misconception_codes": [
+        "uc_ode_homog_y_over_x_err",
+        "uc_trig_subst_back_var",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":-0.5,"k":0.8,"zeta":0.87}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t03.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t03",
+      "name_zh": "分式线性可化齐次方程（平移坐标消常数项）求解",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t03.s2",
+        "u_calc.u07.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_homog_y_over_x_err",
+        "uc_ode_sep_singular_sol_loss",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":-0.5,"k":0.8,"zeta":0.54}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t04.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t04",
+      "name_zh": "一阶线性方程标准型 $y'+P(x)y=Q(x)$ 化归与积分因子 $\\mu=e^{\\int Pdx}$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_linear_int_factor_sign",
+        "uc_ode_superposition_err",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"linear","y0":1.0,"k":1.36}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t04.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t04",
+      "name_zh": "常数变易/通解公式 $y=e^{-\\int Pdx}(\\int Q e^{\\int Pdx}dx+C)$ 精确求解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t04.s1",
+        "u_calc.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k3"
+      ],
+      "misconception_codes": [
+        "uc_ode_linear_int_factor_sign",
+        "uc_ode_homog_only",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"linear","y0":1.0,"k":0.56}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t04.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t04",
+      "name_zh": "互换自变量与因变量将 $x$ 视为 $y$ 的一阶线性方程（$dx/dy+P(y)x=Q(y)$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k3"
+      ],
+      "misconception_codes": [
+        "uc_ode_linear_int_factor_sign",
+        "uc_inv_func_deriv_var_swap",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"linear","y0":-0.5,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t04.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t04",
+      "name_zh": "变上限积分方程求导化为一阶线性初值问题求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t04.s2",
+        "u_calc.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_var_upper_int_chain",
+        "uc_ode_linear_int_factor_sign",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"linear","y0":-0.5,"k":1.16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t05.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t05",
+      "name_zh": "伯努利方程 $y'+P(x)y=Q(x)y^n$ 代换 $z=y^{1-n}$ 化一阶线性",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_bernoulli_z_sub_err",
+        "uc_ode_sep_singular_sol_loss",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"logistic","y0":-0.5,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t05.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t05",
+      "name_zh": "全微分方程 $\\frac{\\partial P}{\\partial y}=\\frac{\\partial Q}{\\partial x}$ 判别与偏积分还原通解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_linear_int_factor_sign",
+        "uc_indef_const_c_missing",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":1.0,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t05.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t05",
+      "name_zh": "观察法找简单积分因子（如 $1/x^2, 1/(xy)$）凑全微分求解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_linear_int_factor_sign",
+        "uc_ode_bernoulli_z_sub_err",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":2.0,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t06.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t06",
+      "name_zh": "$y^{(n)}=f(x)$ 型连续积分与 $n$ 个任意常数规范化",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_indef_const_c_missing",
+        "uc_ode_superposition_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":1.0,"k":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t06.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t06",
+      "name_zh": "缺 $y$ 型 $y''=f(x,y')$ 令 $p=y', y''=p'$ 降阶为一阶 ODE",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t06.s1",
+        "u_calc.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_reducible_p_chain_err",
+        "uc_indef_const_c_missing",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":1.0,"k":0.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t06.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t06",
+      "name_zh": "缺 $x$ 型 $y''=f(y,y')$ 令 $p=y'$ 且 $y''=p\\frac{dp}{dy}$ 精确降阶",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_reducible_p_chain_err",
+        "chain_rule_missing_inner",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":-1.43,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t06.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t06",
+      "name_zh": "结合初值条件提前定常数化简二次积分的实战技巧",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_reducible_p_chain_err",
+        "uc_ode_sep_singular_sol_loss",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":-0.5,"k":1.16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t07.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t07",
+      "name_zh": "线性齐次解的线性无关判别（朗斯基 $W\\neq 0$）与通解结构",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k4"
+      ],
+      "misconception_codes": [
+        "uc_ode_superposition_err",
+        "uc_ode_char_root_mult",
+        "uc_ode_homog_only"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":1.0,"k":0.56}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t07.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t07",
+      "name_zh": "线性非齐次解的结构（齐通+特解）与自由项叠加原理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_superposition_err",
+        "uc_ode_particular_resonance_k",
+        "uc_ode_homog_only"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":1.0,"k":0.72}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t07.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t07",
+      "name_zh": "已知非齐次方程 3 个特解反推齐次通解与方程通解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_superposition_err",
+        "uc_ode_homog_only",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":-0.5,"k":0.8,"zeta":1.09}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t08.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t08",
+      "name_zh": "特征方程 $r^2+pr+q=0$ 建立与三类判别式 $\\Delta>0,=0,<0$ 分类",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k5"
+      ],
+      "misconception_codes": [
+        "uc_ode_char_root_mult",
+        "uc_ode_superposition_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":1.0,"zeta":0.21}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t08.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t08",
+      "name_zh": "相异实根、二重实根 $(C_1+C_2x)e^{rx}$ 与共轭复根 $e^{\\alpha x}(C_1\\cos\\beta x+C_2\\sin\\beta x)$ 构造",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k5"
+      ],
+      "misconception_codes": [
+        "uc_ode_char_root_mult",
+        "uc_ode_homog_only",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":1.0,"k":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t08.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t08",
+      "name_zh": "结合初值 $y(x_0), y'(x_0)$ 定 $C_1,C_2$ 与已知通解反写原常系数方程",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k5"
+      ],
+      "misconception_codes": [
+        "uc_ode_char_root_mult",
+        "uc_ode_superposition_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":-1.36,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t08.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t08",
+      "name_zh": "高阶（3–4 阶）常系数齐次方程多重实根/复根通解推广",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_char_root_mult",
+        "uc_indef_const_c_missing",
+        "uc_ode_superposition_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":-0.5,"k":0.8,"zeta":0.98}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t09.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t09",
+      "name_zh": "第一类自由项 $P_m(x)e^{\\lambda x}$ 特解设形 $x^k Q_m(x)e^{\\lambda x}$ 与重数 $k$ 判定",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t08.s2",
+        "u_calc.u07.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_particular_resonance_k",
+        "uc_ode_homog_only",
+        "uc_ode_superposition_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":1.0,"zeta":0.65}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t09.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t09",
+      "name_zh": "第一类非齐次方程完整求解（齐通+特解代回 SymPy 验算）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k4"
+      ],
+      "misconception_codes": [
+        "uc_ode_homog_only",
+        "uc_ode_particular_resonance_k",
+        "uc_ode_char_root_mult"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":1.0,"zeta":0.76}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t09.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t09",
+      "name_zh": "第二类自由项 $e^{\\lambda x}(P_l\\cos\\omega x+P_n\\sin\\omega x)$ 特解设形与共振 $k=1$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_particular_resonance_k",
+        "uc_ode_char_root_mult",
+        "uc_ode_superposition_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":-1.5,"k":0.72}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t09.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t09",
+      "name_zh": "叠加原理求解多自由项和（如 $e^x+\\cos x+x$）非齐次方程",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_superposition_err",
+        "uc_ode_particular_resonance_k",
+        "uc_ode_homog_only"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":-1.5,"k":0.8,"zeta":0.54}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t10.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t10",
+      "name_zh": "欧拉方程 $x^2y''+pxy'+qy=f(x)$ 令 $x=e^t$ 算子变换 $x^2y''=D(D-1)y$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_euler_sub",
+        "uc_ode_char_root_mult",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":-1.29,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t10.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t10",
+      "name_zh": "欧拉方程化常系数求解并回代 $t=\\ln\\lvert x\\rvert$（兼顾 $x<0$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_euler_sub",
+        "uc_antideriv_abs_ln_miss",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":-1.22,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t10.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t10",
+      "name_zh": "常数变易法解非标准自由项（如 $y''+y=\\sec x$）二阶常系数方程",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t08.s2",
+        "u_calc.u04.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ode_homog_only",
+        "uc_ode_char_root_mult",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":-1.5,"k":0.8,"zeta":0.87}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t11.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t11",
+      "name_zh": "几何切线/法线截距与正交曲线族微分方程建模",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t04.s2",
+        "u_calc.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k6"
+      ],
+      "misconception_codes": [
+        "uc_ode_linear_int_factor_sign",
+        "uc_ode_sep_singular_sol_loss",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":-1.15,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t11.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t11",
+      "name_zh": "牛顿冷却定律、盐水混合与 Logistic 人口增长模型求解",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t02.s1",
+        "u_calc.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k6"
+      ],
+      "misconception_codes": [
+        "uc_ode_linear_int_factor_sign",
+        "uc_indef_const_c_missing",
+        "uc_ode_sep_singular_sol_loss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"logistic","y0":-1.5,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t11.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t11",
+      "name_zh": "二阶阻尼振动与受迫共振现象的物理方程解分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m7.k6"
+      ],
+      "misconception_codes": [
+        "uc_ode_char_root_mult",
+        "uc_ode_particular_resonance_k",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_substitution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":2.0,"k":0.8,"zeta":0.21}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t12.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t12",
+      "name_zh": "差分概念与一阶常系数齐次差分方程 $y_{t+1}+ay_t=0$ 通解 $C(-a)^t$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_diff_eq_char_sign",
+        "uc_ode_superposition_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":1.5,"k":1.2,"zeta":0.87}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t12.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t12",
+      "name_zh": "非齐次差分方程 $y_{t+1}+ay_t=b$ / $d^t$ 特解构造（含 $a=-1$ 共振乘 $t$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_diff_eq_char_sign",
+        "uc_ode_particular_resonance_k",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"damped","y0":-1.43,"k":0.8,"zeta":0.54}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u07.t12.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u07",
+      "topic_id": "u_calc.u07.t12",
+      "name_zh": "蛛网价格收敛模型与离散复利/还款差分建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u07.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_diff_eq_char_sign",
+        "uc_econ_demand_elasticity_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ode_char_roots"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_ode_slope_field_v1",
+        "default_params": {"mode":"separable","y0":-1.08,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

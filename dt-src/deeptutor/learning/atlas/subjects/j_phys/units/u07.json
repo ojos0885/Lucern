@@ -1,0 +1,1734 @@
+{
+  "unit_id": "j_phys.u07",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_phys.u07.t01.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t01",
+      "name_zh": "压力（垂直压向接触面）与重力本质辨析及海绵凹陷探究压力作用效果",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u06.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m4.k1"
+      ],
+      "misconception_codes": [
+        "jp_solid_pressure_area_err",
+        "jp_ctrl_var_uncontrolled",
+        "jp_gravity_dir_mass_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.9,"depth_cm":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t01.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t01",
+      "name_zh": "固体压强 $p=F/S$ 计算、有效接触面积识别与 $\\text{cm}^2\\to\\text{m}^2$（$10^{-4}$）换算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t01.s1",
+        "j_phys.u06.t04.s2",
+        "j_math.u07.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u07.t01.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t07.s2",
+          "legacy_v1_hint": "j_math.m2.k3",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "分式比值变形与非零条件"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_solid_pressure_area_err",
+        "jp_si_area_vol_unit_err",
+        "jp_gravity_dir_mass_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_solid_liquid_pressure"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.9,"depth_cm":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t01.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t01",
+      "name_zh": "增大与减小压强实例归类及双脚站立/单脚行走、斜压墙面压力求压强",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_solid_pressure_area_err",
+        "jp_gravity_dir_mass_mix",
+        "jp_si_area_vol_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_solid_liquid_pressure"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.7,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t02.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t02",
+      "name_zh": "均匀直柱体对水平面压强推导 $p=\\rho gh$ 适用前提（实心均匀直柱+水平放置）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t01.s2",
+        "j_phys.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_solid_cut_pressure_err",
+        "jp_solid_pressure_area_err",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_symbolic_formula"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.1,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t02.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t02",
+      "name_zh": "柱体竖直切割（$p$ 不变）、水平切割（$p$ 减）与斜切后剩余部分压强变化对比",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_solid_cut_pressure_err",
+        "jp_solid_pressure_area_err",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_solid_liquid_pressure"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.4,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t02.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t02",
+      "name_zh": "两正方体/圆柱体上下叠放（正放与倒放）有效面积与压强比值计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_solid_pressure_area_err",
+        "jp_solid_cut_pressure_err",
+        "jp_si_area_vol_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_solid_liquid_pressure"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.4,"depth_cm":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t03.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t03",
+      "name_zh": "液体内部压强产生原因（重力+流动性）与自由液面竖直深度 $h$ 严格识别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t01.s2",
+        "j_phys.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m4.k3"
+      ],
+      "misconception_codes": [
+        "jp_liquid_depth_from_bottom",
+        "jp_liquid_pressure_area",
+        "jp_solid_pressure_area_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_hydrostatic_p"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.9,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t03.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t03",
+      "name_zh": "液体压强 $p=\\rho_\\text{液}gh$ 计算（深度向下量取、与容器底面积/液体重力无关）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t03.s1"
+      ],
+      "soft_reference_ids": [
+        "j_math.u13.t08.s2"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u07.t03.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u13.t08.s2",
+          "legacy_v1_hint": "j_math.m5.k6",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "相似比与面积体积比参考"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_liquid_depth_from_bottom",
+        "jp_liquid_pressure_area",
+        "jp_density_mass_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_hydrostatic_p"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.6,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t03.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t03",
+      "name_zh": "液体对容器底压力 $F=pS=\\rho ghS$ 与液体重力 $G_\\text{液}$ 大小比较（直/广/缩口三容器）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_vessel_shape_force_mix",
+        "jp_si_area_vol_unit_err",
+        "jp_liquid_depth_from_bottom"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_solid_liquid_pressure"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.1,"depth_cm":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t03.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t03",
+      "name_zh": "容器对桌面固体压强（先压力后压强）与液体对杯底压强（先压强后压力）双轨综合",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_vessel_shape_force_mix",
+        "jp_solid_pressure_area_err",
+        "jp_liquid_pressure_area"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_solid_liquid_pressure"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.8,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t04.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t04",
+      "name_zh": "U 形管微小压强计气密性检查、高度差转换法及非连通器辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_pressure_gauge_u_conn",
+        "jp_liquid_pressure_area",
+        "jp_liquid_depth_from_bottom"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.5,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t04.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t04",
+      "name_zh": "控制变量探究液体压强与深度、方向（同深各向相等）、液体密度关系",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
+        "jp_pressure_gauge_u_conn",
+        "jp_liquid_pressure_area"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.5,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t04.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t04",
+      "name_zh": "压强计换装不同液体放大灵敏度与橡皮管漏气/液面初始不平故障排查",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_pressure_gauge_u_conn",
+        "jp_liquid_pressure_area",
+        "jp_density_mass_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.55,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t05.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t05",
+      "name_zh": "连通器定义（上端开口、下端连通）与静止同种液体液面相平原理（由 $p=\\rho gh$ 推导）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t03.s2",
+        "j_phys.u07.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m4.k2"
+      ],
+      "misconception_codes": [
+        "jp_liquid_pressure_area",
+        "jp_pressure_gauge_u_conn",
+        "jp_liquid_depth_from_bottom"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.5,"depth_cm":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t05.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t05",
+      "name_zh": "船闸工作流程、茶壶、锅炉水位计、地漏防臭弯管连通器实例辨析",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_pressure_gauge_u_conn",
+        "jp_liquid_pressure_area",
+        "jp_liquid_depth_from_bottom"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.65,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t05.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t05",
+      "name_zh": "U 形管盛两种不相溶液体（如水+油）等压面法求液面高度差与未知密度",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_liquid_depth_from_bottom",
+        "jp_density_mass_unit_mix",
+        "jp_pressure_gauge_u_conn"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_hydrostatic_p"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.4,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t06.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t06",
+      "name_zh": "大气压存在实证（马德堡半球/覆杯/吸盘/吸管）与标准大气压数值 $1.013\\times 10^5\\text{ Pa}$",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_si_area_vol_unit_err",
+        "jp_density_mass_unit_mix",
+        "jp_atm_exist_suction_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_solid_liquid_pressure"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.7,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t06.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t06",
+      "name_zh": "托里拆利实验原理（$p_0=\\rho_\\text{Hg}gh=760\\text{ mmHg}$）及倾斜/换粗管/上提不改竖直高度",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_atm_torricelli_tilt_err",
+        "jp_liquid_depth_from_bottom",
+        "jp_atm_exist_suction_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_solid_liquid_pressure"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.55,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t06.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t06",
+      "name_zh": "管内混入少量空气测值偏小、气压随海拔升高降低与自制气压计上山液柱上升分析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t06.s2",
+        "j_phys.u03.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_atm_torricelli_tilt_err",
+        "jp_boil_pressure_temp_mix",
+        "jp_atm_exist_suction_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.6,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t06.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t06",
+      "name_zh": "注射器/吸盘粗测大气压 $p_0=FL/V$ 误差归因与跨学科实践：制作简易活塞式抽水机（单向阀门与 $10\\text{ m}$ 提水极限）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t06.s1",
+        "j_phys.u07.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_atm_exist_suction_err",
+        "jp_solid_pressure_area_err",
+        "jp_atm_torricelli_tilt_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_solid_liquid_pressure"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.4,"depth_cm":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t07.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t07",
+      "name_zh": "流体压强与流速关系（流速越大压强越小）实验演示（吹纸条/漏斗吹乒乓球）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t06.s1",
+        "j_phys.u06.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_bernoulli_flow_p_invert",
+        "jp_atm_exist_suction_err",
+        "jp_net_force_motion_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.75,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t07.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t07",
+      "name_zh": "飞机机翼升力（上凸流速快压强小）、高铁安全线、香蕉球与喷雾器原理解释",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_bernoulli_flow_p_invert",
+        "jp_atm_exist_suction_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.6,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t07.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t07",
+      "name_zh": "变径管液柱高度比较与汽车尾翼（倒机翼产生下压力增抓地力）新情境迁移",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t07.s2",
+        "j_phys.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_bernoulli_flow_p_invert",
+        "jp_liquid_depth_from_bottom"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.65,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t08.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t08",
+      "name_zh": "浮力定义（方向竖直向上）、上下表面压力差产生原因 $F_\\text{浮}=F_\\text{向上}-F_\\text{向下}$ 与桥墩无浮力特例",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m4.k4"
+      ],
+      "misconception_codes": [
+        "jp_buoyancy_sink_bottom_zero",
+        "jp_liquid_depth_from_bottom",
+        "jp_vessel_shape_force_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.75,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t08.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t08",
+      "name_zh": "称重法测浮力 $F_\\text{浮}=G-F_\\text{示}$ 及探究浮力与 $V_\\text{排}$、$\\rho_\\text{液}$ 关系",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t08.s1",
+        "j_phys.u06.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_buoyancy_weighing_swap",
+        "jp_buoyancy_sink_bottom_zero",
+        "jp_ctrl_var_uncontrolled"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.9,"depth_cm":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t08.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t08",
+      "name_zh": "完全浸没后浮力与深度 $h$、物体密度/形状无关实验反证与 $F_\\text{示}$-$h$ 折线图读数",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_buoyancy_depth_increase",
+        "jp_ctrl_var_uncontrolled",
+        "jp_buoyancy_weighing_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.8,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t08.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t08",
+      "name_zh": "由物块下放全过程 $F_\\text{示}$-$h$ 图像读取 $G$、$F_{\\text{浮max}}$、物体高度与物体/液体密度",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t08.s3",
+        "j_phys.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_buoyancy_depth_increase",
+        "jp_buoyancy_weighing_swap",
+        "jp_density_mass_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.8,"depth_cm":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t09.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t09",
+      "name_zh": "溢水杯验证阿基米德原理实验规范（液面齐溢水口、先测空桶防挂水误差）",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t08.s2",
+        "j_phys.u05.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m4.k5"
+      ],
+      "misconception_codes": [
+        "jp_buoyancy_v_disp_mix",
+        "jp_density_exp_order_bias",
+        "jp_buoyancy_weighing_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.55,"depth_cm":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t09.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t09",
+      "name_zh": "阿基米德原理 $F_\\text{浮}=G_\\text{排}=\\rho_\\text{液}gV_\\text{排}$ 计算与 $V_\\text{排}\\le V_\\text{物}$ 精准区分",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t09.s1",
+        "j_phys.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_buoyancy_v_disp_mix",
+        "jp_si_area_vol_unit_err",
+        "jp_density_mass_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_archimedes_vdisp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.6,"depth_cm":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t09.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t09",
+      "name_zh": "气体浮力计算与非满溢水杯排开水重力 vs 实际溢出水重力陷阱辨析",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_buoyancy_v_disp_mix",
+        "jp_buoyancy_weighing_swap",
+        "jp_density_exp_order_bias"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_archimedes_vdisp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.8,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t09.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t09",
+      "name_zh": "同体积不同密度球/同质量不同密度球入水后浮力大小分类比较",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t09.s2",
+        "j_phys.u07.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_buoyancy_v_disp_mix",
+        "jp_buoyancy_depth_increase",
+        "jp_density_mass_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.5,"depth_cm":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t10.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t10",
+      "name_zh": "浸没物体浮沉力判条件（$F_\\text{浮}\\gtrless G$）与实心均质物体密度比判据（$\\rho_\\text{物}\\lesseqgtr \\rho_\\text{液}$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t09.s2",
+        "j_phys.u06.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m4.k6"
+      ],
+      "misconception_codes": [
+        "jp_float_sink_density_err",
+        "jp_buoyancy_v_disp_mix",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.2,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t10.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t10",
+      "name_zh": "漂浮/悬浮（$F_\\text{浮}=G$）与沉底（$F_\\text{浮}+F_N=G$）四法联立求解浮力、浸入比与支持力",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t10.s1",
+        "j_phys.u06.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_buoyancy_v_disp_mix",
+        "jp_buoyancy_sink_bottom_zero",
+        "jp_density_mass_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.0,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t10.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t10",
+      "name_zh": "物体投入液体先判最终状态（漂/悬/沉）再选公式计算（防漂浮物错代全浸 $V_\\text{物}$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_buoyancy_v_disp_mix",
+        "jp_float_sink_density_err",
+        "jp_buoyancy_sink_bottom_zero"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.85,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t11.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t11",
+      "name_zh": "轮船空心增 $V_\\text{排}$、排水量换算及从江河驶入大海浮力不变吃水变浅分析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_float_sink_density_err",
+        "jp_buoyancy_v_disp_mix",
+        "jp_si_area_vol_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.65,"depth_cm":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t11.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t11",
+      "name_zh": "潜水艇靠改自身重力实现浮沉（水下浮力不变）与热气球/飞艇改气体密度原理",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t10.s2",
+        "j_phys.u05.t08.s1",
+        "j_phys.u07.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_float_sink_density_err",
+        "jp_buoyancy_depth_increase",
+        "jp_buoyancy_sink_bottom_zero"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.95,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t11.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t11",
+      "name_zh": "密度计漂浮工作机制（$F_\\text{浮}=G$ 恒定、刻度上小下大且上疏下密不均匀证明）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t10.s2",
+        "j_phys.u07.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_hydrometer_scale_dir_err",
+        "jp_float_sink_density_err",
+        "jp_buoyancy_depth_increase"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.6,"depth_cm":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t12.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t12",
+      "name_zh": "容器内放入/捞出物体或剪断细线（沉底/上浮）引起液面变化 $\\Delta h=\\Delta V_\\text{排}/S_\\text{容}$ 与 $\\Delta p$ 计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t10.s3",
+        "j_phys.u07.t03.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m4.k7"
+      ],
+      "misconception_codes": [
+        "jp_ice_melt_level_err",
+        "jp_vessel_shape_force_mix",
+        "jp_buoyancy_v_disp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.6,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t12.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t12",
+      "name_zh": "冰块在纯水（不变）、盐水（上升）、含石块冰（下降）、含木块冰（不变）融化液面升降统一证明",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t12.s1",
+        "j_phys.u05.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ice_melt_level_err",
+        "jp_balance_scale_mass_err",
+        "jp_float_sink_density_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.05,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t12.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t12",
+      "name_zh": "漂浮物/叠放木块压铁块/底部注水阀门临界脱底压强-浮力联动压轴建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t12.s1",
+        "j_phys.u07.t03.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_buoyancy_v_disp_mix",
+        "jp_vessel_shape_force_mix",
+        "jp_ice_melt_level_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":0.85,"depth_cm":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t12.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t12",
+      "name_zh": "双容器液面相平法与称量容器整体对桌面压力增量 $\\Delta F_\\text{桌}=\\Delta F_\\text{浮}$ 模型",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t12.s1",
+        "j_phys.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_vessel_shape_force_mix",
+        "jp_ice_melt_level_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.8,"depth_cm":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t13.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t13",
+      "name_zh": "一漂一沉法（量筒漂浮测质量+按压浸没测体积）与双提法（测力计+水）测固液密度",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t10.s2",
+        "j_phys.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_buoyancy_weighing_swap",
+        "jp_density_exp_order_bias",
+        "jp_float_sink_density_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.1,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t13.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t13",
+      "name_zh": "跨学科实践：用吸管+配重制作微型密度计（漂浮直立稳度配重与灵敏度增大选细吸管）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t11.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_hydrometer_scale_dir_err",
+        "jp_si_area_vol_unit_err",
+        "jp_float_sink_density_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":2.0,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u07.t13.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u07",
+      "topic_id": "j_phys.u07.t13",
+      "name_zh": "自制微型密度计刻度标定推导 $h_\\text{浸} = \\frac{\\rho_\\text{水}}{\\rho_\\text{液}} h_\\text{水}$ 与误差改进评价",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u07.t13.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_hydrometer_scale_dir_err",
+        "jp_float_sink_density_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_buoyancy_float_sink"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_hydro_buoyancy_v1",
+        "default_params": {"rho_obj":1.8,"depth_cm":15}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

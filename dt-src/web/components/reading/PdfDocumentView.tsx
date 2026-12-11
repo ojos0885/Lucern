@@ -1,0 +1,1575 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import {
+  loadPdfjs,
+  pdfjsCMapUrl,
+  pdfjsWasmUrl,
+  type PdfDocument,
+} from "@/lib/pdfjs-loader";
+import type {
+  AnnotationItem,
+  NormalisedRect,
+  ReadingTextSelector,
+} from "@/lib/reading-api";
+import type { ReaderTheme } from "@/lib/reading-display-preferences";
+import { rawMaterialUrl } from "@/lib/reading-api";
+import { domMatchForQuote, type QuoteRange } from "@/lib/reading-quote-locator";
+import {
+  cleanQuote,
+  selectionTextWithoutLineNumbers,
+  locatorOfSelection,
+  normaliseRects,
+} from "@/lib/reading-selection";
+import type { NormalisedBox } from "@/lib/pdf-page-geometry";
+import { clampPdfZoom, stepPdfZoom } from "@/lib/reading-zoom";
+import {
+  extractHoverReferenceTarget,
+  shouldAllowHoverPeek,
+} from "@/lib/pdf-hover-peek";
+const PdfImageZoomOverlay = dynamic(
+  () => import("./PdfImageZoomOverlay").then(m => m.PdfImageZoomOverlay),
+  { ssr: false },
+);
+const PdfRegionPatchOverlay = dynamic(
+  () =>
+    import("@/features/reading-patches/components/PdfRegionPatchOverlay").then(
+      m => m.PdfRegionPatchOverlay,
+    ),
+  { ssr: false },
+);
+import { PageLayoutIndex } from "@/lib/pdf-layout-index";
+import { pdfScheduler } from "@/lib/pdf-render-scheduler";
+import { pdfPageCache } from "@/lib/pdf-worker-pages";
+import { READER_CLEAR_FLASH_EVENT } from "@/lib/reading-reader-action";
+import { normalizeBboxTo01 } from "@/shared/reading/pdf-precise-anchor";
+import { PdfPage } from "./PdfPage";
+
+import { PdfMarqueeLayer } from "./PdfMarqueeLayer";
+
+/** Pages kept rendered on each side of the viewport. */
+const RENDER_MARGIN = 1;
+/** Pages kept resident in canvas/worker cache on each side of the viewport. */
+const CACHE_MARGIN = 3;
+/** Pages this close keep their parsed form after their canvas is freed. */
+const EMPTY_ANNOTATIONS: AnnotationItem[] = [];
+/** How long a `reader_goto` highlight pulses before fading. */
+const PAGE_GAP = 16;
+
+export interface SelectionPayload {
+  locator: number;
+  quote: string;
+  /**
+   * The quote as reading text, when the page put something that is not text
+   * into it (margin line numbers). Questions carry this; marks keep `quote`.
+   */
+  text?: string;
+  rects: NormalisedRect[];
+  sourceAnchor?: string;
+  selectors?: ReadingTextSelector[];
+  /** Viewport coordinates of the selection, for popover placement. */
+  anchor: { x: number; y: number };
+}
+
+export interface JumpRequest {
+  locator: number;
+  quote?: string;
+  /** Rect to highlight after landing: PDF points, or MinerU's 0–1000 grid. */
+  bbox?: number[];
+  /** The rect's coordinate space when the caller already knows it. */
+  bboxSpace?: "normalised";
+  /** Vertical scroll alignment on arrival (`"upper_third"` places target `y0` at 1/3 viewport height). */
+  scrollAlign?: "top" | "upper_third";
+  /** When true and `bbox` is provided, render bbox highlight immediately without polling `.textLayer`. */
+  preferBbox?: boolean;
+  /** Changes on every request so repeats of the same target still fire. */
+  nonce: number;
+}
+
+/**
+ * Compute target `scrollTop` for a destination page and optional normalized
+ * `[0..1]` bbox, shared by both `scrollToLocator()` and
+ * `acknowledgeDestination()` so arrival alignment never snaps back to page top.
+ */
+export function computeTargetScrollTop(
+  root: HTMLElement,
+  pageEl: HTMLElement,
+  bboxNorm01?: [number, number, number, number] | null,
+  scrollAlign?: "top" | "upper_third",
+): number {
+  const maxScroll = Math.max(0, root.scrollHeight - root.clientHeight);
+  const rootTop = root.getBoundingClientRect().top;
+  if (scrollAlign === "upper_third" && bboxNorm01 && bboxNorm01.length === 4) {
+    const box =
+      pageEl.querySelector<HTMLElement>("[data-reader-page-box]") ?? pageEl;
+    const boxRect = box.getBoundingClientRect();
+    if (boxRect.height > 0) {
+      const y0 = Math.max(
+        0,
+        Math.min(1, Math.min(bboxNorm01[1], bboxNorm01[3])),
+      );
+      const targetInBox =
+        boxRect.top - rootTop + root.scrollTop + y0 * boxRect.height;
+      const expected = targetInBox - root.clientHeight / 3;
+      return Math.max(0, Math.min(maxScroll, expected));
+    }
+  }
+  const expected =
+    pageEl.getBoundingClientRect().top - rootTop + root.scrollTop - PAGE_GAP;
+  return Math.max(0, Math.min(maxScroll, expected));
+}
+
+type BboxSpace = "auto" | "page" | "normalised";
+
+function fullPageBounds(page: HTMLElement) {
+  const coordinateBox =
+    page.querySelector<HTMLElement>("[data-reader-page-box]") ?? page;
+  return coordinateBox.getBoundingClientRect();
+}
+
+/**
+ * Split a citation excerpt into needles the rendered text layer can match.
+ *
+ * A visual slice is stored by the loader as
+ *
+ *   `[Source visual] <file>: <caption>\nContext: <surrounding text>`
+ *
+ * and the card wraps that onto one line. Searching the whole string can never
+ * succeed — the marker and the file name are not printed on the page — but the
+ * caption is, and its figure label (`Fig. 3.1 …`) still matches the text layer
+ * even when the maths inside the caption was transcribed differently. So the
+ * caption is tried first, then the shortened label.
+ */
+export interface QuoteTarget {
+  /** Needles to try against the text layer, strongest first. */
+  needles: string[];
+  /** True when the excerpt is a visual (figure/table) slice. */
+  visual: boolean;
+}
+
+const VISUAL_MARKER = /^\s*\[source\s+(?:visual|figure|table|image)\]\s*/i;
+const FILE_PREFIX = /^[^:\n]{1,160}\.(?:pdf|epub|docx?|md|txt|html?):\s*/i;
+/** The loader's placeholder for an uncaptioned figure — never printed. */
+const GENERIC_CAPTION = /^source\s+(?:figure|table|image|visual)\b/i;
+/** A caption's label, which is usually its most reliably printed part. */
+const CAPTION_LABEL =
+  /^(?:fig(?:ure)?\.?|table|tab\.?|eq(?:uation)?\.?|example|图|表)\s*\(?\d+(?:[.\-\u2013]\d+)?\)?/i;
+
+export function quoteTarget(quote: string | undefined): QuoteTarget {
+  const raw = (quote ?? "").trim();
+  if (!raw) return { needles: [], visual: false };
+  const marker = VISUAL_MARKER.exec(raw);
+  if (!marker) return { needles: [raw], visual: false };
+
+  let rest = raw.slice(marker[0].length).trim();
+  const file = FILE_PREFIX.exec(rest);
+  if (file) rest = rest.slice(file[0].length).trim();
+  // `Context:` is the loader's surrounding prose, often from another page.
+  const contextAt = rest.search(/\bContext\s*:/i);
+  const caption = (contextAt >= 0 ? rest.slice(0, contextAt) : rest).trim();
+  const needles: string[] = [];
+  if (caption && !GENERIC_CAPTION.test(caption)) {
+    needles.push(caption);
+    const label = CAPTION_LABEL.exec(caption);
+    if (label && label[0].length < caption.length) needles.push(label[0]);
+  }
+  return { needles, visual: true };
+}
+
+/** Visual blocks are recorded on a 0–1000 grid over the page by MinerU. */
+function fitsGrid(values: number[]): boolean {
+  return values.every(
+    value => Number.isFinite(value) && value >= -1 && value <= 1001,
+  );
+}
+
+async function bboxRects(
+  doc: {
+    getPage: (
+      n: number,
+    ) => Promise<{
+      getViewport: (o: { scale: number }) => { width: number; height: number };
+    }>;
+  },
+  locator: number,
+  bbox: number[],
+  space: BboxSpace = "auto",
+): Promise<NormalisedRect[] | null> {
+  try {
+    const page = await doc.getPage(locator);
+    const viewport = page.getViewport({ scale: 1 });
+    (page as { cleanup?: () => void }).cleanup?.();
+    if (!viewport.width || !viewport.height) return null;
+    const [x0, y0, x1, y1] = bbox;
+    const width = viewport.width;
+    const height = viewport.height;
+    let left = Math.min(x0, x1);
+    let right = Math.max(x0, x1);
+    let top = Math.min(y0, y1);
+    let bottom = Math.max(y0, y1);
+    const slack = Math.max(4, width * 0.02);
+    const finite = [left, top, right, bottom].every(value =>
+      Number.isFinite(value),
+    );
+    if (!finite) return null;
+    // The retrieval layer records visual blocks on a 0–1000 grid, not in
+    // points: `[217, 171, 697, 227]` on a 612×792 page has x=697 "out of" 612.
+    // That is a normalised rect, not an off-page one, so scale it instead of
+    // discarding it — discarding is exactly what left citation jumps landing on
+    // a page with no mark at all. A rect that genuinely overflows the page is
+    // still rejected below, after scaling.
+    const outOfPage = right > width + slack || bottom > height + slack;
+    const grid = fitsGrid([left, top, right, bottom]);
+    const scale =
+      space === "normalised" || (space === "auto" && grid && outOfPage);
+    if (scale) {
+      if (!grid) return null;
+      left = (left / 1000) * width;
+      right = (right / 1000) * width;
+      top = (top / 1000) * height;
+      bottom = (bottom / 1000) * height;
+    }
+    // A mark that lands off-page is worse than no mark: it clips into a line at
+    // the page edge and looks like a highlighting bug, so a rect is only
+    // trusted when it provably fits this page's box (after any conversion).
+    const ordered = right > left && bottom > top;
+    const inside =
+      left >= -slack &&
+      top >= -slack &&
+      right <= width + slack &&
+      bottom <= height + slack;
+    const area = (right - left) * (bottom - top);
+    // A box covering most of the page is a mis-scaled whole page, not a passage.
+    const plausible = area > 0 && area <= width * height * 0.6;
+    if (!ordered || !inside || !plausible) return null;
+    // [left, top, right, bottom] in page fractions — the same edge-based shape
+    // `normaliseRects` produces for quote marks; `AnnotationLayer` subtracts the
+    // edges to get a size, so returning [x, y, w, h] here collapsed the mark to
+    // zero height.
+    return [
+      [
+        Math.max(0, left) / width,
+        Math.max(0, top) / height,
+        Math.min(width, right) / width,
+        Math.min(height, bottom) / height,
+      ],
+    ];
+  } catch {
+    return null;
+  }
+}
+
+export interface PdfDocumentViewProps {
+  materialId: string;
+  materialTitle?: string;
+  materialKind?: "general" | "paper";
+  unitCount: number;
+  annotations: AnnotationItem[];
+  jump: JumpRequest | null;
+  onJumpSettled?: (nonce: number) => void;
+  highlightedAnnotationId?: string | null;
+  readerTheme?: ReaderTheme;
+  hideEmbeddedAnnotations?: boolean;
+  cropMargins?: boolean;
+  /** User-controlled zoom multiplier (0.75–2.25; 1 = fit width). */
+  zoomScale?: number;
+  onZoomChange?: (nextScale: number) => void;
+  resonantPage?: number | null;
+  snipMode?: boolean;
+  lockedHighlight?: boolean;
+  onExitSnipMode?: () => void;
+  inkMode?: boolean;
+  onInkModeChange?: (enabled: boolean) => void;
+  scratchpadOpen?: boolean;
+  onScratchpadOpenChange?: (open: boolean) => void;
+  onSaveAreaExcerpt?: (payload: {
+    locator: number;
+    rects: NormalisedRect[];
+    bbox: [number, number, number, number];
+  }) => Promise<boolean>;
+  onSelection: (payload: SelectionPayload | null) => void;
+  onAnnotationClick?: (annotation: AnnotationItem) => void;
+  onVisibleLocatorChange?: (locator: number) => void;
+  hoverPeekEnabled?: boolean;
+  onHoverPeek?: (payload: {
+    locator: number;
+    quote: string;
+    anchor: { x: number; y: number };
+  }) => void;
+  onDismissHoverPeek?: () => void;
+  workspaceId?: string;
+  materialRevision?: number;
+  onRegionPatchApplied?: (revision: number) => void;
+}
+
+/**
+ * Scrolling PDF view with windowed rendering.
+ *
+ * Every page is laid out at its real height from the start (measured from page
+ * one and refined as pages render), so the scrollbar is honest and jumping to a
+ * locator lands in the right place without rendering the pages in between. Only
+ * pages near the viewport hold a canvas — a 600-page book would otherwise
+ * exhaust canvas memory long before the user reached the end.
+ */
+export const PdfDocumentView = memo(function PdfDocumentView({
+  materialId,
+  materialTitle,
+  materialKind = "general",
+  unitCount,
+  annotations,
+  jump,
+  onJumpSettled,
+  highlightedAnnotationId,
+  readerTheme = "auto",
+  hideEmbeddedAnnotations = false,
+  cropMargins = false,
+  zoomScale = 1,
+  onZoomChange,
+  resonantPage = null,
+  snipMode = false,
+  lockedHighlight = false,
+  onExitSnipMode,
+  inkMode = false,
+  onInkModeChange,
+  scratchpadOpen = false,
+  onScratchpadOpenChange,
+  onSaveAreaExcerpt,
+  onSelection,
+  onAnnotationClick,
+  onVisibleLocatorChange,
+  hoverPeekEnabled = true,
+  onHoverPeek,
+  onDismissHoverPeek,
+  workspaceId,
+  materialRevision,
+  onRegionPatchApplied,
+}: PdfDocumentViewProps) {
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
+  const onJumpSettledRef = useRef(onJumpSettled);
+  useEffect(() => {
+    onJumpSettledRef.current = onJumpSettled;
+  }, [onJumpSettled]);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const ignoreVelocityUntilRef = useRef(0);
+  // Loaded document and load error are both tagged with the material they
+  // belong to, so switching documents invalidates them by derivation instead of
+  // by a synchronous reset inside the effect (which would cascade a render).
+  const [loaded, setLoaded] = useState<{
+    materialId: string;
+    doc: PdfDocument;
+    ratio: number;
+  } | null>(null);
+  const [loadError, setLoadError] = useState<{
+    materialId: string;
+    message: string;
+  } | null>(null);
+  const [pageWidth, setPageWidth] = useState(0);
+  const committedWidthRef = useRef(0);
+  const resizeAnchorRef = useRef<{
+    doc: PdfDocument;
+    locator: string;
+    fraction: number;
+    viewportOffset: number;
+  } | null>(null);
+  const [visibleLocator, setVisibleLocator] = useState(1);
+  const [settledVisibleLocator, setSettledVisibleLocator] = useState(1);
+  const [movingFast, setMovingFast] = useState(false);
+  const isScrollingRef = useRef(false);
+  const [background, setBackground] = useState(false);
+  const [layoutRevision, setLayoutRevision] = useState(0);
+  const annotationsByPage = useMemo(() => {
+    const pages = new Map<number, AnnotationItem[]>();
+    for (const item of annotations) {
+      const list = pages.get(item.locator);
+      if (list) list.push(item);
+      else pages.set(item.locator, [item]);
+    }
+    return pages;
+  }, [annotations]);
+  // A picture the reader clicked, awaiting the full-screen preview.
+  const [zoomTarget, setZoomTarget] = useState<{
+    locator: number;
+    box: NormalisedBox;
+  } | null>(null);
+  const onImageClick = useCallback(
+    (locator: number, box: NormalisedBox) => setZoomTarget({ locator, box }),
+    [],
+  );
+  // Tagged with the jump's nonce for the same reason: a stale flash cannot
+  // outlive the request that produced it.
+  const [flash, setFlash] = useState<{
+    nonce: number;
+    locator: number;
+    rects: NormalisedRect[];
+    /** How the mark was located; exposed for tests and the reader's a11y tree. */
+    mode?: QuoteRange["mode"] | "bbox";
+  } | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<{
+    nonce: number;
+    locator: number;
+  } | null>(null);
+  // Survives the jump's cleanup so an in-flight bbox measurement can still land.
+  const flashNonceRef = useRef(0);
+  const activeScrollBboxRef = useRef<[number, number, number, number] | null>(
+    null,
+  );
+  const clearFlash = useCallback(() => {
+    flashNonceRef.current += 1;
+    setFlash(null);
+    setFallbackNotice(null);
+  }, []);
+
+  useEffect(() => {
+    const onClearFlash = (event: Event) => {
+      const targetLocator = (event as CustomEvent<{ locator?: number }>).detail
+        ?.locator;
+      setFlash(current => {
+        if (!current) return current;
+        if (targetLocator !== undefined && current.locator !== targetLocator) {
+          return current;
+        }
+        flashNonceRef.current += 1;
+        return null;
+      });
+      setFallbackNotice(current => {
+        if (!current) return current;
+        if (targetLocator !== undefined && current.locator !== targetLocator) {
+          return current;
+        }
+        return null;
+      });
+    };
+    window.addEventListener(READER_CLEAR_FLASH_EVENT, onClearFlash);
+    return () =>
+      window.removeEventListener(READER_CLEAR_FLASH_EVENT, onClearFlash);
+  }, []);
+
+  useEffect(() => {
+    if (!flash && !fallbackNotice) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.key !== "Escape") return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest(
+          'input, textarea, select, [contenteditable="true"], [role="dialog"]',
+        )
+      ) {
+        return;
+      }
+      clearFlash();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [clearFlash, fallbackNotice, flash]);
+
+  const shownFallbackNonceRef = useRef<number | null>(null);
+  const activeFallbackNotice =
+    fallbackNotice && fallbackNotice.locator === visibleLocator
+      ? fallbackNotice
+      : null;
+
+  useEffect(() => {
+    if (!fallbackNotice) {
+      shownFallbackNonceRef.current = null;
+      return;
+    }
+    if (visibleLocator === fallbackNotice.locator) {
+      shownFallbackNonceRef.current = fallbackNotice.nonce;
+    } else if (shownFallbackNonceRef.current === fallbackNotice.nonce) {
+      const clearTimer = window.setTimeout(() => {
+        setFallbackNotice((curr) =>
+          curr?.nonce === fallbackNotice.nonce ? null : curr,
+        );
+      }, 0);
+      return () => window.clearTimeout(clearTimer);
+    }
+    const timer = window.setTimeout(() => {
+      setFallbackNotice((curr) =>
+        curr?.nonce === fallbackNotice.nonce ? null : curr,
+      );
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [fallbackNotice, visibleLocator]);
+
+  const doc = loaded?.materialId === materialId ? loaded.doc : null;
+  const fallbackRatio =
+    loaded?.materialId === materialId ? loaded.ratio : 1.414; // A4 until measured
+  const error = loadError?.materialId === materialId ? loadError.message : null;
+
+  // -- document ------------------------------------------------------------
+
+  useEffect(() => {
+    let cancelled = false;
+    // The loading task — not the document proxy — owns `destroy()`, and
+    // destroying it is what releases the worker port and the buffered file.
+    let task: { destroy: () => Promise<void> } | null = null;
+
+    (async () => {
+      try {
+        const pdfjs = await loadPdfjs();
+        const loadingTask = pdfjs.getDocument({
+          url: rawMaterialUrl(materialId),
+          // PDF.js loads OpenJPEG/JBIG2/QCMS from these assets when a PDF uses
+          // JPEG2000 or other formats that are not decoded in pure JS.
+          wasmUrl: pdfjsWasmUrl(),
+          // CID fonts (most CJK documents) are translated through PDF.js'
+          // predefined character maps; without this the font is dropped and its
+          // runs vanish from both the canvas and the text layer.
+          cMapUrl: pdfjsCMapUrl(),
+          cMapPacked: true,
+          // The raw route sits behind the session cookie like every other API
+          // route; pdf.js does its own fetching, so it needs telling.
+          withCredentials: true,
+          // pdf.js asks for the file in 64 KB ranges by default. Behind the
+          // app's proxy each range is a full request, and a browser runs six
+          // at a time, so a few-MB paper queued dozens of them before its
+          // pages could draw. 1 MB ranges ask for the same bytes in a handful.
+          disableAutoFetch: true,
+          disableStream: true,
+          rangeChunkSize: 1 << 20,
+          canvasMaxAreaInBytes: 64 * 1024 * 1024,
+        });
+        task = loadingTask;
+        const opened: PdfDocument = await loadingTask.promise;
+        if (cancelled) return;
+        const first = await pdfPageCache(opened).get(1);
+        const viewport = first.getViewport({ scale: 1 });
+        if (cancelled) return;
+        setLoaded({
+          materialId,
+          doc: opened,
+          ratio: viewport.width > 0 ? viewport.height / viewport.width : 1.414,
+        });
+      } catch (caught) {
+        if (cancelled) return;
+        setLoadError({
+          materialId,
+          message:
+            caught instanceof Error
+              ? caught.message
+              : tRef.current("This document could not be opened."),
+        });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      // Release the worker's copy of the file; without this each opened
+      // document leaks a worker port for the life of the session.
+      void task?.destroy();
+    };
+  }, [materialId]);
+
+  // -- width ---------------------------------------------------------------
+
+  const safeZoom = clampPdfZoom(zoomScale);
+  const [committedZoom, setCommittedZoom] = useState(safeZoom);
+  useEffect(() => {
+    if (safeZoom === committedZoom) return;
+    const timer = window.setTimeout(() => setCommittedZoom(safeZoom), 120);
+    return () => window.clearTimeout(timer);
+  }, [safeZoom, committedZoom]);
+  const effectivePageWidth =
+    pageWidth > 0 ? Math.max(240, Math.round(pageWidth * committedZoom)) : 0;
+  const measuredRatios = useMemo(
+    () => new Map<number, number>(),
+    [materialId, cropMargins],
+  );
+  const layoutIndex = useMemo(
+    () => new PageLayoutIndex(unitCount, effectivePageWidth, fallbackRatio, PAGE_GAP, measuredRatios),
+    [unitCount, effectivePageWidth, fallbackRatio, measuredRatios],
+  );
+  const layoutIndexRef = useRef(layoutIndex);
+  useLayoutEffect(() => {
+    layoutIndexRef.current = layoutIndex;
+  }, [layoutIndex]);
+  const onPageRatio = useCallback(
+    (locator: number, ratio: number) => {
+      const root = scrollRef.current;
+      const anchor =
+        root && layoutIndex.locatorAt(Math.max(0, root.scrollTop - PAGE_GAP));
+      const delta = layoutIndex.setRatio(locator, ratio);
+      if (!delta) return;
+      if (root && anchor && locator < anchor) root.scrollTop += delta;
+      setLayoutRevision(n => n + 1);
+    },
+    [layoutIndex],
+  );
+  useEffect(() => {
+    let timeout: number | undefined;
+    const onVisibility = () => {
+      clearTimeout(timeout);
+      if (document.hidden)
+        timeout = window.setTimeout(() => setBackground(true), 30000);
+      else setBackground(false);
+    };
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+  useEffect(() => {
+    if (doc && background) pdfPageCache(doc).retainOnly(visibleLocator);
+  }, [doc, background, visibleLocator]);
+
+  // Capture scroll anchor whenever user changes zoomScale so zooming keeps
+  // the exact reading line pinned in the viewport.
+  const prevZoomRef = useRef(committedZoom);
+  useLayoutEffect(() => {
+    if (prevZoomRef.current === committedZoom) return;
+    prevZoomRef.current = committedZoom;
+    const element = scrollRef.current;
+    if (!element || !doc || resizeAnchorRef.current) return;
+    const rootRect = element.getBoundingClientRect();
+    const pages = element.querySelectorAll<HTMLElement>("[data-reader-unit]");
+    for (const page of pages) {
+      const rect = page.getBoundingClientRect();
+      if (rect.height <= 0 || rect.bottom <= rootRect.top) continue;
+      if (rect.top >= rootRect.bottom) break;
+      resizeAnchorRef.current = {
+        doc,
+        locator: page.dataset.readerUnit!,
+        fraction: Math.max(0, (rootRect.top - rect.top) / rect.height),
+        viewportOffset: Math.max(0, rect.top - rootRect.top),
+      };
+      break;
+    }
+  }, [doc, committedZoom]);
+
+  const safeZoomRef = useRef(safeZoom);
+  useLayoutEffect(() => {
+    safeZoomRef.current = safeZoom;
+  }, [safeZoom]);
+  const modifierHeldRef = useRef(false);
+
+  useEffect(() => {
+    if (!onZoomChange) {
+      modifierHeldRef.current = false;
+      return;
+    }
+    const element = scrollRef.current;
+    if (!element) return;
+
+    let ctrlWheelAttached = false;
+
+    const onCtrlWheel = (event: WheelEvent) => {
+      if ((!event.ctrlKey && !event.metaKey) || event.deltaY === 0) return;
+      event.preventDefault();
+      onZoomChange(stepPdfZoom(safeZoomRef.current, event.deltaY < 0 ? 1 : -1));
+    };
+
+    const onPinchWheel = (event: WheelEvent) => {
+      if (modifierHeldRef.current) return;
+      if ((!event.ctrlKey && !event.metaKey) || event.deltaY === 0) return;
+      onZoomChange(stepPdfZoom(safeZoomRef.current, event.deltaY < 0 ? 1 : -1));
+    };
+
+    const attachCtrlWheel = () => {
+      modifierHeldRef.current = true;
+      if (!ctrlWheelAttached) {
+        element.addEventListener("wheel", onCtrlWheel, { passive: false });
+        ctrlWheelAttached = true;
+      }
+    };
+
+    const detachCtrlWheel = () => {
+      modifierHeldRef.current = false;
+      if (ctrlWheelAttached) {
+        element.removeEventListener("wheel", onCtrlWheel);
+        ctrlWheelAttached = false;
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Control" || event.key === "Meta") {
+        attachCtrlWheel();
+      }
+    };
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (!event.ctrlKey && !event.metaKey) {
+        detachCtrlWheel();
+      }
+    };
+
+    const onBlur = () => {
+      detachCtrlWheel();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        detachCtrlWheel();
+      }
+    };
+
+    element.addEventListener("wheel", onPinchWheel, { passive: true });
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      element.removeEventListener("wheel", onPinchWheel);
+      detachCtrlWheel();
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [onZoomChange]);
+
+  useLayoutEffect(() => {
+    committedWidthRef.current = effectivePageWidth;
+    const anchor = resizeAnchorRef.current;
+    resizeAnchorRef.current = null;
+    const root = scrollRef.current;
+    if (!root || !anchor || anchor.doc !== doc) return;
+    const page = root.querySelector<HTMLElement>(
+      `[data-reader-unit="${anchor.locator}"]`,
+    );
+    if (!page) return;
+    const rect = page.getBoundingClientRect();
+    // Restore after the new page heights commit, before paint or the visible
+    // locator effect can report the page at the old pixel scroll position.
+    ignoreVelocityUntilRef.current = performance.now() + 250;
+    root.scrollTop = Math.max(
+      0,
+      root.scrollTop +
+        rect.top -
+        root.getBoundingClientRect().top +
+        anchor.fraction * rect.height -
+        anchor.viewportOffset,
+    );
+  }, [doc, effectivePageWidth]);
+
+  useEffect(() => {
+    const element = scrollRef.current;
+    if (!element) return;
+    const measure = () => {
+      // Leave room for the scrollbar gutter and the page's own margin.
+      const available = element.clientWidth - 48;
+      const nextWidth = Math.max(240, Math.min(1100, available));
+      if (
+        committedWidthRef.current > 0 &&
+        Math.abs(nextWidth - committedWidthRef.current) <= 2
+      ) {
+        resizeAnchorRef.current = null;
+        return;
+      }
+      if (nextWidth === committedWidthRef.current) {
+        // A resize can return to the committed width before React renders.
+        // Do not leave an unused anchor to override a later user scroll.
+        resizeAnchorRef.current = null;
+      } else if (doc && !resizeAnchorRef.current) {
+        const rootRect = element.getBoundingClientRect();
+        const pages =
+          element.querySelectorAll<HTMLElement>("[data-reader-unit]");
+        for (const page of pages) {
+          const rect = page.getBoundingClientRect();
+          if (rect.height <= 0 || rect.bottom <= rootRect.top) continue;
+          if (rect.top >= rootRect.bottom) break;
+          // The first visible page anchors the viewport's top edge. Keep the
+          // point in page coordinates, plus any padding/gap above that page.
+          // Coalesced notifications retain this anchor until the width commits.
+          resizeAnchorRef.current = {
+            doc,
+            locator: page.dataset.readerUnit!,
+            fraction: Math.max(0, (rootRect.top - rect.top) / rect.height),
+            viewportOffset: Math.max(0, rect.top - rootRect.top),
+          };
+          break;
+        }
+      }
+      setPageWidth(nextWidth);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [doc]);
+
+  // -- which page is on screen --------------------------------------------
+  // Note: read via layoutIndexRef instead of useEffectEvent because React 19
+  // SimpleMemoComponent (memo(fn)) skips updateQueue.events on re-renders.
+  const readVisibleLocator = useCallback(
+    (root: HTMLElement) =>
+      layoutIndexRef.current.locatorAt(
+        root.scrollTop + root.clientHeight / 2 - PAGE_GAP,
+      ),
+    [],
+  );
+
+  /**
+   * Track the page on screen from scroll position, measured directly.
+   *
+   * Deliberately not an `IntersectionObserver`. That was the first
+   * implementation and it does not fire at all in some embedded browsers — which
+   * silently froze the render window at page 1, so scrolling to page 10 showed a
+   * blank placeholder forever. Rect maths on a throttled scroll event has no
+   * such dependency, and "which page covers the most of the viewport" is a
+   * question it answers directly.
+   */
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (!root || !doc) return;
+
+    let frame = 0;
+    let settle: number | undefined;
+    let scrollSettle: number | undefined;
+    let lastTop = root.scrollTop;
+    let lastTime = performance.now();
+    const measure = () => {
+      frame = 0;
+      const now = performance.now();
+      const locator = readVisibleLocator(root);
+      const distance =
+        Math.abs(root.scrollTop - lastTop) /
+        Math.max(1, layoutIndex.height(locator));
+      if (
+        now >= ignoreVelocityUntilRef.current &&
+        distance &&
+        (distance * 1000) / Math.max(1, now - lastTime) > 2.5
+      ) {
+        setMovingFast(true);
+        clearTimeout(settle);
+        settle = window.setTimeout(() => setMovingFast(false), 80);
+      }
+      lastTop = root.scrollTop;
+      lastTime = now;
+      setVisibleLocator(prev => (prev === locator ? prev : locator));
+      if (!isScrollingRef.current) {
+        setSettledVisibleLocator(prev => (prev === locator ? prev : locator));
+      }
+    };
+    const onScroll = () => {
+      if (performance.now() >= ignoreVelocityUntilRef.current) {
+        isScrollingRef.current = true;
+        pdfScheduler.setScrolling(true);
+        clearTimeout(scrollSettle);
+        scrollSettle = window.setTimeout(() => {
+          scrollSettle = undefined;
+          isScrollingRef.current = false;
+          pdfScheduler.setScrolling(false);
+          const currentRoot = scrollRef.current;
+          if (currentRoot) {
+            const settled = readVisibleLocator(currentRoot);
+            setSettledVisibleLocator(prev =>
+              prev === settled ? prev : settled,
+            );
+          }
+        }, 160);
+      }
+      if (!frame) frame = window.requestAnimationFrame(measure);
+    };
+    measure();
+    root.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      root.removeEventListener("scroll", onScroll);
+      clearTimeout(settle);
+      clearTimeout(scrollSettle);
+      setMovingFast(false);
+      isScrollingRef.current = false;
+      pdfScheduler.setScrolling(false);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [doc, layoutIndex, readVisibleLocator]);
+
+  useEffect(() => {
+    // A same-page citation still needs an arrival report to release the
+    // parent's pending-position gate. Report the measured page, never the
+    // requested target: a different-page jump may not have landed yet.
+    onVisibleLocatorChange?.(visibleLocator);
+  }, [visibleLocator, onVisibleLocatorChange, jump?.nonce]);
+
+  /**
+   * Which pages hold a canvas: those near the viewport, plus those near an
+   * outstanding jump target.
+   *
+   * The jump anchor matters — a jump to a distant page has to render it *before*
+   * its text layer can be searched for the quote, and waiting for the smooth
+   * scroll to bring it into view first would time the search out.
+   */
+  const [settledJump, setSettledJump] = useState<number | null>(null);
+  const jumpAnchor =
+    jump && jump.nonce !== settledJump
+      ? Math.min(unitCount, Math.max(1, jump.locator))
+      : undefined;
+  const isActive = useCallback(
+    (locator: number) => {
+      if (background || zoomTarget) return locator === visibleLocator;
+      if (movingFast) {
+        return (
+          locator === visibleLocator ||
+          (jumpAnchor !== undefined && locator === jumpAnchor)
+        );
+      }
+      if (jumpAnchor !== undefined && Math.abs(jumpAnchor - visibleLocator) > RENDER_MARGIN) {
+        // Reserve one of the three canvases for the citation before it arrives.
+        // The viewport and its neighbour towards the destination keep the other two.
+        return (
+          locator === visibleLocator ||
+          locator === visibleLocator + Math.sign(jumpAnchor - visibleLocator) ||
+          locator === jumpAnchor
+        );
+      }
+      return Math.abs(locator - visibleLocator) <= RENDER_MARGIN;
+    },
+    [background, movingFast, visibleLocator, jumpAnchor, zoomTarget],
+  );
+
+  // -- jumping -------------------------------------------------------------
+
+  const scrollToLocator = useCallback(
+    (
+      locator: number,
+      bboxNorm01?: [number, number, number, number] | null,
+      scrollAlign?: "top" | "upper_third",
+    ) => {
+      const root = scrollRef.current;
+      if (!root) return false;
+      const target = root.querySelector<HTMLElement>(
+        `[data-reader-unit="${locator}"]`,
+      );
+      if (!target) return false;
+      // Assigned, never animated. Programmatic smooth scrolling is silently a
+      // no-op in some embedded browsers, and `scroll-behavior` in CSS would make
+      // this assignment inherit that failure — a citation jump that does nothing
+      // is far worse than one that does not glide.
+      ignoreVelocityUntilRef.current = performance.now() + 250;
+      root.scrollTop = computeTargetScrollTop(
+        root,
+        target,
+        bboxNorm01,
+        scrollAlign,
+      );
+      return true;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!jump || !doc) return;
+    const locator = Math.min(Math.max(1, jump.locator), unitCount);
+    const nonce = jump.nonce;
+    flashNonceRef.current = nonce;
+    const target = quoteTarget(jump.quote);
+    const syncNormBbox =
+      jump.bbox &&
+      jump.bbox.length === 4 &&
+      (jump.bboxSpace === "normalised" ||
+        jump.bbox.every((value) => Number.isFinite(value) && value >= 0 && value <= 1))
+        ? normalizeBboxTo01(jump.bbox)
+        : null;
+    activeScrollBboxRef.current = syncNormBbox;
+    let cancelled = false;
+    let timer: number | undefined;
+    let positionTimer: number | undefined;
+    let positionFrame = 0;
+
+    // Scrolling and searching both wait a frame: the jump may have just widened
+    // the render window, and the target page needs to exist in the DOM first.
+    let scrollTries = 0;
+    const run = () => {
+      if (cancelled) return;
+      if (!scrollToLocator(locator, activeScrollBboxRef.current, jump.scrollAlign)) {
+        // The page div may not be mounted yet because the document only keeps a
+        // render window around the viewport. Scrolling proportionally first
+        // brings the target into that window, which is what actually mounts it;
+        // waiting alone never does, however long the retry budget is.
+        const root = scrollRef.current;
+        if (root && unitCount > 1 && scrollTries === 0) {
+          const index = layoutIndexRef.current;
+          ignoreVelocityUntilRef.current = performance.now() + 250;
+          root.scrollTop =
+            index.totalHeight > 0
+              ? Math.max(0, index.tops[locator])
+              : Math.max(
+                  0,
+                  ((locator - 1) / (unitCount - 1)) *
+                    (root.scrollHeight - root.clientHeight),
+                );
+        }
+        // The page div may not be in the DOM for a frame after a jump widens the
+        // render window. Bounded, so a locator that never appears (a truncated
+        // document, say) cannot spin forever.
+        scrollTries += 1;
+        if (scrollTries <= 60) timer = window.setTimeout(run, 150);
+        return;
+      }
+      // Assigning `scrollTop` is not proof it stayed assigned: the reader can
+      // remount the scroll container (or re-lay out every page) right after a
+      // far jump, which silently puts the view back at the top. Re-measure on
+      // the next frame and jump again until it sticks, bounded.
+      scrollTries += 1;
+      if (scrollTries > 60) return;
+      let scrollSettled = false;
+      let highlightSettled =
+        Boolean(jump.preferBbox && jump.bbox?.length === 4) ||
+        !target.needles.length;
+      const notifySettledIfReady = () => {
+        if (!cancelled && scrollSettled && highlightSettled) {
+          onJumpSettledRef.current?.(nonce);
+        }
+      };
+      const acknowledgeDestination = () => {
+        const check = scrollRef.current;
+        if (cancelled || !check) return false;
+        const still = check.querySelector<HTMLElement>(
+          `[data-reader-unit="${String(locator)}"]`,
+        );
+        if (!still) return false;
+        const targetTop = computeTargetScrollTop(
+          check,
+          still,
+          activeScrollBboxRef.current,
+          jump.scrollAlign,
+        );
+        if (Math.abs(check.scrollTop - targetTop) > 4) return false;
+        // A scroll event may still be queued when this frame runs. Install the
+        // measured viewport before unpinning, so the destination stays mounted.
+        const measuredLocator = readVisibleLocator(check);
+        setVisibleLocator(prev =>
+          prev === measuredLocator ? prev : measuredLocator,
+        );
+        setSettledVisibleLocator(prev =>
+          prev === measuredLocator ? prev : measuredLocator,
+        );
+        setSettledJump(nonce);
+        scrollSettled = true;
+        notifySettledIfReady();
+        return true;
+      };
+      window.cancelAnimationFrame(positionFrame);
+      window.clearTimeout(positionTimer);
+      positionFrame = window.requestAnimationFrame(() => {
+        if (!acknowledgeDestination() && !cancelled) {
+          // A remount can invalidate the first scroll assignment. Retry only
+          // while the destination is unconfirmed, so later scrolling belongs
+          // to the reader.
+          positionTimer = window.setTimeout(() => {
+            if (!acknowledgeDestination() && !cancelled) run();
+          }, 260);
+        }
+      });
+      // Highlight order follows what the data actually proves: the chunk's own
+      // text is matched against the rendered text layer first, because that is
+      // the passage the answer was built from. The recorded rect is only a
+      // fallback for passages the text layer cannot find (scans, figures) — and
+      // for a visual slice the rect is in MinerU's 0–1000 page grid, which
+      // `bboxRects` converts before judging it.
+      const applyBbox = async (): Promise<boolean> => {
+        if (!jump.bbox || jump.bbox.length !== 4) return false;
+        const bbox = jump.bbox;
+        const rects = await bboxRects(
+          doc,
+          locator,
+          bbox,
+          jump.bboxSpace ?? (target.visual ? "normalised" : "auto"),
+        );
+        if (rects && rects.length && flashNonceRef.current === nonce) {
+          activeScrollBboxRef.current = rects[0];
+          if (jump.scrollAlign === "upper_third") {
+            scrollToLocator(locator, rects[0], jump.scrollAlign);
+          }
+          setFallbackNotice(null);
+          setFlash({ nonce, locator, rects, mode: "bbox" });
+          return true;
+        }
+        return false;
+      };
+      // Visual captions are short and already on the page; after a couple of
+      // seconds without a match the rect is the better answer than polling on.
+      const maxAttempts = target.visual ? 10 : 25;
+      let attempts = 0;
+      const findQuote = () => {
+        if (cancelled) return;
+        attempts += 1;
+        const root = scrollRef.current;
+        const page = root?.querySelector<HTMLElement>(
+          `[data-reader-unit="${locator}"]`,
+        );
+        const layer = page?.querySelector<HTMLElement>(".textLayer");
+        if (page && layer && layer.childElementCount > 0) {
+          const pageBounds = fullPageBounds(page);
+          for (const needle of target.needles) {
+            const match = domMatchForQuote(layer, needle);
+            if (match) {
+              const rawRects = normaliseRects(
+                [...match.range.getClientRects()],
+                pageBounds,
+              );
+              const filteredRects = rawRects.filter(
+                ([x0, y0, x1]) => !(x0 < 0.44 && x1 > 0.56 && y0 > 0.12),
+              );
+              const rects = filteredRects.length ? filteredRects : rawRects;
+              if (rects.length) {
+                activeScrollBboxRef.current = rects[0];
+                if (jump.scrollAlign === "upper_third") {
+                  scrollToLocator(locator, rects[0], jump.scrollAlign);
+                }
+                setFallbackNotice(null);
+                setFlash({ nonce, locator, rects, mode: match.mode });
+                highlightSettled = true;
+                notifySettledIfReady();
+                return;
+              }
+            }
+          }
+        }
+        // Keep trying on a miss rather than giving up: a text layer is populated
+        // progressively, so "has some children" does not mean "has all of them"
+        // — a quote spanning a not-yet-rendered span would be lost forever if
+        // the first non-empty poll were treated as final. Bounded, so a quote
+        // that genuinely is not on the page (an image caption, a scan) stops
+        // polling and hands over to the rect; the page is still scrolled into
+        // view either way, which is the useful part of the request.
+        if (attempts < maxAttempts) timer = window.setTimeout(findQuote, 120);
+        else {
+          void applyBbox().then((applied) => {
+            if (!applied && flashNonceRef.current === nonce) {
+              setFallbackNotice({ nonce, locator });
+            }
+            highlightSettled = true;
+            notifySettledIfReady();
+          });
+        }
+      };
+
+      if (jump.preferBbox && jump.bbox?.length === 4) {
+        // First-frame bbox draw: skip the 3s `.textLayer` polling loop.
+        void applyBbox().then((applied) => {
+          if (!applied && !cancelled) {
+            if (target.needles.length) {
+              highlightSettled = false;
+              timer = window.setTimeout(findQuote, 60);
+              return;
+            }
+            if (flashNonceRef.current === nonce) {
+              setFallbackNotice({ nonce, locator });
+            }
+          }
+          highlightSettled = true;
+          notifySettledIfReady();
+        });
+        return;
+      }
+
+      if (!target.needles.length) {
+        // A visual slice without a printed caption: geometry is the only locator.
+        void applyBbox().then((applied) => {
+          if (!applied && flashNonceRef.current === nonce) {
+            setFallbackNotice({ nonce, locator });
+          }
+          highlightSettled = true;
+          notifySettledIfReady();
+        });
+        return;
+      }
+
+      timer = window.setTimeout(findQuote, 140);
+    };
+    timer = window.setTimeout(run, 0);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(positionTimer);
+      window.cancelAnimationFrame(positionFrame);
+    };
+  }, [jump, doc, unitCount, scrollToLocator, readVisibleLocator]);
+
+  // Tagged with the nonce that produced it, so the previous jump's highlight is
+  // superseded by derivation — no timer, and no way for a stale highlight to
+  // outlive the request behind it. The mark itself persists until then; see the
+  // `dt-reader-flash` rules for why it does not fade out.
+  // Deliberately not tied to `jump`: the reader clears `jump` once the target is
+  // reached, and a highlight that disappears the moment it succeeds is useless.
+  const activeFlash = flash;
+
+  // -- selection -----------------------------------------------------------
+
+  const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handleMouseDown = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (event.button !== 0) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('button, a, input, textarea, [role="dialog"]')) {
+        pointerDownPosRef.current = null;
+        return;
+      }
+      pointerDownPosRef.current = { x: event.clientX, y: event.clientY };
+      if (event.detail === 1) {
+        clearFlash();
+      }
+      // Clicking blank space / canvas (outside a textLayer span) does not clear
+      // DOM text selection automatically in Chromium when .textLayer has pointer-events: none.
+      if (event.detail === 1 && !target?.closest(".textLayer span")) {
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed) {
+          sel.removeAllRanges();
+        }
+        onSelection(null);
+      }
+    },
+    [clearFlash, onSelection],
+  );
+
+  const handlePointerUp = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      const down = pointerDownPosRef.current;
+      pointerDownPosRef.current = null;
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
+        onSelection(null);
+        return;
+      }
+      // A plain single-click without dragging (<4px) should clear an accidental
+      // or stale selection instead of boomerang-reopening the popover.
+      if (
+        down &&
+        event.detail === 1 &&
+        Math.hypot(event.clientX - down.x, event.clientY - down.y) < 4
+      ) {
+        selection.removeAllRanges();
+        onSelection(null);
+        return;
+      }
+      const range = selection.getRangeAt(0);
+      const root = scrollRef.current;
+      if (!root || !root.contains(range.commonAncestorContainer)) {
+        onSelection(null);
+        return;
+      }
+      const quote = cleanQuote(selection.toString());
+      if (!quote) {
+        onSelection(null);
+        return;
+      }
+
+      // Attribute the selection to the page it started on, and measure against
+      // that page's box so the rects are in its own normalised space.
+      const startElement =
+        range.startContainer.nodeType === Node.ELEMENT_NODE
+          ? (range.startContainer as HTMLElement)
+          : range.startContainer.parentElement;
+      const page = startElement?.closest<HTMLElement>("[data-reader-unit]");
+      const locator = locatorOfSelection([
+        Number(page?.dataset.readerUnit ?? "0") || null,
+      ]);
+      if (!page || !locator) {
+        onSelection(null);
+        return;
+      }
+
+      // Measure against the full (uncropped) page coordinate box so saved
+      // annotations align across both Fit page and Fit text modes.
+      const clientRects = [...range.getClientRects()];
+      const rects = normaliseRects(clientRects, fullPageBounds(page));
+      if (!rects.length) {
+        onSelection(null);
+        return;
+      }
+      const last = clientRects[clientRects.length - 1];
+      const text = selectionTextWithoutLineNumbers(range);
+      onSelection({
+        locator,
+        quote,
+        ...(text ? { text } : {}),
+        rects,
+        anchor: { x: last.left + last.width / 2, y: last.top },
+      });
+    },
+    [onSelection],
+  );
+
+  // R90 (RT-07 / RT-15): 350ms PDF Hover Peek strictly yielding to Ink/Snip/Alt+Drag/Apple Pencil/touch.
+  const hoverPeekTimerRef = useRef<number | null>(null);
+  const lastHoverKeyRef = useRef<string>("");
+  const snipActiveRef = useRef(false);
+
+  const cancelHoverPeek = useCallback(() => {
+    if (hoverPeekTimerRef.current !== null) {
+      window.clearTimeout(hoverPeekTimerRef.current);
+      hoverPeekTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (inkMode || snipMode || !hoverPeekEnabled) {
+      cancelHoverPeek();
+      lastHoverKeyRef.current = "";
+      if (inkMode || snipMode) {
+        onDismissHoverPeek?.();
+      }
+    }
+    return cancelHoverPeek;
+  }, [cancelHoverPeek, hoverPeekEnabled, inkMode, onDismissHoverPeek, snipMode]);
+
+  const handleDeskPointerMove = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (
+        !onHoverPeek ||
+        !shouldAllowHoverPeek({
+          inkMode,
+          snipMode,
+          hoverPeekEnabled,
+          pointerType: event.pointerType || "",
+          altKey: event.altKey,
+          snipActive: snipActiveRef.current,
+        })
+      ) {
+        cancelHoverPeek();
+        return;
+      }
+      if (
+        typeof window !== "undefined" &&
+        window.getSelection()?.toString().trim()
+      ) {
+        cancelHoverPeek();
+        return;
+      }
+      const targetEl = event.target as HTMLElement | null;
+      if (targetEl?.closest("[data-snip-action-bar]")) {
+        cancelHoverPeek();
+        return;
+      }
+      const textLayer = targetEl?.closest(".textLayer");
+      if (!textLayer || !targetEl) {
+        cancelHoverPeek();
+        lastHoverKeyRef.current = "";
+        return;
+      }
+      const match = extractHoverReferenceTarget(targetEl.textContent || "");
+      if (!match) {
+        cancelHoverPeek();
+        lastHoverKeyRef.current = "";
+        return;
+      }
+      const pageEl = targetEl.closest<HTMLElement>("[data-reader-unit]");
+      const loc = Math.max(
+        1,
+        Number(pageEl?.dataset.readerUnit || visibleLocator || 1),
+      );
+      const key = `${loc}:${match.target}`;
+      if (lastHoverKeyRef.current === key) return;
+      cancelHoverPeek();
+      const x = event.clientX;
+      const y = event.clientY;
+      hoverPeekTimerRef.current = window.setTimeout(() => {
+        hoverPeekTimerRef.current = null;
+        lastHoverKeyRef.current = key;
+        onHoverPeek({ locator: loc, quote: match.target, anchor: { x, y } });
+      }, 350);
+    },
+    [
+      cancelHoverPeek,
+      hoverPeekEnabled,
+      inkMode,
+      onHoverPeek,
+      snipMode,
+      visibleLocator,
+    ],
+  );
+
+  // -- render --------------------------------------------------------------
+
+  if (error) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-2 px-8 text-center">
+        <p className="text-[13px] font-medium text-[var(--foreground)]">
+          {t("This document could not be opened.")}
+        </p>
+        <p className="max-w-[420px] text-[12px] text-[var(--muted-foreground)]">
+          {error}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex h-full min-h-0 w-full">
+      <div
+        ref={scrollRef}
+        tabIndex={0}
+        data-reader-theme={readerTheme}
+        onMouseDown={handleMouseDown}
+        onMouseUp={handlePointerUp}
+        onPointerMove={onHoverPeek ? handleDeskPointerMove : undefined}
+        onPointerLeave={cancelHoverPeek}
+        onPointerDownCapture={(e) => {
+          cancelHoverPeek();
+          if (snipMode || e.altKey || snipActiveRef.current) {
+            onDismissHoverPeek?.();
+          }
+        }}
+        // The desk the pages lie on. This was `bg-muted/40`, which
+        // compiles to nothing here — a var() colour has no channels for the
+        // `/NN` modifier to reach into, so the rule was dropped and the desk
+        // rendered the same white as the paper on it. `--secondary` is the
+        // token for exactly this: one step back from the page.
+        className={`dt-reader-desk dt-reader-scroll min-w-0 flex-1 h-full overflow-auto overscroll-contain bg-[var(--secondary)] px-6 py-4 ${
+          snipMode ? "cursor-crosshair select-none" : ""
+        }`}
+      >
+        {!doc ? (
+          <div className="flex h-full items-center justify-center gap-2 text-[12px] text-[var(--muted-foreground)]">
+            <Loader2 size={14} className="animate-spin" />
+            {t("Opening document…")}
+          </div>
+        ) : (
+          <div
+            className="relative min-w-full"
+            data-layout-revision={layoutRevision}
+            style={{
+              height: layoutIndex.totalHeight,
+              width: effectivePageWidth,
+              transformOrigin: "top center",
+              transform:
+                safeZoom !== committedZoom
+                  ? "scale(" + safeZoom / committedZoom + ")"
+                  : undefined,
+            }}
+          >
+            {layoutIndex.window(visibleLocator, jumpAnchor).map((locator) => {
+              const pageActive = isActive(locator);
+              const keepAlive =
+                Math.abs(locator - visibleLocator) <= CACHE_MARGIN ||
+                (jumpAnchor !== undefined && locator === jumpAnchor);
+              const shouldPrefetch =
+                !movingFast &&
+                Math.abs(locator - visibleLocator) <= RENDER_MARGIN;
+              return (
+                <div
+                  key={materialId + ":" + locator}
+                  className="absolute left-0 right-0"
+                  style={{
+                    top: layoutIndex.tops[locator],
+                  }}
+                >
+                  <PdfPage
+                    doc={doc}
+                    materialId={materialId}
+                    locator={locator}
+                    width={effectivePageWidth}
+                    fallbackRatio={fallbackRatio}
+                    active={pageActive}
+                    keepAlive={keepAlive}
+                    shouldPrefetch={shouldPrefetch}
+                    movingFast={movingFast}
+                    priority={
+                      locator === visibleLocator
+                        ? 0
+                        : locator === jumpAnchor
+                          ? 2
+                          : 1
+                    }
+                    retain={keepAlive}
+                    onCropRatio={onPageRatio}
+                    annotations={
+                      annotationsByPage.get(locator) ?? EMPTY_ANNOTATIONS
+                    }
+                    highlightedAnnotationId={highlightedAnnotationId}
+                    flashRects={
+                      activeFlash?.locator === locator
+                        ? activeFlash.rects
+                        : undefined
+                    }
+                    flashMode={
+                      activeFlash?.locator === locator
+                        ? activeFlash.mode
+                        : undefined
+                    }
+                    readerTheme={readerTheme}
+                    hideEmbeddedAnnotations={hideEmbeddedAnnotations}
+                    cropMargins={cropMargins}
+                    resonant={resonantPage === locator}
+                    onAnnotationClick={onAnnotationClick}
+                    inkKey={`${materialId}:${locator}`}
+                    onImageClick={onImageClick}
+                  />
+                  {locator === settledVisibleLocator && (
+                    <PdfRegionPatchOverlay
+                      materialId={materialId}
+                      locator={locator}
+                      workspaceId={workspaceId}
+                      materialRevision={materialRevision}
+                      onApplied={onRegionPatchApplied}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {zoomTarget && doc && (
+          <PdfImageZoomOverlay
+            key={`${zoomTarget.locator}:${zoomTarget.box.x0}:${zoomTarget.box.y0}:${zoomTarget.box.x1}:${zoomTarget.box.y1}`}
+            doc={doc}
+            locator={zoomTarget.locator}
+            box={zoomTarget.box}
+            onClose={() => setZoomTarget(null)}
+          />
+        )}
+        <PdfMarqueeLayer
+          scrollRef={scrollRef}
+          doc={doc}
+          materialId={materialId}
+          materialTitle={materialTitle}
+          materialKind={materialKind}
+          snipMode={snipMode}
+          lockedHighlight={lockedHighlight}
+          onExitSnipMode={onExitSnipMode}
+          onSaveExcerpt={onSaveAreaExcerpt}
+          onSnipActivityChange={(active) => {
+            snipActiveRef.current = active;
+            if (active) {
+              cancelHoverPeek();
+              onDismissHoverPeek?.();
+            }
+          }}
+        />
+      </div>
+      {activeFallbackNotice ? (
+        <div
+          role="status"
+          data-testid="pdf-anchor-fallback-notice"
+          className="pointer-events-auto absolute bottom-3 left-4 z-20 flex w-fit max-w-[min(420px,calc(100%-2rem))] items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-[12.5px] text-[var(--foreground-secondary)] shadow-sm"
+        >
+          <span>
+            {t("v1_1_wiki.reader.pageOnlyNotice", {
+              page: activeFallbackNotice.locator,
+              defaultValue:
+                "Located page {{page}}; exact line coordinates are unavailable for this page.",
+            })}
+          </span>
+          <button
+            type="button"
+            onClick={() => setFallbackNotice(null)}
+            aria-label={t("Close", { defaultValue: "Close" })}
+            className="rounded px-1.5 py-0.5 text-[12.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+});

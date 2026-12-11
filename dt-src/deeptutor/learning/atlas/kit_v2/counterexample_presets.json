@@ -1,0 +1,361 @@
+[
+  {
+    "misconception_code": "jm_abs_sum_min_mid_err",
+    "subject_id": "j_math",
+    "engine": "html_kit_v2",
+    "template_id": "math_numline_abs_v1",
+    "label_zh": "绝对值和：取两端外侧点 x=5 与区间内对比",
+    "label_en": "Abs Sum: Compare Outside Point x=5 vs Inner Segment",
+    "values": {
+      "mode": "abs",
+      "a": -2,
+      "b": 4,
+      "x": 5
+    },
+    "counterexample_zh": "把 x 移到区间 [-2, 4] 外侧 x=5 时，|5-(-2)|+|5-4| = 7+1 = 8 > 6，明显大于区间内任意点处的最小值 6。",
+    "counterexample_en": "At x=5 outside [-2, 4], |5-(-2)|+|5-4| = 7+1 = 8 > 6, strictly larger than the flat minimum 6 on [-2, 4].",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "up_bayes_base_rate_neglect",
+    "subject_id": "u_prob",
+    "engine": "html_kit_v2",
+    "template_id": "prob_bayes_rect_v1",
+    "label_zh": "罕见病基础率反例：先验 1%、假阳性 5%",
+    "label_en": "Rare Disease Base-Rate Counterexample (1% Prior, 5% FPR)",
+    "values": {
+      "preset": "rare_disease",
+      "prior": 1.0,
+      "tpr": 99.0,
+      "fpr": 5.0
+    },
+    "counterexample_zh": "先验仅 1% 时，99% 健康人群的 5% 假阳性人数远超患病者，矩形面积显示阳性后验仅约 16.7%，并非 95% 以上。",
+    "counterexample_en": "With a 1% prior, 5% false positives among the 99% healthy population swamp true positives: posterior P(disease|+) is only ~16.7%.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "jp_buoyancy_depth_increase",
+    "subject_id": "j_phys",
+    "engine": "html_kit_v2",
+    "template_id": "phys_hydro_buoyancy_v1",
+    "label_zh": "完全浸没反例：ρ=2.0 g/cm3 沉至 30 cm",
+    "label_en": "Full Submersion Counterexample: rho=2.0 at 30 cm Depth",
+    "values": {
+      "rho_obj": 2.0,
+      "depth_cm": 30
+    },
+    "counterexample_zh": "物体密度 2.0 g/cm3 完全浸没后继续下沉到 30 cm，排开液体体积 V_排 锁死不再增大，浮力 F_浮 保持恒定不变。",
+    "counterexample_en": "Once fully submerged at rho=2.0 g/cm3, sinking deeper to 30 cm does not increase displaced volume V_disp, so buoyant force stays constant.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "jp_ohm_local_mismatch",
+    "subject_id": "j_phys",
+    "engine": "html_kit_v2",
+    "template_id": "phys_junior_circuit_em_v1",
+    "label_zh": "欧姆定律同一性：滑片 R_滑=15 Ω 局部对比",
+    "label_en": "Ohm's Law Locality: Compare R_rh=15 ohm vs Fixed R0",
+    "values": {
+      "r_rh": 15,
+      "fault": "normal"
+    },
+    "counterexample_zh": "当滑片调至 15 Ω 时，不可把电源总电压直接除以定值电阻 R0；必须使用同一段导体、同一时刻的 U、I、R。",
+    "counterexample_en": "At R_rh=15 ohm, dividing total source voltage by R0 alone breaks locality; U, I, and R must belong to the exact same element.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "jc_ph_curve_add_order_swap",
+    "subject_id": "j_chem",
+    "engine": "html_kit_v2",
+    "template_id": "jchem_acid_base_salt_wheel_v1",
+    "label_zh": "滴加方向反例：CuSO4 + NaOH 滴加 25 mL",
+    "label_en": "Addition Order Counterexample: CuSO4 + NaOH at 25 mL",
+    "values": {
+      "pair": "CuSO4+NaOH",
+      "drop_vol_ml": 25
+    },
+    "counterexample_zh": "在 25 mL 节点观察初液与滴加试剂的 pH 起点及沉淀量，可区分“碱入酸/盐”与“酸入碱”，避免看反滴加方向。",
+    "counterexample_en": "Checking initial pH at V=0 and precipitate state at 25 mL separates adding base into salt from the reversed addition direction.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "up_ci_one_sided_alpha_half",
+    "subject_id": "u_prob",
+    "engine": "html_kit_v2",
+    "template_id": "prob_ci_ht_duality_power_v1",
+    "label_zh": "单侧/双侧临界值对比：alpha=0.05 (95% 置信度)",
+    "label_en": "One-Sided vs Two-Sided Critical Value at alpha=0.05",
+    "values": {
+      "tab": "ht",
+      "conf": 95,
+      "n": 25,
+      "alpha": 0.05,
+      "delta": 0.8,
+      "seed": 11
+    },
+    "counterexample_zh": "alpha=0.05、n=25 时，单侧检验把全部 5% 尾概率集中于一端（z_0.05=1.645），若误用双侧 alpha/2（1.96）会高估拒绝门槛。",
+    "counterexample_en": "At alpha=0.05, n=25, a one-sided bound puts all 5% tail mass in one tail (z_0.05=1.645), whereas using alpha/2 (1.96) over-widens the bound.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "hb_net_vs_gross_photo",
+    "subject_id": "h_bio",
+    "engine": "html_kit_v2",
+    "template_id": "bio_photo_resp_v1",
+    "label_zh": "光呼吸反例：弱光 15 与高呼吸 30 下净光合为负",
+    "label_en": "Net vs Gross Counterexample: Light=15, Respiration=30",
+    "values": {
+      "light": 15,
+      "resp": 30,
+      "perturb": "normal"
+    },
+    "counterexample_zh": "光照 15 低于呼吸 30 时，总光合速率仍为正，但净光合 = 总光合 - 呼吸 < 0（表现为释放 CO2），不能把净光合与总光合反置。",
+    "counterexample_en": "When light=15 and respiration=30, gross photosynthesis is positive while net photosynthesis (gross - respiration) is negative.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "jm_sqrt_drop_abs",
+    "subject_id": "j_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "j_math.u08.t02.sqrt_sq_abs",
+    "label_zh": "负值反例：x0 = -2.5 时 sqrt(x^2) = 2.5 != -2.5",
+    "label_en": "Negative Input Counterexample: x0=-2.5 gives sqrt(x^2)=2.5",
+    "values": {
+      "x0": -2.5
+    },
+    "counterexample_zh": "令 x0 = -2.5，则 x0^2 = 6.25，sqrt((-2.5)^2) = 2.5 = |x0|，而直接写成 x0 = -2.5 为负，违背算术平方根非负性。",
+    "counterexample_en": "At x0 = -2.5, sqrt((-2.5)^2) = 2.5 = |x0| rather than -2.5; a principal square root is never negative.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "jm_tri_side_ineq_eq_ok",
+    "subject_id": "j_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "j_math.u06.t01.tri_ineq",
+    "label_zh": "退化共线反例：r = 2.0、夹角 20 度近共线极限",
+    "label_en": "Triangle Inequality Counterexample: r=2.0, ang=20 deg",
+    "values": {
+      "r": 2.0,
+      "ang": 20.0
+    },
+    "counterexample_zh": "当短边和等于第三边时，三顶点压成同一条线段（面积=0），无法围成三角形；必须严格满足两边之和大于第三边。",
+    "counterexample_en": "When the sum of two shorter sides equals the third, the three points collapse onto one line with zero area; strict inequality is required.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "jm_pythagoras_hyp_swap",
+    "subject_id": "j_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "j_math.u08.t05.pythagoras_right",
+    "label_zh": "勾股辨斜反例：直角边 a=3, b=4 时斜边 c=5",
+    "label_en": "Pythagoras Leg/Hypotenuse Counterexample: a=3, b=4 -> c=5",
+    "values": {
+      "a": 3.0,
+      "b": 4.0
+    },
+    "counterexample_zh": "a=3, b=4 为直角边时，斜边 c = sqrt(3^2+4^2) = 5；若误把 4 当斜边而算成 sqrt(4^2-3^2) = sqrt(7)，会得出错误第三边。",
+    "counterexample_en": "With legs a=3 and b=4, hypotenuse c=5; swapping b=4 into the hypotenuse slot gives sqrt(16-9)=sqrt(7), violating right-angle geometry.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "jm_quad_vertex_shift_opp",
+    "subject_id": "j_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "j_math.u11.t08.parabola_vertex_shift",
+    "label_zh": "顶点平移反例：h=-2, k=-1（左移 2、下移 1）",
+    "label_en": "Vertex Shift Counterexample: h=-2, k=-1 (Vertex (-2, -1))",
+    "values": {
+      "a": 1.0,
+      "h": -2.0,
+      "k": -1.0
+    },
+    "counterexample_zh": "y = (x+2)^2 - 1 即 y = (x - (-2))^2 + (-1)，顶点在 (-2, -1)（左移 2 个单位），而非 (+2, -1)。",
+    "counterexample_en": "In y = (x+2)^2 - 1 = (x - (-2))^2 - 1, the vertex is at (-2, -1) (shifted left by 2), not at (+2, -1).",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "jm_circle_tangent_angle",
+    "subject_id": "j_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "j_math.u12.t05.inscribed_angle_arc",
+    "label_zh": "优弧/劣弧圆周角反例：弦张角 100 度（120 度观察）",
+    "label_en": "Inscribed Angle Counterexample: span=100 deg, ang_p=120 deg",
+    "values": {
+      "span": 100.0,
+      "ang_p": 120.0
+    },
+    "counterexample_zh": "圆心角为 100 度时，劣弧上同侧圆周角为 50 度，而另一侧优弧圆周角为 130 度，不可把两倍关系写反或漏掉优劣弧两解。",
+    "counterexample_en": "For a 100 deg central angle, the inscribed angle is 50 deg on the major arc and 130 deg on the minor arc—never swap the 2x factor.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "jm_inv_prop_cross_quadrant",
+    "subject_id": "j_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "j_math.u13.t04.linear_inv_ineq",
+    "label_zh": "跨象限反例：x0 = -1.5 落在第三象限",
+    "label_en": "Cross-Quadrant Counterexample: x0=-1.5 in Quadrant III",
+    "values": {
+      "x0": -1.5
+    },
+    "counterexample_zh": "对 y = k/x (k>0)，x0 = -1.5 < 0 时函数值在第三象限为负，严格小于第一象限任意正值，不能跨象限直接套用单调递减。",
+    "counterexample_en": "For y = k/x (k>0), x0=-1.5 lies in Q3 with y<0, strictly below Q1 points with x>0; monotonicity holds only within each branch.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "hm_quad_ineq_param_a0_miss",
+    "subject_id": "h_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "h_math.u01.t10.param_quad_ineq",
+    "label_zh": "退化一次反例：a = 0 时抛物线退化为直线",
+    "label_en": "Degenerate Linear Case: a=0, x0=0.5",
+    "values": {
+      "a": 0.0,
+      "x0": 0.5
+    },
+    "counterexample_zh": "当二次项系数 a = 0 时，图像不再是开口向上/向下的抛物线，判别式 Delta 不再适用，必须单独按一次不等式求解。",
+    "counterexample_en": "At a=0, the quadratic degenerates into a line; the discriminant test fails and the linear inequality must be solved separately.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "hm_trig_phase_shift_dir",
+    "subject_id": "h_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "h_math.u04.t09.wave_shift_scale",
+    "label_zh": "相位平移反例：phi = -1.0（右移而非左移）",
+    "label_en": "Trig Phase Shift Counterexample: phi=-1.0 (Right Shift)",
+    "values": {
+      "phi": -1.0
+    },
+    "counterexample_zh": "令 phi = -1.0（即 sin(omega*x - 1)），图像相对原曲线向右平移，且平移量必须先提取系数 omega 后再算 |phi|/omega。",
+    "counterexample_en": "With phi=-1.0, the wave shifts right (not left), and horizontal shift equals |phi|/omega after factoring omega out of x.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "hm_circle_tangent_ext_one_line",
+    "subject_id": "h_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "h_math.u10.t07.circle_two_tangents",
+    "label_zh": "圆外切线双解：px = -4.0 恒存在两条切线",
+    "label_en": "Two Tangents from External Point: px=-4.0",
+    "values": {
+      "px": -4.0
+    },
+    "counterexample_zh": "过圆外一点 px = -4.0 向圆作切线恒有两条对称切线；当其中一条为竖直直线 x = x0 时，斜率 k 不存在不可漏解。",
+    "counterexample_en": "An external point at px=-4.0 always yields two tangents to the circle; if one is vertical (x=x0), slope-intercept form misses it.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "hm_circum_sphere_center_err",
+    "subject_id": "h_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "h_math.u07.hm_circum_sphere_center_err",
+    "label_zh": "外接球心反例：棱柱高 h=4.0 时球心在高一半处",
+    "label_en": "Circumsphere Center Counterexample: Prism Height h=4.0",
+    "values": {
+      "h": 4.0
+    },
+    "counterexample_zh": "直棱柱高 h = 4.0 时，外接球心距底面高度为 h/2 = 2.0，球半径满足 R^2 = r_底^2 + (h/2)^2，而非直接加 h^2。",
+    "counterexample_en": "For a right prism of height h=4.0, the circumsphere center sits at h/2=2.0 above the base, giving R^2 = r_base^2 + (h/2)^2.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "hm_solid_cone_frustum_slant",
+    "subject_id": "h_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "h_math.u07.cylinder_cone_frustum",
+    "label_zh": "母线与直高区分：R=2.4, H=4.0（斜高 l > H）",
+    "label_en": "Slant Height vs Altitude: R=2.4, H=4.0 (l > H)",
+    "values": {
+      "R": 2.4,
+      "H": 4.0
+    },
+    "counterexample_zh": "R = 2.4, H = 4.0 时，直高 H = 4.0 用于计算体积，而侧面积必须用斜高（母线）l = sqrt((R-r)^2 + H^2) > H。",
+    "counterexample_en": "At R=2.4 and H=4.0, volume uses vertical altitude H=4.0 while lateral area requires slant height l = sqrt((R-r)^2 + H^2) > H.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "hm_deriv_secant_vs_tangent",
+    "subject_id": "h_math",
+    "engine": "lucern_geom_v1",
+    "scene_id": "h_math.u13.t01.secant_to_tangent",
+    "label_zh": "割线与切线斜率反例：x0=1.5, h=1.5 差商偏差",
+    "label_en": "Secant vs Tangent Counterexample: x0=1.5, h=1.5",
+    "values": {
+      "x0": 1.5,
+      "h": 1.5
+    },
+    "counterexample_zh": "在 x0=1.5 取大步长 h=1.5 时，两点割线平均斜率明显偏离 x0 处的瞬时切线斜率，只有 h 趋于 0 的极限才是导数。",
+    "counterexample_en": "At x0=1.5 with large h=1.5, the secant slope differs visibly from the tangent slope; only the limit as h->0 gives the derivative.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "hp_mag_circle_center_geom_err",
+    "subject_id": "h_phys",
+    "engine": "lucern_geom_v1",
+    "scene_id": "h_phys.u10.cyclotron_spiral",
+    "label_zh": "磁场圆周轨迹：回旋半径 R_m = 2.6（偏向角 = 圆心角）",
+    "label_en": "Magnetic Orbit Counterexample: Radius R_m=2.6",
+    "values": {
+      "R_m": 2.6
+    },
+    "counterexample_zh": "设回旋半径 R_m = 2.6 时，速度偏向角严格等于轨迹圆心角（为弦切角的 2 倍），切勿把直径当作半径或把弦切角当圆心角。",
+    "counterexample_en": "With orbit radius R_m=2.6, the velocity deflection angle equals the central angle (twice the chord-tangent angle), not the diameter.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "hc_ch4_planar_isomer_err",
+    "subject_id": "h_chem",
+    "engine": "lucern_geom_v1",
+    "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err",
+    "label_zh": "甲烷正四面体 3D 反例：CH2Cl2 仅一种空间构型",
+    "label_en": "Tetrahedral CH4 3D Counterexample: CH2Cl2 Has Only 1 Isomer",
+    "values": {},
+    "counterexample_zh": "旋转三维正四面体可见 4 个氢顶点两两相邻且完全等价（键角 109.5 度），因此 CH2Cl2 只有 1 种结构，不存在平面顺反异构。",
+    "counterexample_en": "Rotating the 3D CH4 tetrahedron (109.5 deg angles) shows all four H positions are mutually adjacent and equivalent, so CH2Cl2 has only 1 isomer.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "uc_multivar_limit_path",
+    "subject_id": "u_calc",
+    "engine": "lucern_geom_v1",
+    "scene_id": "u_calc.u09.extrema_hessian_saddle",
+    "label_zh": "多元极限/鞍点反例：c = -1.0 双曲鞍面路径分岔",
+    "label_en": "Multivariable Path Counterexample: Saddle Surface at c=-1.0",
+    "values": {
+      "c": -1.0
+    },
+    "counterexample_zh": "在 c = -1.0 的鞍面曲面处，沿 x 轴与沿 y 轴趋近原点呈现相反弯曲方向，仅靠少数直线路径相等不能断定多元极限或极值成立。",
+    "counterexample_en": "At c=-1.0 on the saddle surface, approaching along the x-axis vs y-axis behaves oppositely; agreement along lines cannot prove a 2D limit.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "ul_cauchy_schwarz_eq_cond",
+    "subject_id": "u_linalg",
+    "engine": "lucern_geom_v1",
+    "scene_id": "u_linalg.u06.ul_cauchy_schwarz_eq_cond",
+    "label_zh": "柯西-施瓦茨未取等反例：夹角 th = 45 度",
+    "label_en": "Cauchy-Schwarz Strict Inequality Counterexample: th=45 deg",
+    "values": {
+      "th": 45.0
+    },
+    "counterexample_zh": "当两向量夹角 th = 45 度（线性无关）时，|(u,v)| = ||u|| ||v|| cos(45) < ||u|| ||v||；仅当共线线性相关（th=0 或 180）才取等号。",
+    "counterexample_en": "At th=45 deg, the vectors are linearly independent so |<u,v>| = ||u||||v||cos(45) < ||u||||v||; equality holds only when collinear.",
+    "mutates_mastery": false
+  },
+  {
+    "misconception_code": "ul_congruence_preserves_eigval_err",
+    "subject_id": "u_linalg",
+    "engine": "lucern_geom_v1",
+    "scene_id": "u_linalg.u08.inertia_congruence",
+    "label_zh": "合同不保特征值反例：d1=1.0, d2=-1.0 惯性指数不变",
+    "label_en": "Congruence Inertia Counterexample: d1=1.0, d2=-1.0",
+    "values": {
+      "d1": 1.0,
+      "d2": -1.0
+    },
+    "counterexample_zh": "作合同变换 C^T A C 时，特征值与迹会随伸缩改变，但正负惯性指数 (p=1, q=1) 与二次型双曲形状严格保持不变。",
+    "counterexample_en": "Under congruence C^T A C with d1=1.0, d2=-1.0, eigenvalues and trace change while the inertia index (p=1, q=1) stays invariant.",
+    "mutates_mastery": false
+  }
+]

@@ -1,0 +1,157 @@
+{
+  "version": "1.7.2-r68.13",
+  "product_commit": "bf86004d8e6ae2005782da7956466c27519ca7bc",
+  "web_build": "8cb9UHq_2lu1RyP1Tq98j",
+  "web_tree": "3cc7432bddae0aae447635316d1befccf4ef4654",
+  "standalone_web_files_verified": 3871,
+  "upstream_project_pin": "061f9a2df1e721dcabb99c44ffb467a3a67a27bf",
+  "free_provider": "kilo_free",
+  "catalog": {
+    "source": "https://ai-gateway.kilo.ai/api/v1/models",
+    "verified_tool_models_at_acceptance": 13,
+    "quota_source": "https://kilo.ai/docs/gateway/usage-and-billing",
+    "published_requests_per_hour_per_public_ip": 200,
+    "shared_across_anonymous_and_authenticated_free_requests": true,
+    "official_remaining_ip_quota_endpoint_documented": false,
+    "terms": "https://kilo.ai/terms",
+    "eligibility": {
+      "minimum_age": 18,
+      "requires_local_age_of_majority": true
+    },
+    "opencode_free_chat_client_restriction": "https://opencode.ai/docs/console/models/"
+  },
+  "capacity_sample": {
+    "material": "概率论与数理统计",
+    "questions": 10,
+    "paired_turns": 20,
+    "reported_calls": 64,
+    "reported_tokens": 487151,
+    "three_request_turns": 16,
+    "four_request_turns": 4,
+    "tokens_per_turn": {
+      "min": 16765,
+      "median": 21026,
+      "max": 49081
+    },
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "sent_to_anonymous_provider": false
+  },
+  "live_acceptance": {
+    "material": "Self-authored public CC0 conditional probability worksheet",
+    "sha256": "0141e00b7f0c837b1e62b0237f3c12978b1e27be992bdc4b7153b8e666d4e540",
+    "page": 37,
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "administrator_textbook_turn": {
+      "answers": [
+        "7/18",
+        "4/7"
+      ],
+      "calls": 3,
+      "reported_tokens": 21659,
+      "elapsed_seconds": 25.24
+    },
+    "external_openai_chat_sdk": {
+      "calls": 1,
+      "reported_tokens": 552,
+      "key_rotation_restart_and_revocation": true,
+      "elapsed_seconds": 11.18
+    },
+    "standard_account_textbook_turn": {
+      "answer": "7/18",
+      "calls": 3,
+      "reported_tokens": 24859,
+      "elapsed_seconds": 20.68,
+      "citation": "[p.37]"
+    },
+    "after_restart": {
+      "account_bill_http": 200,
+      "calls": 3,
+      "reported_tokens": 24859,
+      "estimated_cost_usd": "0",
+      "pending": 0,
+      "other_account_calls": 0,
+      "other_account_can_open_session": false
+    },
+    "public_test_calls": 7,
+    "public_test_reported_tokens": 47070,
+    "private_textbook_sent": false
+  },
+  "evidence_sha256": {
+    "final_web_test_suite": "a3ae9033c00c0c1d3a185c6941a590374be99a55724e3906e963d21234d2d7f6",
+    "frontend_route_budgets": "0459cfa36e6935ab9cd94ba86263322fc05e364fb61a6f511c45324e98819d6c",
+    "public_material_and_external_sdk": "df20aac7bb098de3cbc889eb0da2342a63261461b02645ddbc80201f00c53c44",
+    "personal_account_durable_turn_and_reopen": "a750070a2bdfeed5a3f998c3dc73b94d6115de05e2fbfc14c1db336481da0e4c",
+    "public_tariff_summary_replay": "ef0e0b72d0d330c60aa1de5b7dcb17b7a4d692e92e18b8d3b6c726eda438f876",
+    "personal_record_cleanup": "b3587fd3e6b736d4f242826aeab7f69cf7239940e54484cd8cdc1dc680381e33",
+    "administrator_and_gateway_record_cleanup": "9dd11f93b67d6d37359d2bb231744547db4b33b9a0d5a4dbaa6a0201024b753b",
+    "official_service_eligibility_and_capacity_review": "1984df10339f026c10fc28f5ee53edf996c135752c6b6378cc38d870fcdfa5b0",
+    "per_dispatch_authorization": "9683094dab5778f4605e48d03cec1bb7021526f5140ebc2c8527a7532ebb5269",
+    "standalone_web_manifest": "3ea3447338b75f7e9c772fadd0fa6e343546e7c7ff1213e765c077febd23b370",
+    "native_ui_verification": "6f2ccc13a81d806a84b5b867f041cced4cb397a40a66b9a4bd61ee2bf816b705"
+  },
+  "windows_release": {
+    "filename": "DeepTutor-Learning-1.7.2-r68.13-Windows-x64-Setup.exe",
+    "bytes": 679787520,
+    "sha256": "63c31ecc952f79049e4d45b2334afae83daedbb3fe2f75062069a5e6edcdd490",
+    "files": 50334,
+    "payload_signature_verified_on_fresh_and_upgrade": true,
+    "upgrade_from": "1.7.2-r68.11",
+    "existing_unsubmitted_draft_recovered": true,
+    "personal_learner_direct_entry_verified": true,
+    "formal_book_model_config_billing_unchanged": true,
+    "learning_history_after_test": "empty",
+    "scope": "Windows x64 independent install and existing desktop shortcut"
+  },
+  "production_route_budgets": {
+    "/chat": {
+      "raw_js_kib": 1028,
+      "budget_kib": 1060,
+      "within_budget": true
+    },
+    "/chat/[sessionId]": {
+      "raw_js_kib": 1028,
+      "budget_kib": 1060,
+      "within_budget": true
+    },
+    "/settings": {
+      "raw_js_kib": 126,
+      "budget_kib": 840,
+      "within_budget": true
+    },
+    "/learning/sprint": {
+      "raw_js_kib": 335,
+      "budget_kib": 340,
+      "within_budget": true
+    },
+    "/knowledge-bases": {
+      "raw_js_kib": 375,
+      "budget_kib": 550,
+      "within_budget": true
+    },
+    "/co-writer": {
+      "raw_js_kib": 333,
+      "budget_kib": 470,
+      "within_budget": true
+    },
+    "/co-writer/[docId]": {
+      "raw_js_kib": 457,
+      "budget_kib": 515,
+      "within_budget": true
+    },
+    "/learning/reading/[workspaceId]/sessions/[sessionId]": {
+      "raw_js_kib": 995,
+      "budget_kib": 1220,
+      "within_budget": true
+    },
+    "/learning/mastery/[pathId]/sessions/[sessionId]": {
+      "raw_js_kib": 775,
+      "budget_kib": 1090,
+      "within_budget": true
+    },
+    "root-app-shell": {
+      "raw_js_kib": 382,
+      "budget_kib": 390,
+      "within_budget": true
+    }
+  }
+}

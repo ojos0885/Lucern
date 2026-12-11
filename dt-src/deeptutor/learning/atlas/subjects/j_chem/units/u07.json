@@ -1,0 +1,1113 @@
+{
+  "unit_id": "j_chem.u07",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_chem.u07.t01.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t01",
+      "name_zh": "常见金属物理性质共性（导电导热延展）与特性（汞液态、铜紫红、金黄、钨高熔点、银最导电）",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_alloy_pure_metal_prop",
+        "jc_prop_vs_change_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Zn","added_mass_step":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t01.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t01",
+      "name_zh": "合金定义（混合物，至少含一种金属）、生铁与钢含碳量差异及合金硬度更大/熔点更低/更耐蚀优势",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t01.s1",
+        "j_chem.u02.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_alloy_pure_metal_prop",
+        "jc_pure_mix_elem_comp_mix",
+        "jc_prop_vs_change_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t01.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t01",
+      "name_zh": "黄铜（铜锌合金）与真金鉴别的物理/化学对比实验（刻划、灼烧变黑、加稀酸冒泡）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_alloy_pure_metal_prop",
+        "jc_prop_vs_change_mix",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Zn","added_mass_step":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t02.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t02",
+      "name_zh": "$\\text{Mg}/\\text{Al}$ 常温氧化、$\\text{Fe}/\\text{Cu}$ 加热/高温氧化及 $\\text{Au}$ 高温不反应的活动性阶梯对比",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t04.s2",
+        "j_chem.u05.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_iron_wire_no_water",
+        "jc_eq_missing_cond_arrow"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t02.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t02",
+      "name_zh": "铝比铁活泼却更抗腐蚀的原因（表面生成致密 $\\text{Al}_2\\text{O}_3$ 保护膜，故实验前须打磨且禁钢丝球刷铝锅）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_prop_vs_change_mix",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Zn","added_mass_step":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t02.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t02",
+      "name_zh": "铁、镁、铝、铜与氧气反应方程式规范书写与质量守恒增重计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t02.s1",
+        "j_chem.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_atom_unbalanced",
+        "jc_mass_conserv_open_gas",
+        "jc_eq_missing_cond_arrow"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t03.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t03",
+      "name_zh": "置换反应定义（$A + BC \\to B + AC$，单质换单质，严辨 $\\text{CO}+\\text{CuO}$ 非置换）与化合/分解反应精准区分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t06.s1",
+        "j_chem.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_decomp_vs_comb_type",
+        "jc_pure_mix_elem_comp_mix",
+        "jc_eq_atom_unbalanced"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Zn","added_mass_step":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t03.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t03",
+      "name_zh": "$\\text{Mg}/\\text{Zn}/\\text{Fe}/\\text{Cu}$ 与稀盐酸/稀硫酸反应现象、产气速率排序及 $\\text{Fe}\\to\\text{Fe}^{2+}$（浅绿色）规范方程式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_fe_fe3_in_acid",
+        "jc_metal_activity_cu_acid",
+        "jc_eq_missing_cond_arrow"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t03.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t03",
+      "name_zh": "判断金属与稀酸能否置换出 $\\text{H}_2$ 的边界陷阱（排 H 后不反应；浓硫酸/硝酸具强氧化性不产 $\\text{H}_2$）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_activity_cu_acid",
+        "jc_metal_fe_fe3_in_acid",
+        "jc_eq_missing_cond_arrow"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t03.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t03",
+      "name_zh": "未打磨氧化膜铝片/镁条投入稀酸时前期无气泡、随后气泡剧烈并放热的压强/温度双曲线解释",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t03.s2",
+        "j_chem.u07.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_exp_control_var_missing",
+        "jc_obs_conclusion_as_phenom",
+        "jc_metal_activity_cu_acid"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Zn","added_mass_step":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t04.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t04",
+      "name_zh": "金属活动性顺序表（$\\text{K Ca Na Mg Al Zn Fe Sn Pb (H) Cu Hg Ag Pt Au}$）精准记忆与三推论",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_k_ca_na_salt_trap",
+        "jc_metal_activity_cu_acid",
+        "jc_metal_fe_fe3_in_acid"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":1,"title_zh":"金属活动性顺序表（K Ca Na Mg Al Zn Fe Sn Pb (H) Cu Hg Ag Pt Au）精准记忆与三推论"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t04.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t04",
+      "name_zh": "金属与盐溶液置换三前提（前换后、盐可溶、除 $\\text{K/Ca/Na}$）及 $\\text{Fe}+\\text{CuSO}_4$、$\\text{Cu}+\\text{AgNO}_3$ 现象与方程式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_k_ca_na_salt_trap",
+        "jc_metal_fe_fe3_in_acid",
+        "jc_metal_activity_cu_acid"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":2,"title_zh":"金属与盐溶液置换三前提（前换后、盐可溶、除 K/Ca/Na）及 Fe+CuSO₄、Cu+AgNO₃ 现象与方程式"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t04.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t04",
+      "name_zh": "单一金属置换单一盐溶液前后金属片质量与溶液质量增减方向及定量差量计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t04.s2",
+        "j_chem.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_mass_change_sol",
+        "jc_metal_fe_fe3_in_acid"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":4,"title_zh":"单一金属置换单一盐溶液前后金属片质量与溶液质量增减方向及定量差量计算"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t05.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t05",
+      "name_zh": "验证三种金属（如 $\\text{Fe}/\\text{Cu}/\\text{Ag}$ 或 $\\text{Zn}/\\text{Fe}/\\text{Cu}$）活动性的“两金夹一盐”方案设计",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_activity_exp_design",
+        "jc_metal_k_ca_na_salt_trap",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":4,"title_zh":"验证三种金属（如 Fe/Cu/Ag 或 Zn/Fe/Cu）活动性的“两金夹一盐”方案设计"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t05.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t05",
+      "name_zh": "“两盐夹一金”方案设计与借助稀酸辅助判断氢前/氢后金属的极简试剂优化",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_activity_exp_design",
+        "jc_metal_k_ca_na_salt_trap",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Zn","added_mass_step":5,"title_zh":"“两盐夹一金”方案设计与借助稀酸辅助判断氢前/氢后金属的极简试剂优化"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t05.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t05",
+      "name_zh": "金属活动性对比实验控制变量审查（金属表面打磨、形状颗粒度、酸种类与浓度、温度统一）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_activity_exp_design",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":1,"title_zh":"金属活动性对比实验控制变量审查（金属表面打磨、形状颗粒度、酸种类与浓度、温度统一）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t06.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t06",
+      "name_zh": "等质量金属 + 足量酸产氢“质量-时间”曲线：斜率定速率（活动性）、平台定产量（$m_{\\text{H}_2}\\propto \\text{价}/A_r$，$\\text{Al}>\\text{Mg}>\\text{Fe}>\\text{Zn}$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t03.s2",
+        "j_chem.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_acid_curve_slope_h2",
+        "jc_metal_fe_fe3_in_acid",
+        "jc_eq_stoich_ratio_coef_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":4,"title_zh":"等质量金属 + 足量酸产氢“质量-时间”曲线：斜率定速率（活动性）、平台定产量（m(H₂) 价/Aᵣ，Al＞Mg＞Fe＞Zn）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t06.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t06",
+      "name_zh": "足量金属 + 等质量等浓度酸产氢曲线：斜率仍看活动性，但最终平台等高（由酸中氢质量决定）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_acid_curve_slope_h2",
+        "jc_eq_table_mass_excess"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Zn","added_mass_step":4,"title_zh":"足量金属 + 等质量等浓度酸产氢曲线：斜率仍看活动性，但最终平台等高（由酸中氢质量决定）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t06.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t06",
+      "name_zh": "产氢量-加金属质量（或加酸质量）折线图及不纯金属样品（含 $\\text{Mg}/\\text{Al}/\\text{Cu}$ 杂质）平均值极值判断",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t06.s2",
+        "j_chem.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_acid_curve_slope_h2",
+        "jc_eq_stoich_impurity_raw",
+        "jc_metal_fe_fe3_in_acid"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":2,"title_zh":"产氢量-加金属质量（或加酸质量）折线图及不纯金属样品（含 Mg/Al/Cu 杂质）平均值极值判断"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t07.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t07",
+      "name_zh": "“远距离优先置换”原则：一种金属入两种盐溶液（如 $\\text{Zn}$ 入 $\\text{AgNO}_3+\\text{Cu(NO}_3)_2$）反应先后顺序",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_filtrate_order_err",
+        "jc_metal_k_ca_na_salt_trap",
+        "jc_metal_fe_fe3_in_acid"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":3,"title_zh":"“远距离优先置换”原则：一种金属入两种盐溶液（如 Zn 入 AgNO₃+Cu(NO₃)₂）反应先后顺序"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t07.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t07",
+      "name_zh": "单一金属入双盐溶液的滤渣/滤液五区间成分分段推断及结合现象（加稀盐酸冒泡/滤液蓝色）锁区间",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_filtrate_order_err",
+        "jc_metal_fe_fe3_in_acid",
+        "jc_metal_activity_cu_acid"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":4,"title_zh":"单一金属入双盐溶液的滤渣/滤液五区间成分分段推断及结合现象（加稀盐酸冒泡/滤液蓝色）锁区间"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t07.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t07",
+      "name_zh": "两种金属入单一盐溶液（如 $\\text{Zn}+\\text{Fe}$ 入 $\\text{CuSO}_4$）先后置换区间推断与滤渣滴酸验证",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_filtrate_order_err",
+        "jc_metal_fe_fe3_in_acid",
+        "jc_metal_k_ca_na_salt_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":2,"title_zh":"两种金属入单一盐溶液（如 Zn+Fe 入 CuSO₄）先后置换区间推断与滤渣滴酸验证"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t07.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t07",
+      "name_zh": "金属入混合盐溶液过程中溶液质量随加入金属质量变化的折线拐点定量分析",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t07.s2",
+        "j_chem.u07.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_mass_change_sol",
+        "jc_metal_filtrate_order_err",
+        "jc_metal_fe_fe3_in_acid"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_metal_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":5,"title_zh":"金属入混合盐溶液过程中溶液质量随加入金属质量变化的折线拐点定量分析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t08.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t08",
+      "name_zh": "常见铁矿石（赤铁矿 $\\text{Fe}_2\\text{O}_3$、磁铁矿 $\\text{Fe}_3\\text{O}_4$）与一氧化碳还原氧化铁实验装置、现象与尾气处理",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u06.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_co_reduction_order_tail",
+        "jc_eq_missing_cond_arrow",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":4,"title_zh":"常见铁矿石（赤铁矿 Fe₂O₃、磁铁矿 Fe₃O₄）与一氧化碳还原氧化铁实验装置、现象与尾气处理"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t08.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t08",
+      "name_zh": "工业高炉炼铁原料（铁矿石、焦炭造 $\\text{CO}$ 与供热、石灰石造渣）及含杂质赤铁矿炼得生铁的双向纯度计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t08.s1",
+        "j_chem.u05.t07.s2",
+        "j_chem.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_stoich_impurity_raw",
+        "jc_eq_stoich_ratio_coef_miss",
+        "jc_alloy_pure_metal_prop"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Zn","added_mass_step":5,"title_zh":"工业高炉炼铁原料（铁矿石、焦炭造 CO 与供热、石灰石造渣）及含杂质赤铁矿炼得生铁的双向纯度计算"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t08.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t08",
+      "name_zh": "炼铁实验还原产物（$\\text{Fe}$ 与 $\\text{Fe}_3\\text{O}_4$ 均可被磁铁吸引）加硫酸铜溶液或稀盐酸的成分鉴别",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t08.s2",
+        "j_chem.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_fe_fe3_in_acid",
+        "jc_co_reduction_order_tail",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":1,"title_zh":"炼铁实验还原产物（Fe 与 Fe₃O₄ 均可被磁铁吸引）加硫酸铜溶液或稀盐酸的成分鉴别"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t09.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t09",
+      "name_zh": "铁钉锈蚀三支试管控制变量探究（蒸馏水煮沸除氧+植物油液封、干燥剂除水、水氧共存对照）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_iron_rust_single_factor",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Zn","added_mass_step":2,"title_zh":"铁钉锈蚀三支试管控制变量探究（蒸馏水煮沸除氧+植物油液封、干燥剂除水、水氧共存对照）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t09.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t09",
+      "name_zh": "铁锈主要成分（$\\text{Fe}_2\\text{O}_3\\cdot x\\text{H}_2\\text{O}$ 疏松多孔加速锈蚀）、防锈三大措施与金属资源保护四途径",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_iron_rust_single_factor",
+        "jc_alloy_pure_metal_prop",
+        "jc_prop_vs_change_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Fe","added_mass_step":3,"title_zh":"铁锈主要成分（Fe₂O₃· xH₂O 疏松多孔加速锈蚀）、防锈三大措施与金属资源保护四途径"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u07.t09.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u07",
+      "topic_id": "j_chem.u07.t09",
+      "name_zh": "暖宝宝铁粉吸氧放热、食盐水/酸加速锈蚀数字化压强与氧浓度曲线分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u07.t09.s2",
+        "j_chem.u02.t02.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_iron_rust_single_factor",
+        "jc_airtight_check_no_seal",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_metal_activity_rack_v1",
+        "default_params": {"added_metal":"Zn","added_mass_step":4,"title_zh":"暖宝宝铁粉吸氧放热、食盐水/酸加速锈蚀数字化压强与氧浓度曲线分析"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

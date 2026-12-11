@@ -1,0 +1,41 @@
+.workspace { display: grid; grid-template-columns: minmax(14rem, 16.5rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.library { min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem; }
+.library nav { display: grid; gap: 0.25rem; margin-top: 0.875rem; }
+.library nav button { text-align: start; padding: 0.625rem 0.75rem; border-radius: 0.625rem; overflow-wrap: anywhere; transition: background-color 140ms ease; }
+.library nav button:hover:not(:disabled) { background: color-mix(in srgb, var(--muted) 65%, transparent); }
+.library nav button[aria-current="true"] { background: var(--accent); color: var(--foreground); font-weight: 500; }
+.library small { display: block; margin-top: 0.2rem; color: var(--muted-foreground); }
+.main { min-width: 0; max-width: 78ch; background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem 1.5rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2.25rem; padding: 0.45rem 0.85rem; border: 1px solid var(--border); border-radius: 0.625rem; color: var(--foreground); background: var(--secondary); font-size: 0.8125rem; font-weight: 500; transition: background-color 140ms ease; }
+.button:hover:not(:disabled) { background: var(--accent); }
+.button:focus-visible, .field:focus-visible, .library button:focus-visible, .source summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.button:disabled { color: var(--muted-foreground); opacity: 0.55; cursor: not-allowed; }
+.primary { color: var(--primary-foreground); background: var(--primary); border-color: transparent; }
+.primary:disabled { color: var(--primary-foreground); opacity: 0.48; }
+.primary:hover:not(:disabled) { color: var(--primary-foreground); background: var(--primary); filter: brightness(0.94); }
+.form { display: grid; gap: 0.95rem; min-width: 0; }
+.form > h2 { font-size: 1.125rem; font-weight: 600; line-height: 1.4; color: var(--foreground); }
+.label { display: grid; gap: 0.35rem; font-size: 0.8125rem; font-weight: 500; color: var(--foreground); }
+.field { width: 100%; min-width: 0; min-height: 2.375rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 0.625rem; color: var(--foreground); background: var(--background); font-size: 0.875rem; caret-color: var(--primary); }
+.field option { background: var(--popover); color: var(--popover-foreground); }
+textarea.field { resize: vertical; min-height: 10rem; line-height: 1.7; }
+.sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 0.5rem; }
+.sources fieldset { display: grid; gap: 0.65rem; min-width: 0; padding: 0.875rem; border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); border-radius: 0.75rem; background: color-mix(in srgb, var(--secondary) 35%, var(--card)); }
+.sources legend { font-size: 0.8125rem; font-weight: 600; padding-inline: 0.25rem; }
+.help { color: var(--muted-foreground); font-size: 0.8125rem; line-height: 1.65; }
+.notice { padding: 0.65rem 0; line-height: 1.65; overflow-wrap: anywhere; font-size: 0.875rem; }
+.error { color: var(--destructive); }
+.article { min-width: 0; overflow-wrap: anywhere; }
+.article h2 { font-size: 1.35rem; font-weight: 600; line-height: 1.4; margin-bottom: 0.35rem; }
+.source { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.source summary { cursor: pointer; line-height: 1.6; overflow-wrap: anywhere; font-size: 0.8125rem; font-weight: 500; }
+.source pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; line-height: 1.7; margin-top: 0.625rem; font-size: 0.875rem; }
+.point { padding: 1.25rem 0; border-bottom: 1px solid var(--border); }
+.point h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.625rem; }
+.point h4 { font-size: 0.8125rem; font-weight: 600; margin: 0.875rem 0 0.4rem; }
+.quote { border-left: 2px solid var(--border); padding-left: 0.875rem; margin-top: 0.625rem; }
+.history { margin-top: 1.25rem; padding-top: 0.875rem; border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent); }
+.history summary { cursor: pointer; font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); }
+.history li { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; padding: 0.625rem 0; border-bottom: 1px solid var(--border); }
+@media (max-width: 760px) { .workspace { grid-template-columns: minmax(0, 1fr); } .library nav { max-height: 12rem; overflow-y: auto; } .sources { grid-template-columns: minmax(0, 1fr); } }

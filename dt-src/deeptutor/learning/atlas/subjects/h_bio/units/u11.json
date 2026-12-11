@@ -1,0 +1,1067 @@
+{
+  "unit_id": "h_bio.u11",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_bio.u11.t01.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t01",
+      "name_zh": "泡菜（乳酸菌厌氧原核）、果酒（酵母菌兼性真核 18–30℃）与果醋（醋酸菌好氧原核 30–35℃）对比",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u03.t03.s1",
+        "h_bio.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_ferment_aerobic_anaerobic_err",
+        "hb_prokaryote_virus_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t01.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t01",
+      "name_zh": "果酒发酵预留 1/3 空间、定时拧松盖排 $\\text{CO}_2$ 与转果醋升温通氧反应式推导",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_ferment_aerobic_anaerobic_err",
+        "hb_anaerobic_atp_stage_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t01.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t01",
+      "name_zh": "泡菜坛水封防氧、盐水煮沸冷却（除氧杀杂菌保乳酸菌）及发酵过程亚硝酸盐先升后降曲线分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_ferment_aerobic_anaerobic_err",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t02.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t02",
+      "name_zh": "培养基四大基础营养（碳源/氮源/水/无机盐）与消毒（煮沸/巴氏/酒精/紫外）vs 灭菌（灼烧/干热/高压蒸汽）区分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_selective_vs_diff_medium_err",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t02.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t02",
+      "name_zh": "制备牛肉膏蛋白胨固体培养基流程（先调 pH 后灭菌！50℃ 倒平板冷凝后倒置防冷凝水滴落污染）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_selective_vs_diff_medium_err",
+        "hb_microbe_culture_dilution_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t02.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t02",
+      "name_zh": "平板划线法操作规范：每次划线前灼烧接种环（首次灭菌、后续杀残留菌逐次稀释）且末次划线结束后再灼烧防污染环境与操作者（划 $n$ 区共 $n+1$ 次），从上次末端起划、末次不与首次相交（不可计数！）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_microbe_culture_dilution_err",
+        "hb_selective_vs_diff_medium_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t03.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t03",
+      "name_zh": "选择培养基（尿素唯一氮源筛选脲酶菌）vs 鉴别培养基（酚红遇氨变红环、刚果红透明圈）及牛肉膏对照组",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_selective_vs_diff_medium_err",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t03.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t03",
+      "name_zh": "梯度稀释与稀释涂布平板活菌数公式 $N = \\frac{C}{V}\\times M$ 计算（严选 30–300 菌落平板取均值）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t03.s1",
+        "j_math.u01.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u11.t03.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u01.t05.s3",
+          "legacy_v1_hint": "j_math.m1.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "科学计数法与小数/幂次换算"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_microbe_culture_dilution_err",
+        "hb_selective_vs_diff_medium_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_microbe_dilution_count"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t03.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t03",
+      "name_zh": "稀释涂布法计数结果偏小（多菌重叠成单菌落）vs 血细胞计数板镜检偏大（死活全计）误差原因剖析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t03.s2",
+        "h_bio.u10.t03.s2"
+      ],
+      "soft_reference_ids": [
+        "h_bio.u10.t03.s3"
+      ],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_microbe_culture_dilution_err",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t03.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t03",
+      "name_zh": "利用透明圈/变色圈直径与菌落直径比值 ($D/d$) 筛选高效降解塑料/纤维素/尿素工程菌株实验设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_selective_vs_diff_medium_err",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "generic"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t04.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t04",
+      "name_zh": "发酵工程六步流程（菌种选育→扩大培养→配培养基→灭菌→接种发酵→分离提纯）及产物提取法（过滤沉淀 vs 萃取蒸馏）",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_ferment_aerobic_anaerobic_err",
+        "hb_selective_vs_diff_medium_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t04.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t04",
+      "name_zh": "发酵罐实时监测调控（溶氧搅拌、pH、温度夹套、通无菌空气防杂菌污染致减产分解产物）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_ferment_aerobic_anaerobic_err",
+        "hb_enzyme_temp_ph_denat"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t04.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t04",
+      "name_zh": "单细胞蛋白（即微生物菌体本身）、谷氨酸棒状杆菌制味精（中性弱碱条件）与微生物农药应用",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_ferment_aerobic_anaerobic_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t05.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t05",
+      "name_zh": "植物组培原理（细胞全能性）与流程：外植体消毒（酒精+次氯酸钠）→避光脱分化形成愈伤组织→见光再分化",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t05.s2",
+        "h_bio.u11.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_plant_tc_hormone_ratio_err",
+        "hb_cell_diff_totipotency"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t05.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t05",
+      "name_zh": "生长素 / 细胞分裂素比值调控法则：比值高促生根、比值低促生芽、比值适中促愈伤组织生长",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t05.s1",
+        "h_bio.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_plant_tc_hormone_ratio_err",
+        "hb_plant_hormone_env_phytochrome"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t05.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t05",
+      "name_zh": "茎尖分生区脱毒苗（不含或极少病毒，非抗毒基因！）、微型繁殖、单倍体育种与次生代谢物细胞产物的区分",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t05.s2",
+        "h_bio.u07.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_plant_tc_hormone_ratio_err",
+        "hb_breeding_ploidy_step"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t06.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t06",
+      "name_zh": "纤维素酶+果胶酶去壁得原生质体→物理（电融合/离心）或化学（PEG）诱导融合→再生细胞壁标志融合完成",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t05.s1",
+        "h_bio.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_plant_tc_hormone_ratio_err",
+        "hb_membrane_fluid_vs_select"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t06.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t06",
+      "name_zh": "杂种细胞染色体数与倍性（$2n_1+2n_2$ 异源多倍体）、培育过程不涉及减数分裂（无性）及筛选杂种原生质体",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t06.s1",
+        "h_bio.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_plant_tc_hormone_ratio_err",
+        "hb_ploidy_monoploid_vs_haploid"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t06.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t06",
+      "name_zh": "植物体细胞杂交打破生殖隔离优势与融合后出现 AA/BB/AB 三类细胞需进一步筛选再组培分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_plant_tc_hormone_ratio_err",
+        "hb_speciation_isolation_order_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t07.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t07",
+      "name_zh": "动物细胞培养条件（血清未知成分、95%空气+5% $\\text{CO}_2$ 维 pH、防接触抑制用胰蛋白酶分散传代）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t01.s2",
+        "h_bio.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_animal_cell_mab_screen_err",
+        "hb_selective_vs_diff_medium_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t07.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t07",
+      "name_zh": "体细胞核移植流程（供体体细胞核移入去核 MII 期卵母细胞→电融合激活→重构胚移植）与核质遗传性状归属",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t07.s1",
+        "h_bio.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_animal_cell_mab_screen_err",
+        "hb_cell_diff_totipotency"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t07.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t07",
+      "name_zh": "iPS 诱导多能干细胞（转入特定转录因子重编程体细胞）用于自体移植免免疫排斥的机理分析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t07.s2",
+        "h_bio.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_cell_diff_totipotency",
+        "hb_immune_disorder_type_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t08.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t08",
+      "name_zh": "灭活病毒（动物特有融合剂）+ PEG/电融合诱导已免疫 B 淋巴细胞与骨髓瘤细胞融合",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t07.s1",
+        "h_bio.u09.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_animal_cell_mab_screen_err",
+        "hb_membrane_fluid_vs_select"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t08.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t08",
+      "name_zh": "单抗制备两次筛选目的严辨：第一次（特定选择培养基 HAT 筛杂交瘤细胞），第二次（克隆化培养+专一抗体阳性检测）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_animal_cell_mab_screen_err",
+        "hb_immune_humoral_cell"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t08.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t08",
+      "name_zh": "杂交瘤双特性（既能无限增殖又能分泌特定单一抗体）与抗体-药物偶联物（ADC）靶向治癌机理设计",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_animal_cell_mab_screen_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t09.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t09",
+      "name_zh": "受精前精子获能与卵母细胞 MII 期成熟、防止多精入卵两屏障（透明带反应+卵细胞膜反应）及卵裂特点（总体积不增）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t05.s1",
+        "h_bio.u11.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_embryo_transfer_sync_err",
+        "hb_fertilization_recomb_miscon"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t09.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t09",
+      "name_zh": "桑葚胚→囊胚（内细胞团发育胎儿、滋养层发育胎膜胎盘）→原肠胚；胚胎分割必均等分割内细胞团（属无性繁殖）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_embryo_transfer_sync_err",
+        "hb_cell_diff_totipotency"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u11.t09.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u11",
+      "topic_id": "h_bio.u11.t09",
+      "name_zh": "胚胎移植四生理基础（同期发情、游离态、母体基本不排斥外来胚胎、供体遗传特性不受受体影响）与超数排卵",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t09.s2",
+        "h_bio.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_embryo_transfer_sync_err",
+        "hb_hormone_feedback_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

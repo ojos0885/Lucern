@@ -1,0 +1,765 @@
+{
+  "unit_id": "j_math.u02",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_math.u02.t01.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t01",
+      "name_zh": "常见柱锥球体特征与点线面体动态生成",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_solid_face_edge_mix",
+        "jm_net_opposite_face_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_net_view"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t01.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t01",
+      "name_zh": "正方体 11 种平面展开图辨识与“田/凹”排错",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_net_opposite_face_err",
+        "jm_solid_face_edge_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_net_view"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_solid_net_view_v1",
+        "default_params": {"mode":"cube_net","pattern":"231","view":"front"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t01.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t01",
+      "name_zh": "“Z 字/目字”法找正方体展开图相对面与邻面",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_net_opposite_face_err",
+        "jm_solid_face_edge_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_net_view"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_solid_net_view_v1",
+        "default_params": {"mode":"cube_net","pattern":"222","view":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t02.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t02",
+      "name_zh": "直线/射线/线段表示规范与两点确定一条直线",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_seg_point_order_omit",
+        "jm_solid_face_edge_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":60}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t02.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t02",
+      "name_zh": "两点之间线段最短与基本尺规作等长线段及和差",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_seg_point_order_omit",
+        "jm_numline_dist_one_side"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":77},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u02.t02.shortest_seg"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t02.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t02",
+      "name_zh": "共线 $n$ 点确定射线与线段条数规律计数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t02.s1",
+        "j_math.u01.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_seg_point_order_omit",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_like_terms"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":110}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t03.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t03",
+      "name_zh": "线段中点与三等分点几何符号表达",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_seg_point_order_omit",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":20},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u02.t03.trisect_ratio"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t03.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t03",
+      "name_zh": "结合比例设元列方程求线段长度",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t03.s1",
+        "j_math.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_seg_point_order_omit",
+        "jm_transposition_no_flip",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t03.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t03",
+      "name_zh": "无图三点共线（点在线段内或延长线）双解讨论",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_seg_point_order_omit",
+        "jm_numline_dist_one_side"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":21},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u02.t03.collinear_dual"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t04.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t04",
+      "name_zh": "角的四种规范表示与 60 进制时钟角概念",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_angle_dms_base100",
+        "jm_angle_ray_in_out_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_angle_dms_calc"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":45}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t04.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t04",
+      "name_zh": "度、分、秒六十进制互化与加减乘除计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_angle_dms_base100",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_angle_dms_calc"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t04.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t04",
+      "name_zh": "角平分线计算与无图射线在角内/角外双解讨论",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_angle_ray_in_out_omit",
+        "jm_angle_dms_base100"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_angle_dms_calc"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"bisector","angle":110},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u02.t04.angle_bisector_dual"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t04.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t04",
+      "name_zh": "尺规作一个角等于已知角（两弧交点法，对齐 `pep_2024` §6.3 并支撑平行线作图）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t04.s1",
+        "j_math.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_seg_point_order_omit",
+        "jm_angle_ray_in_out_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":75}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t05.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t05",
+      "name_zh": "互余与互补定义及“同角/等角的余补角相等”",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_comp_supp_swap",
+        "jm_angle_dms_base100",
+        "jm_angle_ray_in_out_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_angle_dms_calc"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":22}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t05.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t05",
+      "name_zh": "余角补角数量关系列方程求角",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t05.s1",
+        "j_math.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_comp_supp_swap",
+        "jm_transposition_no_flip",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t05.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t05",
+      "name_zh": "方位角（北偏东/南偏西）识别与船只夹角建模",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_comp_supp_swap",
+        "jm_angle_dms_base100",
+        "jm_angle_ray_in_out_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_angle_dms_calc"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t06.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t06",
+      "name_zh": "线段“双中点”模型整体代换定值推导",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_seg_point_order_omit",
+        "jm_paren_minus_partial",
+        "jm_combine_unlike_terms"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":26},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u02.t06.double_midpoint"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t06.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t06",
+      "name_zh": "“双角平分线”模型整体代换定值推导",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_angle_ray_in_out_omit",
+        "jm_comp_supp_swap",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_angle_dms_calc"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"bisector","angle":20},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u02.t06.double_bisector"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t06.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t06",
+      "name_zh": "旋转三角板与钟表时针分针追及夹角方程",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t06.s2",
+        "j_math.u01.t14.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_angle_ray_in_out_omit",
+        "jm_angle_dms_base100",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"fz_u","angle":27}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u02.t06.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u02",
+      "topic_id": "j_math.u02.t06",
+      "name_zh": "动射线匀速旋转与角平分线周期性综合建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_angle_ray_in_out_omit",
+        "jm_angle_dms_base100"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_angle_dms_calc"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_angle_parallel_v1",
+        "default_params": {"mode":"bisector","angle":125}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

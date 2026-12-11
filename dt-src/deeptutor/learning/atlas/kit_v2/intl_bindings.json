@@ -1,0 +1,2746 @@
+{
+  "schema_version": "1.0",
+  "wave": "v1.1-g6",
+  "summary": {
+    "total_kcs": 280,
+    "bound_kcs": 280,
+    "courses": {
+      "intl_ap_calc_bc": {
+        "total": 80,
+        "bound": 80
+      },
+      "intl_ap_phys_c": {
+        "total": 80,
+        "bound": 80
+      },
+      "intl_mit_linalg": {
+        "total": 60,
+        "bound": 60
+      },
+      "intl_mit_prob": {
+        "total": 60,
+        "bound": 60
+      }
+    }
+  },
+  "bindings": {
+    "intl_ap_calc_bc.u01.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_eps_delta_v1",
+      "default_params": {
+        "fn_mode": "removable",
+        "eps": 0.35,
+        "delta": 0.25
+      }
+    },
+    "intl_ap_calc_bc.u01.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_eps_delta_v1",
+      "default_params": {
+        "fn_mode": "jump",
+        "eps": 0.4,
+        "delta": 0.2
+      }
+    },
+    "intl_ap_calc_bc.u01.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_eps_delta_v1",
+      "default_params": {
+        "fn_mode": "linear",
+        "eps": 0.25,
+        "delta": 0.2
+      }
+    },
+    "intl_ap_calc_bc.u01.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_eps_delta_v1",
+      "default_params": {
+        "fn_mode": "removable",
+        "eps": 0.2,
+        "delta": 0.15
+      }
+    },
+    "intl_ap_calc_bc.u01.k05": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_math.u03.t09.zero_bisection",
+      "param_overrides": {
+        "a": 1.0,
+        "b": 2.0
+      }
+    },
+    "intl_ap_calc_bc.u01.k06": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_math.u02.t03.piecewise_junction",
+      "param_overrides": {
+        "k": 1.0
+      }
+    },
+    "intl_ap_calc_bc.u01.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_eps_delta_v1",
+      "default_params": {
+        "fn_mode": "removable",
+        "eps": 0.3,
+        "delta": 0.3
+      }
+    },
+    "intl_ap_calc_bc.u01.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_exp_log_inv_v1",
+      "default_params": {
+        "a": 2.7,
+        "show_diag": true,
+        "show_pow": false,
+        "x_max": 8
+      }
+    },
+    "intl_ap_calc_bc.u02.k01": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_math.u13.t01.secant_to_tangent",
+      "param_overrides": {
+        "x0": 1.5,
+        "h": 0.8
+      }
+    },
+    "intl_ap_calc_bc.u02.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_deriv_tangent_mvt_v1",
+      "default_params": {
+        "mode": "deriv",
+        "a": -1.0,
+        "b": 1.8,
+        "x0": 0.6,
+        "h": 0.7
+      }
+    },
+    "intl_ap_calc_bc.u02.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_deriv_tangent_mvt_v1",
+      "default_params": {
+        "mode": "deriv",
+        "a": -1.2,
+        "b": 1.6,
+        "x0": 0.8,
+        "h": 0.5
+      }
+    },
+    "intl_ap_calc_bc.u02.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_deriv_param_v1",
+      "default_params": {
+        "mode": "tangent",
+        "a": 0.5,
+        "x0": 1.4
+      }
+    },
+    "intl_ap_calc_bc.u02.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_exp_log_inv_v1",
+      "default_params": {
+        "a": 2.0,
+        "show_diag": true,
+        "show_pow": true,
+        "x_max": 8
+      }
+    },
+    "intl_ap_calc_bc.u02.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_exp_log_inv_v1",
+      "default_params": {
+        "a": 2.5,
+        "show_diag": true,
+        "show_pow": false,
+        "x_max": 10
+      }
+    },
+    "intl_ap_calc_bc.u02.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_trig_wave_v1",
+      "default_params": {
+        "A": 1.5,
+        "omega": 2.0,
+        "phi": 0.78,
+        "path": "shift_first"
+      }
+    },
+    "intl_ap_calc_bc.u02.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_deriv_tangent_mvt_v1",
+      "default_params": {
+        "mode": "deriv",
+        "a": -1.0,
+        "b": 1.8,
+        "x0": 0.9,
+        "h": 0.4
+      }
+    },
+    "intl_ap_calc_bc.u03.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_deriv_param_v1",
+      "default_params": {
+        "mode": "param",
+        "a": 0.8,
+        "x0": 1.2
+      }
+    },
+    "intl_ap_calc_bc.u03.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_deriv_tangent_mvt_v1",
+      "default_params": {
+        "mode": "deriv",
+        "a": -0.8,
+        "b": 1.6,
+        "x0": 0.4,
+        "h": 0.35
+      }
+    },
+    "intl_ap_calc_bc.u03.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_deriv_tangent_mvt_v1",
+      "default_params": {
+        "mode": "cauchy",
+        "a": -1.0,
+        "b": 1.8,
+        "x0": 0.5,
+        "h": 0.9
+      }
+    },
+    "intl_ap_calc_bc.u03.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_deriv_tangent_mvt_v1",
+      "default_params": {
+        "mode": "lagrange",
+        "a": -1.0,
+        "b": 1.8,
+        "x0": 0.5,
+        "h": 0.9
+      }
+    },
+    "intl_ap_calc_bc.u03.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_deriv_param_v1",
+      "default_params": {
+        "mode": "cubic",
+        "a": 0.6,
+        "x0": 1.5
+      }
+    },
+    "intl_ap_calc_bc.u03.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_deriv_param_v1",
+      "default_params": {
+        "mode": "cubic",
+        "a": 1.2,
+        "x0": 1.1
+      }
+    },
+    "intl_ap_calc_bc.u03.k07": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_math.u13.t06.closed_int_extrema",
+      "param_overrides": {
+        "x0": 1.2
+      }
+    },
+    "intl_ap_calc_bc.u03.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_deriv_param_v1",
+      "default_params": {
+        "mode": "param",
+        "a": 1.5,
+        "x0": 1.8
+      }
+    },
+    "intl_ap_calc_bc.u04.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_riemann_rev_3d_v1",
+      "default_params": {
+        "mode": "riemann",
+        "n": 12,
+        "rule": "mid",
+        "axis_c": 0.0
+      }
+    },
+    "intl_ap_calc_bc.u04.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_antideriv_ftc_area_v1",
+      "default_params": {
+        "mode": "ftc",
+        "x": 1.6,
+        "c": 0.0,
+        "dx": 0.25
+      }
+    },
+    "intl_ap_calc_bc.u04.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_antideriv_ftc_area_v1",
+      "default_params": {
+        "mode": "family",
+        "x": 1.8,
+        "c": 0.4,
+        "dx": 0.25
+      }
+    },
+    "intl_ap_calc_bc.u04.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_antideriv_ftc_area_v1",
+      "default_params": {
+        "mode": "subst",
+        "x": 1.5,
+        "c": 0.0,
+        "dx": 0.25
+      }
+    },
+    "intl_ap_calc_bc.u04.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_antideriv_ftc_area_v1",
+      "default_params": {
+        "mode": "ftc",
+        "x": 2.0,
+        "c": 0.2,
+        "dx": 0.2
+      }
+    },
+    "intl_ap_calc_bc.u04.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_antideriv_ftc_area_v1",
+      "default_params": {
+        "mode": "subst",
+        "x": 2.2,
+        "c": -0.4,
+        "dx": 0.3
+      }
+    },
+    "intl_ap_calc_bc.u04.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_double_int_polar_v1",
+      "default_params": {
+        "region": "parabola",
+        "scan": "x_type",
+        "pos": 0.6
+      }
+    },
+    "intl_ap_calc_bc.u04.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_double_int_polar_v1",
+      "default_params": {
+        "region": "triangle",
+        "scan": "y_type",
+        "pos": 0.5
+      }
+    },
+    "intl_ap_calc_bc.u05.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "separable",
+        "y0": 0.8,
+        "k": 1.0,
+        "zeta": 0.35
+      }
+    },
+    "intl_ap_calc_bc.u05.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "linear",
+        "y0": 0.5,
+        "k": 1.2,
+        "zeta": 0.35
+      }
+    },
+    "intl_ap_calc_bc.u05.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "separable",
+        "y0": 1.2,
+        "k": 0.8,
+        "zeta": 0.35
+      }
+    },
+    "intl_ap_calc_bc.u05.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "linear",
+        "y0": 1.5,
+        "k": 1.0,
+        "zeta": 0.4
+      }
+    },
+    "intl_ap_calc_bc.u05.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "logistic",
+        "y0": 0.4,
+        "k": 1.2,
+        "zeta": 0.35
+      }
+    },
+    "intl_ap_calc_bc.u05.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "logistic",
+        "y0": 0.5,
+        "k": 1.6,
+        "zeta": 0.35
+      }
+    },
+    "intl_ap_calc_bc.u05.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "damped",
+        "y0": 1.0,
+        "k": 1.0,
+        "zeta": 0.3
+      }
+    },
+    "intl_ap_calc_bc.u05.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "separable",
+        "y0": -0.5,
+        "k": 1.0,
+        "zeta": 0.35
+      }
+    },
+    "intl_ap_calc_bc.u06.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_antideriv_ftc_area_v1",
+      "default_params": {
+        "mode": "ftc",
+        "x": 2.1,
+        "c": 0.0,
+        "dx": 0.2
+      }
+    },
+    "intl_ap_calc_bc.u06.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_antideriv_ftc_area_v1",
+      "default_params": {
+        "mode": "family",
+        "x": 1.4,
+        "c": -0.5,
+        "dx": 0.3
+      }
+    },
+    "intl_ap_calc_bc.u06.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_double_int_polar_v1",
+      "default_params": {
+        "region": "parabola",
+        "scan": "x_type",
+        "pos": 0.5
+      }
+    },
+    "intl_ap_calc_bc.u06.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_riemann_rev_3d_v1",
+      "default_params": {
+        "mode": "washer",
+        "n": 12,
+        "rule": "mid",
+        "axis_c": 0.0
+      }
+    },
+    "intl_ap_calc_bc.u06.k05": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_calc.u06.disk_washer_rev",
+      "param_overrides": {
+        "R_out": 2.4
+      }
+    },
+    "intl_ap_calc_bc.u06.k06": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_calc.u06.arc_length_surface_rev",
+      "param_overrides": {
+        "R": 1.8,
+        "p_h": 1.4
+      }
+    },
+    "intl_ap_calc_bc.u06.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_antideriv_ftc_area_v1",
+      "default_params": {
+        "mode": "ftc",
+        "x": 2.4,
+        "c": 0.5,
+        "dx": 0.25
+      }
+    },
+    "intl_ap_calc_bc.u06.k08": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_calc.u06.work_pumping_cone",
+      "param_overrides": {
+        "z_w": 2.0
+      }
+    },
+    "intl_ap_calc_bc.u07.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_grad_contour_v1",
+      "default_params": {
+        "surface": "paraboloid",
+        "x0": 0.8,
+        "y0": 0.6,
+        "alpha": 35,
+        "unnormalized": false
+      }
+    },
+    "intl_ap_calc_bc.u07.k02": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_calc.u06.arc_length_surface_rev",
+      "param_overrides": {
+        "R": 2.0,
+        "p_h": 1.2
+      }
+    },
+    "intl_ap_calc_bc.u07.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_grad_contour_v1",
+      "default_params": {
+        "surface": "tangent_circle",
+        "x0": 0.6,
+        "y0": 0.8,
+        "alpha": 45,
+        "unnormalized": false
+      }
+    },
+    "intl_ap_calc_bc.u07.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_grad_contour_v1",
+      "default_params": {
+        "surface": "saddle",
+        "x0": 0.9,
+        "y0": 0.5,
+        "alpha": 60,
+        "unnormalized": false
+      }
+    },
+    "intl_ap_calc_bc.u07.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_double_int_polar_v1",
+      "default_params": {
+        "region": "ecc_circle",
+        "scan": "polar",
+        "pos": 0.5
+      }
+    },
+    "intl_ap_calc_bc.u07.k06": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_calc.u06.polar_sector_3d",
+      "param_overrides": {}
+    },
+    "intl_ap_calc_bc.u07.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_double_int_polar_v1",
+      "default_params": {
+        "region": "annulus",
+        "scan": "polar",
+        "pos": 0.6
+      }
+    },
+    "intl_ap_calc_bc.u07.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_double_int_polar_v1",
+      "default_params": {
+        "region": "ecc_circle",
+        "scan": "polar",
+        "pos": 0.35
+      }
+    },
+    "intl_ap_calc_bc.u08.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_series_convergence_radius_v1",
+      "default_params": {
+        "mode": "p_series",
+        "n": 12,
+        "p": 0.8,
+        "x": 0.5
+      }
+    },
+    "intl_ap_calc_bc.u08.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_series_convergence_radius_v1",
+      "default_params": {
+        "mode": "power",
+        "n": 10,
+        "p": 1.0,
+        "x": 0.6
+      }
+    },
+    "intl_ap_calc_bc.u08.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_series_convergence_radius_v1",
+      "default_params": {
+        "mode": "p_series",
+        "n": 14,
+        "p": 1.5,
+        "x": 0.5
+      }
+    },
+    "intl_ap_calc_bc.u08.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_series_convergence_radius_v1",
+      "default_params": {
+        "mode": "p_series",
+        "n": 10,
+        "p": 1.2,
+        "x": 0.7
+      }
+    },
+    "intl_ap_calc_bc.u08.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_series_convergence_radius_v1",
+      "default_params": {
+        "mode": "p_series",
+        "n": 12,
+        "p": 2.0,
+        "x": 0.6
+      }
+    },
+    "intl_ap_calc_bc.u08.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_series_convergence_radius_v1",
+      "default_params": {
+        "mode": "alternating",
+        "n": 10,
+        "p": 1.0,
+        "x": 0.7
+      }
+    },
+    "intl_ap_calc_bc.u08.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_series_convergence_radius_v1",
+      "default_params": {
+        "mode": "alternating",
+        "n": 14,
+        "p": 1.4,
+        "x": -0.7
+      }
+    },
+    "intl_ap_calc_bc.u08.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_series_convergence_radius_v1",
+      "default_params": {
+        "mode": "power",
+        "n": 12,
+        "p": 1.2,
+        "x": 0.8
+      }
+    },
+    "intl_ap_calc_bc.u09.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_taylor_approx_v1",
+      "default_params": {
+        "fn": "sin",
+        "order": 3,
+        "x0": 0.8,
+        "zoom_cancel": false
+      }
+    },
+    "intl_ap_calc_bc.u09.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_taylor_approx_v1",
+      "default_params": {
+        "fn": "cos",
+        "order": 4,
+        "x0": 1.0,
+        "zoom_cancel": false
+      }
+    },
+    "intl_ap_calc_bc.u09.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_series_convergence_radius_v1",
+      "default_params": {
+        "mode": "power",
+        "n": 10,
+        "p": 1.2,
+        "x": 0.9
+      }
+    },
+    "intl_ap_calc_bc.u09.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_taylor_approx_v1",
+      "default_params": {
+        "fn": "exp",
+        "order": 4,
+        "x0": 0.8,
+        "zoom_cancel": false
+      }
+    },
+    "intl_ap_calc_bc.u09.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_taylor_approx_v1",
+      "default_params": {
+        "fn": "sin",
+        "order": 5,
+        "x0": 1.2,
+        "zoom_cancel": false
+      }
+    },
+    "intl_ap_calc_bc.u09.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_taylor_approx_v1",
+      "default_params": {
+        "fn": "ln1p",
+        "order": 4,
+        "x0": 0.6,
+        "zoom_cancel": false
+      }
+    },
+    "intl_ap_calc_bc.u09.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_taylor_approx_v1",
+      "default_params": {
+        "fn": "cos",
+        "order": 6,
+        "x0": 0.5,
+        "zoom_cancel": false
+      }
+    },
+    "intl_ap_calc_bc.u09.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_taylor_approx_v1",
+      "default_params": {
+        "fn": "sin",
+        "order": 5,
+        "x0": 0.4,
+        "zoom_cancel": true
+      }
+    },
+    "intl_ap_calc_bc.u10.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_antideriv_ftc_area_v1",
+      "default_params": {
+        "mode": "ftc",
+        "x": 1.9,
+        "c": 0.2,
+        "dx": 0.2
+      }
+    },
+    "intl_ap_calc_bc.u10.k02": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_calc.u06.polar_sector_3d",
+      "param_overrides": {}
+    },
+    "intl_ap_calc_bc.u10.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_taylor_approx_v1",
+      "default_params": {
+        "fn": "exp",
+        "order": 5,
+        "x0": 1.0,
+        "zoom_cancel": false
+      }
+    },
+    "intl_ap_calc_bc.u10.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_double_int_polar_v1",
+      "default_params": {
+        "region": "parabola",
+        "scan": "polar",
+        "pos": 0.7
+      }
+    },
+    "intl_ap_calc_bc.u10.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_riemann_rev_3d_v1",
+      "default_params": {
+        "mode": "riemann",
+        "n": 16,
+        "rule": "mid",
+        "axis_c": 0.0
+      }
+    },
+    "intl_ap_calc_bc.u10.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_taylor_approx_v1",
+      "default_params": {
+        "fn": "cos",
+        "order": 5,
+        "x0": 0.7,
+        "zoom_cancel": true
+      }
+    },
+    "intl_ap_calc_bc.u10.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_deriv_param_v1",
+      "default_params": {
+        "mode": "tangent",
+        "a": 1.0,
+        "x0": 1.6
+      }
+    },
+    "intl_ap_calc_bc.u10.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_antideriv_ftc_area_v1",
+      "default_params": {
+        "mode": "subst",
+        "x": 1.7,
+        "c": 0.3,
+        "dx": 0.2
+      }
+    },
+    "intl_ap_phys_c.u01.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_motion_st_vt_graph_v1",
+      "default_params": {
+        "mode": "accel",
+        "t": 3.6,
+        "v0": 2.0,
+        "dv": 1.5
+      }
+    },
+    "intl_ap_phys_c.u01.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_motion_st_vt_graph_v1",
+      "default_params": {
+        "mode": "accel",
+        "t": 4.2,
+        "v0": 3.0,
+        "dv": 2.0
+      }
+    },
+    "intl_ap_phys_c.u01.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_projectile_circle_v1",
+      "default_params": {
+        "mode": "proj",
+        "v0": 10.0,
+        "h_or_r": 3.0
+      }
+    },
+    "intl_ap_phys_c.u01.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_motion_st_vt_graph_v1",
+      "default_params": {
+        "mode": "chase",
+        "t": 4.0,
+        "v0": 2.5,
+        "dv": 1.2
+      }
+    },
+    "intl_ap_phys_c.u01.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_motion_st_vt_graph_v1",
+      "default_params": {
+        "mode": "uniform",
+        "t": 3.5,
+        "v0": 4.0,
+        "dv": 0.0
+      }
+    },
+    "intl_ap_phys_c.u01.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "linear",
+        "y0": 0.2,
+        "k": 1.4,
+        "zeta": 0.35
+      }
+    },
+    "intl_ap_phys_c.u01.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_motion_st_vt_graph_v1",
+      "default_params": {
+        "mode": "accel",
+        "t": 3.0,
+        "v0": 1.5,
+        "dv": 2.4
+      }
+    },
+    "intl_ap_phys_c.u01.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_projectile_circle_v1",
+      "default_params": {
+        "mode": "rope",
+        "v0": 8.0,
+        "h_or_r": 2.0
+      }
+    },
+    "intl_ap_phys_c.u02.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_fbd_incline_v1",
+      "default_params": {
+        "theta": 30,
+        "mu": 0.2,
+        "alpha": 0,
+        "mode": "incline"
+      }
+    },
+    "intl_ap_phys_c.u02.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_energy_work_pulley_v1",
+      "default_params": {
+        "mode": "pulley",
+        "n": 3,
+        "g_obj": 60,
+        "g_pul": 15,
+        "h": 2.5
+      }
+    },
+    "intl_ap_phys_c.u02.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_fbd_incline_v1",
+      "default_params": {
+        "theta": 35,
+        "mu": 0.35,
+        "alpha": 10,
+        "mode": "incline"
+      }
+    },
+    "intl_ap_phys_c.u02.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_projectile_circle_v1",
+      "default_params": {
+        "mode": "rod",
+        "v0": 9.0,
+        "h_or_r": 2.5
+      }
+    },
+    "intl_ap_phys_c.u02.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_projectile_circle_v1",
+      "default_params": {
+        "mode": "rope",
+        "v0": 10.0,
+        "h_or_r": 2.0
+      }
+    },
+    "intl_ap_phys_c.u02.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_projectile_circle_v1",
+      "default_params": {
+        "mode": "rope",
+        "v0": 7.5,
+        "h_or_r": 2.2
+      }
+    },
+    "intl_ap_phys_c.u02.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_fbd_incline_v1",
+      "default_params": {
+        "theta": 25,
+        "mu": 0.15,
+        "alpha": 15,
+        "mode": "triangle"
+      }
+    },
+    "intl_ap_phys_c.u02.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_conveyor_plank_v1",
+      "default_params": {
+        "v0": 1.0,
+        "vb": 6.0,
+        "mu": 0.25,
+        "L": 10.0
+      }
+    },
+    "intl_ap_phys_c.u03.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_energy_work_pulley_v1",
+      "default_params": {
+        "mode": "incline",
+        "n": 2,
+        "g_obj": 80,
+        "g_pul": 10,
+        "h": 3.0
+      }
+    },
+    "intl_ap_phys_c.u03.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_conveyor_plank_v1",
+      "default_params": {
+        "v0": 0.0,
+        "vb": 8.0,
+        "mu": 0.3,
+        "L": 12.0
+      }
+    },
+    "intl_ap_phys_c.u03.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_energy_work_pulley_v1",
+      "default_params": {
+        "mode": "pendulum",
+        "n": 2,
+        "g_obj": 60,
+        "g_pul": 10,
+        "h": 2.0
+      }
+    },
+    "intl_ap_phys_c.u03.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_energy_work_pulley_v1",
+      "default_params": {
+        "mode": "pendulum",
+        "n": 3,
+        "g_obj": 70,
+        "g_pul": 10,
+        "h": 3.0
+      }
+    },
+    "intl_ap_phys_c.u03.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_energy_work_pulley_v1",
+      "default_params": {
+        "mode": "pulley",
+        "n": 2,
+        "g_obj": 90,
+        "g_pul": 15,
+        "h": 3.5
+      }
+    },
+    "intl_ap_phys_c.u03.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_projectile_circle_v1",
+      "default_params": {
+        "mode": "orbit",
+        "v0": 11.0,
+        "h_or_r": 3.0
+      }
+    },
+    "intl_ap_phys_c.u03.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_projectile_circle_v1",
+      "default_params": {
+        "mode": "rope",
+        "v0": 12.0,
+        "h_or_r": 2.4
+      }
+    },
+    "intl_ap_phys_c.u03.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_energy_work_pulley_v1",
+      "default_params": {
+        "mode": "incline",
+        "n": 3,
+        "g_obj": 50,
+        "g_pul": 10,
+        "h": 2.5
+      }
+    },
+    "intl_ap_phys_c.u04.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_collision_mom_energy_v1",
+      "default_params": {
+        "m1": 4.0,
+        "m2": 2.0,
+        "v1": 5.0,
+        "v2": 0.0,
+        "e": 1.0
+      }
+    },
+    "intl_ap_phys_c.u04.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_collision_mom_energy_v1",
+      "default_params": {
+        "m1": 3.0,
+        "m2": 3.0,
+        "v1": 6.0,
+        "v2": -2.0,
+        "e": 0.8
+      }
+    },
+    "intl_ap_phys_c.u04.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_collision_mom_energy_v1",
+      "default_params": {
+        "m1": 5.0,
+        "m2": 2.0,
+        "v1": 6.0,
+        "v2": 0.0,
+        "e": 1.0
+      }
+    },
+    "intl_ap_phys_c.u04.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_collision_mom_energy_v1",
+      "default_params": {
+        "m1": 4.0,
+        "m2": 4.0,
+        "v1": 5.0,
+        "v2": -3.0,
+        "e": 1.0
+      }
+    },
+    "intl_ap_phys_c.u04.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_collision_mom_energy_v1",
+      "default_params": {
+        "m1": 2.0,
+        "m2": 6.0,
+        "v1": 8.0,
+        "v2": 0.0,
+        "e": 0.0
+      }
+    },
+    "intl_ap_phys_c.u04.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_collision_mom_energy_v1",
+      "default_params": {
+        "m1": 3.0,
+        "m2": 6.0,
+        "v1": 4.0,
+        "v2": -2.0,
+        "e": 0.5
+      }
+    },
+    "intl_ap_phys_c.u04.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_collision_mom_energy_v1",
+      "default_params": {
+        "m1": 6.0,
+        "m2": 1.0,
+        "v1": 3.0,
+        "v2": -5.0,
+        "e": 0.2
+      }
+    },
+    "intl_ap_phys_c.u04.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_collision_mom_energy_v1",
+      "default_params": {
+        "m1": 4.0,
+        "m2": 2.0,
+        "v1": 6.0,
+        "v2": -2.0,
+        "e": 0.6
+      }
+    },
+    "intl_ap_phys_c.u05.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_fbd_incline_v1",
+      "default_params": {
+        "theta": 30,
+        "mu": 0.1,
+        "alpha": 0,
+        "mode": "triangle"
+      }
+    },
+    "intl_ap_phys_c.u05.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_fbd_incline_v1",
+      "default_params": {
+        "theta": 40,
+        "mu": 0.15,
+        "alpha": 0,
+        "mode": "triangle"
+      }
+    },
+    "intl_ap_phys_c.u05.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_fbd_incline_v1",
+      "default_params": {
+        "theta": 32,
+        "mu": 0.2,
+        "alpha": 15,
+        "mode": "incline"
+      }
+    },
+    "intl_ap_phys_c.u05.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_fbd_incline_v1",
+      "default_params": {
+        "theta": 28,
+        "mu": 0.3,
+        "alpha": 0,
+        "mode": "incline"
+      }
+    },
+    "intl_ap_phys_c.u05.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_energy_work_pulley_v1",
+      "default_params": {
+        "mode": "pulley",
+        "n": 2,
+        "g_obj": 80,
+        "g_pul": 20,
+        "h": 2.5
+      }
+    },
+    "intl_ap_phys_c.u05.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_energy_work_pulley_v1",
+      "default_params": {
+        "mode": "pendulum",
+        "n": 2,
+        "g_obj": 60,
+        "g_pul": 15,
+        "h": 3.2
+      }
+    },
+    "intl_ap_phys_c.u05.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_j_energy_work_pulley_v1",
+      "default_params": {
+        "mode": "incline",
+        "n": 3,
+        "g_obj": 75,
+        "g_pul": 15,
+        "h": 2.8
+      }
+    },
+    "intl_ap_phys_c.u05.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_fbd_incline_v1",
+      "default_params": {
+        "theta": 20,
+        "mu": 0.05,
+        "alpha": 0,
+        "mode": "triangle"
+      }
+    },
+    "intl_ap_phys_c.u06.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "damped",
+        "y0": 1.5,
+        "k": 1.2,
+        "zeta": 0.15
+      }
+    },
+    "intl_ap_phys_c.u06.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_trig_wave_v1",
+      "default_params": {
+        "A": 2.0,
+        "omega": 2.0,
+        "phi": 0.0,
+        "path": "shift_first"
+      }
+    },
+    "intl_ap_phys_c.u06.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_trig_wave_v1",
+      "default_params": {
+        "A": 2.5,
+        "omega": 1.5,
+        "phi": 1.57,
+        "path": "scale_first"
+      }
+    },
+    "intl_ap_phys_c.u06.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_trig_wave_v1",
+      "default_params": {
+        "A": 1.5,
+        "omega": 2.5,
+        "phi": 0.52,
+        "path": "shift_first"
+      }
+    },
+    "intl_ap_phys_c.u06.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "hmath_trig_wave_v1",
+      "default_params": {
+        "A": 2.0,
+        "omega": 1.0,
+        "phi": 0.0,
+        "path": "shift_first"
+      }
+    },
+    "intl_ap_phys_c.u06.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_projectile_circle_v1",
+      "default_params": {
+        "mode": "orbit",
+        "v0": 10.0,
+        "h_or_r": 2.5
+      }
+    },
+    "intl_ap_phys_c.u06.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_projectile_circle_v1",
+      "default_params": {
+        "mode": "orbit",
+        "v0": 12.0,
+        "h_or_r": 3.5
+      }
+    },
+    "intl_ap_phys_c.u06.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_projectile_circle_v1",
+      "default_params": {
+        "mode": "orbit",
+        "v0": 14.0,
+        "h_or_r": 4.0
+      }
+    },
+    "intl_ap_phys_c.u07.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "field",
+        "conn": "Q_const",
+        "d_mm": 4,
+        "eps_r": 1,
+        "q_sign": 2
+      }
+    },
+    "intl_ap_phys_c.u07.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "field",
+        "conn": "Q_const",
+        "d_mm": 5,
+        "eps_r": 1,
+        "q_sign": 4
+      }
+    },
+    "intl_ap_phys_c.u07.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "field",
+        "conn": "U_const",
+        "d_mm": 6,
+        "eps_r": 2,
+        "q_sign": 3
+      }
+    },
+    "intl_ap_phys_c.u07.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "field",
+        "conn": "Q_const",
+        "d_mm": 3,
+        "eps_r": 2,
+        "q_sign": -3
+      }
+    },
+    "intl_ap_phys_c.u07.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "cap",
+        "conn": "Q_const",
+        "d_mm": 4,
+        "eps_r": 3,
+        "q_sign": 1
+      }
+    },
+    "intl_ap_phys_c.u07.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "field",
+        "conn": "U_const",
+        "d_mm": 5,
+        "eps_r": 1,
+        "q_sign": -2
+      }
+    },
+    "intl_ap_phys_c.u07.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "field",
+        "conn": "U_const",
+        "d_mm": 4,
+        "eps_r": 1,
+        "q_sign": 5
+      }
+    },
+    "intl_ap_phys_c.u07.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "field",
+        "conn": "Q_const",
+        "d_mm": 6,
+        "eps_r": 1,
+        "q_sign": -4
+      }
+    },
+    "intl_ap_phys_c.u08.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "cap",
+        "conn": "U_const",
+        "d_mm": 4,
+        "eps_r": 2,
+        "q_sign": 1
+      }
+    },
+    "intl_ap_phys_c.u08.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "cap",
+        "conn": "U_const",
+        "d_mm": 6,
+        "eps_r": 1,
+        "q_sign": 2
+      }
+    },
+    "intl_ap_phys_c.u08.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "cap",
+        "conn": "Q_const",
+        "d_mm": 5,
+        "eps_r": 4,
+        "q_sign": 1
+      }
+    },
+    "intl_ap_phys_c.u08.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_electrostatic_cap_v1",
+      "default_params": {
+        "mode": "cap",
+        "conn": "U_const",
+        "d_mm": 3,
+        "eps_r": 3,
+        "q_sign": -1
+      }
+    },
+    "intl_ap_phys_c.u08.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_circuit_ohm_v1",
+      "default_params": {
+        "emf": 12.0,
+        "r_int": 1.0,
+        "r1": 6.0,
+        "r2": 3.0,
+        "meter_mode": "ideal"
+      }
+    },
+    "intl_ap_phys_c.u08.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "linear",
+        "y0": 0.0,
+        "k": 1.5,
+        "zeta": 0.35
+      }
+    },
+    "intl_ap_phys_c.u08.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "separable",
+        "y0": 2.0,
+        "k": 1.2,
+        "zeta": 0.35
+      }
+    },
+    "intl_ap_phys_c.u08.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_circuit_ohm_v1",
+      "default_params": {
+        "emf": 18.0,
+        "r_int": 1.5,
+        "r1": 8.0,
+        "r2": 4.0,
+        "meter_mode": "outer"
+      }
+    },
+    "intl_ap_phys_c.u09.k01": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_phys.u10.lorentz_helix",
+      "param_overrides": {
+        "B": 1.2,
+        "v0": 2.25,
+        "th": 55.0
+      }
+    },
+    "intl_ap_phys_c.u09.k02": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_phys.u10.cyclotron_spiral",
+      "param_overrides": {
+        "R_m": 2.6
+      }
+    },
+    "intl_ap_phys_c.u09.k03": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_phys.u10.ampere_force_rail",
+      "param_overrides": {
+        "I_cur": 2.0
+      }
+    },
+    "intl_ap_phys_c.u09.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_mag_boundary_circle_v1",
+      "default_params": {
+        "bound": "single",
+        "mode": "scale",
+        "v_scale": 70,
+        "alpha": 45
+      }
+    },
+    "intl_ap_phys_c.u09.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_mag_boundary_circle_v1",
+      "default_params": {
+        "bound": "parallel",
+        "mode": "scale",
+        "v_scale": 80,
+        "alpha": 30
+      }
+    },
+    "intl_ap_phys_c.u09.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_mag_boundary_circle_v1",
+      "default_params": {
+        "bound": "parallel",
+        "mode": "rotate",
+        "v_scale": 60,
+        "alpha": 60
+      }
+    },
+    "intl_ap_phys_c.u09.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_mag_boundary_circle_v1",
+      "default_params": {
+        "bound": "circle",
+        "mode": "scale",
+        "v_scale": 75,
+        "alpha": 45
+      }
+    },
+    "intl_ap_phys_c.u09.k08": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_phys.u10.hall_effect_3d",
+      "param_overrides": {}
+    },
+    "intl_ap_phys_c.u10.k01": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_phys.u10.em_flux_coil_3d",
+      "param_overrides": {
+        "th": 30.0
+      }
+    },
+    "intl_ap_phys_c.u10.k02": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_phys.u10.faraday_rod_cut",
+      "param_overrides": {
+        "th": 60.0
+      }
+    },
+    "intl_ap_phys_c.u10.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_em_rod_coupled_v1",
+      "default_params": {
+        "mode": "pull",
+        "B": 1.2,
+        "R": 2.0,
+        "F": 4.0
+      }
+    },
+    "intl_ap_phys_c.u10.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_em_rod_coupled_v1",
+      "default_params": {
+        "mode": "coast",
+        "B": 1.0,
+        "R": 3.0,
+        "F": 4.0
+      }
+    },
+    "intl_ap_phys_c.u10.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "ucalc_ode_slope_field_v1",
+      "default_params": {
+        "mode": "linear",
+        "y0": 0.5,
+        "k": 1.8,
+        "zeta": 0.35
+      }
+    },
+    "intl_ap_phys_c.u10.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_em_rod_coupled_v1",
+      "default_params": {
+        "mode": "cap",
+        "B": 1.5,
+        "R": 2.5,
+        "F": 5.0
+      }
+    },
+    "intl_ap_phys_c.u10.k07": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "h_phys.u10.coupled_double_rod",
+      "param_overrides": {
+        "x1": 1.0,
+        "x2": 3.5
+      }
+    },
+    "intl_ap_phys_c.u10.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "phys_em_rod_coupled_v1",
+      "default_params": {
+        "mode": "double",
+        "B": 1.0,
+        "R": 2.0,
+        "F": 6.0
+      }
+    },
+    "intl_mit_linalg.u01.k01": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u04.span_linear_comb",
+      "param_overrides": {
+        "c1": 1.0,
+        "c2": 0.8
+      }
+    },
+    "intl_mit_linalg.u01.k02": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u06.ul_cauchy_schwarz_eq_cond",
+      "param_overrides": {
+        "th": 30.0
+      }
+    },
+    "intl_mit_linalg.u01.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_gauss_rref_stepper_v1",
+      "default_params": {
+        "mode": "solve_ab",
+        "step": 2
+      }
+    },
+    "intl_mit_linalg.u01.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_gauss_rref_stepper_v1",
+      "default_params": {
+        "mode": "solve_ab",
+        "step": 1
+      }
+    },
+    "intl_mit_linalg.u01.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_transform_det_v1",
+      "default_params": {
+        "mode": "ab_ba",
+        "a": 1.5,
+        "b": 0.5,
+        "c": 0.0,
+        "d": 1.2
+      }
+    },
+    "intl_mit_linalg.u01.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_gauss_rref_stepper_v1",
+      "default_params": {
+        "mode": "inv_ae",
+        "step": 3
+      }
+    },
+    "intl_mit_linalg.u01.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_gauss_rref_stepper_v1",
+      "default_params": {
+        "mode": "solve_ab",
+        "step": 3
+      }
+    },
+    "intl_mit_linalg.u01.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_transform_det_v1",
+      "default_params": {
+        "mode": "2d_det",
+        "a": 1.2,
+        "b": 0.6,
+        "c": 0.6,
+        "d": 1.4
+      }
+    },
+    "intl_mit_linalg.u02.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_four_subspaces_v1",
+      "default_params": {
+        "view": "span_3d",
+        "m": 3,
+        "n": 3,
+        "r": 2
+      }
+    },
+    "intl_mit_linalg.u02.k02": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u05.nullspace_line_plane",
+      "param_overrides": {}
+    },
+    "intl_mit_linalg.u02.k03": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u05.affine_solution_shift",
+      "param_overrides": {
+        "k": 0.8
+      }
+    },
+    "intl_mit_linalg.u02.k04": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u04.linear_dep_coplanar",
+      "param_overrides": {
+        "hz": 1.5
+      }
+    },
+    "intl_mit_linalg.u02.k05": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u04.basis_transition_r3",
+      "param_overrides": {
+        "ang": 35.0
+      }
+    },
+    "intl_mit_linalg.u02.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_four_subspaces_v1",
+      "default_params": {
+        "view": "strang",
+        "m": 3,
+        "n": 4,
+        "r": 2
+      }
+    },
+    "intl_mit_linalg.u02.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_four_subspaces_v1",
+      "default_params": {
+        "view": "strang",
+        "m": 3,
+        "n": 3,
+        "r": 1
+      }
+    },
+    "intl_mit_linalg.u02.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_four_subspaces_v1",
+      "default_params": {
+        "view": "strang",
+        "m": 4,
+        "n": 3,
+        "r": 2
+      }
+    },
+    "intl_mit_linalg.u03.k01": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u06.inner_prod_ortho",
+      "param_overrides": {
+        "deg": 90.0
+      }
+    },
+    "intl_mit_linalg.u03.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_gram_schmidt_proj_v1",
+      "default_params": {
+        "mode": "gs",
+        "theta": 45,
+        "step": 2,
+        "by": 1.2
+      }
+    },
+    "intl_mit_linalg.u03.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_gram_schmidt_proj_v1",
+      "default_params": {
+        "mode": "lstsq",
+        "theta": 55,
+        "step": 3,
+        "by": 1.4
+      }
+    },
+    "intl_mit_linalg.u03.k04": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u06.least_squares_proj",
+      "param_overrides": {
+        "px": 1.8,
+        "py": 1.4
+      }
+    },
+    "intl_mit_linalg.u03.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_gram_schmidt_proj_v1",
+      "default_params": {
+        "mode": "lstsq",
+        "theta": 60,
+        "step": 3,
+        "by": 1.0
+      }
+    },
+    "intl_mit_linalg.u03.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_gram_schmidt_proj_v1",
+      "default_params": {
+        "mode": "gs",
+        "theta": 90,
+        "step": 3,
+        "by": 1.0
+      }
+    },
+    "intl_mit_linalg.u03.k07": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u06.gram_schmidt_qr_3d",
+      "param_overrides": {}
+    },
+    "intl_mit_linalg.u03.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_gram_schmidt_proj_v1",
+      "default_params": {
+        "mode": "lstsq",
+        "theta": 40,
+        "step": 2,
+        "by": 1.5
+      }
+    },
+    "intl_mit_linalg.u04.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_det_cofactor_volume_v1",
+      "default_params": {
+        "mode": "volume",
+        "k": 1.2,
+        "c": 1.0,
+        "row": 1
+      }
+    },
+    "intl_mit_linalg.u04.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_det_cofactor_volume_v1",
+      "default_params": {
+        "mode": "shear",
+        "k": 1.0,
+        "c": 1.2,
+        "row": 1
+      }
+    },
+    "intl_mit_linalg.u04.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_det_cofactor_volume_v1",
+      "default_params": {
+        "mode": "cofactor",
+        "k": 1.2,
+        "c": 1.0,
+        "row": 2
+      }
+    },
+    "intl_mit_linalg.u04.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_block_matrix_inverse_v1",
+      "default_params": {
+        "mode": "adj",
+        "step": 3
+      }
+    },
+    "intl_mit_linalg.u04.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_transform_det_v1",
+      "default_params": {
+        "mode": "3d_cube",
+        "a": 1.5,
+        "b": 0.4,
+        "c": 0.2,
+        "d": 1.3
+      }
+    },
+    "intl_mit_linalg.u04.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_block_matrix_inverse_v1",
+      "default_params": {
+        "mode": "diag_inv",
+        "step": 2
+      }
+    },
+    "intl_mit_linalg.u04.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_det_cofactor_volume_v1",
+      "default_params": {
+        "mode": "volume",
+        "k": 0.8,
+        "c": 1.5,
+        "row": 3
+      }
+    },
+    "intl_mit_linalg.u05.k01": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u07.eigen_invariant_dir",
+      "param_overrides": {
+        "a": 30.0
+      }
+    },
+    "intl_mit_linalg.u05.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_eigen_power_iter_v1",
+      "default_params": {
+        "preset": "sym_ortho",
+        "angle": 45,
+        "k_iter": 2
+      }
+    },
+    "intl_mit_linalg.u05.k03": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u07.sim_diag_3d_axes",
+      "param_overrides": {}
+    },
+    "intl_mit_linalg.u05.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_eigen_power_iter_v1",
+      "default_params": {
+        "preset": "shear_defective",
+        "angle": 30,
+        "k_iter": 4
+      }
+    },
+    "intl_mit_linalg.u05.k05": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u07.matrix_power_markov",
+      "param_overrides": {
+        "k": 1.0
+      }
+    },
+    "intl_mit_linalg.u05.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_eigen_power_iter_v1",
+      "default_params": {
+        "preset": "complex_rot",
+        "angle": 60,
+        "k_iter": 3
+      }
+    },
+    "intl_mit_linalg.u05.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_eigen_power_iter_v1",
+      "default_params": {
+        "preset": "oblique",
+        "angle": 40,
+        "k_iter": 3
+      }
+    },
+    "intl_mit_linalg.u05.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_eigen_power_iter_v1",
+      "default_params": {
+        "preset": "sym_ortho",
+        "angle": 35,
+        "k_iter": 5
+      }
+    },
+    "intl_mit_linalg.u06.k01": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u07.sym_spectral_ortho",
+      "param_overrides": {}
+    },
+    "intl_mit_linalg.u06.k02": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u08.pos_def_paraboloid",
+      "param_overrides": {
+        "k": 0.5
+      }
+    },
+    "intl_mit_linalg.u06.k03": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u08.quad_form_surface",
+      "param_overrides": {
+        "a1": 1.5,
+        "b1": 0.5,
+        "c1": 1.5
+      }
+    },
+    "intl_mit_linalg.u06.k04": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u08.inertia_congruence",
+      "param_overrides": {
+        "d1": 1.0,
+        "d2": -1.0
+      }
+    },
+    "intl_mit_linalg.u06.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_quad_conic_axes_v1",
+      "default_params": {
+        "a11": 2.0,
+        "a12": 0.8,
+        "a22": 2.0,
+        "tx_mode": "congruence"
+      }
+    },
+    "intl_mit_linalg.u06.k06": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u08.rayleigh_quotient_3d",
+      "param_overrides": {}
+    },
+    "intl_mit_linalg.u06.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_quad_conic_axes_v1",
+      "default_params": {
+        "a11": 2.5,
+        "a12": 1.0,
+        "a22": 1.5,
+        "tx_mode": "ortho"
+      }
+    },
+    "intl_mit_linalg.u07.k01": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u10.svd_ellipsoid_pca",
+      "param_overrides": {
+        "s1": 2.8,
+        "s2": 1.8
+      }
+    },
+    "intl_mit_linalg.u07.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_transform_det_v1",
+      "default_params": {
+        "mode": "svd",
+        "a": 1.8,
+        "b": 0.6,
+        "c": 0.2,
+        "d": 1.1
+      }
+    },
+    "intl_mit_linalg.u07.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_transform_det_v1",
+      "default_params": {
+        "mode": "svd",
+        "a": 2.0,
+        "b": 0.2,
+        "c": 0.1,
+        "d": 0.4
+      }
+    },
+    "intl_mit_linalg.u07.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_quad_conic_axes_v1",
+      "default_params": {
+        "a11": 2.8,
+        "a12": 0.2,
+        "a22": 0.4,
+        "tx_mode": "ortho"
+      }
+    },
+    "intl_mit_linalg.u07.k05": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u10.svd_ellipsoid_pca",
+      "param_overrides": {
+        "s1": 2.6,
+        "s2": 1.2
+      }
+    },
+    "intl_mit_linalg.u07.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_quad_conic_axes_v1",
+      "default_params": {
+        "a11": 2.0,
+        "a12": 0.5,
+        "a22": 1.5,
+        "tx_mode": "ortho"
+      }
+    },
+    "intl_mit_linalg.u07.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_four_subspaces_v1",
+      "default_params": {
+        "view": "strang",
+        "m": 3,
+        "n": 3,
+        "r": 2
+      }
+    },
+    "intl_mit_linalg.u08.k01": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u10.linear_map_rot_proj",
+      "param_overrides": {
+        "th": 45.0
+      }
+    },
+    "intl_mit_linalg.u08.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_block_matrix_inverse_v1",
+      "default_params": {
+        "mode": "mul",
+        "step": 2
+      }
+    },
+    "intl_mit_linalg.u08.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_transform_det_v1",
+      "default_params": {
+        "mode": "2d_det",
+        "a": 1.0,
+        "b": 1.0,
+        "c": 0.0,
+        "d": 1.0
+      }
+    },
+    "intl_mit_linalg.u08.k04": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u04.basis_transition_r3",
+      "param_overrides": {
+        "ang": 50.0
+      }
+    },
+    "intl_mit_linalg.u08.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_block_matrix_inverse_v1",
+      "default_params": {
+        "mode": "anti_inv",
+        "step": 3
+      }
+    },
+    "intl_mit_linalg.u08.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_block_matrix_inverse_v1",
+      "default_params": {
+        "mode": "mul",
+        "step": 4
+      }
+    },
+    "intl_mit_linalg.u08.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_eigen_power_iter_v1",
+      "default_params": {
+        "preset": "oblique",
+        "angle": 25,
+        "k_iter": 6
+      }
+    },
+    "intl_mit_prob.u01.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "math_stat_prob_tree_v1",
+      "default_params": {
+        "with_replacement": true,
+        "n": 4
+      }
+    },
+    "intl_mit_prob.u01.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "math_stat_prob_tree_v1",
+      "default_params": {
+        "with_replacement": true,
+        "n": 3
+      }
+    },
+    "intl_mit_prob.u01.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "math_stat_prob_tree_v1",
+      "default_params": {
+        "with_replacement": false,
+        "n": 5
+      }
+    },
+    "intl_mit_prob.u01.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "math_stat_prob_tree_v1",
+      "default_params": {
+        "with_replacement": true,
+        "n": 5
+      }
+    },
+    "intl_mit_prob.u01.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "math_stat_prob_tree_v1",
+      "default_params": {
+        "with_replacement": false,
+        "n": 6
+      }
+    },
+    "intl_mit_prob.u01.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "math_stat_prob_tree_v1",
+      "default_params": {
+        "with_replacement": false,
+        "n": 4
+      }
+    },
+    "intl_mit_prob.u01.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_2d_slice_marginal_v1",
+      "default_params": {
+        "mode": "triangle",
+        "axis": "fx",
+        "pos": 0.6
+      }
+    },
+    "intl_mit_prob.u01.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "math_stat_prob_tree_v1",
+      "default_params": {
+        "with_replacement": true,
+        "n": 6
+      }
+    },
+    "intl_mit_prob.u02.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "math_stat_prob_tree_v1",
+      "default_params": {
+        "with_replacement": false,
+        "n": 3
+      }
+    },
+    "intl_mit_prob.u02.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_bayes_rect_v1",
+      "default_params": {
+        "preset": "machine_defect",
+        "prior": 5.0,
+        "tpr": 95.0,
+        "fpr": 4.0
+      }
+    },
+    "intl_mit_prob.u02.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_bayes_rect_v1",
+      "default_params": {
+        "preset": "rare_disease",
+        "prior": 1.0,
+        "tpr": 99.0,
+        "fpr": 5.0
+      }
+    },
+    "intl_mit_prob.u02.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_bayes_rect_v1",
+      "default_params": {
+        "preset": "spam_filter",
+        "prior": 20.0,
+        "tpr": 90.0,
+        "fpr": 10.0
+      }
+    },
+    "intl_mit_prob.u02.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_bayes_rect_v1",
+      "default_params": {
+        "preset": "spam_filter",
+        "prior": 15.0,
+        "tpr": 92.0,
+        "fpr": 8.0
+      }
+    },
+    "intl_mit_prob.u02.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_bayes_rect_v1",
+      "default_params": {
+        "preset": "rare_disease",
+        "prior": 33.3,
+        "tpr": 99.0,
+        "fpr": 1.0
+      }
+    },
+    "intl_mit_prob.u02.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_bayes_rect_v1",
+      "default_params": {
+        "preset": "machine_defect",
+        "prior": 10.0,
+        "tpr": 96.0,
+        "fpr": 3.0
+      }
+    },
+    "intl_mit_prob.u02.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_bayes_rect_v1",
+      "default_params": {
+        "preset": "spam_filter",
+        "prior": 25.0,
+        "tpr": 85.0,
+        "fpr": 15.0
+      }
+    },
+    "intl_mit_prob.u03.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "binom",
+        "p1": 10.0,
+        "p2": 0.5,
+        "tail": "right",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u03.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "binom",
+        "p1": 12.0,
+        "p2": 0.4,
+        "tail": "two",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u03.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "exp",
+        "p1": 1.0,
+        "p2": 1.0,
+        "tail": "right",
+        "alpha": 0.1
+      }
+    },
+    "intl_mit_prob.u03.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "binom",
+        "p1": 8.0,
+        "p2": 0.3,
+        "tail": "right",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u03.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "pois",
+        "p1": 4.0,
+        "p2": 1.0,
+        "tail": "right",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u03.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_expectation_variance_balance_v1",
+      "default_params": {
+        "mode": "discrete_balance",
+        "preset": "symmetric",
+        "mu": 0.0,
+        "sigma": 1.0,
+        "k_sigma": 2.0,
+        "rho": 0.5,
+        "skew": 0.0
+      }
+    },
+    "intl_mit_prob.u03.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_expectation_variance_balance_v1",
+      "default_params": {
+        "mode": "variance_inertia",
+        "preset": "symmetric",
+        "mu": 0.0,
+        "sigma": 1.4,
+        "k_sigma": 2.0,
+        "rho": 0.5,
+        "skew": 0.0
+      }
+    },
+    "intl_mit_prob.u03.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_expectation_variance_balance_v1",
+      "default_params": {
+        "mode": "discrete_balance",
+        "preset": "skew_right",
+        "mu": 0.5,
+        "sigma": 1.2,
+        "k_sigma": 2.0,
+        "rho": 0.4,
+        "skew": 0.6
+      }
+    },
+    "intl_mit_prob.u04.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "norm",
+        "p1": 0.0,
+        "p2": 1.0,
+        "tail": "left",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u04.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "chi2",
+        "p1": 4.0,
+        "p2": 1.0,
+        "tail": "right",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u04.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "exp",
+        "p1": 1.5,
+        "p2": 1.0,
+        "tail": "right",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u04.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "norm",
+        "p1": 0.0,
+        "p2": 1.0,
+        "tail": "two",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u04.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_2d_slice_marginal_v1",
+      "default_params": {
+        "mode": "trapezoid",
+        "axis": "fx",
+        "pos": 0.8
+      }
+    },
+    "intl_mit_prob.u04.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "chi2",
+        "p1": 6.0,
+        "p2": 1.0,
+        "tail": "right",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u04.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "t",
+        "p1": 5.0,
+        "p2": 1.0,
+        "tail": "two",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u04.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_dist_family_explorer_v1",
+      "default_params": {
+        "dist": "exp",
+        "p1": 2.0,
+        "p2": 1.0,
+        "tail": "right",
+        "alpha": 0.05
+      }
+    },
+    "intl_mit_prob.u05.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_2d_slice_marginal_v1",
+      "default_params": {
+        "mode": "rect_indep",
+        "axis": "fx",
+        "pos": 0.7
+      }
+    },
+    "intl_mit_prob.u05.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_2d_slice_marginal_v1",
+      "default_params": {
+        "mode": "triangle",
+        "axis": "fy",
+        "pos": 0.65
+      }
+    },
+    "intl_mit_prob.u05.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_2d_slice_marginal_v1",
+      "default_params": {
+        "mode": "conv_sum",
+        "axis": "fx",
+        "pos": 0.9
+      }
+    },
+    "intl_mit_prob.u05.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_expectation_variance_balance_v1",
+      "default_params": {
+        "mode": "covariance",
+        "preset": "quadratic_uncorr",
+        "mu": 0.0,
+        "sigma": 1.0,
+        "k_sigma": 2.0,
+        "rho": 0.0,
+        "skew": 0.0
+      }
+    },
+    "intl_mit_prob.u05.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_expectation_variance_balance_v1",
+      "default_params": {
+        "mode": "covariance",
+        "preset": "portfolio_hedge",
+        "mu": 0.0,
+        "sigma": 1.2,
+        "k_sigma": 2.0,
+        "rho": -0.7,
+        "skew": 0.0
+      }
+    },
+    "intl_mit_prob.u05.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_expectation_variance_balance_v1",
+      "default_params": {
+        "mode": "moments",
+        "preset": "symmetric",
+        "mu": 0.0,
+        "sigma": 1.0,
+        "k_sigma": 2.0,
+        "rho": 0.6,
+        "skew": 0.2
+      }
+    },
+    "intl_mit_prob.u05.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_expectation_variance_balance_v1",
+      "default_params": {
+        "mode": "variance_inertia",
+        "preset": "portfolio_hedge",
+        "mu": 0.0,
+        "sigma": 1.5,
+        "k_sigma": 2.0,
+        "rho": 0.5,
+        "skew": 0.0
+      }
+    },
+    "intl_mit_prob.u05.k08": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_2d_slice_marginal_v1",
+      "default_params": {
+        "mode": "trapezoid",
+        "axis": "fy",
+        "pos": 0.75
+      }
+    },
+    "intl_mit_prob.u06.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_expectation_variance_balance_v1",
+      "default_params": {
+        "mode": "moments",
+        "preset": "skew_right",
+        "mu": 0.0,
+        "sigma": 1.0,
+        "k_sigma": 2.0,
+        "rho": 0.5,
+        "skew": 0.7
+      }
+    },
+    "intl_mit_prob.u06.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_expectation_variance_balance_v1",
+      "default_params": {
+        "mode": "chebyshev",
+        "preset": "skew_right",
+        "mu": 1.0,
+        "sigma": 1.0,
+        "k_sigma": 2.0,
+        "rho": 0.5,
+        "skew": 0.5
+      }
+    },
+    "intl_mit_prob.u06.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_expectation_variance_balance_v1",
+      "default_params": {
+        "mode": "chebyshev",
+        "preset": "symmetric",
+        "mu": 0.0,
+        "sigma": 1.0,
+        "k_sigma": 2.5,
+        "rho": 0.5,
+        "skew": 0.0
+      }
+    },
+    "intl_mit_prob.u06.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_clt_sampling_sim_v1",
+      "default_params": {
+        "pop": "uniform",
+        "n": 25,
+        "seed": 7,
+        "show_theory": true
+      }
+    },
+    "intl_mit_prob.u06.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_clt_sampling_sim_v1",
+      "default_params": {
+        "pop": "exp_skew",
+        "n": 30,
+        "seed": 11,
+        "show_theory": true
+      }
+    },
+    "intl_mit_prob.u06.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_clt_sampling_sim_v1",
+      "default_params": {
+        "pop": "bernoulli",
+        "n": 20,
+        "seed": 15,
+        "show_theory": true
+      }
+    },
+    "intl_mit_prob.u06.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_clt_sampling_sim_v1",
+      "default_params": {
+        "pop": "bimodal",
+        "n": 15,
+        "seed": 9,
+        "show_theory": true
+      }
+    },
+    "intl_mit_prob.u07.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_mle_mom_estimator_v1",
+      "default_params": {
+        "mode": "mle_curve",
+        "dist": "bernoulli",
+        "theta_true": 0.6,
+        "theta_try": 0.5,
+        "n_sample": 25,
+        "bias": "unbiased"
+      }
+    },
+    "intl_mit_prob.u07.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_mle_mom_estimator_v1",
+      "default_params": {
+        "mode": "criteria_target",
+        "dist": "normal",
+        "theta_true": 2.0,
+        "theta_try": 1.6,
+        "n_sample": 20,
+        "bias": "unbiased"
+      }
+    },
+    "intl_mit_prob.u07.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_mle_mom_estimator_v1",
+      "default_params": {
+        "mode": "criteria_target",
+        "dist": "normal",
+        "theta_true": 2.0,
+        "theta_try": 2.0,
+        "n_sample": 15,
+        "bias": "biased"
+      }
+    },
+    "intl_mit_prob.u07.k04": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_ci_ht_duality_power_v1",
+      "default_params": {
+        "tab": "ci",
+        "conf": 95,
+        "n": 25,
+        "alpha": 0.05,
+        "delta": 0.8,
+        "seed": 11
+      }
+    },
+    "intl_mit_prob.u07.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_ci_ht_duality_power_v1",
+      "default_params": {
+        "tab": "ht",
+        "conf": 95,
+        "n": 30,
+        "alpha": 0.05,
+        "delta": 0.8,
+        "seed": 17
+      }
+    },
+    "intl_mit_prob.u07.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_ci_ht_duality_power_v1",
+      "default_params": {
+        "tab": "ht",
+        "conf": 99,
+        "n": 40,
+        "alpha": 0.01,
+        "delta": 1.0,
+        "seed": 23
+      }
+    },
+    "intl_mit_prob.u07.k07": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_ci_ht_duality_power_v1",
+      "default_params": {
+        "tab": "ht",
+        "conf": 95,
+        "n": 35,
+        "alpha": 0.05,
+        "delta": 0.6,
+        "seed": 19
+      }
+    },
+    "intl_mit_prob.u08.k01": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_mle_mom_estimator_v1",
+      "default_params": {
+        "mode": "mom_vs_mle",
+        "dist": "bernoulli",
+        "theta_true": 0.7,
+        "theta_try": 0.6,
+        "n_sample": 20,
+        "bias": "unbiased"
+      }
+    },
+    "intl_mit_prob.u08.k02": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_mle_mom_estimator_v1",
+      "default_params": {
+        "mode": "consistency",
+        "dist": "normal",
+        "theta_true": 2.5,
+        "theta_try": 2.0,
+        "n_sample": 30,
+        "bias": "unbiased"
+      }
+    },
+    "intl_mit_prob.u08.k03": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_mle_mom_estimator_v1",
+      "default_params": {
+        "mode": "mle_curve",
+        "dist": "poisson",
+        "theta_true": 3.0,
+        "theta_try": 2.4,
+        "n_sample": 25,
+        "bias": "unbiased"
+      }
+    },
+    "intl_mit_prob.u08.k04": {
+      "engine": "lucern_geom_v1",
+      "scene_id": "u_linalg.u07.matrix_power_markov",
+      "param_overrides": {
+        "k": 2.0
+      }
+    },
+    "intl_mit_prob.u08.k05": {
+      "engine": "html_kit_v2",
+      "template_id": "linalg_eigen_power_iter_v1",
+      "default_params": {
+        "preset": "oblique",
+        "angle": 20,
+        "k_iter": 5
+      }
+    },
+    "intl_mit_prob.u08.k06": {
+      "engine": "html_kit_v2",
+      "template_id": "prob_anova_regression_ols_v1",
+      "default_params": {
+        "mode": "ols_residuals",
+        "preset": "linear_clean",
+        "slope": 0.9,
+        "intercept": 0.4,
+        "noise": 0.4,
+        "group_gap": 1.2,
+        "outlier_y": 0.0,
+        "alpha_pct": 5
+      }
+    }
+  }
+}

@@ -1,0 +1,1034 @@
+{
+  "unit_id": "j_phys.u01",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_phys.u01.t01.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t01",
+      "name_zh": "长度/时间 SI 基本单位换算与量级估测",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u01.t01.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u01.t05.s3",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "科学记数法"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_si_area_vol_unit_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_si_dimensions"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":2.0,"v0":3.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t01.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t01",
+      "name_zh": "刻度尺分度值辨识、视线垂直与估读到下一位",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_reading_parallax_div_err",
+        "jp_ruler_zero_offset_miss",
+        "jp_si_area_vol_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":3.0,"v0":4.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t01.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t01",
+      "name_zh": "非零刻度磨损起测与机械停表大小盘读数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ruler_zero_offset_miss",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":4.5,"v0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t01.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t01",
+      "name_zh": "误差与错误辨析及多次测量剔除错值求均值",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_reading_parallax_div_err",
+        "jp_ruler_zero_offset_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":4.15,"v0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t02.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t02",
+      "name_zh": "参照物选取原则与相对运动/静止判别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m1.k1"
+      ],
+      "misconception_codes": [
+        "jp_rel_motion_ref_swap",
+        "jp_rel_motion_same_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":3.0,"v0":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t02.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t02",
+      "name_zh": "由运动状态反推参照物及同/反向相对速度定性判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rel_motion_ref_swap",
+        "jp_rel_motion_same_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":4.0,"v0":2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t02.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t02",
+      "name_zh": "风向、旗帜与空中加油/同步卫星相对静止情境分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rel_motion_ref_swap",
+        "jp_rel_motion_same_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":5.0,"v0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t03.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t03",
+      "name_zh": "速度比值定义 $v=s/t$ 物理意义与同路程/同时间比较法",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t01.s1",
+        "j_phys.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m1.k2"
+      ],
+      "misconception_codes": [
+        "jp_formula_causal_reverse",
+        "jp_si_area_vol_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":0.5,"v0":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t03.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t03",
+      "name_zh": "$\\text{m/s}$ 与 $\\text{km/h}$ 精确换算（$1\\text{ m/s}=3.6\\text{ km/h}$）与三量知二求一",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t03.s1",
+        "j_math.u01.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u01.t03.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u01.t11.s2",
+          "legacy_v1_hint": "j_math.m3.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "一元一次方程比例求解"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_speed_unit_unconverted",
+        "jp_si_area_vol_unit_err",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_si_dimensions"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":3.0,"v0":5.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t03.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t03",
+      "name_zh": "多单位混合（$\\text{min}$、$\\text{cm}$、$\\text{km}$）速度计算与区间测速判定",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_speed_unit_unconverted",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_si_dimensions"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":3.0,"v0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t04.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t04",
+      "name_zh": "匀速直线运动本质（$v$ 与 $s,t$ 无关）与频闪照片判别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_formula_causal_reverse",
+        "jp_st_vt_graph_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":0.5,"v0":5.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t04.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t04",
+      "name_zh": "$s$-$t$ 图像斜率算速度与 $v$-$t$ 图像矩形面积算路程",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t04.s1",
+        "j_phys.u01.t03.s2",
+        "j_math.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u01.t04.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u04.t06.s2",
+          "legacy_v1_hint": "j_math.m8.k1",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "平面直角坐标系读图"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_st_vt_graph_mix",
+        "jp_speed_unit_unconverted",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":0.5,"v0":4.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t04.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t04",
+      "name_zh": "$s$-$t$ 与 $v$-$t$ 图像相互转换及两物体出发点/交点辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_st_vt_graph_mix",
+        "jp_rel_motion_ref_swap",
+        "jp_speed_unit_unconverted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":0.5,"v0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t05.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t05",
+      "name_zh": "变速运动平均速度严格定义 $\\bar{v}=s_\\text{总}/t_\\text{总}$（破除算术平均）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m1.k3"
+      ],
+      "misconception_codes": [
+        "jp_avg_speed_arith_mean",
+        "jp_speed_unit_unconverted",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"accel","t":3.0,"dv":-0.15,"v0":6.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t05.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t05",
+      "name_zh": "等路程分段与等时间分段平均速度对比推导与计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t05.s1",
+        "j_math.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u01.t05.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u01.t07.s2",
+          "legacy_v1_hint": "j_math.m1.k7",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "有理数混合运算与比值"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_avg_speed_arith_mean",
+        "jp_speed_unit_unconverted",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"accel","t":3.0,"dv":-0.15,"v0":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t05.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t05",
+      "name_zh": "含中途停留/停靠时间的列车时刻表与全程平均速度计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_avg_speed_arith_mean",
+        "jp_speed_unit_unconverted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"accel","t":4.5,"v0":1.8,"dv":2.55}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t06.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t06",
+      "name_zh": "斜面测平均速度实验器材选用与“缓坡+金属片”设计原理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t01.s2",
+        "j_phys.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_avg_speed_arith_mean",
+        "jp_reading_parallax_div_err",
+        "jp_ruler_zero_offset_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"accel","t":3.0,"dv":-0.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t06.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t06",
+      "name_zh": "由斜面刻度与停表读数计算上半程、下半程与全程平均速度",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t06.s1",
+        "j_phys.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ruler_zero_offset_miss",
+        "jp_avg_speed_arith_mean",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"accel","t":3.0,"dv":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t06.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t06",
+      "name_zh": "过中点后再释放的错误操作辨析与早/晚计时误差偏大偏小分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_avg_speed_arith_mean",
+        "jp_ruler_zero_offset_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":0.59,"v0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t06.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t06",
+      "name_zh": "超声波/光电门数字化测速传感器数据表解读与变速特征归纳",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t06.s3",
+        "j_phys.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_st_vt_graph_mix",
+        "jp_avg_speed_arith_mean"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"accel","t":5.0,"v0":1.8,"dv":-0.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t07.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t07",
+      "name_zh": "列车完全过桥（$s=L_\\text{桥}+L_\\text{车}$）与完全在桥内（$s=L_\\text{桥}-L_\\text{车}$）模型辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rel_motion_ref_swap",
+        "jp_speed_unit_unconverted",
+        "jp_rel_motion_same_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":0.5,"v0":2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t07.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t07",
+      "name_zh": "列车过桥/穿隧道求车长、桥长或速度的双情境联立计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rel_motion_same_dir_err",
+        "jp_speed_unit_unconverted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":0.68,"v0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t07.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t07",
+      "name_zh": "反应时间+制动距离刹车安全距离与限速判定建模",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t07.s2",
+        "j_phys.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_speed_unit_unconverted",
+        "jp_avg_speed_arith_mean"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":0.77,"v0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t08.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t08",
+      "name_zh": "同向追及与相向相遇的时间-路程几何图示建模",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t02.s2",
+        "j_phys.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rel_motion_ref_swap",
+        "jp_st_vt_graph_mix",
+        "jp_rel_motion_same_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"chase","t":4.5,"v0":1.8,"dv":-1.05}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t08.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t08",
+      "name_zh": "不同步出发、中途折返或过马路避车安全速度范围计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rel_motion_ref_swap",
+        "jp_rel_motion_same_dir_err",
+        "jp_speed_unit_unconverted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":0.86,"v0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u01.t08.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u01",
+      "topic_id": "j_phys.u01.t08",
+      "name_zh": "结合 $s$-$t$ 与 $v$-$t$ 图像的多物体相对距离最值综合分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u01.t08.s1",
+        "j_phys.u01.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_st_vt_graph_mix",
+        "jp_rel_motion_ref_swap",
+        "jp_rel_motion_same_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_motion_st_vt_graph_v1",
+        "default_params": {"mode":"uniform","t":0.95,"v0":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

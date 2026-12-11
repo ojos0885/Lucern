@@ -1,0 +1,1075 @@
+{
+  "unit_id": "j_chem.u08",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_chem.u08.t01.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t01",
+      "name_zh": "溶液的特征（均一、稳定的混合物）、溶质/溶剂判别规则（有水则水为溶剂，反应后溶质看生成物）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t03.s2",
+        "j_chem.u03.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_sol_uniform_colorless_err",
+        "jc_pure_mix_elem_comp_mix",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":10,"solute_g":20.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t01.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t01",
+      "name_zh": "常见有色离子溶液（$\\text{Cu}^{2+}$ 蓝、$\\text{Fe}^{2+}$ 浅绿、$\\text{Fe}^{3+}$ 黄、$\\text{MnO}_4^-$ 紫红）与溶液未必无色反例",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_sol_uniform_colorless_err",
+        "jc_metal_fe_fe3_in_acid"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"NaCl","temp_c":20,"solute_g":30.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t01.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t01",
+      "name_zh": "洗洁精乳化油污（物理分散成微小液滴）与汽油溶解油污、酸碱化学除污的原理区分",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_sol_uniform_colorless_err",
+        "jc_phys_vs_chem_change",
+        "jc_prop_vs_change_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"Ca(OH)2","temp_c":30,"solute_g":40.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t02.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t02",
+      "name_zh": "常见固体/液体溶于水温度变化（$\\text{NaOH}$/浓 $\\text{H}_2\\text{SO}_4$ 放热、$\\text{NH}_4\\text{NO}_3$ 吸热、$\\text{NaCl}$ 几乎不变）",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_dissolve_heat_sign_swap",
+        "jc_change_phenom_as_proof"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":50.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t02.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t02",
+      "name_zh": "区分物理溶解放热（$\\text{NaOH}$）与化学反应放热（$\\text{CaO}+\\text{H}_2\\text{O}$、活泼金属+酸）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t02.s1",
+        "j_chem.u06.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_dissolve_heat_sign_swap",
+        "jc_phys_vs_chem_change",
+        "jc_change_phenom_as_proof"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"NaCl","temp_c":50,"solute_g":60.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t02.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t02",
+      "name_zh": "溶解吸放热联动密闭瓶 U 形管液面升降、气球胀缩或烧杯底部石蜡熔化综合推断",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t02.s2"
+      ],
+      "soft_reference_ids": [
+        "j_phys.u09.t01.s1",
+        "j_phys.u07.t05.s1"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u08.t02.s3",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u09.t01.s1",
+          "legacy_v1_hint": "j_phys.m2.k4, j_phys.m4.k2",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "溶解热效应与气压变化"
+        },
+        {
+          "source_kc_id": "j_chem.u08.t02.s3",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u07.t05.s1",
+          "legacy_v1_hint": "j_phys.m2.k4, j_phys.m4.k2",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "溶解热效应与气压变化"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_dissolve_heat_sign_swap",
+        "jc_airtight_check_no_seal",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"Ca(OH)2","temp_c":60,"solute_g":70.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t03.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t03",
+      "name_zh": "饱和溶液与不饱和溶液的定义（须限定“一定温度、一定量溶剂、该溶质”）及与浓/稀溶液的无关性",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_sat_vs_concentrated_mix",
+        "jc_sol_uniform_colorless_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":25,"solute_g":97.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t03.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t03",
+      "name_zh": "常见固体（如 $\\text{KNO}_3$）与反常固体（$\\text{Ca(OH)}_2$）饱和/不饱和溶液相互转化路径对照",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_caoh2_cooling_precipitate",
+        "jc_sat_vs_concentrated_mix",
+        "jc_sol_curve_no_mass_compare"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":39.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t03.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t03",
+      "name_zh": "蒸发结晶（适用溶解度受温度影响小的 $\\text{NaCl}$）与降温结晶（适用陡升型 $\\text{KNO}_3$）的提纯选型",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_caoh2_cooling_precipitate",
+        "jc_sol_curve_no_mass_compare"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"NaCl","temp_c":60,"solute_g":49.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t04.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t04",
+      "name_zh": "固体溶解度四要素（一定温度、$100\\text{ g}$ 溶剂、饱和状态、克数）与 20°C 易/可/微/难溶四档划分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_solubility_per_100g_solution",
+        "jc_sat_vs_concentrated_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":85.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t04.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t04",
+      "name_zh": "溶解度曲线读图核心：点（饱和/不饱和/过饱和）、交点（等温等 $S$ 且饱和 $w\\%$ 相等）、线型与降温状态变化",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_sol_curve_no_mass_compare",
+        "jc_solubility_per_100g_solution",
+        "jc_caoh2_cooling_precipitate"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":97.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t04.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t04",
+      "name_zh": "$\\text{Ca(OH)}_2$ 反常曲线（升温变浑浊、降温变不饱和 $w\\%$ 不变）与气体溶解度（温升减小、压增增大）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_caoh2_cooling_precipitate",
+        "jc_sat_vs_concentrated_mix",
+        "jc_sol_curve_no_mass_compare"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"Ca(OH)2","temp_c":60,"solute_g":50.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t04.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t04",
+      "name_zh": "溶解度曲线中由“等质量饱和溶液”vs“未指明等质量/未饱和溶液”降温比较析晶量与最终 $w\\%$ 排序",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_sol_curve_no_mass_compare",
+        "jc_caoh2_cooling_precipitate",
+        "jc_solubility_per_100g_solution"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":70,"solute_g":40.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t05.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t05",
+      "name_zh": "溶质质量分数定义 $w = \\frac{m_{\\text{质}}}{m_{\\text{质}}+m_{\\text{剂}}}\\times 100\\%$（未溶解沉淀不计溶质）及已知两量求第三量",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_dilute_solvent_not_solution",
+        "jc_solubility_per_100g_solution",
+        "jc_sat_vs_concentrated_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":100.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t05.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t05",
+      "name_zh": "同温饱和溶液最大溶质质量分数 $w_{\\text{饱}} = \\frac{S}{100+S}\\times 100\\%$ 精确换算与溶解度互推",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t05.s1",
+        "j_chem.u08.t04.s1",
+        "j_math.u07.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u08.t05.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t11.s2",
+          "legacy_v1_hint": "j_math.m2.k7",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "溶质质量分数分式方程"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_solubility_per_100g_solution",
+        "jc_sat_vs_concentrated_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":40,"solute_g":60.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t05.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t05",
+      "name_zh": "溶液稀释守恒（$m_{\\text{浓}} w_{\\text{浓}} = m_{\\text{稀}} w_{\\text{稀}}$，$m_{\\text{加水}} = m_{\\text{稀}} - m_{\\text{浓}}$）与加溶质/蒸发溶剂变浓计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_dilute_solvent_not_solution",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"NaCl","temp_c":50,"solute_g":20.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t05.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t05",
+      "name_zh": "结合密度公式 $m=\\rho V$ 将浓溶液体积换算为质量并完成稀释加水体积核算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t05.s3",
+        "j_phys.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u08.t05.s4",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u05.t03.s2",
+          "legacy_v1_hint": "j_phys.m3.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "溶液体积与密度换算"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_dilute_solvent_not_solution",
+        "jc_cylinder_read_inverted",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":4,"solute_g":49.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t06.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t06",
+      "name_zh": "固体 $\\text{NaCl}$ 配制一定质量分数溶液五步流程（计算→称量→量取→溶解→装瓶贴签）与玻璃棒搅拌作用",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t05.s1",
+        "j_chem.u01.t05.s3",
+        "j_chem.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_prep_solution_error_dir",
+        "jc_cylinder_read_inverted",
+        "jc_balance_left_right_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"Ca(OH)2","temp_c":40,"solute_g":100.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t06.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t06",
+      "name_zh": "配制溶液 8 类典型操作失误（左码右物、砝码生锈、量水俯仰视、烧杯内有水、溶质不纯、装瓶洒液）对 $w\\%$ 偏差判定",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t06.s1",
+        "j_chem.u01.t05.s3",
+        "j_chem.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_prep_solution_error_dir",
+        "jc_cylinder_read_inverted",
+        "jc_balance_left_right_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":50,"solute_g":20.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t06.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t06",
+      "name_zh": "用浓溶液稀释配制稀溶液的步骤（计算→量取→混匀→装瓶）仪器差异（无需天平药匙）与误差分析",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t06.s2",
+        "j_chem.u08.t05.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_prep_solution_error_dir",
+        "jc_dilute_solvent_not_solution",
+        "jc_cylinder_read_inverted"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"NaCl","temp_c":60,"solute_g":30.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t06.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t06",
+      "name_zh": "配制失败后（$w\\%$ 偏大或偏小）的补救定量方案设计（补加溶质或补加水）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_prep_solution_error_dir",
+        "jc_dilute_solvent_not_solution"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"Ca(OH)2","temp_c":70,"solute_g":40.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t07.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t07",
+      "name_zh": "粗盐中难溶性杂质去除完整步骤（称量→溶解→过滤→蒸发→计算产率）及三步玻璃棒不同作用",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t02.s1",
+        "j_chem.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_crude_salt_glass_rod_role",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {"mode":"brine_purify","step":2,"reagent":"NaOH"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t07.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t07",
+      "name_zh": "蒸发结晶关键规范（不断搅拌防液滴飞溅、出现较多固体即停热靠余热蒸干、陶土网放热蒸发皿）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_crude_salt_glass_rod_role",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":1,"reagent":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t07.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t07",
+      "name_zh": "粗盐提纯精盐产率偏低（未全溶解/洒液/飞溅/转移残留）与偏高（滤液浑浊/未蒸干）归因分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_crude_salt_glass_rod_role",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {"mode":"brine_purify","step":4,"reagent":"HCl"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t08.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t08",
+      "name_zh": "定量计算一定质量饱和溶液由初温 $t_1$（溶解度 $S_1$）降至终温 $t_2$（溶解度 $S_2$）析出晶体质量 $m_{\\text{析}} = m_{\\text{液}}\\cdot\\frac{S_1-S_2}{100+S_1}$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t05.s2",
+        "j_chem.u08.t04.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_sol_curve_no_mass_compare",
+        "jc_solubility_per_100g_solution",
+        "jc_dilute_solvent_not_solution"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":60,"solute_g":60.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t08.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t08",
+      "name_zh": "恒温蒸发部分溶剂后析晶量判断（先判是否原已饱和，未饱和须扣减达饱和耗水量）与结晶水合物提示",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_sol_curve_no_mass_compare",
+        "jc_sat_vs_concentrated_mix",
+        "jc_solubility_per_100g_solution"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"NaCl","temp_c":60,"solute_g":100.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u08.t08.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u08",
+      "topic_id": "j_chem.u08.t08",
+      "name_zh": "化学方程式与溶质质量分数联算：反应后溶液质量 $= m_{\\text{加入总}} - m_{\\text{气}} - m_{\\text{沉}} - m_{\\text{不溶杂}}$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t05.s1",
+        "j_chem.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_dilute_solvent_not_solution",
+        "jc_eq_stoich_impurity_raw",
+        "jc_mass_conserv_open_gas"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_solubility"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_solubility_curve_v1",
+        "default_params": {"solute":"KNO3","temp_c":60,"solute_g":15.0}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,1230 @@
+{
+  "unit_id": "h_chem.u09",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_chem.u09.t01.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t01",
+      "name_zh": "能层（$K,L,M,N$）、能级（$s,p,d,f$）数目规律与最多容纳电子数 $2n^2$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_unpaired_e_count_err",
+        "hc_nuclide_mass_num_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electron_config"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"radius_i1","species":"Na+","naoh":0.24},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t01.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t01",
+      "name_zh": "$s$（球形）与 $p$（哑铃形 $p_x,p_y,p_z$）原子轨道轮廓图及电子云概率意义",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_unpaired_e_count_err",
+        "hc_nuclide_mass_num_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electron_config"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"radius_i1","species":"O2-","naoh":0.32},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t01.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t01",
+      "name_zh": "基态原子不同能级/轨道中电子空间运动状态数与运动状态总数区分",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_unpaired_e_count_err",
+        "hc_nuclide_mass_num_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electron_config"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.24},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t02.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t02",
+      "name_zh": "构造原理能级交错（$4s<3d$）、泡利不相容原理与洪特规则（优先单占同自旋）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_cr_cu_hund_exception",
+        "hc_unpaired_e_count_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electron_config"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"radius_i1","species":"Na+","naoh":0.32},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t02.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t02",
+      "name_zh": "1–36 号基态原子电子排布式、简化排布式、价层电子与 Cr/Cu 洪特特例",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_cr_cu_hund_exception",
+        "hc_unpaired_e_count_err",
+        "hc_periodic_radius_trend"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electron_config"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.32},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t02.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t02",
+      "name_zh": "过渡金属阳离子（$\\text{Fe}^{2+}/\\text{Fe}^{3+}/\\text{Cu}^+/\\text{Cu}^{2+}/\\text{Cr}^{3+}$）先失 $4s$ 后失 $3d$ 排布",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_ion_lose_4s_first_err",
+        "hc_cr_cu_hund_exception"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electron_config"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"radius_i1","species":"O2-","naoh":0.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t02.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t02",
+      "name_zh": "价层电子轨道表示式（电子排布图）规范书写与未成对电子数反推第四周期元素",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_unpaired_e_count_err",
+        "hc_cr_cu_hund_exception"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electron_config"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"radius_i1","species":"F-"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t03.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t03",
+      "name_zh": "基态与激发态电子跃迁及发射光谱/吸收光谱（焰色试验微观本质）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t02.s1",
+        "h_chem.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_unpaired_e_count_err",
+        "hc_cr_cu_hund_exception"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electron_config"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"radius_i1","species":"Na+","naoh":0.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t03.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t03",
+      "name_zh": "依据价层电子排布划分周期表 $s/p/d/ds/f$ 五区（特别辨析 $\\text{Cu/Zn}$ 属 $ds$ 区）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t02.s2",
+        "h_chem.u03.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_cr_cu_hund_exception",
+        "hc_ion_lose_4s_first_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electron_config"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t03.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t03",
+      "name_zh": "对角线规则（Li/Mg、Be/Al、B/Si 相似性）的原子结构解释与应用",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t03.s2",
+        "h_chem.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_periodic_radius_trend",
+        "hc_nonmetal_acidity_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_periodic_property"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"amphoteric_al","naoh":4.0,"species":"Na+"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t04.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t04",
+      "name_zh": "第一电离能 $I_1$ 递变规律及全充满/半充满反常（$\\text{Be}>\\text{B}, \\text{N}>\\text{O}, \\text{Mg}>\\text{Al}, \\text{P}>\\text{S}$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t02.s2",
+        "h_chem.u03.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_ie1_anomaly_miss",
+        "hc_periodic_radius_trend"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_periodic_property"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"amphoteric_al","naoh":0.0,"species":"Na+"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t04.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t04",
+      "name_zh": "逐级电离能 $I_1, I_2, I_3\\dots$ 突跃倍数定位主族元素最外层电子数与常见化合价",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_ie1_anomaly_miss",
+        "hc_ion_lose_4s_first_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_periodic_property"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"amphoteric_al","naoh":0.08,"species":"F-"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t04.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t04",
+      "name_zh": "电负性递变（$\\text{F}>\\text{O}>\\text{N}\\approx\\text{Cl}$）判断化学键极性、键型与化合价正负",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_electroneg_polarity_err",
+        "hc_lewis_bond_type_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_periodic_property"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.48},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t04.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t04",
+      "name_zh": "用第二电离能 $I_2(\\text{Cu})>I_2(\\text{Zn})$ 或 $I_3(\\text{Mn})>I_3(\\text{Fe})$ 解释离子稳定性",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t04.s2",
+        "h_chem.u09.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_ie1_anomaly_miss",
+        "hc_ion_lose_4s_first_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electron_config"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_periodic_amphoteric_v1",
+        "default_params": {"tab":"amphoteric_al","naoh":0.08,"species":"O2-"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t05.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t05",
+      "name_zh": "$\\sigma$ 键（头碰头、轴对称可旋转）与 $\\pi$ 键（肩并肩、镜面对称易断裂）本质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t01.s2",
+        "h_chem.u03.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_sigma_pi_count_err",
+        "hc_lewis_bond_type_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"NH3"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t05.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t05",
+      "name_zh": "复杂有机分子与配离子中 $\\sigma$ 键和 $\\pi$ 键精准计数（单=1$\\sigma$、双=1$\\sigma$1$\\pi$、三=1$\\sigma$2$\\pi$、配位键=1$\\sigma$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 10,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_sigma_pi_count_err",
+        "hc_organic_valence_over",
+        "hc_electroneg_polarity_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"crystal","cell":"NaCl"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t05.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t05",
+      "name_zh": "键能、键长、键角三参数关系与分子热稳定性判断（如 $\\text{N}_2$ 惰性解释）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t05.s1",
+        "h_chem.u06.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_sigma_pi_count_err",
+        "hc_bond_energy_sign_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"CH4"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t06.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t06",
+      "name_zh": "等电子体定义（原子数相同且价电子总数相同）与常见等电子体组构建",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_sigma_pi_count_err",
+        "hc_unpaired_e_count_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"H2O"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t06.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t06",
+      "name_zh": "离域大 $\\pi$ 键 $\\Pi_m^n$ 形成条件与中心原子及配体贡献电子数 $n$ 的推算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_sigma_pi_count_err",
+        "hc_electroneg_polarity_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"BF3"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t06.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t06",
+      "name_zh": "用离域大 $\\pi$ 键解释苯、$\\text{CO}_3^{2-}$、$\\text{NO}_3^-$、$\\text{SO}_3$ 与吡咯/吡啶碱性及键长平均化",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_sigma_pi_count_err",
+        "hc_electroneg_polarity_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"CH4","cell":"NaCl"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t07.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t07",
+      "name_zh": "价层电子对互斥理论公式：$BP$（$\\sigma$ 键数）、$LP=\\frac{a-xb}{2}$（阳减阴加）与 $VP=BP+LP$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_vsepr_lp_omit_err",
+        "hc_vsepr_model_vs_shape"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"CH4","cell":"CsCl"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.vsepr_nh3_pyramidal"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t07.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t07",
+      "name_zh": "严格区分 VSEPR 模型（含孤对）与分子/离子真实空间构型（略去孤对）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_vsepr_model_vs_shape",
+        "hc_vsepr_lp_omit_err",
+        "hc_electroneg_polarity_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"CH4","cell":"CaF2"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t07.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t07",
+      "name_zh": "常见含氧酸根与分子（$\\text{SO}_2, \\text{SO}_3, \\text{SO}_3^{2-}, \\text{SO}_4^{2-}, \\text{ClO}_3^-, \\text{NH}_4^+, \\text{H}_3\\text{O}^+$）构型速判",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_vsepr_lp_omit_err",
+        "hc_vsepr_model_vs_shape"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"CH4","cell":"diamond"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t07.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t07",
+      "name_zh": "利用等电子体与 VSEPR 联合预测陌生多原子离子（如 $\\text{SCN}^-, \\text{N}_3^-, \\text{ICl}_2^-, \\text{XeF}_4$）构型",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t07.s3",
+        "h_chem.u09.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_vsepr_lp_omit_err",
+        "hc_vsepr_model_vs_shape"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"SO2"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.vsepr_nh3_pyramidal"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t08.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t08",
+      "name_zh": "$sp, sp^2, sp^3$ 杂化轨道几何指向（直线 $180^\\circ$、平面三角 $120^\\circ$、四面体 $109^\\circ 28'$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_hybrid_bond_angle_err",
+        "hc_vsepr_model_vs_shape"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"CH4","cell":"dry_ice"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sp_hybrid_180_120"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t08.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t08",
+      "name_zh": "由 $VP$ 判定无机中心原子及有机物各碳/氮/氧原子的杂化方式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t08.s1",
+        "h_chem.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_hybrid_bond_angle_err",
+        "hc_vsepr_lp_omit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"CH4","cell":"hex"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sp_hybrid_180_120"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t08.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t08",
+      "name_zh": "键角大小四步比较法（先杂化→再孤对斥力 $LP\\text{-}LP>LP\\text{-}BP>BP\\text{-}BP$→再电负性→再多重键）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t08.s2",
+        "h_chem.u09.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_hybrid_bond_angle_err",
+        "hc_electroneg_polarity_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"NH3","cell":"NaCl"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t09.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t09",
+      "name_zh": "极性分子与非极性分子判定（键的极性矢量对称抵消：$\\text{CO}_2/\\text{BF}_3/\\text{CH}_4$ 非极性）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t07.s2",
+        "h_chem.u09.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_electroneg_polarity_err",
+        "hc_vsepr_model_vs_shape"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_vsepr_hybrid"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"NH3","cell":"CsCl"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.vsepr_h2o_bent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t09.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t09",
+      "name_zh": "分子内氢键（邻羟基苯甲醛降低熔沸点）vs 分子间氢键（升高沸点）及“相似相溶”与羧酸诱导效应",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t09.s1",
+        "h_chem.u03.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_intramol_hbond_bp_err",
+        "hc_hbond_stability_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_periodic_property"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"NH3","cell":"CaF2"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.vsepr_h2o_bent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t09.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t09",
+      "name_zh": "手性碳原子与手性分子光学活性初步识别（连接四个不同原子或原子团的饱和碳）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_chiral_cis_trans_err",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"NH3","cell":"diamond"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.chiral_carbon_tetra"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u09.t09.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u09",
+      "topic_id": "h_chem.u09.t09",
+      "name_zh": "无机含氧酸 $(\\text{HO})_m\\text{RO}_n$ 非羟基氧原子数 $n$ 与中心电负性对酸性强弱的递变规律",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t04.s3",
+        "h_chem.u09.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_electroneg_polarity_err",
+        "hc_nonmetal_acidity_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_periodic_property"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"vsepr","mol":"NH3","cell":"dry_ice"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.chiral_carbon_tetra"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

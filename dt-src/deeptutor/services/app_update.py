@@ -1,0 +1,1134 @@
+"""Version checks and durable, launcher-managed PyPI updates."""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import asdict, dataclass, replace
+from datetime import datetime, timezone
+import hashlib
+import hmac
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+import re
+import subprocess  # nosec B404 - every launched argv is generated internally
+import sys
+import time
+from typing import Any, Callable, Literal, Sequence
+from urllib.parse import unquote, urljoin, urlsplit
+import uuid
+
+import httpx
+
+from deeptutor.__version__ import __version__
+from deeptutor.runtime.home import get_runtime_home
+from deeptutor.runtime.process import is_process_alive
+from deeptutor.services.file_io import atomic_write_json
+from deeptutor.services.repository_updates import (
+    API_ROOT,
+    MANUAL_UPDATE_REASON,
+    REPOSITORY_URL,
+    RepositoryCheckError,
+    check_repository,
+)
+from deeptutor.utils.subprocess_env import sanitized_process_options
+
+GITHUB_LATEST_RELEASE_URL = f"{API_ROOT}/releases/latest"
+GITHUB_LATEST_RELEASE_WEB_URL = f"{REPOSITORY_URL}/releases/latest"
+VERSION_CHECK_TTL_SECONDS = 24 * 60 * 60
+LAUNCHER_PID_ENV = "DEEPTUTOR_LAUNCHER_PID"
+SYSTEMD_UPDATE_REASON = (
+    "In-app updates are unavailable under a systemd service because systemd may stop "
+    "the update worker with the service. Stop the service, upgrade DeepTutor with "
+    "the same Python environment, then start the service with systemctl."
+)
+
+InstallMode = Literal["pypi", "source", "docker", "unknown"]
+JobStatus = Literal["pending", "handoff", "running", "restarting", "succeeded", "failed"]
+
+_STABLE_VERSION = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?$")
+_CURRENT_VERSION = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?")
+
+
+class VersionCheckError(RuntimeError):
+    """Raised when official release metadata cannot be validated."""
+
+
+class UpdateRequestError(RuntimeError):
+    """Raised when a managed update cannot be scheduled safely."""
+
+
+class UpdateInProgressError(UpdateRequestError):
+    """Raised when another update already owns the durable active slot."""
+
+
+@dataclass(frozen=True, slots=True)
+class Installation:
+    mode: InstallMode
+    current_version: str
+    automatic_update: bool
+    command: str
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class ReleaseInfo:
+    version: str
+    name: str
+    published_at: str
+    url: str
+    excerpt: str
+    migration_warning: bool
+    installer_url: str = ""
+    installer_name: str = ""
+    installer_size: int = 0
+    checksums_url: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class VersionCheckResult:
+    current_version: str
+    release: ReleaseInfo | None
+    checked_at: str
+    cached: bool
+    repository: dict[str, Any] | None = None
+
+    @property
+    def update_available(self) -> bool:
+        if self.repository is not None:
+            return self.repository.get("comparison") == "behind"
+        return bool(self.release and _version_tuple(self.release.version) > _version_tuple(self.current_version))
+
+
+@dataclass(frozen=True, slots=True)
+class UpdateJob:
+    id: str
+    status: JobStatus
+    current_version: str
+    target_version: str
+    created_at: str
+    started_at: str | None = None
+    finished_at: str | None = None
+    error: str | None = None
+    restart_home: str | None = None
+    restart_argv: tuple[str, ...] = ()
+    restart_count: int = 0
+    schema_version: int = 1
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, Any]) -> UpdateJob:
+        if payload.get("schema_version") != 1:
+            raise ValueError("Unsupported update job")
+        status = str(payload.get("status") or "")
+        if status not in {"pending", "handoff", "running", "restarting", "succeeded", "failed"}:
+            raise ValueError("Invalid update status")
+        restart_home = _optional_string(payload.get("restart_home"))
+        restart_argv = _validate_restart_argv(payload.get("restart_argv"), home=restart_home)
+        return cls(
+            id=str(payload["id"]),
+            status=status,  # type: ignore[arg-type]
+            current_version=_normalise_stable_version(str(payload["current_version"])),
+            target_version=_normalise_stable_version(str(payload["target_version"])),
+            created_at=str(payload["created_at"]),
+            started_at=_optional_string(payload.get("started_at")),
+            finished_at=_optional_string(payload.get("finished_at")),
+            error=_optional_string(payload.get("error")),
+            restart_home=restart_home,
+            restart_argv=restart_argv,
+            restart_count=int(payload.get("restart_count") or 0),
+        )
+
+
+def _optional_string(value: object) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def _version_tuple(value: str) -> tuple[int, int, int]:
+    match = _CURRENT_VERSION.match(value.strip())
+    if match is None:
+        raise ValueError(f"Invalid DeepTutor version: {value}")
+    major, minor, patch = match.groups()
+    return (int(major), int(minor), int(patch) if patch is not None else 0)
+
+
+def _normalise_stable_version(value: str) -> str:
+    match = _STABLE_VERSION.fullmatch(value.strip())
+    if match is None:
+        raise ValueError("Update target must be a stable semantic version")
+    major, minor, patch = match.groups()
+    return f"{major}.{minor}.{patch}" if patch is not None else f"{major}.{minor}"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _running_in_container() -> bool:
+    configured = os.getenv("DEEPTUTOR_CONTAINER", "").strip().lower()
+    return configured in {"1", "true", "yes", "on"} or any(
+        marker.exists() for marker in (Path("/.dockerenv"), Path("/run/.containerenv"))
+    )
+
+
+def _distribution_direct_url() -> dict[str, Any] | None:
+    try:
+        distribution = importlib.metadata.distribution("deeptutor")
+    except importlib.metadata.PackageNotFoundError:
+        return None
+    try:
+        raw = distribution.read_text("direct_url.json")
+        payload = json.loads(raw) if raw else {}
+    except (OSError, ValueError):
+        payload = {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _running_from_source_checkout() -> bool:
+    """Return whether the imported package lives in a Git source checkout."""
+    try:
+        checkout_root = Path(__file__).resolve().parents[2]
+    except IndexError:
+        return False
+    return (checkout_root / ".git").exists() and (checkout_root / "pyproject.toml").is_file()
+
+
+def _systemd_service_unit(cgroup_text: str) -> str | None:
+    """Find the owning service unit, ignoring user managers and app scopes."""
+    for line in cgroup_text.splitlines():
+        fields = line.split(":", 2)
+        if len(fields) != 3:
+            continue
+        # The nearest unit owns the process. A desktop app scope commonly sits
+        # below user@1000.service, but is not itself that service's process.
+        for component in reversed(fields[2].split("/")):
+            if component.endswith(".scope"):
+                break
+            if component.endswith(".service"):
+                if component.startswith("user@"):
+                    break
+                return component
+    return None
+
+
+def running_under_systemd_service() -> bool:
+    """A detached process group does not escape a systemd service cgroup."""
+    if sys.platform != "linux":
+        return False
+    try:
+        membership = Path("/proc/self/cgroup").read_text(encoding="utf-8")
+    except OSError:
+        return bool(os.getenv("INVOCATION_ID"))
+    if _systemd_service_unit(membership) is not None:
+        return True
+    # INVOCATION_ID can also be inherited by a desktop app scope. It is only
+    # useful when a private cgroup namespace hides the actual unit path.
+    visible_paths = [
+        line.split(":", 2)[2] for line in membership.splitlines() if line.count(":") >= 2
+    ]
+    return bool(os.getenv("INVOCATION_ID")) and all(path in {"", "/"} for path in visible_paths)
+
+
+def _detect_installation_layout() -> Installation:
+    """Classify only layouts whose update ownership is unambiguous."""
+
+    if _running_in_container():
+        return Installation(
+            mode="docker",
+            current_version=__version__,
+            automatic_update=False,
+            command="docker pull ghcr.io/hkuds/deeptutor:latest",
+            reason="Container images are updated and recreated by the Docker host.",
+        )
+
+    if _running_from_source_checkout():
+        return Installation(
+            mode="source",
+            current_version=__version__,
+            automatic_update=False,
+            command="git pull && pip install -e .",
+            reason="Source checkouts stay under the developer's Git workflow.",
+        )
+
+    direct_url = _distribution_direct_url()
+    if direct_url is None:
+        return Installation(
+            mode="unknown",
+            current_version=__version__,
+            automatic_update=False,
+            command="pip install -U deeptutor",
+            reason="The running DeepTutor distribution could not be identified.",
+        )
+    if bool((direct_url.get("dir_info") or {}).get("editable")):
+        return Installation(
+            mode="source",
+            current_version=__version__,
+            automatic_update=False,
+            command="git pull && pip install -e .",
+            reason="Source checkouts stay under the developer's Git workflow.",
+        )
+
+    in_virtualenv = Path(sys.prefix).resolve() != Path(sys.base_prefix).resolve()
+    if not direct_url and in_virtualenv:
+        if running_under_systemd_service():
+            return Installation(
+                mode="pypi",
+                current_version=__version__,
+                automatic_update=False,
+                command=f"{sys.executable} -m pip install -U deeptutor",
+                reason=SYSTEMD_UPDATE_REASON,
+            )
+        from deeptutor.modules.catalog import installed_distributions
+
+        modules = installed_distributions()
+        command = "pip install -U deeptutor"
+        if modules:
+            command = f"{command} {' '.join(modules)}"
+        return Installation(
+            mode="pypi",
+            current_version=__version__,
+            automatic_update=True,
+            command=command,
+            reason="",
+        )
+    return Installation(
+        mode="unknown",
+        current_version=__version__,
+        automatic_update=False,
+        command="pip install -U deeptutor",
+        reason=(
+            "Automatic updates require a regular PyPI installation in an active virtual environment."
+            if not direct_url
+            else "This installation came from a local or direct package artifact."
+        ),
+    )
+
+
+def detect_installation() -> Installation:
+    # Public PyPI packages do not contain this private distribution's fixes.
+    return replace(_detect_installation_layout(), automatic_update=False,
+                   command="", reason=MANUAL_UPDATE_REASON)
+
+
+class VersionCheckService:
+    """Read the latest stable release with a process-local 24-hour cache."""
+
+    def __init__(
+        self,
+        *,
+        api_url: str = GITHUB_LATEST_RELEASE_URL,
+        latest_url: str = GITHUB_LATEST_RELEASE_WEB_URL,
+        timeout: float = 8.0,
+        ttl_seconds: float = VERSION_CHECK_TTL_SECONDS,
+        clock: Callable[[], float] = time.time,
+        client_factory: Callable[[], httpx.AsyncClient] | None = None,
+    ) -> None:
+        self._api_url = api_url
+        self._latest_url = latest_url
+        self._timeout = timeout
+        self._ttl_seconds = ttl_seconds
+        self._clock = clock
+        self._client_factory = client_factory
+        self._cache: VersionCheckResult | None = None
+        self._cached_at: float | None = None
+        self._lock = asyncio.Lock()
+
+    def cached(self) -> VersionCheckResult | None:
+        if self._cache is None or self._cached_at is None:
+            return None
+        if self._clock() - self._cached_at >= self._ttl_seconds:
+            return None
+        return replace(self._cache, cached=True)
+
+    async def check(self, *, force: bool = False) -> VersionCheckResult:
+        async with self._lock:
+            if not force and (cached := self.cached()) is not None:
+                return cached
+            release = await self._fetch()
+            result = VersionCheckResult(
+                current_version=__version__,
+                release=release,
+                checked_at=_now(),
+                cached=False,
+            )
+            self._cache = result
+            self._cached_at = self._clock()
+            return result
+
+    async def _fetch(self) -> ReleaseInfo:
+        factory = self._client_factory or (
+            lambda: httpx.AsyncClient(
+                timeout=httpx.Timeout(self._timeout, connect=5.0),
+                follow_redirects=True,
+            )
+        )
+        async with factory() as client:
+            try:
+                response = await client.get(
+                    self._api_url,
+                    headers={
+                        "Accept": "application/vnd.github+json",
+                        "X-GitHub-Api-Version": "2022-11-28",
+                        "User-Agent": "DeepTutor-Version-Check",
+                    },
+                )
+                response.raise_for_status()
+                payload = response.json()
+            except (httpx.HTTPError, ValueError):
+                return await self._fetch_latest_redirect(client)
+        return _release_from_payload(payload)
+
+    async def _fetch_latest_redirect(self, client: httpx.AsyncClient) -> ReleaseInfo:
+        """Resolve GitHub's rate-limit-free latest-release redirect."""
+
+        try:
+            response = await client.head(
+                self._latest_url,
+                headers={"User-Agent": "DeepTutor-Version-Check"},
+                follow_redirects=False,
+            )
+            if response.is_redirect:
+                location = response.headers.get("location", "").strip()
+                if not location:
+                    raise VersionCheckError("The latest stable release is unavailable")
+                release_url = urljoin(str(response.url), location)
+            else:
+                response.raise_for_status()
+                release_url = str(response.url)
+        except httpx.HTTPError as exc:
+            # The release URL is public and carries no credentials, so the
+            # transport reason is safe to show — and it is the difference
+            # between "try again" and "you are offline" / "your proxy blocked
+            # github.com".
+            raise VersionCheckError(f"Unable to check for updates: {exc}") from None
+        return _release_from_latest_url(release_url)
+
+
+_TRUSTED_RELEASE_DOWNLOAD_HOSTS = frozenset(
+    {
+        "github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "github-releases.githubusercontent.com",
+    }
+)
+_SAFE_INSTALLER_NAME = re.compile(r"^[A-Za-z0-9._-]+\.exe$")
+_SHA256_HEX = re.compile(r"^[0-9a-fA-F]{64}$")
+_MAX_INSTALLER_BYTES = 1_500_000_000
+
+
+def _trusted_release_asset_url(value: str) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    try:
+        parsed = urlsplit(text)
+        port = parsed.port
+    except ValueError:
+        return ""
+    expected_prefix = f"/{REPOSITORY_URL.removeprefix('https://github.com/')}/releases/download/"
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname != "github.com"
+        or parsed.username is not None
+        or parsed.password is not None
+        or port not in {None, 443}
+        or not parsed.path.startswith(expected_prefix)
+    ):
+        return ""
+    return text
+
+
+def _trusted_redirect_target(url: str) -> bool:
+    try:
+        parsed = urlsplit(url)
+        port = parsed.port
+    except ValueError:
+        return False
+    return (
+        parsed.scheme == "https"
+        and (parsed.hostname or "").lower() in _TRUSTED_RELEASE_DOWNLOAD_HOSTS
+        and parsed.username is None
+        and parsed.password is None
+        and port in {None, 443}
+    )
+
+
+def _extract_release_assets(payload: dict[str, Any]) -> tuple[str, str, int, str]:
+    assets = payload.get("assets")
+    if not isinstance(assets, list):
+        return "", "", 0, ""
+    installer_url = ""
+    installer_name = ""
+    installer_size = 0
+    checksums_url = ""
+    for item in assets:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("name") or "").strip()
+        download_url = _trusted_release_asset_url(str(item.get("browser_download_url") or ""))
+        if not name or not download_url:
+            continue
+        low = name.lower()
+        if name == "SHA256SUMS.txt":
+            checksums_url = download_url
+            continue
+        if _SAFE_INSTALLER_NAME.fullmatch(name):
+            is_preferred = "windows" in low and low.endswith("-setup.exe")
+            if is_preferred or not installer_url:
+                installer_url = download_url
+                installer_name = name
+                raw_size = item.get("size")
+                installer_size = int(raw_size) if isinstance(raw_size, int) and raw_size > 0 else 0
+    return installer_url, installer_name, installer_size, checksums_url
+
+
+def _release_from_payload(payload: Any) -> ReleaseInfo:
+    if not isinstance(payload, dict) or payload.get("draft") or payload.get("prerelease"):
+        raise VersionCheckError("The latest stable release is unavailable")
+    try:
+        version = _normalise_stable_version(str(payload.get("tag_name") or ""))
+    except ValueError:
+        raise VersionCheckError("The latest release has an invalid version") from None
+    url = str(payload.get("html_url") or "").strip()
+    if not url.startswith(f"{REPOSITORY_URL}/releases/tag/"):
+        raise VersionCheckError("The latest release has an invalid URL")
+    body = str(payload.get("body") or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    excerpt = _plain_release_excerpt(body)
+    lowered = body.lower()
+    migration_warning = bool(
+        re.search(
+            r"breaking chang|migration(?: needed| required)|database migration|run migration|migrate your",
+            lowered,
+        )
+    )
+    installer_url, installer_name, installer_size, checksums_url = _extract_release_assets(payload)
+    return ReleaseInfo(
+        version=version,
+        name=str(payload.get("name") or "").strip(),
+        published_at=str(payload.get("published_at") or "").strip(),
+        url=url,
+        excerpt=excerpt,
+        migration_warning=migration_warning,
+        installer_url=installer_url,
+        installer_name=installer_name,
+        installer_size=installer_size,
+        checksums_url=checksums_url,
+    )
+
+
+def _release_from_latest_url(value: str) -> ReleaseInfo:
+    """Build minimal release metadata from GitHub's trusted latest redirect."""
+
+    try:
+        parsed = urlsplit(value)
+        port = parsed.port
+    except ValueError:
+        raise VersionCheckError("The latest release has an invalid URL") from None
+    prefix = "/ojos0885/Lucern/releases/tag/"
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname != "github.com"
+        or parsed.username is not None
+        or parsed.password is not None
+        or port not in {None, 443}
+        or not parsed.path.startswith(prefix)
+    ):
+        raise VersionCheckError("The latest release has an invalid URL")
+    tag = unquote(parsed.path.removeprefix(prefix))
+    if not tag or "/" in tag:
+        raise VersionCheckError("The latest release has an invalid version")
+    try:
+        version = _normalise_stable_version(tag)
+    except ValueError:
+        raise VersionCheckError("The latest release has an invalid version") from None
+    return ReleaseInfo(
+        version=version,
+        name=f"Lucern {version}",
+        published_at="",
+        url=f"https://github.com{parsed.path}",
+        excerpt="",
+        migration_warning=False,
+    )
+
+
+def _plain_release_excerpt(body: str) -> str:
+    """Turn GitHub-flavoured release notes into a compact settings-page summary."""
+
+    text = re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL)
+    text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    text = re.sub(r"^\s{0,3}#{1,6}\s+.*$", "", text, flags=re.MULTILINE)
+    text = re.sub(r"^\s*(?:-{3,}|\*{3,}|_{3,})\s*$", "", text, flags=re.MULTILINE)
+    text = re.sub(r"!\[([^]]*)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"<https?://[^>]+>", "", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = re.sub(r"(?m)^\s*(?:>|[-+*]|\d+[.)])\s+", "", text)
+    text = re.sub(r"[*_~`]", "", text)
+
+    lines: list[str] = []
+    for line in text.splitlines():
+        clean = re.sub(r"\s+", " ", line).strip()
+        if re.match(r"^(?:release date|published)\s*:", clean, flags=re.IGNORECASE):
+            continue
+        if clean:
+            lines.append(clean)
+    summary = "\n\n".join(lines)
+    return summary if len(summary) <= 640 else f"{summary[:637].rstrip()}..."
+
+
+class RepositoryVersionCheckService(VersionCheckService):
+    """Compare this installed build with private main, including untagged fixes."""
+
+    def __init__(self, *, revision_reader=None, **kwargs):
+        super().__init__(**kwargs)
+        self._revision_reader = revision_reader
+        self._last_failure: tuple[float, str] | None = None
+
+    async def check(self, *, force: bool = False) -> VersionCheckResult:
+        async with self._lock:
+            if not force and self._last_failure and self._clock() - self._last_failure[0] < 60:
+                raise VersionCheckError(self._last_failure[1])
+            if not force and (cached := self.cached()) is not None:
+                return cached
+            try:
+                options = {"client_factory": self._client_factory, "timeout": self._timeout}
+                if self._revision_reader is not None:
+                    options["revision_reader"] = self._revision_reader
+                repository, payload = await check_repository(**options)
+                release = None
+                if payload is not None:
+                    # Release tags support two-part (v1.0) and three-part / suffixed tags (v1.0.1, v1.7.2-r68.2).
+                    tag = str(payload.get("tag_name") or "")
+                    match = re.fullmatch(r"v?(\d+\.\d+(?:\.\d+)?)([-+.][A-Za-z0-9._-]+)?", tag)
+                    if match is None:
+                        raise RepositoryCheckError("privateUpdates.invalidRelease")
+                    base = _release_from_payload({**payload, "tag_name": match[1]})
+                    release = replace(base, version=tag.removeprefix("v"))
+                result = VersionCheckResult(__version__, release, _now(), False, repository)
+            except (RepositoryCheckError, VersionCheckError) as exc:
+                self._cache = None
+                self._cached_at = None
+                message = str(exc) if isinstance(exc, RepositoryCheckError) else "privateUpdates.invalidRelease"
+                self._last_failure = (self._clock(), message)
+                raise VersionCheckError(message) from None
+            self._cache, self._cached_at, self._last_failure = result, self._clock(), None
+            return result
+
+
+def update_store_root(home: str | Path | None = None) -> Path:
+    return get_runtime_home(home) / "data" / "user" / "update"
+
+
+class UpdateJobStore:
+    """Persist one update job across the launcher restart boundary."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = Path(root)
+        self.state_path = self.root / "state.json"
+        self.active_path = self.root / "active"
+        self.log_path = self.root / "worker.log"
+
+    def create(self, *, current_version: str, target_version: str) -> UpdateJob:
+        current = _normalise_stable_version(current_version)
+        target = _normalise_stable_version(target_version)
+        if _version_tuple(target) <= _version_tuple(current):
+            raise UpdateRequestError("No newer DeepTutor release is available")
+        self.root.mkdir(parents=True, exist_ok=True)
+        job = UpdateJob(
+            id=uuid.uuid4().hex,
+            status="pending",
+            current_version=current,
+            target_version=target,
+            created_at=_now(),
+        )
+        try:
+            descriptor = os.open(self.active_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError as exc:
+            raise UpdateInProgressError("Another update is already in progress") from exc
+        try:
+            os.write(descriptor, job.id.encode("ascii"))
+        finally:
+            os.close(descriptor)
+        try:
+            self._write(job)
+        except Exception:
+            self.release(job.id)
+            raise
+        return job
+
+    def load(self) -> UpdateJob:
+        payload = json.loads(self.state_path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid update job")
+        return UpdateJob.from_dict(payload)
+
+    def prepare_handoff(
+        self,
+        job_id: str,
+        *,
+        home: Path,
+        restart_argv: Sequence[str],
+    ) -> UpdateJob:
+        current = self.load()
+        resolved_home = str(home.resolve())
+        if current.id != job_id or current.status != "pending":
+            raise RuntimeError("Update job is not awaiting launcher handoff")
+        updated = replace(
+            current,
+            status="handoff",
+            restart_home=resolved_home,
+            restart_argv=_validate_restart_argv(tuple(restart_argv), home=resolved_home),
+        )
+        self._write(updated)
+        return updated
+
+    def mark_running(self, job_id: str) -> UpdateJob:
+        return self._transition(job_id, expected={"handoff"}, status="running")
+
+    def mark_restarting(self, job_id: str) -> UpdateJob:
+        current = self.load()
+        if current.id != job_id or current.status != "running":
+            raise RuntimeError("Update job is not ready to restart")
+        updated = replace(
+            current,
+            status="restarting",
+            restart_count=current.restart_count + 1,
+        )
+        self._write(updated)
+        return updated
+
+    def mark_succeeded(self, job_id: str) -> UpdateJob:
+        return self._transition(job_id, expected={"restarting"}, status="succeeded")
+
+    def mark_failed(self, job_id: str, error: str) -> UpdateJob:
+        return self._transition(
+            job_id,
+            expected={"pending", "handoff", "running", "restarting"},
+            status="failed",
+            error=(error or "Update failed")[:1000],
+        )
+
+    def _transition(
+        self,
+        job_id: str,
+        *,
+        expected: set[JobStatus],
+        status: JobStatus,
+        error: str | None = None,
+    ) -> UpdateJob:
+        current = self.load()
+        if current.id != job_id or current.status not in expected:
+            raise RuntimeError("Update job changed while it was running")
+        timestamp = _now()
+        updated = replace(
+            current,
+            status=status,
+            started_at=timestamp if status == "running" else current.started_at,
+            finished_at=timestamp if status in {"succeeded", "failed"} else current.finished_at,
+            error=error,
+        )
+        self._write(updated)
+        if status in {"succeeded", "failed"}:
+            self.release(job_id)
+        return updated
+
+    def release(self, job_id: str) -> None:
+        try:
+            owner = self.active_path.read_text(encoding="ascii")
+        except OSError:
+            return
+        if owner == job_id:
+            self.active_path.unlink(missing_ok=True)
+
+    def _write(self, job: UpdateJob) -> None:
+        atomic_write_json(self.state_path, job.to_dict())
+
+
+def _validate_restart_argv(value: object, *, home: str | None) -> tuple[str, ...]:
+    if value in (None, (), []):
+        return ()
+    if not isinstance(value, (list, tuple)) or any(
+        not isinstance(argument, str) or not argument for argument in value
+    ):
+        raise ValueError("Invalid restart arguments")
+    argv = tuple(value)
+    valid = home is not None and argv[:3] == ("start", "--home", home)
+    if not valid or argv[3:] not in {(), ("--dev",)}:
+        raise ValueError("Invalid restart arguments")
+    return argv
+
+
+def launcher_available() -> bool:
+    raw = os.getenv(LAUNCHER_PID_ENV, "").strip()
+    try:
+        pid = int(raw)
+    except ValueError:
+        return False
+    return is_process_alive(pid)
+
+
+def launch_update_worker(store_root: Path, *, parent_pid: int) -> None:
+    """Launch the trusted worker outside the process tree being replaced."""
+
+    command = [
+        sys.executable,
+        "-m",
+        "deeptutor.runtime.update_worker",
+        "--store-root",
+        str(store_root.resolve()),
+        "--parent-pid",
+        str(parent_pid),
+    ]
+    store_root.mkdir(parents=True, exist_ok=True)
+    log_path = store_root / "worker.log"
+    kwargs: dict[str, Any] = {
+        "stdin": subprocess.DEVNULL,
+        "stderr": subprocess.STDOUT,
+        "close_fds": True,
+        "shell": False,
+    }
+    if os.name == "nt":
+        kwargs["creationflags"] = (
+            subprocess.CREATE_NEW_PROCESS_GROUP  # type: ignore[attr-defined]
+            | subprocess.DETACHED_PROCESS  # type: ignore[attr-defined]
+        )
+    else:
+        kwargs["start_new_session"] = True
+    with log_path.open("a", encoding="utf-8") as log:
+        subprocess.Popen(command, stdout=log, **sanitized_process_options(kwargs))  # nosec B603
+
+
+DesktopUpdateStatus = Literal[
+    "idle",
+    "downloading",
+    "verifying",
+    "launching",
+    "launched",
+    "failed",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class DesktopUpdateState:
+    status: DesktopUpdateStatus = "idle"
+    version: str = ""
+    installer_name: str = ""
+    downloaded_bytes: int = 0
+    total_bytes: int = 0
+    percent: int = 0
+    installer_path: str = ""
+    error: str = ""
+    updated_at: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def parse_sha256_for_asset(checksums_text: str, asset_name: str) -> str:
+    """Extract the 64-char hex SHA-256 matching ``asset_name`` from SHA256SUMS.txt."""
+    target = Path(asset_name).name
+    if not target:
+        return ""
+    for raw_line in str(checksums_text or "").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split(None, 1)
+        if len(parts) != 2:
+            continue
+        digest, fname = parts[0].strip(), parts[1].strip().lstrip("*").strip()
+        if Path(fname).name == target and _SHA256_HEX.fullmatch(digest):
+            return digest.lower()
+    return ""
+
+
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        while chunk := fh.read(256 * 1024):
+            h.update(chunk)
+    return h.hexdigest().lower()
+
+
+def _launch_windows_installer(installer_path: Path) -> None:
+    resolved = installer_path.resolve()
+    kwargs: dict[str, Any] = {
+        "stdin": subprocess.DEVNULL,
+        "stdout": subprocess.DEVNULL,
+        "stderr": subprocess.DEVNULL,
+        "close_fds": True,
+        "shell": False,
+    }
+    if os.name == "nt":
+        kwargs["creationflags"] = (
+            subprocess.CREATE_NEW_PROCESS_GROUP  # type: ignore[attr-defined]
+            | subprocess.DETACHED_PROCESS  # type: ignore[attr-defined]
+        )
+    else:
+        kwargs["start_new_session"] = True
+    subprocess.Popen([str(resolved)], **sanitized_process_options(kwargs))  # nosec B603
+
+
+class DesktopInstallerUpdater:
+    """Download, SHA-256 verify, and launch the official Windows NSIS installer."""
+
+    def __init__(
+        self,
+        *,
+        download_dir: Path | None = None,
+        client_factory: Callable[[], httpx.AsyncClient] | None = None,
+        launcher_fn: Callable[[Path], None] | None = None,
+        timeout: float = 30.0,
+    ) -> None:
+        self._download_dir = download_dir
+        self._client_factory = client_factory
+        self._launcher_fn = launcher_fn or _launch_windows_installer
+        self._timeout = timeout
+        self._state = DesktopUpdateState()
+        self._task: asyncio.Task[None] | None = None
+        self._lock = asyncio.Lock()
+
+    def state(self) -> DesktopUpdateState:
+        return self._state
+
+    def _set_state(self, **changes: Any) -> DesktopUpdateState:
+        self._state = replace(self._state, updated_at=_now(), **changes)
+        return self._state
+
+    def _target_dir(self) -> Path:
+        return Path(self._download_dir) if self._download_dir is not None else (update_store_root() / "downloads")
+
+    def _new_client(self) -> httpx.AsyncClient:
+        if self._client_factory is not None:
+            return self._client_factory()
+        return httpx.AsyncClient(
+            timeout=httpx.Timeout(connect=15.0, read=self._timeout, write=15.0, pool=15.0),
+            follow_redirects=False,
+        )
+
+    async def _fetch_text_checked(self, client: httpx.AsyncClient, url: str, *, max_bytes: int = 65_536) -> str:
+        current = url
+        headers = {"User-Agent": "Lucern-Desktop-Updater"}
+        for _ in range(6):
+            if not _trusted_redirect_target(current):
+                raise UpdateRequestError("privateUpdates.untrustedDownload")
+            response = await client.get(current, headers=headers, follow_redirects=False)
+            if response.is_redirect:
+                loc = response.headers.get("location", "").strip()
+                if not loc:
+                    raise UpdateRequestError("privateUpdates.downloadFailed")
+                current = urljoin(current, loc)
+                continue
+            response.raise_for_status()
+            if len(response.content) > max_bytes:
+                raise UpdateRequestError("privateUpdates.downloadFailed")
+            return response.text
+        raise UpdateRequestError("privateUpdates.downloadFailed")
+
+    async def _stream_to_file_checked(
+        self,
+        client: httpx.AsyncClient,
+        url: str,
+        part_path: Path,
+        expected_total: int,
+    ) -> str:
+        current = url
+        headers = {"User-Agent": "Lucern-Desktop-Updater"}
+        for _ in range(6):
+            if not _trusted_redirect_target(current):
+                raise UpdateRequestError("privateUpdates.untrustedDownload")
+            async with client.stream("GET", current, headers=headers, follow_redirects=False) as response:
+                if response.is_redirect:
+                    loc = response.headers.get("location", "").strip()
+                    if not loc:
+                        raise UpdateRequestError("privateUpdates.downloadFailed")
+                    current = urljoin(current, loc)
+                    continue
+                response.raise_for_status()
+                header_len = int(response.headers.get("content-length") or 0)
+                total = header_len if header_len > 0 else max(0, expected_total)
+                if total > _MAX_INSTALLER_BYTES:
+                    raise UpdateRequestError("privateUpdates.downloadFailed")
+                hasher = hashlib.sha256()
+                downloaded = 0
+                last_pct = -1
+                part_path.parent.mkdir(parents=True, exist_ok=True)
+                with part_path.open("wb") as fh:
+                    async for chunk in response.aiter_bytes(chunk_size=128 * 1024):
+                        if not chunk:
+                            continue
+                        downloaded += len(chunk)
+                        if downloaded > _MAX_INSTALLER_BYTES:
+                            raise UpdateRequestError("privateUpdates.downloadFailed")
+                        fh.write(chunk)
+                        hasher.update(chunk)
+                        pct = int(min(99, round((downloaded / total) * 100))) if total > 0 else 0
+                        if pct != last_pct or downloaded == total:
+                            last_pct = pct
+                            self._set_state(
+                                status="downloading",
+                                downloaded_bytes=downloaded,
+                                total_bytes=total,
+                                percent=pct,
+                            )
+                return hasher.hexdigest().lower()
+        raise UpdateRequestError("privateUpdates.downloadFailed")
+
+    async def run(self, release: ReleaseInfo) -> DesktopUpdateState:
+        installer_url = _trusted_release_asset_url(release.installer_url)
+        checksums_url = _trusted_release_asset_url(release.checksums_url)
+        safe_name = Path(release.installer_name or "").name
+        if not installer_url or not checksums_url or not _SAFE_INSTALLER_NAME.fullmatch(safe_name):
+            return self._set_state(
+                status="failed",
+                version=release.version,
+                installer_name=safe_name,
+                error="privateUpdates.installerUnavailable",
+            )
+
+        target_dir = self._target_dir()
+        final_path = target_dir / safe_name
+        part_path = target_dir / f"{safe_name}.part"
+        self._set_state(
+            status="downloading",
+            version=release.version,
+            installer_name=safe_name,
+            downloaded_bytes=0,
+            total_bytes=max(0, int(release.installer_size or 0)),
+            percent=0,
+            installer_path="",
+            error="",
+        )
+        try:
+            async with self._new_client() as client:
+                checksums_text = await self._fetch_text_checked(client, checksums_url)
+                expected_sha = parse_sha256_for_asset(checksums_text, safe_name)
+                if not expected_sha:
+                    raise UpdateRequestError("privateUpdates.checksumMismatch")
+
+                # Reuse an already-downloaded verified installer if present.
+                reused = False
+                if final_path.is_file():
+                    self._set_state(status="verifying", percent=99)
+                    existing_sha = await asyncio.to_thread(_file_sha256, final_path)
+                    if hmac.compare_digest(existing_sha, expected_sha):
+                        reused = True
+                    else:
+                        final_path.unlink(missing_ok=True)
+
+                if not reused:
+                    part_path.unlink(missing_ok=True)
+                    actual_sha = await self._stream_to_file_checked(
+                        client,
+                        installer_url,
+                        part_path,
+                        int(release.installer_size or 0),
+                    )
+                    self._set_state(status="verifying", percent=100)
+                    if not hmac.compare_digest(actual_sha, expected_sha):
+                        part_path.unlink(missing_ok=True)
+                        raise UpdateRequestError("privateUpdates.checksumMismatch")
+                    os.replace(part_path, final_path)
+
+            size = final_path.stat().st_size
+            self._set_state(
+                status="launching",
+                downloaded_bytes=size,
+                total_bytes=size,
+                percent=100,
+                installer_path=str(final_path),
+            )
+            await asyncio.to_thread(self._launcher_fn, final_path)
+            return self._set_state(
+                status="launched",
+                downloaded_bytes=size,
+                total_bytes=size,
+                percent=100,
+                installer_path=str(final_path),
+                error="",
+            )
+        except UpdateRequestError as exc:
+            part_path.unlink(missing_ok=True)
+            return self._set_state(status="failed", error=str(exc))
+        except (httpx.HTTPError, OSError, ValueError):
+            part_path.unlink(missing_ok=True)
+            return self._set_state(status="failed", error="privateUpdates.downloadFailed")
+
+    async def start(self, release: ReleaseInfo) -> DesktopUpdateState:
+        async with self._lock:
+            if self._task is not None and not self._task.done():
+                raise UpdateInProgressError("privateUpdates.downloadInProgress")
+            installer_url = _trusted_release_asset_url(release.installer_url)
+            checksums_url = _trusted_release_asset_url(release.checksums_url)
+            safe_name = Path(release.installer_name or "").name
+            if not installer_url or not checksums_url or not _SAFE_INSTALLER_NAME.fullmatch(safe_name):
+                raise UpdateRequestError("privateUpdates.installerUnavailable")
+            self._set_state(
+                status="downloading",
+                version=release.version,
+                installer_name=safe_name,
+                downloaded_bytes=0,
+                total_bytes=max(0, int(release.installer_size or 0)),
+                percent=0,
+                installer_path="",
+                error="",
+            )
+            self._task = asyncio.create_task(self.run(release))
+            return self._state
+
+
+_version_service = RepositoryVersionCheckService()
+_desktop_updater = DesktopInstallerUpdater()
+
+
+def get_version_check_service() -> VersionCheckService:
+    return _version_service
+
+
+def get_desktop_installer_updater() -> DesktopInstallerUpdater:
+    return _desktop_updater
+
+
+def reset_version_check_service_for_tests(service: VersionCheckService | None = None) -> None:
+    global _version_service
+    _version_service = service or RepositoryVersionCheckService()
+
+
+def reset_desktop_installer_updater_for_tests(updater: DesktopInstallerUpdater | None = None) -> None:
+    global _desktop_updater
+    _desktop_updater = updater or DesktopInstallerUpdater()
+
+
+__all__ = [
+    "DesktopInstallerUpdater",
+    "DesktopUpdateState",
+    "DesktopUpdateStatus",
+    "Installation",
+    "LAUNCHER_PID_ENV",
+    "ReleaseInfo",
+    "SYSTEMD_UPDATE_REASON",
+    "UpdateInProgressError",
+    "UpdateJob",
+    "UpdateJobStore",
+    "UpdateRequestError",
+    "VersionCheckError",
+    "VersionCheckResult",
+    "VersionCheckService",
+    "detect_installation",
+    "get_desktop_installer_updater",
+    "get_version_check_service",
+    "launch_update_worker",
+    "launcher_available",
+    "parse_sha256_for_asset",
+    "running_under_systemd_service",
+    "reset_desktop_installer_updater_for_tests",
+    "reset_version_check_service_for_tests",
+    "update_store_root",
+]

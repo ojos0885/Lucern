@@ -1,0 +1,1282 @@
+{
+  "unit_id": "h_phys.u05",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_phys.u05.t01.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t01",
+      "name_zh": "功的标量性与正负功物理意义（动力做正功、阻力做负功）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k1"
+      ],
+      "misconception_codes": [
+        "hp_work_angle_cos_omitted",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_work_dot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":6.0,"a":1.5,"d0":15.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t01.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t01",
+      "name_zh": "恒力做功 $W=Fs\\cos\\theta$ 与多力总功两种求法计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t01.s1",
+        "j_phys.u08.t01.s2",
+        "h_math.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_phys.u05.t01.s2",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u08.t01.s2",
+          "legacy_v1_hint": "j_phys.m5.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "做功两要素与 $W=Fs$ 计算"
+        },
+        {
+          "source_kc_id": "h_phys.u05.t01.s2",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u05.t02.s2",
+          "legacy_v1_hint": "h_math.m5.k3",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "向量数量积与共起点夹角余弦"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k1"
+      ],
+      "misconception_codes": [
+        "hp_work_angle_cos_omitted",
+        "hp_incline_sin_cos_swap",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_work_dot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_accel","v0":8.0,"a":2.0,"d0":20.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t01.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t01",
+      "name_zh": "一对静摩擦力（总功必为 $0$）与一对滑动摩擦力（总功必负）做功辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t01.s2",
+        "h_phys.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k1"
+      ],
+      "misconception_codes": [
+        "hp_work_angle_cos_omitted",
+        "hp_static_vs_kinetic_fric",
+        "hp_newton_action_pair"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_work_dot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":10.0,"a":2.5,"d0":25.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t01.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t01",
+      "name_zh": "变力做功（$F$-$x$ 图像面积、微元法求圆周阻力功与等大反向转换）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t01.s2",
+        "h_phys.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k7"
+      ],
+      "misconception_codes": [
+        "hp_xt_vt_slope_area_mix",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_work_dot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_accel","v0":12.0,"a":3.0,"d0":30.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t02.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t02",
+      "name_zh": "平均功率 $P=W/t$ 与瞬时功率 $P=Fv\\cos\\theta$ 区分及重物下落瞬时功率",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t01.s2",
+        "j_phys.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_phys.u05.t02.s1",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u08.t02.s2",
+          "legacy_v1_hint": "j_phys.m5.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "功率 $P=W/t=Fv$ 物理意义"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k2"
+      ],
+      "misconception_codes": [
+        "hp_power_avg_vs_inst_mix",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_work_dot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":14.0,"a":3.5,"d0":35.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t02.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t02",
+      "name_zh": "机车恒定功率启动（$v_m=P/f$、变加速用动能定理 $Pt-fs=\\Delta E_k$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t02.s1",
+        "h_phys.u03.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k2"
+      ],
+      "misconception_codes": [
+        "hp_startup_const_p_vs_a",
+        "hp_power_avg_vs_inst_mix",
+        "hp_accel_dir_vel_dir_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_accel","v0":16.0,"a":4.0,"d0":40.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t02.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t02",
+      "name_zh": "机车恒定加速度启动两阶段转折速度 $v_1=\\frac{P_{\\text{额}}}{f+ma}$ 与匀加速时间",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k2"
+      ],
+      "misconception_codes": [
+        "hp_startup_const_p_vs_a",
+        "hp_power_avg_vs_inst_mix",
+        "hp_accel_dir_vel_dir_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":6.0,"a":1.5,"d0":45.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t02.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t02",
+      "name_zh": "结合 $v$-$t$ 或 $F$-$1/v$ 图像求解机车启动额定功率与阻力",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t02.s3",
+        "h_phys.u01.t09.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k2"
+      ],
+      "misconception_codes": [
+        "hp_startup_const_p_vs_a",
+        "hp_xt_vt_slope_area_mix",
+        "hp_power_avg_vs_inst_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_accel","v0":8.0,"a":2.0,"d0":50.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t03.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t03",
+      "name_zh": "重力做功路径无关性、零势能面相对性与 $W_G=-\\Delta E_{pG}$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k5"
+      ],
+      "misconception_codes": [
+        "hp_grav_pe_zero_ref_err",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":10.0,"a":2.5,"d0":15.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t03.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t03",
+      "name_zh": "弹性势能 $E_p=\\frac{1}{2}kx^2$（$F$-$x$ 三角形面积推导）与 $W_{\\text{弹}}=-\\Delta E_{p\\text{弹}}$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t03.s1",
+        "h_phys.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k5"
+      ],
+      "misconception_codes": [
+        "hp_elastic_pe_work_err",
+        "hp_hooke_x_len_swap",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_accel","v0":12.0,"a":3.0,"d0":20.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t03.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t03",
+      "name_zh": "链条/绳索/液体重心移动法计算重力势能变化量",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k5"
+      ],
+      "misconception_codes": [
+        "hp_grav_pe_zero_ref_err",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":14.0,"a":3.5,"d0":25.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t04.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t04",
+      "name_zh": "动能定理适用范围（恒力变力直线曲线皆适用、位移须对惯性系地面）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t01.s2",
+        "h_phys.u03.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k3"
+      ],
+      "misconception_codes": [
+        "hp_kinetic_thm_frame_err",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_accel","v0":16.0,"a":4.0,"d0":30.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t04.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t04",
+      "name_zh": "单过程动能定理 $W_{\\text{总}}=\\frac{1}{2}mv_2^2-\\frac{1}{2}mv_1^2$ 求解速度/变力功",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k3"
+      ],
+      "misconception_codes": [
+        "hp_kinetic_thm_frame_err",
+        "hp_work_angle_cos_omitted",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":6.0,"a":1.5,"d0":35.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t04.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t04",
+      "name_zh": "多阶段往复粗糙斜面/曲面滑行全程动能定理求总路程",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t04.s2",
+        "h_phys.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k3"
+      ],
+      "misconception_codes": [
+        "hp_kinetic_thm_frame_err",
+        "hp_incline_sin_cos_swap",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_accel","v0":4.0,"a":2.0,"d0":40.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t04.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t04",
+      "name_zh": "动能定理联合竖直圆周最高点/最低点临界压力综合求解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t04.s2",
+        "h_phys.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k3"
+      ],
+      "misconception_codes": [
+        "hp_vert_circ_rope_vs_rod",
+        "hp_kinetic_thm_frame_err",
+        "hp_centripetal_extra_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_vertical_circle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":10.0,"a":2.5,"d0":45.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t05.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t05",
+      "name_zh": "机械能守恒两判据（仅重力/系统内弹力做功；无机械能与其他能转化）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t03.s2",
+        "h_phys.u05.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k4"
+      ],
+      "misconception_codes": [
+        "hp_energy_conserv_noncons",
+        "hp_grav_pe_zero_ref_err",
+        "hp_elastic_pe_work_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":2.0,"m2":4.0,"mu":0.25,"theta":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t05.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t05",
+      "name_zh": "机械能守恒三大等价式（$E_1=E_2$、$\\Delta E_k=-\\Delta E_p$、$\\Delta E_A=-\\Delta E_B$）计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 10,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k4"
+      ],
+      "misconception_codes": [
+        "hp_energy_conserv_noncons",
+        "hp_grav_pe_zero_ref_err",
+        "hp_elastic_pe_work_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":3.0,"m2":6.0,"mu":0.3,"theta":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t05.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t05",
+      "name_zh": "单物体不守恒而双物体系统守恒的辨析（如轻绳滑轮/轻杆双球）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k4"
+      ],
+      "misconception_codes": [
+        "hp_energy_conserv_noncons",
+        "hp_kinetic_thm_frame_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":4.0,"m2":8.0,"mu":0.35,"theta":35}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t06.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t06",
+      "name_zh": "【实验#5】重锤选密度大体积小、先通电后释放、无需测质量原理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t05.s2",
+        "h_phys.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_exp_meche_use_gt_vel",
+        "hp_energy_conserv_noncons"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":5.0,"m2":5.0,"mu":0.1,"theta":40}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t06.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t06",
+      "name_zh": "【实验#5】纸带求 $v_n$（严禁套 $v=gt$ 或 $\\sqrt{2gh}$）并比对 $gh$ 与 $\\frac{1}{2}v^2$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_exp_meche_use_gt_vel",
+        "hp_ticker_period_count_err",
+        "hp_energy_conserv_noncons"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":6.0,"m2":7.0,"mu":0.15,"theta":45}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t06.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t06",
+      "name_zh": "【实验#5】空气与纸带阻力致 $\\Delta E_k<\\Delta E_p$ 及 $v^2/2$-$h$ 斜率误差分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_exp_meche_use_gt_vel",
+        "hp_energy_conserv_noncons",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":2.0,"m2":4.0,"mu":0.2,"theta":50}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t07.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t07",
+      "name_zh": "绳/杆连接体“单物体不守恒而系统守恒”前提与沿绳速度关联辨析",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t05.s3",
+        "h_phys.u04.t01.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k5"
+      ],
+      "misconception_codes": [
+        "hp_rope_proj_vel_decomp",
+        "hp_energy_conserv_noncons",
+        "hp_kinetic_thm_frame_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":3.0,"m2":6.0,"mu":0.25,"theta":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t07.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t07",
+      "name_zh": "轻杆双球转动系统（同 $\\omega$ 异 $v$）机械能守恒与杆做功正负判断",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t07.s1",
+        "h_phys.u04.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k5"
+      ],
+      "misconception_codes": [
+        "hp_energy_conserv_noncons",
+        "hp_gear_belt_v_omega_mix",
+        "hp_kinetic_thm_frame_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":1.15,"m2":8.0,"mu":0.3,"theta":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t07.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t07",
+      "name_zh": "竖直/斜面弹簧振子-物块系统最大速度点（$a=0$）与最大压缩量求解",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t05.s2",
+        "h_phys.u03.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k5"
+      ],
+      "misconception_codes": [
+        "hp_elastic_pe_work_err",
+        "hp_energy_conserv_noncons",
+        "hp_grav_pe_zero_ref_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":5.0,"m2":5.0,"mu":0.35,"theta":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t08.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t08",
+      "name_zh": "常见功与对应能量变化总表（除重力弹力外其他力做功 $W_{\\text{其他}}=\\Delta E_{\\text{机}}$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t05.s1",
+        "h_phys.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k4"
+      ],
+      "misconception_codes": [
+        "hp_energy_conserv_noncons",
+        "hp_kinetic_thm_frame_err",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":1.02,"vb":6.0,"mu":0.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t08.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t08",
+      "name_zh": "滑动摩擦生热 $Q=f\\cdot s_{\\text{相对}}$ 与系统机械能减少量等价证明",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t08.s1",
+        "h_phys.u05.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k4"
+      ],
+      "misconception_codes": [
+        "hp_friction_heat_abs_vs_rel",
+        "hp_energy_conserv_noncons",
+        "hp_kinetic_thm_frame_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":0.34,"vb":8.0,"mu":0.25,"L":8.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t08.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t08",
+      "name_zh": "水平传送带电机多消耗电能 $E_{\\text{电}}=\\Delta E_k+Q$（初速为零恰为 $mv^2$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t08.s2",
+        "h_phys.u03.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k6"
+      ],
+      "misconception_codes": [
+        "hp_friction_heat_abs_vs_rel",
+        "hp_conveyor_scratch_vs_disp",
+        "hp_energy_conserv_noncons"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_conveyor_block"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":0.0,"vb":8.0,"mu":0.25,"L":4.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t08.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t08",
+      "name_zh": "倾斜传送带与板块多过程动能、势能与摩擦生热总能量账本建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t08.s3",
+        "h_phys.u03.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k6"
+      ],
+      "misconception_codes": [
+        "hp_friction_heat_abs_vs_rel",
+        "hp_conveyor_crit_fric_err",
+        "hp_conveyor_scratch_vs_disp"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_conveyor_block"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":0.17,"vb":2.0,"mu":0.25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t09.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t09",
+      "name_zh": "$E_k$-$x$（斜率为合外力）、$E_p$-$x$、$E_{\\text{机}}$-$x$（斜率为其他力）图像读解",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t08.s1",
+        "h_phys.u01.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k7"
+      ],
+      "misconception_codes": [
+        "hp_energy_graph_slope_err",
+        "hp_xt_vt_slope_area_mix",
+        "hp_energy_conserv_noncons"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":4.0,"a":3.5,"d0":35.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t09.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t09",
+      "name_zh": "由多段能量-位移图像斜率与交点反推摩擦因数、质量与外力",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k7"
+      ],
+      "misconception_codes": [
+        "hp_energy_graph_slope_err",
+        "hp_kinetic_thm_frame_err",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_accel","v0":4.0,"a":4.0,"d0":40.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u05.t09.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u05",
+      "topic_id": "h_phys.u05.t09",
+      "name_zh": "力学“牛顿动力学 vs 动能定理/功能关系”视角优劣选型决策",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t08.s1",
+        "h_phys.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m5.k7"
+      ],
+      "misconception_codes": [
+        "hp_energy_conserv_noncons",
+        "hp_kinetic_thm_frame_err",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_energy_dissipation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":4.0,"a":1.5,"d0":45.0}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

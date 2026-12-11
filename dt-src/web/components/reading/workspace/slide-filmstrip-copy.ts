@@ -1,0 +1,38 @@
+/** Lightweight localized labels for the Video Slide Filmstrip tab (allows code-splitting VideoSlideFilmstrip). */
+
+export const SLIDE_FILMSTRIP_COPY = {
+  zh: {
+    tabLabel: "板书脉络",
+    heading: "课程板书与章节关键帧胶片",
+    subLocal: "自动识别画面切换、过滤模糊帧并去重，一键跳看或追问推导",
+    subRemote: "自动提炼课程关键转折脉络，并支持随时将定格板书收入胶片库",
+    extractLocalBtn: "提取高清板书帧",
+    extractMilestoneBtn: "提炼课程脉络签",
+    extracting: "正在提炼…",
+    captureCurrentBtn: "定格当前画面入库",
+    emptyHint: "尚未生成板书胶片——点击上方「提取」自动梳理全片核心板书与定理节点，或在播放时随时定格入库。",
+    jumpLabel: "跳至此帧",
+    askBoardBtn: "问此节点",
+    slidePrefix: "板书",
+    kindSlide: "板书快照",
+    kindCaptured: "定格珍藏",
+    kindMilestone: "脉络节点",
+  },
+  en: {
+    tabLabel: "Slide Deck",
+    heading: "Lecture Slide & Milestone Filmstrip",
+    subLocal: "Auto-detect slide changes, filter blurry frames, deduplicate, and jump or ask AI",
+    subRemote: "Extract key chapter milestones and freeze any frame into your slide filmstrip",
+    extractLocalBtn: "Extract Slide Keyframes",
+    extractMilestoneBtn: "Extract Course Milestones",
+    extracting: "Extracting…",
+    captureCurrentBtn: "Freeze Current Frame",
+    emptyHint: "No slide frames yet — click Extract above to build your visual outline, or freeze any frame during playback.",
+    jumpLabel: "Jump to frame",
+    askBoardBtn: "Ask about slide",
+    slidePrefix: "Slide",
+    kindSlide: "Slide Snapshot",
+    kindCaptured: "Frozen Frame",
+    kindMilestone: "Milestone",
+  },
+} as const;

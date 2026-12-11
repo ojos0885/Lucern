@@ -1,0 +1,1657 @@
+{
+  "unit_id": "u_linalg.u05",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_linalg.u05.t01.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t01",
+      "name_zh": "齐次 $Ax=0$ 必有零解；有非零解 $\\iff r(A)<n$（方程少于未知数必有非零解）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u03.t08.s1",
+        "u_linalg.u04.t03.s2",
+        "h_math.u01.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_linalg.u05.t01.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u01.t04.s1",
+          "legacy_v1_hint": "h_math.m1.k3",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "充分条件、必要条件与充要命题逻辑方向"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k1"
+      ],
+      "misconception_codes": [
+        "ul_rank_nullity_miss",
+        "ul_cramer_det_zero_case"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rank_nullity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":2,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t01.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t01",
+      "name_zh": "含参齐次方程组存在非零解参数范围求解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t01.s1",
+        "u_linalg.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k1"
+      ],
+      "misconception_codes": [
+        "ul_param_row_div_zero_branch",
+        "ul_cramer_det_zero_case"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":4,"r":4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t01.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t01",
+      "name_zh": "$Ax=0$ 与 $A^TAx=0$ 同解定理证明及推论",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t01.s1",
+        "u_linalg.u03.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k1"
+      ],
+      "misconception_codes": [
+        "ul_rank_ineq_dir_err",
+        "ul_vec_equiv_rank_only_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"Ax=0 与 ATAx=0 同解定理证明及推论"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t02.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t02",
+      "name_zh": "齐次解的线性组合仍为解与基础解系三条件（均解、无关、表出全部）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t01.s1",
+        "u_linalg.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k1"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_rank_nullity_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":3,"n":2,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t02.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t02",
+      "name_zh": "检验给定向量组是否为 $Ax=0$ 的合法基础解系",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k1"
+      ],
+      "misconception_codes": [
+        "ul_rank_nullity_miss",
+        "ul_free_var_unit_basis_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":2,"n":2,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t02.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t02",
+      "name_zh": "已知 $r(A)$ 与解向量判断线性组合能否构成新基础解系",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k1"
+      ],
+      "misconception_codes": [
+        "ul_free_var_unit_basis_err",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":4,"n":2,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t03.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t03",
+      "name_zh": "RREF 主元列与自由列识别及回写移项变号规则",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u03.t04.s2",
+        "u_linalg.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k2"
+      ],
+      "misconception_codes": [
+        "ul_pivot_var_sign_flip_miss",
+        "ul_rref_pivot_not_cleared"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":1,"title_zh":"RREF 主元列与自由列识别及回写移项变号规则"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t03.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t03",
+      "name_zh": "对自由未知量轮流赋单位阵构造 $Ax=0$ 基础解系与通解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k2"
+      ],
+      "misconception_codes": [
+        "ul_rank_nullity_miss",
+        "ul_pivot_var_sign_flip_miss",
+        "ul_free_var_unit_basis_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":4,"title_zh":"对自由未知量轮流赋单位阵构造 Ax=0 基础解系与通解"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t03.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t03",
+      "name_zh": "高维 4×5 / 3×5 含分数齐次方程组规范化整数基础解系",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k2"
+      ],
+      "misconception_codes": [
+        "ul_pivot_var_sign_flip_miss",
+        "ul_row_col_ops_mixed"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":3,"title_zh":"高维 4×5 / 3×5 含分数齐次方程组规范化整数基础解系"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t03.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t03",
+      "name_zh": "基础解系自由变量赋值矩阵必须满秩的错误诊断",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k2"
+      ],
+      "misconception_codes": [
+        "ul_free_var_unit_basis_err",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":0,"title_zh":"基础解系自由变量赋值矩阵必须满秩的错误诊断"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t04.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t04",
+      "name_zh": "不同自由变量选法所得基础解系张成同一核空间验证",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t03.s2",
+        "u_linalg.u04.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k2"
+      ],
+      "misconception_codes": [
+        "ul_free_var_unit_basis_err",
+        "ul_vec_equiv_rank_only_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":2,"n":4,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t04.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t04",
+      "name_zh": "逆问题：已知基础解系反求齐次线性方程组 $Ax=0$（转置求解）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k2"
+      ],
+      "misconception_codes": [
+        "ul_row_ops_row_vs_col_rel",
+        "ul_rank_nullity_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":4,"n":4,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t04.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t04",
+      "name_zh": "已知 $n$ 元齐次方程组 $n-1$ 个无关解反推全部系数比",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k2"
+      ],
+      "misconception_codes": [
+        "ul_rank_nullity_miss",
+        "ul_pivot_var_sign_flip_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"已知 n 元齐次方程组 n-1 个无关解反推全部系数比"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t05.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t05",
+      "name_zh": "秩-零化度定理 $r(A)+\\dim\\ker(A)=n$ 与列数 $n$ 锚定（非行数 $m$）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k3"
+      ],
+      "misconception_codes": [
+        "ul_rank_nullity_miss",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rank_nullity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":3,"r":2,"title_zh":"秩-零化度定理 r(A)+(A)=n 与列数 n 锚定（非行数 m）"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t05.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t05",
+      "name_zh": "由 $AB=O$ 识别 $B$ 的列向量是 $Ax=0$ 的解（反方向纠偏）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t05.s1",
+        "u_linalg.u03.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k3"
+      ],
+      "misconception_codes": [
+        "ul_ab_zero_null_col_swap",
+        "ul_rank_ineq_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rank_nullity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"由 AB=O 识别 B 的列向量是 Ax=0 的解（反方向纠偏）"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t05.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t05",
+      "name_zh": "结合 $AB=O$ 与 $r(A)+r(B)=n$ 由 $B$ 直接读取 $Ax=0$ 基础解系",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k3"
+      ],
+      "misconception_codes": [
+        "ul_ab_zero_null_col_swap",
+        "ul_rank_nullity_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":4,"n":4,"r":4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.nullspace_line_plane"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t06.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t06",
+      "name_zh": "非齐次相容性定理 $r(A)=r(A\\mid b)$ 三态判别（无解/唯一/无穷）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u03.t05.s1",
+        "u_linalg.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k4"
+      ],
+      "misconception_codes": [
+        "ul_nonhomog_compat_rank",
+        "ul_cramer_det_zero_case",
+        "ul_rank_nullity_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rref_solution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":5,"title_zh":"非齐次相容性定理 r(A)=r(A b) 三态判别（无解/唯一/无穷）"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.three_planes_compat"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t06.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t06",
+      "name_zh": "增广矩阵行阶梯形末端 $[0\\dots 0 \\mid c\\neq 0]$ 无解即时诊断",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k4"
+      ],
+      "misconception_codes": [
+        "ul_nonhomog_compat_rank",
+        "ul_row_col_ops_mixed"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rref_solution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":3,"title_zh":"增广矩阵行阶梯形末端 [0 0 c≠ 0] 无解即时诊断"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.three_planes_compat"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t06.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t06",
+      "name_zh": "几何直觉：三维空间三平面相交位置与 $r(A),r(A\\mid b)$ 对应",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k4"
+      ],
+      "misconception_codes": [
+        "ul_nonhomog_compat_rank",
+        "ul_rank_nullity_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rref_solution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":1,"title_zh":"几何直觉：三维空间三平面相交位置与 r(A),r(A b) 对应"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.three_planes_compat"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t07.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t07",
+      "name_zh": "含单参数非齐次方阵方程组先判 $\\lvert A\\rvert=0$ 再分枝代回",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t06.s2",
+        "u_linalg.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k4"
+      ],
+      "misconception_codes": [
+        "ul_param_row_div_zero_branch",
+        "ul_cramer_det_zero_case"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":1,"title_zh":"含单参数非齐次方阵方程组先判 | A|=0 再分枝代回"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.three_planes_compat"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t07.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t07",
+      "name_zh": "含双参数 $(a,b)$ 长方增广阵安全消元讨论无解/唯一/无穷解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t07.s1",
+        "u_linalg.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k4"
+      ],
+      "misconception_codes": [
+        "ul_param_row_div_zero_branch",
+        "ul_nonhomog_compat_rank"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":3,"title_zh":"含双参数 (a,b) 长方增广阵安全消元讨论无解/唯一/无穷解"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.three_planes_compat"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t07.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t07",
+      "name_zh": "无穷多解分支参数回代后求含参基础解系与通解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t07.s2",
+        "u_linalg.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k4"
+      ],
+      "misconception_codes": [
+        "ul_param_row_div_zero_branch",
+        "ul_pivot_var_sign_flip_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":4,"title_zh":"无穷多解分支参数回代后求含参基础解系与通解"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.three_planes_compat"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t07.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t07",
+      "name_zh": "三平面交于一条直线 / 平行无交点的含参几何反推设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t07.s2",
+        "u_linalg.u05.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k4"
+      ],
+      "misconception_codes": [
+        "ul_nonhomog_compat_rank",
+        "ul_param_row_div_zero_branch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":5,"title_zh":"三平面交于一条直线 / 平行无交点的含参几何反推设计"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.three_planes_compat"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t08.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t08",
+      "name_zh": "非齐次通解 = 特解 $\\eta^*$ + 导出齐次通解（非子空间而是仿射平移）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t06.s1",
+        "u_linalg.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k5"
+      ],
+      "misconception_codes": [
+        "ul_homog_sol_omit_particular",
+        "ul_nonhomog_compat_rank"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":3,"r":2,"title_zh":"非齐次通解 = 特解 η* + 导出齐次通解（非子空间而是仿射平移）"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.affine_solution_shift"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t08.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t08",
+      "name_zh": "对 $[A\\mid b]$ 化 RREF 求一个特解与完整非齐次通解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k5"
+      ],
+      "misconception_codes": [
+        "ul_homog_sol_omit_particular",
+        "ul_pivot_var_sign_flip_miss",
+        "ul_row_col_ops_mixed"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"对 [A b] 化 RREF 求一个特解与完整非齐次通解"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.affine_solution_shift"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t08.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t08",
+      "name_zh": "检验不同特解 $\\eta_1^*, \\eta_2^*$ 写的通解描述同一仿射解集",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k5"
+      ],
+      "misconception_codes": [
+        "ul_homog_sol_omit_particular",
+        "ul_rank_nullity_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"检验不同特解 η₁*, η₂* 写的通解描述同一仿射解集"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.affine_solution_shift"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t08.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t08",
+      "name_zh": "已知增广阵 RREF 直接写出通解并验证 $Ax_p=b$ 与 $AV=O$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k5"
+      ],
+      "misconception_codes": [
+        "ul_rref_pivot_not_cleared",
+        "ul_homog_sol_omit_particular"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":2,"n":2,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.affine_solution_shift"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t09.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t09",
+      "name_zh": "两特解之差 $\\eta_1-\\eta_2$ 属齐次解；线性组合为非齐次解 $\\iff\\sum c_i=1$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k5"
+      ],
+      "misconception_codes": [
+        "ul_nonhomog_sol_struct",
+        "ul_homog_sol_omit_particular"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":3,"r":2,"title_zh":"两特解之差 η₁-η₂ 属齐次解；线性组合为非齐次解 ∑cᵢ=1"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.affine_solution_shift"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t09.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t09",
+      "name_zh": "已知 $Ax=b$ 的 $n-r+1$ 个线性无关特解直接构造完整通解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k5"
+      ],
+      "misconception_codes": [
+        "ul_nonhomog_sol_struct",
+        "ul_rank_nullity_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"已知 Ax=b 的 n-r+1 个线性无关特解直接构造完整通解"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.affine_solution_shift"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t09.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t09",
+      "name_zh": "由特解和差线性无关性反推系数矩阵秩与未知参数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k5"
+      ],
+      "misconception_codes": [
+        "ul_nonhomog_sol_struct",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rank_nullity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":2,"n":3,"r":2,"title_zh":"由特解和差线性无关性反推系数矩阵秩与未知参数"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.affine_solution_shift"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t10.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t10",
+      "name_zh": "两方程组“同解”（行等价且秩等）与“有非零公共解”本质区分",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t04.s1",
+        "u_linalg.u04.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k6"
+      ],
+      "misconception_codes": [
+        "ul_common_sol_vs_equiv_sol",
+        "ul_vec_equiv_rank_only_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"两方程组“同解”（行等价且秩等）与“有非零公共解”本质区分"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.common_sol_intersection"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t10.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t10",
+      "name_zh": "联立法 $\\begin{bmatrix}A\\\\B\\end{bmatrix}x=0$ 与通解代入法求两方程组公共解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t10.s1",
+        "u_linalg.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k6"
+      ],
+      "misconception_codes": [
+        "ul_common_sol_vs_equiv_sol",
+        "ul_param_row_div_zero_branch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":3,"r":2,"title_zh":"联立法 bmatrixA\\bmatrixx=0 与通解代入法求两方程组公共解"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.common_sol_intersection"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t10.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t10",
+      "name_zh": "含参两方程组同解与有非零公共解参数求解设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k6"
+      ],
+      "misconception_codes": [
+        "ul_common_sol_vs_equiv_sol",
+        "ul_param_row_div_zero_branch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":4,"r":3,"title_zh":"含参两方程组同解与有非零公共解参数求解设计"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.common_sol_intersection"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t11.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t11",
+      "name_zh": "$A$ 不可逆时矩阵方程 $AX=B$ 有解充要条件 $r(A)=r(A,B)$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t06.s1",
+        "u_linalg.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k6"
+      ],
+      "misconception_codes": [
+        "ul_nonhomog_compat_rank",
+        "ul_mat_eq_side_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":1,"title_zh":"A 不可逆时矩阵方程 AX=B 有解充要条件 r(A)=r(A,B)"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.common_sol_intersection"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t11.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t11",
+      "name_zh": "按列拆解 $AX=B$ 为 $s$ 个方程组求一般矩阵方程通解",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t11.s1",
+        "u_linalg.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k6"
+      ],
+      "misconception_codes": [
+        "ul_homog_sol_omit_particular",
+        "ul_row_inv_concat_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":3,"title_zh":"按列拆解 AX=B 为 s 个方程组求一般矩阵方程通解"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.common_sol_intersection"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u05.t11.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u05",
+      "topic_id": "u_linalg.u05.t11",
+      "name_zh": "$XA=B$ 不可逆情形转置相容性判定与通解构造设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t11.s2",
+        "u_linalg.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m5.k6"
+      ],
+      "misconception_codes": [
+        "ul_row_inv_concat_dir_err",
+        "ul_inv_trans_order_keep"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matrix_eq_and_block_inv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gauss_rref_stepper_v1",
+        "default_params": {"mode":"solve_ab","step":5,"title_zh":"XA=B 不可逆情形转置相容性判定与通解构造设计"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u05.common_sol_intersection"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

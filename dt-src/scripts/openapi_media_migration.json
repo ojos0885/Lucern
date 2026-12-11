@@ -1,0 +1,329 @@
+{
+  "GET /api/auth/avatar/{user_id}": {
+    "media": [
+      "application/octet-stream",
+      "image/*"
+    ],
+    "operation_id": "get_avatar_image_api_auth_avatar__user_id__get",
+    "status": "200"
+  },
+  "GET /api/documents/flashcards/export": {
+    "media": [
+      "text/plain"
+    ],
+    "operation_id": "export_all_flashcards_api_documents_flashcards_export_get",
+    "status": "200"
+  },
+  "GET /api/documents/{doc_id}/assets/{name}": {
+    "media": [
+      "*/*"
+    ],
+    "operation_id": "read_note_asset_api_documents__doc_id__assets__name__get",
+    "status": "200"
+  },
+  "GET /api/documents/{doc_id}/export/docx": {
+    "media": [
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ],
+    "operation_id": "download_document_docx_api_documents__doc_id__export_docx_get",
+    "status": "200"
+  },
+  "GET /api/documents/{doc_id}/flashcards/export": {
+    "media": [
+      "text/plain"
+    ],
+    "operation_id": "export_document_flashcards_api_documents__doc_id__flashcards_export_get",
+    "status": "200"
+  },
+  "GET /api/file-preview/pdf": {
+    "media": [
+      "application/pdf"
+    ],
+    "operation_id": "preview_office_source_api_file_preview_pdf_get",
+    "status": "200"
+  },
+  "GET /api/knowledge-bases/tasks/{task_id}/stream": {
+    "media": [
+      "text/event-stream"
+    ],
+    "operation_id": "stream_task_logs_api_knowledge_bases_tasks__task_id__stream_get",
+    "status": "200"
+  },
+  "GET /api/knowledge-bases/{kb_name}/source-page": {
+    "media": [
+      "image/*"
+    ],
+    "operation_id": "kb_source_page_api_knowledge_bases__kb_name__source_page_get",
+    "status": "200"
+  },
+  "GET /api/knowledge-bases/{kb_name}/visual-assets/{asset_id}": {
+    "media": [
+      "image/*"
+    ],
+    "operation_id": "serve_kb_visual_asset_api_knowledge_bases__kb_name__visual_assets__asset_id__get",
+    "status": "200"
+  },
+  "GET /api/memory/runs/{run_id}/events": {
+    "media": [
+      "text/event-stream"
+    ],
+    "operation_id": "stream_run_events_api_memory_runs__run_id__events_get",
+    "status": "200"
+  },
+  "GET /api/question-notebook/practice/audio-brief/{brief_id}/audio": {
+    "media": [
+      "audio/*"
+    ],
+    "operation_id": "get_audio_brief_file_endpoint_api_question_notebook_practice_audio_brief__brief_id__audio_get",
+    "status": "200"
+  },
+  "GET /api/question-notebook/practice/import/template": {
+    "media": [
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "text/csv"
+    ],
+    "operation_id": "import_template_api_question_notebook_practice_import_template_get",
+    "status": "200"
+  },
+  "GET /api/question-notebook/practice/reminders/calendar.ics": {
+    "media": [
+      "text/calendar"
+    ],
+    "operation_id": "download_due_reminders_ics_endpoint_api_question_notebook_practice_reminders_calendar_ics_get",
+    "status": "200"
+  },
+  "GET /api/reading/materials/{material_id}/assets/{asset_name}": {
+    "media": [
+      "image/*"
+    ],
+    "operation_id": "get_snapshot_asset_api_reading_materials__material_id__assets__asset_name__get",
+    "status": "200"
+  },
+  "GET /api/reading/materials/{material_id}/keyframes/images/{filename}": {
+    "media": [
+      "image/jpeg"
+    ],
+    "operation_id": "serve_material_keyframe_image_api_reading_materials__material_id__keyframes_images__filename__get",
+    "status": "200"
+  },
+  "GET /api/reading/materials/{material_id}/media/{name}": {
+    "media": [
+      "*/*"
+    ],
+    "operation_id": "get_material_media_api_reading_materials__material_id__media__name__get",
+    "status": "200"
+  },
+  "GET /api/reading/materials/{material_id}/page-image/{locator}": {
+    "media": [
+      "image/png"
+    ],
+    "operation_id": "page_image_api_reading_materials__material_id__page_image__locator__get",
+    "status": "200"
+  },
+  "GET /api/reading/materials/{material_id}/raw": {
+    "media": [
+      "*/*"
+    ],
+    "operation_id": "get_raw_api_reading_materials__material_id__raw_get",
+    "status": "200"
+  },
+  "GET /api/reading/materials/{material_id}/render": {
+    "media": [
+      "*/*"
+    ],
+    "operation_id": "get_render_api_reading_materials__material_id__render_get",
+    "status": "200"
+  },
+  "GET /api/reading/outcomes/{identity}/export": {
+    "media": [
+      "text/markdown"
+    ],
+    "operation_id": "export_api_reading_outcomes__identity__export_get",
+    "status": "200"
+  },
+  "GET /api/settings/backup/download/{filename}": {
+    "media": [
+      "application/zip"
+    ],
+    "operation_id": "download_backup_api_settings_backup_download__filename__get",
+    "status": "200"
+  },
+  "GET /api/settings/tests/{service}/{run_id}/events": {
+    "media": [
+      "text/event-stream"
+    ],
+    "operation_id": "stream_service_test_events_api_settings_tests__service___run_id__events_get",
+    "status": "200"
+  },
+  "GET /api/settings/workspace/data/exports/{operation_id}": {
+    "media": [
+      "application/zip"
+    ],
+    "operation_id": "download_workspace_export_api_settings_workspace_data_exports__operation_id__get",
+    "status": "200"
+  },
+  "GET /api/sync/blobs/{sha256}": {
+    "media": [
+      "*/*"
+    ],
+    "operation_id": "get_sync_blob_api_sync_blobs__sha256__get",
+    "status": "200"
+  },
+  "GET /api/video-learning/invidious/account/callback": {
+    "media": [],
+    "operation_id": "invidious_account_callback_api_video_learning_invidious_account_callback_get",
+    "status": "303"
+  },
+  "GET /api/video-learning/materials/{material_id}/notes.md": {
+    "media": [
+      "text/markdown"
+    ],
+    "operation_id": "export_video_notes_api_video_learning_materials__material_id__notes_md_get",
+    "status": "200"
+  },
+  "GET /api/video-learning/materials/{material_id}/stream/{format_id}": {
+    "media": [
+      "*/*"
+    ],
+    "operation_id": "stream_video_get",
+    "status": "200"
+  },
+  "GET /api/video-learning/materials/{material_id}/subtitles.vtt": {
+    "media": [
+      "text/vtt"
+    ],
+    "operation_id": "get_video_subtitles_api_video_learning_materials__material_id__subtitles_vtt_get",
+    "status": "200"
+  },
+  "GET /files/library/{file_id}/download": {
+    "media": [
+      "*/*"
+    ],
+    "operation_id": "library_download",
+    "status": "200"
+  },
+  "GET /files/workspace-items/{workspace_id}/{workspace_item_id}": {
+    "media": [
+      "*/*"
+    ],
+    "operation_id": "read_workspace_item_get",
+    "status": "200"
+  },
+  "HEAD /api/sync/blobs/{sha256}": {
+    "media": [],
+    "operation_id": "check_sync_blob_api_sync_blobs__sha256__head",
+    "status": "200"
+  },
+  "HEAD /api/video-learning/materials/{material_id}/stream/{format_id}": {
+    "media": [],
+    "operation_id": "stream_video_head",
+    "status": "200"
+  },
+  "HEAD /files/library/{file_id}/download": {
+    "media": [],
+    "operation_id": "library_download_head",
+    "status": "200"
+  },
+  "HEAD /files/workspace-items/{workspace_id}/{workspace_item_id}": {
+    "media": [],
+    "operation_id": "read_workspace_item_head",
+    "status": "200"
+  },
+  "OPTIONS /api/clipper/ingest": {
+    "media": [],
+    "operation_id": "clipper_ingest_preflight_api_clipper_ingest_options",
+    "status": "204"
+  },
+  "POST /api/academic/export-docx": {
+    "media": [
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ],
+    "operation_id": "export_academic_docx_omml_endpoint_api_academic_export_docx_post",
+    "status": "200"
+  },
+  "POST /api/academic/export-overleaf": {
+    "media": [
+      "application/zip"
+    ],
+    "operation_id": "export_academic_overleaf_bundle_api_academic_export_overleaf_post",
+    "status": "200"
+  },
+  "POST /api/documents/export/docx": {
+    "media": [
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ],
+    "operation_id": "export_docx_api_documents_export_docx_post",
+    "status": "200"
+  },
+  "POST /api/file-preview/pdf": {
+    "media": [
+      "application/pdf"
+    ],
+    "operation_id": "preview_office_upload_api_file_preview_pdf_post",
+    "status": "200"
+  },
+  "POST /api/memory/doc/{layer}/{key}/audit": {
+    "media": [
+      "text/event-stream"
+    ],
+    "operation_id": "audit_doc_api_memory_doc__layer___key__audit_post",
+    "status": "200"
+  },
+  "POST /api/memory/doc/{layer}/{key}/dedup": {
+    "media": [
+      "text/event-stream"
+    ],
+    "operation_id": "dedup_doc_api_memory_doc__layer___key__dedup_post",
+    "status": "200"
+  },
+  "POST /api/memory/doc/{layer}/{key}/update": {
+    "media": [
+      "text/event-stream"
+    ],
+    "operation_id": "update_doc_api_memory_doc__layer___key__update_post",
+    "status": "200"
+  },
+  "POST /api/notebooks/actions/add-record-with-summary": {
+    "media": [
+      "text/event-stream"
+    ],
+    "operation_id": "add_record_with_summary_api_notebooks_actions_add_record_with_summary_post",
+    "status": "200"
+  },
+  "POST /api/question-notebook/practice/export/blank-self-test": {
+    "media": [
+      "text/html",
+      "text/markdown"
+    ],
+    "operation_id": "export_blank_self_test_endpoint_api_question_notebook_practice_export_blank_self_test_post",
+    "status": "200"
+  },
+  "POST /api/reading/materials/{material_id}/read-aloud": {
+    "media": [
+      "audio/*"
+    ],
+    "operation_id": "read_material_aloud_api_reading_materials__material_id__read_aloud_post",
+    "status": "200"
+  },
+  "POST /api/settings/services/{service}/preview": {
+    "media": [
+      "application/x-ndjson"
+    ],
+    "operation_id": "preview_service_api_settings_services__service__preview_post",
+    "status": "200"
+  },
+  "POST /api/sync/encrypted-pack/export": {
+    "media": [
+      "application/octet-stream"
+    ],
+    "operation_id": "export_encrypted_sync_pack_api_sync_encrypted_pack_export_post",
+    "status": "200"
+  },
+  "POST /api/voice/tts": {
+    "media": [
+      "audio/*"
+    ],
+    "operation_id": "text_to_speech_api_voice_tts_post",
+    "status": "200"
+  }
+}

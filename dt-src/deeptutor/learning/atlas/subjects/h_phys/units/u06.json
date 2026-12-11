@@ -1,0 +1,1311 @@
+{
+  "unit_id": "h_phys.u06",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_phys.u06.t01.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t01",
+      "name_zh": "电荷守恒定律、元电荷 $e=1.6\\times 10^{-19}\\text{ C}$ 与库仑点电荷适用条件",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k1"
+      ],
+      "misconception_codes": [
+        "hp_coulomb_field_dir_err",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":4,"eps_r":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t01.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t01",
+      "name_zh": "库仑定律 $F=k\\frac{q_1 q_2}{r^2}$ 计算及相同金属球接触平分电荷",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k1"
+      ],
+      "misconception_codes": [
+        "hp_coulomb_field_dir_err",
+        "hp_newton_action_pair"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":4,"eps_r":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t01.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t01",
+      "name_zh": "三点电荷共线自由平衡（“两同夹异、两大夹小、近小远大”）求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t01.s2",
+        "h_phys.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k1"
+      ],
+      "misconception_codes": [
+        "hp_coulomb_field_dir_err",
+        "hp_fbd_missing_force",
+        "hp_newton_action_pair"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":8,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t02.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t02",
+      "name_zh": "场强定义式 $E=F/q$（与试探电荷无关）与正试探电荷定向法则",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k1"
+      ],
+      "misconception_codes": [
+        "hp_coulomb_field_dir_err",
+        "hp_derived_unit_decomp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":4,"eps_r":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t02.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t02",
+      "name_zh": "点电荷场强 $E=kQ/r^2$ 与多电荷场强平行四边形矢量叠加",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t02.s1",
+        "h_phys.u02.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k1"
+      ],
+      "misconception_codes": [
+        "hp_coulomb_field_dir_err",
+        "hp_force_parallelogram_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":5,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t02.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t02",
+      "name_zh": "等量同种/异种电荷连线与中垂线上场强极值对称分布规律",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k1"
+      ],
+      "misconception_codes": [
+        "hp_coulomb_field_dir_err",
+        "hp_force_parallelogram_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":6,"q_sign":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t02.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t02",
+      "name_zh": "带电圆环/球壳/缺口圆环场强的微元对称法与挖补等效法",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k1"
+      ],
+      "misconception_codes": [
+        "hp_coulomb_field_dir_err",
+        "hp_force_parallelogram_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":10,"q_sign":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t03.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t03",
+      "name_zh": "静电平衡导体内部合场强为零（$E_{\\text{感}}=-E_{\\text{外}}$）与等势体特征",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_electrostatic_shield_in_out",
+        "hp_coulomb_field_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":6,"q_sign":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t03.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t03",
+      "name_zh": "空腔导体接地与不接地对内/外电场屏蔽效果（护内 vs 护外）辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_electrostatic_shield_in_out",
+        "hp_coulomb_field_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":5,"q_sign":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t03.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t03",
+      "name_zh": "感应电荷在导体内部某点产生场强的反向等大计算与尖端放电应用",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_electrostatic_shield_in_out",
+        "hp_coulomb_field_dir_err",
+        "hp_force_parallelogram_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":8,"eps_r":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t04.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t04",
+      "name_zh": "电场力做功路径无关、沿电场线电势降落及电势与试探电荷无关",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t02.s1",
+        "h_phys.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k2"
+      ],
+      "misconception_codes": [
+        "hp_ep_neg_charge_phi_err",
+        "hp_coulomb_field_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":2,"eps_r":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t04.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t04",
+      "name_zh": "带符号电量代入 $E_p=q\\varphi$ 与 $W_{AB}=-\\Delta E_p$（负电荷高电势低势能）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k2"
+      ],
+      "misconception_codes": [
+        "hp_ep_neg_charge_phi_err",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":2,"eps_r":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t04.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t04",
+      "name_zh": "电场线与等势面处处垂直、等差等势面越密场强越大判别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k2"
+      ],
+      "misconception_codes": [
+        "hp_equipotential_perp_miss",
+        "hp_ep_neg_charge_phi_err",
+        "hp_coulomb_field_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_uniform_efield"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":5,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t04.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t04",
+      "name_zh": "由带电粒子仅受电场力的弯曲轨迹反推受力、电性、动能与电势能增减",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t04.s3",
+        "h_phys.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k2"
+      ],
+      "misconception_codes": [
+        "hp_ep_neg_charge_phi_err",
+        "hp_equipotential_perp_miss",
+        "hp_coulomb_field_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":8,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t05.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t05",
+      "name_zh": "电势差 $U_{AB}=\\varphi_A-\\varphi_B=W_{AB}/q$ 标量定义与零势能面无关性辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k3"
+      ],
+      "misconception_codes": [
+        "hp_ep_neg_charge_phi_err",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electric_field"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":4,"eps_r":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t05.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t05",
+      "name_zh": "匀强电场 $U=Ed\\cos\\theta$ 沿场强投影距离（非匀强场定性比大小）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k3"
+      ],
+      "misconception_codes": [
+        "hp_efield_u_ed_proj_err",
+        "hp_equipotential_perp_miss",
+        "hp_ep_neg_charge_phi_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_uniform_efield"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":4,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t05.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t05",
+      "name_zh": "匀强电场“等分线段找等势点→作垂线定场强方向”几何作图计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t05.s2",
+        "h_phys.u06.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k3"
+      ],
+      "misconception_codes": [
+        "hp_equipotential_perp_miss",
+        "hp_efield_u_ed_proj_err",
+        "hp_ep_neg_charge_phi_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_uniform_efield"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":2,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t06.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t06",
+      "name_zh": "$\\varphi$-$x$ 图像切线斜率对应 $-E_x$（斜率为零处场强为零）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t05.s2",
+        "h_phys.u01.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_phi_x_slope_sign_err",
+        "hp_xt_vt_slope_area_mix",
+        "hp_efield_u_ed_proj_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_uniform_efield"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":2,"q_sign":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t06.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t06",
+      "name_zh": "$E$-$x$ 图像与横轴围成面积对应电势差 $U$ 及 $E_p$-$x$ 斜率对应电场力",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t06.s1",
+        "h_phys.u05.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_phi_x_slope_sign_err",
+        "hp_energy_graph_slope_err",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_uniform_efield"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":3,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t06.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t06",
+      "name_zh": "结合 $\\varphi$-$x$ 或 $E$-$x$ 图像分析粒子往复运动的最高速与折返点",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t06.s2",
+        "h_phys.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_phi_x_slope_sign_err",
+        "hp_ep_neg_charge_phi_err",
+        "hp_energy_graph_slope_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_uniform_efield"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":3,"q_sign":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t07.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t07",
+      "name_zh": "电容定义式 $C=Q/U$（固有属性与 $Q,U$ 无关）与决定式 $C=\\frac{\\varepsilon_r S}{4\\pi kd}$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k4"
+      ],
+      "misconception_codes": [
+        "hp_cap_const_q_vs_u",
+        "hp_derived_unit_decomp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_capacitor_dynamic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":4,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t07.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t07",
+      "name_zh": "平行板电容器“恒 $U$（接电源）”vs“恒 $Q$（断开）”两类动态变化及静电计偏角",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k4"
+      ],
+      "misconception_codes": [
+        "hp_cap_const_q_vs_u",
+        "hp_efield_u_ed_proj_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_capacitor_dynamic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":2,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t07.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t07",
+      "name_zh": "电容器板间某固定点电势变化（看接地端）及串二极管单向充电动态",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k4"
+      ],
+      "misconception_codes": [
+        "hp_cap_const_q_vs_u",
+        "hp_ep_neg_charge_phi_err",
+        "hp_efield_u_ed_proj_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_capacitor_dynamic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"field","conn":"Q_const","d_mm":10,"eps_r":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t08.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t08",
+      "name_zh": "【实验#8】充放电回路电流方向反转与电压/电流指数趋稳规律",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k4"
+      ],
+      "misconception_codes": [
+        "hp_cap_it_area_q_err",
+        "hp_cap_const_q_vs_u"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_capacitor_dynamic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":4,"q_sign":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t08.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t08",
+      "name_zh": "【实验#8】利用放电 $I$-$t$ 图像数格法算总面积求 $Q$ 与电容 $C=Q/U$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k4"
+      ],
+      "misconception_codes": [
+        "hp_cap_it_area_q_err",
+        "hp_xt_vt_slope_area_mix",
+        "hp_cap_const_q_vs_u"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_capacitor_dynamic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":3,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t08.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t08",
+      "name_zh": "【实验#8】改变放电电阻 $R$ 对峰值电流、放电时长与总面积（不变）影响分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k4"
+      ],
+      "misconception_codes": [
+        "hp_cap_it_area_q_err",
+        "hp_cap_const_q_vs_u",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_capacitor_dynamic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_electrostatic_cap_v1",
+        "default_params": {"mode":"cap","conn":"Q_const","d_mm":6,"q_sign":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t09.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t09",
+      "name_zh": "带电粒子直线加速模型（$qU_1=\\frac{1}{2}mv^2$）与是否计重力判别准则",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t05.s1",
+        "h_phys.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k7"
+      ],
+      "misconception_codes": [
+        "hp_e_particle_parabola_err",
+        "hp_kinetic_thm_frame_err",
+        "hp_ep_neg_charge_phi_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_efield_deflection"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_projectile_circle_v1",
+        "default_params": {"mode":"proj","v0":3.15,"h_or_r":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t09.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t09",
+      "name_zh": "带电粒子垂直射入偏转电场类平抛（侧移 $y$、偏角 $\\tan\\theta$、打屏偏移）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t09.s1",
+        "h_phys.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k7"
+      ],
+      "misconception_codes": [
+        "hp_e_particle_parabola_err",
+        "hp_projectile_vx_vy_mix",
+        "hp_kinetic_thm_frame_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_efield_deflection"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_projectile_circle_v1",
+        "default_params": {"mode":"proj","v0":8.0,"h_or_r":3.0}
+      },
+      "template_quality": "generic"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t09.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t09",
+      "name_zh": "同加速后同偏转 $y=\\frac{U_2 L^2}{4U_1 d}$ 与 $q,m$ 无关推论（轨迹重合但时间不同）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k7"
+      ],
+      "misconception_codes": [
+        "hp_e_particle_parabola_err",
+        "hp_kinetic_thm_frame_err",
+        "hp_ep_neg_charge_phi_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_efield_deflection"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_projectile_circle_v1",
+        "default_params": {"mode":"proj","v0":2.46,"h_or_r":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t09.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t09",
+      "name_zh": "示波管亮斑偏转与偏转极板不打板临界电压综合求解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k7"
+      ],
+      "misconception_codes": [
+        "hp_e_particle_parabola_err",
+        "hp_kinetic_thm_frame_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_efield_deflection"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_projectile_circle_v1",
+        "default_params": {"mode":"proj","v0":2.23,"h_or_r":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t10.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t10",
+      "name_zh": "周期性方波交变电场中粒子单向直线加速与往复运动对称性条件判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t09.s1",
+        "h_phys.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k7"
+      ],
+      "misconception_codes": [
+        "hp_xt_vt_slope_area_mix",
+        "hp_e_particle_parabola_err",
+        "hp_accel_dir_vel_dir_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_kinematic_multi_stage"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_projectile_circle_v1",
+        "default_params": {"mode":"proj","v0":3.38,"h_or_r":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t10.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t10",
+      "name_zh": "重力与匀强电场合成“等效重力场”确定物理最高点与最低点",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t05.s2",
+        "h_phys.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k7"
+      ],
+      "misconception_codes": [
+        "hp_equiv_gravity_lowest_pt",
+        "hp_centripetal_extra_force",
+        "hp_force_parallelogram_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_efield_deflection"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_projectile_circle_v1",
+        "default_params": {"mode":"rope","v0":2.0,"h_or_r":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u06.t10.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u06",
+      "topic_id": "h_phys.u06.t10",
+      "name_zh": "等效重力场内轻绳/圆轨道完整圆周运动临界速度与最小拉力求解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 11,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u06.t10.s2",
+        "h_phys.u05.t04.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m7.k7"
+      ],
+      "misconception_codes": [
+        "hp_equiv_gravity_lowest_pt",
+        "hp_vert_circ_rope_vs_rod",
+        "hp_centripetal_extra_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_efield_deflection"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_projectile_circle_v1",
+        "default_params": {"mode":"rope","v0":2.0,"h_or_r":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

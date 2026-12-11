@@ -1,0 +1,74 @@
+[
+  {
+    "id": "blind/main/math-derivative-paper-zh",
+    "subject": "mathematics",
+    "language": "zh-CN",
+    "register": "paper",
+    "title": "导数切线与割线极限可视化",
+    "prompt": "用分步几何图展示割线斜率如何随 Δx → 0 收敛到函数 y = x^2 在 x = 1 处的切线斜率，包含公式与图形联动高亮。",
+    "expected_elements": ["secant_to_tangent", "ve-steps", "data-ref", "katex_formula"]
+  },
+  {
+    "id": "blind/main/math-svd-linear-algebra-paper-en",
+    "subject": "linear_algebra",
+    "language": "en",
+    "register": "paper",
+    "title": "Singular Value Decomposition Geometry",
+    "prompt": "Illustrate how a 2x2 matrix A transforms the unit circle via V^T rotation, Sigma scaling, and U rotation in a 3-step visual progression.",
+    "expected_elements": ["unit_circle_ellipse", "ve-steps", "ve-vals", "katex_formula"]
+  },
+  {
+    "id": "blind/main/cs-bst-insert-blueprint-zh",
+    "subject": "computer_science",
+    "language": "zh-CN",
+    "register": "blueprint",
+    "title": "二叉搜索树插入路径追踪",
+    "prompt": "分步演示向二叉搜索树中插入新节点 14 时的比较路径、瞬态指针与流动脉冲指示。",
+    "expected_elements": ["tree_nodes", "ve-at", "ve-tok", "ve-steps"]
+  },
+  {
+    "id": "blind/main/cs-tcp-handshake-blueprint-en",
+    "subject": "computer_science",
+    "language": "en",
+    "register": "blueprint",
+    "title": "TCP Three-Way Handshake & Sequence Numbers",
+    "prompt": "Show SYN, SYN-ACK, and ACK packet flow between client and server with synchronized sequence/ack state values per step.",
+    "expected_elements": ["sequence_arrows", "ve-tok", "ve-vals", "ve-dim"]
+  },
+  {
+    "id": "blind/main/physics-projectile-instrument-zh",
+    "subject": "physics",
+    "language": "zh-CN",
+    "register": "instrument",
+    "title": "斜抛运动速度分解与射程标注",
+    "prompt": "展示初速度 v0、抛射角 θ 下的水平匀速与竖直匀变速分解，并标注射程与最高点高度尺寸线。",
+    "expected_elements": ["parabolic_trajectory", "velocity_vectors", "ve-dim", "ve-vals"]
+  },
+  {
+    "id": "blind/main/physics-harmonic-instrument-en",
+    "subject": "physics",
+    "language": "en",
+    "register": "instrument",
+    "title": "Damped Harmonic Oscillator Phase Portrait",
+    "prompt": "Compare underdamped, critically damped, and overdamped responses with synchronized phase-plane trajectory steps.",
+    "expected_elements": ["waveform_and_phase", "ve-steps", "data-ref", "tabular_metrics"]
+  },
+  {
+    "id": "blind/main/accounting-balance-editorial-en",
+    "subject": "accounting",
+    "language": "en",
+    "register": "editorial",
+    "title": "Double-Entry Accounting Equation & Accrual Flow",
+    "prompt": "Trace how prepaid rent transitions from an Asset to an Expense over three monthly periods while preserving Assets = Liabilities + Equity.",
+    "expected_elements": ["t_accounts", "ve-vals", "ve-steps", "fig-n"]
+  },
+  {
+    "id": "blind/main/biology-punnett-mendel-paper-zh",
+    "subject": "biology",
+    "language": "zh-CN",
+    "register": "paper",
+    "title": "高中生物：两对相对性状自由组合棋盘格推导",
+    "prompt": "分步展示亲本 YyRr 自交产生四种配子及 F2 代 9:3:3:1 表型比的形成过程，支持配子基因型与棋盘格联动高亮。",
+    "expected_elements": ["punnett_grid", "gamete_segregation", "data-ref", "ve-steps"]
+  }
+]

@@ -1,0 +1,1003 @@
+{
+  "unit_id": "j_phys.u09",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_phys.u09.t01.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t01",
+      "name_zh": "物质由大量分子原子构成、热运动剧烈程度与温度正相关及扩散现象（破除灰尘/烟雾误作扩散）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m2.k4"
+      ],
+      "misconception_codes": [
+        "jp_molecular_macro_diffusion_err",
+        "jp_molecular_force_spacing_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":40,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t01.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t01",
+      "name_zh": "分子间引斥力同时存在实证（铅柱粘合、酒精加水总体积变小、破镜难圆距离过远）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_molecular_force_spacing_err",
+        "jp_molecular_macro_diffusion_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":50,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t01.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t01",
+      "name_zh": "固、液、气三态分子间距与作用力宏观特性（形状/体积可变性）对应",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t01.s2",
+        "j_phys.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_molecular_force_spacing_err",
+        "jp_molecular_macro_diffusion_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":75,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t02.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t02",
+      "name_zh": "内能（永不为零、与温度/质量/状态有关）、温度与热量（过程量不可说“含有”）辩证辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t01.s1",
+        "j_phys.u03.t02.s2",
+        "j_phys.u05.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_heat_contain_temp_mix",
+        "jp_crystal_melt_temp_rise",
+        "jp_balance_scale_mass_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":35,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t02.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t02",
+      "name_zh": "热传递方向（高温→低温，非内能大→内能小）与做功/热传递改变内能等效实例判别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t02.s1",
+        "j_phys.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_heat_transfer_energy_dir",
+        "jp_heat_contain_temp_mix",
+        "jp_work_zero_perp_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":10,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t02.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t02",
+      "name_zh": "气体压缩做功升温（压气引火）与气体膨胀对外做功降温液化（塞子冲出瓶口白雾）链式分析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t02.s2",
+        "j_phys.u03.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_white_vapor_gas_err",
+        "jp_heat_contain_temp_mix",
+        "jp_heat_transfer_energy_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-20,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t03.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t03",
+      "name_zh": "探究不同物质吸热能力：控制质量相同、用相同规格电加热器（转换法：加热时间表征吸热量）",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t02.s2",
+        "j_phys.u05.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m2.k5"
+      ],
+      "misconception_codes": [
+        "jp_specific_heat_compare_err",
+        "jp_ctrl_var_uncontrolled"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":4,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t03.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t03",
+      "name_zh": "两种比较法（同时间比升温慢者 $c$ 大 / 同升温比耗时多者 $c$ 大）及纠正“升温快比热容大”",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_specific_heat_compare_err",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":30,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t03.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t03",
+      "name_zh": "比热容是物质特性（仅与种类、状态有关，冰与水不同）与水比热容大解释海陆风/冷却液/暖气",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_formula_causal_reverse",
+        "jp_specific_heat_compare_err",
+        "jp_heat_contain_temp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":15,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t03.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t03",
+      "name_zh": "实验中误取等体积水与食用油或搅拌不均匀导致误差分析改进",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t03.s1",
+        "j_phys.u05.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
+        "jp_specific_heat_compare_err",
+        "jp_density_mass_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-19,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t04.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t04",
+      "name_zh": "吸放热公式 $Q=cm\\Delta t$ 标准计算与精准区分“升高了”（$\\Delta t$）vs“升高到”（$t_\\text{末}$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_specific_heat_dt_err",
+        "jp_formula_causal_reverse",
+        "jp_si_area_vol_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-18,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t04.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t04",
+      "name_zh": "1 atm 下水加热吸热末温最高 $100^\\circ\\text{C}$ 截断陷阱与由 $t$-时间图像求比热容比值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t04.s1",
+        "j_phys.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_specific_heat_dt_err",
+        "jp_boil_pressure_temp_mix",
+        "jp_specific_heat_compare_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":20,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t04.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t04",
+      "name_zh": "熔化前后同一物质（如冰→水）加热 $t$-时间图像两段斜率比反求固态比热容",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t04.s2",
+        "j_phys.u03.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_specific_heat_compare_err",
+        "jp_crystal_melt_temp_rise"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":3,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t05.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t05",
+      "name_zh": "无热损失热平衡 $Q_\\text{吸}=Q_\\text{放}$ 求解冷热水混合末温或金属块比热容",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_specific_heat_dt_err",
+        "jp_heat_transfer_energy_dir",
+        "jp_specific_heat_compare_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":100,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t05.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t05",
+      "name_zh": "计及热损失效率 $\\eta$ 的热平衡计算（加热器效率/冷热混合散热）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_specific_heat_dt_err",
+        "jp_heat_transfer_energy_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":1,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t05.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t05",
+      "name_zh": "连续多杯冷热液倾倒平衡或高温金属块投入水的温度-质量比例方程",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_specific_heat_dt_err",
+        "jp_heat_transfer_energy_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-17,"mode":"specific_heat"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t06.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t06",
+      "name_zh": "四冲程汽油机吸气、压缩（机→内）、做功（内→机）、排气冲程气门开闭与活塞方向判别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m2.k6"
+      ],
+      "misconception_codes": [
+        "jp_engine_stroke_valves_mix",
+        "jp_heat_contain_temp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_thermal_engine_v1",
+        "default_params": {"mode":"4stroke","stroke":1,"eff_pct":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t06.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t06",
+      "name_zh": "内燃机“1 循环=4 冲程=飞轮 2 转=对外做功 1 次”转速（$\\text{r/min}$）与每秒做功次数换算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t06.s1",
+        "j_phys.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_engine_stroke_valves_mix",
+        "jp_power_vs_work_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_thermal_engine_v1",
+        "default_params": {"mode":"4stroke","stroke":2,"eff_pct":33}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t06.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t06",
+      "name_zh": "汽油机（火花塞点火）vs 柴油机（喷油嘴压燃）结构差异与多缸机输出功率计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t06.s2",
+        "j_phys.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_engine_stroke_valves_mix",
+        "jp_power_vs_work_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_thermal_engine_v1",
+        "default_params": {"mode":"4stroke","stroke":3,"eff_pct":36}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t07.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t07",
+      "name_zh": "燃料热值特性（仅与燃料种类有关，与是否完全燃烧/质量无关）及 $Q_\\text{放}=mq$ / $Vq$ 计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_formula_causal_reverse",
+        "jp_si_area_vol_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_thermal_engine_v1",
+        "default_params": {"mode":"efficiency","stroke":4,"eff_pct":39}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t07.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t07",
+      "name_zh": "燃气灶烧水热效率 $\\eta=\\frac{Q_\\text{吸}}{Q_\\text{放}}$ 与热机效率 $\\eta=\\frac{W_\\text{有}}{Q_\\text{放}}<100\\%$ 计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t07.s1",
+        "j_phys.u08.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_heat_engine_eff_err",
+        "jp_mech_efficiency_err",
+        "jp_specific_heat_dt_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_thermal_engine_v1",
+        "default_params": {"mode":"efficiency","stroke":1,"eff_pct":42}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t07.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t07",
+      "name_zh": "汽车匀速行驶油耗、牵引力 $F$、功率 $P=Fv$ 与发动机效率四量联动综合计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t07.s2",
+        "j_phys.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_heat_engine_eff_err",
+        "jp_speed_unit_unconverted",
+        "jp_power_vs_work_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_thermal_engine_v1",
+        "default_params": {"mode":"efficiency","stroke":2,"eff_pct":45}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t07.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t07",
+      "name_zh": "比较不同燃料热值实验装置设计（控制燃料质量与被加热水质量、测温差非加热时间）与热值测值偏小归因",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t07.s1",
+        "j_phys.u09.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
+        "jp_specific_heat_compare_err",
+        "jp_heat_engine_eff_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_thermal_engine_v1",
+        "default_params": {"mode":"efficiency","stroke":3,"eff_pct":48}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t08.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t08",
+      "name_zh": "能量转化与守恒定律辨析及“永动机不可能制成”物理驳斥",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t02.s2",
+        "j_phys.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_mech_energy_conserv_fric",
+        "jp_heat_transfer_energy_dir",
+        "jp_heat_contain_temp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_thermal_engine_v1",
+        "default_params": {"mode":"efficiency","stroke":4,"eff_pct":51}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t08.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t08",
+      "name_zh": "热机能量流向图（废气带走最多、散热、机械摩擦）与提高热机效率措施辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t07.s2",
+        "j_phys.u09.t08.s1",
+        "j_phys.u09.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_heat_engine_eff_err",
+        "jp_engine_stroke_valves_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_thermal_engine_v1",
+        "default_params": {"mode":"efficiency","stroke":1,"eff_pct":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u09.t08.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u09",
+      "topic_id": "j_phys.u09.t08",
+      "name_zh": "跨学科实践：简易蒸汽轮机/热机模型能量转化链设计与密封减耗优化",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_heat_engine_eff_err",
+        "jp_engine_stroke_valves_mix",
+        "jp_mech_energy_conserv_fric"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_thermal_engine_v1",
+        "default_params": {"mode":"efficiency","stroke":2,"eff_pct":21}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

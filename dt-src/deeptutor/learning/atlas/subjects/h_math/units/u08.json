@@ -1,0 +1,1242 @@
+{
+  "unit_id": "h_math.u08",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_math.u08.t01.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t01",
+      "name_zh": "总体/个体/样本/样本量概念与简单随机抽样“逐个不放回等可能”特征",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_stratified_sample_ratio",
+        "converse_confusion",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"mu":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t01.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t01",
+      "name_zh": "按比例分配分层随机抽样各层样本量计算与个体入样概率均等性",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_stratified_sample_ratio",
+        "formula_misapplied",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-0.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t01.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t01",
+      "name_zh": "结合真实调查情境选择简单随机抽样 vs 分层随机抽样并说明偏差根源",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_stratified_sample_ratio",
+        "domain_boundary_omitted",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"k_sigma":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t02.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t02",
+      "name_zh": "频率分布直方图纵轴含义（$\\frac{\\text{频率}}{\\text{组距}}$）、矩形面积=频率与总面积=1",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_hist_height_as_freq",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"sigma":0.65}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t02.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t02",
+      "name_zh": "由直方图总面积 $=1$ 反求未知高度 $a$、指定区间频率/频数与组中值均值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_hist_height_as_freq",
+        "hm_ineq_endpt_eq_err",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t02.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t02",
+      "name_zh": "直方图与折线图、扇形图、条形图的信息保真差异及分组宽窄影响辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_hist_height_as_freq",
+        "converse_confusion",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":60,"mu":0.2,"k_sigma":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t03.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t03",
+      "name_zh": "$p\\%$ 分位数定义（至少 $p\\%$ 小于等于且至少 $(100-p)\\%$ 大于等于）与四分位数",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_percentile_int_index_err",
+        "hm_ineq_endpt_eq_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":75,"mu":-0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t03.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t03",
+      "name_zh": "原始数据排序后计算 $i=n\\cdot p\\%$（整数取 $x_i,x_{i+1}$ 均值、小数向上取整）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_percentile_int_index_err",
+        "hm_ineq_endpt_eq_err",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":2}
+      },
+      "template_quality": "generic"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t03.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t03",
+      "name_zh": "由频率分布直方图面积插值估计中位数与第 75/80/90 百分位数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t03.s2",
+        "h_math.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_hist_height_as_freq",
+        "hm_percentile_int_index_err",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":75,"sigma":0.8,"mu":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t04.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t04",
+      "name_zh": "均值、中位数、众数对极端异常值的敏感度对比与偏态分布相对位置",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t03.s1",
+        "j_math.u10.t07.s2",
+        "j_math.u10.t08.s1",
+        "j_math.u05.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u08.t04.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u10.t07.s2",
+          "legacy_v1_hint": "j_math.m8.k3, j_math.m8.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "平均数/中位数/众数/方差与样本估计总体"
+        },
+        {
+          "source_kc_id": "h_math.u08.t04.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u10.t08.s1",
+          "legacy_v1_hint": "j_math.m8.k3, j_math.m8.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "平均数/中位数/众数/方差与样本估计总体"
+        },
+        {
+          "source_kc_id": "h_math.u08.t04.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u05.t10.s2",
+          "legacy_v1_hint": "j_math.m8.k3, j_math.m8.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "平均数/中位数/众数/方差与样本估计总体"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_percentile_int_index_err",
+        "converse_confusion",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":30,"k_sigma":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t04.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t04",
+      "name_zh": "分层随机抽样权重合成总均值 $\\bar{x}=w_1\\bar{x}_1+w_2\\bar{x}_2$ 与线性变换均值 $a\\bar{x}+b$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t04.s1",
+        "h_math.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_stratified_sample_ratio",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t04.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t04",
+      "name_zh": "由频率分布直方图估计众数、中位数、平均数三者并解释右偏/左偏成因",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t04.s2",
+        "h_math.u08.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_hist_height_as_freq",
+        "hm_percentile_int_index_err",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"sigma":0.8,"k_sigma":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t05.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t05",
+      "name_zh": "极差、方差与标准差离散程度刻画及线性变换 $s_{ax+b}^2=a^2 s_x^2$ 规律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_rv_var_linear_no_sq",
+        "sign_inversion",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"k_sigma":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t05.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t05",
+      "name_zh": "分层抽样总体方差公式 $s^2=\\sum w_i[s_i^2+(\\bar{x}_i-\\bar{x})^2]$ 精确合成计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_stratified_var_drop_mean_sq",
+        "hm_stratified_sample_ratio",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t05.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t05",
+      "name_zh": "统计建模案例：居民阶梯水价阈值（80%分位数）制定与两班成绩稳定性决策",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t05.s2",
+        "h_math.u08.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_percentile_int_index_err",
+        "hm_stratified_var_drop_mean_sq",
+        "hm_hist_height_as_freq"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":80,"sigma":1.4,"mu":0.0}
+      },
+      "template_quality": "generic"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t06.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t06",
+      "name_zh": "有限样本空间 $\\Omega$、样本点有序/无序识别及必然/不可能事件集合语言",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u01.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_empty_set_omitted",
+        "hm_set_rep_var_confused",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"k_sigma":2,"mu":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t06.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t06",
+      "name_zh": "辨析事件并(和)、交(积)、互斥($A\\cap B=\\varnothing$)与对立($A\\cap B=\\varnothing$ 且 $A\\cup B=\\Omega$)",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "domain_boundary_omitted",
+        "hm_empty_set_omitted",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"mu":0.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t06.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t06",
+      "name_zh": "用基本事件集合代数表达式精准翻译“至少一个/至多一个/恰有一个”复合事件",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_set_rep_var_confused",
+        "hm_quantifier_neg_err",
+        "hm_empty_set_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t07.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t07",
+      "name_zh": "古典概型双前提（有限性+等可能性）与非等可能样本空间误算反例辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_classical_prob_not_equiprob",
+        "hm_empty_set_omitted",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"k_sigma":2,"mu":-1.93}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t07.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t07",
+      "name_zh": "列表法、树状图法规范列举有放回/不放回两步试验全部等可能样本点求概率",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t07.s1",
+        "j_math.u12.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u08.t07.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u12.t12.s2",
+          "legacy_v1_hint": "j_math.m8.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "树状图与列表法求等可能事件概率"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k4"
+      ],
+      "misconception_codes": [
+        "hm_classical_prob_not_equiprob",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t07.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t07",
+      "name_zh": "结合频率分布表或分层抽样后随机抽选 2 人的统计+古典概型交叉综合",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t07.s2",
+        "h_math.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_classical_prob_not_equiprob",
+        "hm_stratified_sample_ratio",
+        "hm_empty_set_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t08.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t08",
+      "name_zh": "概率非负规范性 ($0\\le P\\le 1$)、单调性与互斥加法 vs 一般容斥公式辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t07.s1",
+        "h_math.u08.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_prob_union_double_count",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"mu":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t08.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t08",
+      "name_zh": "利用对立事件 $P(\\bar{A})=1-P(A)$ 求解“至少出现一次”与复杂补集概率",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t08.s1",
+        "h_math.u08.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k4"
+      ],
+      "misconception_codes": [
+        "hm_prob_union_double_count",
+        "hm_quantifier_neg_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":0.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t08.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t08",
+      "name_zh": "应用一般容斥公式 $P(A\\cup B)=P(A)+P(B)-P(AB)$ 结合 Venn 图反推交事件概率",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_prob_union_double_count",
+        "sign_inversion",
+        "hm_empty_set_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.93}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t09.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t09",
+      "name_zh": "相互独立充要定义 $P(AB)=P(A)P(B)$ 及“正概率两事件互斥必不独立”辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k5"
+      ],
+      "misconception_codes": [
+        "hm_mutually_excl_vs_indep",
+        "hm_prob_union_double_count",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"mu":-1.93}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t09.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t09",
+      "name_zh": "独立事件同时发生、恰有一件发生与至少一件发生（串并联系统可靠度）计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t09.s1",
+        "h_math.u08.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k5"
+      ],
+      "misconception_codes": [
+        "hm_mutually_excl_vs_indep",
+        "hm_prob_union_double_count",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3,"mu":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t09.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t09",
+      "name_zh": "多局赛制（如三局两胜、五局三胜）独立分解互斥路径概率求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_mutually_excl_vs_indep",
+        "domain_boundary_omitted",
+        "hm_prob_union_double_count"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t09.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t09",
+      "name_zh": "利用具体试验验证事件两两独立但三者不相互独立的经典反例探究",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t09.s1",
+        "h_math.u08.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_mutually_excl_vs_indep",
+        "converse_confusion",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":60,"mu":-0.2,"sigma":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t10.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t10",
+      "name_zh": "频率随机波动性与概率固定常数辨析（破“连出 5 次反面下次必正面”赌徒谬误）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_classical_prob_not_equiprob",
+        "hm_mutually_excl_vs_indep",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":60,"mu":0.2,"k_sigma":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t10.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t10",
+      "name_zh": "用频率估计概率及设计整数随机数模拟规则（如 1–3 表示成功）估算概率",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t10.s1",
+        "h_math.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_hist_height_as_freq",
+        "hm_classical_prob_not_equiprob",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3,"mu":-1.93}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u08.t10.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u08",
+      "topic_id": "h_math.u08.t10",
+      "name_zh": "统计与概率融合决策：由样本直方图估算达标概率并比较两套工艺方案",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t10.s2",
+        "h_math.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_hist_height_as_freq",
+        "hm_percentile_int_index_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"mu":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

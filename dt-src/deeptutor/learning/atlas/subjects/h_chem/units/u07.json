@@ -1,0 +1,1523 @@
+{
+  "unit_id": "h_chem.u07",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_chem.u07.t01.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t01",
+      "name_zh": "弱电解质电离平衡特征及电离方程式规范（多元弱酸分步写）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t04.s1",
+        "h_chem.u06.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k1"
+      ],
+      "misconception_codes": [
+        "hc_weak_elec_dilute_ka",
+        "hc_weak_electrolyte_split"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":4.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t01.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t01",
+      "name_zh": "电离常数 $K_a/K_b$ 表达式（温度唯一性）、电离度 $\\alpha$ 与强弱酸比较",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t01.s1",
+        "h_math.u03.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u07.t01.s2",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u03.t01.s2",
+          "legacy_v1_hint": "h_math.m3.k1",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "分数指数幂与根式互化"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k1"
+      ],
+      "misconception_codes": [
+        "hc_weak_elec_dilute_ka",
+        "hc_eq_solid_in_k_expr",
+        "hc_lechatelier_temp_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_equilibrium_k"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":6.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t01.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t01",
+      "name_zh": "弱酸加水稀释“越稀越电离”中 $\\alpha、n(\\text{H}^+)、c(\\text{H}^+)$ 与比值 $\\frac{c(\\text{A}^-)}{c(\\text{HA})}$ 变化",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k1"
+      ],
+      "misconception_codes": [
+        "hc_weak_elec_dilute_ka",
+        "hc_lechatelier_temp_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_equilibrium_k"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":0.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t01.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t01",
+      "name_zh": "利用电离常数 $K_a$ 预测“强酸制弱酸”复杂反应产物（如 $\\text{NaClO}+\\text{CO}_2$）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t01.s2",
+        "h_chem.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k1"
+      ],
+      "misconception_codes": [
+        "hc_weak_elec_dilute_ka",
+        "hc_acid_salt_ratio_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":5.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t02.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t02",
+      "name_zh": "水的电离吸热特性、$K_w=c(\\text{H}^+)\\cdot c(\\text{OH}^-)$ 随温度升高而增大",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t01.s1",
+        "h_chem.u06.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k2"
+      ],
+      "misconception_codes": [
+        "hc_kw_temp_neutral_ph7",
+        "hc_lechatelier_temp_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ph_mixing"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t02.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t02",
+      "name_zh": "不同温度下溶液酸碱性唯一判据（$c(\\text{H}^+)$ vs $c(\\text{OH}^-)$，非 $\\text{pH}=7$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k2"
+      ],
+      "misconception_codes": [
+        "hc_kw_temp_neutral_ph7",
+        "hc_lechatelier_temp_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ph_mixing"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":8.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t02.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t02",
+      "name_zh": "酸碱抑制水电离与盐类水解促进水电离及水电离出 $c(\\text{H}^+)_{\\text{水}}$ 溯源计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k2"
+      ],
+      "misconception_codes": [
+        "hc_water_ion_suppress_err",
+        "hc_kw_temp_neutral_ph7"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ph_mixing"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":5.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t03.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t03",
+      "name_zh": "单一强酸/强碱溶液 pH 与 pOH 计算及 $10^n$ 倍稀释极限不越 $7$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t02.s2",
+        "h_math.u03.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u07.t03.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u03.t05.s1",
+          "legacy_v1_hint": "h_math.m3.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "常用对数 lg x 定义、运算法则与真数 >0 约束"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k2"
+      ],
+      "misconception_codes": [
+        "hc_ph_dilute_cross_7",
+        "hc_kw_temp_neutral_ph7"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ph_mixing"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t03.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t03",
+      "name_zh": "强酸强碱混合“先中和算过量 $n(\\text{H}^+)/n(\\text{OH}^-)$ 再除以总体积算 pH”",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k2"
+      ],
+      "misconception_codes": [
+        "hc_ph_mix_no_neutralize",
+        "hc_kw_temp_neutral_ph7",
+        "hc_ph_dilute_cross_7"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ph_mixing"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":0.23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t03.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t03",
+      "name_zh": "等体积/等 pH 强酸与弱酸稀释、中和耗碱量及混合后酸碱性判断",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t03.s2",
+        "h_chem.u07.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k2"
+      ],
+      "misconception_codes": [
+        "hc_weak_elec_dilute_ka",
+        "hc_ph_mix_no_neutralize"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ph_mixing"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":0.46}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t03.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t03",
+      "name_zh": "非常温（如 $K_w=10^{-12}$）强酸强碱按给定体积比混合呈中性或指定 pH 推算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t03.s2",
+        "h_chem.u07.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k2"
+      ],
+      "misconception_codes": [
+        "hc_kw_temp_neutral_ph7",
+        "hc_ph_mix_no_neutralize"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ph_mixing"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":9.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t04.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t04",
+      "name_zh": "选必必做实验 #11：酸式/碱式滴定管构造差异、检漏、润洗与排气泡规范",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m9.k4"
+      ],
+      "misconception_codes": [
+        "hc_titration_indicator_err",
+        "hc_volumetric_flask_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_titration_quantitative"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":9.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t04.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t04",
+      "name_zh": "选必必做实验 #11：滴定突跃曲线与指示剂选择（强碱滴弱酸选酚酞、强酸滴弱碱选甲基橙）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t04.s1",
+        "h_chem.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m9.k4"
+      ],
+      "misconception_codes": [
+        "hc_titration_indicator_err",
+        "hc_ph_mix_no_neutralize"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_titration_quantitative"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":0.69}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t04.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t04",
+      "name_zh": "选必必做实验 #11：滴定终点颜色判据（半滴变色且 $30\\text{ s}$ 不褪）与平行实验数据取舍",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 11,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m9.k4"
+      ],
+      "misconception_codes": [
+        "hc_titration_indicator_err",
+        "hc_conc_dilute_vol_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_titration_quantitative"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":3.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t05.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t05",
+      "name_zh": "滴定管 $0$ 刻度在上方特性与滴定前后俯视/仰视读数偏差符号推导",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m9.k4"
+      ],
+      "misconception_codes": [
+        "hc_titration_vol_dir_err",
+        "hc_volumetric_flask_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_titration_quantitative"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":0.92}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t05.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t05",
+      "name_zh": "选必必做实验 #11：润洗不当、尖嘴气泡、锥形瓶润洗与终点过滴对 $c_{\\text{待}}$ 误差判定",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m9.k4"
+      ],
+      "misconception_codes": [
+        "hc_titration_vol_dir_err",
+        "hc_titration_indicator_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_titration_quantitative"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":1.15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t05.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t05",
+      "name_zh": "双指示剂滴定法测定 $\\text{Na}_2\\text{CO}_3/\\text{NaHCO}_3$ 或 $\\text{NaOH}/\\text{Na}_2\\text{CO}_3$ 混合组分",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t05.s2",
+        "h_chem.u02.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m9.k4"
+      ],
+      "misconception_codes": [
+        "hc_titration_indicator_err",
+        "hc_na2co3_nahco3_drop_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_titration_quantitative"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"H2CO3","ph":11.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t06.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t06",
+      "name_zh": "盐类水解实质（弱离子结合水电离的 $\\text{H}^+/\\text{OH}^-$）与“有弱才水解、谁强显谁性”",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t01.s1",
+        "h_chem.u07.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_hydrolysis_eq_arrow_err",
+        "hc_water_ion_suppress_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":1.38}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t06.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t06",
+      "name_zh": "一般盐单水解与多元弱酸根分步水解离子方程式规范书写（用 $\\rightleftharpoons$ 禁 $\\uparrow/\\downarrow$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_hydrolysis_eq_arrow_err",
+        "hc_weak_electrolyte_split",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_charge_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":1.61}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t06.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t06",
+      "name_zh": "彻底双水解（$\\text{Al}^{3+}/\\text{Fe}^{3+}$ 与 $\\text{CO}_3^{2-}/\\text{HCO}_3^-/\\text{S}^{2-}/[\\text{Al(OH)}_4]^-$）书写与判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_hydrolysis_eq_arrow_err",
+        "hc_ion_coexist_hidden_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_charge_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":1.84}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t06.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t06",
+      "name_zh": "水解常数 $K_h=K_w/K_a$（二元酸正盐对应 $K_{a2}$）及酸式盐（$\\text{NaHCO}_3$ vs $\\text{NaHSO}_3$）酸碱性定量判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t06.s2",
+        "h_chem.u07.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_kh_ka_relation_err",
+        "hc_hydrolysis_eq_arrow_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_equilibrium_k"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"H2C2O4","ph":9.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t07.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t07",
+      "name_zh": "温度、浓度与外加酸碱对盐类水解平衡移动的定量/定性影响",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t06.s2",
+        "h_chem.u06.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_lechatelier_temp_dir",
+        "hc_hydrolysis_eq_arrow_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_lechatelier_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":2.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t07.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t07",
+      "name_zh": "选必必做实验 #12：盐类水解应用（配制 $\\text{FeCl}_3$ 防浑浊、热纯碱去油污、明矾净水、泡沫灭火器）",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_hydrolysis_eq_arrow_err",
+        "hc_lechatelier_temp_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":2.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t07.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t07",
+      "name_zh": "选必必做实验 #12：盐溶液蒸干灼烧产物判断（挥发酸 $\\text{FeCl}_3/\\text{AlCl}_3$ vs 难挥发 $\\text{Fe}_2(\\text{SO}_4)_3$ vs 氧化 $\\text{Na}_2\\text{SO}_3$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_anhydrous_hydrolysis_err",
+        "hc_hydrolysis_eq_arrow_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":2.53}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t08.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t08",
+      "name_zh": "电荷守恒（多价离子必乘电荷数、不漏 $\\text{H}^+/\\text{OH}^-$）规范列式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t06.s2",
+        "h_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_hydrolysis_ion_order",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_three_conservations"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t08.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t08",
+      "name_zh": "物料守恒（元素原子比例关系）与质子守恒（由电荷消元推导）标准构建",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_material_proton_bal_err",
+        "hc_hydrolysis_ion_order"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_three_conservations"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":0.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t08.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t08",
+      "name_zh": "单一盐及酸碱混合液（半中和点、中性点、恰好反应点）离子浓度大小排序",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t08.s2",
+        "h_chem.u07.t06.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_hydrolysis_ion_order",
+        "hc_material_proton_bal_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_three_conservations"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t08.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t08",
+      "name_zh": "复杂混合滴定体系任意点的电荷/物料联立不等式与等式推演",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k3"
+      ],
+      "misconception_codes": [
+        "hc_material_proton_bal_err",
+        "hc_hydrolysis_ion_order",
+        "hc_ph_mix_no_neutralize"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_three_conservations"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":2.76}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t09.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t09",
+      "name_zh": "缓冲溶液 $\\text{pH}=\\text{p}K_a+\\lg\\frac{c(\\text{A}^-)}{c(\\text{HA})}$ 与酸碱滴定中水电离程度极大点",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t08.s3",
+        "h_chem.u07.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_delta_ph_pka_read_err",
+        "hc_water_ion_suppress_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_three_conservations"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":2.99}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t09.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t09",
+      "name_zh": "一元与二元弱酸分布分数 $\\delta$-pH 曲线交点读 $\\text{p}K_{a1}/\\text{p}K_{a2}$ 及微粒占比判别",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_delta_ph_pka_read_err",
+        "hc_kh_ka_relation_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_three_conservations"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"H2C2O4","ph":6.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t09.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t09",
+      "name_zh": "滴定双对数曲线（$\\lg\\frac{c(\\text{A}^-)}{c(\\text{HA})}$-pH 或 $-\\lg c$-pH）斜率截距定量解析与守恒检验",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t09.s2",
+        "h_chem.u07.t08.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_delta_ph_pka_read_err",
+        "hc_material_proton_bal_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_three_conservations"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {"acid":"CH3COOH","ph":4.75}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t10.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t10",
+      "name_zh": "沉淀溶解平衡动态本质与溶度积 $K_{sp}$ 表达式（温度唯一性、不含固体）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k4"
+      ],
+      "misconception_codes": [
+        "hc_ksp_precip_conv_err",
+        "hc_eq_solid_in_k_expr"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ksp_precipitation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {"oxidize_fe2":false,"ph":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t10.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t10",
+      "name_zh": "同类型 vs 不同类型（$AB$ 型 $s=\\sqrt{K_{sp}}$ 与 $A_2B/AB_2$ 型 $s=\\sqrt[3]{K_{sp}/4}$）溶解度换算比较",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k4"
+      ],
+      "misconception_codes": [
+        "hc_ksp_precip_conv_err",
+        "hc_eq_solid_in_k_expr"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ksp_precipitation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {"oxidize_fe2":false,"ph":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t10.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t10",
+      "name_zh": "离子积 $Q_c$ 与 $K_{sp}$ 判沉淀生成溶解及沉淀溶解曲线（$c$-$c$ / $\\text{p}M$-$\\text{p}X$ 过饱和区）判读",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k4"
+      ],
+      "misconception_codes": [
+        "hc_ksp_step_precip_err",
+        "hc_ksp_precip_conv_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ksp_precipitation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {"oxidize_fe2":false,"ph":4.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t11.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t11",
+      "name_zh": "沉淀转化实质（同型向 $K_{sp}$ 更小转化及 $K=K_{sp1}/K_{sp2}$ 驱动力）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k4"
+      ],
+      "misconception_codes": [
+        "hc_ksp_precip_conv_err",
+        "hc_eq_solid_in_k_expr"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ksp_precipitation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {"oxidize_fe2":false,"ph":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t11.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t11",
+      "name_zh": "难溶碳酸盐转化为更易酸溶沉淀（如 $\\text{BaSO}_4\\to\\text{BaCO}_3$ 饱和 $\\text{Na}_2\\text{CO}_3$ 逆向转化）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k4"
+      ],
+      "misconception_codes": [
+        "hc_ksp_precip_conv_err",
+        "hc_lechatelier_temp_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ksp_precipitation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {"oxidize_fe2":false,"ph":1.13}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t11.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t11",
+      "name_zh": "分步沉淀顺序与沉淀完全（$c\\le 10^{-5}\\text{ mol/L}$）及调 pH 分离金属离子窗口计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t10.s3",
+        "h_chem.u07.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k4"
+      ],
+      "misconception_codes": [
+        "hc_ksp_step_precip_err",
+        "hc_ksp_precip_conv_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ksp_precipitation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {"oxidize_fe2":false,"ph":2.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u07.t11.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u07",
+      "topic_id": "h_chem.u07.t11",
+      "name_zh": "多元弱酸沉淀体系（如 $\\text{H}_2\\text{S}$ 控 pH 选择性沉淀 $\\text{CuS}/\\text{MnS}$）耦合 $K_a$ 与 $K_{sp}$ 综合计算",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u07.t11.s3",
+        "h_chem.u07.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k4"
+      ],
+      "misconception_codes": [
+        "hc_ksp_step_precip_err",
+        "hc_delta_ph_pka_read_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ksp_precipitation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {"oxidize_fe2":false,"ph":5.2}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

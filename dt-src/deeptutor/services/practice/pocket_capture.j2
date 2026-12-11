@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="{{lang}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucern Pocket</title>
+<style>
+  :root { color-scheme: light dark; font: 17px/1.5 system-ui,sans-serif; }
+  body { max-width: 30rem; margin: auto; padding: 1.5rem; }
+  label, textarea, input, button { display: block; margin: .65rem 0; }
+  textarea, button { font: inherit; padding: .6rem; }
+  textarea { box-sizing: border-box; width: 100%; min-height: 7rem; }
+</style>
+<main>
+  <h1>Lucern Pocket</h1>
+  <form id="capture">
+    <label for="photo" data-en="Photo of your work" data-zh="拍摄手写题或草稿"></label>
+    <input id="photo" type="file" accept="image/*" capture="environment">
+    <label for="draft" data-en="Draft" data-zh="草稿"></label>
+    <textarea id="draft" maxlength="1200"></textarea>
+    <button data-en="Send to desktop" data-zh="传到电脑"></button>
+    <p role="status" id="status" aria-live="polite"></p>
+  </form>
+</main>
+<script>
+const lang = document.documentElement.lang;
+const t = (en, zh) => lang === "zh" ? zh : en;
+for (const el of document.querySelectorAll("[data-en]")) el.textContent = el.dataset[lang];
+const form = document.querySelector("#capture"), status = document.querySelector("#status");
+function photo(file) {
+  return new Promise((resolve, reject) => {
+    const image = new Image(), url = URL.createObjectURL(file);
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
+    image.src = url;
+  });
+}
+form.onsubmit = async event => {
+  event.preventDefault();
+  const imageFile = form.querySelector("#photo").files[0], draft = form.querySelector("#draft").value.trim();
+  if (!imageFile && !draft) {
+    status.textContent = t("Choose a photo or enter a draft.", "请选择照片或填写草稿。"); return;
+  }
+  form.querySelector("button").disabled = true;
+  try {
+    const image = imageFile ? await photo(imageFile) : null;
+    const canvas = document.createElement("canvas");
+    canvas.width = image ? Math.min(image.naturalWidth, 1280) : 900;
+    const height = image ? Math.round(canvas.width * image.naturalHeight / image.naturalWidth) : 0;
+    const probe = canvas.getContext("2d");
+    const fontSize = Math.max(16, Math.round(canvas.width / 34)), margin = fontSize;
+    probe.font = fontSize + "px sans-serif";
+    const lines = [];
+    if (draft) {
+      for (const paragraph of draft.split("\n")) {
+        let line = "";
+        for (const char of paragraph) {
+          if (line && probe.measureText(line + char).width > canvas.width - 2 * margin) {
+            lines.push(line); line = "";
+          }
+          line += char;
+        }
+        lines.push(line);
+      }
+    }
+    canvas.height = height + (lines.length ? (lines.length + 2) * Math.ceil(fontSize * 1.5) : 0);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (image) ctx.drawImage(image, 0, 0, canvas.width, height);
+    ctx.fillStyle = "black"; ctx.font = fontSize + "px sans-serif";
+    lines.forEach((line, i) => ctx.fillText(line, margin, height + (i + 1.5) * Math.ceil(fontSize * 1.5)));
+    const response = await fetch("/pocket/api/scratchpad", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({filename: imageFile?.name || "draft.jpg", data_url: canvas.toDataURL("image/jpeg", 0.85)}),
+    });
+    if (!response.ok) throw new Error("upload");
+    form.reset();
+    status.textContent = t("Sent to desktop.", "已传到电脑。");
+  } catch {
+    status.textContent = t("Could not send. Check your connection and try again.", "发送失败，请检查连接后重试。");
+  } finally { form.querySelector("button").disabled = false; }
+};
+</script>
+</html>

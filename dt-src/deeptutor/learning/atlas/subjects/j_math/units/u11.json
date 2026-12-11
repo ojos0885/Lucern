@@ -1,0 +1,1753 @@
+{
+  "unit_id": "j_math.u11",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_math.u11.t01.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t01",
+      "name_zh": "一元二次方程定义、一般式化归与二次项系数 $a\\neq 0$ 警戒",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t09.s1",
+        "j_math.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k2"
+      ],
+      "misconception_codes": [
+        "jm_quad_leading_zero",
+        "jm_mono_deg_coeff_mix",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_degenerate"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t01.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t01",
+      "name_zh": "含参方程恰为一元二次方程的多条件联立（次数 $=2$ 且 $a\\neq 0$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t01.s1",
+        "j_math.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k2"
+      ],
+      "misconception_codes": [
+        "jm_quad_leading_zero",
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_degenerate"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t01.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t01",
+      "name_zh": "已知方程根降次整体代入求高次多项式值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t01.s1",
+        "j_math.u01.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k2"
+      ],
+      "misconception_codes": [
+        "jm_quad_leading_zero",
+        "jm_transposition_no_flip",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_like_terms"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t02.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t02",
+      "name_zh": "直接开平方法解 $(px+q)^2=d$（含 $d<0$ 无实根判别）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t01.s1",
+        "j_math.u04.t02.s2",
+        "j_math.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k1"
+      ],
+      "misconception_codes": [
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_radical_not_simplest",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t02.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t02",
+      "name_zh": "配方法解 $ax^2+bx+c=0$（化 1、移常数、两边同加半平方）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t02.s1",
+        "j_math.u07.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k1"
+      ],
+      "misconception_codes": [
+        "jm_quad_complete_sq_rhs_omit",
+        "formula_misapplied",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "j_math.u11.t02.complete_square"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t02.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t02",
+      "name_zh": "配方法证明二次三项式（含判别式 $\\Delta$）恒正/恒负与求代数式最值",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t02.s2",
+        "j_math.u07.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k1"
+      ],
+      "misconception_codes": [
+        "jm_quad_complete_sq_rhs_omit",
+        "jm_paren_minus_partial",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t03.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t03",
+      "name_zh": "求根公式 $x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$ 与判别式 $\\Delta=b^2-4ac$ 精准识记",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k3"
+      ],
+      "misconception_codes": [
+        "jm_quad_delta_coeff_sign",
+        "sign_inversion",
+        "jm_quad_leading_zero"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t03.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t03",
+      "name_zh": "化一般式定 $a,b,c$ 算 $\\Delta$ 并用求根公式求解（化最简根式）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t03.s1",
+        "j_math.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k3"
+      ],
+      "misconception_codes": [
+        "jm_quad_delta_coeff_sign",
+        "jm_radical_not_simplest",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t03.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t03",
+      "name_zh": "由实根个数（两异/两等/无实根）反求含参范围（联立 $a\\neq 0$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t03.s2",
+        "j_math.u11.t01.s2",
+        "j_math.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k3"
+      ],
+      "misconception_codes": [
+        "jm_quad_leading_zero",
+        "jm_quad_delta_coeff_sign",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_degenerate"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "j_math.u11.t03.quad_discriminant"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t03.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t03",
+      "name_zh": "含参方程“至少有一个实根”时 $a=0$ 一次退化与 $a\\neq 0$ 且 $\\Delta\\ge 0$ 双分支并集讨论",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t03.s2",
+        "j_math.u11.t01.s1",
+        "j_math.u01.t12.s1",
+        "j_math.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k2"
+      ],
+      "misconception_codes": [
+        "jm_quad_leading_zero",
+        "jm_quad_delta_coeff_sign",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_degenerate"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t04.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t04",
+      "name_zh": "因式分解法降次原理（$AB=0 \\Leftrightarrow A=0$ 或 $B=0$）与禁同除未知数",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u07.t06.s2",
+        "j_math.u11.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k1"
+      ],
+      "misconception_codes": [
+        "jm_quad_cancel_var_root_loss",
+        "jm_factor_incomplete",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t04.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t04",
+      "name_zh": "提公因式/平方差/十字相乘法速解一元二次方程",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k1"
+      ],
+      "misconception_codes": [
+        "jm_quad_cancel_var_root_loss",
+        "jm_factor_incomplete",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t04.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t04",
+      "name_zh": "整体换元法解高次/分式伪二次方程及双根结合三角形三边验伪",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t04.s2",
+        "j_math.u06.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k1"
+      ],
+      "misconception_codes": [
+        "jm_tri_side_ineq_eq_ok",
+        "jm_quad_cancel_var_root_loss",
+        "jm_rational_eq_extraneous"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t05.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t05",
+      "name_zh": "韦达定理 $x_1+x_2=-\\frac{b}{a}, x_1x_2=\\frac{c}{a}$ 与 $\\Delta\\ge 0$ 前置约束",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k3"
+      ],
+      "misconception_codes": [
+        "jm_vieta_sign_error",
+        "jm_quad_delta_coeff_sign",
+        "jm_quad_leading_zero"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "j_math.u11.t05.vieta_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t05.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t05",
+      "name_zh": "利用韦达定理求对称式 $x_1^2+x_2^2, \\frac{1}{x_1}+\\frac{1}{x_2}, \\lvert x_1-x_2\\rvert$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t05.s1",
+        "j_math.u07.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k3"
+      ],
+      "misconception_codes": [
+        "jm_vieta_sign_error",
+        "formula_misapplied",
+        "jm_fraction_add_denom"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t05.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t05",
+      "name_zh": "含参韦达定理反求参数（必须代回 $\\Delta\\ge 0$ 舍去伪参数）与降次非对称式",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t05.s2",
+        "j_math.u11.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k3"
+      ],
+      "misconception_codes": [
+        "jm_vieta_sign_error",
+        "jm_quad_delta_coeff_sign",
+        "jm_quad_leading_zero"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t06.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t06",
+      "name_zh": "连续两期平均增长率/降低率模型 $a(1\\pm x)^2=b$ 及舍负根",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t02.s1",
+        "j_math.u01.t13.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_quad_model_domain_ignore"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t06.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t06",
+      "name_zh": "图形平移边框面积、单双循环握手/传播与商品涨降价利润方程",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t04.s2",
+        "j_math.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_quad_model_domain_ignore",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t06.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t06",
+      "name_zh": "依“尽快减少库存/让利顾客”双限制条件取舍方程两正根",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_quad_model_domain_ignore",
+        "jm_word_rate_work_unit",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t07.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t07",
+      "name_zh": "二次函数定义 $y=ax^2+bx+c\\ (a\\neq 0)$ 与开口方向/宽窄规律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t01.s1",
+        "j_math.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k4"
+      ],
+      "misconception_codes": [
+        "jm_quad_leading_zero",
+        "jm_linear_k_nonzero_miss",
+        "jm_func_def_one_to_many"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t07.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t07",
+      "name_zh": "抛物线 $y=ax^2$ 顶点、对称轴与左右两支单调增减性比较",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_quad_leading_zero",
+        "jm_neg_num_order",
+        "jm_abs_neg_sign_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t07.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t07",
+      "name_zh": "含参二次函数定义判定与 $y=ax^2$ 同坐标系多抛物线开口比较",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_quad_leading_zero",
+        "jm_abs_neg_sign_drop",
+        "jm_sqrt_vs_arith_sqrt_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":2.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t08.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t08",
+      "name_zh": "顶点式 $y=a(x-h)^2+k$ 顶点 $(h,k)$ 与“左加右减、上加下减”识记",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t07.s2",
+        "j_math.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k6"
+      ],
+      "misconception_codes": [
+        "jm_quad_vertex_shift_opp",
+        "jm_coord_translate_sign_flip",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":3.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u11.t08.parabola_vertex_shift"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t08.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t08",
+      "name_zh": "抛物线上下左右复合平移求新解析式（保持 $a$ 不变）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k6"
+      ],
+      "misconception_codes": [
+        "jm_quad_vertex_shift_opp",
+        "jm_coord_translate_sign_flip",
+        "jm_quad_leading_zero"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-3.87}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t08.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t08",
+      "name_zh": "抛物线关于 $x$ 轴、$y$ 轴及顶点中心对称变换求解析式",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t08.s2",
+        "j_math.u06.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k6"
+      ],
+      "misconception_codes": [
+        "jm_quad_vertex_shift_opp",
+        "jm_coord_sym_stat_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-3.74}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t09.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t09",
+      "name_zh": "二次函数一般式配方法化顶点式及对称轴 $x=-\\frac{b}{2a}$、顶点公式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t08.s1",
+        "j_math.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k4"
+      ],
+      "misconception_codes": [
+        "jm_quad_vertex_shift_opp",
+        "jm_quad_complete_sq_rhs_omit",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-3.61}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t09.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t09",
+      "name_zh": "利用抛物线对称性比较任意三点函数值大小（距对称轴远近法）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k4"
+      ],
+      "misconception_codes": [
+        "jm_quad_vertex_shift_opp",
+        "jm_neg_num_order",
+        "jm_abs_neg_sign_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-3.48},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u11.t09.parabola_symmetry_3pt"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t09.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t09",
+      "name_zh": "由抛物线图像判断 $a, b, c, b^2-4ac, a\\pm b+c, 2a\\pm b$ 组合符号",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t09.s2",
+        "j_math.u11.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k4"
+      ],
+      "misconception_codes": [
+        "jm_quad_abc_graph_sign_err",
+        "jm_quad_vertex_shift_opp",
+        "jm_quad_delta_coeff_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":1.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t09.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t09",
+      "name_zh": "同一坐标系下一次函数与二次函数系数联动共存图像判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t09.s3",
+        "j_math.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_quad_abc_graph_sign_err",
+        "jm_linear_slope_int_swap",
+        "jm_quad_vertex_shift_opp"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-3.35}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t10.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t10",
+      "name_zh": "依已知条件特征择优选设一般式、顶点式或交点式 $y=a(x-x_1)(x-x_2)$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t09.s1",
+        "j_math.u11.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_quad_vertex_shift_opp",
+        "jm_quad_leading_zero",
+        "jm_linear_sys_elim_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t10.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t10",
+      "name_zh": "待定系数法由顶点/交点/截距与两点求二次函数解析式并化一般式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t10.s1",
+        "j_math.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_linear_sys_elim_err",
+        "jm_quad_vertex_shift_opp",
+        "jm_poly_mul_drop_cross_term"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-3.22}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t10.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t10",
+      "name_zh": "利用对称点同纵坐标与顶点偏移快速反推解析式（注：2011 版一般不共线三点定式 `*` 2022 课标已删，仅作拓展）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_quad_vertex_shift_opp",
+        "jm_coord_dist_midpoint_mix",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-3.09}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t11.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t11",
+      "name_zh": "闭区间 $[m,n]$ 上二次最值三区域位置判定（轴在左/中/右）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k5"
+      ],
+      "misconception_codes": [
+        "jm_quad_interval_vertex",
+        "jm_quad_vertex_shift_opp",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_interval"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-2.96},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u11.t11.quad_interval_extrema"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t11.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t11",
+      "name_zh": "确定函数在给定闭区间 $[m,n]$ 上的最大值、最小值及最值差",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k5"
+      ],
+      "misconception_codes": [
+        "jm_quad_interval_vertex",
+        "jm_quad_vertex_shift_opp",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_interval"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":-3.09}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t11.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t11",
+      "name_zh": "定轴动区间（$[t, t+k]$）与动轴定区间含参最值分类讨论",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t11.s2",
+        "j_math.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k5"
+      ],
+      "misconception_codes": [
+        "jm_quad_interval_vertex",
+        "jm_ineq_param_eq_boundary",
+        "jm_quad_vertex_shift_opp"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_interval"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":-2.96}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t11.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t11",
+      "name_zh": "已知区间上最值反求抛物线含参系数或自变量区间端点",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t11.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k5"
+      ],
+      "misconception_codes": [
+        "jm_quad_interval_vertex",
+        "jm_quad_leading_zero",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_interval"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-2.83}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t12.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t12",
+      "name_zh": "抛物线与 $x$ 轴交点个数同 $\\Delta=b^2-4ac$ 等价对应及与直线交点",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t09.s3",
+        "j_math.u11.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k6"
+      ],
+      "misconception_codes": [
+        "jm_quad_inter_x_delta_mix",
+        "jm_quad_delta_coeff_sign",
+        "jm_quad_leading_zero"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-2.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t12.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t12",
+      "name_zh": "利用抛物线图像直读一元二次不等式 $ax^2+bx+c>0$ 或与直线比较解集",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t12.s1",
+        "j_math.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k6"
+      ],
+      "misconception_codes": [
+        "jm_quad_inter_x_delta_mix",
+        "jm_linear_ineq_graph_region",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_ineq_system"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-2.57}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t12.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t12",
+      "name_zh": "结合韦达定理求抛物线与 $x$ 轴截得线段长 $\\lvert x_1-x_2\\rvert=\\frac{\\sqrt{\\Delta}}{\\lvert a\\rvert}$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t12.s1",
+        "j_math.u11.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_vieta_sign_error",
+        "jm_quad_inter_x_delta_mix",
+        "jm_abs_neg_sign_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vieta_delta"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-2.44},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u11.t12.quad_ineq_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t13.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t13",
+      "name_zh": "矩形围栏/几何图形面积二次函数建模（务必先列自变量定义域）",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t11.s2",
+        "j_math.u11.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k7"
+      ],
+      "misconception_codes": [
+        "jm_quad_model_domain_ignore",
+        "jm_quad_interval_vertex",
+        "jm_word_rate_work_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_interval"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-2.31},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u11.t13.quad_fence_area"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t13.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t13",
+      "name_zh": "商品涨降价总利润最值建模（含限价区间顶点在区间外端点取最值）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t13.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k7"
+      ],
+      "misconception_codes": [
+        "jm_quad_model_domain_ignore",
+        "jm_quad_interval_vertex",
+        "jm_word_rate_work_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_interval"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t13.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t13",
+      "name_zh": "建坐标系求抛物线拱桥通航高度、投篮/喷泉落点与过关设计",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t10.s2",
+        "j_math.u11.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k7"
+      ],
+      "misconception_codes": [
+        "jm_quad_vertex_shift_opp",
+        "jm_quad_model_domain_ignore",
+        "jm_coord_axis_dist_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_vertex"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-2.18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u11.t13.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u11",
+      "topic_id": "j_math.u11.t13",
+      "name_zh": "二次函数代几压轴：铅垂高水平宽面积最值及等腰/直角/平行四边形存在性",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u11.t13.s2",
+        "j_math.u09.t02.s3",
+        "j_math.u10.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m4.k7"
+      ],
+      "misconception_codes": [
+        "jm_quad_exist_case_miss",
+        "jm_quad_interval_vertex",
+        "jm_coord_dist_midpoint_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_quad_interval"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":-2.05}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

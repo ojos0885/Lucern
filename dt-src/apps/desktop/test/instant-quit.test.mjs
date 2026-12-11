@@ -1,0 +1,230 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
+const desktopRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const attachedUrl = pathToFileURL(path.join(desktopRoot, 'src/attached.mjs')).href;
+
+const ELECTRON_MOCK_SOURCE = `
+import { EventEmitter } from 'node:events';
+const events = [];
+let flushResolve;
+const flushPromise = new Promise(r => { flushResolve = r; });
+const app = new EventEmitter();
+app.getAppPath = () => process.env.MOCK_DESKTOP_DIR;
+app.setName = () => {};
+app.setPath = () => {};
+app.setAppUserModelId = () => {};
+app.commandLine = { appendSwitch: () => {} };
+app.requestSingleInstanceLock = () => true;
+app.whenReady = () => Promise.resolve();
+app.quit = () => {
+  events.push('app.quit');
+  const ev = { defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+  app.emit('before-quit', ev);
+  events.push('before-quit-prevented:' + ev.defaultPrevented);
+};
+class BrowserWindow extends EventEmitter {
+  static getAllWindows() { return []; }
+  constructor(opts) {
+    super();
+    this._id = opts?.frame === false ? 'splash' : 'main';
+    this._destroyed = false;
+    this.webContents = new EventEmitter();
+    this.webContents.setWindowOpenHandler = () => {};
+    this.webContents.setBackgroundThrottling = () => {};
+    this.webContents.getURL = () => 'http://127.0.0.1:3782/chat';
+    this.webContents.session = { flushStorageData: () => session.defaultSession.flushStorageData() };
+  }
+  setMenu() {}
+  setOpacity() {}
+  setSkipTaskbar() {}
+  setIgnoreMouseEvents() {}
+  setBackgroundColor() {}
+  isVisible() { return true; }
+  isMinimized() { return false; }
+  isDestroyed() { return this._destroyed; }
+  loadFile() { return Promise.resolve(); }
+  loadURL() { return Promise.resolve(); }
+  hide() { events.push(this._id + '.hide'); }
+  show() {}
+  showInactive() {}
+  focus() {}
+  moveTop() {}
+  destroy() {
+    if (!this._destroyed) {
+      this._destroyed = true;
+      events.push(this._id + '.destroy');
+      this.emit('closed');
+    }
+  }
+}
+const session = {
+  defaultSession: {
+    setPermissionCheckHandler() {},
+    setPermissionRequestHandler() {},
+    fetch: async () => ({ ok: false }),
+    flushStorageData() {
+      events.push('flushStorageData.start');
+      return flushPromise.then(() => { events.push('flushStorageData.done'); });
+    },
+  },
+};
+const dialog = { showMessageBox: async () => ({ response: 1 }), showErrorBox: (_t, m) => events.push('errorBox:' + m) };
+const ipcMain = Object.assign(new EventEmitter(), { handle: () => {}, removeHandler: () => {} });
+const Menu = { setApplicationMenu: () => {}, buildFromTemplate: () => ({}) };
+const nativeTheme = { themeSource: 'system', shouldUseDarkColors: false };
+const powerMonitor = new EventEmitter();
+const screen = { getAllDisplays: () => [] };
+const shell = { openExternal: async () => {} };
+class WebContentsView extends EventEmitter {
+  constructor() { super(); this.webContents = new EventEmitter(); }
+  setBounds() {}
+}
+class Tray extends EventEmitter {
+  destroy() { events.push('tray.destroy'); }
+  setToolTip() {}
+  setContextMenu() {}
+}
+globalThis.__mockElectron = { app, events, flushResolve: () => flushResolve() };
+export { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, screen, session, shell, Tray, WebContentsView };
+`;
+
+const CHILD_PROCESS_MOCK_SOURCE = `
+import { EventEmitter } from 'node:events';
+export function execFile(_cmd, _args, _opts, cb) {
+  const callback = typeof _opts === 'function' ? _opts : cb;
+  if (typeof callback === 'function') {
+    callback(null, '"user","S-1-5-21-0-0-0-1000"\\n', '');
+  }
+}
+export function spawn(cmd, args) {
+  const op = args.find(a => a.startsWith('--'));
+  globalThis.__mockElectron.events.push('spawn:' + op);
+  const child = new EventEmitter();
+  child.stdin = { end: () => { globalThis.__mockElectron.events.push('serviceOwner.stdin.end'); } };
+  child.stdout = new EventEmitter();
+  child.stderr = new EventEmitter();
+  child.kill = () => {};
+  setTimeout(() => {
+    if (op === '--services') {
+      child.stdout.emit('data', JSON.stringify({
+        frontend: 3782, backend: 8001, splash: 3783,
+        url: 'http://127.0.0.1:3782/chat', native_probe: false,
+      }) + '\\n');
+    } else if (op === '--stop') {
+      if (process.env.MOCK_STOP_FAILS === '1') {
+        child.stderr.emit('data', 'stop failed');
+        child.emit('close', 1);
+      } else {
+        child.stdout.emit('data', JSON.stringify({ stopped: ['backend'] }));
+        child.emit('close', 0);
+      }
+    } else {
+      child.stdout.emit('data', '{}');
+      child.emit('close', 0);
+    }
+  }, 20);
+  return child;
+}
+`;
+
+async function runAttachedQuitScenario(tmpRoot, { stopFails = false } = {}) {
+  const homeDir = path.join(tmpRoot, 'home');
+  const desktopDir = path.join(homeDir, 'desktop');
+  await mkdir(desktopDir, { recursive: true });
+  await writeFile(path.join(desktopDir, 'splash.html'), '<html></html>', 'utf8');
+
+  const loaderPath = path.join(tmpRoot, 'loader.mjs');
+  const runnerPath = path.join(tmpRoot, 'runner.mjs');
+  await writeFile(
+    loaderPath,
+    [
+      `export async function resolve(specifier, context, nextResolve) {`,
+      `  if (specifier === 'electron') return { url: 'mock:electron', shortCircuit: true };`,
+      `  if (specifier === 'node:child_process') return { url: 'mock:child_process', shortCircuit: true };`,
+      `  return nextResolve(specifier, context);`,
+      `}`,
+      `export async function load(url, context, nextLoad) {`,
+      `  if (url === 'mock:electron') return { format: 'module', shortCircuit: true, source: ${JSON.stringify(ELECTRON_MOCK_SOURCE)} };`,
+      `  if (url === 'mock:child_process') return { format: 'module', shortCircuit: true, source: ${JSON.stringify(CHILD_PROCESS_MOCK_SOURCE)} };`,
+      `  return nextLoad(url, context);`,
+      `}`,
+    ].join('\n'),
+    'utf8',
+  );
+  await writeFile(
+    runnerPath,
+    [
+      `import { register } from 'node:module';`,
+      `register(${JSON.stringify(pathToFileURL(loaderPath).href)});`,
+      `await import(${JSON.stringify(attachedUrl)});`,
+      `await new Promise(r => setTimeout(r, 80));`,
+      `const t0 = Date.now();`,
+      `globalThis.__mockElectron.app.quit();`,
+      `const syncCount = globalThis.__mockElectron.events.length;`,
+      `const syncElapsedMs = Date.now() - t0;`,
+      `globalThis.__mockElectron.flushResolve();`,
+      `await new Promise(r => setTimeout(r, 80));`,
+      `console.log(JSON.stringify({ events: globalThis.__mockElectron.events, syncCount, syncElapsedMs }));`,
+    ].join('\n'),
+    'utf8',
+  );
+
+  const { stdout } = await execFileAsync(process.execPath, [runnerPath], {
+    env: {
+      ...process.env,
+      MOCK_DESKTOP_DIR: desktopDir,
+      MOCK_STOP_FAILS: stopFails ? '1' : '0',
+    },
+    timeout: 15000,
+  });
+  const parsed = JSON.parse(stdout.trim());
+  try {
+    const { readFileSync } = await import('node:fs');
+    parsed.restoreLog = readFileSync(path.join(homeDir, 'desktop-profile', 'restore.log'), 'utf8');
+  } catch {
+    parsed.restoreLog = '';
+  }
+  return parsed;
+}
+
+test('attached.mjs before-quit hides window, destroys splash synchronously, flushes storage, destroys renderer before --stop, and quits cleanly', async () => {
+  const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-attached-quit-'));
+  try {
+    const result = await runAttachedQuitScenario(tmpRoot, { stopFails: false });
+    const { events, syncCount, syncElapsedMs, restoreLog } = result;
+
+    assert.ok(syncElapsedMs < 50, `expected synchronous hide/dispose <50ms, got ${syncElapsedMs}ms`);
+    const syncEvents = events.slice(0, syncCount);
+    assert.ok(syncEvents.includes('main.hide'), `expected main.hide synchronously, got ${syncEvents}`);
+    assert.ok(syncEvents.includes('splash.destroy'), `expected splash.destroy synchronously, got ${syncEvents}`);
+    assert.ok(syncEvents.includes('before-quit-prevented:true'));
+
+    const idxFlushDone = events.indexOf('flushStorageData.done');
+    const idxMainDestroy = events.indexOf('main.destroy');
+    const idxStop = events.indexOf('spawn:--stop');
+    assert.ok(idxFlushDone >= 0 && idxMainDestroy > idxFlushDone, `expected main.destroy after flushStorageData.done: ${events} | log=${restoreLog}`);
+    assert.ok(idxStop > idxMainDestroy, `expected main.destroy BEFORE helper('--stop'): ${events} | log=${restoreLog}`);
+
+    assert.equal(events.at(-1), 'before-quit-prevented:false');
+  } finally {
+    await rm(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test('attached.mjs still completes quit cleanly when helper(--stop) fails after renderer destruction', async () => {
+  const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'lucern-attached-quit-fail-'));
+  try {
+    const result = await runAttachedQuitScenario(tmpRoot, { stopFails: true });
+    assert.equal(result.events.at(-1), 'before-quit-prevented:false');
+  } finally {
+    await rm(tmpRoot, { recursive: true, force: true });
+  }
+});

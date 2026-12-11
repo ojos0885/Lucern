@@ -1,0 +1,9 @@
+# Visualize capability status messages (Chinese)
+# Loaded by StatusI18n from the `status:` section.
+status:
+  analyzing: "正在分析可视化需求..."
+  generating: "正在生成可视化代码..."
+  llm_call_failed: "LLM 调用失败。"
+  tool_calling_disabled: "{target} 未启用工具调用，而可视化只能通过 submit_visualization 工具调用提交到画布。请在 设置 → 模型 → LLM → 能力 → 工具调用 中选择「已支持」。"
+  no_payload: "可视化智能体结束时没有产出有效的画布内容。推理模型可能在思考阶段就耗尽了大部分输出预算，导致 submit_visualization 调用还没写完就被截断。如果反复出现，请在 设置 → 能力 → 可视化 中调高「最大 token 数」。"
+  no_payload_tool_calling_disabled: "本次没有提交任何可视化：{target} 未启用工具调用，模型无法调用 submit_visualization。未声明支持工具调用的本地模型（LM Studio、Ollama、vLLM、llama.cpp）可走受限 JSON 兜底；如需完整画布工具调用，请在 设置 → 模型 → LLM → 能力 → 工具调用 中把该模型声明为「已支持」，然后重新生成。"

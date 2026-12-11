@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 2,
+  "title": "Design System: Lucern",
+  "extensions": {
+    "motion": {
+      "micro": {
+        "duration": "80ms"
+      },
+      "short": {
+        "duration": "120ms"
+      },
+      "medium": {
+        "duration": "200ms"
+      },
+      "long": {
+        "duration": "280ms"
+      }
+    },
+    "narrative": {
+      "northStar": "Inspect a passage, verify its source, and resume the same task."
+    },
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Burnt orange",
+        "canonical": "#a84b18"
+      }
+    }
+  },
+  "generatedAt": "2026-12-05T04:34:05.287Z"
+}

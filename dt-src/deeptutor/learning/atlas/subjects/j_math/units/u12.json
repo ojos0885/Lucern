@@ -1,0 +1,1524 @@
+{
+  "unit_id": "j_math.u12",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_math.u12.t01.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t01",
+      "name_zh": "旋转三要素（中心、方向、旋转角）与对应点到中心等距全等",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u06.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rot_center_angle_err",
+        "jm_cong_vertex_order_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"rotation","rot":45}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t01.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t01",
+      "name_zh": "网格中画图形旋转 $90^\\circ$ 后的图像及坐标绕原点转 $90^\\circ$ 规律",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t01.s1",
+        "j_math.u06.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rot_center_angle_err",
+        "jm_coord_sym_stat_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"rotation","rot":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t01.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t01",
+      "name_zh": "由对应点连线的中垂线交点反找旋转中心并求旋转角",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t01.s2",
+        "j_math.u06.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rot_center_angle_err",
+        "jm_perp_bisector_vs_midline",
+        "jm_coord_dist_midpoint_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"rotation","rot":75},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u12.t01.rotation_center"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t02.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t02",
+      "name_zh": "中心对称与中心对称图形辨析（与轴对称图形对比分类）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t01.s1",
+        "j_math.u06.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_central_vs_axial_sym_mix",
+        "jm_rot_center_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"rotation","rot":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t02.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t02",
+      "name_zh": "点 $(x,y)$ 关于原点对称 $(-x,-y)$ 及关于任意点中心对称计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t02.s1",
+        "j_math.u08.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_sym_stat_err",
+        "jm_central_vs_axial_sym_mix",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"rotation","rot":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t02.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t02",
+      "name_zh": "利用中心对称构造等分面积直线及图案对称设计",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t02.s2",
+        "j_math.u09.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_central_vs_axial_sym_mix",
+        "jm_coord_dist_midpoint_mix",
+        "jm_rot_center_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"rotation","rot":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t03.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t03",
+      "name_zh": "旋转视角统一重构双等边/双等腰直角“手拉手”全等证明",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t01.s1",
+        "j_math.u06.t11.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rot_center_angle_err",
+        "jm_cong_vertex_order_swap",
+        "jm_geom_angle_cong_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"rotation","rot":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t03.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t03",
+      "name_zh": "旋转 $90^\\circ/60^\\circ$ 解正方形 $45^\\circ$ 与 $120^\\circ$ 含 $60^\\circ$ 半角模型",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t03.s1",
+        "j_math.u09.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rot_center_angle_err",
+        "jm_cong_vertex_order_swap",
+        "jm_square_cond_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"rotation","rot":90}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t03.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t03",
+      "name_zh": "旋转 $60^\\circ$ 转化 $PA+PB+PC$ 最小值（费马点思想启蒙）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t03.s2",
+        "j_math.u08.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rot_center_angle_err",
+        "jm_shortest_path_same_side",
+        "jm_tri_side_ineq_eq_ok"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"rotation","rot":71},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u12.t03.fermat_point"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t04.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t04",
+      "name_zh": "圆的集合定义、弦/弧/圆心角概念及垂径定理“非直径弦”推论前提",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u06.t08.s2",
+        "j_math.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k3"
+      ],
+      "misconception_codes": [
+        "jm_chord_perp_bisect_cond",
+        "jm_circle_tangent_angle",
+        "jm_prop_converse_false_assump"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":4,"d":8.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t04.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t04",
+      "name_zh": "垂径定理 $R^2=d^2+(L/2)^2$ 构造直角三角形求半径/弦长/拱高",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t04.s1",
+        "j_math.u08.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k3"
+      ],
+      "misconception_codes": [
+        "jm_pythagoras_hyp_swap",
+        "jm_chord_perp_bisect_cond",
+        "jm_circle_tangent_angle"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":8,"d":13.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u12.t04.chord_perp_bisect"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t04.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t04",
+      "name_zh": "圆内两平行弦间距（圆心同侧/异侧双解）与过圆内定点最短弦",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k3"
+      ],
+      "misconception_codes": [
+        "jm_chord_perp_bisect_cond",
+        "jm_seg_point_order_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":7,"d":5.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t05.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t05",
+      "name_zh": "同圆等圆中弧、弦、圆心角互推及圆周角等于同弧圆心角一半",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t04.s1",
+        "j_math.u06.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k3"
+      ],
+      "misconception_codes": [
+        "jm_circle_tangent_angle",
+        "jm_chord_perp_bisect_cond",
+        "jm_geom_angle_cong_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":8,"d":10.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u12.t05.inscribed_angle_arc"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t05.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t05",
+      "name_zh": "直径所对圆周角 $90^\\circ$、圆内接四边形对角互补求角度与弦长",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k3"
+      ],
+      "misconception_codes": [
+        "jm_circle_tangent_angle",
+        "jm_comp_supp_swap",
+        "jm_chord_perp_bisect_cond"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":8,"d":7.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t05.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t05",
+      "name_zh": "同弦所对优弧与劣弧两互补圆周角双解讨论",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k3"
+      ],
+      "misconception_codes": [
+        "jm_circle_tangent_angle",
+        "jm_chord_perp_bisect_cond",
+        "jm_isosceles_case_split_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":8,"d":4.8},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u12.t05.major_minor_arc"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t06.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t06",
+      "name_zh": "点与圆三种位置关系（$d$ 与 $r$ 比较）与不共线三点确定唯一圆",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t04.s1",
+        "j_math.u06.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_perp_bisector_vs_midline",
+        "jm_chord_perp_bisect_cond"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":7,"d":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t06.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t06",
+      "name_zh": "尺规过三点作圆、求直角/等腰三角形外接圆半径与反证法入门",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t06.s1",
+        "j_math.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_perp_bisector_vs_midline",
+        "jm_prop_converse_false_assump"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":7,"d":3.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u12.t06.circumcircle_3pt"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t06.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t06",
+      "name_zh": "坐标系中找破损圆弧圆心坐标并求外接圆半径",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t06.s2",
+        "j_math.u08.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_dist_midpoint_mix",
+        "jm_perp_bisector_vs_midline",
+        "jm_pythagoras_hyp_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_pythagoras"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":8,"d":5.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t07.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t07",
+      "name_zh": "直线与圆位置关系判别（$d$ 与 $r$）及切线性质“见切点连半径得垂直”",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t05.s2",
+        "j_math.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k4"
+      ],
+      "misconception_codes": [
+        "jm_tangent_proof_method_mix",
+        "jm_circle_tangent_angle",
+        "jm_perp_dist_seg_vs_len"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":7,"d":9.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t07.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t07",
+      "name_zh": "切线判定双方法证明（有交点连半径证垂直 vs 无交点作垂直证等于半径）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k4"
+      ],
+      "misconception_codes": [
+        "jm_tangent_proof_method_mix",
+        "jm_circle_tangent_angle",
+        "jm_angle_bisector_perp_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":6,"d":6.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t07.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t07",
+      "name_zh": "切线长定理求角/周长转化及切线与勾股定理综合求半径（2022 课标 `*` 选学，`optional_in_2022_std: true`）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t07.s2",
+        "j_math.u08.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k4"
+      ],
+      "misconception_codes": [
+        "jm_circle_tangent_angle",
+        "jm_tangent_proof_method_mix",
+        "jm_chord_perp_bisect_cond"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":6,"d":5.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u12.t07.power_of_point"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t07.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t07",
+      "name_zh": "动态圆平移/伸缩与直线或线段相切临界半径分类",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t07.s2",
+        "j_math.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k4"
+      ],
+      "misconception_codes": [
+        "jm_tangent_proof_method_mix",
+        "jm_perp_dist_seg_vs_len",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":6,"d":7.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t08.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t08",
+      "name_zh": "尺规作三角形内切圆（双角平分线定内心、过内心作垂线定半径，2022 课标必作）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t07.s2",
+        "j_math.u06.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_angle_bisector_perp_miss",
+        "jm_tangent_proof_method_mix",
+        "jm_perp_dist_seg_vs_len"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":4,"d":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t08.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t08",
+      "name_zh": "三角形内切圆面积法半径 $r=\\frac{2S}{a+b+c}$ 与直角三角形 $r=\\frac{a+b-c}{2}$ 计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t08.s1",
+        "j_math.u12.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_angle_bisector_perp_miss",
+        "jm_tangent_proof_method_mix",
+        "jm_pythagoras_hyp_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":7,"d":7.2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u12.t08.incircle_area"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t08.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t08",
+      "name_zh": "尺规过圆外一点作圆的切线（以 $OP$ 为直径作圆原理，2022 课标新增 `*` 选学，`optional_in_2022_std: true`）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t07.s2",
+        "j_math.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_tangent_proof_method_mix",
+        "jm_circle_tangent_angle",
+        "jm_perp_bisector_vs_midline"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":4,"d":6.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t08.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t08",
+      "name_zh": "隐圆识别（定点定长、定弦定直角 $90^\\circ$、对角互补四点共圆）求动点最值",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t05.s2",
+        "j_math.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_circle_tangent_angle",
+        "jm_shortest_path_same_side",
+        "jm_chord_perp_bisect_cond"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":4,"d":5.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u12.apollonius_circle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t09.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t09",
+      "name_zh": "圆内接正多边形中心角 $\\frac{360^\\circ}{n}$、内角与边心距直角三角形拆解",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t05.s1",
+        "j_math.u06.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k5"
+      ],
+      "misconception_codes": [
+        "jm_circle_tangent_angle",
+        "jm_poly_int_angle_n_err",
+        "jm_rot_center_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":7,"d":10.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t09.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t09",
+      "name_zh": "计算正三角形、正方形、正六边形的边长、边心距、周长与面积",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t09.s1",
+        "j_math.u08.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k5"
+      ],
+      "misconception_codes": [
+        "jm_circle_tangent_angle",
+        "jm_pythagoras_hyp_swap",
+        "jm_radical_not_simplest"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":4,"d":7.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t09.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t09",
+      "name_zh": "尺规作圆内接正方形与正六边形及正多边形对称旋转规律",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t09.s2",
+        "j_math.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k5"
+      ],
+      "misconception_codes": [
+        "jm_rot_center_angle_err",
+        "jm_circle_tangent_angle",
+        "jm_perp_bisector_vs_midline"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":7,"d":4.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t10.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t10",
+      "name_zh": "弧长公式 $l=\\frac{n\\pi R}{180}$ 与扇形面积 $S=\\frac{n\\pi R^2}{360}=\\frac{1}{2}lR$ 区分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k6"
+      ],
+      "misconception_codes": [
+        "jm_sector_arc_cone_confuse",
+        "jm_circle_tangent_angle",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":10,"d":5.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u12.t10.sector_arc_area"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t10.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t10",
+      "name_zh": "割补法、等积旋转/平移法求弓形与圆内不规则阴影面积",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t10.s1",
+        "j_math.u08.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k6"
+      ],
+      "misconception_codes": [
+        "jm_sector_arc_cone_confuse",
+        "jm_circle_tangent_angle",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":10,"d":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t10.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t10",
+      "name_zh": "圆锥侧面展开（底周长 $2\\pi r=$ 展开弧长、母线 $l=$ 扇形半径）算侧面积与最短爬行",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t10.s2",
+        "j_math.u08.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k6"
+      ],
+      "misconception_codes": [
+        "jm_sector_arc_cone_confuse",
+        "jm_shortest_path_same_side",
+        "jm_circle_tangent_angle"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_circle_tangent_v1",
+        "default_params": {"radius":5,"d":5.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t11.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t11",
+      "name_zh": "必然事件、不可能事件、随机事件判别与概率范围 $0\\le P(A)\\le 1$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u05.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_prob_freq_vs_theory",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":6,"title_zh":"必然事件、不可能事件、随机事件判别与概率范围 0≤ P(A)≤ 1"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t11.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t11",
+      "name_zh": "单步古典等可能事件概率与几何区域面积比概率计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t11.s1",
+        "j_math.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_prob_freq_vs_theory",
+        "jm_prob_replace_vs_noreplace"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":5,"title_zh":"单步古典等可能事件概率与几何区域面积比概率计算"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t11.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t11",
+      "name_zh": "区分大量重复试验频率与理论概率并用稳定频率估计池塘鱼数/黑球数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t11.s2",
+        "j_math.u05.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_prob_freq_vs_theory",
+        "jm_stat_sample_bias_size"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":3,"title_zh":"区分大量重复试验频率与理论概率并用稳定频率估计池塘鱼数/黑球数"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t12.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t12",
+      "name_zh": "辨析有放回与不放回（或一次摸两球）等可能结果总数差异",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m8.k4"
+      ],
+      "misconception_codes": [
+        "jm_prob_replace_vs_noreplace",
+        "jm_prob_freq_vs_theory"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":5,"title_zh":"辨析有放回与不放回（或一次摸两球）等可能结果总数差异"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t12.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t12",
+      "name_zh": "用列表法（两步）与树状图法（两步/三步）求精确分数概率",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m8.k4"
+      ],
+      "misconception_codes": [
+        "jm_prob_replace_vs_noreplace",
+        "jm_prob_freq_vs_theory"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":3,"title_zh":"用列表法（两步）与树状图法（两步/三步）求精确分数概率"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u12.t12.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u12",
+      "topic_id": "j_math.u12.t12",
+      "name_zh": "结合概率计算评判游戏规则公平性并修改转盘/抽签使其公平",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u12.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m8.k4"
+      ],
+      "misconception_codes": [
+        "jm_prob_replace_vs_noreplace",
+        "jm_prob_freq_vs_theory"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":6,"title_zh":"结合概率计算评判游戏规则公平性并修改转盘/抽签使其公平"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

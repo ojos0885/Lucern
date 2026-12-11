@@ -1,0 +1,1484 @@
+{
+  "unit_id": "u_calc.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_calc.u04.t01.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t01",
+      "name_zh": "原函数概念、$+C$ 几何曲线族与连续必有原函数（跳跃间断无原函数反例）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k1"
+      ],
+      "misconception_codes": [
+        "uc_indef_const_c_missing",
+        "uc_discontinuity_type_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_antideriv_const"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"family","x":1.6,"c":0.0,"dx":0.42}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t01.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t01",
+      "name_zh": "微分与不定积分互逆恒等式（$d\\int fdx$ vs $\\int dF$ 常数差异）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_indef_const_c_missing",
+        "uc_diff_invariance_misuse",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_antideriv_const"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"family","x":1.6,"c":0.0,"dx":0.28}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t01.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t01",
+      "name_zh": "分段连续函数求全局原函数（分段点连续衔接定唯一常数）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t01.s1",
+        "u_calc.u01.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_indef_const_c_missing",
+        "uc_discontinuity_type_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_antideriv_const"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"family","x":2.2,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t02.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t02",
+      "name_zh": "18 条核心基本积分公式表（含 $\\ln\\lvert x\\rvert$、$\\arctan$、$\\arcsin$、$\\sec^2$）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t01.s1",
+        "u_calc.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k7"
+      ],
+      "misconception_codes": [
+        "uc_indef_const_c_missing",
+        "uc_antideriv_abs_ln_miss",
+        "uc_integral_table_arctan_ln"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_antideriv_const"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.2,"c":0.0,"dx":0.51}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t02.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t02",
+      "name_zh": "线性拆分、多项式拆项与三角恒等降幂直接积分",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k1"
+      ],
+      "misconception_codes": [
+        "uc_indef_const_c_missing",
+        "coefficient_dropped",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_antideriv_const"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.5,"dx":0.28}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t02.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t02",
+      "name_zh": "区分 $\\int\\frac{dx}{x^2+a^2}$ 与 $\\int\\frac{dx}{x^2-a^2}$ 及配方直接套表",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_integral_table_arctan_ln",
+        "uc_antideriv_abs_ln_miss",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_antideriv_const"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":2.2,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t03.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t03",
+      "name_zh": "凑微分本质（链式求导逆运算 $f(\\varphi(x))\\varphi'(x)dx=f(u)du$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t02.s2",
+        "u_calc.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "coefficient_dropped",
+        "uc_indef_const_c_missing",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_du_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.0,"dx":0.42}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t03.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t03",
+      "name_zh": "线性内层 $ax+b$ 与幂/指/对/反三角复合凑微分标准计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k2"
+      ],
+      "misconception_codes": [
+        "coefficient_dropped",
+        "uc_indef_const_c_missing",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_du_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.5,"dx":0.33}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t03.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t03",
+      "name_zh": "$\\int \\frac{f'(x)}{f(x)}dx=\\ln\\lvert f(x)\\rvert+C$ 与常见对数型凑微",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_antideriv_abs_ln_miss",
+        "coefficient_dropped",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_du_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.5,"dx":0.46}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t03.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t03",
+      "name_zh": "分子分母同除/拆凑（如 $\\int \\frac{dx}{e^x+1}, \\int \\frac{x\\,dx}{x^4+1}$）技巧",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "coefficient_dropped",
+        "uc_integral_table_arctan_ln",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_du_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.2,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t04.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t04",
+      "name_zh": "$\\int \\sin^m x\\cos^n x\\,dx$ 奇次凑微与偶次倍角降幂策略",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "trig_function_swap",
+        "coefficient_dropped",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_du_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.25,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t04.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t04",
+      "name_zh": "$\\int \\tan^n x,\\ \\sec^n x$（含 $\\int\\sec x\\,dx=\\ln\\lvert\\sec x+\\tan x\\rvert+C$）凑微",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k2"
+      ],
+      "misconception_codes": [
+        "uc_antideriv_abs_ln_miss",
+        "trig_function_swap",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_du_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":2.2,"dx":0.4,"c":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t04.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t04",
+      "name_zh": "二次分母 $\\int\\frac{Ax+B}{ax^2+bx+c}dx$ 拆成导数对数项+配方反正切项",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t03.s3",
+        "u_calc.u04.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_integral_table_arctan_ln",
+        "coefficient_dropped",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_du_scaling"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":2.2,"dx":0.4,"c":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t05.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t05",
+      "name_zh": "三种根式（$\\sqrt{a^2-x^2},\\sqrt{a^2+x^2},\\sqrt{x^2-a^2}$）三角代换匹配与去根号正负区间",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t04.s1",
+        "h_math.u04.t03.s2",
+        "h_math.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_calc.u04.t05.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u04.t03.s2",
+          "legacy_v1_hint": "h_math.m4.k2, h_math.m4.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "同角三角平方关系与象限正负判定"
+        },
+        {
+          "source_kc_id": "u_calc.u04.t05.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u04.t07.s2",
+          "legacy_v1_hint": "h_math.m4.k2, h_math.m4.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "同角三角平方关系与象限正负判定"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_subst_sqrt_quad_sign",
+        "uc_trig_subst_back_var",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_trig_subst"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.0,"dx":0.37}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t05.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t05",
+      "name_zh": "三角代换完整执行（$dx=\\psi'(t)dt$、积分并借直角三角形回代 $x$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k3"
+      ],
+      "misconception_codes": [
+        "uc_trig_subst_back_var",
+        "uc_indef_const_c_missing",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_trig_subst"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.5,"dx":0.15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t05.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t05",
+      "name_zh": "含一般二次根式 $\\sqrt{ax^2+bx+c}$ 先配方再三角代换",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_subst_sqrt_quad_sign",
+        "uc_trig_subst_back_var",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_trig_subst"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.3,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t05.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t05",
+      "name_zh": "$\\int\\frac{dx}{\\sqrt{x^2\\pm a^2}}=\\ln\\lvert x+\\sqrt{x^2\\pm a^2}\\rvert+C$ 推导与公式表联动",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_antideriv_abs_ln_miss",
+        "uc_trig_subst_back_var",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_trig_subst"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.2,"dx":0.4,"c":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t06.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t06",
+      "name_zh": "简单根式 $\\sqrt[n]{ax+b}$ 与分式根式整体令 $t$ 去根号回代",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_trig_subst_back_var",
+        "coefficient_dropped",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_trig_subst"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.35,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t06.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t06",
+      "name_zh": "分母高次幂积 $\\int \\frac{dx}{x\\sqrt{x^2+a^2}}$ 等倒代换 $x=1/t$ 降次",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k3"
+      ],
+      "misconception_codes": [
+        "uc_trig_subst_back_var",
+        "uc_subst_sqrt_quad_sign",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_trig_subst"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.25,"dx":0.4,"c":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t06.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t06",
+      "name_zh": "指数无理式（如 $\\sqrt{e^x-1}$）整体根式代换综合求解",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_trig_subst_back_var",
+        "uc_integral_table_arctan_ln",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_trig_subst"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":2.2,"dx":0.4,"c":-0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t07.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t07",
+      "name_zh": "分部积分公式 $\\int u\\,dv=uv-\\int v\\,du$ 与“反对幂指三”选 $u$ 策略",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ibp_sign_or_uv_swap",
+        "uc_indef_const_c_missing",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ibp_identity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":1.6,"c":0.0,"dx":0.37}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t07.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t07",
+      "name_zh": "单次与连续分部积分（$x^k e^{ax}, x^k\\sin ax, x^k\\ln x, \\arctan x$）标准计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k4"
+      ],
+      "misconception_codes": [
+        "uc_ibp_sign_or_uv_swap",
+        "coefficient_dropped",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ibp_identity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":1.6,"c":0.5,"dx":0.42}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t07.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t07",
+      "name_zh": "表格法快速执行高次多项式×指/三角连续分部（正负交替防漏括号）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ibp_sign_or_uv_swap",
+        "trig_function_swap",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ibp_identity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":2.2,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t07.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t07",
+      "name_zh": "先换元后分部（如 $\\int e^{\\sqrt{x}}dx, \\int \\cos(\\ln x)dx$）两步联用",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t07.s2",
+        "u_calc.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ibp_sign_or_uv_swap",
+        "uc_trig_subst_back_var",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ibp_identity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":2.2,"dx":0.4,"c":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t08.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t08",
+      "name_zh": "$\\int e^{ax}\\sin bx\\,dx$ 与 $\\int e^{ax}\\cos bx\\,dx$ 两次同向分部移项求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ibp_cyclic_move_sign",
+        "uc_ibp_sign_or_uv_swap",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ibp_identity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":0.2,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t08.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t08",
+      "name_zh": "$\\int \\sec^3 x\\,dx$ 与 $\\int\\sqrt{a^2-x^2}dx$ 循环移项解方程积分",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k4"
+      ],
+      "misconception_codes": [
+        "uc_ibp_cyclic_move_sign",
+        "uc_antideriv_abs_ln_miss",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ibp_identity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.4,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t08.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t08",
+      "name_zh": "利用分部积分建立 $I_n=\\int \\frac{dx}{(x^2+a^2)^n}$ 等降幂递推关系",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ibp_cyclic_move_sign",
+        "coefficient_dropped",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ibp_identity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":2.5,"dx":0.4,"c":-0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t09.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t09",
+      "name_zh": "真/假有理分式判别与假分式多项式长除降次",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k5"
+      ],
+      "misconception_codes": [
+        "uc_partial_frac_deg_err",
+        "uc_indef_const_c_missing",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_frac"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.2,"c":0.5,"dx":0.28}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t09.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t09",
+      "name_zh": "相异一次因式与重因式 $(x-a)^k$ 部分分式留数/待定系数拆解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t09.s1",
+        "u_calc.u04.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k5"
+      ],
+      "misconception_codes": [
+        "uc_partial_frac_deg_err",
+        "uc_antideriv_abs_ln_miss",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_frac"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.5,"dx":0.42}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t09.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t09",
+      "name_zh": "含不可约二次因式 $x^2+px+q$ 拆为 $\\frac{Ax+B}{x^2+px+q}$ 完整积分",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t09.s2",
+        "u_calc.u04.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k5"
+      ],
+      "misconception_codes": [
+        "uc_partial_frac_irred_quad",
+        "uc_integral_table_arctan_ln",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_frac"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.45,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t09.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t09",
+      "name_zh": "巧拆法（消元配凑免解大方程组）与有理函数积分综合验算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_partial_frac_deg_err",
+        "uc_partial_frac_irred_quad",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_frac"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.2,"dx":0.4,"c":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t10.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t10",
+      "name_zh": "万能代换 $t=\\tan(x/2)$ 三式转换与优先判别奇偶简捷换元",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t09.s2",
+        "u_calc.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k6"
+      ],
+      "misconception_codes": [
+        "uc_trig_subst_back_var",
+        "coefficient_dropped",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_trig_subst"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":0.25,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t10.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t10",
+      "name_zh": "线性分式无理式 $\\sqrt[n]{\\frac{ax+b}{cx+d}}$ 换元化有理积分",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t10.s1",
+        "u_calc.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k6"
+      ],
+      "misconception_codes": [
+        "uc_trig_subst_back_var",
+        "uc_partial_frac_deg_err",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_trig_subst"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":0.2,"dx":0.4,"c":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u04.t10.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u04",
+      "topic_id": "u_calc.u04.t10",
+      "name_zh": "混合结构不定积分决策路由与求导逆向自证闭环",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u04.t07.s2",
+        "u_calc.u04.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m5.k7"
+      ],
+      "misconception_codes": [
+        "uc_indef_const_c_missing",
+        "uc_ibp_sign_or_uv_swap",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_antideriv_const"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"family","x":2.2,"dx":0.4,"c":-0.5}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

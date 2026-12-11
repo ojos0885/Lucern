@@ -1,0 +1,4223 @@
+{
+  "schema_version": "curriculum_plan_v1",
+  "subject_id": "h_chem",
+  "discipline_family": "chemistry",
+  "grade_band": "high_school",
+  "name_zh": "高中化学",
+  "name_en": "High School Chemistry",
+  "symbol_preset": "chemistry",
+  "default_verifier_plugin": "chemistry",
+  "official_standard_ref": {
+    "document": "普通高中化学课程标准（2017年版2020年修订）",
+    "issuing_authority": "中华人民共和国教育部",
+    "year": 2020,
+    "band": "高中（必修+选择性必修）"
+  },
+  "edition_aliases": [
+    "人教版(PEP 2019)",
+    "鲁科版",
+    "苏教版"
+  ],
+  "curriculum_spine_zh": "物质分类离子氧化还原与物质的量 → 钠氯铁铝周期律硫氮 → 必修能量速率有机与可持续发展 → 选必热力学平衡水溶液电化学 → 选必量子结构晶体有机合成与化工实验",
+  "semesters": [
+    {
+      "semester_id": "sem_1",
+      "order": 1,
+      "name_zh": "必修第一册"
+    },
+    {
+      "semester_id": "sem_2",
+      "order": 2,
+      "name_zh": "必修第二册"
+    },
+    {
+      "semester_id": "sem_3",
+      "order": 3,
+      "name_zh": "选择性必修第一册"
+    },
+    {
+      "semester_id": "sem_4",
+      "order": 4,
+      "name_zh": "选择性必修第二册"
+    },
+    {
+      "semester_id": "sem_5",
+      "order": 5,
+      "name_zh": "选择性必修第三册+综合"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "h_chem.u01",
+      "module_id": "h_chem.u01",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 1,
+      "name_zh": "物质分类、离子反应与氧化还原反应",
+      "core_literacy_goals_zh": [
+        "建立“分类观—微粒观—守恒观”三大高中化学入门支柱",
+        "实现从初中“分子方程式”到高中“离子实质 + 电子转移 + 氧化还原离子共存整合”的思维跃迁"
+      ],
+      "prereq_units": [],
+      "successor_units": [
+        "h_chem.u02",
+        "h_chem.u03",
+        "h_chem.u04",
+        "h_chem.u05",
+        "h_chem.u07",
+        "h_chem.u08",
+        "h_chem.u10",
+        "h_chem.u13"
+      ],
+      "core_problem_models_zh": [
+        "① 胶体丁达尔与分散质粒子径判断",
+        "② 电解质自身电离判别矩阵",
+        "③ 强弱电解质拆写 + 原子/净电荷双守恒离子方程式",
+        "④ “以少定多”酸式盐与碱定量反应",
+        "⑤ 复分解与酸式盐隐含条件离子共存（`t07`）",
+        "⑥ 氧化还原双/单线桥、强弱排序先后反应与陌生介质（$\\text{H}^+/\\text{OH}^-/\\text{H}_2\\text{O}$）配平（`t08–t10`）",
+        "⑦ 氧化还原型离子共存与多步竞争反应整合（`t11`，置于 `t10` 之后严格顺承 `u01.t09.s1`）"
+      ],
+      "misconception_alerts": [
+        "hc_pure_mixture_allotrope_err",
+        "hc_colloid_essence_err",
+        "hc_oxide_class_cross_err",
+        "hc_electrolyte_self_ion",
+        "hc_weak_electrolyte_split",
+        "hc_charge_not_balanced",
+        "hc_acid_salt_ratio_err",
+        "hc_ion_coexist_hidden_err",
+        "hc_ox_state_assign_err",
+        "hc_oxidant_reductant_swap",
+        "hc_redox_e_not_balanced",
+        "hc_disprop_e_count_err",
+        "hc_redox_medium_pad_err"
+      ],
+      "mandatory_experiments": [],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u01.t01.s2",
+          "h_chem.u01.t02.s1",
+          "h_chem.u01.t03.s1",
+          "h_chem.u01.t03.s2",
+          "h_chem.u01.t04.s1",
+          "h_chem.u01.t04.s2",
+          "h_chem.u01.t05.s1",
+          "h_chem.u01.t05.s2",
+          "h_chem.u01.t06.s1",
+          "h_chem.u01.t07.s1",
+          "h_chem.u01.t08.s1",
+          "h_chem.u01.t08.s2",
+          "h_chem.u01.t08.s3",
+          "h_chem.u01.t09.s1",
+          "h_chem.u01.t10.s1"
+        ],
+        "B": [
+          "h_chem.u01.t01.s1",
+          "h_chem.u01.t01.s3",
+          "h_chem.u01.t02.s2",
+          "h_chem.u01.t03.s3",
+          "h_chem.u01.t04.s3",
+          "h_chem.u01.t05.s3",
+          "h_chem.u01.t05.s4",
+          "h_chem.u01.t06.s2",
+          "h_chem.u01.t07.s2",
+          "h_chem.u01.t07.s3",
+          "h_chem.u01.t08.s4",
+          "h_chem.u01.t09.s2",
+          "h_chem.u01.t10.s2",
+          "h_chem.u01.t11.s1"
+        ],
+        "C": [
+          "h_chem.u01.t02.s3",
+          "h_chem.u01.t06.s3",
+          "h_chem.u01.t09.s3",
+          "h_chem.u01.t10.s3",
+          "h_chem.u01.t10.s4",
+          "h_chem.u01.t11.s2",
+          "h_chem.u01.t11.s3"
+        ]
+      },
+      "recommended_hours": 4.5667,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u01.t01",
+          "title_zh": "物质的分类、分散系与胶体",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u01.t02",
+          "title_zh": "物质的转化规律与氧化物分类",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u01.t03",
+          "title_zh": "电解质、非电解质与电离方程式",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u01.t04",
+          "title_zh": "强弱电解质与溶解性拆写基础",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u01.t05",
+          "title_zh": "离子方程式书写与原子电荷双守恒",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u01.t06",
+          "title_zh": "与量有关的酸式盐及多步离子方程式",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u01.t07",
+          "title_zh": "复分解型离子大量共存与隐含酸碱/颜色条件",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u01.t08",
+          "title_zh": "氧化还原反应本质、化合价标定与双单线桥",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u01.t09",
+          "title_zh": "氧化剂还原性强弱比较与反应先后顺序",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u01.t10",
+          "title_zh": "得失电子守恒配平、歧化归中与陌生氧化还原",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u01.t11",
+          "title_zh": "氧化还原型离子共存与多步竞争反应整合",
+          "est_minutes": 25,
+          "tier": "C"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u01.t01",
+          "unit_id": "h_chem.u01",
+          "title_zh": "物质的分类、分散系与胶体",
+          "textbook_section": "必修一 §1.1",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u01.t01.s1",
+            "h_chem.u01.t01.s2",
+            "h_chem.u01.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u01.t02",
+          "unit_id": "h_chem.u01",
+          "title_zh": "物质的转化规律与氧化物分类",
+          "textbook_section": "必修一 §1.1",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u01.t02.s1",
+            "h_chem.u01.t02.s2",
+            "h_chem.u01.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u01.t03",
+          "unit_id": "h_chem.u01",
+          "title_zh": "电解质、非电解质与电离方程式",
+          "textbook_section": "必修一 §1.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m2.k1"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u01.t03.s1",
+            "h_chem.u01.t03.s2",
+            "h_chem.u01.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u01.t04",
+          "unit_id": "h_chem.u01",
+          "title_zh": "强弱电解质与溶解性拆写基础",
+          "textbook_section": "必修一 §1.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m2.k2"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u01.t04.s1",
+            "h_chem.u01.t04.s2",
+            "h_chem.u01.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u01.t05",
+          "unit_id": "h_chem.u01",
+          "title_zh": "离子方程式书写与原子电荷双守恒",
+          "textbook_section": "必修一 §1.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m2.k3",
+            "h_chem.m2.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u01.t05.s1",
+            "h_chem.u01.t05.s2",
+            "h_chem.u01.t05.s3",
+            "h_chem.u01.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u01.t06",
+          "unit_id": "h_chem.u01",
+          "title_zh": "与量有关的酸式盐及多步离子方程式",
+          "textbook_section": "必修一 §1.2 拓展",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m2.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u01.t06.s1",
+            "h_chem.u01.t06.s2",
+            "h_chem.u01.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u01.t07",
+          "unit_id": "h_chem.u01",
+          "title_zh": "复分解型离子大量共存与隐含酸碱/颜色条件",
+          "textbook_section": "必修一 §1.2 拓展",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m2.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u01.t07.s1",
+            "h_chem.u01.t07.s2",
+            "h_chem.u01.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u01.t08",
+          "unit_id": "h_chem.u01",
+          "title_zh": "氧化还原反应本质、化合价标定与双单线桥",
+          "textbook_section": "必修一 §1.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m3.k1",
+            "h_chem.m3.k2",
+            "h_chem.m3.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u01.t08.s1",
+            "h_chem.u01.t08.s2",
+            "h_chem.u01.t08.s3",
+            "h_chem.u01.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u01.t09",
+          "unit_id": "h_chem.u01",
+          "title_zh": "氧化剂还原性强弱比较与反应先后顺序",
+          "textbook_section": "必修一 §1.3",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m3.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u01.t09.s1",
+            "h_chem.u01.t09.s2",
+            "h_chem.u01.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u01.t10",
+          "unit_id": "h_chem.u01",
+          "title_zh": "得失电子守恒配平、歧化归中与陌生氧化还原",
+          "textbook_section": "必修一 §1.3 深化",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m3.k4",
+            "h_chem.m3.k6",
+            "h_chem.m3.k7"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u01.t10.s1",
+            "h_chem.u01.t10.s2",
+            "h_chem.u01.t10.s3",
+            "h_chem.u01.t10.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u01.t11",
+          "unit_id": "h_chem.u01",
+          "title_zh": "氧化还原型离子共存与多步竞争反应整合",
+          "textbook_section": "必修一 Ch.1 综合",
+          "est_minutes": 25,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m2.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u01.t11.s1",
+            "h_chem.u01.t11.s2",
+            "h_chem.u01.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u02",
+      "module_id": "h_chem.u02",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 2,
+      "name_zh": "钠、氯及其化合物与物质的量定量体系",
+      "core_literacy_goals_zh": [
+        "构建高中第一个核心金属（$\\text{Na}$）与非金属（$\\text{Cl}$）的“价—类”二维网络",
+        "以“物质的量 $n$”为核心桥梁打通宏观质量/体积/浓度与微观粒子数（$N_A$）的定量计算体系"
+      ],
+      "prereq_units": [
+        "h_chem.u01"
+      ],
+      "successor_units": [
+        "h_chem.u03",
+        "h_chem.u04",
+        "h_chem.u05",
+        "h_chem.u06",
+        "h_chem.u07",
+        "h_chem.u08",
+        "h_chem.u09",
+        "h_chem.u10",
+        "h_chem.u11",
+        "h_chem.u13"
+      ],
+      "core_problem_models_zh": [
+        "① $\\text{Na}_2\\text{O}_2$ 与 $\\text{H}_2\\text{O}/\\text{CO}_2$ 歧化电子转移及“固体增重 = $\\text{H}_2/\\text{CO}$”差量法",
+        "② $\\text{Na}_2\\text{CO}_3/\\text{NaHCO}_3$ 盐酸互滴图像比例",
+        "③ 氯水多重微粒与漂白粉失效",
+        "④ $\\text{MnO}_2+\\text{浓HCl}$ 制 $\\text{Cl}_2$ 的饱和食盐水→浓硫酸→$\\text{NaOH}$ 净化链（`hc_exp_gas_purify_order` 最早必修锚点）",
+        "⑤ 阿伏伽德罗常数 $N_A$ 六大陷阱",
+        "⑥ 容量瓶配液俯仰视误差与过量反应 $n/\\nu$ 比对"
+      ],
+      "misconception_alerts": [
+        "hc_na2o2_fe_al_stoich",
+        "hc_na2co3_nahco3_drop_err",
+        "hc_cl2_water_bleach_err",
+        "hc_exp_gas_purify_order",
+        "hc_ion_test_order_interfere",
+        "hc_molar_mass_na_unit",
+        "hc_mole_micro_scope_err",
+        "hc_stp_224_non_gas",
+        "hc_avogadro_tp_cond_miss",
+        "hc_conc_dilute_vol_mix",
+        "hc_volumetric_flask_err",
+        "hc_atom_not_balanced",
+        "hc_limiting_reagent_miss"
+      ],
+      "mandatory_experiments": [
+        "必修必做实验 #01：配制一定物质的量浓度的溶液（u02.t08（s2, s3））"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u02.t01.s2",
+          "h_chem.u02.t02.s1",
+          "h_chem.u02.t02.s2",
+          "h_chem.u02.t03.s1",
+          "h_chem.u02.t04.s1",
+          "h_chem.u02.t04.s2",
+          "h_chem.u02.t04.s3",
+          "h_chem.u02.t05.s1",
+          "h_chem.u02.t05.s2",
+          "h_chem.u02.t06.s1",
+          "h_chem.u02.t06.s2",
+          "h_chem.u02.t07.s1",
+          "h_chem.u02.t08.s1",
+          "h_chem.u02.t08.s2",
+          "h_chem.u02.t09.s1",
+          "h_chem.u02.t09.s2"
+        ],
+        "B": [
+          "h_chem.u02.t01.s1",
+          "h_chem.u02.t01.s3",
+          "h_chem.u02.t02.s3",
+          "h_chem.u02.t03.s2",
+          "h_chem.u02.t03.s3",
+          "h_chem.u02.t05.s3",
+          "h_chem.u02.t06.s3",
+          "h_chem.u02.t07.s2",
+          "h_chem.u02.t07.s3",
+          "h_chem.u02.t08.s3",
+          "h_chem.u02.t09.s3",
+          "h_chem.u02.t10.s1"
+        ],
+        "C": [
+          "h_chem.u02.t02.s4",
+          "h_chem.u02.t03.s4",
+          "h_chem.u02.t04.s4",
+          "h_chem.u02.t10.s2",
+          "h_chem.u02.t10.s3"
+        ]
+      },
+      "recommended_hours": 4.2,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u02.t01",
+          "title_zh": "钠单质的性质、保存与实验现象分析",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u02.t02",
+          "title_zh": "氧化钠与过氧化钠（$\\text{Na}_2\\text{O}_2$ 歧化与定量关系）",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u02.t03",
+          "title_zh": "碳酸钠与碳酸氢钠性质对比、鉴别与互滴曲线",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u02.t04",
+          "title_zh": "氯气的性质、氯水多重成分与漂白剂制备",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u02.t05",
+          "title_zh": "氯气的实验室制备、除杂干燥与尾气处理",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u02.t06",
+          "title_zh": "物质的量、摩尔质量与阿伏伽德罗常数 $N_A$ 陷阱",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u02.t07",
+          "title_zh": "气体摩尔体积 $22.4\\text{ L/mol}$ 双条件与阿伏伽德罗推论",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u02.t08",
+          "title_zh": "物质的量浓度、$c$-$w$ 换算与溶液配制必做实验 #1",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u02.t09",
+          "title_zh": "化学方程式最小整数配平与过量限量反应物计算",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u02.t10",
+          "title_zh": "差量法、守恒法与关系式法快速化学定量计算",
+          "est_minutes": 24,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u02.t01",
+          "unit_id": "h_chem.u02",
+          "title_zh": "钠单质的性质、保存与实验现象分析",
+          "textbook_section": "必修一 §2.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u02.t01.s1",
+            "h_chem.u02.t01.s2",
+            "h_chem.u02.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u02.t02",
+          "unit_id": "h_chem.u02",
+          "title_zh": "氧化钠与过氧化钠（$\\text{Na}_2\\text{O}_2$ 歧化与定量关系）",
+          "textbook_section": "必修一 §2.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m7.k1"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u02.t02.s1",
+            "h_chem.u02.t02.s2",
+            "h_chem.u02.t02.s3",
+            "h_chem.u02.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u02.t03",
+          "unit_id": "h_chem.u02",
+          "title_zh": "碳酸钠与碳酸氢钠性质对比、鉴别与互滴曲线",
+          "textbook_section": "必修一 §2.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u02.t03.s1",
+            "h_chem.u02.t03.s2",
+            "h_chem.u02.t03.s3",
+            "h_chem.u02.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u02.t04",
+          "unit_id": "h_chem.u02",
+          "title_zh": "氯气的性质、氯水多重成分与漂白剂制备",
+          "textbook_section": "必修一 §2.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m7.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u02.t04.s1",
+            "h_chem.u02.t04.s2",
+            "h_chem.u02.t04.s3",
+            "h_chem.u02.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u02.t05",
+          "unit_id": "h_chem.u02",
+          "title_zh": "氯气的实验室制备、除杂干燥与尾气处理",
+          "textbook_section": "必修一 §2.2",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u02.t05.s1",
+            "h_chem.u02.t05.s2",
+            "h_chem.u02.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u02.t06",
+          "unit_id": "h_chem.u02",
+          "title_zh": "物质的量、摩尔质量与阿伏伽德罗常数 $N_A$ 陷阱",
+          "textbook_section": "必修一 §2.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m1.k1"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u02.t06.s1",
+            "h_chem.u02.t06.s2",
+            "h_chem.u02.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u02.t07",
+          "unit_id": "h_chem.u02",
+          "title_zh": "气体摩尔体积 $22.4\\text{ L/mol}$ 双条件与阿伏伽德罗推论",
+          "textbook_section": "必修一 §2.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m1.k3",
+            "h_chem.m1.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u02.t07.s1",
+            "h_chem.u02.t07.s2",
+            "h_chem.u02.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u02.t08",
+          "unit_id": "h_chem.u02",
+          "title_zh": "物质的量浓度、$c$-$w$ 换算与溶液配制必做实验 #1",
+          "textbook_section": "必修一 §2.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m1.k2"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u02.t08.s1",
+            "h_chem.u02.t08.s2",
+            "h_chem.u02.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u02.t09",
+          "unit_id": "h_chem.u02",
+          "title_zh": "化学方程式最小整数配平与过量限量反应物计算",
+          "textbook_section": "必修一 §2.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m1.k5",
+            "h_chem.m1.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u02.t09.s1",
+            "h_chem.u02.t09.s2",
+            "h_chem.u02.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u02.t10",
+          "unit_id": "h_chem.u02",
+          "title_zh": "差量法、守恒法与关系式法快速化学定量计算",
+          "textbook_section": "必修一 §2.3 拓展",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m1.k7"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u02.t10.s1",
+            "h_chem.u02.t10.s2",
+            "h_chem.u02.t10.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u03",
+      "module_id": "h_chem.u03",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 3,
+      "name_zh": "铁铝金属材料、元素周期律与化学键",
+      "core_literacy_goals_zh": [
+        "掌握变价过渡金属（$\\text{Fe}$）、两性金属（$\\text{Al}$）及铁铝铜金属合金材料的核心化学行为",
+        "形成“原子结构 → 周期表位置 → 元素递变性质（位—构—性）”的理论推演能力，认识离子键、共价键与分子间作用力"
+      ],
+      "prereq_units": [
+        "h_chem.u01",
+        "h_chem.u02"
+      ],
+      "successor_units": [
+        "h_chem.u04",
+        "h_chem.u05",
+        "h_chem.u08",
+        "h_chem.u09",
+        "h_chem.u10",
+        "h_chem.u13"
+      ],
+      "core_problem_models_zh": [
+        "① “铁三角” $\\text{Fe}/\\text{Fe}^{2+}/\\text{Fe}^{3+}$ 互转与 $\\text{KSCN}/\\text{K}_3[\\text{Fe(CN)}_6]$ 检验",
+        "② $\\text{Fe(OH)}_2$ 白色沉淀防氧化制备装置",
+        "③ $\\text{Al}^{3+}/\\text{Al(OH)}_3/[\\text{Al(OH)}_4]^-$ 沉淀—溶解图像拐点计量",
+        "④ 常见铁铝钛合金、铝热反应与铜化合物转化",
+        "⑤ 核素同位素计算与微粒半径“三看”排序",
+        "⑥ 含离子键+非极性共价键电子式与短周期“位—构—性”综合推断"
+      ],
+      "misconception_alerts": [
+        "hc_fe2_fe3_test_mix",
+        "hc_feoh2_prep_ox_err",
+        "hc_al_amphoteric_curve_err",
+        "hc_nuclide_mass_num_err",
+        "hc_isotope_nuclide_mix",
+        "hc_periodic_radius_trend",
+        "hc_nonmetal_acidity_err",
+        "hc_lewis_bond_type_err",
+        "hc_hbond_stability_mix"
+      ],
+      "mandatory_experiments": [
+        "必修必做实验 #02：铁及其化合物的性质（u03.t01.s3, u03.t02.s1, s2）",
+        "必修必做实验 #05：同周期、同主族元素性质的递变（u03.t06.s1, u03.t07.s2）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u03.t01.s1",
+          "h_chem.u03.t01.s2",
+          "h_chem.u03.t02.s1",
+          "h_chem.u03.t02.s2",
+          "h_chem.u03.t03.s1",
+          "h_chem.u03.t05.s1",
+          "h_chem.u03.t05.s2",
+          "h_chem.u03.t06.s1",
+          "h_chem.u03.t06.s2",
+          "h_chem.u03.t08.s1",
+          "h_chem.u03.t08.s2",
+          "h_chem.u03.t09.s2"
+        ],
+        "B": [
+          "h_chem.u03.t01.s3",
+          "h_chem.u03.t02.s3",
+          "h_chem.u03.t03.s2",
+          "h_chem.u03.t03.s3",
+          "h_chem.u03.t04.s1",
+          "h_chem.u03.t04.s2",
+          "h_chem.u03.t04.s3",
+          "h_chem.u03.t05.s3",
+          "h_chem.u03.t06.s3",
+          "h_chem.u03.t07.s1",
+          "h_chem.u03.t07.s2",
+          "h_chem.u03.t08.s3",
+          "h_chem.u03.t09.s1",
+          "h_chem.u03.t09.s3",
+          "h_chem.u03.t10.s1"
+        ],
+        "C": [
+          "h_chem.u03.t02.s4",
+          "h_chem.u03.t06.s4",
+          "h_chem.u03.t07.s3",
+          "h_chem.u03.t10.s2",
+          "h_chem.u03.t10.s3"
+        ]
+      },
+      "recommended_hours": 4.0833,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u03.t01",
+          "title_zh": "铁单质、铁的氧化物与氢氧化物制备防氧化",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u03.t02",
+          "title_zh": "铁盐与亚铁盐检验及“铁三角”价态转化",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u03.t03",
+          "title_zh": "铝的两性及 $\\text{Al}^{3+}/\\text{Al(OH)}_3$ 图像计算",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u03.t04",
+          "title_zh": "金属材料、常见合金、铝热反应与铜及其化合物转化",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u03.t05",
+          "title_zh": "原子结构、核素同位素与元素周期表架构",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u03.t06",
+          "title_zh": "同周期同主族元素性质递变与微粒半径",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u03.t07",
+          "title_zh": "碱金属与卤族元素性质递变规律实验探究",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u03.t08",
+          "title_zh": "离子键、共价键与电子式规范书写",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u03.t09",
+          "title_zh": "分子间作用力与氢键对熔沸点及溶解度的影响",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u03.t10",
+          "title_zh": "短周期元素“位—构—性”多条件综合推断",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u03.t01",
+          "unit_id": "h_chem.u03",
+          "title_zh": "铁单质、铁的氧化物与氢氧化物制备防氧化",
+          "textbook_section": "必修一 §3.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u03.t01.s1",
+            "h_chem.u03.t01.s2",
+            "h_chem.u03.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u03.t02",
+          "unit_id": "h_chem.u03",
+          "title_zh": "铁盐与亚铁盐检验及“铁三角”价态转化",
+          "textbook_section": "必修一 §3.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m7.k2"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u03.t02.s1",
+            "h_chem.u03.t02.s2",
+            "h_chem.u03.t02.s3",
+            "h_chem.u03.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u03.t03",
+          "unit_id": "h_chem.u03",
+          "title_zh": "铝的两性及 $\\text{Al}^{3+}/\\text{Al(OH)}_3$ 图像计算",
+          "textbook_section": "必修一 §3.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m7.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u03.t03.s1",
+            "h_chem.u03.t03.s2",
+            "h_chem.u03.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u03.t04",
+          "unit_id": "h_chem.u03",
+          "title_zh": "金属材料、常见合金、铝热反应与铜及其化合物转化",
+          "textbook_section": "必修一 §3.2",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u03.t04.s1",
+            "h_chem.u03.t04.s2",
+            "h_chem.u03.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u03.t05",
+          "unit_id": "h_chem.u03",
+          "title_zh": "原子结构、核素同位素与元素周期表架构",
+          "textbook_section": "必修一 §4.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m4.k1"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u03.t05.s1",
+            "h_chem.u03.t05.s2",
+            "h_chem.u03.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u03.t06",
+          "unit_id": "h_chem.u03",
+          "title_zh": "同周期同主族元素性质递变与微粒半径",
+          "textbook_section": "必修一 §4.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m4.k2",
+            "h_chem.m4.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u03.t06.s1",
+            "h_chem.u03.t06.s2",
+            "h_chem.u03.t06.s3",
+            "h_chem.u03.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u03.t07",
+          "unit_id": "h_chem.u03",
+          "title_zh": "碱金属与卤族元素性质递变规律实验探究",
+          "textbook_section": "必修一 §4.1–4.2",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u03.t07.s1",
+            "h_chem.u03.t07.s2",
+            "h_chem.u03.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u03.t08",
+          "unit_id": "h_chem.u03",
+          "title_zh": "离子键、共价键与电子式规范书写",
+          "textbook_section": "必修一 §4.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m4.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u03.t08.s1",
+            "h_chem.u03.t08.s2",
+            "h_chem.u03.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u03.t09",
+          "unit_id": "h_chem.u03",
+          "title_zh": "分子间作用力与氢键对熔沸点及溶解度的影响",
+          "textbook_section": "必修一 §4.3",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m4.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u03.t09.s1",
+            "h_chem.u03.t09.s2",
+            "h_chem.u03.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u03.t10",
+          "unit_id": "h_chem.u03",
+          "title_zh": "短周期元素“位—构—性”多条件综合推断",
+          "textbook_section": "必修一 Ch.4 综合",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m4.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u03.t10.s1",
+            "h_chem.u03.t10.s2",
+            "h_chem.u03.t10.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u04",
+      "module_id": "h_chem.u04",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 4,
+      "name_zh": "硫、氮、无机非金属材料与粗盐沉淀除杂",
+      "core_literacy_goals_zh": [
+        "以“价—类”二维视角打通硫（$-2/0/+4/+6$）与氮（$-3/0/+2/+4/+5$）多价态氧化还原主网",
+        "建立硅基传统与新型无机非金属材料观，并按人教版 2019 原序扎实完成粗盐化学沉淀除杂刚性顺序实验"
+      ],
+      "prereq_units": [
+        "h_chem.u01",
+        "h_chem.u02",
+        "h_chem.u03"
+      ],
+      "successor_units": [
+        "h_chem.u05",
+        "h_chem.u08",
+        "h_chem.u12",
+        "h_chem.u13"
+      ],
+      "core_problem_models_zh": [
+        "① $\\text{SO}_2$ 漂白性（可逆无色）vs 还原性（使溴水/高锰酸钾褪色）辨析",
+        "② 浓硫酸脱水性/吸水性/强氧化性及常温 $\\text{Fe/Al}$ 钝化",
+        "③ $\\text{NO}/\\text{NO}_2/\\text{O}_2$ 混合溶于水电子守恒计算",
+        "④ 氨气制备干燥（禁浓硫酸/无水 $\\text{CaCl}_2$）与喷泉压强差定量",
+        "⑤ 金属与浓稀 $\\text{HNO}_3$ 反应（守恒法求耗酸与还原产物）",
+        "⑥ $\\text{SiO}_2$ 酸性氧化物与 $\\text{HF}$ 特性及新型陶瓷材料",
+        "⑦ 粗盐除 $\\text{SO}_4^{2-}/\\text{Ca}^{2+}/\\text{Mg}^{2+}$ 试剂刚性顺序（$\\text{BaCl}_2$ 必在 $\\text{Na}_2\\text{CO}_3$ 之前、先过滤后加酸）"
+      ],
+      "misconception_alerts": [
+        "hc_so2_bleach_vs_redox",
+        "hc_n_s_cl_redox_prod",
+        "hc_exp_gas_purify_order",
+        "hc_fountain_no2_vol_err",
+        "hc_sio2_acid_reaction_err",
+        "hc_brine_purify_order_err"
+      ],
+      "mandatory_experiments": [
+        "必修必做实验 #03：不同价态含硫物质的转化（u04.t02.s2, s4）",
+        "必修必做实验 #04：用化学沉淀法去除粗盐中的杂质离子（u04.t07（s1, s2））"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u04.t01.s1",
+          "h_chem.u04.t01.s2",
+          "h_chem.u04.t02.s1",
+          "h_chem.u04.t02.s2",
+          "h_chem.u04.t03.s1",
+          "h_chem.u04.t03.s2",
+          "h_chem.u04.t04.s1",
+          "h_chem.u04.t04.s2",
+          "h_chem.u04.t05.s1",
+          "h_chem.u04.t05.s2",
+          "h_chem.u04.t07.s1"
+        ],
+        "B": [
+          "h_chem.u04.t01.s3",
+          "h_chem.u04.t02.s3",
+          "h_chem.u04.t04.s3",
+          "h_chem.u04.t05.s3",
+          "h_chem.u04.t06.s1",
+          "h_chem.u04.t06.s2",
+          "h_chem.u04.t06.s3",
+          "h_chem.u04.t07.s2",
+          "h_chem.u04.t07.s3"
+        ],
+        "C": [
+          "h_chem.u04.t02.s4",
+          "h_chem.u04.t03.s3",
+          "h_chem.u04.t05.s4"
+        ]
+      },
+      "recommended_hours": 2.9333,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u04.t01",
+          "title_zh": "硫单质、$\\text{SO}_2$ 漂白还原氧化多重性与酸雨防治",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u04.t02",
+          "title_zh": "硫酸工业、浓硫酸四大特性与不同价态含硫转化",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u04.t03",
+          "title_zh": "氮气、$\\text{NO}/\\text{NO}_2$ 转化与氮氧化物溶于水定量计算",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u04.t04",
+          "title_zh": "氨气制备、喷泉实验原理与铵盐性质检验",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u04.t05",
+          "title_zh": "浓稀硝酸强氧化性、钝化与金属反应守恒计算",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u04.t06",
+          "title_zh": "硅、二氧化硅、硅酸盐与新型无机非金属材料",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u04.t07",
+          "title_zh": "用化学沉淀法去除粗盐中的杂质离子",
+          "est_minutes": 24,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u04.t01",
+          "unit_id": "h_chem.u04",
+          "title_zh": "硫单质、$\\text{SO}_2$ 漂白还原氧化多重性与酸雨防治",
+          "textbook_section": "必修二 §5.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u04.t01.s1",
+            "h_chem.u04.t01.s2",
+            "h_chem.u04.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u04.t02",
+          "unit_id": "h_chem.u04",
+          "title_zh": "硫酸工业、浓硫酸四大特性与不同价态含硫转化",
+          "textbook_section": "必修二 §5.1",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m7.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u04.t02.s1",
+            "h_chem.u04.t02.s2",
+            "h_chem.u04.t02.s3",
+            "h_chem.u04.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u04.t03",
+          "unit_id": "h_chem.u04",
+          "title_zh": "氮气、$\\text{NO}/\\text{NO}_2$ 转化与氮氧化物溶于水定量计算",
+          "textbook_section": "必修二 §5.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u04.t03.s1",
+            "h_chem.u04.t03.s2",
+            "h_chem.u04.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u04.t04",
+          "unit_id": "h_chem.u04",
+          "title_zh": "氨气制备、喷泉实验原理与铵盐性质检验",
+          "textbook_section": "必修二 §5.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m7.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u04.t04.s1",
+            "h_chem.u04.t04.s2",
+            "h_chem.u04.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u04.t05",
+          "unit_id": "h_chem.u04",
+          "title_zh": "浓稀硝酸强氧化性、钝化与金属反应守恒计算",
+          "textbook_section": "必修二 §5.2",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m7.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u04.t05.s1",
+            "h_chem.u04.t05.s2",
+            "h_chem.u04.t05.s3",
+            "h_chem.u04.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u04.t06",
+          "unit_id": "h_chem.u04",
+          "title_zh": "硅、二氧化硅、硅酸盐与新型无机非金属材料",
+          "textbook_section": "必修二 §5.3",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u04.t06.s1",
+            "h_chem.u04.t06.s2",
+            "h_chem.u04.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u04.t07",
+          "unit_id": "h_chem.u04",
+          "title_zh": "用化学沉淀法去除粗盐中的杂质离子",
+          "textbook_section": "必修二 Ch.5 实验活动 4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u04.t07.s1",
+            "h_chem.u04.t07.s2",
+            "h_chem.u04.t07.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u05",
+      "module_id": "h_chem.u05",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 5,
+      "name_zh": "必修化学反应能量限度、简单有机物与可持续发展",
+      "core_literacy_goals_zh": [
+        "严格按人教版 2019 `Ch.6 → Ch.7 → Ch.8` 顺序在高一学段完成物理化学（热能/电能/速率/限度）、有机化学（烷/烯/醇/酸/基本营养物质）及自然资源综合利用与绿色化学的全景启蒙，落实四大必修学生实验，彻底消除 Ch.8 提前至 Ch.7 之前的前置倒挂"
+      ],
+      "prereq_units": [
+        "h_chem.u01",
+        "h_chem.u02",
+        "h_chem.u03",
+        "h_chem.u04"
+      ],
+      "successor_units": [
+        "h_chem.u06",
+        "h_chem.u08",
+        "h_chem.u11",
+        "h_chem.u12",
+        "h_chem.u13"
+      ],
+      "core_problem_models_zh": [
+        "① 断键吸热/成键放热宏观与微观判据",
+        "② 单液原电池四要素及电子外流/离子内迁方向",
+        "③ 控制变量法探究反应速率与可逆反应平衡态标志（“变量不变即平衡”）",
+        "④ 甲烷正四面体与光照取代反应、乙烯加成加聚、乙醇催化氧化与乙酸酯化",
+        "⑤ 糖类/油脂/蛋白质基础水解与显色检验",
+        "⑥ 金属冶炼通法、海水提溴提碘制镁、煤石油分馏裂化裂解干馏与绿色化学原子利用率"
+      ],
+      "misconception_alerts": [
+        "hc_endo_exo_cond_mix",
+        "hc_bond_energy_sign_swap",
+        "hc_electrochem_pole_swap",
+        "hc_electron_in_solution_err",
+        "hc_rate_stoich_var_err",
+        "hc_eq_flag_const_var_err",
+        "hc_ch4_planar_isomer_err",
+        "hc_add_vs_sub_mech_err",
+        "hc_ethanol_ester_bond_err",
+        "hc_sugar_polymer_isomer_err",
+        "hc_sugar_hydrolysis_no_base",
+        "hc_coal_oil_phys_chem_err",
+        "hc_atom_economy_yield_mix"
+      ],
+      "mandatory_experiments": [
+        "必修必做实验 #06：化学反应速率的影响因素（u05.t03.s2, s3）",
+        "必修必做实验 #07：化学能转化成电能（u05.t02.s1, s2）",
+        "必修必做实验 #08：搭建球棍模型认识有机化合物分子结构的特点（u05.t05.s1, s3）",
+        "必修必做实验 #09：乙醇、乙酸的主要性质（u05.t07.s2, s3）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u05.t01.s1",
+          "h_chem.u05.t01.s2",
+          "h_chem.u05.t02.s1",
+          "h_chem.u05.t02.s2",
+          "h_chem.u05.t03.s1",
+          "h_chem.u05.t03.s2",
+          "h_chem.u05.t04.s1",
+          "h_chem.u05.t04.s2",
+          "h_chem.u05.t05.s1",
+          "h_chem.u05.t05.s2",
+          "h_chem.u05.t06.s1",
+          "h_chem.u05.t06.s2",
+          "h_chem.u05.t07.s1",
+          "h_chem.u05.t07.s2",
+          "h_chem.u05.t10.s1"
+        ],
+        "B": [
+          "h_chem.u05.t01.s3",
+          "h_chem.u05.t02.s3",
+          "h_chem.u05.t03.s3",
+          "h_chem.u05.t05.s3",
+          "h_chem.u05.t06.s3",
+          "h_chem.u05.t07.s3",
+          "h_chem.u05.t08.s1",
+          "h_chem.u05.t08.s2",
+          "h_chem.u05.t09.s1",
+          "h_chem.u05.t09.s2",
+          "h_chem.u05.t10.s2",
+          "h_chem.u05.t10.s3",
+          "h_chem.u05.t11.s1",
+          "h_chem.u05.t11.s2",
+          "h_chem.u05.t12.s1",
+          "h_chem.u05.t12.s2"
+        ],
+        "C": [
+          "h_chem.u05.t04.s3",
+          "h_chem.u05.t05.s4",
+          "h_chem.u05.t07.s4",
+          "h_chem.u05.t08.s3",
+          "h_chem.u05.t09.s3",
+          "h_chem.u05.t10.s4",
+          "h_chem.u05.t11.s3",
+          "h_chem.u05.t12.s3"
+        ]
+      },
+      "recommended_hours": 4.8667,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u05.t01",
+          "title_zh": "化学反应与热能：吸放热判据与键能微观解释",
+          "est_minutes": 23,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u05.t02",
+          "title_zh": "化学能转化成电能：单液原电池",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u05.t03",
+          "title_zh": "化学反应速率初探与影响因素对照实验",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u05.t04",
+          "title_zh": "可逆反应与化学反应限度的标志判断",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u05.t05",
+          "title_zh": "有机物结构特点、甲烷取代与球棍模型",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u05.t06",
+          "title_zh": "乙烯加成、氧化、加聚反应与常见合成高分子",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u05.t07",
+          "title_zh": "乙醇催化氧化与乙酸酸性及酯化",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u05.t08",
+          "title_zh": "糖类（葡萄糖/蔗糖/淀粉/纤维素）基础组成与检验",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u05.t09",
+          "title_zh": "油脂皂化水解与蛋白质盐析变性显色反应",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u05.t10",
+          "title_zh": "金属冶炼通法与海水资源综合利用（提溴提碘制镁）",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u05.t11",
+          "title_zh": "煤、石油、天然气的综合利用（分馏裂化裂解干馏）",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u05.t12",
+          "title_zh": "化学品合理使用、环境保护与绿色化学原子利用率",
+          "est_minutes": 24,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u05.t01",
+          "unit_id": "h_chem.u05",
+          "title_zh": "化学反应与热能：吸放热判据与键能微观解释",
+          "textbook_section": "必修二 §6.1",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u05.t01.s1",
+            "h_chem.u05.t01.s2",
+            "h_chem.u05.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t02",
+          "unit_id": "h_chem.u05",
+          "title_zh": "化学能转化成电能：单液原电池",
+          "textbook_section": "必修二 §6.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u05.t02.s1",
+            "h_chem.u05.t02.s2",
+            "h_chem.u05.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t03",
+          "unit_id": "h_chem.u05",
+          "title_zh": "化学反应速率初探与影响因素对照实验",
+          "textbook_section": "必修二 §6.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u05.t03.s1",
+            "h_chem.u05.t03.s2",
+            "h_chem.u05.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t04",
+          "unit_id": "h_chem.u05",
+          "title_zh": "可逆反应与化学反应限度的标志判断",
+          "textbook_section": "必修二 §6.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u05.t04.s1",
+            "h_chem.u05.t04.s2",
+            "h_chem.u05.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t05",
+          "unit_id": "h_chem.u05",
+          "title_zh": "有机物结构特点、甲烷取代与球棍模型",
+          "textbook_section": "必修二 §7.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u05.t05.s1",
+            "h_chem.u05.t05.s2",
+            "h_chem.u05.t05.s3",
+            "h_chem.u05.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t06",
+          "unit_id": "h_chem.u05",
+          "title_zh": "乙烯加成、氧化、加聚反应与常见合成高分子",
+          "textbook_section": "必修二 §7.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u05.t06.s1",
+            "h_chem.u05.t06.s2",
+            "h_chem.u05.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t07",
+          "unit_id": "h_chem.u05",
+          "title_zh": "乙醇催化氧化与乙酸酸性及酯化",
+          "textbook_section": "必修二 §7.3",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u05.t07.s1",
+            "h_chem.u05.t07.s2",
+            "h_chem.u05.t07.s3",
+            "h_chem.u05.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t08",
+          "unit_id": "h_chem.u05",
+          "title_zh": "糖类（葡萄糖/蔗糖/淀粉/纤维素）基础组成与检验",
+          "textbook_section": "必修二 §7.4",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u05.t08.s1",
+            "h_chem.u05.t08.s2",
+            "h_chem.u05.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t09",
+          "unit_id": "h_chem.u05",
+          "title_zh": "油脂皂化水解与蛋白质盐析变性显色反应",
+          "textbook_section": "必修二 §7.4",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u05.t09.s1",
+            "h_chem.u05.t09.s2",
+            "h_chem.u05.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t10",
+          "unit_id": "h_chem.u05",
+          "title_zh": "金属冶炼通法与海水资源综合利用（提溴提碘制镁）",
+          "textbook_section": "必修二 §8.1",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u05.t10.s1",
+            "h_chem.u05.t10.s2",
+            "h_chem.u05.t10.s3",
+            "h_chem.u05.t10.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t11",
+          "unit_id": "h_chem.u05",
+          "title_zh": "煤、石油、天然气的综合利用（分馏裂化裂解干馏）",
+          "textbook_section": "必修二 §8.1",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u05.t11.s1",
+            "h_chem.u05.t11.s2",
+            "h_chem.u05.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u05.t12",
+          "unit_id": "h_chem.u05",
+          "title_zh": "化学品合理使用、环境保护与绿色化学原子利用率",
+          "textbook_section": "必修二 §8.2–8.3",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u05.t12.s1",
+            "h_chem.u05.t12.s2",
+            "h_chem.u05.t12.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u06",
+      "module_id": "h_chem.u06",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 6,
+      "name_zh": "反应热、化学反应速率与化学平衡",
+      "core_literacy_goals_zh": [
+        "系统建立化学热力学（焓变/盖斯定律/自发方向 $\\Delta G$）与动力学/平衡（有效碰撞/活化能/$K, K_p$/勒夏特列/竞争选择性）的定量推演框架，攻克新高考“化学反应原理压轴大题”核心主干"
+      ],
+      "prereq_units": [
+        "h_chem.u02",
+        "h_chem.u05"
+      ],
+      "successor_units": [
+        "h_chem.u07",
+        "h_chem.u09",
+        "h_chem.u12",
+        "h_chem.u13"
+      ],
+      "core_problem_models_zh": [
+        "① 热化学方程式四要素与中和热测定误差",
+        "② 盖斯定律多方程线性组合与键能算 $\\Delta H$",
+        "③ 速率计量比换算、级数推导与双峰活化能决速步（独立绑定 `check_reaction_rate`）",
+        "④ 异相平衡 $K/K_p$ 表达式（剔纯固纯液）与 $Q/K$ 移动判定",
+        "⑤ 三段式（ICE）算平衡浓度、转化率与分压平衡常数 $K_p$",
+        "⑥ 恒温恒容 vs 恒温恒压充惰气/投料与等效平衡",
+        "⑦ “先拐先平”“定一议二”及多反应竞争选择性图像",
+        "⑧ $\\Delta G=\\Delta H-T\\Delta S$ 自发温度区间与合成氨适宜条件"
+      ],
+      "misconception_alerts": [
+        "hc_thermochem_state_coef",
+        "hc_neutralization_heat_err",
+        "hc_hess_law_rev_sign",
+        "hc_bond_energy_sign_swap",
+        "hc_activation_rds_err",
+        "hc_rate_inert_gas_err",
+        "hc_eq_solid_in_k_expr",
+        "hc_lechatelier_temp_dir",
+        "hc_kp_mole_frac_err",
+        "hc_catalyst_shift_yield_err",
+        "hc_competing_selectivity_err",
+        "hc_gibbs_spont_temp_err"
+      ],
+      "mandatory_experiments": [
+        "选必必做实验 #10：探究影响化学平衡移动的因素（u06.t08.s2, s3）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u06.t01.s1",
+          "h_chem.u06.t01.s2",
+          "h_chem.u06.t02.s1",
+          "h_chem.u06.t02.s2",
+          "h_chem.u06.t03.s1",
+          "h_chem.u06.t04.s1",
+          "h_chem.u06.t04.s2",
+          "h_chem.u06.t05.s1",
+          "h_chem.u06.t05.s2",
+          "h_chem.u06.t06.s1",
+          "h_chem.u06.t06.s2",
+          "h_chem.u06.t07.s1",
+          "h_chem.u06.t07.s2",
+          "h_chem.u06.t08.s1",
+          "h_chem.u06.t08.s2",
+          "h_chem.u06.t09.s1",
+          "h_chem.u06.t09.s2"
+        ],
+        "B": [
+          "h_chem.u06.t01.s3",
+          "h_chem.u06.t01.s4",
+          "h_chem.u06.t02.s3",
+          "h_chem.u06.t03.s2",
+          "h_chem.u06.t04.s3",
+          "h_chem.u06.t05.s3",
+          "h_chem.u06.t06.s3",
+          "h_chem.u06.t07.s3",
+          "h_chem.u06.t08.s3",
+          "h_chem.u06.t10.s1",
+          "h_chem.u06.t11.s1",
+          "h_chem.u06.t11.s2",
+          "h_chem.u06.t11.s3"
+        ],
+        "C": [
+          "h_chem.u06.t02.s4",
+          "h_chem.u06.t03.s3",
+          "h_chem.u06.t06.s4",
+          "h_chem.u06.t07.s4",
+          "h_chem.u06.t09.s3",
+          "h_chem.u06.t10.s2",
+          "h_chem.u06.t10.s3",
+          "h_chem.u06.t10.s4"
+        ]
+      },
+      "recommended_hours": 4.7333,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u06.t01",
+          "title_zh": "反应热、焓变 $\\Delta H$、中和热测定与热化学方程式",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u06.t02",
+          "title_zh": "盖斯定律多步组合与燃烧热/键能计算 $\\Delta H$",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u06.t03",
+          "title_zh": "化学反应速率定量计算与化学计量数比例换算",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u06.t04",
+          "title_zh": "有效碰撞理论、活化能 $E_a$ 与催化剂双路径能量图",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u06.t05",
+          "title_zh": "反应速率影响因素（浓度/温度/压强/恒容恒压惰气）",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u06.t06",
+          "title_zh": "化学平衡常数 $K/K_p$ 表达式与 $Q/K$ 移动判据",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u06.t07",
+          "title_zh": "三段式（ICE）求平衡浓度、转化率与分压常数 $K_p$",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u06.t08",
+          "title_zh": "勒夏特列原理与平衡移动探究实验",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u06.t09",
+          "title_zh": "速率—时间与转化率图像（先拐先平、定一议二）",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u06.t10",
+          "title_zh": "恒容 vs 恒压等效平衡、多反应竞争与选择性分析",
+          "est_minutes": 26,
+          "tier": "C"
+        },
+        {
+          "topic_id": "h_chem.u06.t11",
+          "title_zh": "化学反应方向 $\\Delta G=\\Delta H-T\\Delta S$ 与合成氨调控",
+          "est_minutes": 24,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u06.t01",
+          "unit_id": "h_chem.u06",
+          "title_zh": "反应热、焓变 $\\Delta H$、中和热测定与热化学方程式",
+          "textbook_section": "选必一 §1.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m5.k1"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u06.t01.s1",
+            "h_chem.u06.t01.s2",
+            "h_chem.u06.t01.s3",
+            "h_chem.u06.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u06.t02",
+          "unit_id": "h_chem.u06",
+          "title_zh": "盖斯定律多步组合与燃烧热/键能计算 $\\Delta H$",
+          "textbook_section": "选必一 §1.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m5.k2"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u06.t02.s1",
+            "h_chem.u06.t02.s2",
+            "h_chem.u06.t02.s3",
+            "h_chem.u06.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u06.t03",
+          "unit_id": "h_chem.u06",
+          "title_zh": "化学反应速率定量计算与化学计量数比例换算",
+          "textbook_section": "选必一 §2.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m5.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u06.t03.s1",
+            "h_chem.u06.t03.s2",
+            "h_chem.u06.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u06.t04",
+          "unit_id": "h_chem.u06",
+          "title_zh": "有效碰撞理论、活化能 $E_a$ 与催化剂双路径能量图",
+          "textbook_section": "选必一 §2.1",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u06.t04.s1",
+            "h_chem.u06.t04.s2",
+            "h_chem.u06.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u06.t05",
+          "unit_id": "h_chem.u06",
+          "title_zh": "反应速率影响因素（浓度/温度/压强/恒容恒压惰气）",
+          "textbook_section": "选必一 §2.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m5.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u06.t05.s1",
+            "h_chem.u06.t05.s2",
+            "h_chem.u06.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u06.t06",
+          "unit_id": "h_chem.u06",
+          "title_zh": "化学平衡常数 $K/K_p$ 表达式与 $Q/K$ 移动判据",
+          "textbook_section": "选必一 §2.2",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m5.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u06.t06.s1",
+            "h_chem.u06.t06.s2",
+            "h_chem.u06.t06.s3",
+            "h_chem.u06.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u06.t07",
+          "unit_id": "h_chem.u06",
+          "title_zh": "三段式（ICE）求平衡浓度、转化率与分压常数 $K_p$",
+          "textbook_section": "选必一 §2.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m5.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u06.t07.s1",
+            "h_chem.u06.t07.s2",
+            "h_chem.u06.t07.s3",
+            "h_chem.u06.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u06.t08",
+          "unit_id": "h_chem.u06",
+          "title_zh": "勒夏特列原理与平衡移动探究实验",
+          "textbook_section": "选必一 §2.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m5.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u06.t08.s1",
+            "h_chem.u06.t08.s2",
+            "h_chem.u06.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u06.t09",
+          "unit_id": "h_chem.u06",
+          "title_zh": "速率—时间与转化率图像（先拐先平、定一议二）",
+          "textbook_section": "选必一 §2.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m5.k7"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u06.t09.s1",
+            "h_chem.u06.t09.s2",
+            "h_chem.u06.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u06.t10",
+          "unit_id": "h_chem.u06",
+          "title_zh": "恒容 vs 恒压等效平衡、多反应竞争与选择性分析",
+          "textbook_section": "选必一 §2.2 深化",
+          "est_minutes": 26,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m5.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u06.t10.s1",
+            "h_chem.u06.t10.s2",
+            "h_chem.u06.t10.s3",
+            "h_chem.u06.t10.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u06.t11",
+          "unit_id": "h_chem.u06",
+          "title_zh": "化学反应方向 $\\Delta G=\\Delta H-T\\Delta S$ 与合成氨调控",
+          "textbook_section": "选必一 §2.3–2.4",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u06.t11.s1",
+            "h_chem.u06.t11.s2",
+            "h_chem.u06.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u07",
+      "module_id": "h_chem.u07",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 7,
+      "name_zh": "水溶液中的离子反应与平衡",
+      "core_literacy_goals_zh": [
+        "以四大平衡常数（$K_a/K_b, K_w, K_h, K_{sp}$）和三大守恒（电荷/物料/质子守恒）统领水溶液全部微粒行为，精通滴定定量误差、$\\delta$-pH / 双对数曲线解析与分步沉淀调控"
+      ],
+      "prereq_units": [
+        "h_chem.u01",
+        "h_chem.u02",
+        "h_chem.u06"
+      ],
+      "successor_units": [
+        "h_chem.u08",
+        "h_chem.u11",
+        "h_chem.u13"
+      ],
+      "core_problem_models_zh": [
+        "① 弱酸弱碱稀释“越稀越电离但 $c(\\text{H}^+)$ 仍降”及 $K_a$ 温度唯一性",
+        "② 酸碱水电离 $c(\\text{H}^+)_{\\text{水}}$ 溯源与不同温度 $K_w$ 下中性判据",
+        "③ 强酸/强碱混合“先中和后算 pH”及稀释越界限 $7$ 陷阱",
+        "④ 酸碱中和滴定突跃、指示剂选择（酚酞/甲基橙）与滴定管读数/气泡/润洗误差方向",
+        "⑤ 盐类水解“越弱越水解”、双水解判断与 $K_h=K_w/K_a$",
+        "⑥ 单一及混合溶液三大守恒与微粒浓度排序",
+        "⑦ 缓冲溶液、一元/二元弱酸 $\\delta$-pH 交点读 $\\text{p}K_a$ 与 $\\text{p}M$-$\\text{p}X$ 溶度积线",
+        "⑧ 不同型（$AB$ vs $A_2B/AB_2$）$K_{sp}$ 换算溶解度及沉淀转化 $K$ 计算"
+      ],
+      "misconception_alerts": [
+        "hc_weak_elec_dilute_ka",
+        "hc_kw_temp_neutral_ph7",
+        "hc_water_ion_suppress_err",
+        "hc_ph_mix_no_neutralize",
+        "hc_ph_dilute_cross_7",
+        "hc_titration_indicator_err",
+        "hc_titration_vol_dir_err",
+        "hc_hydrolysis_eq_arrow_err",
+        "hc_anhydrous_hydrolysis_err",
+        "hc_hydrolysis_ion_order",
+        "hc_material_proton_bal_err",
+        "hc_delta_ph_pka_read_err",
+        "hc_ksp_precip_conv_err",
+        "hc_ksp_step_precip_err"
+      ],
+      "mandatory_experiments": [
+        "选必必做实验 #11：强酸与强碱的中和滴定（u07.t04.s1..s3, u07.t05.s2）",
+        "选必必做实验 #12：盐类水解的应用（u07.t07.s2, s3）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u07.t01.s1",
+          "h_chem.u07.t01.s2",
+          "h_chem.u07.t02.s1",
+          "h_chem.u07.t02.s2",
+          "h_chem.u07.t03.s1",
+          "h_chem.u07.t03.s2",
+          "h_chem.u07.t04.s1",
+          "h_chem.u07.t04.s2",
+          "h_chem.u07.t05.s1",
+          "h_chem.u07.t05.s2",
+          "h_chem.u07.t06.s1",
+          "h_chem.u07.t06.s2",
+          "h_chem.u07.t08.s1",
+          "h_chem.u07.t08.s2",
+          "h_chem.u07.t10.s1",
+          "h_chem.u07.t10.s2"
+        ],
+        "B": [
+          "h_chem.u07.t01.s3",
+          "h_chem.u07.t01.s4",
+          "h_chem.u07.t02.s3",
+          "h_chem.u07.t03.s3",
+          "h_chem.u07.t04.s3",
+          "h_chem.u07.t06.s3",
+          "h_chem.u07.t06.s4",
+          "h_chem.u07.t07.s1",
+          "h_chem.u07.t07.s2",
+          "h_chem.u07.t07.s3",
+          "h_chem.u07.t08.s3",
+          "h_chem.u07.t09.s1",
+          "h_chem.u07.t10.s3",
+          "h_chem.u07.t11.s1",
+          "h_chem.u07.t11.s2"
+        ],
+        "C": [
+          "h_chem.u07.t03.s4",
+          "h_chem.u07.t05.s3",
+          "h_chem.u07.t08.s4",
+          "h_chem.u07.t09.s2",
+          "h_chem.u07.t09.s3",
+          "h_chem.u07.t11.s3",
+          "h_chem.u07.t11.s4"
+        ]
+      },
+      "recommended_hours": 4.7667,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u07.t01",
+          "title_zh": "弱电解质电离平衡、稀释规律与电离常数 $K_a/K_b$",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u07.t02",
+          "title_zh": "水的电离平衡、离子积 $K_w(T)$ 与影响因素",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u07.t03",
+          "title_zh": "溶液 pH 计算、稀释规律与酸碱混合“先中和后算 pH”",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u07.t04",
+          "title_zh": "强酸强碱中和滴定操作、突跃曲线与指示剂",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u07.t05",
+          "title_zh": "滴定管读数误差与各类不当操作的误差方向判定",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u07.t06",
+          "title_zh": "盐类水解实质、离子方程式书写与水解常数 $K_h$",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u07.t07",
+          "title_zh": "影响盐类水解的因素与盐类水解应用",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u07.t08",
+          "title_zh": "溶液中电荷、物料、质子三大守恒与微粒浓度排序",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u07.t09",
+          "title_zh": "缓冲溶液、分布分数 $\\delta$-pH 曲线与双对数图像解析",
+          "est_minutes": 27,
+          "tier": "C"
+        },
+        {
+          "topic_id": "h_chem.u07.t10",
+          "title_zh": "沉淀溶解平衡与溶度积 $K_{sp}$（$AB$ vs $AB_2$ 换算）",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u07.t11",
+          "title_zh": "沉淀的生成、溶解、分步沉淀与沉淀转化定量计算",
+          "est_minutes": 26,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u07.t01",
+          "unit_id": "h_chem.u07",
+          "title_zh": "弱电解质电离平衡、稀释规律与电离常数 $K_a/K_b$",
+          "textbook_section": "选必一 §3.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k1"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u07.t01.s1",
+            "h_chem.u07.t01.s2",
+            "h_chem.u07.t01.s3",
+            "h_chem.u07.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u07.t02",
+          "unit_id": "h_chem.u07",
+          "title_zh": "水的电离平衡、离子积 $K_w(T)$ 与影响因素",
+          "textbook_section": "选必一 §3.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k2"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u07.t02.s1",
+            "h_chem.u07.t02.s2",
+            "h_chem.u07.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u07.t03",
+          "unit_id": "h_chem.u07",
+          "title_zh": "溶液 pH 计算、稀释规律与酸碱混合“先中和后算 pH”",
+          "textbook_section": "选必一 §3.2",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k2"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u07.t03.s1",
+            "h_chem.u07.t03.s2",
+            "h_chem.u07.t03.s3",
+            "h_chem.u07.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u07.t04",
+          "unit_id": "h_chem.u07",
+          "title_zh": "强酸强碱中和滴定操作、突跃曲线与指示剂",
+          "textbook_section": "选必一 §3.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m9.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u07.t04.s1",
+            "h_chem.u07.t04.s2",
+            "h_chem.u07.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u07.t05",
+          "unit_id": "h_chem.u07",
+          "title_zh": "滴定管读数误差与各类不当操作的误差方向判定",
+          "textbook_section": "选必一 §3.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m9.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u07.t05.s1",
+            "h_chem.u07.t05.s2",
+            "h_chem.u07.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u07.t06",
+          "unit_id": "h_chem.u07",
+          "title_zh": "盐类水解实质、离子方程式书写与水解常数 $K_h$",
+          "textbook_section": "选必一 §3.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u07.t06.s1",
+            "h_chem.u07.t06.s2",
+            "h_chem.u07.t06.s3",
+            "h_chem.u07.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u07.t07",
+          "unit_id": "h_chem.u07",
+          "title_zh": "影响盐类水解的因素与盐类水解应用",
+          "textbook_section": "选必一 §3.3",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u07.t07.s1",
+            "h_chem.u07.t07.s2",
+            "h_chem.u07.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u07.t08",
+          "unit_id": "h_chem.u07",
+          "title_zh": "溶液中电荷、物料、质子三大守恒与微粒浓度排序",
+          "textbook_section": "选必一 §3.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u07.t08.s1",
+            "h_chem.u07.t08.s2",
+            "h_chem.u07.t08.s3",
+            "h_chem.u07.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u07.t09",
+          "unit_id": "h_chem.u07",
+          "title_zh": "缓冲溶液、分布分数 $\\delta$-pH 曲线与双对数图像解析",
+          "textbook_section": "选必一 §3.1–3.3 压轴",
+          "est_minutes": 27,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u07.t09.s1",
+            "h_chem.u07.t09.s2",
+            "h_chem.u07.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u07.t10",
+          "unit_id": "h_chem.u07",
+          "title_zh": "沉淀溶解平衡与溶度积 $K_{sp}$（$AB$ vs $AB_2$ 换算）",
+          "textbook_section": "选必一 §3.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u07.t10.s1",
+            "h_chem.u07.t10.s2",
+            "h_chem.u07.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u07.t11",
+          "unit_id": "h_chem.u07",
+          "title_zh": "沉淀的生成、溶解、分步沉淀与沉淀转化定量计算",
+          "textbook_section": "选必一 §3.4",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u07.t11.s1",
+            "h_chem.u07.t11.s2",
+            "h_chem.u07.t11.s3",
+            "h_chem.u07.t11.s4"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u08",
+      "module_id": "h_chem.u08",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 8,
+      "name_zh": "化学反应与电能：原电池、电解池与金属防护",
+      "core_literacy_goals_zh": [
+        "实现化学能与电能互转的统一认知（氧化还原在空间分离电极上定向发生），精通陌生二次电池、燃料电池、离子交换膜（阳/阴/质子/双极膜）电解池与金属电化学腐蚀防护"
+      ],
+      "prereq_units": [
+        "h_chem.u01",
+        "h_chem.u02",
+        "h_chem.u03",
+        "h_chem.u04",
+        "h_chem.u05",
+        "h_chem.u07"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "① 双液原电池盐桥（$\\text{KCl}/\\text{KNO}_3/\\text{NH}_4\\text{NO}_3$）离子迁移与防自发副反应原理",
+        "② 二次电池（铅酸/锂离子/液流/钠硫）充放电“负接负、正接正”互逆规则",
+        "③ 酸/碱/熔融碳酸盐/固体氧化物四介质燃料电池电极半反应配平",
+        "④ 电解池活性阳极（$\\text{Cu/Fe/Ag}$ 优先失电子）vs 惰性阳极放电顺序",
+        "⑤ 四类电解液（电解水/自身/放氢生碱/放氧生酸）复原试剂",
+        "⑥ 电镀、电解精炼铜（阳极泥与 $\\text{Cu}^{2+}$ 浓度微降）与氯碱工业",
+        "⑦ 多池串联等电子守恒及阳离子膜/阴离子膜/双极膜室间质量与 pH 变算",
+        "⑧ 析氢 vs 吸氧腐蚀及牺牲阳极法 vs 外加电流阴极保护法"
+      ],
+      "misconception_alerts": [
+        "hc_electrochem_pole_swap",
+        "hc_electron_in_solution_err",
+        "hc_salt_bridge_dir_err",
+        "hc_recharge_pole_connect_err",
+        "hc_fuel_cell_medium_err",
+        "hc_active_anode_discharge_err",
+        "hc_ion_membrane_migrate_err",
+        "hc_metal_corrode_cathode"
+      ],
+      "mandatory_experiments": [
+        "选必必做实验 #13：简单的电镀实验（u08.t06.s2, s3）",
+        "选必必做实验 #14：制作简单的燃料电池（u08.t03.s2, s3）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u08.t01.s1",
+          "h_chem.u08.t01.s2",
+          "h_chem.u08.t02.s2",
+          "h_chem.u08.t03.s1",
+          "h_chem.u08.t03.s2",
+          "h_chem.u08.t04.s1",
+          "h_chem.u08.t04.s2",
+          "h_chem.u08.t06.s1",
+          "h_chem.u08.t06.s2",
+          "h_chem.u08.t08.s1",
+          "h_chem.u08.t08.s2",
+          "h_chem.u08.t09.s1",
+          "h_chem.u08.t09.s2"
+        ],
+        "B": [
+          "h_chem.u08.t01.s3",
+          "h_chem.u08.t01.s4",
+          "h_chem.u08.t02.s1",
+          "h_chem.u08.t03.s3",
+          "h_chem.u08.t04.s3",
+          "h_chem.u08.t04.s4",
+          "h_chem.u08.t05.s1",
+          "h_chem.u08.t05.s2",
+          "h_chem.u08.t06.s3",
+          "h_chem.u08.t07.s1",
+          "h_chem.u08.t08.s3"
+        ],
+        "C": [
+          "h_chem.u08.t02.s3",
+          "h_chem.u08.t05.s3",
+          "h_chem.u08.t07.s2",
+          "h_chem.u08.t07.s3",
+          "h_chem.u08.t07.s4",
+          "h_chem.u08.t09.s3"
+        ]
+      },
+      "recommended_hours": 3.8,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u08.t01",
+          "title_zh": "双液原电池、盐桥作用与正负极半反应规范书写",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u08.t02",
+          "title_zh": "常见一次电池与二次可充电电池（铅酸/锂电）充放电",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u08.t03",
+          "title_zh": "燃料电池设计与四介质半反应书写",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u08.t04",
+          "title_zh": "电解池工作原理、阴阳极判定与离子放电顺序",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u08.t05",
+          "title_zh": "惰性电极电解四大类溶液的 pH 变化与复原试剂",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u08.t06",
+          "title_zh": "氯碱工业、电镀、电解精炼铜与炼铝",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u08.t07",
+          "title_zh": "串联电化学装置与离子交换膜（含双极膜）迁移计算",
+          "est_minutes": 28,
+          "tier": "C"
+        },
+        {
+          "topic_id": "h_chem.u08.t08",
+          "title_zh": "金属电化学腐蚀：析氢腐蚀与吸氧腐蚀条件及电极式",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u08.t09",
+          "title_zh": "金属电化学防护：牺牲阳极法 vs 外加电流阴极保护",
+          "est_minutes": 23,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u08.t01",
+          "unit_id": "h_chem.u08",
+          "title_zh": "双液原电池、盐桥作用与正负极半反应规范书写",
+          "textbook_section": "选必一 §4.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u08.t01.s1",
+            "h_chem.u08.t01.s2",
+            "h_chem.u08.t01.s3",
+            "h_chem.u08.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u08.t02",
+          "unit_id": "h_chem.u08",
+          "title_zh": "常见一次电池与二次可充电电池（铅酸/锂电）充放电",
+          "textbook_section": "选必一 §4.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u08.t02.s1",
+            "h_chem.u08.t02.s2",
+            "h_chem.u08.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u08.t03",
+          "unit_id": "h_chem.u08",
+          "title_zh": "燃料电池设计与四介质半反应书写",
+          "textbook_section": "选必一 §4.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u08.t03.s1",
+            "h_chem.u08.t03.s2",
+            "h_chem.u08.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u08.t04",
+          "unit_id": "h_chem.u08",
+          "title_zh": "电解池工作原理、阴阳极判定与离子放电顺序",
+          "textbook_section": "选必一 §4.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u08.t04.s1",
+            "h_chem.u08.t04.s2",
+            "h_chem.u08.t04.s3",
+            "h_chem.u08.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u08.t05",
+          "unit_id": "h_chem.u08",
+          "title_zh": "惰性电极电解四大类溶液的 pH 变化与复原试剂",
+          "textbook_section": "选必一 §4.2",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u08.t05.s1",
+            "h_chem.u08.t05.s2",
+            "h_chem.u08.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u08.t06",
+          "unit_id": "h_chem.u08",
+          "title_zh": "氯碱工业、电镀、电解精炼铜与炼铝",
+          "textbook_section": "选必一 §4.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u08.t06.s1",
+            "h_chem.u08.t06.s2",
+            "h_chem.u08.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u08.t07",
+          "unit_id": "h_chem.u08",
+          "title_zh": "串联电化学装置与离子交换膜（含双极膜）迁移计算",
+          "textbook_section": "选必一 §4.1–4.2 压轴",
+          "est_minutes": 28,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u08.t07.s1",
+            "h_chem.u08.t07.s2",
+            "h_chem.u08.t07.s3",
+            "h_chem.u08.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u08.t08",
+          "unit_id": "h_chem.u08",
+          "title_zh": "金属电化学腐蚀：析氢腐蚀与吸氧腐蚀条件及电极式",
+          "textbook_section": "选必一 §4.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k7"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u08.t08.s1",
+            "h_chem.u08.t08.s2",
+            "h_chem.u08.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u08.t09",
+          "unit_id": "h_chem.u08",
+          "title_zh": "金属电化学防护：牺牲阳极法 vs 外加电流阴极保护",
+          "textbook_section": "选必一 §4.3",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m6.k7"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u08.t09.s1",
+            "h_chem.u08.t09.s2",
+            "h_chem.u08.t09.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u09",
+      "module_id": "h_chem.u09",
+      "semester_id": "sem_4",
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 9,
+      "name_zh": "原子结构、性质递变与分子空间结构",
+      "core_literacy_goals_zh": [
+        "彻底补齐现仓空白的选必二前半壁江山！从量子化原子轨道、构造原理与第一电离能/电负性出发，建构共价键 $\\sigma/\\pi$ 模型、VSEPR 互斥模型与杂化轨道理论，用三维微观构型解释分子极性、键角、手性、溶解度与无机含氧酸 $(\\text{HO})_m\\text{RO}_n$ 酸性规律"
+      ],
+      "prereq_units": [
+        "h_chem.u02",
+        "h_chem.u03",
+        "h_chem.u06"
+      ],
+      "successor_units": [
+        "h_chem.u10",
+        "h_chem.u11",
+        "h_chem.u12"
+      ],
+      "core_problem_models_zh": [
+        "① 1–36 号基态原子及过渡金属离子（先失 $4s$！）电子排布式、价电子轨道表示式与 Cr/Cu 洪特特例",
+        "② 周期表 $s/p/d/ds/f$ 五区与未成对电子数反推元素",
+        "③ 第一电离能 $I_1$ 反常（Be>B, Mg>Al, N>O, P>S）与逐级电离能突跃定主族价态",
+        "④ 电负性差值定键极性、化合价正负与对角线规则",
+        "⑤ $\\sigma/\\pi$ 键数目统计（含配位键算 $\\sigma$ 键）与等电子体/大 $\\pi$ 键（$\\Pi_3^4, \\Pi_6^6$）",
+        "⑥ VSEPR 价层电子对计算 $LP=(a-xb)/2$、模型 vs 真实构型区分与 $sp/sp^2/sp^3$ 杂化",
+        "⑦ 孤电子对斥力/电负性引起的键角比较",
+        "⑧ 分子极性、手性分子、分子内/间氢键与无机含氧酸 $(\\text{HO})_m\\text{RO}_n$ 非羟基氧数 $n$ 酸性递变"
+      ],
+      "misconception_alerts": [
+        "hc_cr_cu_hund_exception",
+        "hc_ion_lose_4s_first_err",
+        "hc_unpaired_e_count_err",
+        "hc_ie1_anomaly_miss",
+        "hc_electroneg_polarity_err",
+        "hc_sigma_pi_count_err",
+        "hc_vsepr_lp_omit_err",
+        "hc_vsepr_model_vs_shape",
+        "hc_hybrid_bond_angle_err",
+        "hc_intramol_hbond_bp_err",
+        "hc_chiral_cis_trans_err"
+      ],
+      "mandatory_experiments": [],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u09.t02.s1",
+          "h_chem.u09.t02.s2",
+          "h_chem.u09.t02.s3",
+          "h_chem.u09.t03.s2",
+          "h_chem.u09.t04.s1",
+          "h_chem.u09.t04.s2",
+          "h_chem.u09.t04.s3",
+          "h_chem.u09.t05.s1",
+          "h_chem.u09.t05.s2",
+          "h_chem.u09.t07.s1",
+          "h_chem.u09.t07.s2",
+          "h_chem.u09.t07.s3",
+          "h_chem.u09.t08.s1",
+          "h_chem.u09.t08.s2",
+          "h_chem.u09.t09.s1"
+        ],
+        "B": [
+          "h_chem.u09.t01.s1",
+          "h_chem.u09.t01.s2",
+          "h_chem.u09.t01.s3",
+          "h_chem.u09.t02.s4",
+          "h_chem.u09.t03.s1",
+          "h_chem.u09.t05.s3",
+          "h_chem.u09.t06.s1",
+          "h_chem.u09.t08.s3",
+          "h_chem.u09.t09.s2",
+          "h_chem.u09.t09.s3",
+          "h_chem.u09.t09.s4"
+        ],
+        "C": [
+          "h_chem.u09.t03.s3",
+          "h_chem.u09.t04.s4",
+          "h_chem.u09.t06.s2",
+          "h_chem.u09.t06.s3",
+          "h_chem.u09.t07.s4"
+        ]
+      },
+      "recommended_hours": 3.8,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u09.t01",
+          "title_zh": "能层、能级、原子轨道轮廓图与电子云认知",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u09.t02",
+          "title_zh": "构造原理、泡利/洪特规则与 Cr/Cu 特例电子排布",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u09.t03",
+          "title_zh": "基态与激发态原子光谱及元素周期表五区划分",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u09.t04",
+          "title_zh": "第一电离能递变反常（Be>B, N>O）与电负性应用",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u09.t05",
+          "title_zh": "共价键本质：$\\sigma$ 键与 $\\pi$ 键特征、计数及键参数",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u09.t06",
+          "title_zh": "等电子体原理与大 $\\pi$ 键（$\\Pi_m^n$）定性识别",
+          "est_minutes": 24,
+          "tier": "C"
+        },
+        {
+          "topic_id": "h_chem.u09.t07",
+          "title_zh": "VSEPR 价层电子对互斥模型与分子真实空间构型",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u09.t08",
+          "title_zh": "杂化轨道理论（$sp/sp^2/sp^3$）与键角大小系统比较",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u09.t09",
+          "title_zh": "分子极性、氢键、“相似相溶”、含氧酸酸性规律与手性分子",
+          "est_minutes": 26,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u09.t01",
+          "unit_id": "h_chem.u09",
+          "title_zh": "能层、能级、原子轨道轮廓图与电子云认知",
+          "textbook_section": "选必二 §1.1",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u09.t01.s1",
+            "h_chem.u09.t01.s2",
+            "h_chem.u09.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u09.t02",
+          "unit_id": "h_chem.u09",
+          "title_zh": "构造原理、泡利/洪特规则与 Cr/Cu 特例电子排布",
+          "textbook_section": "选必二 §1.1",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u09.t02.s1",
+            "h_chem.u09.t02.s2",
+            "h_chem.u09.t02.s3",
+            "h_chem.u09.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u09.t03",
+          "unit_id": "h_chem.u09",
+          "title_zh": "基态与激发态原子光谱及元素周期表五区划分",
+          "textbook_section": "选必二 §1.1–1.2",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u09.t03.s1",
+            "h_chem.u09.t03.s2",
+            "h_chem.u09.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u09.t04",
+          "unit_id": "h_chem.u09",
+          "title_zh": "第一电离能递变反常（Be>B, N>O）与电负性应用",
+          "textbook_section": "选必二 §1.2",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u09.t04.s1",
+            "h_chem.u09.t04.s2",
+            "h_chem.u09.t04.s3",
+            "h_chem.u09.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u09.t05",
+          "unit_id": "h_chem.u09",
+          "title_zh": "共价键本质：$\\sigma$ 键与 $\\pi$ 键特征、计数及键参数",
+          "textbook_section": "选必二 §2.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u09.t05.s1",
+            "h_chem.u09.t05.s2",
+            "h_chem.u09.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u09.t06",
+          "unit_id": "h_chem.u09",
+          "title_zh": "等电子体原理与大 $\\pi$ 键（$\\Pi_m^n$）定性识别",
+          "textbook_section": "选必二 §2.1–2.2 拓展",
+          "est_minutes": 24,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u09.t06.s1",
+            "h_chem.u09.t06.s2",
+            "h_chem.u09.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u09.t07",
+          "unit_id": "h_chem.u09",
+          "title_zh": "VSEPR 价层电子对互斥模型与分子真实空间构型",
+          "textbook_section": "选必二 §2.2",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u09.t07.s1",
+            "h_chem.u09.t07.s2",
+            "h_chem.u09.t07.s3",
+            "h_chem.u09.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u09.t08",
+          "unit_id": "h_chem.u09",
+          "title_zh": "杂化轨道理论（$sp/sp^2/sp^3$）与键角大小系统比较",
+          "textbook_section": "选必二 §2.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u09.t08.s1",
+            "h_chem.u09.t08.s2",
+            "h_chem.u09.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u09.t09",
+          "unit_id": "h_chem.u09",
+          "title_zh": "分子极性、氢键、“相似相溶”、含氧酸酸性规律与手性分子",
+          "textbook_section": "选必二 §2.3",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u09.t09.s1",
+            "h_chem.u09.t09.s2",
+            "h_chem.u09.t09.s3",
+            "h_chem.u09.t09.s4"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u10",
+      "module_id": "h_chem.u10",
+      "semester_id": "sem_4",
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 10,
+      "name_zh": "晶体结构、配合物与晶胞定量计算",
+      "core_literacy_goals_zh": [
+        "彻底补齐新高考必考的选必二晶体与配合物压轴模块！掌握 X 射线衍射鉴别、四大晶体结构与熔沸点比较、配合物中心原子/配体/配位数，以及晶胞均摊法、密度公式 $\\rho=\\frac{ZM}{N_A V}$ 与原子分数坐标/投影图定量计算"
+      ],
+      "prereq_units": [
+        "h_chem.u01",
+        "h_chem.u02",
+        "h_chem.u03",
+        "h_chem.u09"
+      ],
+      "successor_units": [
+        "h_chem.u11"
+      ],
+      "core_problem_models_zh": [
+        "① 晶胞均摊法（长方体顶点 $1/8$、棱 $1/4$、面心 $1/2$、体内 $1$",
+        "六棱柱顶点 $1/6$、侧棱 $1/3$、上下底面棱 $1/4$）定化学式与 $Z$",
+        "② 干冰（面心立方 12 配位）与冰（氢键 4 配位空隙）分子晶体",
+        "③ 金刚石（$1\\text{ mol C}$ 含 $2\\text{ mol C-C}$ 键，最小环 6 元）与 $\\text{SiO}_2$（$1\\text{ mol SiO}_2$ 含 $4\\text{ mol Si-O}$ 键，最小环 12 元）共价晶体",
+        "④ 金属晶体堆积配位数与离子晶体（$\\text{NaCl}/\\text{CsCl}/\\text{CaF}_2/\\text{ZnS}$）配位数及晶格能",
+        "⑤ 四大晶体熔沸点比较逻辑链",
+        "⑥ 晶胞密度 $\\rho=\\frac{ZM}{N_A a^3}$（$\\text{pm}\\to 10^{-10}\\text{ cm}$，$1\\text{ pm}^3=10^{-30}\\text{ cm}^3$）、原子半径与空间利用率计算",
+        "⑦ 晶胞分数坐标与 $(001)/(110)$ 投影图",
+        "⑧ 配合物内界/外界、配体配位原子（$\\text{CO}$ 是 C 提供孤对电子）与超分子（冠醚识别）"
+      ],
+      "misconception_alerts": [
+        "hc_unit_cell_share_err",
+        "hc_crystal_type_mp_err",
+        "hc_bond_energy_sign_swap",
+        "hc_cell_density_unit_pm",
+        "hc_frac_coord_proj_err",
+        "hc_complex_coord_num_err"
+      ],
+      "mandatory_experiments": [
+        "选必必做实验 #15：简单配合物的制备（人教版教材名：《简单配合物的形成》）（u10.t08.s2, s3）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u10.t02.s1",
+          "h_chem.u10.t02.s2",
+          "h_chem.u10.t03.s1",
+          "h_chem.u10.t03.s2",
+          "h_chem.u10.t05.s1",
+          "h_chem.u10.t05.s2",
+          "h_chem.u10.t05.s3",
+          "h_chem.u10.t06.s1",
+          "h_chem.u10.t06.s2",
+          "h_chem.u10.t08.s1",
+          "h_chem.u10.t08.s2"
+        ],
+        "B": [
+          "h_chem.u10.t01.s1",
+          "h_chem.u10.t01.s2",
+          "h_chem.u10.t01.s3",
+          "h_chem.u10.t02.s3",
+          "h_chem.u10.t03.s3",
+          "h_chem.u10.t04.s1",
+          "h_chem.u10.t04.s2",
+          "h_chem.u10.t06.s3",
+          "h_chem.u10.t07.s1",
+          "h_chem.u10.t08.s3"
+        ],
+        "C": [
+          "h_chem.u10.t02.s4",
+          "h_chem.u10.t04.s3",
+          "h_chem.u10.t05.s4",
+          "h_chem.u10.t06.s4",
+          "h_chem.u10.t07.s2",
+          "h_chem.u10.t07.s3"
+        ]
+      },
+      "recommended_hours": 3.3667,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u10.t01",
+          "title_zh": "晶体与非晶体、X 射线衍射鉴别与晶胞基本概念",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u10.t02",
+          "title_zh": "均摊法计算晶胞原子数、化学式与 $Z$ 值确定",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u10.t03",
+          "title_zh": "分子晶体（干冰/冰）与共价晶体（金刚石/$\\text{SiO}_2$）",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u10.t04",
+          "title_zh": "金属晶体电子气理论、金属键与常见堆积配位数",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u10.t05",
+          "title_zh": "离子晶体典型构型、晶格能与四大晶体熔沸点排序",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u10.t06",
+          "title_zh": "晶胞密度公式 $\\rho=\\frac{ZM}{N_A V}$、原子半径与空间利用率",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u10.t07",
+          "title_zh": "晶胞原子分数坐标、投影图与核间距几何计算",
+          "est_minutes": 24,
+          "tier": "C"
+        },
+        {
+          "topic_id": "h_chem.u10.t08",
+          "title_zh": "配位键、配合物、超分子与必做实验 #15",
+          "est_minutes": 23,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u10.t01",
+          "unit_id": "h_chem.u10",
+          "title_zh": "晶体与非晶体、X 射线衍射鉴别与晶胞基本概念",
+          "textbook_section": "选必二 §3.1",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u10.t01.s1",
+            "h_chem.u10.t01.s2",
+            "h_chem.u10.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u10.t02",
+          "unit_id": "h_chem.u10",
+          "title_zh": "均摊法计算晶胞原子数、化学式与 $Z$ 值确定",
+          "textbook_section": "选必二 §3.1",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u10.t02.s1",
+            "h_chem.u10.t02.s2",
+            "h_chem.u10.t02.s3",
+            "h_chem.u10.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u10.t03",
+          "unit_id": "h_chem.u10",
+          "title_zh": "分子晶体（干冰/冰）与共价晶体（金刚石/$\\text{SiO}_2$）",
+          "textbook_section": "选必二 §3.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u10.t03.s1",
+            "h_chem.u10.t03.s2",
+            "h_chem.u10.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u10.t04",
+          "unit_id": "h_chem.u10",
+          "title_zh": "金属晶体电子气理论、金属键与常见堆积配位数",
+          "textbook_section": "选必二 §3.3",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u10.t04.s1",
+            "h_chem.u10.t04.s2",
+            "h_chem.u10.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u10.t05",
+          "unit_id": "h_chem.u10",
+          "title_zh": "离子晶体典型构型、晶格能与四大晶体熔沸点排序",
+          "textbook_section": "选必二 §3.3",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u10.t05.s1",
+            "h_chem.u10.t05.s2",
+            "h_chem.u10.t05.s3",
+            "h_chem.u10.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u10.t06",
+          "unit_id": "h_chem.u10",
+          "title_zh": "晶胞密度公式 $\\rho=\\frac{ZM}{N_A V}$、原子半径与空间利用率",
+          "textbook_section": "选必二 §3.1–3.3 压轴",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u10.t06.s1",
+            "h_chem.u10.t06.s2",
+            "h_chem.u10.t06.s3",
+            "h_chem.u10.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u10.t07",
+          "unit_id": "h_chem.u10",
+          "title_zh": "晶胞原子分数坐标、投影图与核间距几何计算",
+          "textbook_section": "选必二 Ch.3 压轴",
+          "est_minutes": 24,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u10.t07.s1",
+            "h_chem.u10.t07.s2",
+            "h_chem.u10.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u10.t08",
+          "unit_id": "h_chem.u10",
+          "title_zh": "配位键、配合物、超分子与必做实验 #15",
+          "textbook_section": "选必二 §3.4",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u10.t08.s1",
+            "h_chem.u10.t08.s2",
+            "h_chem.u10.t08.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u11",
+      "module_id": "h_chem.u11",
+      "semester_id": "sem_5",
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 11,
+      "name_zh": "有机结构表征、同分异构体与烃/卤代烃/醇酚",
+      "core_literacy_goals_zh": [
+        "系统构建选必三有机结构表征（波谱解析含 X 射线衍射测定键长键角与空间结构 + 不饱和度 + 手性/顺反/限定同分异构体系统计数），完整补齐卤代烃（取代/消去条件与规律）和苯酚（弱酸性对比、三溴苯酚、显色反应）核心缺口"
+      ],
+      "prereq_units": [
+        "h_chem.u02",
+        "h_chem.u05",
+        "h_chem.u07",
+        "h_chem.u09",
+        "h_chem.u10"
+      ],
+      "successor_units": [
+        "h_chem.u12",
+        "h_chem.u13"
+      ],
+      "core_problem_models_zh": [
+        "① 系统命名法与含 $\\text{O/N/X}$ 有机物不饱和度 $\\Omega=C+1-\\frac{H+X-N}{2}$ 校验碳四价",
+        "② 碳链/位置/官能团异构 + 顺反异构 + 手性碳判定 + 新高考限定条件芳香同分异构体系统计数（定一移二/基团插入法）",
+        "③ 质谱（分子离子峰定 $M$）、红外（定官能团）、核磁共振氢谱（等效氢）与 X 射线衍射（直接测键长、键角与三维分子结构）四谱联用",
+        "④ 二烯烃 1,2-/1,4-加成、炔烃催化加氢与苯环侧链氧化（$\\alpha\\text{-H}$ 必要条件）",
+        "⑤ 卤代烃 $\\text{NaOH}$ 水溶液取代 vs $\\text{NaOH}$ 醇溶液消去（邻碳 $\\beta\\text{-H}$ 必要条件）及卤素检验先硝酸酸化",
+        "⑥ 醇催化氧化（$\\alpha\\text{-H}$ 个数决定醛/酮/不氧化）与消去",
+        "⑦ 苯酚酸性强弱排序（$\\text{H}_2\\text{CO}_3 > \\text{PhOH} > \\text{HCO}_3^-$，通 $\\text{CO}_2$ 必生成 $\\text{NaHCO}_3$！）与浓溴水邻对位三取代",
+        "⑧ 多官能团共面共线与耗 $\\text{H}_2/\\text{Br}_2/\\text{Na}/\\text{NaOH}$ 计量"
+      ],
+      "misconception_alerts": [
+        "hc_organic_valence_over",
+        "hc_organic_isomer_count",
+        "hc_chiral_cis_trans_err",
+        "hc_nmr_equiv_h_err",
+        "hc_haloalkane_sub_elim_swap",
+        "hc_organic_func_interfere",
+        "hc_alcohol_ox_alpha_h_err",
+        "hc_phenol_co2_product_err",
+        "hc_organic_coplanar_err"
+      ],
+      "mandatory_experiments": [],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u11.t01.s1",
+          "h_chem.u11.t01.s2",
+          "h_chem.u11.t02.s1",
+          "h_chem.u11.t02.s2",
+          "h_chem.u11.t02.s3",
+          "h_chem.u11.t03.s2",
+          "h_chem.u11.t03.s3",
+          "h_chem.u11.t04.s1",
+          "h_chem.u11.t05.s1",
+          "h_chem.u11.t05.s2",
+          "h_chem.u11.t06.s1",
+          "h_chem.u11.t06.s2",
+          "h_chem.u11.t06.s3",
+          "h_chem.u11.t07.s1",
+          "h_chem.u11.t07.s2",
+          "h_chem.u11.t08.s1",
+          "h_chem.u11.t08.s2",
+          "h_chem.u11.t08.s3",
+          "h_chem.u11.t09.s2"
+        ],
+        "B": [
+          "h_chem.u11.t01.s3",
+          "h_chem.u11.t03.s1",
+          "h_chem.u11.t03.s4",
+          "h_chem.u11.t04.s2",
+          "h_chem.u11.t04.s3",
+          "h_chem.u11.t05.s3",
+          "h_chem.u11.t07.s3",
+          "h_chem.u11.t09.s1",
+          "h_chem.u11.t09.s3",
+          "h_chem.u11.t10.s1",
+          "h_chem.u11.t10.s2"
+        ],
+        "C": [
+          "h_chem.u11.t02.s4",
+          "h_chem.u11.t04.s4",
+          "h_chem.u11.t06.s4",
+          "h_chem.u11.t10.s3"
+        ]
+      },
+      "recommended_hours": 4.2333,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u11.t01",
+          "title_zh": "有机物系统命名法、碳四价与不饱和度 $\\Omega$ 校验",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u11.t02",
+          "title_zh": "顺反异构、手性碳与限定条件同分异构体系统计数",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u11.t03",
+          "title_zh": "有机物提纯与元素分析/质谱/红外/核磁/X射线衍射结构解析",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u11.t04",
+          "title_zh": "烷烃、烯烃、二烯烃（1,2/1,4加成）及炔烃特征反应",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u11.t05",
+          "title_zh": "苯与苯的同系物（亲电取代、侧链氧化与定位效应初识）",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u11.t06",
+          "title_zh": "卤代烃的水解取代与醇溶液消去反应及卤素检验",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u11.t07",
+          "title_zh": "醇的羟基活性、分子内/间脱水与催化氧化规律",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u11.t08",
+          "title_zh": "苯酚的弱酸性、三溴苯酚取代与 $\\text{FeCl}_3$ 显色反应",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u11.t09",
+          "title_zh": "多官能团共面共线判定与耗 $\\text{H}_2/\\text{Br}_2/\\text{Na}/\\text{NaOH}$ 计量",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u11.t10",
+          "title_zh": "醇酚醚异构与含卤羟基化合物的转化链应用",
+          "est_minutes": 22,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u11.t01",
+          "unit_id": "h_chem.u11",
+          "title_zh": "有机物系统命名法、碳四价与不饱和度 $\\Omega$ 校验",
+          "textbook_section": "选必三 §1.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k2"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u11.t01.s1",
+            "h_chem.u11.t01.s2",
+            "h_chem.u11.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u11.t02",
+          "unit_id": "h_chem.u11",
+          "title_zh": "顺反异构、手性碳与限定条件同分异构体系统计数",
+          "textbook_section": "选必三 §1.1",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k1"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u11.t02.s1",
+            "h_chem.u11.t02.s2",
+            "h_chem.u11.t02.s3",
+            "h_chem.u11.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u11.t03",
+          "unit_id": "h_chem.u11",
+          "title_zh": "有机物提纯与元素分析/质谱/红外/核磁/X射线衍射结构解析",
+          "textbook_section": "选必三 §1.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u11.t03.s1",
+            "h_chem.u11.t03.s2",
+            "h_chem.u11.t03.s3",
+            "h_chem.u11.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u11.t04",
+          "unit_id": "h_chem.u11",
+          "title_zh": "烷烃、烯烃、二烯烃（1,2/1,4加成）及炔烃特征反应",
+          "textbook_section": "选必三 §2.1–2.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u11.t04.s1",
+            "h_chem.u11.t04.s2",
+            "h_chem.u11.t04.s3",
+            "h_chem.u11.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u11.t05",
+          "unit_id": "h_chem.u11",
+          "title_zh": "苯与苯的同系物（亲电取代、侧链氧化与定位效应初识）",
+          "textbook_section": "选必三 §2.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u11.t05.s1",
+            "h_chem.u11.t05.s2",
+            "h_chem.u11.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u11.t06",
+          "unit_id": "h_chem.u11",
+          "title_zh": "卤代烃的水解取代与醇溶液消去反应及卤素检验",
+          "textbook_section": "选必三 §3.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u11.t06.s1",
+            "h_chem.u11.t06.s2",
+            "h_chem.u11.t06.s3",
+            "h_chem.u11.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u11.t07",
+          "unit_id": "h_chem.u11",
+          "title_zh": "醇的羟基活性、分子内/间脱水与催化氧化规律",
+          "textbook_section": "选必三 §3.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u11.t07.s1",
+            "h_chem.u11.t07.s2",
+            "h_chem.u11.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u11.t08",
+          "unit_id": "h_chem.u11",
+          "title_zh": "苯酚的弱酸性、三溴苯酚取代与 $\\text{FeCl}_3$ 显色反应",
+          "textbook_section": "选必三 §3.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u11.t08.s1",
+            "h_chem.u11.t08.s2",
+            "h_chem.u11.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u11.t09",
+          "unit_id": "h_chem.u11",
+          "title_zh": "多官能团共面共线判定与耗 $\\text{H}_2/\\text{Br}_2/\\text{Na}/\\text{NaOH}$ 计量",
+          "textbook_section": "选必三 §2–3 综合",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u11.t09.s1",
+            "h_chem.u11.t09.s2",
+            "h_chem.u11.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u11.t10",
+          "unit_id": "h_chem.u11",
+          "title_zh": "醇酚醚异构与含卤羟基化合物的转化链应用",
+          "textbook_section": "选必三 §3.1–3.2 综合",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u11.t10.s1",
+            "h_chem.u11.t10.s2",
+            "h_chem.u11.t10.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u12",
+      "module_id": "h_chem.u12",
+      "semester_id": "sem_5",
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 12,
+      "name_zh": "醛酮、羧酸衍生物、胺酰胺、有机逆合成与高分子",
+      "core_literacy_goals_zh": [
+        "完整补齐醛酮、羧酸与酯（含酚酯与油脂高级脂肪酸甘油酯深化结构/催化加氢/皂化计量）、胺与酰胺、多步有机逆合成与保护基策略，以及生物大分子（糖类/蛋白质/核酸）与加聚/缩聚高分子单体反推，全面对接新高考有机推断压轴大题"
+      ],
+      "prereq_units": [
+        "h_chem.u04",
+        "h_chem.u05",
+        "h_chem.u06",
+        "h_chem.u09",
+        "h_chem.u11"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "① 醛基银镜反应（$1\\text{ mol }-\\text{CHO}\\to 2\\text{ mol Ag}$，甲醛特例 $4\\text{ mol Ag}$）与新制 $\\text{Cu(OH)}_2$ 碱性加热条件",
+        "② 酯化同位素示踪与乙酸乙酯制备防倒吸/饱和 $\\text{Na}_2\\text{CO}_3$ 作用",
+        "③ 醇酯（1 eq）vs 酚酯（2 eq）vs 油脂三酯（3 eq $\\text{NaOH}$ 皂化及不饱和甘油酯加氢硬化）定量计量",
+        "④ 胺的碱性成盐与酰胺酸/碱水解产物（酸性得羧酸+铵盐，碱性得羧酸盐+胺/$\\text{NH}_3$）",
+        "⑤ 逆合成分析（碳链增长：羟醛缩合/格氏/$\\text{HCN}$ 加成",
+        "保护酚羟基/醛基/氨基防氧化）",
+        "⑥ 常见官能团系统检验顺序防干扰",
+        "⑦ 还原糖判定与二糖/多糖酸水解检验先碱化",
+        "⑧ 氨基酸两性/成肽、核酸碱基氢键与加聚/缩聚单体反推"
+      ],
+      "misconception_alerts": [
+        "hc_hcho_silver_ratio_err",
+        "hc_func_group_hydrolysis",
+        "hc_amide_hydrolysis_medium",
+        "hc_protect_group_omit_err",
+        "hc_sugar_hydrolysis_no_base",
+        "hc_polymer_monomer_rev_err",
+        "hc_organic_func_interfere"
+      ],
+      "mandatory_experiments": [
+        "选必必做实验 #16：乙酸乙酯的制备与性质（u12.t02.s2, s3）",
+        "选必必做实验 #17：有机化合物中常见官能团的检验（u12.t07.s1, s2, s3）",
+        "选必必做实验 #18：糖类的性质（u12.t08.s2, s3）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u12.t01.s1",
+          "h_chem.u12.t01.s2",
+          "h_chem.u12.t02.s1",
+          "h_chem.u12.t02.s2",
+          "h_chem.u12.t03.s1",
+          "h_chem.u12.t03.s2",
+          "h_chem.u12.t04.s2",
+          "h_chem.u12.t05.s1",
+          "h_chem.u12.t05.s2",
+          "h_chem.u12.t07.s1",
+          "h_chem.u12.t10.s1"
+        ],
+        "B": [
+          "h_chem.u12.t01.s3",
+          "h_chem.u12.t02.s3",
+          "h_chem.u12.t03.s4",
+          "h_chem.u12.t04.s1",
+          "h_chem.u12.t04.s3",
+          "h_chem.u12.t05.s3",
+          "h_chem.u12.t07.s2",
+          "h_chem.u12.t07.s3",
+          "h_chem.u12.t08.s1",
+          "h_chem.u12.t08.s2",
+          "h_chem.u12.t08.s3",
+          "h_chem.u12.t09.s1",
+          "h_chem.u12.t09.s2",
+          "h_chem.u12.t09.s3",
+          "h_chem.u12.t10.s2"
+        ],
+        "C": [
+          "h_chem.u12.t02.s4",
+          "h_chem.u12.t03.s3",
+          "h_chem.u12.t05.s4",
+          "h_chem.u12.t06.s1",
+          "h_chem.u12.t06.s2",
+          "h_chem.u12.t06.s3",
+          "h_chem.u12.t10.s3"
+        ]
+      },
+      "recommended_hours": 4.1167,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u12.t01",
+          "title_zh": "醛与酮的结构差异、加成反应及银镜/新制 $\\text{Cu(OH)}_2$ 氧化",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u12.t02",
+          "title_zh": "羧酸酸性、酯化机理与乙酸乙酯制备性质",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u12.t03",
+          "title_zh": "醇酯 vs 酚酯耗 $\\text{NaOH}$ 计量、酸碱水解与油脂深化结构反应",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u12.t04",
+          "title_zh": "胺的碱性成盐、酰胺酸碱水解与成肽反应",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u12.t05",
+          "title_zh": "有机合成路线设计：碳链增减与多步逆合成分析",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u12.t06",
+          "title_zh": "有机合成保护基策略与新高考陌生信息反应迁移",
+          "est_minutes": 26,
+          "tier": "C"
+        },
+        {
+          "topic_id": "h_chem.u12.t07",
+          "title_zh": "有机化合物中常见官能团系统检验方案",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u12.t08",
+          "title_zh": "糖类结构性质与还原性/水解程度检验",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u12.t09",
+          "title_zh": "氨基酸两性、多肽、蛋白质与核酸（DNA/RNA 组成）",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u12.t10",
+          "title_zh": "加聚与缩聚反应单体反推及功能高分子材料",
+          "est_minutes": 22,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u12.t01",
+          "unit_id": "h_chem.u12",
+          "title_zh": "醛与酮的结构差异、加成反应及银镜/新制 $\\text{Cu(OH)}_2$ 氧化",
+          "textbook_section": "选必三 §3.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u12.t01.s1",
+            "h_chem.u12.t01.s2",
+            "h_chem.u12.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u12.t02",
+          "unit_id": "h_chem.u12",
+          "title_zh": "羧酸酸性、酯化机理与乙酸乙酯制备性质",
+          "textbook_section": "选必三 §3.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u12.t02.s1",
+            "h_chem.u12.t02.s2",
+            "h_chem.u12.t02.s3",
+            "h_chem.u12.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u12.t03",
+          "unit_id": "h_chem.u12",
+          "title_zh": "醇酯 vs 酚酯耗 $\\text{NaOH}$ 计量、酸碱水解与油脂深化结构反应",
+          "textbook_section": "选必三 §3.4",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u12.t03.s1",
+            "h_chem.u12.t03.s2",
+            "h_chem.u12.t03.s3",
+            "h_chem.u12.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u12.t04",
+          "unit_id": "h_chem.u12",
+          "title_zh": "胺的碱性成盐、酰胺酸碱水解与成肽反应",
+          "textbook_section": "选必三 §3.4",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u12.t04.s1",
+            "h_chem.u12.t04.s2",
+            "h_chem.u12.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u12.t05",
+          "unit_id": "h_chem.u12",
+          "title_zh": "有机合成路线设计：碳链增减与多步逆合成分析",
+          "textbook_section": "选必三 §3.5",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u12.t05.s1",
+            "h_chem.u12.t05.s2",
+            "h_chem.u12.t05.s3",
+            "h_chem.u12.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u12.t06",
+          "unit_id": "h_chem.u12",
+          "title_zh": "有机合成保护基策略与新高考陌生信息反应迁移",
+          "textbook_section": "选必三 §3.5 压轴",
+          "est_minutes": 26,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u12.t06.s1",
+            "h_chem.u12.t06.s2",
+            "h_chem.u12.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u12.t07",
+          "unit_id": "h_chem.u12",
+          "title_zh": "有机化合物中常见官能团系统检验方案",
+          "textbook_section": "选必三 实验",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u12.t07.s1",
+            "h_chem.u12.t07.s2",
+            "h_chem.u12.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u12.t08",
+          "unit_id": "h_chem.u12",
+          "title_zh": "糖类结构性质与还原性/水解程度检验",
+          "textbook_section": "选必三 §4.1",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u12.t08.s1",
+            "h_chem.u12.t08.s2",
+            "h_chem.u12.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u12.t09",
+          "unit_id": "h_chem.u12",
+          "title_zh": "氨基酸两性、多肽、蛋白质与核酸（DNA/RNA 组成）",
+          "textbook_section": "选必三 §4.2–4.3",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u12.t09.s1",
+            "h_chem.u12.t09.s2",
+            "h_chem.u12.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u12.t10",
+          "unit_id": "h_chem.u12",
+          "title_zh": "加聚与缩聚反应单体反推及功能高分子材料",
+          "textbook_section": "选必三 §5.1–5.2",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m8.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u12.t10.s1",
+            "h_chem.u12.t10.s2",
+            "h_chem.u12.t10.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_chem.u13",
+      "module_id": "h_chem.u13",
+      "semester_id": "sem_5",
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 13,
+      "name_zh": "化学综合实验装置、定量测定与无机化工流程专项",
+      "core_literacy_goals_zh": [
+        "彻底清洗现仓 `h_chem.m9.k1 → h_chem.m8.k6` 荒谬错边",
+        "建立“装置链逻辑（发生→除杂→干燥→收集→防倒吸尾气）”、“定量滴定/热重误差模型”与“无机化工流程六步法”三大高三压轴解题通法，复盘整合全部 18 项法定学生必做实验"
+      ],
+      "prereq_units": [
+        "h_chem.u01",
+        "h_chem.u02",
+        "h_chem.u03",
+        "h_chem.u04",
+        "h_chem.u05",
+        "h_chem.u06",
+        "h_chem.u07",
+        "h_chem.u11"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "① 常用仪器刻度/加热规范与液差法/微热法气密性检验",
+        "② 多气体（$\\text{Cl}_2/\\text{SO}_2/\\text{NH}_3/\\text{NO}/\\text{CO}_2$）装置链“先除杂后干燥、长进短出”与防倒吸选型",
+        "③ 固液/液液分离（趁热过滤、重结晶、萃取上下层、蒸馏温度计位置）",
+        "④ 阴阳离子（$\\text{SO}_4^{2-}/\\text{Cl}^-/\\text{Fe}^{2+}/\\text{Fe}^{3+}/\\text{NH}_4^+/\\text{CO}_3^{2-}$）排除干扰检验顺序",
+        "⑤ $\\text{KMnO}_4$ 自指示滴定、间接碘量法（淀粉蓝褪）、返滴定与热重失重曲线推分子式",
+        "⑥ 无机化工流程六步法：原料粉碎焙烧预处理→酸浸/碱浸提速率与浸出率→氧化剂（$\\text{H}_2\\text{O}_2/\\text{NaClO}/\\text{O}_2$）调价不引新杂→调 pH 除杂与 $K_{sp}$ 窗口精准计算→蒸发浓缩冷却结晶 vs 蒸发结晶趁热过滤 & 冰水/乙醇洗涤检净→母液循环利用与绿色产率计算",
+        "⑦ 无水易水解氯化物（$\\text{FeCl}_3/\\text{AlCl}_3/\\text{TiCl}_4$）防潮防氧化实验装置评价"
+      ],
+      "misconception_alerts": [
+        "hc_airtight_check_err",
+        "hc_exp_gas_purify_order",
+        "hc_extract_distill_op_err",
+        "hc_ion_test_order_interfere",
+        "hc_titration_indicator_err",
+        "hc_tga_mass_loss_err",
+        "hc_flow_leach_rate_err",
+        "hc_flow_ph_window_err",
+        "hc_flow_crystal_wash_err",
+        "hc_anhydrous_hydrolysis_err"
+      ],
+      "mandatory_experiments": [],
+      "kc_tiers": {
+        "A": [
+          "h_chem.u13.t01.s1",
+          "h_chem.u13.t01.s2",
+          "h_chem.u13.t02.s1",
+          "h_chem.u13.t02.s2",
+          "h_chem.u13.t03.s1",
+          "h_chem.u13.t03.s2",
+          "h_chem.u13.t04.s1",
+          "h_chem.u13.t05.s1",
+          "h_chem.u13.t05.s2",
+          "h_chem.u13.t06.s1",
+          "h_chem.u13.t06.s2",
+          "h_chem.u13.t07.s1"
+        ],
+        "B": [
+          "h_chem.u13.t01.s3",
+          "h_chem.u13.t02.s3",
+          "h_chem.u13.t03.s3",
+          "h_chem.u13.t04.s2",
+          "h_chem.u13.t05.s3",
+          "h_chem.u13.t06.s3",
+          "h_chem.u13.t07.s2",
+          "h_chem.u13.t07.s3",
+          "h_chem.u13.t08.s1",
+          "h_chem.u13.t08.s2"
+        ],
+        "C": [
+          "h_chem.u13.t02.s4",
+          "h_chem.u13.t04.s3",
+          "h_chem.u13.t05.s4",
+          "h_chem.u13.t07.s4",
+          "h_chem.u13.t08.s3",
+          "h_chem.u13.t09.s1",
+          "h_chem.u13.t09.s2",
+          "h_chem.u13.t09.s3"
+        ]
+      },
+      "recommended_hours": 3.8667,
+      "lesson_splits": [
+        {
+          "topic_id": "h_chem.u13.t01",
+          "title_zh": "常见仪器使用、安全规范与气密性检验（删 `m9.k1→m8.k6` 错边）",
+          "est_minutes": 23,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u13.t02",
+          "title_zh": "气体发生、除杂、干燥、收集、防倒吸与尾气全装置链",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u13.t03",
+          "title_zh": "混合物分离提纯通法（过滤/趁热过滤/萃取/蒸馏/重结晶）",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u13.t04",
+          "title_zh": "常见阴阳离子与气体的干扰排除式特征检验方案",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u13.t05",
+          "title_zh": "氧化还原滴定、间接碘量法、返滴定与热重分析定量测定",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u13.t06",
+          "title_zh": "无机化工流程（一）：原料预处理、酸碱浸/焙烧与浸出率",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u13.t07",
+          "title_zh": "无机化工流程（二）：氧化调价与调 pH 除杂 $K_{sp}$ 窗口",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_chem.u13.t08",
+          "title_zh": "无机化工流程（三）：结晶过滤策略、洗涤检净与循环利用",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_chem.u13.t09",
+          "title_zh": "综合实验评价、无水易水解物制备与产率纯度误差核算",
+          "est_minutes": 26,
+          "tier": "C"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_chem.u13.t01",
+          "unit_id": "h_chem.u13",
+          "title_zh": "常见仪器使用、安全规范与气密性检验（删 `m9.k1→m8.k6` 错边）",
+          "textbook_section": "贯穿实验基础",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m9.k1"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u13.t01.s1",
+            "h_chem.u13.t01.s2",
+            "h_chem.u13.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u13.t02",
+          "unit_id": "h_chem.u13",
+          "title_zh": "气体发生、除杂、干燥、收集、防倒吸与尾气全装置链",
+          "textbook_section": "贯穿气体实验",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m9.k2"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u13.t02.s1",
+            "h_chem.u13.t02.s2",
+            "h_chem.u13.t02.s3",
+            "h_chem.u13.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u13.t03",
+          "unit_id": "h_chem.u13",
+          "title_zh": "混合物分离提纯通法（过滤/趁热过滤/萃取/蒸馏/重结晶）",
+          "textbook_section": "贯穿分离提纯",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u13.t03.s1",
+            "h_chem.u13.t03.s2",
+            "h_chem.u13.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u13.t04",
+          "unit_id": "h_chem.u13",
+          "title_zh": "常见阴阳离子与气体的干扰排除式特征检验方案",
+          "textbook_section": "贯穿定性检验",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m9.k5"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u13.t04.s1",
+            "h_chem.u13.t04.s2",
+            "h_chem.u13.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u13.t05",
+          "unit_id": "h_chem.u13",
+          "title_zh": "氧化还原滴定、间接碘量法、返滴定与热重分析定量测定",
+          "textbook_section": "贯穿定量测定",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m9.k4",
+            "h_chem.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u13.t05.s1",
+            "h_chem.u13.t05.s2",
+            "h_chem.u13.t05.s3",
+            "h_chem.u13.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u13.t06",
+          "unit_id": "h_chem.u13",
+          "title_zh": "无机化工流程（一）：原料预处理、酸碱浸/焙烧与浸出率",
+          "textbook_section": "高考流程专项",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u13.t06.s1",
+            "h_chem.u13.t06.s2",
+            "h_chem.u13.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u13.t07",
+          "unit_id": "h_chem.u13",
+          "title_zh": "无机化工流程（二）：氧化调价与调 pH 除杂 $K_{sp}$ 窗口",
+          "textbook_section": "高考流程专项",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u13.t07.s1",
+            "h_chem.u13.t07.s2",
+            "h_chem.u13.t07.s3",
+            "h_chem.u13.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u13.t08",
+          "unit_id": "h_chem.u13",
+          "title_zh": "无机化工流程（三）：结晶过滤策略、洗涤检净与循环利用",
+          "textbook_section": "高考流程专项",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_chem.u13.t08.s1",
+            "h_chem.u13.t08.s2",
+            "h_chem.u13.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_chem.u13.t09",
+          "unit_id": "h_chem.u13",
+          "title_zh": "综合实验评价、无水易水解物制备与产率纯度误差核算",
+          "textbook_section": "高考实验压轴",
+          "est_minutes": 26,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_chem.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "h_chem.u13.t09.s1",
+            "h_chem.u13.t09.s2",
+            "h_chem.u13.t09.s3"
+          ]
+        }
+      ]
+    }
+  ]
+}

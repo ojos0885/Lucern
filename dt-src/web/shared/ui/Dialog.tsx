@@ -1,0 +1,175 @@
+"use client";
+
+import {
+  useContext, useEffect, useLayoutEffect, useSyncExternalStore,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import { registerOverlay, isTopOverlay, OverlayDepth } from "./overlay-stack";
+import { X } from "lucide-react";
+import { IconButton } from "./IconButton";
+import { cn } from "./styles";
+
+const subscribe = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
+
+const FOCUSABLE =
+  'a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+
+export interface DialogProps {
+  open: boolean;
+  title: string;
+  children: ReactNode;
+  onClose: () => void;
+  description?: string;
+  footer?: ReactNode;
+  size?: "sm" | "md" | "lg" | "xl";
+  closeLabel?: string;
+  closeOnBackdrop?: boolean;
+  closeOnEscape?: boolean;
+  busy?: boolean;
+  alert?: boolean;
+  className?: string;
+}
+
+const widths = {
+  sm: "max-w-sm",
+  md: "max-w-lg",
+  lg: "max-w-2xl",
+  xl: "max-w-4xl",
+};
+
+export function Dialog({
+  open,
+  title,
+  children,
+  onClose,
+  description,
+  footer,
+  size = "md",
+  closeLabel = "Close",
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  busy = false,
+  alert = false,
+  className,
+}: DialogProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const depth = useContext(OverlayDepth) + 1;
+  const ready = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
+  const dismiss = useRef(() => {});
+  useLayoutEffect(() => { dismiss.current = () => { if (closeOnEscape && !busy) onClose(); }; }, [onClose, closeOnEscape, busy]);
+  const titleId = useId();
+  const descriptionId = useId();
+
+  useEffect(() => {
+    const root = dialogRef.current;
+    if (!open || !ready || !root) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const unregister = registerOverlay({root, depth, modal: true, onEscape: () => dismiss.current()});
+    const frame = requestAnimationFrame(() => {
+      if (!isTopOverlay(root)) return;
+      const firstBodyFocusable = Array.from(
+        root.querySelectorAll<HTMLElement>(FOCUSABLE),
+      ).find((el) => !el.hasAttribute("data-dialog-close"));
+      (root.querySelector<HTMLElement>("[data-autofocus]") ?? firstBodyFocusable ?? root).focus();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      const ownedFocus = root.contains(document.activeElement) || document.activeElement === document.body;
+      unregister();
+      if (ownedFocus && previous?.isConnected) previous.focus();
+    };
+  }, [open, ready, depth]);
+
+  if (!open || !ready) return null;
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Tab" || !isTopOverlay(dialogRef.current)) return;
+    const focusable = Array.from(
+      dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [],
+    );
+    if (focusable.length === 0) {
+      event.preventDefault();
+      dialogRef.current?.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  const handleBackdrop = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget && isTopOverlay(dialogRef.current) && closeOnBackdrop && !busy) {
+      onClose();
+    }
+  };
+
+  return createPortal(
+    <OverlayDepth.Provider value={depth}>
+    <div data-dialog-layer=""
+      className={cn(depth > 1 ? "z-confirm" : "z-modal", "fixed inset-0 flex items-center justify-center bg-[var(--overlay)] p-4 backdrop-blur-[2px]")}
+      onMouseDown={handleBackdrop}
+    >
+      <div
+        ref={dialogRef}
+        role={alert ? "alertdialog" : "dialog"}
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        aria-busy={busy || undefined}
+        tabIndex={-1}
+        onKeyDown={handleKeyDown}
+        className={cn(
+          "surface-raised dt-dialog-panel flex max-h-[min(90vh,52rem)] w-full flex-col overflow-hidden rounded-2xl border border-border text-foreground",
+          widths[size],
+          className,
+        )}
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+          <div className="min-w-0">
+            <h2 id={titleId} className="text-base font-semibold leading-6">
+              {title}
+            </h2>
+            {description ? (
+              <p
+                id={descriptionId}
+                className="mt-1 text-sm leading-5 text-muted-foreground"
+              >
+                {description}
+              </p>
+            ) : null}
+          </div>
+          <IconButton
+            label={closeLabel}
+            data-dialog-close="true"
+            icon={<X aria-hidden className="h-4 w-4" />}
+            size="sm"
+            disabled={busy}
+            onClick={onClose}
+          />
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          {children}
+        </div>
+        {footer ? (
+          <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-border px-5 py-4">
+            {footer}
+          </footer>
+        ) : null}
+      </div>
+    </div>
+    </OverlayDepth.Provider>, document.body,
+  );
+}

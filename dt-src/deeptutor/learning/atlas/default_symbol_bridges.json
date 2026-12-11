@@ -1,0 +1,65 @@
+{
+  "j_math": [
+    {
+      "sym": "=",
+      "meaning_zh": "左右严格等价",
+      "note_zh": "移项必变号，分母不得为零"
+    }
+  ],
+  "j_phys": [
+    {
+      "sym": "SI",
+      "meaning_zh": "国际单位制",
+      "note_zh": "km/h÷3.6→m/s，g/cm³×1000→kg/m³"
+    }
+  ],
+  "h_math": [
+    {
+      "sym": "Df",
+      "meaning_zh": "定义域前提",
+      "note_zh": "先锁真数>0、偶次根≥0与分母≠0"
+    }
+  ],
+  "h_phys": [
+    {
+      "sym": "F合",
+      "meaning_zh": "矢量合力",
+      "note_zh": "先设正方向，再按施力物体逐个列力"
+    }
+  ],
+  "h_chem": [
+    {
+      "sym": "n/ν",
+      "meaning_zh": "计量比",
+      "note_zh": "配平先核原子与净电荷，标况气态才用22.4"
+    }
+  ],
+  "h_bio": [
+    {
+      "sym": "×",
+      "meaning_zh": "杂交与比例",
+      "note_zh": "用最简分数运算，区分自交与自由交配"
+    }
+  ],
+  "u_calc": [
+    {
+      "sym": "dx",
+      "meaning_zh": "微元缩放",
+      "note_zh": "换元同步更新du与上下限，不定积分必加+C"
+    }
+  ],
+  "u_linalg": [
+    {
+      "sym": "AB",
+      "meaning_zh": "非交换乘积",
+      "note_zh": "内维相等才可乘，逆与转置展开必反序"
+    }
+  ],
+  "u_prob": [
+    {
+      "sym": "P(A|B)",
+      "meaning_zh": "条件概率",
+      "note_zh": "先缩样本空间到B，方差提系数必平方"
+    }
+  ]
+}

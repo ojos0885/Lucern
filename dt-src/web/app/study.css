@@ -1,0 +1,79 @@
+/* Shared settings and library pages respond to the space left by the navigation. */
+.dt-theme-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .7rem;
+}
+.dt-setting-section { container: setting-section / inline-size; }
+@container setting-section (max-width: 32rem) {
+  .dt-setting-row { flex-direction: column; align-items: stretch; gap: .65rem; }
+  .dt-setting-row select { max-width: 100%; }
+}
+.dt-page-header .dt-page-description { max-width: 62ch; text-wrap: pretty; }
+.dt-page-header .dt-page-title { text-wrap: balance; }
+.dt-setting-section > header p { max-width: 68ch; }
+.dt-app-frame :where(a, button, select, input, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* The writing surface owns focus; do not draw a second box inside it. */
+.dt-app-frame :where(input, select, textarea):focus-visible {
+  outline-color: var(--muted-foreground);
+}
+.dt-app-frame :is(.dt-composer-surface, [data-message-composer]) textarea:focus-visible {
+  outline: none;
+}
+.dt-app-frame :is(.dt-composer-surface, [data-message-composer]):has(textarea:focus-visible) {
+  border-color: var(--muted-foreground);
+}
+/* Search bars own their container; never draw a sharp colored box inside. */
+.dt-app-frame :is([data-command-palette], .dt-palette-field, .dt-record-search, .dt-notes-search, .dt-tray-search) input:focus-visible {
+  outline: none;
+}
+
+/* Warm-paper grain for Light palette. Typography stacks live in design-tokens.css. */
+:root {
+  --dt-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.24 0 0 0 0 0.21 0 0 0 0 0.16 0 0 0 0.032 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --shadow-subtle: 0 1px 2px color-mix(in srgb, var(--foreground) 4%, transparent),
+    0 4px 14px color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+:root[data-theme="light"] .dt-app-main {
+  background-color: var(--background);
+  background-image: var(--dt-paper-grain);
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+:root[data-theme="dark"] .dt-app-main,
+.dark .dt-app-main {
+  background-color: var(--background);
+  background-image: none;
+}
+.dt-chat-welcome h1 { text-wrap: balance; }
+@container feature-page (min-width: 58rem) {
+  .dt-setting-section {
+    display: grid;
+    grid-template-columns: minmax(11rem, 1fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 2.5rem;
+  }
+  .dt-setting-section > header { padding-top: .65rem; }
+}
+@media (forced-colors: active) {
+  .dt-app-main { background-image: none; }
+  .dt-app-frame :focus-visible { outline-color: Highlight; }
+  .dt-app-frame :is(.dt-composer-surface, [data-message-composer]):has(textarea:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+@media print {
+  .dt-app-main { background-image: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dt-app-frame [class*="backdrop-blur"],
+  [data-dialog-layer] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+

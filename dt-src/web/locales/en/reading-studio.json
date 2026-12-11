@@ -1,0 +1,17 @@
+{
+  "preset_reading": "3-Pane",
+  "preset_discussion": "2-Pane",
+  "preset_focus": "Focus (F)",
+  "exit_focus": "Exit focus (F)",
+  "outline_short": "Contents",
+  "companion_short": "Companion",
+  "locked_highlight_on": "Continuous highlight locked (click to unlock)",
+  "locked_highlight_off": "Lock continuous highlight",
+  "pdf_theme_auto": "Paper & ink: Auto",
+  "pdf_theme_sepia": "Paper & ink: Sepia",
+  "pdf_theme_night": "Paper & ink: Night",
+  "freeze_ask": "Ask about current second",
+  "clip_note": "Save timestamped note",
+  "captions_native": "Original / cached track",
+  "captions_machine": "Model translation"
+}

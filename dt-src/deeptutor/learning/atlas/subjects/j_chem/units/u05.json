@@ -1,0 +1,1039 @@
+{
+  "unit_id": "j_chem.u05",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_chem.u05.t01.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t01",
+      "name_zh": "质量守恒定律适用范围（仅限化学变化、“参加反应”质量之和，非体积守恒）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t01.s1",
+        "j_chem.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_mass_conserv_phys_apply",
+        "jc_mass_conserv_open_gas",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":1,"c2":2,"c3":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t01.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t01",
+      "name_zh": "密闭容器（铜粉加热/硫酸铜与铁）与敞口容器（盐酸+碳酸钠/镁条燃烧）天平变化辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_mass_conserv_open_gas",
+        "jc_mass_conserv_phys_apply",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"ch4_o2","c1":2,"c2":3,"c3":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t01.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t01",
+      "name_zh": "有气体参加或生成的质量守恒验证装置改良（密闭容器+气球缓冲与浮力误差分析）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t01.s2",
+        "j_phys.u07.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u05.t01.s3",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u07.t09.s2",
+          "legacy_v1_hint": "j_phys.m4.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "密闭容器浮力与气压平衡"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_mass_conserv_open_gas",
+        "jc_airtight_check_no_seal",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"kmno4","c1":3,"c2":4,"c3":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t01.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t01",
+      "name_zh": "用质量守恒解释蜡烛变短、铁生锈增重、高锰酸钾加热固体减重等生活/实验质量差",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_mass_conserv_open_gas",
+        "jc_mass_conserv_phys_apply",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":4,"c2":1,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t02.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t02",
+      "name_zh": "化学反应前后宏观与微观“六不变、两必变、两可能变（分子总数、元素化合价）”精确辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t01.s1",
+        "j_chem.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_mass_conserv_phys_apply",
+        "jc_atom_vs_molecule_div",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":5,"c2":1,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t02.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t02",
+      "name_zh": "由反应前后各元素原子个数守恒反推单一未知反应物或生成物的化学式（如 $2\\text{X}+3\\text{O}_2\\to 2\\text{CO}_2+4\\text{H}_2\\text{O}$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t02.s1",
+        "j_chem.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_atom_unbalanced",
+        "jc_formula_subscript_mix",
+        "jc_eq_elem_infer_oxygen_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":6,"c2":1,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t02.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t02",
+      "name_zh": "利用燃烧产物 $\\text{CO}_2/\\text{H}_2\\text{O}$ 定量计算碳氢质量之和，判定待测有机物中是否含氧元素及原子最简比",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t02.s2",
+        "j_chem.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_elem_infer_oxygen_miss",
+        "jc_formula_elem_mass_vs_count",
+        "jc_mass_conserv_open_gas"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_mass"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"ch4_o2","c1":1,"c2":2,"c3":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t03.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t03",
+      "name_zh": "化学方程式的三重读法（质的含义、各物质质量比、微粒个数比，严禁把“$+$”读作“加”）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t02.s1",
+        "j_chem.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_stoich_ratio_coef_miss",
+        "jc_formula_elem_mass_vs_count",
+        "jc_eq_atom_unbalanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"ch4_o2","c1":4,"c2":1,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t03.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t03",
+      "name_zh": "书写化学方程式两大原则（客观事实与质量守恒）及反应条件（点燃/加热/高温/通电/催化剂）精准区分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_missing_cond_arrow",
+        "jc_eq_atom_unbalanced",
+        "jc_formula_subscript_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"kmno4","c1":1,"c2":2,"c3":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t03.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t03",
+      "name_zh": "气体符号 `↑` 与沉淀符号 `↓` 标注铁律（反应物已有气/固时右端禁标，反应物无气/固且溶液生成才标）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_missing_cond_arrow",
+        "jc_formula_subscript_mix",
+        "jc_eq_atom_unbalanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":2,"c2":3,"c3":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t04.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t04",
+      "name_zh": "最小公倍数法与观察法配平常见化合/分解方程式并验最简互质整数比",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t03.s2",
+        "j_chem.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_atom_unbalanced",
+        "jc_formula_subscript_mix",
+        "jc_eq_missing_cond_arrow"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"kmno4","c1":2,"c2":1,"c3":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t04.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t04",
+      "name_zh": "奇数配偶法与设“1”去分母法配平含碳氢氧有机物燃烧及 $\\text{CO}$ 还原铁氧化物方程式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_atom_unbalanced",
+        "jc_eq_missing_cond_arrow",
+        "jc_formula_subscript_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"ch4_o2","c1":2,"c2":2,"c3":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t04.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t04",
+      "name_zh": "化学方程式正误综合诊断（化学式错误、违背事实、未配平/改角标、缺条件、滥标 `↑/↓` 五查法）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t04.s2",
+        "j_chem.u05.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_missing_cond_arrow",
+        "jc_eq_atom_unbalanced",
+        "jc_formula_subscript_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":2,"c2":2,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t04.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t04",
+      "name_zh": "陌生情境信息型化学方程式（根据题给反应物、生成物与条件）的迁移书写与配平",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_atom_unbalanced",
+        "jc_eq_missing_cond_arrow",
+        "jc_valence_sum_nonzero"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":3,"c2":2,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t05.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t05",
+      "name_zh": "微观粒子反应示意图识别单质/化合物分子及“先删去反应前后未变多余粒子”的核心操作",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t02.s1",
+        "j_chem.u03.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_micro_unused_particle",
+        "jc_eq_atom_unbalanced",
+        "jc_formula_subscript_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":2,"c2":3,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t05.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t05",
+      "name_zh": "由微观反应示意图提取最简分子个数比、物质质量比及基本反应类型",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t05.s1",
+        "j_chem.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_micro_unused_particle",
+        "jc_eq_atom_unbalanced",
+        "jc_decomp_vs_comb_type"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":3,"c2":3,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t05.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t05",
+      "name_zh": "结合真实原子模型图（如催化转化尾气 $\\text{CO}+\\text{NO}$、$\\text{CO}_2$ 制甲醇）完整写出方程式与化合价变化",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t05.s2",
+        "j_chem.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_micro_unused_particle",
+        "jc_eq_atom_unbalanced",
+        "jc_valence_sum_nonzero"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":1,"c2":2,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t06.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t06",
+      "name_zh": "密闭容器反应前后质量数据表：先算变化量 $\\Delta m$ 判反应物（减）、生成物（增）与未变物（催化剂或杂质）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t01.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_table_mass_excess",
+        "jc_o2_catalyst_mass_change"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"kmno4","c1":2,"c2":3,"c3":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t06.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t06",
+      "name_zh": "由质量变化量 $\\Delta m$ 求待测值 $x$、反应类型（化合/分解）及参加反应的各物质质量比",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_table_mass_excess",
+        "jc_o2_catalyst_mass_change",
+        "jc_decomp_vs_comb_type"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":3,"c2":4,"c3":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t06.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t06",
+      "name_zh": "结合质量变化表与给定相对分子质量反推方程式化学计量数之比（$\\Delta m / M_r$ 最简比）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t06.s2",
+        "j_chem.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_table_mass_excess",
+        "jc_eq_stoich_ratio_coef_miss",
+        "jc_formula_mr_add_mul_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"ch4_o2","c1":1,"c2":1,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t07.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t07",
+      "name_zh": "利用化学方程式计算的“设→写→找（相对质量乘系数）→列→解→答”六步书写规范",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t04.s2",
+        "j_chem.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_stoich_ratio_coef_miss",
+        "jc_eq_atom_unbalanced",
+        "jc_formula_mr_add_mul_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"kmno4","c1":2,"c2":2,"c3":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t07.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t07",
+      "name_zh": "已知一种纯净反应物/生成物质量求另一纯净物质量的化学方程式标准比例计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t07.s1",
+        "j_math.u01.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u05.t07.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u01.t11.s2",
+          "legacy_v1_hint": "j_math.m3.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "化学方程式比例列一元一次方程"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_stoich_ratio_coef_miss",
+        "jc_eq_atom_unbalanced",
+        "jc_formula_mr_add_mul_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":1,"c2":3,"c3":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t07.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t07",
+      "name_zh": "由反应物质量比与生成物质量计算产物生成量（识别简单过量反应物，只代限量物质）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_table_mass_excess",
+        "jc_eq_stoich_ratio_coef_miss",
+        "jc_eq_atom_unbalanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"ch4_o2","c1":3,"c2":4,"c3":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t08.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t08",
+      "name_zh": "含杂质样品质量先乘纯度换算为纯净物质量（$m_{\\text{纯}}=m_{\\text{样}}\\times w_{\\text{纯}}$）再代入方程式计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t07.s2",
+        "j_chem.u04.t08.s2",
+        "j_math.u05.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u05.t08.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u05.t09.s2",
+          "legacy_v1_hint": "j_math.m3.k7",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "差量法与方程组消元"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_stoich_impurity_raw",
+        "jc_eq_stoich_ratio_coef_miss",
+        "jc_formula_mass_frac_100"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"kmno4","c1":4,"c2":1,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t08.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t08",
+      "name_zh": "利用敞口反应前后总质量减少量（逸出气体质量）作为已知纯净物量反推样品纯度",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t08.s1",
+        "j_chem.u05.t01.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_stoich_impurity_raw",
+        "jc_mass_conserv_open_gas",
+        "jc_eq_table_mass_excess"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":2,"c2":2,"c3":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u05.t08.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u05",
+      "topic_id": "j_chem.u05.t08",
+      "name_zh": "结合剩余固体质量折线图或多次加酸数据表确定完全反应拐点并完成定量计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_table_mass_excess",
+        "jc_eq_stoich_impurity_raw",
+        "jc_formula_mr_add_mul_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"ch4_o2","c1":1,"c2":3,"c3":4}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

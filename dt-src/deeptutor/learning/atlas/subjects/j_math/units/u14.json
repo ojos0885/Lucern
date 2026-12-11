@@ -1,0 +1,1048 @@
+{
+  "unit_id": "j_math.u14",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_math.u14.t01.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t01",
+      "name_zh": "由相似三角形理解锐角 $\\sin A, \\cos A, \\tan A$ 比值仅取决于角大小",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u13.t07.s2",
+        "j_math.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k1"
+      ],
+      "misconception_codes": [
+        "jm_trig_ratio_sides_swap",
+        "jm_trig_non_right_tri_apply",
+        "jm_pythagoras_hyp_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"similarity","k":1.5,"angle":27},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u14.t01.trig_ratio_invariance"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t01.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t01",
+      "name_zh": "直角三角形已知两边先勾股求第三边再算 $\\sin/\\cos/\\tan$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t01.s1",
+        "j_math.u08.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k1"
+      ],
+      "misconception_codes": [
+        "jm_trig_ratio_sides_swap",
+        "jm_pythagoras_hyp_swap",
+        "jm_radical_not_simplest"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"pythagoras","angle":35,"k":1.55}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t01.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t01",
+      "name_zh": "格点图形或圆周角等角转化求非标准位置锐角三角函数值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t01.s2",
+        "j_math.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k1"
+      ],
+      "misconception_codes": [
+        "jm_trig_non_right_tri_apply",
+        "jm_trig_ratio_sides_swap",
+        "jm_circle_tangent_angle"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"trig","angle":45,"k":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t02.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t02",
+      "name_zh": "精准识记 $30^\\circ, 45^\\circ, 60^\\circ$ 正弦、余弦、正切精确值表",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t01.s2",
+        "j_math.u06.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k2"
+      ],
+      "misconception_codes": [
+        "jm_trig_special_val_swap",
+        "jm_trig_ratio_sides_swap",
+        "jm_radical_not_simplest"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"trig","angle":30,"k":0.95}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t02.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t02",
+      "name_zh": "含特殊角三角值、零负指数与绝对值的实数混合精确计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t02.s1",
+        "j_math.u07.t02.s2",
+        "j_math.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k2"
+      ],
+      "misconception_codes": [
+        "jm_trig_special_val_swap",
+        "jm_zero_neg_exp_base_zero",
+        "jm_radical_add_inside"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"projection","angle":30,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t02.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t02",
+      "name_zh": "由三角函数值逆求锐角大小与判断含特殊角三角形形状",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k2"
+      ],
+      "misconception_codes": [
+        "jm_trig_special_val_swap",
+        "jm_trig_ratio_sides_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"projection","angle":30,"k":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t03.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t03",
+      "name_zh": "同角关系 $\\sin^2 A+\\cos^2 A=1, \\tan A=\\frac{\\sin A}{\\cos A}$ 与互余 $\\sin A=\\cos(90^\\circ-A)$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k3"
+      ],
+      "misconception_codes": [
+        "jm_trig_ratio_sides_swap",
+        "formula_misapplied",
+        "jm_comp_supp_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"projection","angle":50,"k":1.7},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u14.t03.trig_identity_right"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t03.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t03",
+      "name_zh": "已知一个锐角三角比（利用设 $k$ 勾股或同角公式）求另两个比值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k3"
+      ],
+      "misconception_codes": [
+        "jm_trig_ratio_sides_swap",
+        "jm_radical_not_simplest",
+        "jm_trig_special_val_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"pythagoras","angle":28,"k":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t03.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t03",
+      "name_zh": "锐角三角函数单调增减性比较大小与同角恒等化简",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k3"
+      ],
+      "misconception_codes": [
+        "jm_trig_ratio_sides_swap",
+        "jm_trig_special_val_swap",
+        "jm_trig_non_right_tri_apply"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"trig","angle":25,"k":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t04.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t04",
+      "name_zh": "解直角三角形两类条件（两边 / 一边一锐角）与仰角/俯角/坡度 $i=\\tan\\alpha$ 辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t02.s2",
+        "j_math.u02.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k4"
+      ],
+      "misconception_codes": [
+        "jm_trig_slope_ratio_invert",
+        "jm_trig_ratio_sides_swap",
+        "jm_trig_non_right_tri_apply"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"trig","angle":45,"k":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t04.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t04",
+      "name_zh": "单直角与双直角（母子型/背靠背型）列方程测塔高、山高与河宽",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t04.s1",
+        "j_math.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k4"
+      ],
+      "misconception_codes": [
+        "jm_trig_slope_ratio_invert",
+        "jm_trig_ratio_sides_swap",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"projection","angle":30,"k":1.85},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u14.t04.elevation_tower"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t04.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t04",
+      "name_zh": "航海方位角避礁预警与梯形堤坝斜坡坡度截面积建模",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t04.s2",
+        "j_math.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k4"
+      ],
+      "misconception_codes": [
+        "jm_trig_slope_ratio_invert",
+        "jm_comp_supp_swap",
+        "jm_trig_ratio_sides_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"projection","angle":28,"k":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t04.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t04",
+      "name_zh": "带测角仪高度与多点观测误差评估的实际测高综合方案",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k4"
+      ],
+      "misconception_codes": [
+        "jm_trig_slope_ratio_invert",
+        "jm_trig_ratio_sides_swap",
+        "jm_trig_non_right_tri_apply"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"projection","angle":50,"k":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t05.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t05",
+      "name_zh": "斜三角形“不破坏特殊角”原则选择顶点作高线构造双直角",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t04.s2",
+        "j_math.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k5"
+      ],
+      "misconception_codes": [
+        "jm_trig_non_right_tri_apply",
+        "jm_tri_alt_outside_miss",
+        "jm_trig_special_val_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"projection","angle":25,"k":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t05.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t05",
+      "name_zh": "锐角/钝角三角形内高或外部延长作高求解未知边与角",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k5"
+      ],
+      "misconception_codes": [
+        "jm_trig_non_right_tri_apply",
+        "jm_tri_alt_outside_miss",
+        "jm_trig_ratio_sides_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"projection","angle":40,"k":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t05.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t05",
+      "name_zh": "推导并运用三角形面积公式 $S=\\frac{1}{2}ab\\sin C$ 解多边形面积",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k6"
+      ],
+      "misconception_codes": [
+        "jm_trig_ratio_sides_swap",
+        "jm_trig_non_right_tri_apply",
+        "jm_trig_special_val_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"projection","angle":29,"k":1.3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u14.t05.oblique_tri_area"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t05.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t05",
+      "name_zh": "锐角三角函数与圆切线/相似/一次函数斜率综合压轴求解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t05.s3",
+        "j_math.u12.t07.s2",
+        "j_math.u13.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m7.k6"
+      ],
+      "misconception_codes": [
+        "jm_trig_non_right_tri_apply",
+        "jm_circle_tangent_angle",
+        "jm_sim_sas_nonincluded_angle"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_geom_svg_v1",
+        "default_params": {"mode":"similarity","k":0.8,"angle":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t06.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t06",
+      "name_zh": "平行投影（太阳光平行线）与中心投影（路灯点光源射线）辨别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u03.t04.s1",
+        "j_math.u13.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_solid_face_edge_mix",
+        "jm_sim_sas_nonincluded_angle"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_net_view"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":36}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t06.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t06",
+      "name_zh": "正投影形状长度规律（$l'=l\\cos\\alpha$）与太阳光影长反推时间方位",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t06.s1",
+        "j_math.u14.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_trig_ratio_sides_swap",
+        "jm_solid_face_edge_mix",
+        "jm_trig_slope_ratio_invert"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_right_trig"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":37}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t06.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t06",
+      "name_zh": "中心投影路灯影长相似计算与汽车驾驶视点盲区作图判断",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t06.s1",
+        "j_math.u13.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_sim_sas_nonincluded_angle",
+        "jm_sim_vertex_corresp_miss",
+        "jm_similarity_ratio_sq"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_similarity_scale"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":38}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t07.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t07",
+      "name_zh": "主视图、左视图、俯视图方位规则及“长对正、高平齐、宽相等”铁律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u02.t01.s2",
+        "j_math.u14.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_view_hidden_line_orient",
+        "jm_solid_face_edge_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_net_view"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_solid_net_view_v1",
+        "default_params": {"mode":"three_view","pattern":"141","view":"all"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t07.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t07",
+      "name_zh": "识别基本柱锥球及挖孔/组合体三视图（不可见轮廓线必画虚线）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_view_hidden_line_orient",
+        "jm_solid_face_edge_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_net_view"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_solid_net_view_v1",
+        "default_params": {"mode":"three_view","pattern":"231","view":"front"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t07.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t07",
+      "name_zh": "由小正方体堆叠体画三视图及“俯视图标数法”快速校对",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_view_hidden_line_orient",
+        "jm_solid_face_edge_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_net_view"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_solid_net_view_v1",
+        "default_params": {"mode":"three_view","pattern":"222","view":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t08.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t08",
+      "name_zh": "由三视图还原柱体/锥体/组合体并精准读取长宽高与底面半径",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_view_hidden_line_orient",
+        "jm_solid_face_edge_mix",
+        "jm_sector_arc_cone_confuse"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_net_view"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_solid_net_view_v1",
+        "default_params": {"mode":"three_view","pattern":"33","view":"top"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t08.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t08",
+      "name_zh": "根据三视图尺寸计算几何体表面积与体积（含圆柱/圆锥/六棱柱）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t08.s1",
+        "j_math.u12.t10.s3",
+        "j_math.u08.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_view_hidden_line_orient",
+        "jm_sector_arc_cone_confuse",
+        "jm_solid_face_edge_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_circle_angle"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_solid_net_view_v1",
+        "default_params": {"mode":"three_view","pattern":"141","view":"front"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u14.t08.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u14",
+      "topic_id": "j_math.u14.t08",
+      "name_zh": "由两视图反推小正方体最多/最少块数及制作密封立体模型实践",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u14.t08.s2",
+        "j_math.u14.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_view_hidden_line_orient",
+        "jm_solid_face_edge_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_solid_net_view"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_solid_net_view_v1",
+        "default_params": {"mode":"three_view","pattern":"141","view":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,1007 @@
+{
+  "unit_id": "j_math.u09",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_math.u09.t01.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t01",
+      "name_zh": "平行四边形对边、对角、对角线三性质与平行线间等距",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u03.t05.s2",
+        "j_math.u06.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_parallelogram_ssa_trap",
+        "jm_prop_converse_false_assump",
+        "jm_parallel_transversal_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":45}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t01.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t01",
+      "name_zh": "利用平行四边形性质及“角平分线+平行=等腰”算周长角",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t01.s1",
+        "j_math.u06.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_isosceles_case_split_miss",
+        "jm_tri_side_ineq_eq_ok",
+        "jm_angle_bisector_perp_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t01.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t01",
+      "name_zh": "平行四边形对角线分四等积三角形与过中心直线等分面积",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_parallelogram_ssa_trap",
+        "jm_tri_alt_outside_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u09.t01.parallelogram_center"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t02.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t02",
+      "name_zh": "平行四边形五种判定与“一组平行另一组相等”等腰梯形反例",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k1"
+      ],
+      "misconception_codes": [
+        "jm_parallelogram_ssa_trap",
+        "jm_prop_converse_false_assump",
+        "jm_parallel_prop_vs_judge"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t02.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t02",
+      "name_zh": "综合全等或对角线互相平分完成平行四边形规范判定证明",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k1"
+      ],
+      "misconception_codes": [
+        "jm_parallelogram_ssa_trap",
+        "jm_cong_vertex_order_swap",
+        "jm_parallel_prop_vs_judge"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":71}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t02.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t02",
+      "name_zh": "已知三点坐标求平行四边形第四顶点（对角线分类三解）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t02.s2",
+        "j_math.u08.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_parallelogram_ssa_trap",
+        "jm_coord_dist_midpoint_mix",
+        "jm_coord_sym_stat_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u09.t02.parallelogram_3pts"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t03.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t03",
+      "name_zh": "三角形中位线定义及双结论（平行第三边且等于其一半）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k2"
+      ],
+      "misconception_codes": [
+        "jm_tri_midline_parallel_half",
+        "jm_perp_bisector_vs_midline",
+        "jm_parallelogram_ssa_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":6},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u09.t03.tri_midline"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t03.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t03",
+      "name_zh": "遇单中点取另一中点构造中位线求线段长与角度",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k2"
+      ],
+      "misconception_codes": [
+        "jm_tri_midline_parallel_half",
+        "jm_parallelogram_ssa_trap",
+        "jm_perp_bisector_vs_midline"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t03.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t03",
+      "name_zh": "三角形中位线结合“角平分线+垂直”构造等腰中点转化",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t03.s2",
+        "j_math.u06.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_tri_midline_parallel_half",
+        "jm_angle_bisector_perp_miss",
+        "jm_perp_bisector_vs_midline"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t04.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t04",
+      "name_zh": "矩形特有性质（四角 $90^\\circ$、对角线相等）与三判定路径",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rect_rhombus_diag_swap",
+        "jm_parallelogram_ssa_trap",
+        "jm_tri_midline_parallel_half"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t04.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t04",
+      "name_zh": "矩形判定证明及直角三角形斜边中线等于斜边一半核心应用",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t04.s1",
+        "j_math.u08.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k1"
+      ],
+      "misconception_codes": [
+        "jm_rect_rhombus_diag_swap",
+        "jm_tri_midline_parallel_half",
+        "jm_parallelogram_ssa_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":90},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u09.t04.rect_hyp_median"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t04.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t04",
+      "name_zh": "双直角共斜边取中点构造等腰与矩形折叠勾股计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t04.s2",
+        "j_math.u08.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_pythagoras_hyp_swap",
+        "jm_rect_rhombus_diag_swap",
+        "jm_isosceles_case_split_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_pythagoras"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":26}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t05.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t05",
+      "name_zh": "菱形特有性质（四边等、对角线垂直且平分对角）与判定",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rect_rhombus_diag_swap",
+        "jm_rhombus_area_miss_half",
+        "jm_parallelogram_ssa_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t05.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t05",
+      "name_zh": "菱形判定证明、对角线面积公式 $S=\\frac{1}{2}d_1d_2$ 与求高",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t05.s1",
+        "j_math.u08.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k1"
+      ],
+      "misconception_codes": [
+        "jm_rhombus_area_miss_half",
+        "jm_rect_rhombus_diag_swap",
+        "jm_parallelogram_ssa_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_pythagoras"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u09.t05.rhombus_diagonals"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t05.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t05",
+      "name_zh": "含 $60^\\circ$ 菱形拆双等边与菱形内对称将军饮马最值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t05.s2",
+        "j_math.u06.t12.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_shortest_path_same_side",
+        "jm_rhombus_area_miss_half",
+        "jm_rect_rhombus_diag_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_pythagoras"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":27}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t06.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t06",
+      "name_zh": "正方形兼备矩形与菱形双属性及判定路径（缺一不可）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t04.s2",
+        "j_math.u09.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k1"
+      ],
+      "misconception_codes": [
+        "jm_square_cond_missing",
+        "jm_rect_rhombus_diag_swap",
+        "jm_parallelogram_ssa_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t06.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t06",
+      "name_zh": "正方形规范判定与“十字架”垂直相等全等模型证明",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t06.s1",
+        "j_math.u06.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k1"
+      ],
+      "misconception_codes": [
+        "jm_square_cond_missing",
+        "jm_cong_vertex_order_swap",
+        "jm_geom_angle_cong_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":28},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u09.t06.square_cross"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t06.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t06",
+      "name_zh": "正方形中 $45^\\circ$ 半角截补与动点垂足最值计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t06.s2",
+        "j_math.u06.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_square_cond_missing",
+        "jm_cong_vertex_order_swap",
+        "jm_rect_rhombus_diag_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":29},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u09.t06.square_half_angle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t07.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t07",
+      "name_zh": "任意四边形中点四边形形状取决于原对角线（相等/垂直）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t03.s2",
+        "j_math.u09.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rhombus_area_miss_half",
+        "jm_tri_midline_parallel_half",
+        "jm_rect_rhombus_diag_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":31},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u09.t07.varignon_midquad"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t07.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t07",
+      "name_zh": "梯形中位线公式 $m=\\frac{a+b}{2}$ 与平分面积/高线转化（拓展，非 2022 必学）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k2"
+      ],
+      "misconception_codes": [
+        "jm_tri_midline_parallel_half",
+        "jm_parallelogram_ssa_trap",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t07.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t07",
+      "name_zh": "等腰梯形平移腰/作双高辅助线转化三角形与矩形计算（拓展，非 2022 必学）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t07.s2",
+        "j_math.u08.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m6.k2"
+      ],
+      "misconception_codes": [
+        "jm_parallelogram_ssa_trap",
+        "jm_pythagoras_hyp_swap",
+        "jm_tri_midline_parallel_half"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_pythagoras"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t08.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t08",
+      "name_zh": "特殊四边形翻折求折痕长与重叠三角形面积",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t04.s3",
+        "j_math.u09.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rect_rhombus_diag_swap",
+        "jm_rhombus_area_miss_half",
+        "jm_pythagoras_hyp_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_pythagoras"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":33}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t08.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t08",
+      "name_zh": "平行四边形/矩形边界双动点构成菱形或矩形的时间分类",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t08.s1",
+        "j_math.u01.t14.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_rect_rhombus_diag_swap",
+        "jm_parallelogram_ssa_trap",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"ssa_counter","rot":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t08.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t08",
+      "name_zh": "中点四边形结合斜边中线与勾股定理构造综合证明",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t07.s1",
+        "j_math.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_tri_midline_parallel_half",
+        "jm_square_cond_missing",
+        "jm_rect_rhombus_diag_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":34}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u09.t08.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u09",
+      "topic_id": "j_math.u09.t08",
+      "name_zh": "四边形对称路径与单动点多线段和最小值探究设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u09.t06.s3",
+        "j_math.u09.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_shortest_path_same_side",
+        "jm_square_cond_missing",
+        "jm_rhombus_area_miss_half"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_geom_proof_chain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_cong_transform_v1",
+        "default_params": {"mode":"general_path","rot":35}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+"use client";
+
+import { PageHeader, PAGE_SECTION_TITLE_CLASS, pageGridClass } from '@/components/layout/FeaturePage'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useTranslation } from "react-i18next";
+import { useUiLayoutLabel } from "@/features/ui-layout/tokens";
+import { useCapabilityFilter } from "@/features/capabilities/useCapabilityCatalog";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Github,
+  Library,
+} from "lucide-react";
+import {
+  DASHBOARD_GROUPS,
+  UNIFIED_SPACE_GROUPS,
+  visibleGroups,
+  type DashboardGroup,
+  type DashboardItem,
+  type Lang,
+  type DashKey,
+} from "@/components/space/dashboard-groups";
+
+import { scopedUrl } from "@/lib/workspace-scope";
+import { StudyPackPanel } from "@/components/space/StudyPackPanel";
+import { browserStorage } from "@/shared/storage";
+
+const SPACE_ADVANCED_OPEN_KEY = "dt.space.advancedDrawerOpen.v1";
+const SPACE_ADVANCED_EVENT = "dt:space-advanced-drawer-change";
+const CORE_SPACE_KEYS = new Set<DashKey>([
+  "knowledge",
+  "question_bank",
+  "chat_history",
+  "journal",
+  "memory",
+  "notebooks",
+]);
+
+function subscribeSpaceAdvancedOpen(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => onChange();
+  window.addEventListener(SPACE_ADVANCED_EVENT, handler);
+  window.addEventListener("storage", handler);
+  return () => {
+    window.removeEventListener(SPACE_ADVANCED_EVENT, handler);
+    window.removeEventListener("storage", handler);
+  };
+}
+
+function readSpaceAdvancedOpen(): boolean {
+  return browserStorage.readRaw("local", SPACE_ADVANCED_OPEN_KEY) === "1";
+}
+
+function writeSpaceAdvancedOpen(open: boolean): void {
+  browserStorage.writeRaw("local", SPACE_ADVANCED_OPEN_KEY, open ? "1" : "0");
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SPACE_ADVANCED_EVENT));
+  }
+}
+
+/**
+ * Learning Space dashboard — the hub of `/space`.
+ *
+ * Replaces the old "land directly in a section behind a side list" flow with a
+ * single overview the learner enters from. Each tile is a real entry point that
+ * shows a live count so the space feels inhabited, then routes into the full
+ * section page (which keeps the mini-nav for lateral movement).
+ */
+
+
+export default function SpaceDashboard({
+  title,
+  description,
+  icon = Library,
+  groups: shelves = UNIFIED_SPACE_GROUPS,
+  onNavigate,
+}: {
+  title?: string;
+  description?: string;
+  icon?: typeof Library;
+  /** The shelves this hub opens onto; the workspace's materials by default. */
+  groups?: DashboardGroup[];
+  onNavigate?: (href: string) => void;
+} = {}) {
+  const { t, i18n } = useTranslation();
+  const spaceLabel = useUiLayoutLabel("space");
+  const zh = i18n.language?.toLowerCase().startsWith("zh");
+  const tr = useCallback((l: Lang) => (zh ? l.zh : t(l.en)), [zh, t]);
+
+  const [counts, setCounts] = useState<Partial<Record<DashKey, number>>>({});
+  const advancedOpen = useSyncExternalStore(
+    subscribeSpaceAdvancedOpen,
+    readSpaceAdvancedOpen,
+    () => false,
+  );
+
+  const capabilityAvailable = useCapabilityFilter();
+  const allGroups = useMemo(
+    () => visibleGroups(shelves, capabilityAvailable, { hideGeekExtensions: false }),
+    [shelves, capabilityAvailable]
+  );
+
+  const { coreGroups, advancedItems } = useMemo(() => {
+    const core: DashboardGroup[] = [];
+    const advanced: DashboardItem[] = [];
+    for (const group of allGroups) {
+      const coreItems = group.items.filter(
+        item => CORE_SPACE_KEYS.has(item.key) && !item.geekExtension,
+      );
+      const extraItems = group.items.filter(
+        item => !CORE_SPACE_KEYS.has(item.key) || item.geekExtension,
+      );
+      if (coreItems.length) core.push({ ...group, items: coreItems });
+      advanced.push(...extraItems);
+    }
+    return { coreGroups: core, advancedItems: advanced };
+  }, [allGroups]);
+
+  useEffect(() => {
+    let cancelled = false;
+    // Each tile loads independently so one slow/failed endpoint never blanks
+    // the whole dashboard.
+    for (const item of shelves.flatMap(group => group.items)) {
+      if (!item.load) continue;
+      item
+        .load()
+        .then(n => {
+          if (!cancelled) setCounts(prev => ({ ...prev, [item.key]: n }));
+        })
+        .catch(() => {
+          /* leave undefined → tile just omits the count */
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [shelves]);
+
+  return (
+    <div>
+      <PageHeader
+        icon={icon}
+        title={title ?? spaceLabel}
+        description={description ?? tr({
+            zh: "集中管理你的教材知识库、错题与题库、聊天历史及长期学习记忆。",
+            en: "Manage your textbook knowledge bases, question bank, conversation history, and long-term learning memory.",
+          })}
+      />
+
+      <div className="space-y-9">
+        {coreGroups.map(group => (
+          <section key={group.label.en}>
+            <h2 className={`mb-3 ${PAGE_SECTION_TITLE_CLASS}`}>
+              {tr(group.label)}
+            </h2>
+            <div className={pageGridClass(2)}>
+              {group.items.map(item => (
+                <DashboardCard
+                  key={item.key}
+                  item={item}
+                  count={counts[item.key]}
+                  onNavigate={onNavigate}
+                  tr={tr}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+
+        {advancedItems.length > 0 && (
+          <details
+            data-testid="space-advanced-drawer"
+            open={advancedOpen}
+            onToggle={event => {
+              const next = (event.currentTarget as HTMLDetailsElement).open;
+              if (next !== advancedOpen) {
+                writeSpaceAdvancedOpen(next);
+              }
+            }}
+            className="group rounded-2xl border border-[var(--border)] bg-card/50 px-4 py-3"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[13.5px] font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]">
+              <span>
+                {t("space.advancedExtensionsSummary", {
+                  count: advancedItems.length,
+                  items: advancedItems
+                    .map(item => tr(item.title))
+                    .join(zh ? "、" : ", "),
+                })}
+              </span>
+              <ChevronDown
+                size={15}
+                aria-hidden="true"
+                className="shrink-0 transition-transform duration-150 group-open:rotate-180"
+              />
+            </summary>
+            <div className={`mt-4 ${pageGridClass(2)}`}>
+              {advancedItems.map(item => (
+                <DashboardCard
+                  key={item.key}
+                  item={item}
+                  count={counts[item.key]}
+                  onNavigate={onNavigate}
+                  tr={tr}
+                />
+              ))}
+            </div>
+          </details>
+        )}
+      </div>
+
+      {!onNavigate && <StudyPackPanel />}
+    </div>
+  );
+}
+
+function DashboardCard({
+  item,
+  count,
+  tr,
+  onNavigate,
+}: {
+  item: DashboardItem;
+  count: number | undefined;
+  onNavigate?: (href: string) => void;
+  tr: (l: Lang) => string;
+}) {
+  const Icon = item.icon;
+  const loaded = count !== undefined;
+  const formatted = useMemo(
+    () => (loaded ? count.toLocaleString() : ""),
+    [loaded, count]
+  );
+
+  return (
+    <Link
+      href={item.key === "journal" ? scopedUrl(item.href) : item.href}
+      onClick={onNavigate ? event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onNavigate(item.href);
+      } : undefined}
+      className="group relative flex flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-[0_6px_20px_-12px_rgba(0,0,0,0.25)]"
+    >
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${item.tile}`}
+        >
+          <Icon size={18} strokeWidth={1.7} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[14.5px] font-medium leading-tight tracking-tight text-[var(--foreground)]">
+            {tr(item.title)}
+          </h3>
+          {item.unit ? (
+            <div className="mt-1 flex items-baseline gap-1.5">
+              {loaded ? (
+                <>
+                  <span className="text-[20px] font-semibold leading-none tabular-nums text-[var(--foreground)]">
+                    {formatted}
+                  </span>
+                  <span className="text-[12px] text-[var(--muted-foreground)]">
+                    {tr(item.unit)}
+                  </span>
+                </>
+              ) : (
+                <span className="my-[3px] h-3.5 w-12 animate-pulse rounded bg-[var(--muted)]" />
+              )}
+            </div>
+          ) : null}
+        </div>
+        <ArrowUpRight
+          size={16}
+          className="shrink-0 text-muted-foreground/40 transition-colors group-hover:text-[var(--foreground)]"
+        />
+      </div>
+      <p className="mt-3 text-[12.5px] leading-relaxed text-[var(--muted-foreground)]">
+        {tr(item.blurb)}
+      </p>
+      {item.credit ? (
+        <span className="mt-2.5 inline-flex items-center gap-1 self-start text-[11px] leading-none text-[var(--muted-foreground)] opacity-60">
+          <Github size={11} strokeWidth={1.8} aria-hidden />
+          {item.credit}
+        </span>
+      ) : null}
+    </Link>
+  );
+}

@@ -1,0 +1,109 @@
+"""Strictly typed request and response contracts for ephemeral /btw side-questions."""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+class BtwRequest(BaseModel):
+    """Input payload for a zero-pollution ephemeral /btw side-question."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    question: str = Field(
+        ...,
+        min_length=1,
+        max_length=1000,
+        description="Side-question asked by the learner without mutating active session state.",
+    )
+    context_excerpt: str | None = Field(
+        default=None,
+        max_length=3000,
+        description="Optional read-only excerpt from the current learning view or selection.",
+    )
+    parent_session_id: str | None = Field(
+        default=None,
+        max_length=128,
+        description="Optional parent chat session ID for read-only last-4-turns context.",
+    )
+    material_id: str | None = Field(
+        default=None,
+        max_length=160,
+        description="Optional reading material ID for read-only page context lookup.",
+    )
+    locator: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Optional page or locator reference (e.g. '12', 'p.12', '[p.12]').",
+    )
+    step_scaffold_session_id: str | None = Field(
+        default=None,
+        max_length=128,
+        description="Optional active step-scaffold session ID to enforce #3 V2 spoiler firewall.",
+    )
+    frame_id: str | None = Field(
+        default=None,
+        max_length=128,
+        description="Optional active whiteboard frame ID for anchor jump-back.",
+    )
+    language: Literal["zh", "en"] = Field(
+        default="zh",
+        description="Preferred reply language.",
+    )
+
+    @field_validator("locator", mode="before")
+    @classmethod
+    def _coerce_locator_to_str(cls, value: Any) -> Any:
+        if value is None:
+            return None
+        if isinstance(value, bool):
+            raise ValueError("locator must be a string or integer, not a boolean")
+        if isinstance(value, int):
+            return str(value)
+        return value
+
+
+class BtwResponse(BaseModel):
+    """Strictly typed response payload for ephemeral /btw side-questions."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    answer: str = Field(
+        default="",
+        description="Semantic-Wave short answer, guarded conceptual hint, or fallback notice.",
+    )
+    spoiler_guarded: bool = Field(
+        default=False,
+        description="True when #3 V2 spoiler firewall intercepted potential step/answer leakage.",
+    )
+    spoiler_notice: str = Field(
+        default="",
+        description="Localized explanation shown when spoiler firewall is triggered.",
+    )
+    status: Literal["ok", "no_llm_configured", "error"] = Field(
+        ...,
+        description="Execution status; unconfigured LLM degrades gracefully with HTTP 200.",
+    )
+    copyable_prompt: str = Field(
+        default="",
+        description="Structured spoiler-safe prompt ready to copy to external web AI on fallback.",
+    )
+    latency_ms: int = Field(
+        default=0,
+        ge=0,
+        description="Server-side processing duration in milliseconds.",
+    )
+    source: Literal["llm", "prebaked_offline", "fallback"] = Field(
+        default="llm",
+        description="Origin of the side-question answer ('prebaked_offline' for <10ms offline pack hits).",
+    )
+    jump_anchor_id: str | None = Field(
+        default=None,
+        description="Whiteboard frame/block anchor ID to jump back to.",
+    )
+    core_memory_card_text: str = Field(
+        default="",
+        description="<=120-char distilled learner memory card attached read-only.",
+    )

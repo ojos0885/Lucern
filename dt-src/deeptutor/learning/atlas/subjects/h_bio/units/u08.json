@@ -1,0 +1,1448 @@
+{
+  "unit_id": "h_bio.u08",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_bio.u08.t01.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t01",
+      "name_zh": "血浆、组织液、淋巴液单双向渗透箭头关系及严格界定内环境（排胞内酶/血红蛋白/消化道/肺泡）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k1"
+      ],
+      "misconception_codes": [
+        "hb_internal_env_component_err",
+        "hb_osmosis_conc_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"normal"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t01.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t01",
+      "name_zh": "血浆蛋白（高于组织液）、渗透压（$\\text{Na}^+/\\text{Cl}^-$ 为主）、pH（$\\text{HCO}_3^-/\\text{H}_2\\text{CO}_3$ 缓冲对）与体温",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k1"
+      ],
+      "misconception_codes": [
+        "hb_internal_env_component_err",
+        "hb_water_salt_func_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"water_salt","perturb":"dehydrate"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t01.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t01",
+      "name_zh": "组织水肿五大成因（血浆蛋白减少/淋巴液回流受阻/过敏毛细血管通透性增/代谢废物堆积等）渗透压推导",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k1"
+      ],
+      "misconception_codes": [
+        "hb_osmosis_conc_dir_err",
+        "hb_internal_env_component_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"water_salt","perturb":"normal"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t01.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t01",
+      "name_zh": "必做实验：模拟生物体维持 pH 稳定（清水 vs 缓冲液 vs 肝匀浆滴加酸碱曲线对照分析）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k1"
+      ],
+      "misconception_codes": [
+        "hb_blank_vs_mutual_control_err",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"excess_th"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t02.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t02",
+      "name_zh": "稳态动态平衡观（化学成分与理化性质在适宜范围内相对稳定，非恒定不变）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k1"
+      ],
+      "misconception_codes": [
+        "hb_internal_env_component_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"no_pituitary"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t02.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t02",
+      "name_zh": "神经-体液-免疫调节网络核心机制及稳态调节能力有限性（中暑/高原反应/尿毒症归因）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k1"
+      ],
+      "misconception_codes": [
+        "hb_hormone_feedback_err",
+        "hb_internal_env_component_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"no_iodine"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t02.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t02",
+      "name_zh": "外界 $\\text{O}_2$/葡萄糖经呼吸/消化/循环进入组织细胞被线粒体利用的跨膜层数核算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t01.s1",
+        "h_bio.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k1"
+      ],
+      "misconception_codes": [
+        "hb_organelle_membrane_err",
+        "hb_internal_env_component_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"high_sugar"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t03.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t03",
+      "name_zh": "神经元结构、神经胶质细胞及交感（兴奋紧张促心跳抑胃肠）与副交感（安静促消化）自主神经拮抗",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_reflex_arc_intact_vs_direct",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"axon_mid","stim":65,"na_ext":141,"k_ext":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t03.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t03",
+      "name_zh": "反射弧五结构定位（由神经节定位传入神经、灰质窄角前角定传出）及非条件 vs 条件反射建立消退",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_reflex_arc_intact_vs_direct",
+        "hb_synapse_one_way_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"axon_mid","stim":55,"na_ext":119}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t03.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t03",
+      "name_zh": "反射成立必须经完整反射弧（电刺激传出神经致肌肉收缩非反射；破坏传入无感觉无反应、破坏传出有感觉无反应）",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_reflex_arc_intact_vs_direct",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"axon_mid","stim":55,"na_ext":185}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t04.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t04",
+      "name_zh": "静息电位（内负外正，$\\text{K}^+$ 协助扩散外流）与动作电位上升支（内正外负，$\\text{Na}^+$ 协助扩散内流）跨膜方式",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t06.s1",
+        "h_bio.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k2"
+      ],
+      "misconception_codes": [
+        "hb_action_potential_ion",
+        "hb_transport_energy_carrier"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_action_potential"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"axon_mid","stim":55,"na_ext":62}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t04.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t04",
+      "name_zh": "复极化（$\\text{K}^+$ 外流）与 $\\text{Na}^+\\text{-K}^+$ 泵主动运输恢复离子浓度梯度及“全或无”阈电位定律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k2"
+      ],
+      "misconception_codes": [
+        "hb_action_potential_ion",
+        "hb_transport_energy_carrier"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"axon_mid","stim":55,"na_ext":62,"k_ext":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t04.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t04",
+      "name_zh": "改变细胞外液 $\\text{Na}^+$ 浓度（影响动作电位峰值）或 $\\text{K}^+$ 浓度（影响静息电位绝对值）波形变化推导",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k2"
+      ],
+      "misconception_codes": [
+        "hb_action_potential_ion",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_action_potential"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"axon_mid","stim":75,"na_ext":142,"k_ext":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t04.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t04",
+      "name_zh": "河豚毒素（阻 $\\text{Na}^+$ 通道）或四乙胺（阻 $\\text{K}^+$ 通道）处理神经纤维后的膜电位波形预测",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k2"
+      ],
+      "misconception_codes": [
+        "hb_action_potential_ion",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"axon_mid","stim":85,"na_ext":142,"k_ext":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t05.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t05",
+      "name_zh": "膜内局部电流方向与兴奋传导方向一致、膜外相反；离体神经纤维双向传导 vs 体内反射弧单向传导",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k2"
+      ],
+      "misconception_codes": [
+        "hb_galvanometer_deflect_count",
+        "hb_synapse_one_way_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"axon_mid","stim":55,"na_ext":124}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t05.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t05",
+      "name_zh": "离体神经纤维双电极（中点 vs 非中点刺激、膜外双极 vs 一内一外）电流表偏转次数与方向序列",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k2"
+      ],
+      "misconception_codes": [
+        "hb_galvanometer_deflect_count",
+        "hb_action_potential_ion"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_galvanometer_deflection"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"axon_off","stim":75,"na_ext":142,"k_ext":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t05.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t05",
+      "name_zh": "跨化学突触连接双电极：刺激突触前（两次反向偏转）vs 刺激突触后（仅偏转一次）实验验证设计",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k2"
+      ],
+      "misconception_codes": [
+        "hb_galvanometer_deflect_count",
+        "hb_synapse_one_way_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_galvanometer_deflection"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"syn_pre","stim":75,"na_ext":142,"k_ext":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t06.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t06",
+      "name_zh": "突触三结构（前膜/间隙组织液/后膜）、电→化学→电信号转换及递质胞吐扩散耗能差异",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t05.s1",
+        "h_bio.u02.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k3"
+      ],
+      "misconception_codes": [
+        "hb_synapse_one_way_err",
+        "hb_endocytosis_transmembrane_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"syn_post","stim":55,"na_ext":107}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t06.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t06",
+      "name_zh": "突触单向传递因果长句（递质只存于突触小泡，只能由前膜释放作用于后膜特异性受体）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k3"
+      ],
+      "misconception_codes": [
+        "hb_synapse_one_way_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"syn_post","stim":55,"na_ext":133}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t06.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t06",
+      "name_zh": "兴奋性递质（开 $\\text{Na}^+$ 通道去极化）vs 抑制性递质（开 $\\text{Cl}^-$ 通道外正内负加深、不产动作电位）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t06.s2",
+        "h_bio.u08.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k3"
+      ],
+      "misconception_codes": [
+        "hb_synapse_one_way_err",
+        "hb_action_potential_ion"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"axon_mid","stim":65,"na_ext":141,"k_ext":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t06.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t06",
+      "name_zh": "毒物/药物干预突触传递机制分类（阻断递质释放/抑制降解酶致持续兴奋/竞争受体拮抗）探究",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k3"
+      ],
+      "misconception_codes": [
+        "hb_synapse_one_way_err",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_action_potential_v1",
+        "default_params": {"galv_pos":"syn_post","stim":85,"na_ext":142,"k_ext":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t07.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t07",
+      "name_zh": "大脑皮层第一运动区躯体倒置代表区与排尿反射（脊髓低级中枢受大脑皮层高级中枢分级控制）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_reflex_arc_intact_vs_direct",
+        "hb_graded_vs_feedback_axis_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"dehydrate"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t07.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t07",
+      "name_zh": "大脑皮层言语区（S/H/W/V 受损症状）、学习记忆（短时突触联系→长时新突触建立）与情绪调节",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_synapse_one_way_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"normal","title_zh":"大脑皮层言语区（S/H/W/V 受损症状）、学习记忆（短时突触联系→长时新突触建立）与情绪调节"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t07.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t07",
+      "name_zh": "高位截瘫患者膝跳/排尿反射存在但无感觉且失控的神经环路损伤定位分析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t07.s1",
+        "h_bio.u08.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_reflex_arc_intact_vs_direct",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"no_iodine","title_zh":"高位截瘫患者膝跳/排尿反射存在但无感觉且失控的神经环路损伤定位分析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t08.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t08",
+      "name_zh": "促胰液素发现（沃泰默 vs 斯他林-贝利斯）、胰岛素提取与睾丸移植“加法/减法原理”实验设计",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k4"
+      ],
+      "misconception_codes": [
+        "hb_hormone_feedback_err",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"glucose","perturb":"high_sugar"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t08.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t08",
+      "name_zh": "激素化学本质分类（蛋白多肽不能口服 vs 固醇/氨基酸衍生物可口服）及三大特点（体液/靶器官/信号灭活）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t08.s1",
+        "h_bio.u01.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k4"
+      ],
+      "misconception_codes": [
+        "hb_hormone_feedback_err",
+        "hb_protein_denat_peptide_break"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"normal","title_zh":"激素化学本质分类（蛋白多肽不能口服 vs 固醇/氨基酸衍生物可口服）及三大特点（体液/靶器官/信号灭活）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t08.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t08",
+      "name_zh": "激素（信号调节、用后灭活）vs 酶（催化降活化能、反复利用）vs 神经递质三者异同精辨",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t08.s2",
+        "h_bio.u02.t08.s1",
+        "h_bio.u08.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k4"
+      ],
+      "misconception_codes": [
+        "hb_hormone_feedback_err",
+        "hb_enzyme_eq_shift_vs_rate"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"no_pituitary","title_zh":"激素（信号调节、用后灭活）vs 酶（催化降活化能、反复利用）vs 神经递质三者异同精辨"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t09.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t09",
+      "name_zh": "下丘脑（TRH）→垂体（TSH）→甲状腺（TH）分级放大轴与 TH 过多负反馈抑制下丘脑/垂体",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k4"
+      ],
+      "misconception_codes": [
+        "hb_hormone_feedback_err",
+        "hb_graded_vs_feedback_axis_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"no_pituitary","title_zh":"下丘脑（TRH）→垂体（TSH）→甲状腺（TH）分级放大轴与 TH 过多负反馈抑制下丘脑/垂体"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t09.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t09",
+      "name_zh": "缺碘大脖子病、切除垂体、外源注射 TH 或甲亢患者血液中 TRH/TSH/TH 三指标升降联动推演",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k4"
+      ],
+      "misconception_codes": [
+        "hb_graded_vs_feedback_axis_err",
+        "hb_hormone_feedback_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"no_iodine","title_zh":"缺碘大脖子病、切除垂体、外源注射 TH 或甲亢患者血液中 TRH/TSH/TH 三指标升降联动推演"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t09.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t09",
+      "name_zh": "性激素/肾上腺皮质激素分级轴迁移与临床化验单（低 TH 高 TSH vs 低 TH 低 TSH）病变定位诊断",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k4"
+      ],
+      "misconception_codes": [
+        "hb_graded_vs_feedback_axis_err",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"excess_th","title_zh":"性激素/肾上腺皮质激素分级轴迁移与临床化验单（低 TH 高 TSH vs 低 TH 低 TSH）病变定位诊断"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t09.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t09",
+      "name_zh": "设计“切除+回补”动物实验验证甲状腺激素负反馈作用于下丘脑或垂体",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k4"
+      ],
+      "misconception_codes": [
+        "hb_graded_vs_feedback_axis_err",
+        "hb_control_var_multi_change",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"normal","title_zh":"设计“切除+回补”动物实验验证甲状腺激素负反馈作用于下丘脑或垂体"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t10.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t10",
+      "name_zh": "血糖三来源三去路（肌糖原不能直接分解为血糖）及胰岛素（唯一降糖）vs 胰高血糖素/肾上腺素拮抗",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k5"
+      ],
+      "misconception_codes": [
+        "hb_blood_glucose_thermo_err",
+        "hb_hormone_feedback_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"glucose","perturb":"normal"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t10.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t10",
+      "name_zh": "进食后/饥饿时血糖、胰岛素与胰高血糖素双峰曲线判读及下丘脑血糖中枢神经-体液协同",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t10.s1",
+        "h_bio.u08.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k5"
+      ],
+      "misconception_codes": [
+        "hb_blood_glucose_thermo_err",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"glucose","perturb":"no_pituitary"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t10.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t10",
+      "name_zh": "I 型糖尿病（胰岛 B 细胞受损缺胰岛素）vs II 型糖尿病（靶细胞胰岛素受体不敏感）鉴别及口服糖耐量曲线",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k5"
+      ],
+      "misconception_codes": [
+        "hb_blood_glucose_thermo_err",
+        "hb_hormone_feedback_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"water_salt","perturb":"high_sugar"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t11.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t11",
+      "name_zh": "寒冷与炎热环境下产热/散热途径及恒温状态下“寒冷时产热与散热均大于炎热且相等”反直觉真相",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t09.s1",
+        "h_bio.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k5"
+      ],
+      "misconception_codes": [
+        "hb_blood_glucose_thermo_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"normal","title_zh":"寒冷与炎热环境下产热/散热途径及恒温状态下“寒冷时产热与散热均大于炎热且相等”反直觉真相"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t11.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t11",
+      "name_zh": "水盐平衡：胞外液渗透压升高→下丘脑感受→大脑皮层渴觉+下丘脑合成垂体释放 ADH 促肾小管集合管重吸收水",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t01.s2",
+        "h_bio.u08.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k5"
+      ],
+      "misconception_codes": [
+        "hb_water_salt_adh_aldosterone",
+        "hb_osmosis_conc_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"water_salt","perturb":"no_pituitary"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u08.t11.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u08",
+      "topic_id": "h_bio.u08.t11",
+      "name_zh": "血钠降低时肾上腺皮质分泌醛固酮保钠排钾，及大量饮清水 vs 生理盐水/失水后的尿量-ADH 曲线分析",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u08.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m7.k5"
+      ],
+      "misconception_codes": [
+        "hb_water_salt_adh_aldosterone",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_homeostasis_loop_v1",
+        "default_params": {"tab":"thyroid","perturb":"no_iodine","title_zh":"血钠降低时肾上腺皮质分泌醛固酮保钠排钾，及大量饮清水 vs 生理盐水/失水后的尿量-ADH 曲线分析"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

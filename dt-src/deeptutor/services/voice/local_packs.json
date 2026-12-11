@@ -1,0 +1,646 @@
+{
+  "schema_version": 2,
+  "packs": [
+    {
+      "schema_version": 2,
+      "asset_domain": "voice_tts",
+      "pack_id": "kokoro-v1.1-zh-q8",
+      "display_name": {
+        "zh": "澄灯轻量双语离线语音包",
+        "en": "Lucern Lightweight Bilingual Offline Voice Pack"
+      },
+      "engine": "local_onnx",
+      "license_spdx": "Apache-2.0",
+      "gpl_free_verified": true,
+      "revision": "6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3",
+      "source_repo": "onnx-community/Kokoro-82M-v1.1-zh-ONNX",
+      "mirrors": [
+        "https://huggingface.co",
+        "https://hf-mirror.com"
+      ],
+      "archive_format": "none",
+      "total_bytes": 130495025,
+      "min_ram_gb": 8,
+      "sample_rate": 24000,
+      "languages": ["zh", "en"],
+      "default_voices": {
+        "zh": { "host": "zf_001", "expert": "zm_010" },
+        "en": { "host": "af_maple", "expert": "bf_vale" }
+      },
+      "voices": [
+        { "id": "zf_001", "label": "清朗女声（中文主讲）", "lang": "zh", "gender": "female", "file": "voices/zf_001.bin" },
+        { "id": "zm_010", "label": "沉稳男声（中文专家）", "lang": "zh", "gender": "male", "file": "voices/zm_010.bin" },
+        { "id": "zf_032", "label": "温和女声（中文助教）", "lang": "zh", "gender": "female", "file": "voices/zf_032.bin" },
+        { "id": "af_maple", "label": "Maple (US EN Host)", "lang": "en", "gender": "female", "file": "voices/af_maple.bin" },
+        { "id": "af_sol", "label": "Sol (US EN Co-Host)", "lang": "en", "gender": "female", "file": "voices/af_sol.bin" },
+        { "id": "bf_vale", "label": "Vale (UK EN Expert)", "lang": "en", "gender": "female", "file": "voices/bf_vale.bin" }
+      ],
+      "files": [
+        {
+          "relative_path": "onnx/model_quantized.onnx",
+          "size_bytes": 127356597,
+          "sha256": "a39469be791eeaa3089c1ed5e58b8731d1f2462ea0e7dae2bc44388e58f973d8"
+        },
+        {
+          "relative_path": "config.json",
+          "size_bytes": 44,
+          "sha256": "df34b4f930b23447cd4dc410fabfb42eb3f24e803e6c3f97d618fb359380a36f"
+        },
+        {
+          "relative_path": "tokenizer.json",
+          "size_bytes": 4944,
+          "sha256": "5715a60b09d5e4b9074435d68c6ccd5675b9d48b220e109fdea3cda681e23d15"
+        },
+        {
+          "relative_path": "voices/zf_001.bin",
+          "size_bytes": 522240,
+          "sha256": "0a89ec12bb93fb9c74077924daf02568baad64e1f869389f5aaee01a386035f8"
+        },
+        {
+          "relative_path": "voices/zm_010.bin",
+          "size_bytes": 522240,
+          "sha256": "73b088f7e0dc47adca4d6a642ee68843df90ff56ec2800c29d96609989d6de0a"
+        },
+        {
+          "relative_path": "voices/zf_032.bin",
+          "size_bytes": 522240,
+          "sha256": "2ab0b9b1fe2f1e4cfa08b0126581df3316c12aadeadc51136c826255debd2058"
+        },
+        {
+          "relative_path": "voices/af_maple.bin",
+          "size_bytes": 522240,
+          "sha256": "bd5b230b916ea98c67a3a7a833a3ce43e535ce56a81503f4166ee9390b9ddeeb"
+        },
+        {
+          "relative_path": "voices/af_sol.bin",
+          "size_bytes": 522240,
+          "sha256": "87c1d6d6a3f13f89ed54a6a67cc1ff75b926aebc3a2aac3086e6dd109a8147e6"
+        },
+        {
+          "relative_path": "voices/bf_vale.bin",
+          "size_bytes": 522240,
+          "sha256": "2536f7922d31d96e994135ac2bb73f5a3c01326476200513c57d988822c6ca4d"
+        }
+      ],
+      "install_dir_rel": "model_cache/voice/kokoro-v1.1-zh-q8"
+    },
+    {
+      "schema_version": 2,
+      "asset_domain": "audio_briefings",
+      "pack_id": "audio-briefings-v1",
+      "display_name": {
+        "zh": "10 学科预烘焙音频简报包 v1（1,454 段）",
+        "en": "10-Subject Pre-Baked Audio Briefings v1 (1,454 Clips)"
+      },
+      "engine": "prebaked_opus",
+      "license_spdx": "Apache-2.0",
+      "gpl_free_verified": true,
+      "revision": "0000000000000000000000000000000000000000",
+      "source_repo": "lucern-ai/audio-briefings-v1",
+      "mirrors": [],
+      "archive_format": "tar",
+      "total_bytes": 117575680,
+      "min_ram_gb": 4,
+      "sample_rate": 24000,
+      "languages": ["zh", "en"],
+      "voices": [],
+      "files": [
+        {
+          "relative_path": "audio_briefings_h_bio.tar",
+          "size_bytes": 11970560,
+          "sha256": "857c492455f3d71ade1ea04dde2f0386115b2f7676e658d3e532e691edb5e9f3"
+        },
+        {
+          "relative_path": "audio_briefings_h_chem.tar",
+          "size_bytes": 12492800,
+          "sha256": "f0ff0a2fea4c93912e96f7eb2015bfa746ef33adcfbd8fbce808ca800d0c927e"
+        },
+        {
+          "relative_path": "audio_briefings_h_math.tar",
+          "size_bytes": 13701120,
+          "sha256": "02f483cd6ef42efae10a9065708bf477877793d7e7ef99b816857ead644affd1"
+        },
+        {
+          "relative_path": "audio_briefings_h_phys.tar",
+          "size_bytes": 12656640,
+          "sha256": "bf3894d33b72a95de1a9d314878d6fc2d0bcf5831e38f8286b045ee286eedaab"
+        },
+        {
+          "relative_path": "audio_briefings_j_chem.tar",
+          "size_bytes": 9000960,
+          "sha256": "d7c4a056297a075e41d5562ea5096f89d405acf41e0b3229355f20bad8b9e999"
+        },
+        {
+          "relative_path": "audio_briefings_j_math.tar",
+          "size_bytes": 13158400,
+          "sha256": "f1b2d8b1f62ea01ec7b39fc04ad67c7bebf99a073dd47015734bfac6b1860afc"
+        },
+        {
+          "relative_path": "audio_briefings_j_phys.tar",
+          "size_bytes": 11274240,
+          "sha256": "f3bd5dfd95e4ef5e0f16aebabee87657843982eb938e66d31f5549acf7847175"
+        },
+        {
+          "relative_path": "audio_briefings_u_calc.tar",
+          "size_bytes": 12288000,
+          "sha256": "4a69136914fc0d7d594a538cc555b4dfa0d96140507dc239b72942d7ede72890"
+        },
+        {
+          "relative_path": "audio_briefings_u_linalg.tar",
+          "size_bytes": 10045440,
+          "sha256": "912d23af4ca1118c09a2e679ac407dc5af8b9d8973999787c94335d2030b889b"
+        },
+        {
+          "relative_path": "audio_briefings_u_prob.tar",
+          "size_bytes": 10987520,
+          "sha256": "53afc31af47bfae15498beb086eaeba82c101ec5edb1b463b2ce87ca36031bf3"
+        }
+      ],
+      "install_dir_rel": "model_cache/audio_briefings/v1",
+      "forge_relpath": "s2c_ecosystem/audio_briefings_manifest.json",
+      "summary": {
+        "total_clips": 1454,
+        "units_bilingual": 242,
+        "lessons_zh": 1212
+      }
+    },
+    {
+      "schema_version": 2,
+      "asset_domain": "audio_briefings",
+      "pack_id": "audio-briefings-v2",
+      "display_name": {
+        "zh": "考研与国际课程音频简报包 v2（996 段）",
+        "en": "Kaoyan & International Audio Briefings v2 (996 Clips)"
+      },
+      "engine": "prebaked_opus",
+      "license_spdx": "Apache-2.0",
+      "gpl_free_verified": true,
+      "revision": "0000000000000000000000000000000000000000",
+      "source_repo": "lucern-ai/audio-briefings-v2",
+      "mirrors": [],
+      "archive_format": "tar",
+      "total_bytes": 56944640,
+      "min_ram_gb": 4,
+      "sample_rate": 24000,
+      "languages": ["zh", "en"],
+      "voices": [],
+      "files": [
+        {
+          "relative_path": "audio_briefings_v2_all.tar",
+          "size_bytes": 56944640,
+          "sha256": "4fc6e138f222c1eb3f3b68bca730fd1b47c3fe86f9d388e33047fb266ecaabca"
+        }
+      ],
+      "install_dir_rel": "model_cache/audio_briefings/v2",
+      "forge_relpath": "s2d_open_core_and_sprint/audio_briefings_v2_all.tar.drive_pointer.json",
+      "drive_pointer": {
+        "drive_folder_id": "11-jekekynjvl7jp16-wepPN1pW0FUY21",
+        "file_id": "1jOUvI4CHfWEIDDpQQAcCAaQ3uTf5nm6u",
+        "drive_path": "Lucern-Dev-Forge-V3/releases/ecosystem/audio_briefings_v2"
+      },
+      "summary": {
+        "total_clips": 996
+      }
+    },
+    {
+      "schema_version": 2,
+      "asset_domain": "whiteboard_audio",
+      "pack_id": "whiteboard-audio-1212",
+      "display_name": {
+        "zh": "全科 + 国际课程白板帧同步语音课堂包（11 分片 5,939 段）",
+        "en": "10-Subject + International Whiteboard Frame-Synced Voice Classroom (11 Shards, 5,939 Clips)"
+      },
+      "engine": "prebaked_opus",
+      "license_spdx": "Apache-2.0",
+      "gpl_free_verified": true,
+      "revision": "0000000000000000000000000000000000000000",
+      "source_repo": "lucern-ai/whiteboard-audio-1212",
+      "mirrors": [],
+      "archive_format": "tar",
+      "total_bytes": 166789120,
+      "min_ram_gb": 4,
+      "sample_rate": 24000,
+      "languages": ["zh", "en"],
+      "voices": [],
+      "files": [
+        {
+          "relative_path": "h_bio.tar",
+          "size_bytes": 13424640,
+          "sha256": "d6108ee4a3e7e69d45ad18e2fd1c914e0a713da887613520e2a782465a58e844"
+        },
+        {
+          "relative_path": "h_chem.tar",
+          "size_bytes": 13189120,
+          "sha256": "40a464a761e1f7715c4a8cdf1aba6f16c219396604500159aa6fecc116aad932"
+        },
+        {
+          "relative_path": "h_math.tar",
+          "size_bytes": 15697920,
+          "sha256": "61333ecdabca7e23afd7fbce1f3b528a00bdead457eede67306e008f12efdc0e"
+        },
+        {
+          "relative_path": "h_phys.tar",
+          "size_bytes": 13527040,
+          "sha256": "751cc8461f79ca765fcd4ba1bce688f03fc0e60c8c68b24675528c4e42dffd51"
+        },
+        {
+          "relative_path": "intl_en.tar",
+          "size_bytes": 34856960,
+          "sha256": "7f2eb92531f058861c8786dc192e4ebc0ea76227958167d5c874424178aa66c7"
+        },
+        {
+          "relative_path": "j_chem.tar",
+          "size_bytes": 9543680,
+          "sha256": "4db19c7d50726c89b90d45cfffd9199b75373e490032a769188026f7c02e4e8d"
+        },
+        {
+          "relative_path": "j_math.tar",
+          "size_bytes": 15503360,
+          "sha256": "02de45b78cb5b1e2c4aa77afd652a94468bf95ff60d550e792888383d8955cbd"
+        },
+        {
+          "relative_path": "j_phys.tar",
+          "size_bytes": 12247040,
+          "sha256": "813c536b056f28d1ffb2af55bc96e54e9a2ac27a57fadbfe4f63cfe02c8fe39d"
+        },
+        {
+          "relative_path": "u_calc.tar",
+          "size_bytes": 14602240,
+          "sha256": "c903fe4b0e871093c9fe0a4afed2dc0dcaba3ef6c2ded3e765241642891df766"
+        },
+        {
+          "relative_path": "u_linalg.tar",
+          "size_bytes": 11991040,
+          "sha256": "3d18bed18f290b6acdc96c79560b70e9d74ab3c453739483892c96e42b4dc693"
+        },
+        {
+          "relative_path": "u_prob.tar",
+          "size_bytes": 12206080,
+          "sha256": "3ce4ff18b95ea1d3c1519c46f282cf686ddd4bb247604394570d431e48aa9d37"
+        }
+      ],
+      "install_dir_rel": "model_cache/whiteboard_audio/v1",
+      "forge_relpath": "s2e_multimodal_v3_and_classroom/whiteboard_audio_1212.drive_pointer.json",
+      "drive_pointer": {
+        "drive_folder_id": "1D5maKY-ZkxxlM1PciFBQIM6PpzRR8yqK",
+        "drive_path": "Lucern-Dev-Forge-V3/releases/ecosystem/whiteboard_audio_1212",
+        "manifest_file_id": "1cN0q9ZCXGOGGNfCpl4vwJCMeJzio5Nju",
+        "shard_file_ids": {
+          "h_bio.tar": "1PXONsYhevlu15gS6RIH9646DrzefEvCF",
+          "h_chem.tar": "173bSuX0GzoQP7PqdA5_m0WrtYC_av8M2",
+          "h_math.tar": "16PddaVvfGORwH02dYkj_OvnMB5zlYn45",
+          "h_phys.tar": "1beHLp4qiLkzAvjeP4hePPtcUuWW61rra",
+          "intl_en.tar": "1Gzot-i4iJXKmaHZKfjZgw0IN2uUzmx8V",
+          "j_chem.tar": "1P43F_QYMEza24IYXMwxdPUKkzqXmSW4R",
+          "j_math.tar": "1IHGzMM6Wlt1T7wkv6O9Wz3M5mDLflS9R",
+          "j_phys.tar": "1YLtY3g6yaFzOONKGN_jGo2VsliHMi80E",
+          "u_calc.tar": "1K3bOYqQmlasHqANwC7QPMGAn2wD5hYxx",
+          "u_linalg.tar": "1lPQDxiiKS-IsmeG4ESZYHib84QTyxhY2",
+          "u_prob.tar": "1SfdVsXWEt3NqOCc8N33rTED8WXvm70xD"
+        }
+      },
+      "summary": {
+        "total_clips": 5939,
+        "cn_clips": 4836,
+        "en_clips": 1103,
+        "cn_lessons": 1212,
+        "en_lessons": 279,
+        "shard_count": 11
+      }
+    },
+    {
+      "schema_version": 2,
+      "asset_domain": "local_llm",
+      "pack_id": "lucern-tutor-4b-v2-q4km",
+      "display_name": {
+        "zh": "澄灯本地导师模型 Lucern-Tutor-4B-v2 (Q4_K_M)",
+        "en": "Lucern-Tutor-4B-v2 Local Tutor Model (Q4_K_M)"
+      },
+      "engine": "llama_cpp",
+      "license_spdx": "Apache-2.0",
+      "gpl_free_verified": true,
+      "revision": "0000000000000000000000000000000000000000",
+      "source_repo": "lucern-ai/lucern-tutor-4b-v2-gguf",
+      "mirrors": [],
+      "requires_packs": ["llama-server-win-x64-vulkan-b54xx"],
+      "mutex_group": "heavy_local_llm",
+      "archive_format": "none",
+      "model_alias": "lucern-tutor-4b-v2",
+      "promoted": true,
+      "total_bytes": 2497280704,
+      "min_ram_gb": 16,
+      "sample_rate": 24000,
+      "languages": ["zh", "en"],
+      "voices": [],
+      "files": [
+        {
+          "relative_path": "lucern-tutor-4b-v2-imatrix-Q4_K_M.gguf",
+          "size_bytes": 2497280704,
+          "sha256": "e500ef38b38edb2baea9bb12c78399c1cafab67eac4a29b3f750caf2a20a73fc",
+          "sources": [
+            {
+              "mirror_id": "modelscope",
+              "region": "cn",
+              "url": "https://modelscope.cn/models/lucern-ai/lucern-tutor-4b-v2-gguf/resolve/master/lucern-tutor-4b-v2-imatrix-Q4_K_M.gguf"
+            },
+            {
+              "mirror_id": "hf_mirror",
+              "region": "cn",
+              "url": "https://hf-mirror.com/lucern-ai/lucern-tutor-4b-v2-gguf/resolve/main/lucern-tutor-4b-v2-imatrix-Q4_K_M.gguf"
+            },
+            {
+              "mirror_id": "huggingface",
+              "region": "global",
+              "url": "https://huggingface.co/lucern-ai/lucern-tutor-4b-v2-gguf/resolve/main/lucern-tutor-4b-v2-imatrix-Q4_K_M.gguf"
+            }
+          ]
+        }
+      ],
+      "install_dir_rel": "model_cache/llm/lucern-tutor-4b-v2",
+      "forge_relpath": "s2c_models_v2_2b/desktop_pack_manifest_4b_v2.json",
+      "recommended_args": [
+        "-c",
+        "4096",
+        "-np",
+        "1",
+        "--temp",
+        "0.30",
+        "--top-p",
+        "0.90",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\":false}"
+      ],
+      "distribution_urls": {
+        "cn_primary_modelscope": "https://modelscope.cn/models/lucern-ai/lucern-tutor-4b-v2-gguf/resolve/master/lucern-tutor-4b-v2-imatrix-Q4_K_M.gguf",
+        "cn_hf_mirror": "https://hf-mirror.com/lucern-ai/lucern-tutor-4b-v2-gguf/resolve/main/lucern-tutor-4b-v2-imatrix-Q4_K_M.gguf",
+        "global_huggingface": "https://huggingface.co/lucern-ai/lucern-tutor-4b-v2-gguf/resolve/main/lucern-tutor-4b-v2-imatrix-Q4_K_M.gguf"
+      }
+    },
+    {
+      "schema_version": 2,
+      "asset_domain": "local_vlm",
+      "pack_id": "lucern-vl-8b-v1-q4km",
+      "display_name": {
+        "zh": "澄灯本地手写批改视觉模型 Lucern-VL-8B-v1 (Q4_K_M + mmproj)",
+        "en": "Lucern-VL-8B-v1 Local Handwriting VLM (Q4_K_M + mmproj)"
+      },
+      "engine": "llama_cpp_vl",
+      "license_spdx": "Apache-2.0",
+      "gpl_free_verified": true,
+      "revision": "0000000000000000000000000000000000000000",
+      "source_repo": "lucern-ai/lucern-vl-8b-v1-gguf",
+      "mirrors": [],
+      "requires_packs": ["llama-server-win-x64-vulkan-b54xx"],
+      "mutex_group": "heavy_local_llm",
+      "archive_format": "none",
+      "model_alias": "lucern-vl-8b-v1",
+      "promoted": true,
+      "total_bytes": 6186815008,
+      "min_ram_gb": 16,
+      "sample_rate": 24000,
+      "languages": ["zh", "en"],
+      "voices": [],
+      "files": [
+        {
+          "relative_path": "lucern-vl-v1-Q4_K_M.gguf",
+          "size_bytes": 5027785152,
+          "sha256": "1493e51aad5521f66ead7c9fa970f4d8516a3123347f906ab76105f25bc2a2d5",
+          "sources": [
+            {
+              "mirror_id": "modelscope",
+              "region": "cn",
+              "url": "https://modelscope.cn/models/lucern-ai/lucern-vl-8b-v1-gguf/resolve/master/lucern-vl-v1-Q4_K_M.gguf"
+            },
+            {
+              "mirror_id": "huggingface",
+              "region": "global",
+              "url": "https://huggingface.co/lucern-ai/lucern-vl-8b-v1-gguf/resolve/main/lucern-vl-v1-Q4_K_M.gguf"
+            }
+          ]
+        },
+        {
+          "relative_path": "lucern-vl-v1-mmproj-f16.gguf",
+          "size_bytes": 1159029856,
+          "sha256": "023d711100d3a0dc412a7aee81fc76b5fefe5525b914a27b3cd02a31993b35d0",
+          "sources": [
+            {
+              "mirror_id": "modelscope",
+              "region": "cn",
+              "url": "https://modelscope.cn/models/lucern-ai/lucern-vl-8b-v1-gguf/resolve/master/lucern-vl-v1-mmproj-f16.gguf"
+            },
+            {
+              "mirror_id": "huggingface",
+              "region": "global",
+              "url": "https://huggingface.co/lucern-ai/lucern-vl-8b-v1-gguf/resolve/main/lucern-vl-v1-mmproj-f16.gguf"
+            }
+          ]
+        }
+      ],
+      "install_dir_rel": "model_cache/vlm/lucern-vl-8b-v1",
+      "forge_relpath": "s2d_diagrams_and_vl_v1/lucern_vl_8b_v1.drive_pointer.json",
+      "recommended_args": [
+        "-c",
+        "8192",
+        "-np",
+        "1",
+        "--temp",
+        "0.20",
+        "--top-p",
+        "0.90"
+      ]
+    },
+    {
+      "schema_version": 2,
+      "asset_domain": "local_engine",
+      "pack_id": "llama-server-win-x64-vulkan-b54xx",
+      "display_name": {
+        "zh": "内置本地推理引擎 llama-server (Windows Vulkan)",
+        "en": "Built-in Local Inference Engine llama-server (Windows Vulkan)"
+      },
+      "engine": "llama_cpp_server",
+      "platforms": ["windows-x64"],
+      "accel_backend": "vulkan",
+      "fallback_pack_id": "llama-server-win-x64-cpu-avx2-b54xx",
+      "license_spdx": "MIT",
+      "gpl_free_verified": true,
+      "revision": "0000000000000000000000000000000000000000",
+      "source_repo": "ggml-org/llama.cpp",
+      "mirrors": [],
+      "archive_format": "zip",
+      "entrypoint_rel": "llama-server.exe",
+      "max_extracted_bytes": 120000000,
+      "total_bytes": 0,
+      "min_ram_gb": 4,
+      "sample_rate": 24000,
+      "languages": ["zh", "en"],
+      "voices": [],
+      "files": [],
+      "pending_sources": [
+        {
+          "mirror_id": "github",
+          "region": "global",
+          "url": "https://github.com/ggml-org/llama.cpp/releases"
+        }
+      ],
+      "install_dir_rel": "model_cache/engines/llama-server-win-x64-vulkan"
+    },
+    {
+      "schema_version": 2,
+      "asset_domain": "local_engine",
+      "pack_id": "llama-server-win-x64-cpu-avx2-b54xx",
+      "display_name": {
+        "zh": "内置本地推理引擎 llama-server (Windows CPU AVX2)",
+        "en": "Built-in Local Inference Engine llama-server (Windows CPU AVX2)"
+      },
+      "engine": "llama_cpp_server",
+      "platforms": ["windows-x64"],
+      "accel_backend": "cpu_avx2",
+      "license_spdx": "MIT",
+      "gpl_free_verified": true,
+      "revision": "0000000000000000000000000000000000000000",
+      "source_repo": "ggml-org/llama.cpp",
+      "mirrors": [],
+      "archive_format": "zip",
+      "entrypoint_rel": "llama-server.exe",
+      "max_extracted_bytes": 120000000,
+      "total_bytes": 0,
+      "min_ram_gb": 4,
+      "sample_rate": 24000,
+      "languages": ["zh", "en"],
+      "voices": [],
+      "files": [],
+      "pending_sources": [
+        {
+          "mirror_id": "github",
+          "region": "global",
+          "url": "https://github.com/ggml-org/llama.cpp/releases"
+        }
+      ],
+      "install_dir_rel": "model_cache/engines/llama-server-win-x64-cpu-avx2"
+    },
+    {
+      "schema_version": 2,
+      "asset_domain": "ocr_formula",
+      "pack_id": "ocr-umi-rapid-v1",
+      "aliases": ["rapid-latex-ocr-onnx-v1"],
+      "display_name": {
+        "zh": "离线公式与版面识别引擎包 (RapidLaTeXOCR ONNX Runtime)",
+        "en": "Offline Formula & Layout OCR Pack (RapidLaTeXOCR ONNX Runtime)"
+      },
+      "engine": "onnxruntime",
+      "license_spdx": "MIT",
+      "gpl_free_verified": true,
+      "revision": "0000000000000000000000000000000000000000",
+      "source_repo": "RapidAI/RapidLaTeXOCR",
+      "mirrors": [],
+      "archive_format": "none",
+      "total_bytes": 0,
+      "min_ram_gb": 4,
+      "sample_rate": 24000,
+      "languages": ["zh", "en"],
+      "voices": [],
+      "files": [],
+      "pending_sources": [
+        {
+          "mirror_id": "github",
+          "region": "global",
+          "url": "https://github.com/RapidAI/RapidLaTeXOCR"
+        },
+        {
+          "mirror_id": "github_umi",
+          "region": "global",
+          "url": "https://github.com/hiroi-sora/Umi-OCR"
+        }
+      ],
+      "install_dir_rel": "model_cache/ocr/ocr-umi-rapid-v1"
+    },
+    {
+      "schema_version": 2,
+      "asset_domain": "asr_lecture",
+      "pack_id": "sensevoice-small-int8-onnx",
+      "display_name": {
+        "zh": "离线课堂语音转写包 (SenseVoice INT8 + Silero VAD v5 ONNX)",
+        "en": "Offline Lecture ASR Pack (SenseVoice INT8 + Silero VAD v5 ONNX)"
+      },
+      "engine": "onnxruntime",
+      "license_spdx": "Apache-2.0",
+      "vad_model": "silero_vad_v5.onnx",
+      "vad_license_spdx": "MIT",
+      "gpl_free_verified": true,
+      "revision": "0000000000000000000000000000000000000000",
+      "source_repo": "FunAudioLLM/SenseVoiceSmall",
+      "mirrors": [],
+      "archive_format": "none",
+      "mutex_group": "heavy_local_llm",
+      "total_bytes": 0,
+      "min_ram_gb": 4,
+      "sample_rate": 16000,
+      "languages": ["zh", "en"],
+      "voices": [],
+      "files": [],
+      "pending_sources": [
+        {
+          "mirror_id": "modelscope",
+          "region": "cn",
+          "url": "https://modelscope.cn/models/iic/SenseVoiceSmall"
+        },
+        {
+          "mirror_id": "huggingface",
+          "region": "global",
+          "url": "https://huggingface.co/FunAudioLLM/SenseVoiceSmall"
+        },
+        {
+          "mirror_id": "github_silero_vad",
+          "region": "global",
+          "url": "https://github.com/snakers4/silero-vad"
+        }
+      ],
+      "install_dir_rel": "model_cache/asr/sensevoice-small-int8-onnx"
+    },
+    {
+      "schema_version": 2,
+      "asset_domain": "voice_tts",
+      "pack_id": "qwen3-tts-12hz-0.6b",
+      "display_name": {
+        "zh": "高表现力双语离线语音包",
+        "en": "Expressive Bilingual Offline Voice Pack"
+      },
+      "engine": "local_qwen3_tts",
+      "license_spdx": "Apache-2.0",
+      "gpl_free_verified": true,
+      "revision": "0000000000000000000000000000000000000000",
+      "source_repo": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+      "mirrors": [],
+      "archive_format": "none",
+      "mutex_group": "heavy_local_llm",
+      "total_bytes": 0,
+      "min_ram_gb": 12,
+      "sample_rate": 24000,
+      "languages": ["zh", "en"],
+      "fallback_pack_id": "kokoro-v1.1-zh-q8",
+      "default_voices": {
+        "zh": { "host": "vivian", "expert": "ryan" },
+        "en": { "host": "serena", "expert": "ryan" }
+      },
+      "voices": [
+        { "id": "vivian", "label": "Vivian (ZH/EN Instructor)", "lang": "zh", "gender": "female", "file": "speakers/vivian.json" },
+        { "id": "ryan", "label": "Ryan (EN/ZH Expert)", "lang": "en", "gender": "male", "file": "speakers/ryan.json" },
+        { "id": "serena", "label": "Serena (EN/ZH Co-Host)", "lang": "en", "gender": "female", "file": "speakers/serena.json" }
+      ],
+      "files": [],
+      "pending_sources": [
+        {
+          "mirror_id": "modelscope",
+          "region": "cn",
+          "url": "https://modelscope.cn/models/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"
+        },
+        {
+          "mirror_id": "huggingface",
+          "region": "global",
+          "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"
+        }
+      ],
+      "install_dir_rel": "model_cache/voice/qwen3-tts-12hz-0.6b"
+    }
+  ]
+}

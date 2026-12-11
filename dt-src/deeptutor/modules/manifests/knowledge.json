@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "id": "knowledge",
+  "distribution": "deeptutor-knowledge",
+  "requires": [
+    "parsing"
+  ],
+  "optional": [
+    "memory"
+  ],
+  "paths": [
+    "deeptutor/services/rag",
+    "deeptutor/services/doc_hub",
+    "deeptutor/reading/bilingual_query.py",
+    "deeptutor/reading/epistemic_guard.py",
+    "deeptutor/reading/material_lock.py",
+    "deeptutor/reading/extract.py",
+    "deeptutor/reading/models.py",
+    "deeptutor/reading/headings.py",
+    "deeptutor/reading/cached_ocr.py",
+    "deeptutor/reading/formula_repair.py",
+    "deeptutor/reading/vision_ocr.py",
+    "deeptutor/reading/page_snapshots.py",
+    "deeptutor/services/embedding",
+    "deeptutor/capabilities/obsidian",
+    "deeptutor_cli/kb.py",
+    "deeptutor/api/routers/knowledge.py",
+    "deeptutor/knowledge",
+    "deeptutor/services/github_source",
+    "deeptutor/services/web_source",
+    "deeptutor/services/config/knowledge_base_config.py",
+    "deeptutor/services/workspace/kb_move.py",
+    "deeptutor/tools/rag_tool.py",
+    "deeptutor/tools/exam_weight_tool.py"
+  ],
+  "capabilities": {},
+  "loops": {
+    "obsidian": {
+      "class_path": "deeptutor.capabilities.obsidian.capability:ObsidianCapability"
+    }
+  },
+  "tools": {
+    "rag": {
+      "class_path": "deeptutor.tools.builtin:RAGTool",
+      "order": 5
+    },
+    "kb_files": {
+      "class_path": "deeptutor.tools.builtin:KbFilesTool",
+      "order": 6
+    },
+    "exam_weight_analyzer": {
+      "class_path": "deeptutor.tools.builtin:ExamWeightAnalyzerTool",
+      "order": 7
+    },
+    "obsidian_search": {
+      "class_path": "deeptutor.capabilities.obsidian.tools:ObsidianSearchTool",
+      "order": 63
+    },
+    "obsidian_read": {
+      "class_path": "deeptutor.capabilities.obsidian.tools:ObsidianReadTool",
+      "order": 64
+    },
+    "obsidian_list": {
+      "class_path": "deeptutor.capabilities.obsidian.tools:ObsidianListTool",
+      "order": 65
+    },
+    "obsidian_backlinks": {
+      "class_path": "deeptutor.capabilities.obsidian.tools:ObsidianBacklinksTool",
+      "order": 66
+    },
+    "obsidian_links": {
+      "class_path": "deeptutor.capabilities.obsidian.tools:ObsidianLinksTool",
+      "order": 67
+    },
+    "obsidian_tags": {
+      "class_path": "deeptutor.capabilities.obsidian.tools:ObsidianTagsTool",
+      "order": 68
+    },
+    "obsidian_create_note": {
+      "class_path": "deeptutor.capabilities.obsidian.tools:ObsidianCreateNoteTool",
+      "order": 69
+    },
+    "obsidian_append": {
+      "class_path": "deeptutor.capabilities.obsidian.tools:ObsidianAppendTool",
+      "order": 70
+    },
+    "obsidian_set_property": {
+      "class_path": "deeptutor.capabilities.obsidian.tools:ObsidianSetPropertyTool",
+      "order": 71
+    }
+  },
+  "routes": [
+    {
+      "reference": "deeptutor.api.routers.knowledge:router",
+      "options": {
+        "prefix": "/api",
+        "tags": [
+          "knowledge-bases"
+        ]
+      },
+      "auth": "learning",
+      "order": 578
+    },
+    {
+      "reference": "deeptutor.api.routers.knowledge:ws_router",
+      "options": {
+        "prefix": "/ws",
+        "tags": [
+          "knowledge-bases"
+        ]
+      },
+      "auth": "public",
+      "order": 620
+    },
+    {
+      "reference": "deeptutor.api.routers.quality:router",
+      "options": {
+        "prefix": "/api/quality-review",
+        "tags": [
+          "quality-review"
+        ]
+      },
+      "auth": "learning",
+      "order": 1002
+    }
+  ],
+  "commands": [
+    {
+      "name": "kb",
+      "register": "deeptutor_cli.kb:register",
+      "help": "Manage kb."
+    }
+  ],
+  "navigation": [
+    "/knowledge-bases"
+  ],
+  "services": [
+    {
+      "id": "github_sync",
+      "start": "deeptutor.knowledge.module_service:start_github_sync",
+      "stop": "deeptutor.knowledge.module_service:stop_github_sync"
+    },
+    {
+      "id": "web_source_sync",
+      "start": "deeptutor.knowledge.module_service:start_web_source_sync",
+      "stop": "deeptutor.knowledge.module_service:stop_web_source_sync"
+    }
+  ],
+  "requirements": [
+    "pageindex>=0.2.10,<0.3.0",
+    "numpy>=1.24.0,<3.0.0"
+  ],
+  "executables": [],
+  "http_paths": [
+    "/api/settings/workspace/knowledge-bases"
+  ]
+}

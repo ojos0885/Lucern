@@ -1,0 +1,22 @@
+{
+  "taskFlow.add": "添加学习任务",
+  "taskFlow.addHint": "写下接下来要完成的具体行动。任务会保留当前页面入口；页面支持定位时，也会保留教材页码或任务编号。添加任务不调用模型。",
+  "taskFlow.example": "例如：完成正态分布3道练习",
+  "taskFlow.source": "返回学习来源",
+  "taskFlow.links": "相关学习内容",
+  "taskFlow.saved": "任务已保存，可以从看板返回这项学习内容。",
+  "taskFlow.unconfirmed": "还不能确认保存结果。为避免重复添加，请先核对保存结果或打开看板查看。",
+  "taskFlow.checkSave": "核对保存结果",
+  "taskFlow.loadFailed": "任务看板未加载成功，尚未添加任务，请重试。",
+  "taskFlow.linkPartial": "部分对话关联未完成；已保存的任务和关联仍保留，请检查后重试关联。",
+  "taskFlow.linkChat": "关联已有对话",
+  "taskFlow.start": "从学习内容开始",
+  "taskFlow.startHint": "在学习页面点击“加入看板”，可保留返回入口。",
+  "taskFlow.empty.todo": "从教材或练习页加入任务，也可以在上方直接添加。",
+  "taskFlow.empty.doing": "开始执行后，把对应任务移到这里。",
+  "taskFlow.empty.done": "完成任务后移到这里，方便回顾。",
+  "taskFlow.taskMissing": "这项任务不存在或已归档。请返回看板检查，未创建任何日历安排。",
+  "taskFlow.books": "选择教材",
+  "taskFlow.practice": "开始练习",
+  "taskFlow.questions": "打开已保存题目"
+}

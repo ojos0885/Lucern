@@ -1,0 +1,664 @@
+/* Learning text rules shared by Simple/Rich Markdown. Values live in DESIGN.md.
+   Keep the trace density, source text, formula annotations and reader preferences. */
+.dt-learning-prose {
+  font-family: var(--dt-font-ui);
+  font-size: var(--dt-text-reading);
+  line-height: var(--dt-leading-reading);
+  font-kerning: normal;
+  font-variant-numeric: lining-nums;
+  font-synthesis-weight: none;
+  text-autospace: normal;
+  text-autospace: ideograph-alpha ideograph-numeric;
+}
+.dt-learning-prose :where(code, pre, kbd, .katex) {
+  text-autospace: no-autospace;
+}
+.dt-learning-prose:not(.dt-reader-content) {
+  --dt-prose-strong: #1e1b18;
+  --dt-prose-body: #1e1b18;
+  --dt-prose-em: #3b352f;
+  --dt-prose-quote: #4c463f;
+  --dt-prose-secondary: #4c463f;
+  --dt-prose-muted: #6e665d;
+  --dt-prose-code-fg: #2b2622;
+  --dt-prose-code-bg: #ece7dc;
+  --dt-cite-fg: var(--accent-foreground);
+  --dt-cite-bg: var(--accent);
+  --dt-cite-hover-bg: color-mix(in srgb, var(--primary) 16%, var(--accent));
+  color: var(--dt-prose-body);
+}
+.dark .dt-learning-prose:not(.dt-reader-content) {
+  --dt-prose-strong: #f4f0ea;
+  --dt-prose-body: #e5e0d8;
+  --dt-prose-em: #dbd4c9;
+  --dt-prose-quote: #d2cbc0;
+  --dt-prose-secondary: #c8c1b7;
+  --dt-prose-muted: #a39b90;
+  --dt-prose-code-fg: #ebe5dc;
+  --dt-prose-code-bg: #282420;
+  --dt-cite-fg: #f3b088;
+  --dt-cite-bg: #342419;
+  --dt-cite-hover-bg: color-mix(in srgb, var(--primary) 24%, #342419);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.008em;
+}
+:root[data-prose-font="serif"] .dt-learning-prose:not(.dt-reader-content):not([data-md-variant="compact"]),
+:root[data-prose-font="serif"] .dt-learning-prose:not(.dt-reader-content):not([data-md-variant="compact"]) :where(h1, h2, h3, h4) {
+  font-family: var(--dt-font-serif);
+}
+.dt-learning-prose:not(.dt-reader-content):where(:lang(zh-TW), :lang(zh-Hant)) {
+  font-family: "PingFang TC", "Noto Sans CJK TC", var(--dt-font-ui);
+}
+:root[data-prose-font="serif"] .dt-learning-prose:not(.dt-reader-content):not([data-md-variant="compact"]):where(:lang(zh-TW), :lang(zh-Hant)) {
+  font-family: var(--font-serif, Lora), "Noto Serif CJK TC", var(--dt-font-serif);
+}
+.dt-learning-prose:not(.dt-reader-content):lang(ja) {
+  font-family: "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", var(--dt-font-ui);
+}
+:root[data-prose-font="serif"] .dt-learning-prose:not(.dt-reader-content):not([data-md-variant="compact"]):lang(ja) {
+  font-family: var(--font-serif, Lora), "Noto Serif CJK JP", "Yu Mincho", serif;
+}
+.dt-learning-prose:not(.dt-reader-content):lang(ko) {
+  font-family: "Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", var(--dt-font-ui);
+}
+:root[data-prose-font="serif"] .dt-learning-prose:not(.dt-reader-content):not([data-md-variant="compact"]):lang(ko) {
+  font-family: var(--font-serif, Lora), "Noto Serif CJK KR", "Batang", serif;
+}
+:where(.dt-learning-prose) {
+  max-inline-size: var(--dt-reading-measure);
+}
+.md-renderer[data-md-variant] {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: start;
+}
+/* D2: Narrow companion / compact cards always stay sans-serif at 14px / 1.68. */
+.md-renderer[data-md-variant="compact"] {
+  --dt-chat-body-size: 14px;
+  --learning-line-height: 1.68;
+  --dt-reading-paragraph-gap: 0.78em;
+  --dt-reading-section-gap: 1.3em;
+  --dt-reading-heading-gap: 0.44em;
+  font-family: var(--dt-font-ui);
+  font-size: 14px;
+  line-height: 1.68;
+  max-inline-size: 100%;
+}
+/* D3: Trace / tool thinking density stays >= 12.5px without prose spacing bloat. */
+.md-renderer[data-md-variant="trace"] {
+  font-family: var(--dt-font-ui);
+  font-size: 12.5px;
+  line-height: 1.58;
+  max-inline-size: 100%;
+}
+.md-renderer[data-md-variant="trace"] :where(h1, h2, h3, h4, h5, h6) {
+  margin-block: 0.85em 0.35em;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.md-renderer[data-md-variant="trace"] :where(p, ul, ol, blockquote) {
+  margin-block: 0 0.55em;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) :where(p, ul, ol, blockquote, dl) {
+  margin-block: 0 var(--dt-reading-paragraph-gap);
+  line-height: inherit;
+  color: inherit;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) :where(h1, h2, h3, h4, h5, h6) {
+  margin-block: var(--dt-reading-section-gap) var(--dt-reading-heading-gap);
+  font-family: var(--dt-font-ui);
+  color: var(--dt-prose-strong, inherit);
+  text-transform: none;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  scroll-margin-block-start: var(--dt-space-3xl);
+  text-wrap: balance;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]):where(:lang(zh), :lang(zh-CN), :lang(zh-TW), :lang(zh-Hant), :lang(ja), :lang(ko)) :where(h1, h2, h3, h4, h5, h6) {
+  letter-spacing: 0;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) h1 {
+  font-size: var(--dt-text-reading-h1);
+  font-weight: var(--dt-weight-reading-h1);
+  line-height: var(--dt-leading-reading-h1);
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) h2 {
+  font-size: var(--dt-text-reading-h2);
+  font-weight: var(--dt-weight-reading-h2);
+  line-height: var(--dt-leading-reading-h2);
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) h3 {
+  font-size: var(--dt-text-reading-h3);
+  font-weight: var(--dt-weight-reading-h3);
+  line-height: var(--dt-leading-reading-h3);
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) :where(h4, h5, h6) {
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.md-renderer[data-md-variant="compact"] h2 {
+  font-size: 1.16em;
+  line-height: 1.36;
+}
+.md-renderer[data-md-variant="compact"] h3 {
+  font-size: 1.05em;
+  line-height: 1.42;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) :where(strong, th) {
+  color: var(--dt-prose-strong, inherit);
+  font-weight: 600;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) em {
+  color: var(--dt-prose-em, inherit);
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) :where(ul, ol) {
+  margin-inline: 0;
+  padding-inline-start: var(--dt-reading-list-indent);
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) ul {
+  list-style-type: disc;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) ul ul {
+  list-style-type: circle;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) ul.contains-task-list {
+  list-style-type: none;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) li > ol {
+  list-style-type: decimal;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) ul > li::marker {
+  color: var(--dt-prose-muted, var(--muted-foreground));
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) li {
+  margin-block: 0.5em;
+  padding-inline-start: 0.15em;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) li > :where(p, ul, ol) {
+  margin-block: 0.42em;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]) li > :where(ul, ol) {
+  padding-inline-start: 1.25em;
+}
+/* Academic step flow for top-level ordered derivations. */
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]).dt-learning-prose:not(.dt-reader-content) > ol {
+  list-style: none;
+  counter-reset: dt-step;
+  padding-inline-start: 0;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]).dt-learning-prose:not(.dt-reader-content) > ol > li {
+  position: relative;
+  counter-increment: dt-step;
+  padding-inline-start: 1.8em;
+  margin-block: 0.52em;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]).dt-learning-prose:not(.dt-reader-content) > ol > li::before {
+  content: counter(dt-step) ".";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  inline-size: 1.45em;
+  text-align: end;
+  color: color-mix(in srgb, var(--accent-foreground) 72%, var(--dt-prose-muted, var(--muted-foreground)));
+  font-family: var(--dt-font-ui);
+  font-size: 0.92em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]).dt-learning-prose:not(.dt-reader-content) > ol:has(.katex-display, p + p) > li {
+  margin-block: 0.85em;
+  border-inline-start: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  margin-inline-start: 0.65em;
+  padding-inline-start: 1.35em;
+}
+.md-renderer[data-md-variant]:not([data-md-variant="trace"]).dt-learning-prose:not(.dt-reader-content) > ol:has(.katex-display, p + p) > li::before {
+  inset-inline-start: -0.85em;
+  inline-size: 1.35em;
+  background: var(--background);
+}
+.md-renderer[data-md-variant] .contains-task-list { padding-inline-start: 0; }
+.md-renderer[data-md-variant] :where(blockquote) {
+  font-style: normal;
+  padding-inline-start: var(--dt-space-lg);
+  border-inline-start: 2.5px solid color-mix(in srgb, var(--primary) 42%, var(--dt-color-line));
+  color: var(--dt-prose-quote, var(--foreground));
+}
+.md-renderer[data-md-variant] hr {
+  inline-size: min(44%, 220px);
+  block-size: 1px;
+  margin-block: 1.6em;
+  margin-inline: auto;
+  border: 0;
+  background: color-mix(in srgb, var(--border) 80%, transparent);
+}
+/* D1: Main chat surface (740px golden measure, container-responsive down to D2). */
+.dt-chat-surface {
+  container: chat-surface / inline-size;
+}
+[data-chat-column="true"] .dt-learning-prose:not(.dt-reader-content) {
+  max-inline-size: min(100%, 740px);
+  --dt-chat-body-size: 15.5px;
+  font-size: var(--dt-chat-body-size, 15.5px);
+  line-height: 1.76;
+}
+.dt-assistant-response .dt-learning-prose:not(.dt-reader-content):where(:not([data-md-variant="compact"])) {
+  --dt-chat-body-size: 15.5px;
+  --learning-line-height: 1.76;
+  --dt-reading-paragraph-gap: 0.95em;
+  --dt-reading-section-gap: 1.65em;
+  --dt-reading-heading-gap: 0.5em;
+}
+@container chat-surface (max-width: 460px) {
+  [data-chat-column="true"] .dt-learning-prose:not(.dt-reader-content),
+  .dt-assistant-response .dt-learning-prose:not(.dt-reader-content) {
+    --dt-chat-body-size: 14px;
+    --learning-line-height: 1.68;
+    --dt-reading-paragraph-gap: 0.78em;
+    --dt-reading-section-gap: 1.3em;
+    font-family: var(--dt-font-ui);
+    font-size: 14px;
+    line-height: 1.68;
+  }
+}
+/* Unified inline citation pills across .dt-cite-pill and locator/material/media links (>= 5.37:1 AA). */
+.md-renderer[data-md-variant] .dt-cite-pill,
+.md-renderer[data-md-variant] a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"]),
+a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"]) {
+  display: inline-flex;
+  align-items: center;
+  margin-inline: 0.22em 0.06em;
+  padding: 0 0.44em;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  background: var(--dt-cite-bg, var(--accent));
+  color: var(--dt-cite-fg, var(--accent-foreground));
+  font-family: var(--dt-font-ui);
+  font-size: 0.74em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  text-decoration: none;
+  vertical-align: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.md-renderer[data-md-variant] .dt-cite-reference + .dt-cite-reference,
+.md-renderer[data-md-variant] .dt-cite-pill + .dt-cite-pill,
+.md-renderer[data-md-variant] a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"]) + a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"]) {
+  margin-inline-start: 0.18em;
+}
+.md-renderer[data-md-variant] .dt-cite-pill:hover,
+.md-renderer[data-md-variant] a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"]):hover,
+a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"]):hover {
+  background: var(--dt-cite-hover-bg, color-mix(in srgb, var(--primary) 16%, var(--accent)));
+}
+.md-renderer[data-md-variant] .dt-cite-pill:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* Restrained warm-paper pedagogical callouts (zero rainbow fill, >= 7.3:1 AA). */
+.md-renderer[data-md-variant] :where(blockquote, div)[data-callout] {
+  --dt-callout-role: var(--primary);
+  --dt-callout-label-color: var(--accent-foreground);
+  margin-block: var(--dt-reading-paragraph-gap);
+  padding: 12px 15px;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  border-inline-start: 2.5px solid var(--dt-callout-role);
+  border-radius: var(--dt-radius-lg);
+  background: color-mix(in srgb, var(--dt-callout-role) 4.5%, var(--background));
+  color: var(--dt-prose-body, var(--foreground));
+}
+.dark .md-renderer[data-md-variant] :where(blockquote, div)[data-callout] {
+  --dt-callout-label-color: #f3b088;
+  background: color-mix(in srgb, var(--dt-callout-role) 8%, var(--card));
+}
+.md-renderer[data-md-variant] :where(blockquote, div)[data-callout="tip"] {
+  --dt-callout-role: var(--success);
+  --dt-callout-label-color: var(--success-foreground);
+}
+.md-renderer[data-md-variant] :where(blockquote, div)[data-callout="def"] {
+  --dt-callout-role: var(--info);
+  --dt-callout-label-color: var(--info-foreground);
+}
+.md-renderer[data-md-variant] :where(blockquote, div)[data-callout="warn"] {
+  --dt-callout-role: var(--warning);
+  --dt-callout-label-color: var(--warning-foreground);
+}
+.md-renderer[data-md-variant] :where(blockquote, div)[data-callout="note"] {
+  --dt-callout-role: var(--dt-prose-muted, var(--muted-foreground));
+  --dt-callout-label-color: var(--dt-prose-secondary, var(--foreground));
+}
+.md-renderer[data-md-variant] .dt-callout__label {
+  display: block;
+  margin-block-end: var(--dt-space-xs);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font: 600 var(--dt-text-caption)/var(--dt-leading-caption) var(--dt-font-ui);
+  letter-spacing: 0.02em;
+  color: var(--dt-callout-label-color);
+}
+.md-renderer[data-md-variant] :where(blockquote, div[data-callout], details, .dt-answer-band) > :last-child {
+  margin-block-end: 0;
+}
+.md-renderer[data-md-variant] > :first-child { margin-block-start: 0; }
+.md-renderer[data-md-variant] > :last-child { margin-block-end: 0; }
+.md-renderer[data-md-variant] :where(a, .md-inline-code) { overflow-wrap: anywhere; }
+.md-renderer[data-md-variant] .md-inline-code {
+  margin-inline: 0.14em;
+  padding: 0.08em 0.36em;
+  border-radius: var(--dt-radius-xs);
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  background: var(--dt-prose-code-bg, var(--muted));
+  color: var(--dt-prose-code-fg, var(--foreground));
+  font-family: var(--dt-font-mono);
+  font-size: 0.87em;
+}
+.md-renderer[data-md-variant] :where(a, summary):focus-visible,
+.md-renderer[data-md-variant] :where(.dt-markdown-table, .katex-display):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.md-renderer[data-md-variant] details {
+  margin-block: var(--dt-reading-paragraph-gap);
+  padding: 8px 15px;
+  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+  border-radius: var(--dt-radius-lg);
+  background: color-mix(in srgb, var(--secondary) 48%, var(--background));
+}
+.md-renderer[data-md-variant] summary {
+  min-block-size: 36px;
+  padding-block: 4px;
+  font-family: var(--dt-font-ui);
+  font-weight: 600;
+  color: var(--dt-prose-strong, var(--foreground));
+  cursor: pointer;
+  white-space: normal;
+}
+.md-renderer[data-md-variant] details[open] > summary {
+  margin-block-end: 10px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+/* Evidence provenance layer ([原文]/[推导]/[补充]). */
+.md-renderer[data-md-variant] .dt-answer-band {
+  margin-block: var(--dt-reading-paragraph-gap);
+  padding: var(--dt-space-xs) var(--dt-space-sm) var(--dt-space-xs) var(--dt-space-md);
+  border-inline-start: 2px solid var(--dt-color-line);
+}
+.md-renderer[data-md-variant] [data-answer-band="source"] {
+  border-inline-start: 3px solid var(--dt-color-line);
+  border-radius: 0 var(--dt-radius-md) var(--dt-radius-md) 0;
+  background: color-mix(in srgb, var(--secondary) 48%, transparent);
+  padding-block: var(--dt-space-sm);
+}
+.md-renderer[data-md-variant] [data-answer-band="derive"] {
+  border-inline-start: 2px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  padding-inline-start: var(--dt-space-md);
+}
+.md-renderer[data-md-variant] [data-answer-band="extra"] {
+  border-inline-start: 2px dashed var(--dt-color-line);
+  padding-inline-start: var(--dt-space-md);
+}
+.md-renderer[data-md-variant] .dt-answer-band__label {
+  display: inline-block;
+  margin-block-end: var(--dt-space-xs);
+  padding: 1px 7px;
+  border-radius: var(--dt-radius-sm);
+  background: color-mix(in srgb, var(--secondary) 75%, transparent);
+  font: 600 var(--dt-text-caption)/var(--dt-leading-caption) var(--dt-font-ui);
+  letter-spacing: 0.02em;
+  color: var(--dt-prose-secondary, var(--dt-color-ink-2));
+}
+.md-renderer[data-md-variant] [data-answer-band="derive"] .dt-answer-band__label {
+  background: var(--dt-cite-bg, var(--accent));
+  color: var(--dt-cite-fg, var(--accent-foreground));
+}
+/* Warm-paper academic three-line table with pure-CSS horizontal scroll shadows. */
+.md-renderer[data-md-variant] .dt-markdown-table {
+  --dt-table-bg: color-mix(in srgb, var(--card) 55%, var(--background));
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin-block: var(--dt-reading-paragraph-gap);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: var(--dt-radius-lg);
+  background:
+    linear-gradient(to right, var(--dt-table-bg) 30%, transparent),
+    linear-gradient(to left, var(--dt-table-bg) 30%, transparent) 100% 0,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--foreground) 12%, transparent), transparent),
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--foreground) 12%, transparent), transparent) 100% 0;
+  background-color: var(--dt-table-bg);
+  background-repeat: no-repeat;
+  background-size: 28px 100%, 28px 100%, 10px 100%, 10px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+.md-renderer[data-md-variant] .dt-markdown-table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-family: var(--dt-font-ui);
+  font-size: 0.92em;
+  line-height: 1.58;
+}
+.md-renderer[data-md-variant] .dt-markdown-table :where(th, td) {
+  min-inline-size: 6em;
+  padding: 8px 12px;
+  vertical-align: top;
+  color: inherit;
+  border: 0;
+  border-block-end: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  text-align: start;
+}
+.md-renderer[data-md-variant] .dt-markdown-table :where(th, td):first-child {
+  min-inline-size: 5.5em;
+  max-inline-size: 16em;
+}
+.md-renderer[data-md-variant] .dt-markdown-table th {
+  background: var(--secondary);
+  color: var(--dt-prose-secondary, var(--foreground));
+  font-size: 0.88em;
+  font-weight: 600;
+  border-block-end: 1.5px solid var(--border);
+}
+.md-renderer[data-md-variant] .dt-markdown-table td {
+  font-variant-numeric: tabular-nums;
+}
+.md-renderer[data-md-variant] .dt-markdown-table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--secondary) 28%, transparent);
+}
+.md-renderer[data-md-variant] .dt-markdown-table tr:last-child td { border-block-end: 0; }
+.md-renderer[data-md-variant] .dt-markdown-table :where(p, ul, ol) { margin-block-end: 0.35em; }
+.md-renderer[data-md-variant] .dt-markdown-table .katex { white-space: nowrap; }
+.md-renderer[data-md-variant="compact"] .dt-markdown-table table {
+  font-size: 0.88em;
+}
+.md-renderer[data-md-variant="compact"] .dt-markdown-table :where(th, td) {
+  min-inline-size: 4.5em;
+  padding: 6px 8px;
+}
+/* Fine KaTeX typography, steady streaming math box, and pure-CSS scroll fade. */
+.md-renderer[data-md-variant] .dt-math-display {
+  display: block;
+  min-block-size: 46px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-block: 1em;
+  padding: 8px 14px 4px;
+  border: 0;
+  border-radius: var(--dt-radius-lg);
+  background: transparent;
+}
+.md-renderer[data-md-variant] .dt-math-display:hover,
+.md-renderer[data-md-variant] .dt-math-display:focus-within {
+  background: color-mix(in srgb, var(--secondary) 42%, transparent);
+}
+.md-renderer[data-md-variant] .dt-math-display > .katex-display {
+  margin: 0;
+  padding-block: var(--dt-space-xs);
+  font-size: 1.08em;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background: transparent;
+}
+.md-renderer[data-md-variant] .katex-display .mtable {
+  line-height: 1.55;
+}
+.md-renderer[data-md-variant] .katex {
+  max-inline-size: 100%;
+  overflow: visible;
+}
+.md-renderer[data-md-variant] .katex:not(.katex-display > .katex) {
+  font-size: 1.06em;
+  line-height: 1;
+  padding-inline: 0.08em;
+}
+.md-renderer[data-md-variant] .katex-display > .katex {
+  inline-size: max-content;
+  min-inline-size: 100%;
+  max-inline-size: none;
+  overflow: visible;
+}
+.md-renderer[data-md-variant] .dt-math-streaming {
+  display: block;
+  margin-block: 1em;
+  min-block-size: 46px;
+  padding: 10px 14px;
+  border-radius: var(--dt-radius-lg);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  background: color-mix(in srgb, var(--secondary) 55%, var(--background));
+  color: var(--dt-prose-secondary, var(--muted-foreground));
+  font-family: var(--dt-font-mono);
+  font-size: 0.88em;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.md-renderer[data-md-variant] .dt-math-copy-control {
+  display: flex;
+  position: static;
+  justify-content: flex-end;
+  margin-block-start: 0;
+  opacity: 0.28;
+}
+.md-renderer[data-md-variant] .dt-math-display:hover .dt-math-copy-control,
+.md-renderer[data-md-variant] .dt-math-display:focus-within .dt-math-copy-control {
+  opacity: 1;
+}
+.md-renderer[data-md-variant] .dt-math-copy-control button {
+  min-block-size: 44px;
+  font-size: var(--dt-text-caption);
+}
+@media (hover: hover) and (pointer: fine) {
+  .md-renderer[data-md-variant] .dt-math-copy-control button {
+    min-block-size: 22px;
+  }
+}
+.dt-learning-prose:not(.dt-reader-content) .dt-reading-chunk { display:block; }
+.dt-learning-prose:not(.dt-reader-content) .dt-reading-chunk + .dt-reading-chunk { margin-block-start: 0.62em; }
+.dt-learning-prose:not(.dt-reader-content) p { text-wrap:pretty; }
+/* The reader owns size, family, measure and paper colour. Never override it. */
+.md-renderer.dt-reader-content {
+  max-inline-size: 100%;
+  font-size: inherit;
+  font-family: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+@media (max-width: 600px) {
+  .md-renderer[data-md-variant] { --dt-reading-section-gap: 1.35em; }
+  .md-renderer[data-md-variant] .dt-markdown-table :where(th, td) { padding-inline: var(--dt-space-sm); }
+  .md-renderer[data-md-variant] .dt-answer-band { padding-inline-end: 0; }
+}
+@media (hover: none) {
+  .md-renderer[data-md-variant] .dt-math-copy-control,
+  .md-renderer[data-md-variant] [data-math-copy] { opacity: 1; }
+}
+@media (hover: none), (pointer: coarse) {
+  .md-renderer[data-md-variant] .dt-cite-pill,
+  .md-renderer[data-md-variant] a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"]) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    justify-content: center;
+  }
+  .md-renderer[data-md-variant] [data-math-copy] {
+    min-inline-size: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .md-renderer[data-md-variant] :is(.dt-cite-pill, a, summary, [data-math-copy], .dt-markdown-table, .katex-display):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* Chapter form uses the same reading rhythm without parsing user-authored notes. */
+.dt-chapter-study { overflow-wrap: anywhere; }
+.dt-chapter-study header { gap: var(--dt-space-md); }
+.dt-chapter-study header h2 { font-size: var(--dt-text-title-2); line-height: 1.4; }
+.dt-chapter-study label { font-weight: 500; }
+.dt-chapter-study :where(input:not([type="checkbox"]), textarea) {
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: var(--dt-space-sm) var(--dt-space-md);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+.dt-chapter-study textarea { min-block-size: 7em; resize: vertical; }
+.dt-chapter-study button { min-block-size: 44px; min-inline-size: 44px; white-space: normal; }
+.dt-chapter-study :where(input, textarea, button, summary):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.dt-chapter-goals {
+  min-inline-size: 0;
+  margin-block: var(--dt-space-xl);
+  border-block-start: 1px solid var(--dt-color-line);
+}
+.dt-chapter-goals legend { padding-inline-end: var(--dt-space-md); font-weight: 600; }
+.dt-chapter-goals > p { margin-block: var(--dt-space-sm) var(--dt-space-md); }
+.dt-chapter-goals .dt-goal-check { display: grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; }
+.dt-goal-check input { inline-size: 18px; block-size: 18px; accent-color: var(--primary); }
+.dt-chapter-notes { display: grid; gap: var(--dt-space-lg); }
+.dt-chapter-actions { border-block-end: 1px solid var(--dt-color-line); padding-block: var(--dt-space-md); }
+.dt-chapter-checkpoint { border-block-end: 1px solid var(--dt-color-line); padding-block: var(--dt-space-sm); }
+.dt-chapter-checkpoint summary { min-block-size: 44px; padding-block: var(--dt-space-sm); cursor: pointer; font-size: var(--dt-text-body); }
+.dt-chapter-checkpoint > p { margin-block: var(--dt-space-sm); line-height: var(--dt-leading-reading); }
+.dt-chapter-resume { overflow-wrap: anywhere; }
+.dt-chapter-resume a { min-block-size: 44px; display: inline-flex; align-items: center; }
+@media (min-width: 700px) {
+  .dt-chapter-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Paper workbench bilingual pane. The translation is the reading line; the
+   source sits above it as a quiet, ruled reference so the eye can check one
+   against the other without two competing text blocks. */
+.dt-bilingual-source {
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.dt-bilingual-source .katex { font-size: 1em; }
+.dt-bilingual-target {
+  margin-block-start: 10px;
+}
+.dt-bilingual-target .md-renderer[data-md-variant="compact"] {
+  --dt-reading-paragraph-gap: 0.7em;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--foreground);
+}
+.dt-bilingual-target :where(p, li) {
+  line-break: strict;
+  text-wrap: pretty;
+}

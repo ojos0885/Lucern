@@ -1,0 +1,2003 @@
+@import "./design-tokens.css";
+@import "./warm-paper.css";
+@import "./liquid-controls.css";
+@import "./learning-typography.css";
+@import "./study.css";
+@import "./studio-shell.css";
+@import "./live-progress-checklist.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Feature-page standards. Queries measure usable content after the sidebar
+   and gutters, so the same cards behave consistently in both route groups. */
+.dt-page-container {
+  container: feature-page / inline-size;
+}
+
+.dt-page-icon {
+  display: none;
+}
+
+.dt-page-title {
+  font-size: 22px;
+  font-family: var(--dt-page-title-font, theme("fontFamily.sans"));
+}
+
+.dt-page-action,
+[data-page-actions] > button,
+[data-page-actions] > a,
+[data-page-actions] > div > button,
+[data-page-actions] > div > a {
+  min-height: 44px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.dt-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.dt-page-grid > * {
+  min-width: 0;
+}
+
+@container feature-page (min-width: 520px) {
+  .dt-page-grid-2,
+  .dt-page-grid-3,
+  .dt-page-grid-4,
+  .dt-page-grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container feature-page (min-width: 640px) {
+  .dt-page-title { font-size: 24px; }
+  .dt-page-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .dt-page-action,
+  [data-page-actions] > button,
+  [data-page-actions] > a,
+  [data-page-actions] > div > button,
+  [data-page-actions] > div > a { min-height: 36px; }
+}
+
+@container feature-page (min-width: 800px) {
+  .dt-page-grid-3,
+  .dt-page-grid-5,
+  .dt-page-grid-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container feature-page (min-width: 1040px) {
+  .dt-page-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dt-page-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@layer base {
+  /* Theme and design tokens are generated from repository DESIGN.md. */
+
+  /* Collection folder tints (Immersive Reading). These are user-picked
+     category colours rather than theme accents, so they sit outside the
+     palettes: one set for light canvases, a softer one for dark ones. */
+  :root {
+    --folder-default: #a8a29e;
+    --folder-blue: #4f86f7;
+    --folder-teal: #1fb5a8;
+    --folder-green: #43b05c;
+    --folder-amber: #eaa221;
+    --folder-orange: #f07b3f;
+    --folder-rose: #e8577a;
+    --folder-violet: #8e6cf0;
+    --folder-slate: #6b7a90;
+  }
+
+  .dark {
+    --folder-default: #8a847f;
+    --folder-blue: #5b8def;
+    --folder-teal: #2aa79c;
+    --folder-green: #4aa35f;
+    --folder-amber: #d69a2d;
+    --folder-orange: #dd7a45;
+    --folder-rose: #d65f7f;
+    --folder-violet: #8b72e6;
+    --folder-slate: #74839a;
+  }
+
+  * {
+    @apply border-[color:var(--border)];
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* F3-4: Scroll stability (eliminates 9px desktop scrollbar jump & rubber-band chaining) */
+  .dt-app-main,
+  .dt-reader-scroll,
+  .dt-tray-list,
+  .dt-palette-results,
+  .dt-crumb-panel,
+  [data-scroll-stable="true"] {
+    overscroll-behavior: contain;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dt-app-main,
+    .dt-reader-scroll,
+    .dt-tray-list,
+    .dt-palette-results,
+    .dt-crumb-panel,
+    [data-scroll-stable="true"] {
+      scrollbar-gutter: stable;
+    }
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    details.dt-reveal-accordion {
+      interpolate-size: allow-keywords;
+    }
+    details.dt-reveal-accordion::details-content {
+      overflow: clip;
+      block-size: 0;
+      transition:
+        block-size var(--dt-duration-medium, 200ms) var(--dt-ease-standard, ease),
+        content-visibility var(--dt-duration-medium, 200ms) allow-discrete;
+    }
+    details[open].dt-reveal-accordion::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .dt-studio-header-btn,
+    .dt-crumb-row,
+    .dt-tray-row {
+      min-block-size: 44px;
+    }
+    [data-testid="cockpit-xp-toggle"],
+    [data-testid="cockpit-quests-toggle"],
+    [data-testid="cockpit-warmup-toggle"] {
+      min-block-size: 40px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    details.dt-reveal-accordion::details-content {
+      transition: none;
+    }
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    /* Legacy motion scale — 旧工具类（duration-[var(--motion-fast)]）读它。
+       现在只是 DESIGN.md 三档时长的别名，改时长请改 --dt-duration-*
+       （唯一来源是 DESIGN.md，见上方 DESIGN SYSTEM TOKENS 注释）。 */
+    --motion-fast: var(--dt-duration-short);
+    --motion-base: var(--dt-duration-medium);
+    --motion-slow: var(--dt-duration-long);
+  }
+
+  html[data-scroll-behavior="smooth"] {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply antialiased;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  /* Windows Chromium pushes native <select> text and arrow toward the top edge
+     when border/radius/height are customized with padding:0. Explicit vertical
+     padding + line-height centers text cleanly across browsers; stripping
+     ::picker-icon + appearance:none eliminates double disclosure arrows. */
+  select:not([multiple]):not([size]) {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-top: 0.4375rem;
+    padding-bottom: 0.4375rem;
+    line-height: 1.25rem;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888279' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 0.65rem center;
+    background-size: 13px 13px;
+  }
+
+  select:not([multiple]):not([size])::picker-icon {
+    display: none;
+  }
+
+  /* Modern Chromium customizable <select>: style remaining native select popups
+     with Lucern's warm-paper palette instead of the sharp stark-white OS popup. */
+  @supports (appearance: base-select) {
+    select:not([multiple]):not([size]) {
+      appearance: base-select;
+      display: inline-flex;
+      align-items: center;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    select:not([multiple]):not([size])::picker(select) {
+      appearance: base-select;
+      margin-top: 6px;
+      padding: 4px;
+      min-width: max(anchor-size(width), 132px);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--popover);
+      color: var(--popover-foreground);
+      box-shadow: 0 14px 34px -10px rgba(69, 49, 31, 0.22), 0 2px 8px -2px rgba(69, 49, 31, 0.1);
+    }
+
+    select:not([multiple]):not([size]) option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background-color: transparent;
+      color: var(--popover-foreground);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    select:not([multiple]):not([size]) option::checkmark {
+      order: 1;
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--primary);
+    }
+
+    select:not([multiple]):not([size]) option:hover,
+    select:not([multiple]):not([size]) option:focus {
+      background-color: var(--muted);
+    }
+
+    select:not([multiple]):not([size]) option:checked {
+      background-color: color-mix(in srgb, var(--primary) 11%, transparent);
+      color: var(--primary);
+      font-weight: 500;
+    }
+  }
+
+  /* Windows can paint the native popup independently of the closed select.
+     Pair its foreground and opaque surface instead of inheriting light text
+     onto the platform's white option background. */
+  select option,
+  select optgroup {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  select option:disabled {
+    color: var(--muted-foreground);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* DESIGN 动效的全局降级。三档时长归零，所有读 --dt-duration-* 的动效
+     变成「瞬时切换」——状态变化仍然可见（只是没有过渡过程），不是被藏掉。
+     旧动画按组件单独处理。 */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --dt-duration-short: 0.01ms;
+      --dt-duration-medium: 0.01ms;
+      --dt-duration-long: 0.01ms;
+    }
+
+    :root { scroll-behavior: auto; }
+  }
+}
+
+@layer components {
+  .surface-card {
+    @apply rounded-[var(--dt-radius-lg)] border bg-[var(--card)];
+  }
+
+  .muted-chip {
+    @apply rounded-full bg-[var(--muted)] px-3 py-1 text-xs text-[var(--muted-foreground)];
+  }
+
+  .surface-raised {
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-raised);
+  }
+
+  /* Native selects in Settings are drawn with `appearance-none` so they match
+     our inputs, which also removes the platform disclosure arrow — leaving a
+     control that reads as a read-only text box. This paints the arrow back
+     with a theme-neutral stroke that holds up on all four palettes. */
+  .dt-select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23909090' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 14px 14px;
+    padding-right: 2.15rem;
+  }
+}
+
+@layer utilities {
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+/* ─── Streaming surfaces ───
+   Every scroll container that wraps an LLM-streaming surface (chat,
+   trace card, quiz follow-up, book chat, …) opts into this contract
+   by carrying ``data-chat-scroll-root="true"``.
+
+   ``overflow-anchor: none``
+     Disables the browser's automatic scroll anchoring. Anchoring tries
+     to keep an in-viewport element fixed in screen space when content
+     above it grows; for a chat surface this fights ``useChatAutoScroll``
+     every time a code block / KaTeX block / dynamic viewer mounts and
+     reflows the message list. Without this rule the page visibly jitters
+     during fast streams.
+
+   ``scroll-behavior: auto``
+     The hook intentionally never animates ``scrollTop``. If a global
+     ``scroll-behavior: smooth`` ever lands (theme, base reset, browser
+     experiment), a smooth animation racing against the next-frame pin
+     reintroduces the exact stutter this rule is here to prevent. */
+[data-chat-scroll-root="true"] {
+  overflow-anchor: none;
+  scroll-behavior: auto;
+}
+
+/* ─── Prose: base ─── */
+:where(.prose) {
+  @apply font-serif text-[16px];
+}
+
+.prose :where(pre):not(.md-code-block pre) {
+  @apply rounded-lg p-4 overflow-x-auto my-4;
+  background: #292524;
+  color: #d6d3d1;
+}
+
+.prose code:not(.md-code-block__code):not(.md-inline-code) {
+  @apply px-1.5 py-0.5 rounded text-sm font-mono;
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.prose pre code {
+  @apply bg-transparent text-inherit p-0;
+}
+
+.md-renderer .md-inline-code {
+  @apply px-1.5 py-0.5 rounded text-sm font-mono;
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.md-code-block {
+  --dt-code-paper: #f2eee5;
+  --dt-code-ink: #2b2622;
+  --dt-code-keyword: #8a3b12;
+  --dt-code-string: #1e6f43;
+  --dt-code-comment: #665e55;
+  --dt-code-constant: #1e4e79;
+  max-inline-size: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--dt-radius-lg);
+  background: var(--dt-code-paper);
+  color: var(--dt-code-ink);
+}
+
+.dark .md-code-block {
+  --dt-code-paper: #1d1a17;
+  --dt-code-ink: #ebe5dc;
+  --dt-code-keyword: #e89668;
+  --dt-code-string: #6fd499;
+  --dt-code-comment: #9c9489;
+  --dt-code-constant: #8bb6ea;
+}
+
+.md-code-block pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 1rem;
+  background: transparent;
+  color: inherit;
+}
+
+.md-code-block .md-code-block__code {
+  font-family: var(--dt-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: inherit;
+}
+
+.md-code-block__toolbar {
+  display: flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding-inline: 12px 4px;
+  border-block-end: 1px solid var(--border);
+  color: var(--dt-code-ink);
+  background: var(--dt-code-paper);
+  font: 500 12px/1.4 var(--dt-font-ui);
+}
+
+.md-code-block__language {
+  margin-inline-end: auto;
+  overflow-wrap: anywhere;
+}
+
+.md-code-block__toolbar button {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 34px;
+  min-block-size: 32px;
+  border-radius: var(--dt-radius-xs);
+}
+
+.md-code-block__toolbar button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.md-code-block__toolbar button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+
+@media (pointer: coarse), (hover: none) {
+  .md-code-block__toolbar button {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  [data-study-actions] :is(button, a, label) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  [data-study-actions] [data-history-usage] {
+    opacity: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .md-code-block__toolbar button:focus-visible,
+  [data-study-actions] :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* ─── Headings ─── */
+.prose:not(.md-renderer) h1,
+.prose:not(.md-renderer) h2,
+.prose:not(.md-renderer) h3,
+.prose:not(.md-renderer) h4,
+.prose:not(.md-renderer) h5,
+.prose:not(.md-renderer) h6 {
+  @apply font-sans;
+}
+
+.prose:not(.md-renderer) h1 {
+  @apply text-2xl font-bold tracking-tight mt-8 mb-4;
+  color: var(--foreground);
+}
+
+.prose:not(.md-renderer) h2 {
+  @apply text-xl font-semibold tracking-tight mt-7 mb-3;
+  color: var(--foreground);
+}
+
+.prose:not(.md-renderer) h3 {
+  @apply text-lg font-semibold tracking-tight mt-6 mb-2.5;
+  color: var(--foreground);
+}
+
+.prose:not(.md-renderer) h4 {
+  @apply text-base font-semibold tracking-tight mt-5 mb-2;
+  color: var(--foreground);
+}
+
+.prose:not(.md-renderer) h5 {
+  @apply text-sm font-semibold tracking-tight mt-4 mb-2;
+  color: var(--foreground);
+}
+
+.prose:not(.md-renderer) h6 {
+  @apply text-sm font-semibold tracking-tight mt-4 mb-2;
+  color: var(--muted-foreground);
+}
+
+/* ─── Body text ─── */
+.prose:not(.md-renderer) p {
+  @apply mb-4;
+  line-height: 1.75;
+  color: var(--foreground);
+}
+
+.prose:not(.md-renderer) strong {
+  @apply font-semibold;
+  color: var(--foreground);
+}
+
+.prose:not(.md-renderer) em {
+  @apply italic;
+}
+
+/* ─── Strikethrough ─── */
+.prose del,
+.prose s {
+  @apply line-through;
+  color: var(--muted-foreground);
+}
+
+/* ─── Highlight / Mark ─── */
+.prose mark {
+  @apply rounded px-1 py-0.5;
+  background: #fef08a;
+  color: #422006;
+}
+
+.dark .prose mark {
+  background: #854d0e;
+  color: #fef9c3;
+}
+
+/* ─── Subscript / Superscript ─── */
+.prose sub {
+  @apply text-[0.75em];
+  vertical-align: sub;
+}
+
+.prose sup {
+  @apply text-[0.75em];
+  vertical-align: super;
+}
+
+/* ─── Abbreviation ─── */
+.prose abbr[title] {
+  @apply cursor-help;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+/* ─── Keyboard ─── */
+.prose kbd {
+  @apply inline-block rounded border px-1.5 py-0.5 font-mono text-[0.8em] font-medium leading-none;
+  background: var(--muted);
+  border-color: var(--border);
+  color: var(--foreground);
+  box-shadow: 0 1px 0 1px var(--border);
+}
+
+/* ─── Links ─── */
+.prose a {
+  @apply underline underline-offset-2;
+  color: var(--primary);
+}
+
+/* ─── Lists ─── */
+.prose:not(.md-renderer) ul {
+  @apply list-disc list-outside ml-6 mb-4;
+  color: var(--foreground);
+}
+
+.prose:not(.md-renderer) ol {
+  @apply list-decimal list-outside ml-6 mb-4;
+  color: var(--foreground);
+}
+
+.prose:not(.md-renderer) li {
+  @apply mb-1;
+}
+
+.prose:not(.md-renderer) li > ul,
+.prose:not(.md-renderer) li > ol {
+  @apply mt-1 mb-0;
+}
+
+/* ─── Task list (GFM) ─── */
+.prose:not(.md-renderer) ul:has(> li > input[type="checkbox"]) {
+  @apply list-none ml-0 pl-0;
+}
+
+.prose:not(.md-renderer) li:has(> input[type="checkbox"]) {
+  @apply flex items-start gap-0;
+}
+
+.prose:not(.md-renderer) li > input[type="checkbox"] {
+  @apply mt-1.5 shrink-0;
+}
+
+/* ─── Blockquote ─── */
+.prose:not(.md-renderer) blockquote {
+  @apply border-l-[3px] pl-4 not-italic my-4;
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  color: var(--foreground);
+}
+
+.prose:not(.md-renderer) blockquote blockquote {
+  @apply mt-2;
+  border-color: var(--border);
+}
+
+/* ─── Horizontal rule ─── */
+.prose:not(.md-renderer) hr {
+  @apply my-6 border-none;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ─── Tables ─── */
+.prose:not(.md-renderer) table {
+  @apply border-collapse;
+}
+
+.prose:not(.md-renderer) th {
+  @apply font-semibold px-4 py-2 border text-left;
+  background: var(--muted);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.prose:not(.md-renderer) td {
+  @apply px-4 py-2 border;
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+/* ─── Images ─── */
+.prose img {
+  @apply my-4 max-w-full h-auto rounded-lg;
+}
+
+.prose figure {
+  @apply my-4;
+}
+
+.prose figcaption {
+  @apply mt-2 text-center text-sm;
+  color: var(--muted-foreground);
+}
+
+/* ─── Details / Summary ─── */
+.prose details {
+  @apply my-4 rounded-lg border px-4 py-2;
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.prose details:empty,
+.prose details:not(:has(> :not(summary))),
+.md-renderer details:empty,
+.md-renderer details:not(:has(> :not(summary))) {
+  display: none;
+}
+
+.prose > :empty:not(hr):not(br):not(img) {
+  display: none;
+}
+
+.prose summary {
+  @apply cursor-pointer font-medium select-none;
+  color: var(--foreground);
+}
+
+.prose details[open] > summary {
+  @apply mb-2;
+}
+
+/* ─── Definition list ─── */
+.prose dl {
+  @apply my-4;
+}
+
+.prose dt {
+  @apply font-semibold mt-3;
+  color: var(--foreground);
+}
+
+.prose dd {
+  @apply ml-6 mt-1;
+  color: var(--muted-foreground);
+}
+
+/* ─── Footnotes (remark-gfm) ─── */
+.prose .footnotes {
+  @apply mt-8 border-t pt-4 text-sm;
+  border-color: var(--border);
+  color: var(--muted-foreground);
+}
+
+.prose .footnotes ol {
+  @apply ml-4;
+}
+
+/* ─── md-renderer: scope overrides only inside our component ─── */
+.md-renderer .contains-task-list {
+  @apply list-none ml-0 pl-0;
+}
+
+/* ─── KaTeX: keep a wide formula inside the message column ───
+   KaTeX emits display maths as `white-space: nowrap` with no scroll port, so a
+   长积分 / 宽矩阵 at 150% zoom used to widen the whole page (the message column
+   cannot shrink a nowrap child). The formula gets its own horizontal scroll
+   instead: the page keeps `scrollWidth === clientWidth`, and the formula is
+   still fully readable by scrolling inside its own box.
+   中文注释说明这里是唯一允许出现横向滚动条的位置。 */
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: var(--dt-space-2xs);
+}
+
+.katex-display > .katex {
+  max-width: 100%;
+}
+
+/* Inline maths: never let a bare `$…$` push the paragraph wider than the
+   column; it wraps inside the line box instead. */
+.katex {
+  max-width: 100%;
+}
+
+/* Broken LaTeX (KaTeX `throwOnError: false`) degrades to the raw source painted
+   in an error colour. Colour alone is not a state signal (DESIGN.md), so
+   rehype-tex-source adds a text badge next to it. */
+.dt-math-error {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--dt-space-2xs);
+  max-width: 100%;
+}
+
+.dt-math-error-badge {
+  border: 1px solid var(--dt-color-line);
+  border-radius: var(--dt-radius-xs);
+  padding: 0 var(--dt-space-2xs);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--dt-color-ink-2);
+  white-space: nowrap;
+}
+
+.dt-eq-anchor {
+  display: block;
+  height: 0;
+  scroll-margin-top: 6rem;
+}
+
+.dt-eq-flash {
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent);
+  background-color: color-mix(in srgb, var(--primary) 7%, transparent);
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.katex-error {
+  word-break: break-word;
+  color: var(--foreground) !important;
+}
+
+/* Animations */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Keep transform free for Reading toolbar hover and press motion. */
+@keyframes dt-reading-button-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.35s ease-out forwards;
+}
+
+/* Picker chrome: a soft scrim fade + a small spring-in for the card, so
+   modal pickers feel placed rather than popped. */
+@keyframes dt-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-overlay-in {
+  animation: dt-overlay-in var(--dt-duration-short) var(--dt-ease-standard);
+}
+@keyframes dt-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-pop-in {
+  animation: dt-pop-in var(--dt-duration-medium) var(--dt-ease-standard);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dt-dialog-panel, [data-select-menu][data-side], [role="tooltip"].fixed:not([data-instant]) {
+    animation: dt-overlay-surface-in var(--dt-duration-short) var(--dt-ease-standard);
+  }
+  [data-select-menu] { --dt-overlay-start-scale: .97; }
+  [data-select-menu][data-side="bottom"] { transform-origin: top left; }
+  [data-select-menu][data-side="top"] { transform-origin: bottom left; }
+  [role="tooltip"].fixed:not([data-instant]) {
+    --dt-overlay-start-scale: .98;
+  }
+}
+@keyframes dt-overlay-surface-in {
+  from { opacity: 0; transform: scale(var(--dt-overlay-start-scale, .96)); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Streaming "breathing" label — used above the trace panel to surface that
+   the assistant is still working. Cycles between full and dim opacity with
+   a slow ease, mirroring Claude desktop's reasoning indicator. */
+@keyframes dt-breathing {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.dt-breathing-text {
+  animation: dt-breathing 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Whoever a turn was handed to, in the orb's place. A partner's face or an
+   agent's mark on a soft tile; while they work a hairline ring breathes out
+   from it — the orb's "still going" in their shape. */
+.dt-answerer-mark {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+.dt-answerer-mark[data-kind="subagent"] { border-radius: 6px; }
+.dt-answerer-tile {
+  display: inline-flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.dt-answerer-mark.is-working::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  animation: dt-answerer-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  pointer-events: none;
+}
+.dt-answerer-mark[data-kind="subagent"].is-working::after { border-radius: 8px; }
+@keyframes dt-answerer-ring {
+  0%, 100% { opacity: 0.25; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+.dt-answerer-name {
+  margin-right: -4px;
+  color: var(--foreground);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-answerer-mark.is-working::after { animation: none; opacity: 0.7; }
+}
+
+/* Trace detail, opening.
+   Entry only, deliberately. A height transition would need the body mounted
+   while collapsed, and a long transcript has dozens of collapsed rows — that
+   is a lot of markdown kept alive to animate something nobody is looking at.
+   Fading the body in on mount costs nothing and reads as an unfold; closing
+   is instant, which is what a reader wants after deciding they are done. */
+@keyframes dt-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dt-detail-in {
+  animation: dt-detail-in var(--dt-duration-medium) var(--dt-ease-standard);
+}
+
+/* Trace-row status dot, running state.
+   Wider swing than the status header's own breathing (`dt-breathing-text`
+   fades 0.45→1): a 5px dot has far less area to signal with than a line of
+   text, so it needs the extra contrast to read as "this step is live" from
+   across the column. Scale and opacity share one period here — at this size
+   the out-of-phase drift the header uses just looks unsteady. */
+@keyframes dt-dot-live {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+.dt-dot-live {
+  animation: dt-dot-live 1.25s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ─── Turn navigator: arrival flash ───
+   After the rail scrolls an earlier question back into view, the bubble
+   has to identify itself — the transcript looks the same everywhere and
+   a silent scroll leaves the user hunting for what moved. A ring blooms
+   and decays once (no loop, no layout shift: `box-shadow` only, so the
+   surrounding messages never reflow). Driven by `jumpToTurn`, which adds
+   the class and strips it after the animation. */
+@keyframes turn-flash {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 42%, transparent);
+  }
+  35% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 32%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+.turn-flash {
+  animation: turn-flash 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-flash {
+    animation-duration: 0.01ms;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+}
+
+/* While a fullscreen picker/modal is open, freeze ambient background
+   animations (live status dots, breathing labels). They live behind the
+   modal's frosted `backdrop-filter`; their per-frame repaints were being
+   re-sampled by the blur, reading as a constant shimmer behind the scrim.
+   `paused` holds them at their current frame (no jump) and they resume on
+   close.
+
+   Canvas-backed marks cannot be reached this way — `ActivityOrb` reads the
+   same `data-picker-open` flag in JS and passes `paused` to its rAF loop. */
+body[data-picker-open] .dt-dot-live,
+body[data-picker-open] .dt-breathing-text {
+  animation-play-state: paused !important;
+}
+
+/* Capability menu pop-up — the dropdown blooms out of the chip itself
+   rather than fading in from above the composer. Origin at bottom-left so
+   the menu visually "unfurls" from the chevron corner of the chip. */
+@keyframes dt-popup-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dt-popup-up {
+  animation: dt-popup-up var(--dt-duration-medium) var(--dt-ease-standard) forwards;
+  transform-origin: bottom left;
+}
+
+/* Composer rail — the resource group's chips folding into and out of their
+   group anchor. Each chip carries its own inline animation-delay, in render
+   order on the way in and in reverse on the way out, so folding reads as the
+   row collecting itself back into the anchor rather than as four chips
+   blinking off together.
+
+   `both` fill is what makes the stagger visible at all: without it a chip
+   would sit at its natural, fully visible state through its delay and then
+   animate from there. Kept as keyframes rather than transitions because the
+   chips animate on mount, which a transition cannot do. */
+@keyframes dt-rail-chip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes dt-rail-chip-out {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.96);
+  }
+}
+
+.dt-rail-chip-in,
+.dt-rail-chip-out {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+.dt-rail-chip-in {
+  animation-name: dt-rail-chip-in;
+}
+
+.dt-rail-chip-out {
+  animation-name: dt-rail-chip-out;
+  /* On its way out the chip is no longer a target. */
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The global override shortens the duration but leaves the delays, which
+     would still walk the chips in one at a time. */
+  .dt-rail-chip-in,
+  .dt-rail-chip-out {
+    animation-delay: 0ms !important;
+  }
+}
+
+/* ----- Chat shell ↔ file preview drawer ---------------------------------
+   Squeezes the chat column when the drawer is open. The transition
+   timing here MUST match FilePreviewDrawer's transform transition so the
+   slide-in and the squeeze animate as one motion. Stays a no-op below
+   the lg breakpoint, where the drawer overlays instead. */
+:root {
+  /* The side panels' slide and the chat column's squeeze are one motion:
+     they share this duration and curve, or the panel edge drifts off the
+     column edge mid-flight. */
+  --viewer-dur: 300ms;
+  --viewer-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Gap around the viewer panel once it floats as an inset sheet (md+). */
+  --viewer-inset: 0px;
+}
+@media (min-width: 768px) {
+  :root {
+    --viewer-inset: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --viewer-dur: 0ms;
+  }
+}
+/* Scroll the welcome and composer together when vertical space is limited.
+   Reserve the scrollbar gutter so crossing the viewport height boundary never
+   shrinks the composer across its 600px container-query wrap breakpoint and
+   causes a scrollbar/reflow oscillation loop on Windows. */
+[data-chat-home="true"] {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior-y: contain;
+  scroll-padding-block: 12px;
+}
+
+/* Keep the embedded WYSIWYG formula canvas clean: our STEM palette already provides
+   every symbol & structure, so hide MathLive's built-in toggle icons. */
+math-field[data-math-visual-field="true"]::part(virtual-keyboard-toggle),
+math-field[data-math-visual-field="true"]::part(menu-toggle) {
+  display: none;
+}
+math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"]):focus-within {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+[data-chat-home="true"] > * { flex-shrink: 0; }
+/* The empty home is a workspace, not a landing page: the welcome, composer,
+   and starters sit as one group slightly above the optical centre. `safe`
+   falls back to top alignment once the group is taller than the window. */
+[data-chat-home="true"] {
+  justify-content: safe center;
+  padding-block: 4px clamp(16px, 8vh, 88px);
+}
+.dt-learning-start { overflow-wrap: anywhere; }
+@media (max-height: 540px) {
+  .dt-learning-start { padding-top: 12px; }
+}
+
+/* Composer pet in a conversation: keep the step checklist and the last
+   message clear of the owl perched on the composer's top-right edge. */
+@media (min-width: 640px) {
+  [data-composer-pet="on"][data-has-messages="true"] [data-turn-stages="true"] {
+    padding-right: var(--composer-pet-reserve-right, 168px);
+    padding-left: var(--composer-pet-reserve-left, 24px);
+  }
+  [data-composer-pet="on"][data-has-messages="true"] [data-chat-scroll-root="true"] {
+    padding-bottom: 72px !important;
+  }
+}
+@media (max-width: 639.98px) {
+  [data-composer-pet="on"][data-has-messages="true"] [data-composer-pet-perch] {
+    display: none;
+  }
+}
+
+.chat-preview-shell {
+  transition:
+    padding-right var(--viewer-dur) var(--viewer-ease),
+    padding-left 240ms cubic-bezier(0.32, 0.72, 0, 1);
+  padding-left: 0;
+  padding-right: 0;
+}
+/* While the viewer is being drag-resized, kill the squeeze transition so the
+   chat column tracks the panel edge frame-for-frame instead of lagging. */
+:root[data-viewer-resizing="true"] .chat-preview-shell {
+  transition: none;
+}
+@media (min-width: 1024px) {
+  /* The wider composer-side preview drawer (pre-send attachment peek)
+     gets the largest squeeze. */
+  .chat-preview-shell[data-preview-open="true"] {
+    padding-right: min(560px, 92vw);
+  }
+  /* Viewer panel (tabbed file/web preview, opened from message attachments
+     or assistant links) is next-widest. Wins over the activity panel when
+     both are open. Width is user-resizable, so the squeeze tracks the
+     ``--viewer-width`` var the panel writes (falls back to 520px). */
+  .chat-preview-shell[data-preview-open="false"][data-viewer-open="true"] {
+    padding-right: calc(
+      min(var(--viewer-width, 520px), 92vw) + var(--viewer-inset)
+    );
+  }
+}
+
+/* ----- Session viewer panel ----------------------------------------------
+   A full-screen sheet on phones; from md up an inset, rounded sheet that
+   floats a hair off the window edge. Closed, it parks just past the right
+   edge and turns hidden once the slide finishes — so its shadow never
+   bleeds back on screen and its contents drop out of the tab order. The
+   shadow is constant rather than toggled, so nothing pops at either end. */
+.dt-viewer-panel {
+  transform: translateX(calc(100% + var(--viewer-inset)));
+  visibility: hidden;
+  transition:
+    transform var(--viewer-dur) var(--viewer-ease),
+    visibility 0s linear var(--viewer-dur);
+}
+.dt-viewer-panel[data-open="true"] {
+  transform: translateX(0);
+  visibility: visible;
+  transition:
+    transform var(--viewer-dur) var(--viewer-ease),
+    visibility 0s;
+}
+@media (min-width: 768px) {
+  .dt-viewer-panel {
+    top: var(--viewer-inset);
+    right: var(--viewer-inset);
+    bottom: var(--viewer-inset);
+    height: auto;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+    border-radius: 16px;
+    /* md–lg: the sheet overlays the conversation, so it needs real lift. */
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--foreground) 4%, transparent),
+      0 16px 40px -16px color-mix(in srgb, var(--foreground) 18%, transparent);
+  }
+}
+@media (min-width: 1024px) {
+  /* Docked beside the squeezed column it overlaps nothing — a whisper of
+     depth is enough to separate it from the page. */
+  .dt-viewer-panel {
+    box-shadow:
+      0 1px 2px color-mix(in srgb, var(--foreground) 3%, transparent),
+      0 6px 20px -12px color-mix(in srgb, var(--foreground) 10%, transparent);
+  }
+}
+
+/* ----- Reading media source browser -------------------------------------
+   Watching shares the conversation renderer and owns its responsive video surface. */
+.dt-watching-shell {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 30;
+  width: 100%;
+  display: flex;
+  transform: translateX(-100%);
+  transition:
+    transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 240ms;
+  visibility: hidden;
+}
+.dt-watching-shell[data-watching-open="true"] {
+  transform: translateX(0);
+  visibility: visible;
+}
+.dt-watching-shell > * {
+  flex: 1;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .dt-watching-shell {
+    width: 64%;
+  }
+  .chat-preview-shell[data-watching-open="true"] {
+    padding-left: 64%;
+  }
+}
+
+/* pdf.js text layer. Flattened from pdfjs-dist's own stylesheet (which uses
+   nested CSS this build's PostCSS pipeline does not compile) and scoped to the
+   class pdf.js itself sets. The spans are transparent and sit exactly over the
+   rendered glyphs — that alignment is what makes text selection in the reader
+   land on the words the user is pointing at. */
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  /* Isolated 0.28-opacity compositing group so 100% opaque ::selection fills
+     merge seamlessly across overlapping pdf.js spans with zero dark overlap seams. */
+  opacity: 0.28;
+  isolation: isolate;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(
+    var(--total-scale-factor, 1) * var(--min-font-size)
+  );
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer span,
+.textLayer br {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  user-select: text;
+  pointer-events: auto;
+  transform-origin: 0% 0%;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x))
+    scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent {
+  display: contents;
+}
+.textLayer ::selection {
+  /* Opaque inside the 0.28-opacity .textLayer group -> uniform flat tint, no double-alpha stripes. */
+  background: var(--primary);
+  color: transparent;
+}
+
+/* Citation jump: the passage the answer was built from is washed in bright
+   yellow, the way a highlighter marks a book. One flat colour — no gradient, no
+   outline, no fade: the mark has to stay legible and stay put until the next
+   jump replaces it, because "where does this sentence come from?" is asked
+   while reading the answer, not in the two seconds after the page moved.
+   `rgba(255, 221, 0, 0.5)` over the page keeps the black text underneath
+   readable while making the passage impossible to miss; the same class is used
+   for text-layer matches and for the converted visual-slice rectangle.
+
+   The colour is `--dt-color-citation-mark-wash` from DESIGN.md (亮黄，T3 专用).
+   It is a separate semantic token from `--dt-color-primary` (青柠操作强调) on
+   purpose: "this sentence came from page N" must never be confusable with
+   "this control is active". */
+.dt-reader-flash {
+  border-radius: var(--dt-radius-xs);
+  background-color: var(--dt-color-citation-mark-wash);
+}
+
+/* Citation return: the card that started the trip to the reader is ringed when
+   the return bar brings the learner back. A static ring on purpose — it has to
+   survive `prefers-reduced-motion` unchanged, because it is the only thing
+   saying "this is the citation you followed". */
+/* Retrieval scope: four segments when the composer row is wide enough to
+   show them without wrapping over the input; the dropdown otherwise. The
+   threshold is deliberately the same 820px the P2 spec names — below it the
+   segments would eat the capability chip. The value sent to the server is
+   identical in both shapes (`search-scope` payload unchanged). */
+.dt-scope-segmented {
+  display: none;
+}
+
+/* 820px is the WINDOW threshold from the spec; the container query then keeps
+   the four segments out of narrow columns that a wide window can still contain
+   (the reading workspace's 390px companion panel measured 190px for this row,
+   where four labels plus the capability chip cannot fit). */
+@media (min-width: 820px) {
+  @container composer-context (min-width: 520px) {
+    .dt-scope-segmented {
+      display: inline-flex;
+    }
+    .dt-scope-compact {
+      display: none;
+    }
+  }
+}
+
+.dt-citation-return {
+  border-radius: var(--dt-radius-sm);
+  outline: 2px solid var(--dt-color-primary);
+  outline-offset: 2px;
+}
+
+/* Citation chips (#dt-locator- / #dt-material- / #dt-media-time-) live in learning-typography.css. */
+
+/* Slimmer scrollbars inside the reader so the document, not the chrome,
+   holds the eye.
+
+   Deliberately NO `scroll-behavior: smooth` here. It would turn every
+   `scrollTop` assignment into an animation, and programmatic smooth scrolling
+   is silently a no-op in some embedded browsers — which would make citation
+   jumps do nothing at all. A jump should also be instant on its merits: easing
+   through 400 pages to reach a citation is slow and disorienting. The motion in
+   this feature belongs to the pane sliding in and to the highlight pulse. */
+.reading-v2[data-reading-workspace][data-learning="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100dvh;
+}
+
+.dt-reader-scroll {
+  scrollbar-width: thin;
+}
+.dt-reader-scroll::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+.dt-reader-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--foreground) 18%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.dt-reader-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--foreground) 30%, transparent);
+  background-clip: content-box;
+}
+.dt-reader-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Recogito Text Annotator's required overlay styles, scoped to the Reader.
+   The package's global stylesheet also changes html/body overscroll and every
+   selection in the app, so importing it would leak reader behaviour into chat.
+   Source: @recogito/text-annotator 4.2.5 (BSD-3-Clause). */
+.dt-reader-scroll .r6o-annotatable {
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dt-reader-scroll .r6o-annotatable.no-focus-outline {
+  outline: none;
+}
+
+.dt-reader-scroll .r6o-annotatable .r6o-span-highlight-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: multiply;
+}
+
+.dt-reader-scroll .r6o-annotatable .r6o-span-highlight-layer.hidden {
+  display: none;
+}
+
+.dt-reader-scroll .r6o-annotatable .r6o-span-highlight-layer .r6o-annotation {
+  position: absolute;
+  display: block;
+  box-sizing: content-box;
+  border-style: solid;
+  border-width: 0;
+}
+
+.dt-reader-scroll .r6o-annotatable .hovered * {
+  cursor: pointer;
+}
+
+/* ─── Reduced motion ──────────────────────────────────────────────────────
+   Honor the OS-level prefers-reduced-motion setting. We don't strip motion
+   entirely — interaction-critical transitions (drawer slide, menu reveal)
+   stay visible but are shortened to a near-imperceptible duration so the
+   UI still communicates state changes without vestibular jitter. Loop
+   animations (breathing, pulse, spin) are removed outright. */
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+
+  .dt-detail-in,
+  .dt-dot-live,
+  .dt-breathing-text,
+  .animate-spin {
+    animation: none !important;
+  }
+}
+
+/* Watching switches panes on small screens without unmounting playback or chat. */
+.watching-mobile-tabs {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .watching-mobile-tabs {
+    display: flex;
+    height: 44px;
+    gap: 8px;
+    padding: 4px 12px;
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 40;
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+  }
+  .watching-mobile-tabs button {
+    flex: 1;
+    border-radius: 8px;
+  }
+  .watching-mobile-tabs button[aria-pressed="true"] {
+    background: var(--muted);
+    font-weight: 600;
+  }
+  .watching-surface .dt-watching-shell {
+    top: 44px;
+  }
+  .watching-surface[data-mobile-view="chat"] .dt-watching-shell {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  [data-watching-workspace="true"] > .chat-preview-shell {
+    padding-top: 44px;
+  }
+  .watching-surface[data-mobile-view="video"] ~ .chat-preview-shell {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* Native provider browsing stays above the mounted learning workspace. */
+.watching-browser {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+}
+.watching-browser-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.watching-browser-button:hover,
+.watching-browser-button[aria-pressed='true'] {
+  background: var(--muted);
+}
+.watching-browser-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.watching-video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 24px 20px;
+}
+.watching-video-card {
+  text-align: left;
+  min-width: 0;
+  border-radius: 12px;
+}
+.watching-video-card:hover h2 {
+  text-decoration: underline;
+}
+.watching-browser-empty {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.watching-browse-toggle {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  z-index: 44;
+  background: var(--background);
+}
+.watching-account-error {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 46;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+}
+.watching-surface[data-browsing] ~ .chat-preview-shell {
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (max-width: 1023px) {
+  .watching-browse-toggle {
+    top: 48px;
+  }
+}
+@media (max-width: 520px) {
+  .watching-video-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.watching-surface .dt-watching-shell { top: 48px; }
+[data-watching-workspace="true"] > .chat-preview-shell { padding-top: 48px; }
+@media (max-width: 1023px) {
+  .watching-surface .dt-watching-shell { top: 92px; }
+  [data-watching-workspace="true"] > .chat-preview-shell { padding-top: 92px; }
+}
+.watching-surface[data-browsing] .dt-watching-shell,
+.watching-surface[data-browsing] .watching-mobile-tabs {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Shared by simple and rich answers: streaming math must not change density. */
+:where(.dt-learning-prose) {
+  font-size: var(--dt-text-reading);
+  line-height: var(--dt-leading-reading);
+  overflow-wrap: anywhere;
+}
+.dt-learning-prose p { line-height: inherit; }
+/* Learning typography is opt-in. Absolute baseline sizes avoid compounded scaling
+   in nested content. No preferences are attached to the document font size. */
+.learning-text {
+  font-size: calc(var(--learning-text-base, var(--dt-chat-body-size, 16px)) * var(--learning-font-scale, 1)) !important;
+  line-height: var(--learning-line-height, 1.75) !important;
+}
+.learning-text p,
+.learning-text li,
+.learning-text blockquote,
+.learning-text table {
+  line-height: var(--learning-line-height, 1.75);
+}
+.learning-text .md-code-block,
+.learning-text .learning-text-excluded {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---- Theme switch: circular reveal from the control that changed it -------
+   `--dt-theme-anim` is set by lib/theme.ts only for an explicit palette change;
+   when it is absent the pseudo elements do not animate, so the citation
+   transition (dt-citation-open) keeps its own behaviour. */
+::view-transition-old(root) {
+  animation-name: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation-name: var(--dt-theme-anim, none);
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  mix-blend-mode: normal;
+}
+
+@keyframes dt-theme-reveal {
+  from { clip-path: circle(0 at var(--dt-reveal-x, 50%) var(--dt-reveal-y, 12%)); }
+  to   { clip-path: circle(140vmax at var(--dt-reveal-x, 50%) var(--dt-reveal-y, 12%)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-name: none; }
+}
+
+/* ---- Sizing transitions ---------------------------------------------------
+   The grid trick keeps "auto height" animatable without measuring anything:
+   0fr -> 1fr on the wrapper, overflow hidden on the single child. Used when a
+   hint level appears, so the panel grows instead of jumping. */
+.dt-reveal-block {
+  display: grid;
+  animation: dt-reveal 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dt-reveal-block > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@keyframes dt-reveal {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to   { grid-template-rows: 1fr; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-reveal-block { animation: none; }
+}
+
+/* ---- F2-5 / F2-6 PDF paper/ink canvas isolation & citation resonance ---- */
+.dt-pdf-page[data-reader-theme="sepia"] {
+  background-color: #f6eedc;
+}
+.dt-pdf-page[data-reader-theme="sepia"] canvas[data-reader-pdf-painted] {
+  filter: sepia(0.28) brightness(0.96) contrast(0.96);
+}
+.dt-reader-desk[data-reader-theme="sepia"] {
+  background-color: color-mix(in srgb, #f6eedc 65%, var(--secondary));
+}
+
+html[data-theme-mode="dark"] .dt-pdf-page[data-reader-theme="auto"] {
+  background-color: var(--card);
+}
+html[data-theme-mode="dark"]:not([data-pdf-ink="adaptive"]) .dt-pdf-page[data-reader-theme="auto"] canvas[data-reader-pdf-painted] {
+  filter: brightness(0.86) contrast(0.96);
+}
+
+.dt-pdf-page[data-reader-theme="night"] {
+  background-color: #1c1f24;
+}
+.dt-pdf-page[data-reader-theme="night"] canvas[data-reader-pdf-painted] {
+  filter: invert(0.89) hue-rotate(180deg) brightness(0.86) contrast(0.92);
+}
+.dt-reader-desk[data-reader-theme="night"] {
+  background-color: #111317;
+}
+
+.dt-citation-resonance {
+  outline: 2px solid var(--dt-color-primary);
+  outline-offset: 2px;
+}
+
+/* ---- Lucern pure-white editorial startup splash (restrained emblem motion) ---- */
+@keyframes lucernTileSettle {
+  from { opacity: 0.9; transform: translateY(5px) scale(0.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes lucernOrbitReveal {
+  from { opacity: 0.45; transform: translate(-50%, -50%) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes lucernRingDraw {
+  from { stroke-dashoffset: 64; opacity: 0.82; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes lucernLeafLeft {
+  from { opacity: 0.86; transform: translateX(1.5px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes lucernLeafRight {
+  from { opacity: 0.86; transform: translateX(-1.5px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes lucernTextReveal {
+  from { opacity: 0.55; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes lucernHearthBreath {
+  0%, 100% { opacity: 0.8; transform: scale(0.985); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+@keyframes lucernHaloBreath {
+  0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.98); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+}
+@keyframes lucernFilamentGlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(250%); }
+}
+.lucern-splash-tile {
+  animation: lucernTileSettle 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lucern-splash-orbit-1 {
+  animation: lucernOrbitReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lucern-splash-orbit-2 {
+  animation: lucernOrbitReveal 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lucern-splash-ring {
+  stroke-dasharray: 276;
+  stroke-dashoffset: 0;
+  transform-origin: 64px 64px;
+  transform: rotate(-90deg);
+  animation: lucernRingDraw 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lucern-splash-leaf-l {
+  animation: lucernLeafLeft 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lucern-splash-leaf-r {
+  animation: lucernLeafRight 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lucern-splash-flame,
+.lucern-splash-aura {
+  transform-origin: 64px 65.5px;
+  animation: lucernHearthBreath 3.8s ease-in-out infinite;
+}
+.lucern-splash-halo {
+  background: radial-gradient(circle, rgba(244, 189, 108, 0.22) 0%, rgba(244, 189, 108, 0.05) 48%, transparent 72%);
+  animation: lucernHaloBreath 3.8s ease-in-out infinite;
+}
+.lucern-splash-lockup {
+  animation: lucernTextReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lucern-splash-filament {
+  background: linear-gradient(90deg, rgba(224, 158, 64, 0) 0%, rgba(224, 158, 64, 0.52) 26%, rgba(196, 118, 30, 0.9) 54%, rgba(224, 158, 64, 0.44) 80%, rgba(224, 158, 64, 0) 100%);
+  animation: lucernFilamentGlide 2.1s cubic-bezier(0.4, 0, 0.2, 1) -0.65s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lucern-splash-tile,
+  .lucern-splash-orbit-1,
+  .lucern-splash-orbit-2,
+  .lucern-splash-ring,
+  .lucern-splash-leaf-l,
+  .lucern-splash-leaf-r,
+  .lucern-splash-flame,
+  .lucern-splash-aura,
+  .lucern-splash-halo,
+  .lucern-splash-lockup,
+  .lucern-splash-filament {
+    animation: none !important;
+  }
+  .lucern-splash-orbit-1,
+  .lucern-splash-orbit-2,
+  .lucern-splash-halo {
+    transform: translate(-50%, -50%) !important;
+  }
+  .lucern-splash-filament {
+    left: 27%;
+    transform: none !important;
+  }
+}
+
+/* ---- Ceramic warm-paper controls (.lk-seg & .lk-slider) ------------------ */
+.lk-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--dt-radius-xl);
+  background: var(--secondary);
+  font-family: var(--dt-font-ui);
+}
+
+.lk-seg > button,
+.lk-seg > [role="radio"],
+.lk-seg > [role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: var(--dt-radius-lg);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-family: var(--dt-font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition-property: background-color, color, box-shadow, transform;
+  transition-duration: var(--dt-duration-medium), var(--dt-duration-short), var(--dt-duration-medium), var(--dt-duration-short);
+  transition-timing-function: var(--dt-ease-standard);
+}
+
+.lk-seg > :is(button, [role="radio"], [role="tab"]):not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.lk-seg > :is(button, [role="radio"], [role="tab"]):is([aria-checked="true"], [aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lk-seg > :is(button, [role="radio"], [role="tab"]):not(:disabled):hover {
+    color: var(--foreground);
+  }
+}
+
+.lk-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--dt-radius-full);
+  background: linear-gradient(
+    to right,
+    var(--primary) 0%,
+    var(--primary) var(--pct, 50%),
+    var(--border) var(--pct, 50%),
+    var(--border) 100%
+  );
+  font-family: var(--dt-font-mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.lk-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--dt-radius-full);
+  border: 2px solid var(--primary);
+  background: var(--card);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--foreground) 14%, transparent);
+  transition-property: transform, box-shadow;
+  transition-duration: var(--dt-duration-micro), var(--dt-duration-short);
+  transition-timing-function: var(--dt-ease-standard);
+}
+
+.lk-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--dt-radius-full);
+  border: 2px solid var(--primary);
+  background: var(--card);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--foreground) 14%, transparent);
+  transition-property: transform, box-shadow;
+  transition-duration: var(--dt-duration-micro), var(--dt-duration-short);
+  transition-timing-function: var(--dt-ease-standard);
+}
+
+.lk-slider:not(:disabled):active::-webkit-slider-thumb {
+  transform: scale(0.95);
+}
+
+.lk-slider:not(:disabled):active::-moz-range-thumb {
+  transform: scale(0.95);
+}
+
+@media (pointer: coarse) {
+  .lk-seg > button,
+  .lk-seg > [role="radio"],
+  .lk-seg > [role="tab"] {
+    min-height: 44px;
+  }
+
+  .lk-slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  .lk-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (forced-colors: active) {
+  .lk-seg > :is(button, [role="radio"], [role="tab"]):is([aria-checked="true"], [aria-selected="true"], [aria-pressed="true"]) {
+    outline: 2px solid Highlight;
+  }
+
+  .lk-slider::-webkit-slider-thumb,
+  .lk-slider::-moz-range-thumb {
+    border-color: Highlight;
+    background: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lk-seg > button,
+  .lk-seg > [role="radio"],
+  .lk-seg > [role="tab"],
+  .lk-slider::-webkit-slider-thumb,
+  .lk-slider::-moz-range-thumb {
+    transition: none;
+    transform: none;
+  }
+}

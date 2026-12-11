@@ -1,0 +1,994 @@
+{
+  "unit_id": "j_phys.u03",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_phys.u03.t01.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t01",
+      "name_zh": "摄氏温标规定（1 atm 冰水混合物 $0^\\circ\\text{C}$、沸水 $100^\\circ\\text{C}$）与热胀冷缩原理",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m2.k1"
+      ],
+      "misconception_codes": [
+        "jp_thermo_below_zero_read",
+        "jp_thermo_contact_constriction_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":25,"mode":"thermometer"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t01.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t01",
+      "name_zh": "实验室温度计操作规范与零上/零下液柱准确读数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t01.s1",
+        "j_math.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u03.t01.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u01.t01.s2",
+          "legacy_v1_hint": "j_math.m1.k1",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "有理数正负号与数轴"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_thermo_below_zero_read",
+        "jp_thermo_contact_constriction_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-5,"mode":"thermometer"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t01.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t01",
+      "name_zh": "体温计缩口结构、量程分度值（$0.1^\\circ\\text{C}$）及不甩直接测高温/低温示数判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_thermo_contact_constriction_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":37,"mode":"thermometer"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t01.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t01",
+      "name_zh": "刻度均匀但不准确的温度计线性比例标定与真实温度反算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_thermo_below_zero_read",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":20,"mode":"thermometer"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t02.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t02",
+      "name_zh": "熔化吸热、凝固放热定义及常见晶体/非晶体分类",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m2.k2"
+      ],
+      "misconception_codes": [
+        "jp_phase_change_heat_dir",
+        "jp_crystal_melt_temp_rise"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":30,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t02.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t02",
+      "name_zh": "水浴法均匀受热装置分析及晶体/非晶体熔凝 $t$-$T$ 曲线判读",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t02.s1",
+        "j_phys.u03.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_crystal_melt_temp_rise",
+        "jp_thermo_contact_constriction_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":70,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t02.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t02",
+      "name_zh": "晶体熔化平台期（固液共存、吸热温度不变）与熔点/凝固点同值判定",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_crystal_melt_temp_rise",
+        "jp_thermo_below_zero_read"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":0,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t03.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t03",
+      "name_zh": "晶体熔化/凝固双必要条件（达熔点+持续吸热 / 达凝固点+持续放热）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_crystal_melt_temp_rise",
+        "jp_phase_change_heat_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-20,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t03.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t03",
+      "name_zh": "烧杯冰水混合物中套试管冰块能否熔化与熔点表选测温液体判断",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_crystal_melt_temp_rise",
+        "jp_thermo_below_zero_read"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-19,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t03.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t03",
+      "name_zh": "撒盐降雪熔点与冬天菜窖放水凝固放热防冻的生活应用解释",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_crystal_melt_temp_rise",
+        "jp_thermo_below_zero_read"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-18,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t04.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t04",
+      "name_zh": "蒸发特点（任意温度、仅在表面、吸热致冷）与影响快慢三因素",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t01.s1",
+        "j_phys.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_phase_change_heat_dir",
+        "jp_ctrl_var_uncontrolled"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":5,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t04.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t04",
+      "name_zh": "控制变量法探究影响蒸发快慢因素的实验对照设计",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
+        "jp_phase_change_heat_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":75,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t04.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t04",
+      "name_zh": "湿温度计吹风示数变化、坎儿井减蒸发与酒精擦拭降温解释",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_phase_change_heat_dir",
+        "jp_thermo_contact_constriction_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-17,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t05.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t05",
+      "name_zh": "水沸腾实验自下而上组装、温度计位姿与纸板加盖作用",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t01.s2",
+        "j_phys.u03.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m2.k3"
+      ],
+      "misconception_codes": [
+        "jp_thermo_contact_constriction_err",
+        "jp_boil_pressure_temp_mix",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":15,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t05.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t05",
+      "name_zh": "沸腾前后水中气泡大小变化对比与沸腾吸热温度不变曲线判读",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_boil_pressure_temp_mix",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":100,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t05.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t05",
+      "name_zh": "沸点随气压升降规律（高压锅/高原煮不熟/纸锅烧水/撤火后抽气再沸腾）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_boil_pressure_temp_mix",
+        "jp_phase_change_heat_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":104,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t05.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t05",
+      "name_zh": "大烧杯沸水套小试管（水 vs 酒精）能否沸腾与缩短加热时间方案改进",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t05.s3",
+        "j_phys.u03.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_boil_pressure_temp_mix",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-16,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t06.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t06",
+      "name_zh": "液化放热定义、降温与压缩体积两种液化途径（液化石油气）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_white_vapor_gas_err",
+        "jp_phase_change_heat_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":1,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t06.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t06",
+      "name_zh": "破除“白气=水蒸气”前概念：壶口白气、冷饮杯外壁水珠与镜面起雾定位（冷热哪一侧）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_white_vapor_gas_err",
+        "jp_phase_change_heat_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-15,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t06.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t06",
+      "name_zh": "$100^\\circ\\text{C}$ 水蒸气比 $100^\\circ\\text{C}$ 沸水烫伤更严重及电冰箱制冷循环分析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t06.s2",
+        "j_phys.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_white_vapor_gas_err",
+        "jp_boil_pressure_temp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-14,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t07.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t07",
+      "name_zh": "升华吸热与凝华放热定义及碘锤水浴加热（防熔化干扰）实验规范",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t02.s1",
+        "j_phys.u03.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_phase_change_heat_dir",
+        "jp_crystal_melt_temp_rise"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-13,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t07.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t07",
+      "name_zh": "六种物态变化完整网络与雾/露/霜/雪/雹/凇/干冰白气精准判定",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t07.s1",
+        "j_phys.u03.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_phase_change_heat_dir",
+        "jp_white_vapor_gas_err",
+        "jp_crystal_melt_temp_rise"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":10,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t07.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t07",
+      "name_zh": "舞台干冰造雾（先升华吸热再水蒸气液化）与白炽灯钨丝变细黑壁二次相变链",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_white_vapor_gas_err",
+        "jp_phase_change_heat_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-12,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t08.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t08",
+      "name_zh": "自然界水循环三态转化与人工降雨干冰/碘化银原理",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_phase_change_heat_dir",
+        "jp_white_vapor_gas_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-11,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t08.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t08",
+      "name_zh": "跨学科实践：厨房炖煮“大火烧开改小火”节能原理与蒸馒头上层先熟解释",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t05.s2",
+        "j_phys.u03.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_boil_pressure_temp_mix",
+        "jp_white_vapor_gas_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":-10,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u03.t08.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u03",
+      "topic_id": "j_phys.u03.t08",
+      "name_zh": "航天器热管导热与相变微胶囊保温材料跨学科迁移设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t08.s2",
+        "j_phys.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_boil_pressure_temp_mix",
+        "jp_crystal_melt_temp_rise"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_measure_thermal_lab_v1",
+        "default_params": {"temp_c":90,"mode":"melting_boiling"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

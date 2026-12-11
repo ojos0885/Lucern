@@ -1,0 +1,196 @@
+{
+  "native_zh": {
+    "material_id": "example-material",
+    "revision": 2,
+    "target_language": "zh-Hans",
+    "track_language": "zh-CN",
+    "display_source": "native_zh",
+    "provider_source": "native_zh",
+    "transcript_source": "youtube_captions",
+    "status": "ready",
+    "provider_status": "ready",
+    "cues": [
+      {
+        "start": 5.0,
+        "end": 9.5,
+        "text": "给定条件下的概率。"
+      }
+    ],
+    "translations": {},
+    "batch": {
+      "first_locator": 1,
+      "last_locator": 1,
+      "start_seconds": 5.0,
+      "end_seconds": 9.5,
+      "status": "not_requested",
+      "operation_id": null
+    }
+  },
+  "platform_translation": {
+    "material_id": "example-material",
+    "revision": 2,
+    "target_language": "zh-Hans",
+    "track_language": "zh-CN",
+    "display_source": "platform_translation",
+    "provider_source": "platform_translation",
+    "transcript_source": "youtube_captions",
+    "status": "ready",
+    "provider_status": "ready",
+    "cues": [
+      {
+        "start": 5.0,
+        "end": 9.5,
+        "text": "给定条件下的概率。"
+      }
+    ],
+    "translations": {},
+    "batch": {
+      "first_locator": 1,
+      "last_locator": 1,
+      "start_seconds": 5.0,
+      "end_seconds": 9.5,
+      "status": "not_requested",
+      "operation_id": null
+    }
+  },
+  "legacy_provider": {
+    "material_id": "example-material",
+    "revision": 2,
+    "target_language": "zh-Hans",
+    "track_language": null,
+    "display_source": "legacy_provider",
+    "provider_source": "legacy_provider",
+    "transcript_source": "youtube_captions",
+    "status": "ready",
+    "provider_status": "ready",
+    "cues": [
+      {
+        "start": 5.0,
+        "end": 9.5,
+        "text": "给定条件下的概率。"
+      }
+    ],
+    "translations": {},
+    "batch": {
+      "first_locator": 1,
+      "last_locator": 1,
+      "start_seconds": 5.0,
+      "end_seconds": 9.5,
+      "status": "not_requested",
+      "operation_id": null
+    }
+  },
+  "model_translation": {
+    "material_id": "example-material",
+    "revision": 2,
+    "target_language": "zh-Hans",
+    "track_language": null,
+    "display_source": "model_translation",
+    "provider_source": "none",
+    "transcript_source": "youtube_captions",
+    "status": "ready",
+    "provider_status": "unavailable",
+    "cues": [],
+    "translations": {
+      "1": "给定条件下的概率。"
+    },
+    "batch": {
+      "first_locator": 1,
+      "last_locator": 1,
+      "start_seconds": 5.0,
+      "end_seconds": 9.5,
+      "status": "ready",
+      "operation_id": "example-operation"
+    }
+  },
+  "whisper": {
+    "material_id": "example-material",
+    "revision": 2,
+    "target_language": "zh-Hans",
+    "track_language": "zh-CN",
+    "display_source": "local_whisper",
+    "provider_source": "local_whisper",
+    "transcript_source": "local_whisper",
+    "status": "ready",
+    "provider_status": "not_applicable",
+    "cues": [
+      {
+        "start": 5.0,
+        "end": 9.5,
+        "text": "给定条件下的概率。"
+      }
+    ],
+    "translations": {},
+    "batch": {
+      "first_locator": 1,
+      "last_locator": 1,
+      "start_seconds": 5.0,
+      "end_seconds": 9.5,
+      "status": "not_requested",
+      "operation_id": null
+    }
+  },
+  "no_source": {
+    "material_id": "example-material",
+    "revision": 2,
+    "target_language": "zh-Hans",
+    "track_language": null,
+    "display_source": "none",
+    "provider_source": "none",
+    "transcript_source": "unavailable",
+    "status": "transcription_required",
+    "provider_status": "not_applicable",
+    "cues": [],
+    "translations": {},
+    "batch": {
+      "first_locator": 1,
+      "last_locator": 1,
+      "start_seconds": 5.0,
+      "end_seconds": 9.5,
+      "status": "not_requested",
+      "operation_id": null
+    }
+  },
+  "free_track_unavailable": {
+    "material_id": "example-material",
+    "revision": 2,
+    "target_language": "zh-Hans",
+    "track_language": null,
+    "display_source": "none",
+    "provider_source": "none",
+    "transcript_source": "youtube_captions",
+    "status": "translation_available",
+    "provider_status": "unavailable",
+    "cues": [],
+    "translations": {},
+    "batch": {
+      "first_locator": 1,
+      "last_locator": 1,
+      "start_seconds": 5.0,
+      "end_seconds": 9.5,
+      "status": "not_requested",
+      "operation_id": null
+    }
+  },
+  "failed_batch": {
+    "material_id": "example-material",
+    "revision": 2,
+    "target_language": "zh-Hans",
+    "track_language": null,
+    "display_source": "none",
+    "provider_source": "none",
+    "transcript_source": "youtube_captions",
+    "status": "retry_required",
+    "provider_status": "unavailable",
+    "cues": [],
+    "translations": {},
+    "batch": {
+      "first_locator": 1,
+      "last_locator": 1,
+      "start_seconds": 5.0,
+      "end_seconds": 9.5,
+      "status": "retry_required",
+      "operation_id": "example-operation"
+    }
+  }
+}

@@ -1,0 +1,2023 @@
+{
+  "unit_id": "u_calc.u09",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_calc.u09.t01.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t01",
+      "name_zh": "开区域、闭区域、边界点与二元函数定义域几何描图",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k1"
+      ],
+      "misconception_codes": [
+        "uc_domain_comp_inv_miss",
+        "uc_multivar_limit_path",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_func_domain"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":1.1,"y0":0.9,"r":1.68},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.multivar_limit_saddle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t01.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t01",
+      "name_zh": "极坐标放缩夹逼 $\\lvert f(r,\\theta)-A\\rvert\\le g(r)\\to 0$ 证明二元极限存在",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t01.s1",
+        "u_calc.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k1"
+      ],
+      "misconception_codes": [
+        "uc_multivar_limit_path",
+        "uc_squeeze_mono_bound_miss",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multivar_limit"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"y0":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t01.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t01",
+      "name_zh": "路径法证伪极限不存在（选 $y=kx$ 或抛物线 $y=kx^2$，破除“直线全等即存在”）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k1"
+      ],
+      "misconception_codes": [
+        "uc_multivar_limit_path",
+        "uc_limit_arith_exist_req",
+        "uc_equiv_inf_in_sum"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multivar_limit"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"r":0.96,"y0":0.7},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.multivar_limit_saddle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t01.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t01",
+      "name_zh": "重极限与累次极限区别辨析及 $0/0$ 型多元等价替换求极限",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t01.s3",
+        "u_calc.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_multivar_limit_path",
+        "uc_equiv_inf_in_sum",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multivar_limit"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-0.8,"y0":0.5,"r":0.84}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t02.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t02",
+      "name_zh": "多元函数连续定义与分段二元函数在原点连续性判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t01.s2",
+        "u_calc.u01.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_multivar_limit_path",
+        "uc_discontinuity_type_err",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multivar_limit"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":1.1,"y0":0.9,"r":1.2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.multivar_limit_saddle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t02.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t02",
+      "name_zh": "多元初等函数连续区域与有界闭区域最值/介值定理",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t02.s1",
+        "u_calc.u01.t14.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ivt_rolle_endpt_miss",
+        "uc_multivar_limit_path",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multivar_limit"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":1.1,"y0":0.9,"r":1.56}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t02.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t02",
+      "name_zh": "关于单变量分别连续却二元不连续（$\\frac{xy}{x^2+y^2}$ 反例）剖析",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_multivar_limit_path",
+        "uc_partial_exist_not_diff",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multivar_limit"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-0.8,"y0":0.5,"r":1.56},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.multivar_limit_saddle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t03.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t03",
+      "name_zh": "偏导数定义（锁定其余自变量为常数）与几何切线斜率意义",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t02.s1",
+        "u_calc.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k2"
+      ],
+      "misconception_codes": [
+        "uc_partial_var_not_fixed",
+        "uc_partial_exist_not_diff",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"y0":-1.28},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.partial_deriv_tangent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t03.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t03",
+      "name_zh": "多元初等函数一阶/二阶偏导数计算（含“先代后求”定点速算法）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k2"
+      ],
+      "misconception_codes": [
+        "uc_partial_var_not_fixed",
+        "chain_rule_missing_inner",
+        "uc_log_diff_power_exp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"y0":-0.64},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.partial_deriv_tangent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t03.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t03",
+      "name_zh": "分段二元函数在原点用定义计算 $f'_x(0,0), f'_y(0,0)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t03.s2",
+        "u_calc.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k2"
+      ],
+      "misconception_codes": [
+        "uc_partial_var_not_fixed",
+        "uc_partial_exist_not_diff",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"y0":-1.28,"r":1.32}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t03.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t03",
+      "name_zh": "克莱罗混合偏导相等条件（二阶混合偏导连续）及 Peano 反例",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_mixed_partial_order_cond",
+        "uc_partial_var_not_fixed",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-1.6,"y0":0.9,"r":1.56}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t04.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t04",
+      "name_zh": "全微分定义 $\\Delta z=A\\Delta x+B\\Delta y+o(\\rho)$ 与一阶全微分计算 $dz$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t03.s2",
+        "u_calc.u02.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k3"
+      ],
+      "misconception_codes": [
+        "uc_partial_exist_not_diff",
+        "uc_partial_var_not_fixed",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"y0":0.64,"r":1.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.partial_deriv_tangent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t04.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t04",
+      "name_zh": "“偏导连续 $\\Rightarrow$ 可微 $\\Rightarrow$ 连续且偏导存在”逻辑链与 $\\sqrt{\\lvert xy\\rvert}$ 反例",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t04.s1",
+        "u_calc.u09.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k3"
+      ],
+      "misconception_codes": [
+        "uc_partial_exist_not_diff",
+        "uc_diff_vs_cont_converse",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multivar_limit"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"r":1.08,"y0":0.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t04.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t04",
+      "name_zh": "用定义检验二元函数在原点的可微性 $\\lim_{\\rho\\to 0}\\frac{\\Delta z-f'_x\\Delta x-f'_y\\Delta y}{\\sqrt{\\Delta x^2+\\Delta y^2}}=0$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t04.s2",
+        "u_calc.u09.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_partial_exist_not_diff",
+        "uc_multivar_limit_path",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multivar_limit"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"r":1.44,"y0":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t04.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t04",
+      "name_zh": "全微分用于多元线性近似计算与测量误差传递估计",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_partial_var_not_fixed",
+        "coefficient_dropped",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-0.8,"y0":0.5,"r":1.2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.partial_deriv_tangent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t05.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t05",
+      "name_zh": "多元变量依赖树状图构造与全导数 $\\frac{dz}{dt}$ 分支求和",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_partial_var_not_fixed",
+        "chain_rule_missing_inner",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"r":1.32,"y0":0.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t05.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t05",
+      "name_zh": "多元复合偏导数（含显式变量与中间变量混杂 $f(x, u(x,y))$）精确求解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k4"
+      ],
+      "misconception_codes": [
+        "uc_partial_var_not_fixed",
+        "chain_rule_missing_inner",
+        "uc_multivar_chain_2nd_deriv"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"r":0.96,"y0":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t05.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t05",
+      "name_zh": "区分 $\\frac{\\partial z}{\\partial x}$ 与 $f'_1$ 的下标记号法（杜绝同字母变量冲突）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_partial_var_not_fixed",
+        "uc_multivar_chain_2nd_deriv",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-1.6,"y0":-1.28}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t06.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t06",
+      "name_zh": "抽象复合函数二阶偏导 $f''_{11}, f''_{12}, f''_{22}$ 展开（对 $f'_1,f'_2$ 再画树状图）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t05.s3",
+        "u_calc.u09.t03.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_multivar_chain_2nd_deriv",
+        "uc_mixed_partial_order_cond",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_implicit_jacobian"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-1.6,"y0":0.5,"r":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t06.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t06",
+      "name_zh": "变量代换化简偏微分方程（拉普拉斯极坐标变换/波动方程特征线）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k4"
+      ],
+      "misconception_codes": [
+        "uc_multivar_chain_2nd_deriv",
+        "uc_partial_var_not_fixed",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_implicit_jacobian"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-0.8,"y0":0.5,"r":1.44}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t06.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t06",
+      "name_zh": "一阶全微分形式不变性速求复合与隐函数偏导数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t05.s2",
+        "u_calc.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_diff_invariance_misuse",
+        "uc_partial_var_not_fixed",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"y0":0.64}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t06.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t06",
+      "name_zh": "已知全微分凑还原二元原函数（反推未知函数 $f(x,y)$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_mixed_partial_order_cond",
+        "uc_indef_const_c_missing",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_partial_diff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-1.6,"y0":0.5,"r":1.56}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t07.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t07",
+      "name_zh": "隐函数存在定理条件（$F=0$、连续偏导、$F'_z\\neq 0$）与公式 $\\frac{\\partial z}{\\partial x}=-\\frac{F_x}{F_z}$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t05.s2",
+        "u_calc.u02.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_implicit_sys_jacobian_sign",
+        "uc_implicit_y_prime_miss",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_implicit_jacobian"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":0.9,"y0":-0.96}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t07.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t07",
+      "name_zh": "两边直接微分法与公式法求隐函数一阶、二阶偏导数（防漏负号）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t07.s1",
+        "u_calc.u09.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k4"
+      ],
+      "misconception_codes": [
+        "uc_implicit_sys_jacobian_sign",
+        "uc_multivar_chain_2nd_deriv",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_implicit_jacobian"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-1.0,"y0":-0.96}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t07.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t07",
+      "name_zh": "含抽象函数 $F(x-z, y-z)=0$ 确定隐函数的偏导与全微分计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t07.s2",
+        "u_calc.u09.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_implicit_sys_jacobian_sign",
+        "uc_partial_var_not_fixed",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_implicit_jacobian"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-0.8,"y0":0.5,"r":1.32}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t08.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t08",
+      "name_zh": "隐函数组存在条件：雅可比行列式 $J=\\frac{\\partial(F,G)}{\\partial(u,v)}\\neq 0$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_implicit_sys_jacobian_sign",
+        "uc_partial_var_not_fixed",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_implicit_jacobian"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-1.6,"y0":0.9,"r":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t08.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t08",
+      "name_zh": "两方程确定两隐函数 $u(x,y),v(x,y)$（方程组两边微分+克莱默解偏导）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t08.s1",
+        "u_calc.u09.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_implicit_sys_jacobian_sign",
+        "uc_implicit_y_prime_miss",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_implicit_jacobian"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-0.8,"y0":0.5,"r":1.08}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t08.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t08",
+      "name_zh": "坐标反变换雅可比互为倒数 $\\frac{\\partial(x,y)}{\\partial(u,v)}\\cdot\\frac{\\partial(u,v)}{\\partial(x,y)}=1$ 应用",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_implicit_sys_jacobian_sign",
+        "uc_inv_func_deriv_var_swap",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_implicit_jacobian"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-0.8,"y0":0.5,"r":0.72}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t09.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t09",
+      "name_zh": "参数空间曲线切向量 $(x'(t),y'(t),z'(t))$ 写切线与法平面方程",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t06.s1",
+        "u_calc.u08.t10.s1",
+        "u_calc.u02.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_space_curve_tan_norm_swap",
+        "uc_plane_line_normal_dir",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_tangent_normal_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-0.8,"y0":0.5,"r":1.68},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.surface_normal_tangent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t09.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t09",
+      "name_zh": "隐式曲面 $F(x,y,z)=0$ 与显式曲面 $z=f(x,y)$ 法向量 $(f_x,f_y,-1)$ 写切平面与法线",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t05.s1",
+        "u_calc.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k3"
+      ],
+      "misconception_codes": [
+        "uc_tangent_plane_normal_swap",
+        "uc_plane_line_normal_dir",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_tangent_normal_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-1.6,"r":1.44,"y0":1.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.surface_normal_tangent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t09.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t09",
+      "name_zh": "一般式空间曲线（两曲面交线）用叉积 $\\nabla F\\times\\nabla G$ 求切向量",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t09.s1",
+        "u_calc.u09.t09.s2",
+        "u_calc.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_space_curve_tan_norm_swap",
+        "uc_cross_prod_sign_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_tangent_normal_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-1.6,"y0":0.5,"r":0.72},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.surface_normal_tangent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t09.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t09",
+      "name_zh": "求曲面上切平面平行/垂直于已知平面或直线的切点坐标",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t09.s2",
+        "u_calc.u08.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_tangent_plane_normal_swap",
+        "uc_plane_line_normal_dir",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_tangent_normal_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-1.6,"y0":0.5,"r":1.32},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.surface_normal_tangent"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t10.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t10",
+      "name_zh": "方向导数单侧定义及可微条件下 $\\frac{\\partial f}{\\partial l}=\\nabla f\\cdot\\vec{e}_l$（方向向量必单位化）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t04.s2",
+        "u_calc.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k5"
+      ],
+      "misconception_codes": [
+        "uc_grad_dir_deriv_unit",
+        "uc_partial_exist_not_diff",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"paraboloid","alpha":45,"y0":-0.3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.grad_dir_deriv"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t10.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t10",
+      "name_zh": "梯度 $\\nabla f$ 计算、与等值面/等高线正交性及最速上升/下降方向",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t10.s1",
+        "u_calc.u09.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k5"
+      ],
+      "misconception_codes": [
+        "uc_grad_dir_deriv_unit",
+        "uc_tangent_plane_normal_swap",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"tangent_circle","alpha":45,"x0":1.1,"y0":-0.9},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.grad_dir_deriv"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t10.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t10",
+      "name_zh": "沿曲线切线方向的方向导数计算与方向导数最大/最小值反求",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t10.s2",
+        "u_calc.u09.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k5"
+      ],
+      "misconception_codes": [
+        "uc_grad_dir_deriv_unit",
+        "uc_space_curve_tan_norm_swap",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"paraboloid","alpha":4,"x0":1.1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.grad_dir_deriv"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t11.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t11",
+      "name_zh": "无条件极值必要条件（$f_x=f_y=0$）与二阶充分条件（$AC-B^2$ 与 $A$ 符号）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t03.s2",
+        "u_calc.u03.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_hessian_ac_b2_sign_err",
+        "uc_fermat_boundary_non_diff",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"paraboloid","alpha":45},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.extrema_hessian_saddle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t11.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t11",
+      "name_zh": "显式二元函数找全部驻点并用 $AC-B^2$ 判定极大/极小/鞍点",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k6"
+      ],
+      "misconception_codes": [
+        "uc_hessian_ac_b2_sign_err",
+        "uc_partial_var_not_fixed",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"saddle","alpha":45,"x0":1.1,"y0":1.2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.extrema_hessian_saddle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t11.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t11",
+      "name_zh": "隐函数 $F(x,y,z)=0$ 确定 $z(x,y)$ 的无条件极值判定（代入驻点简化二阶偏导）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t11.s2",
+        "u_calc.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_hessian_ac_b2_sign_err",
+        "uc_implicit_sys_jacobian_sign",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"paraboloid","alpha":2,"x0":1.1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.extrema_hessian_saddle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t11.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t11",
+      "name_zh": "$AC-B^2=0$ 临界退化点用定义法（增量变号）直接判极值",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_hessian_ac_b2_sign_err",
+        "uc_multivar_limit_path",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"paraboloid","alpha":120,"x0":0.6},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.extrema_hessian_saddle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t12.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t12",
+      "name_zh": "拉格朗日乘数法几何本质（$\\nabla f=\\lambda\\nabla\\varphi$ 等值面相切）与构造 $L$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_lagrange_boundary_miss",
+        "uc_partial_var_not_fixed",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"paraboloid","alpha":45,"x0":0.3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.grad_dir_deriv"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t12.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t12",
+      "name_zh": "单约束与双约束拉格朗日方程组消去 $\\lambda,\\mu$ 求解条件最值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k6"
+      ],
+      "misconception_codes": [
+        "uc_lagrange_boundary_miss",
+        "uc_partial_var_not_fixed",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"paraboloid","alpha":4,"x0":1.1,"y0":0.3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.grad_dir_deriv"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t12.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t12",
+      "name_zh": "有界闭区域全局最值完整流程（内部驻点 + 边界拉格朗日/参数化 + 边界角点）",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t12.s2",
+        "u_calc.u09.t11.s2",
+        "u_calc.u09.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m8.k6"
+      ],
+      "misconception_codes": [
+        "uc_lagrange_boundary_miss",
+        "uc_hessian_ac_b2_sign_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"paraboloid","alpha":45,"x0":0.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.grad_dir_deriv"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t12.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t12",
+      "name_zh": "空间几何最短/最长距离与工业容积材料最小化条件优化",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t12.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_lagrange_boundary_miss",
+        "uc_hessian_ac_b2_sign_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_grad_contour_v1",
+        "default_params": {"surface":"paraboloid","alpha":120,"x0":0.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.grad_dir_deriv"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t13.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t13",
+      "name_zh": "二元二阶泰勒展开式与黑塞二次型在极值判别中的来源推导",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t11.s2",
+        "u_calc.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_hessian_ac_b2_sign_err",
+        "uc_taylor_remainder_order",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_taylor_order"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"extrema","x0":-0.8,"y0":0.5,"r":0.96},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u09.extrema_hessian_saddle"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t13.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t13",
+      "name_zh": "最小二乘法残差平方和偏导置零推导一元经验回归直线",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "u_calc.u09.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_partial_var_not_fixed",
+        "uc_hessian_ac_b2_sign_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":1.3,"y0":0.5,"r":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u09.t13.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u09",
+      "topic_id": "u_calc.u09.t13",
+      "name_zh": "柯布-道格拉斯生产函数预算约束下效用/产量最大化（$\\lambda$ 影子价格）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u09.t12.s2",
+        "u_calc.u03.t11.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_econ_demand_elasticity_err",
+        "uc_lagrange_boundary_miss",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_grad_lagrange"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_multivar_tangent_extrema_v1",
+        "default_params": {"mode":"tangent","x0":-1.55,"y0":0.5,"r":1.32}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

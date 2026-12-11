@@ -1,0 +1,12 @@
+Lucern (澄灯)
+
+Lucern is derived from HKUDS/DeepTutor (https://github.com/HKUDS/DeepTutor),
+licensed under the Apache License, Version 2.0.
+
+Upstream copyright notice
+Copyright 2025 Data Intelligence Lab, The University of Hong Kong
+
+Lucern modifies the upstream learning interface, document reading and PDF
+processing, and desktop packaging. This distribution retains the upstream
+copyright notice. See LICENSE for the Apache License and THIRD_PARTY_NOTICES.md
+for the notices and source locations of separately licensed components.

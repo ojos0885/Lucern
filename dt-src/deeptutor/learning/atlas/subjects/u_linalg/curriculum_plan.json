@@ -1,0 +1,3956 @@
+{
+  "schema_version": "curriculum_plan_v1",
+  "subject_id": "u_linalg",
+  "discipline_family": "math",
+  "grade_band": "university",
+  "name_zh": "大学线性代数",
+  "name_en": "University Linear Algebra",
+  "symbol_preset": "univ_linalg",
+  "default_verifier_plugin": "u_linalg",
+  "official_standard_ref": {
+    "document": "工科类本科数学基础课程教学基本要求（线性代数）",
+    "issuing_authority": "教育部高等学校大学数学课程教学指导委员会",
+    "year": 2020,
+    "band": "大学本科（线性代数）"
+  },
+  "edition_aliases": [
+    "同济《线性代数》(6/7版)",
+    "Gilbert Strang Introduction to Linear Algebra",
+    "考研数学一/二/三大纲"
+  ],
+  "curriculum_spine_zh": "行列式 → 矩阵代数与初等变换 → 向量组相关性 → 线性方程组通解 → 内积与施密特正交 → 特征值对角化 → 二次型 → 等价相似合同三关系与抽象空间",
+  "semesters": [
+    {
+      "semester_id": "sem_1",
+      "order": 1,
+      "name_zh": "线性代数前半程（行列式与方程组）"
+    },
+    {
+      "semester_id": "sem_2",
+      "order": 2,
+      "name_zh": "线性代数后半程（内积、特征值与二次型）"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "u_linalg.u01",
+      "module_id": "u_linalg.u01",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 1,
+      "name_zh": "行列式定义、性质与展开计算",
+      "core_literacy_goals_zh": [
+        "理解 $n$ 阶行列式作为“多线性交替有向体积缩放函数”的几何与代数双重本质；熟练运用初等行/列性质化三角形与按行（列）降阶展开；精准处理特殊结构行列式（爪形、行和相等、三对角、范德蒙德、分块三角）；掌握克拉默法则及 $|A|=0$ 退化边界"
+      ],
+      "prereq_units": [],
+      "successor_units": [
+        "u_linalg.u02",
+        "u_linalg.u03",
+        "u_linalg.u04",
+        "u_linalg.u05",
+        "u_linalg.u07",
+        "u_linalg.u08",
+        "u_linalg.u09"
+      ],
+      "core_problem_models_zh": [
+        "① 排列逆序数与含参项符号判定",
+        "② $\\det(kA)=k^n\\det(A)$、转置不变 $D^T=D$ 与按行/列分拆复合计算（严守 §1.4，不提前引入矩阵乘法 $\\det(AB)$）",
+        "③ 异行代数余子式线性组合（替换行重构法）",
+        "④ 行和相等/爪形/加边法/递推三对角",
+        "⑤ 范德蒙德与副对角分块 $(-1)^{mn}|A||B|$",
+        "⑥ 含参齐次方程非零解克拉默判别"
+      ],
+      "misconception_alerts": [
+        "ul_det_scalar_power_drop",
+        "ul_det_perm_inv_sign",
+        "ul_det_cofactor_sign",
+        "ul_det_sarrus_4x4_overuse",
+        "ul_det_sum_linear_split",
+        "ul_cramer_det_zero_case",
+        "ul_det_block_antidiag_sign"
+      ],
+      "mandatory_experiments": [
+        "调用 `linalg_transform_det_v1` 拖动 2D 基向量，实时观察平行四边形有向面积、换行翻转定向、倍加剪切保面积、$kA$ 面积乘 $k^2$ 与 $\\det(A)=0$ 共线坍缩"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_linalg.u01.t01.s1",
+          "u_linalg.u01.t01.s2",
+          "u_linalg.u01.t02.s1",
+          "u_linalg.u01.t02.s2",
+          "u_linalg.u01.t03.s1",
+          "u_linalg.u01.t03.s2",
+          "u_linalg.u01.t04.s1",
+          "u_linalg.u01.t04.s2",
+          "u_linalg.u01.t05.s1",
+          "u_linalg.u01.t05.s2",
+          "u_linalg.u01.t06.s1",
+          "u_linalg.u01.t07.s1",
+          "u_linalg.u01.t07.s2",
+          "u_linalg.u01.t10.s1",
+          "u_linalg.u01.t10.s2"
+        ],
+        "B": [
+          "u_linalg.u01.t01.s3",
+          "u_linalg.u01.t02.s3",
+          "u_linalg.u01.t04.s3",
+          "u_linalg.u01.t04.s4",
+          "u_linalg.u01.t05.s3",
+          "u_linalg.u01.t06.s2",
+          "u_linalg.u01.t06.s3",
+          "u_linalg.u01.t07.s3",
+          "u_linalg.u01.t08.s1",
+          "u_linalg.u01.t08.s2",
+          "u_linalg.u01.t09.s1",
+          "u_linalg.u01.t09.s2"
+        ],
+        "C": [
+          "u_linalg.u01.t03.s3",
+          "u_linalg.u01.t05.s4",
+          "u_linalg.u01.t08.s3",
+          "u_linalg.u01.t09.s3",
+          "u_linalg.u01.t10.s3",
+          "u_linalg.u01.t10.s4"
+        ]
+      },
+      "recommended_hours": 4.1,
+      "lesson_splits": [
+        {
+          "topic_id": "u_linalg.u01.t01",
+          "title_zh": "二、三阶行列式与面积/体积几何直觉",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u01.t02",
+          "title_zh": "全排列、逆序数与对换奇偶性",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u01.t03",
+          "title_zh": "$n$ 阶行列式定义与三角/副对角线行列式",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u01.t04",
+          "title_zh": "行列式六大性质与化三角形计算",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u01.t05",
+          "title_zh": "余子式、代数余子式与按行（列）降阶展开",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u01.t06",
+          "title_zh": "异行代数余子式线性组合与替换行重构法",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u01.t07",
+          "title_zh": "标量数乘 $\\det(kA)=k^n\\det(A)$、转置不变与按行/列分拆计算",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u01.t08",
+          "title_zh": "特殊结构行列式（行和相等、爪形、三对角递推）",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u01.t09",
+          "title_zh": "范德蒙德行列式与拉普拉斯分块三角/副对角展开",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u01.t10",
+          "title_zh": "克拉默法则与齐次方阵方程非零解判别",
+          "est_minutes": 26,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_linalg.u01.t01",
+          "unit_id": "u_linalg.u01",
+          "title_zh": "二、三阶行列式与面积/体积几何直觉",
+          "textbook_section": "§1.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m1.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u01.t01.s1",
+            "u_linalg.u01.t01.s2",
+            "u_linalg.u01.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u01.t02",
+          "unit_id": "u_linalg.u01",
+          "title_zh": "全排列、逆序数与对换奇偶性",
+          "textbook_section": "§1.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m1.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u01.t02.s1",
+            "u_linalg.u01.t02.s2",
+            "u_linalg.u01.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u01.t03",
+          "unit_id": "u_linalg.u01",
+          "title_zh": "$n$ 阶行列式定义与三角/副对角线行列式",
+          "textbook_section": "§1.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u01.t03.s1",
+            "u_linalg.u01.t03.s2",
+            "u_linalg.u01.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u01.t04",
+          "unit_id": "u_linalg.u01",
+          "title_zh": "行列式六大性质与化三角形计算",
+          "textbook_section": "§1.4",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m1.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u01.t04.s1",
+            "u_linalg.u01.t04.s2",
+            "u_linalg.u01.t04.s3",
+            "u_linalg.u01.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u01.t05",
+          "unit_id": "u_linalg.u01",
+          "title_zh": "余子式、代数余子式与按行（列）降阶展开",
+          "textbook_section": "§1.5",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m1.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u01.t05.s1",
+            "u_linalg.u01.t05.s2",
+            "u_linalg.u01.t05.s3",
+            "u_linalg.u01.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u01.t06",
+          "unit_id": "u_linalg.u01",
+          "title_zh": "异行代数余子式线性组合与替换行重构法",
+          "textbook_section": "§1.5",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m1.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u01.t06.s1",
+            "u_linalg.u01.t06.s2",
+            "u_linalg.u01.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u01.t07",
+          "unit_id": "u_linalg.u01",
+          "title_zh": "标量数乘 $\\det(kA)=k^n\\det(A)$、转置不变与按行/列分拆计算",
+          "textbook_section": "§1.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m1.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u01.t07.s1",
+            "u_linalg.u01.t07.s2",
+            "u_linalg.u01.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u01.t08",
+          "unit_id": "u_linalg.u01",
+          "title_zh": "特殊结构行列式（行和相等、爪形、三对角递推）",
+          "textbook_section": "§1.4–1.5",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m1.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u01.t08.s1",
+            "u_linalg.u01.t08.s2",
+            "u_linalg.u01.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u01.t09",
+          "unit_id": "u_linalg.u01",
+          "title_zh": "范德蒙德行列式与拉普拉斯分块三角/副对角展开",
+          "textbook_section": "§1.5",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m1.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u01.t09.s1",
+            "u_linalg.u01.t09.s2",
+            "u_linalg.u01.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u01.t10",
+          "unit_id": "u_linalg.u01",
+          "title_zh": "克拉默法则与齐次方阵方程非零解判别",
+          "textbook_section": "§1.6",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m1.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u01.t10.s1",
+            "u_linalg.u01.t10.s2",
+            "u_linalg.u01.t10.s3",
+            "u_linalg.u01.t10.s4"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_linalg.u02",
+      "module_id": "u_linalg.u02",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 2,
+      "name_zh": "矩阵运算、可逆阵、分块阵与矩阵方程",
+      "core_literacy_goals_zh": [
+        "彻底完成从“实数交换代数”到“矩阵非交换代数”的思维跃迁；从 Strang 四视角理解矩阵乘法；精通伴随矩阵核心恒等式 $AA^*=A^*A=|A|E$、穿脱反序律与分块矩阵运算/求逆；掌握矩阵方程 $AX=B, XA=B, AXB=C$ 规范左右乘化简与消去前提"
+      ],
+      "prereq_units": [
+        "u_linalg.u01"
+      ],
+      "successor_units": [
+        "u_linalg.u03",
+        "u_linalg.u04",
+        "u_linalg.u06",
+        "u_linalg.u07",
+        "u_linalg.u08",
+        "u_linalg.u09",
+        "u_linalg.u10"
+      ],
+      "core_problem_models_zh": [
+        "① 非交换展开 $(A+B)^2$、零因子反例与方阵乘积行列式 $\\det(AB)=\\det(A)\\det(B)$ / $\\det(kA^TB)$",
+        "② 外积方阵 $A=\\alpha\\beta^T$ 高次幂与上三角/幂零二项展开",
+        "③ $A^*$ 复合公式（$|A^*|, (kA)^*, (A^*)^{-1}, (A^*)^*$）",
+        "④ 矩阵多项式凑因子求逆（如 $A^2-3A+2E=O\\Rightarrow (A-E)^{-1}$）",
+        "⑤ 矩阵方程 $AX+B=X$ 移项提公因式写 $E$",
+        "⑥ 主/副对角分块求逆与分块上三角求逆"
+      ],
+      "misconception_alerts": [
+        "ul_matmul_dim_mismatch",
+        "ul_matmul_commute_assume",
+        "ul_zero_divisor_cancel",
+        "ul_inv_trans_order_keep",
+        "ul_adjugate_trans_err",
+        "ul_block_inv_diag_err",
+        "ul_mat_eq_side_swap",
+        "ul_mat_poly_identity_drop"
+      ],
+      "mandatory_experiments": [
+        "调用 `linalg_transform_det_v1` 复合变换模式，直观对比 $AB$ 与 $BA$ 先旋转后剪切 vs 先剪切后旋转的网格差异，体验非交换律几何本质"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_linalg.u02.t01.s1",
+          "u_linalg.u02.t01.s2",
+          "u_linalg.u02.t02.s1",
+          "u_linalg.u02.t03.s1",
+          "u_linalg.u02.t03.s2",
+          "u_linalg.u02.t03.s3",
+          "u_linalg.u02.t03.s4",
+          "u_linalg.u02.t04.s1",
+          "u_linalg.u02.t04.s2",
+          "u_linalg.u02.t04.s4",
+          "u_linalg.u02.t05.s1",
+          "u_linalg.u02.t06.s1",
+          "u_linalg.u02.t06.s2",
+          "u_linalg.u02.t07.s1",
+          "u_linalg.u02.t07.s2",
+          "u_linalg.u02.t07.s3",
+          "u_linalg.u02.t08.s1",
+          "u_linalg.u02.t08.s2",
+          "u_linalg.u02.t09.s1",
+          "u_linalg.u02.t09.s2",
+          "u_linalg.u02.t09.s3"
+        ],
+        "B": [
+          "u_linalg.u02.t01.s3",
+          "u_linalg.u02.t02.s2",
+          "u_linalg.u02.t02.s3",
+          "u_linalg.u02.t04.s3",
+          "u_linalg.u02.t05.s2",
+          "u_linalg.u02.t06.s3",
+          "u_linalg.u02.t08.s3",
+          "u_linalg.u02.t10.s1",
+          "u_linalg.u02.t10.s2",
+          "u_linalg.u02.t11.s1",
+          "u_linalg.u02.t11.s2",
+          "u_linalg.u02.t12.s1"
+        ],
+        "C": [
+          "u_linalg.u02.t05.s3",
+          "u_linalg.u02.t07.s4",
+          "u_linalg.u02.t09.s4",
+          "u_linalg.u02.t10.s3",
+          "u_linalg.u02.t11.s3",
+          "u_linalg.u02.t12.s2",
+          "u_linalg.u02.t12.s3"
+        ]
+      },
+      "recommended_hours": 4.9333,
+      "lesson_splits": [
+        {
+          "topic_id": "u_linalg.u02.t01",
+          "title_zh": "矩阵概念、线性运算与特殊矩阵族",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u02.t02",
+          "title_zh": "转置运算、对称矩阵与反对称矩阵性质",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u02.t03",
+          "title_zh": "矩阵乘法维度规则与 Strang 四视角理解",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u02.t04",
+          "title_zh": "矩阵乘法非交换性、零因子与方阵乘积行列式 $\\det(AB)$",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u02.t05",
+          "title_zh": "矩阵多项式与特殊矩阵高次幂 $A^n$（外积方阵 $\\alpha\\beta^T$ / 幂零阵）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u02.t06",
+          "title_zh": "逆矩阵定义、唯一性与可逆充要条件",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u02.t07",
+          "title_zh": "伴随矩阵 $A^*$ 构造、恒等式 $AA^*=\\lvert A\\rvert E$ 与复合公式",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u02.t08",
+          "title_zh": "穿脱反序律 $(AB)^{-1}=B^{-1}A^{-1}$ 与多项式凑因子求逆",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u02.t09",
+          "title_zh": "矩阵方程 $AX=B$ / $XA=B$ / $AXB=C$ 规范求解",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u02.t10",
+          "title_zh": "分块矩阵加法、转置与合法分块乘法",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u02.t11",
+          "title_zh": "分块对角、分块副对角与分块三角矩阵求逆",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u02.t12",
+          "title_zh": "按行按列分块视角与综合矩阵恒等变形",
+          "est_minutes": 22,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_linalg.u02.t01",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "矩阵概念、线性运算与特殊矩阵族",
+          "textbook_section": "§2.1–2.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t01.s1",
+            "u_linalg.u02.t01.s2",
+            "u_linalg.u02.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t02",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "转置运算、对称矩阵与反对称矩阵性质",
+          "textbook_section": "§2.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t02.s1",
+            "u_linalg.u02.t02.s2",
+            "u_linalg.u02.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t03",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "矩阵乘法维度规则与 Strang 四视角理解",
+          "textbook_section": "§2.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t03.s1",
+            "u_linalg.u02.t03.s2",
+            "u_linalg.u02.t03.s3",
+            "u_linalg.u02.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t04",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "矩阵乘法非交换性、零因子与方阵乘积行列式 $\\det(AB)$",
+          "textbook_section": "§2.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k3",
+            "u_linalg.m1.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t04.s1",
+            "u_linalg.u02.t04.s2",
+            "u_linalg.u02.t04.s3",
+            "u_linalg.u02.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t05",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "矩阵多项式与特殊矩阵高次幂 $A^n$（外积方阵 $\\alpha\\beta^T$ / 幂零阵）",
+          "textbook_section": "§2.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t05.s1",
+            "u_linalg.u02.t05.s2",
+            "u_linalg.u02.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t06",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "逆矩阵定义、唯一性与可逆充要条件",
+          "textbook_section": "§2.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t06.s1",
+            "u_linalg.u02.t06.s2",
+            "u_linalg.u02.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t07",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "伴随矩阵 $A^*$ 构造、恒等式 $AA^*=\\lvert A\\rvert E$ 与复合公式",
+          "textbook_section": "§2.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t07.s1",
+            "u_linalg.u02.t07.s2",
+            "u_linalg.u02.t07.s3",
+            "u_linalg.u02.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t08",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "穿脱反序律 $(AB)^{-1}=B^{-1}A^{-1}$ 与多项式凑因子求逆",
+          "textbook_section": "§2.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t08.s1",
+            "u_linalg.u02.t08.s2",
+            "u_linalg.u02.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t09",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "矩阵方程 $AX=B$ / $XA=B$ / $AXB=C$ 规范求解",
+          "textbook_section": "§2.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t09.s1",
+            "u_linalg.u02.t09.s2",
+            "u_linalg.u02.t09.s3",
+            "u_linalg.u02.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t10",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "分块矩阵加法、转置与合法分块乘法",
+          "textbook_section": "§2.5",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t10.s1",
+            "u_linalg.u02.t10.s2",
+            "u_linalg.u02.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t11",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "分块对角、分块副对角与分块三角矩阵求逆",
+          "textbook_section": "§2.5",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t11.s1",
+            "u_linalg.u02.t11.s2",
+            "u_linalg.u02.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u02.t12",
+          "unit_id": "u_linalg.u02",
+          "title_zh": "按行按列分块视角与综合矩阵恒等变形",
+          "textbook_section": "§2.5",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m2.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u02.t12.s1",
+            "u_linalg.u02.t12.s2",
+            "u_linalg.u02.t12.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_linalg.u03",
+      "module_id": "u_linalg.u03",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 3,
+      "name_zh": "初等变换、初等矩阵与矩阵的秩",
+      "core_literacy_goals_zh": [
+        "确立“秩是全书最核心不变量”的认知枢纽；精通“左行右列”初等矩阵对应关系与逆矩阵；熟练执行零错误高斯消元至行阶梯形与唯一 RREF；死守解 $Ax=b$ 与 $[A\\mid E]$ 求逆只用行变换铁律；掌握矩阵等价标准形、满秩分解与秩的五大不等式及 $r(A^*)$ 三分律"
+      ],
+      "prereq_units": [
+        "u_linalg.u01",
+        "u_linalg.u02"
+      ],
+      "successor_units": [
+        "u_linalg.u04",
+        "u_linalg.u05",
+        "u_linalg.u06",
+        "u_linalg.u07",
+        "u_linalg.u08",
+        "u_linalg.u09"
+      ],
+      "core_problem_models_zh": [
+        "① 初等矩阵连乘翻译为行列变换动作",
+        "② 精确有理数 RREF 化简",
+        "③ $[A\\mid B]\\to[E\\mid A^{-1}B]$ 与 $\\begin{bmatrix}A\\\\B\\end{bmatrix}\\to\\begin{bmatrix}E\\\\BA^{-1}\\end{bmatrix}$ 双解矩阵方程",
+        "④ 含参矩阵分情况求秩",
+        "⑤ Sylvester 秩不等式、$AB=O\\Rightarrow r(A)+r(B)\\le n$、$r(A^TA)=r(A)$ 与 $r(A^*)$ 三分律"
+      ],
+      "misconception_alerts": [
+        "ul_elem_mat_left_right",
+        "ul_row_col_ops_mixed",
+        "ul_rank_ineq_dir_err",
+        "ul_rref_pivot_not_cleared",
+        "ul_row_inv_concat_dir_err",
+        "ul_adjugate_rank_trichotomy_err"
+      ],
+      "mandatory_experiments": [
+        "调用 `linalg_gauss_rref_stepper_v1` 单步消元动画，同步显示左乘初等矩阵累乘 $P=E_k\\cdots E_1$ 与 RREF 主元列定位"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_linalg.u03.t01.s1",
+          "u_linalg.u03.t01.s3",
+          "u_linalg.u03.t02.s1",
+          "u_linalg.u03.t02.s2",
+          "u_linalg.u03.t02.s3",
+          "u_linalg.u03.t03.s1",
+          "u_linalg.u03.t03.s2",
+          "u_linalg.u03.t04.s1",
+          "u_linalg.u03.t04.s2",
+          "u_linalg.u03.t05.s1",
+          "u_linalg.u03.t06.s1",
+          "u_linalg.u03.t06.s2",
+          "u_linalg.u03.t07.s1",
+          "u_linalg.u03.t07.s2",
+          "u_linalg.u03.t07.s3",
+          "u_linalg.u03.t08.s1",
+          "u_linalg.u03.t08.s2",
+          "u_linalg.u03.t09.s1",
+          "u_linalg.u03.t10.s1",
+          "u_linalg.u03.t10.s2"
+        ],
+        "B": [
+          "u_linalg.u03.t01.s2",
+          "u_linalg.u03.t02.s4",
+          "u_linalg.u03.t03.s3",
+          "u_linalg.u03.t04.s3",
+          "u_linalg.u03.t05.s2",
+          "u_linalg.u03.t05.s3",
+          "u_linalg.u03.t06.s3",
+          "u_linalg.u03.t08.s3",
+          "u_linalg.u03.t09.s2",
+          "u_linalg.u03.t10.s3",
+          "u_linalg.u03.t11.s1"
+        ],
+        "C": [
+          "u_linalg.u03.t04.s4",
+          "u_linalg.u03.t09.s3",
+          "u_linalg.u03.t10.s4",
+          "u_linalg.u03.t11.s2",
+          "u_linalg.u03.t11.s3"
+        ]
+      },
+      "recommended_hours": 4.5,
+      "lesson_splits": [
+        {
+          "topic_id": "u_linalg.u03.t01",
+          "title_zh": "三种初等变换定义与可逆性",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u03.t02",
+          "title_zh": "三种初等矩阵、“左行右列”定理与初等矩阵求逆",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u03.t03",
+          "title_zh": "行阶梯形（REF）与行最简形（RREF）判定规范",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u03.t04",
+          "title_zh": "高斯-约当消元法精确有理数化 RREF",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u03.t05",
+          "title_zh": "增广矩阵只行不列铁律与 $XA=B$ 列变换/转置对照",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u03.t06",
+          "title_zh": "初等行变换 $[A\\mid E]\\to[E\\mid A^{-1}]$ 求逆与 $[A\\mid B]$ 解方程",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u03.t07",
+          "title_zh": "矩阵秩 $r(A)$ 的 $k$ 阶子式定义与不变量性质",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u03.t08",
+          "title_zh": "初等行变换求具体与含参矩阵的秩",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u03.t09",
+          "title_zh": "矩阵等价标准形 $PAQ=\\begin{pmatrix}E_r&O\\\\O&O\\end{pmatrix}$ 与满秩分解",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u03.t10",
+          "title_zh": "矩阵秩的核心不等式（乘积、和、分块、$A^TA$）",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u03.t11",
+          "title_zh": "Sylvester 秩不等式、$AB=O$ 与伴随阵秩三分律",
+          "est_minutes": 24,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_linalg.u03.t01",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "三种初等变换定义与可逆性",
+          "textbook_section": "§3.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t01.s1",
+            "u_linalg.u03.t01.s2",
+            "u_linalg.u03.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u03.t02",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "三种初等矩阵、“左行右列”定理与初等矩阵求逆",
+          "textbook_section": "§3.1",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t02.s1",
+            "u_linalg.u03.t02.s2",
+            "u_linalg.u03.t02.s3",
+            "u_linalg.u03.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u03.t03",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "行阶梯形（REF）与行最简形（RREF）判定规范",
+          "textbook_section": "§3.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t03.s1",
+            "u_linalg.u03.t03.s2",
+            "u_linalg.u03.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u03.t04",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "高斯-约当消元法精确有理数化 RREF",
+          "textbook_section": "§3.1",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t04.s1",
+            "u_linalg.u03.t04.s2",
+            "u_linalg.u03.t04.s3",
+            "u_linalg.u03.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u03.t05",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "增广矩阵只行不列铁律与 $XA=B$ 列变换/转置对照",
+          "textbook_section": "§3.1, §3.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t05.s1",
+            "u_linalg.u03.t05.s2",
+            "u_linalg.u03.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u03.t06",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "初等行变换 $[A\\mid E]\\to[E\\mid A^{-1}]$ 求逆与 $[A\\mid B]$ 解方程",
+          "textbook_section": "§3.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t06.s1",
+            "u_linalg.u03.t06.s2",
+            "u_linalg.u03.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u03.t07",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "矩阵秩 $r(A)$ 的 $k$ 阶子式定义与不变量性质",
+          "textbook_section": "§3.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t07.s1",
+            "u_linalg.u03.t07.s2",
+            "u_linalg.u03.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u03.t08",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "初等行变换求具体与含参矩阵的秩",
+          "textbook_section": "§3.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t08.s1",
+            "u_linalg.u03.t08.s2",
+            "u_linalg.u03.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u03.t09",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "矩阵等价标准形 $PAQ=\\begin{pmatrix}E_r&O\\\\O&O\\end{pmatrix}$ 与满秩分解",
+          "textbook_section": "§3.1–3.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t09.s1",
+            "u_linalg.u03.t09.s2",
+            "u_linalg.u03.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u03.t10",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "矩阵秩的核心不等式（乘积、和、分块、$A^TA$）",
+          "textbook_section": "§3.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k7"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t10.s1",
+            "u_linalg.u03.t10.s2",
+            "u_linalg.u03.t10.s3",
+            "u_linalg.u03.t10.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u03.t11",
+          "unit_id": "u_linalg.u03",
+          "title_zh": "Sylvester 秩不等式、$AB=O$ 与伴随阵秩三分律",
+          "textbook_section": "§3.2",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m3.k7"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u03.t11.s1",
+            "u_linalg.u03.t11.s2",
+            "u_linalg.u03.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_linalg.u04",
+      "module_id": "u_linalg.u04",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 4,
+      "name_zh": "向量组线性相关性、秩与基底扩张",
+      "core_literacy_goals_zh": [
+        "打通“向量语言 ↔ 矩阵秩语言 ↔ 方程组语言”三位一体翻译；精准区分线性表出存在性 vs 唯一性；牢记“初等行变换保列向量组线性关系、不保行向量组表出系数”；掌握极大线性无关组求法（回取原矩阵主元列）、向量组等价判定及基底扩张与维数定理（已彻底清洗原 `m4.k5` 施密特泄露！）与 $\\mathbb{R}^n$ 基变换过渡矩阵"
+      ],
+      "prereq_units": [
+        "u_linalg.u01",
+        "u_linalg.u02",
+        "u_linalg.u03"
+      ],
+      "successor_units": [
+        "u_linalg.u05",
+        "u_linalg.u06",
+        "u_linalg.u07",
+        "u_linalg.u10"
+      ],
+      "core_problem_models_zh": [
+        "① 线性相关性等价于齐次方程非零解与秩 $<s$",
+        "② 接长无关/截短相关/以少表多推论",
+        "③ 一次 RREF 同时求极大无关组并直接读出其余列线性表出系数",
+        "④ 两向量组等价三秩检验 $r(A)=r(B)=r(A,B)$",
+        "⑤ 抽象线性无关组反证法（乘矩阵或凑零组合）",
+        "⑥ 过渡矩阵 $[\\beta]=[\\alpha]P$ 与反变坐标 $X=PY$"
+      ],
+      "misconception_alerts": [
+        "ul_lin_indep_comb_err",
+        "ul_row_ops_row_vs_col_rel",
+        "ul_max_indep_pick_rref_rows",
+        "ul_vec_equiv_rank_only_trap",
+        "ul_extend_shorten_dir_swap",
+        "ul_basis_trans_mat_dir"
+      ],
+      "mandatory_experiments": [
+        "调用 `linalg_four_subspaces_v1` 展示 $\\mathbb{R}^3$ 中 2 个无关向量张成平面、加入第 3 个共面向量（相关）vs 平面外向量（扩张为基）的动态演示"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_linalg.u04.t01.s1",
+          "u_linalg.u04.t01.s2",
+          "u_linalg.u04.t02.s1",
+          "u_linalg.u04.t02.s2",
+          "u_linalg.u04.t03.s1",
+          "u_linalg.u04.t03.s2",
+          "u_linalg.u04.t03.s3",
+          "u_linalg.u04.t04.s1",
+          "u_linalg.u04.t04.s2",
+          "u_linalg.u04.t04.s3",
+          "u_linalg.u04.t06.s1",
+          "u_linalg.u04.t06.s2",
+          "u_linalg.u04.t06.s3",
+          "u_linalg.u04.t07.s1",
+          "u_linalg.u04.t07.s2",
+          "u_linalg.u04.t08.s1",
+          "u_linalg.u04.t09.s1",
+          "u_linalg.u04.t09.s2"
+        ],
+        "B": [
+          "u_linalg.u04.t01.s3",
+          "u_linalg.u04.t02.s3",
+          "u_linalg.u04.t03.s4",
+          "u_linalg.u04.t05.s1",
+          "u_linalg.u04.t05.s2",
+          "u_linalg.u04.t06.s4",
+          "u_linalg.u04.t07.s3",
+          "u_linalg.u04.t08.s2",
+          "u_linalg.u04.t09.s3",
+          "u_linalg.u04.t10.s1",
+          "u_linalg.u04.t10.s2",
+          "u_linalg.u04.t11.s1",
+          "u_linalg.u04.t11.s2",
+          "u_linalg.u04.t11.s4",
+          "u_linalg.u04.t12.s1"
+        ],
+        "C": [
+          "u_linalg.u04.t05.s3",
+          "u_linalg.u04.t08.s3",
+          "u_linalg.u04.t09.s4",
+          "u_linalg.u04.t10.s3",
+          "u_linalg.u04.t11.s3",
+          "u_linalg.u04.t12.s2",
+          "u_linalg.u04.t12.s3"
+        ]
+      },
+      "recommended_hours": 4.9,
+      "lesson_splits": [
+        {
+          "topic_id": "u_linalg.u04.t01",
+          "title_zh": "$n$ 维向量、线性组合与向量-矩阵乘法翻译",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u04.t02",
+          "title_zh": "单个向量可由向量组线性表出的存在性与唯一性",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u04.t03",
+          "title_zh": "线性相关与线性无关定义及其齐次方程组等价性",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u04.t04",
+          "title_zh": "相关性核心判别定理（零向量、部分与整体、维数上界）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u04.t05",
+          "title_zh": "接长无关/截短相关与“以少表多必相关”定理",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u04.t06",
+          "title_zh": "向量组的秩、极大线性无关组与行变换保列关系法则",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u04.t07",
+          "title_zh": "一次 RREF 同时求极大无关组与其余向量的线性表示",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u04.t08",
+          "title_zh": "向量组互表判别（$A=BC$ 与三秩关系）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u04.t09",
+          "title_zh": "向量组等价充要条件与行秩=列秩=矩阵秩",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u04.t10",
+          "title_zh": "基底扩张与维数定理",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u04.t11",
+          "title_zh": "$\\mathbb{R}^n$ 基变换、过渡矩阵 $P$ 构造与坐标反变公式 $X=PY$",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u04.t12",
+          "title_zh": "抽象向量组线性相关性判定与反证法证明专题",
+          "est_minutes": 22,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_linalg.u04.t01",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "$n$ 维向量、线性组合与向量-矩阵乘法翻译",
+          "textbook_section": "§4.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t01.s1",
+            "u_linalg.u04.t01.s2",
+            "u_linalg.u04.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t02",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "单个向量可由向量组线性表出的存在性与唯一性",
+          "textbook_section": "§4.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t02.s1",
+            "u_linalg.u04.t02.s2",
+            "u_linalg.u04.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t03",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "线性相关与线性无关定义及其齐次方程组等价性",
+          "textbook_section": "§4.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t03.s1",
+            "u_linalg.u04.t03.s2",
+            "u_linalg.u04.t03.s3",
+            "u_linalg.u04.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t04",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "相关性核心判别定理（零向量、部分与整体、维数上界）",
+          "textbook_section": "§4.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t04.s1",
+            "u_linalg.u04.t04.s2",
+            "u_linalg.u04.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t05",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "接长无关/截短相关与“以少表多必相关”定理",
+          "textbook_section": "§4.2",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t05.s1",
+            "u_linalg.u04.t05.s2",
+            "u_linalg.u04.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t06",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "向量组的秩、极大线性无关组与行变换保列关系法则",
+          "textbook_section": "§4.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t06.s1",
+            "u_linalg.u04.t06.s2",
+            "u_linalg.u04.t06.s3",
+            "u_linalg.u04.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t07",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "一次 RREF 同时求极大无关组与其余向量的线性表示",
+          "textbook_section": "§4.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t07.s1",
+            "u_linalg.u04.t07.s2",
+            "u_linalg.u04.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t08",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "向量组互表判别（$A=BC$ 与三秩关系）",
+          "textbook_section": "§4.1, §4.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t08.s1",
+            "u_linalg.u04.t08.s2",
+            "u_linalg.u04.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t09",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "向量组等价充要条件与行秩=列秩=矩阵秩",
+          "textbook_section": "§4.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k7"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t09.s1",
+            "u_linalg.u04.t09.s2",
+            "u_linalg.u04.t09.s3",
+            "u_linalg.u04.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t10",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "基底扩张与维数定理",
+          "textbook_section": "§4.5",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t10.s1",
+            "u_linalg.u04.t10.s2",
+            "u_linalg.u04.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t11",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "$\\mathbb{R}^n$ 基变换、过渡矩阵 $P$ 构造与坐标反变公式 $X=PY$",
+          "textbook_section": "§4.5",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t11.s1",
+            "u_linalg.u04.t11.s2",
+            "u_linalg.u04.t11.s3",
+            "u_linalg.u04.t11.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u04.t12",
+          "unit_id": "u_linalg.u04",
+          "title_zh": "抽象向量组线性相关性判定与反证法证明专题",
+          "textbook_section": "§4.2–4.3",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m4.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u04.t12.s1",
+            "u_linalg.u04.t12.s2",
+            "u_linalg.u04.t12.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_linalg.u05",
+      "module_id": "u_linalg.u05",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 5,
+      "name_zh": "线性方程组通解结构、同解与公共解",
+      "core_literacy_goals_zh": [
+        "彻底掌握秩-零化度定理 $\\dim\\ker(A)=n-r(A)$；能用任意合法自由未知量选法构造基础解系与非齐次通解（配合 SymPy 仿射解空间等价判分，不死卡自由变量）；精通含参非齐次方程组无解/唯一解/无穷解全分支讨论；攻克考研高频大题同解方程组、公共解与 $AB=O$ 列空间嵌套"
+      ],
+      "prereq_units": [
+        "u_linalg.u01",
+        "u_linalg.u03",
+        "u_linalg.u04"
+      ],
+      "successor_units": [
+        "u_linalg.u06",
+        "u_linalg.u07",
+        "u_linalg.u09",
+        "u_linalg.u10"
+      ],
+      "core_problem_models_zh": [
+        "① 齐次基础解系构造与反推系数矩阵 $A$",
+        "② 非齐次特解线性组合（系数和 $=1$ 为解、$=0$ 为齐次解）",
+        "③ 含双参数 $(a,b)$ 增广阵消元防漏零除分支",
+        "④ 两方程组同解（行等价/$r(A)=r(B)=r\\begin{bmatrix}A\\\\B\\end{bmatrix}$）与求公共解（代入法/联立法）",
+        "⑤ $AB=O$ 中 $B$ 的列向量落入 $\\ker(A)$",
+        "⑥ 矩阵方程 $AX=B$ 无唯一解时的通解构造"
+      ],
+      "misconception_alerts": [
+        "ul_rank_nullity_miss",
+        "ul_nonhomog_compat_rank",
+        "ul_nonhomog_sol_struct",
+        "ul_param_row_div_zero_branch",
+        "ul_common_sol_vs_equiv_sol",
+        "ul_pivot_var_sign_flip_miss"
+      ],
+      "mandatory_experiments": [
+        "调用 `linalg_gauss_rref_stepper_v1` 与 `linalg_four_subspaces_v1`，演示非齐次解集是过特解 $x_p$ 且平行于零空间 $\\mathrm{Null}(A)$ 的仿射平面"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_linalg.u05.t01.s1",
+          "u_linalg.u05.t01.s2",
+          "u_linalg.u05.t02.s1",
+          "u_linalg.u05.t02.s2",
+          "u_linalg.u05.t03.s1",
+          "u_linalg.u05.t03.s2",
+          "u_linalg.u05.t03.s3",
+          "u_linalg.u05.t05.s1",
+          "u_linalg.u05.t06.s1",
+          "u_linalg.u05.t06.s2",
+          "u_linalg.u05.t07.s1",
+          "u_linalg.u05.t07.s2",
+          "u_linalg.u05.t08.s1",
+          "u_linalg.u05.t08.s2",
+          "u_linalg.u05.t09.s1"
+        ],
+        "B": [
+          "u_linalg.u05.t01.s3",
+          "u_linalg.u05.t02.s3",
+          "u_linalg.u05.t03.s4",
+          "u_linalg.u05.t04.s1",
+          "u_linalg.u05.t04.s2",
+          "u_linalg.u05.t05.s2",
+          "u_linalg.u05.t06.s3",
+          "u_linalg.u05.t07.s3",
+          "u_linalg.u05.t08.s3",
+          "u_linalg.u05.t08.s4",
+          "u_linalg.u05.t09.s2",
+          "u_linalg.u05.t09.s3",
+          "u_linalg.u05.t10.s1",
+          "u_linalg.u05.t10.s2",
+          "u_linalg.u05.t11.s1"
+        ],
+        "C": [
+          "u_linalg.u05.t04.s3",
+          "u_linalg.u05.t05.s3",
+          "u_linalg.u05.t07.s4",
+          "u_linalg.u05.t10.s3",
+          "u_linalg.u05.t11.s2",
+          "u_linalg.u05.t11.s3"
+        ]
+      },
+      "recommended_hours": 4.5,
+      "lesson_splits": [
+        {
+          "topic_id": "u_linalg.u05.t01",
+          "title_zh": "齐次线性方程组 $Ax=0$ 仅零解与有非零解充要条件",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u05.t02",
+          "title_zh": "齐次解空间封闭性与基础解系三条定义",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u05.t03",
+          "title_zh": "RREF 选取自由未知量与基础解系标准构造",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u05.t04",
+          "title_zh": "任意合法自由变量选法与解空间等价性（反求方程组 $Ax=0$）",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u05.t05",
+          "title_zh": "秩-零化度定理 $\\dim\\ker(A)=n-r(A)$ 与 $AB=O$ 列空间嵌套",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u05.t06",
+          "title_zh": "非齐次 $Ax=b$ 相容性定理（Rouché-Capelli）三态判别",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u05.t07",
+          "title_zh": "含双参数 $(a,b)$ 非齐次方程组解的完整分类讨论",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u05.t08",
+          "title_zh": "非齐次通解结构 $x=\\eta^*+k_1\\xi_1+\\dots+k_t\\xi_t$ 与仿射平面",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u05.t09",
+          "title_zh": "非齐次特解线性组合系数律（$\\sum c_i=1$ vs $\\sum c_i=0$）",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u05.t10",
+          "title_zh": "两线性方程组同解充要条件与公共解求解",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u05.t11",
+          "title_zh": "一般矩阵方程 $AX=B$（$A$ 不可逆）相容性与通解构造",
+          "est_minutes": 22,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_linalg.u05.t01",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "齐次线性方程组 $Ax=0$ 仅零解与有非零解充要条件",
+          "textbook_section": "§3.3, §4.4",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t01.s1",
+            "u_linalg.u05.t01.s2",
+            "u_linalg.u05.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u05.t02",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "齐次解空间封闭性与基础解系三条定义",
+          "textbook_section": "§4.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t02.s1",
+            "u_linalg.u05.t02.s2",
+            "u_linalg.u05.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u05.t03",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "RREF 选取自由未知量与基础解系标准构造",
+          "textbook_section": "§4.4",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t03.s1",
+            "u_linalg.u05.t03.s2",
+            "u_linalg.u05.t03.s3",
+            "u_linalg.u05.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u05.t04",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "任意合法自由变量选法与解空间等价性（反求方程组 $Ax=0$）",
+          "textbook_section": "§4.4",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t04.s1",
+            "u_linalg.u05.t04.s2",
+            "u_linalg.u05.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u05.t05",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "秩-零化度定理 $\\dim\\ker(A)=n-r(A)$ 与 $AB=O$ 列空间嵌套",
+          "textbook_section": "§4.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t05.s1",
+            "u_linalg.u05.t05.s2",
+            "u_linalg.u05.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u05.t06",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "非齐次 $Ax=b$ 相容性定理（Rouché-Capelli）三态判别",
+          "textbook_section": "§3.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t06.s1",
+            "u_linalg.u05.t06.s2",
+            "u_linalg.u05.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u05.t07",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "含双参数 $(a,b)$ 非齐次方程组解的完整分类讨论",
+          "textbook_section": "§3.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t07.s1",
+            "u_linalg.u05.t07.s2",
+            "u_linalg.u05.t07.s3",
+            "u_linalg.u05.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u05.t08",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "非齐次通解结构 $x=\\eta^*+k_1\\xi_1+\\dots+k_t\\xi_t$ 与仿射平面",
+          "textbook_section": "§4.4",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t08.s1",
+            "u_linalg.u05.t08.s2",
+            "u_linalg.u05.t08.s3",
+            "u_linalg.u05.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u05.t09",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "非齐次特解线性组合系数律（$\\sum c_i=1$ vs $\\sum c_i=0$）",
+          "textbook_section": "§4.4",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t09.s1",
+            "u_linalg.u05.t09.s2",
+            "u_linalg.u05.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u05.t10",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "两线性方程组同解充要条件与公共解求解",
+          "textbook_section": "§4.4（高频）",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t10.s1",
+            "u_linalg.u05.t10.s2",
+            "u_linalg.u05.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u05.t11",
+          "unit_id": "u_linalg.u05",
+          "title_zh": "一般矩阵方程 $AX=B$（$A$ 不可逆）相容性与通解构造",
+          "textbook_section": "§3.3, §4.4",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m5.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u05.t11.s1",
+            "u_linalg.u05.t11.s2",
+            "u_linalg.u05.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_linalg.u06",
+      "module_id": "u_linalg.u06",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 6,
+      "name_zh": "内积空间、施密特正交化、正交阵与最小二乘",
+      "core_literacy_goals_zh": [
+        "引入几何度量（长度、夹角、正交性），将 U04 的普通基升级为标准正交基；彻底承接施密特正交化与单位化手算流程（严防投影分母 $(\\beta_i,\\beta_i)$ 漏除与误投原始 $\\alpha_i$）；掌握正交矩阵 $Q^TQ=I$ 保长保角性质与 QR 分解直觉；建立无解方程组 $Ax\\approx b$ 正交投影与最小二乘法方程 $A^TA\\hat{x}=A^Tb$ 及 Strang 四空间正交补全景"
+      ],
+      "prereq_units": [
+        "u_linalg.u02",
+        "u_linalg.u03",
+        "u_linalg.u04",
+        "u_linalg.u05"
+      ],
+      "successor_units": [
+        "u_linalg.u07",
+        "u_linalg.u10"
+      ],
+      "core_problem_models_zh": [
+        "① 柯西-施瓦茨不等式与夹角/范数恒等式",
+        "② 正交向量组线性无关证明与标准正交基坐标速算 $c_i=(\\alpha,e_i)$",
+        "③ 3 维/4 维向量组施密特正交化与单位化（分数技巧与整数放大法）",
+        "④ 正交矩阵充要判别与由部分列向量补全正交阵",
+        "⑤ 直线/抛物线最小二乘拟合列正规方程",
+        "⑥ 投影矩阵 $P=A(A^TA)^{-1}A^T$（$P^2=P=P^T$）与四空间正交分解 $x=x_r+x_n$"
+      ],
+      "misconception_alerts": [
+        "ul_gram_schmidt_proj_err",
+        "ul_gs_proj_onto_raw_alpha",
+        "ul_orthog_vec_norm_not_unit",
+        "ul_least_squares_norm_eq",
+        "ul_four_subspace_orth_pair_swap",
+        "ul_proj_matrix_idempotent_err"
+      ],
+      "mandatory_experiments": [
+        "调用 `linalg_four_subspaces_v1` 动态演示 $b$ 向 $\\mathrm{Col}(A)$ 的垂直投影 $p$ 与残差 $e=b-p\\in\\mathrm{Null}(A^T)$ 的勾股关系"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_linalg.u06.t01.s1",
+          "u_linalg.u06.t01.s2",
+          "u_linalg.u06.t01.s3",
+          "u_linalg.u06.t02.s1",
+          "u_linalg.u06.t03.s1",
+          "u_linalg.u06.t03.s2",
+          "u_linalg.u06.t04.s1",
+          "u_linalg.u06.t04.s2",
+          "u_linalg.u06.t04.s3",
+          "u_linalg.u06.t05.s1",
+          "u_linalg.u06.t05.s2",
+          "u_linalg.u06.t06.s1",
+          "u_linalg.u06.t06.s2",
+          "u_linalg.u06.t06.s3"
+        ],
+        "B": [
+          "u_linalg.u06.t02.s2",
+          "u_linalg.u06.t03.s3",
+          "u_linalg.u06.t04.s4",
+          "u_linalg.u06.t05.s3",
+          "u_linalg.u06.t06.s4",
+          "u_linalg.u06.t07.s1",
+          "u_linalg.u06.t07.s2",
+          "u_linalg.u06.t08.s1",
+          "u_linalg.u06.t08.s2",
+          "u_linalg.u06.t08.s3",
+          "u_linalg.u06.t09.s1",
+          "u_linalg.u06.t09.s2",
+          "u_linalg.u06.t09.s3",
+          "u_linalg.u06.t10.s1",
+          "u_linalg.u06.t11.s1",
+          "u_linalg.u06.t11.s2"
+        ],
+        "C": [
+          "u_linalg.u06.t02.s3",
+          "u_linalg.u06.t07.s3",
+          "u_linalg.u06.t09.s4",
+          "u_linalg.u06.t10.s2",
+          "u_linalg.u06.t10.s3",
+          "u_linalg.u06.t11.s3"
+        ]
+      },
+      "recommended_hours": 4.3,
+      "lesson_splits": [
+        {
+          "topic_id": "u_linalg.u06.t01",
+          "title_zh": "欧氏内积四条公理、向量长度（范数）与夹角余弦",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u06.t02",
+          "title_zh": "柯西-施瓦茨不等式、三角不等式与勾股定理",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u06.t03",
+          "title_zh": "正交向量组线性无关定理与标准正交基坐标速算",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u06.t04",
+          "title_zh": "施密特（Gram-Schmidt）正交化投影原理与三步手算",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u06.t05",
+          "title_zh": "施密特规范单位化、整数放大技巧与高维防错验证",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u06.t06",
+          "title_zh": "正交矩阵 $Q^TQ=I$ 性质、$\\det(Q)=\\pm 1$ 与正交列补全",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u06.t07",
+          "title_zh": "施密特矩阵化与 $QR$ 分解（$A=QR$）直觉及精确计算",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u06.t08",
+          "title_zh": "向量向子空间正交投影与幂等投影矩阵 $P=A(A^TA)^{-1}A^T$",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u06.t09",
+          "title_zh": "最小二乘法正规方程 $A^TA\\hat{x}=A^Tb$ 与残差正交本质",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u06.t10",
+          "title_zh": "最小二乘直线/曲线拟合数据建模与 $A$ 列不满秩警示",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u06.t11",
+          "title_zh": "Strang 四大基本子空间正交补全图与 $x=x_r+x_n$ 分解",
+          "est_minutes": 22,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_linalg.u06.t01",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "欧氏内积四条公理、向量长度（范数）与夹角余弦",
+          "textbook_section": "§5.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t01.s1",
+            "u_linalg.u06.t01.s2",
+            "u_linalg.u06.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u06.t02",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "柯西-施瓦茨不等式、三角不等式与勾股定理",
+          "textbook_section": "§5.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t02.s1",
+            "u_linalg.u06.t02.s2",
+            "u_linalg.u06.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u06.t03",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "正交向量组线性无关定理与标准正交基坐标速算",
+          "textbook_section": "§5.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t03.s1",
+            "u_linalg.u06.t03.s2",
+            "u_linalg.u06.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u06.t04",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "施密特（Gram-Schmidt）正交化投影原理与三步手算",
+          "textbook_section": "§5.1",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t04.s1",
+            "u_linalg.u06.t04.s2",
+            "u_linalg.u06.t04.s3",
+            "u_linalg.u06.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u06.t05",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "施密特规范单位化、整数放大技巧与高维防错验证",
+          "textbook_section": "§5.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t05.s1",
+            "u_linalg.u06.t05.s2",
+            "u_linalg.u06.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u06.t06",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "正交矩阵 $Q^TQ=I$ 性质、$\\det(Q)=\\pm 1$ 与正交列补全",
+          "textbook_section": "§5.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t06.s1",
+            "u_linalg.u06.t06.s2",
+            "u_linalg.u06.t06.s3",
+            "u_linalg.u06.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u06.t07",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "施密特矩阵化与 $QR$ 分解（$A=QR$）直觉及精确计算",
+          "textbook_section": "Strang 拓展",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t07.s1",
+            "u_linalg.u06.t07.s2",
+            "u_linalg.u06.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u06.t08",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "向量向子空间正交投影与幂等投影矩阵 $P=A(A^TA)^{-1}A^T$",
+          "textbook_section": "Strang 拓展",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t08.s1",
+            "u_linalg.u06.t08.s2",
+            "u_linalg.u06.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u06.t09",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "最小二乘法正规方程 $A^TA\\hat{x}=A^Tb$ 与残差正交本质",
+          "textbook_section": "Strang 拓展",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t09.s1",
+            "u_linalg.u06.t09.s2",
+            "u_linalg.u06.t09.s3",
+            "u_linalg.u06.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u06.t10",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "最小二乘直线/曲线拟合数据建模与 $A$ 列不满秩警示",
+          "textbook_section": "Strang 拓展",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t10.s1",
+            "u_linalg.u06.t10.s2",
+            "u_linalg.u06.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u06.t11",
+          "unit_id": "u_linalg.u06",
+          "title_zh": "Strang 四大基本子空间正交补全图与 $x=x_r+x_n$ 分解",
+          "textbook_section": "Strang 拓展",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m8.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u06.t11.s1",
+            "u_linalg.u06.t11.s2",
+            "u_linalg.u06.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_linalg.u07",
+      "module_id": "u_linalg.u07",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 7,
+      "name_zh": "特征值、特征向量与相似对角化",
+      "core_literacy_goals_zh": [
+        "透过 $Av=\\lambda v$ 建立“寻找矩阵不变方向、将耦合矩阵解耦为独立标量缩放”的核心直觉；养成特征值求解后必做迹 $\\mathrm{tr}(A)=\\sum\\lambda_i$ 与行列式 $\\det(A)=\\prod\\lambda_i$ 双验的铁律；严格掌握重特征值几何重数 $n-r(\\lambda E-A)$ 判别可对角化；精通实对称阵谱定理与正交矩阵 $Q$ 构造；贯通抽象矩阵 $f(A)/A^{-1}/A^*$ 特征值推演、矩阵高次幂 $A^k$ 与由特征系反求原矩阵 $A$"
+      ],
+      "prereq_units": [
+        "u_linalg.u01",
+        "u_linalg.u02",
+        "u_linalg.u03",
+        "u_linalg.u04",
+        "u_linalg.u05",
+        "u_linalg.u06"
+      ],
+      "successor_units": [
+        "u_linalg.u08",
+        "u_linalg.u09",
+        "u_linalg.u10"
+      ],
+      "core_problem_models_zh": [
+        "① $|\\lambda E-A|=0$ 因式分解技巧与迹/行列式双验",
+        "② 特征向量非零性与特征子空间基",
+        "③ 重根含参矩阵可对角化判定与参数反求",
+        "④ 实对称矩阵含二重根正交对角化构造 $Q$（不同特征值天然正交+重根内部施密特+全体单位化）",
+        "⑤ 抽象矩阵 $aA^2+bA+cE$、$A^*$、$P^{-1}AP$ 特征值计算",
+        "⑥ 利用 $A=P\\Lambda P^{-1}$ 求 $A^k$、反求含未知元实对称阵 $A$ 及马尔可夫链稳态分析"
+      ],
+      "misconception_alerts": [
+        "ul_eigen_char_sign",
+        "ul_diag_geom_mult_miss",
+        "ul_symm_orthog_eigvec",
+        "ul_mat_power_diag_order",
+        "ul_eigvec_zero_accepted",
+        "ul_eigvec_col_lambda_misalign",
+        "ul_abstract_eigval_adj_inv_mix"
+      ],
+      "mandatory_experiments": [
+        "调用 `linalg_eigen_power_iter_v1` 360° 拖动向量感受不变方向磁吸效应，动画对比可对角化、剪切不可对角化（Jordan 块）与复特征值旋转的 $A^k x_0$ 轨迹"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_linalg.u07.t01.s1",
+          "u_linalg.u07.t01.s2",
+          "u_linalg.u07.t01.s3",
+          "u_linalg.u07.t02.s1",
+          "u_linalg.u07.t02.s2",
+          "u_linalg.u07.t02.s3",
+          "u_linalg.u07.t03.s1",
+          "u_linalg.u07.t04.s1",
+          "u_linalg.u07.t04.s2",
+          "u_linalg.u07.t04.s3",
+          "u_linalg.u07.t05.s1",
+          "u_linalg.u07.t05.s2",
+          "u_linalg.u07.t06.s1",
+          "u_linalg.u07.t06.s2",
+          "u_linalg.u07.t07.s1",
+          "u_linalg.u07.t07.s2",
+          "u_linalg.u07.t08.s1",
+          "u_linalg.u07.t09.s1",
+          "u_linalg.u07.t09.s3",
+          "u_linalg.u07.t10.s1",
+          "u_linalg.u07.t10.s2",
+          "u_linalg.u07.t11.s1",
+          "u_linalg.u07.t11.s2",
+          "u_linalg.u07.t12.s1",
+          "u_linalg.u07.t12.s2"
+        ],
+        "B": [
+          "u_linalg.u07.t02.s4",
+          "u_linalg.u07.t03.s2",
+          "u_linalg.u07.t03.s3",
+          "u_linalg.u07.t05.s3",
+          "u_linalg.u07.t06.s3",
+          "u_linalg.u07.t07.s3",
+          "u_linalg.u07.t07.s4",
+          "u_linalg.u07.t08.s2",
+          "u_linalg.u07.t09.s2",
+          "u_linalg.u07.t10.s3",
+          "u_linalg.u07.t11.s3",
+          "u_linalg.u07.t13.s1"
+        ],
+        "C": [
+          "u_linalg.u07.t08.s3",
+          "u_linalg.u07.t10.s4",
+          "u_linalg.u07.t12.s3",
+          "u_linalg.u07.t13.s2",
+          "u_linalg.u07.t13.s3"
+        ]
+      },
+      "recommended_hours": 5.3,
+      "lesson_splits": [
+        {
+          "topic_id": "u_linalg.u07.t01",
+          "title_zh": "特征值与非零特征向量定义 $Av=\\lambda v$ 及几何不变方向直觉",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t02",
+          "title_zh": "特征多项式 $\\lvert \\lambda E-A\\rvert=0$ 求解技巧与迹/行列式双验铁律",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t03",
+          "title_zh": "解齐次方程 $(\\lambda_i E-A)x=0$ 求特征子空间基（非零向量规范）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t04",
+          "title_zh": "不同特征值特征向量线性无关证明与同/异特征值线性组合边界",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t05",
+          "title_zh": "相似矩阵定义 $P^{-1}AP=B$ 与六大相似不变量（必要非充分警示）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t06",
+          "title_zh": "相似对角化充要条件与构造可逆阵 $P$、$\\Lambda$（列次序严格对齐）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t07",
+          "title_zh": "重特征值几何重数 $n-r(\\lambda E-A)$ 判定可对角化与不可对角化缺陷阵",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t08",
+          "title_zh": "含参矩阵可对角化参数求解与边界反例设计",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t09",
+          "title_zh": "实对称矩阵谱定理（特征值全实、不同特征值特征向量天然正交）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t10",
+          "title_zh": "实对称阵正交相似对角化 $Q^TAQ=\\Lambda$ 完整流程（含重根施密特）",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t11",
+          "title_zh": "抽象矩阵特征值推演（$f(A), A^{-1}, A^*, P^{-1}AP, A^T$ 与秩 1 矩阵）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t12",
+          "title_zh": "利用相似对角化求矩阵高次幂 $A^k=P\\Lambda^k P^{-1}$ 与多项式 $f(A)$",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u07.t13",
+          "title_zh": "逆问题（由特征值/特征向量反求原矩阵 $A$）与马尔可夫链稳态建模",
+          "est_minutes": 22,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_linalg.u07.t01",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "特征值与非零特征向量定义 $Av=\\lambda v$ 及几何不变方向直觉",
+          "textbook_section": "§5.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t01.s1",
+            "u_linalg.u07.t01.s2",
+            "u_linalg.u07.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t02",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "特征多项式 $\\lvert \\lambda E-A\\rvert=0$ 求解技巧与迹/行列式双验铁律",
+          "textbook_section": "§5.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t02.s1",
+            "u_linalg.u07.t02.s2",
+            "u_linalg.u07.t02.s3",
+            "u_linalg.u07.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t03",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "解齐次方程 $(\\lambda_i E-A)x=0$ 求特征子空间基（非零向量规范）",
+          "textbook_section": "§5.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t03.s1",
+            "u_linalg.u07.t03.s2",
+            "u_linalg.u07.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t04",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "不同特征值特征向量线性无关证明与同/异特征值线性组合边界",
+          "textbook_section": "§5.2",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t04.s1",
+            "u_linalg.u07.t04.s2",
+            "u_linalg.u07.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t05",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "相似矩阵定义 $P^{-1}AP=B$ 与六大相似不变量（必要非充分警示）",
+          "textbook_section": "§5.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t05.s1",
+            "u_linalg.u07.t05.s2",
+            "u_linalg.u07.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t06",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "相似对角化充要条件与构造可逆阵 $P$、$\\Lambda$（列次序严格对齐）",
+          "textbook_section": "§5.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t06.s1",
+            "u_linalg.u07.t06.s2",
+            "u_linalg.u07.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t07",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "重特征值几何重数 $n-r(\\lambda E-A)$ 判定可对角化与不可对角化缺陷阵",
+          "textbook_section": "§5.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t07.s1",
+            "u_linalg.u07.t07.s2",
+            "u_linalg.u07.t07.s3",
+            "u_linalg.u07.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t08",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "含参矩阵可对角化参数求解与边界反例设计",
+          "textbook_section": "§5.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t08.s1",
+            "u_linalg.u07.t08.s2",
+            "u_linalg.u07.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t09",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "实对称矩阵谱定理（特征值全实、不同特征值特征向量天然正交）",
+          "textbook_section": "§5.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t09.s1",
+            "u_linalg.u07.t09.s2",
+            "u_linalg.u07.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t10",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "实对称阵正交相似对角化 $Q^TAQ=\\Lambda$ 完整流程（含重根施密特）",
+          "textbook_section": "§5.4",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t10.s1",
+            "u_linalg.u07.t10.s2",
+            "u_linalg.u07.t10.s3",
+            "u_linalg.u07.t10.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t11",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "抽象矩阵特征值推演（$f(A), A^{-1}, A^*, P^{-1}AP, A^T$ 与秩 1 矩阵）",
+          "textbook_section": "§5.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t11.s1",
+            "u_linalg.u07.t11.s2",
+            "u_linalg.u07.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t12",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "利用相似对角化求矩阵高次幂 $A^k=P\\Lambda^k P^{-1}$ 与多项式 $f(A)$",
+          "textbook_section": "§5.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k7"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t12.s1",
+            "u_linalg.u07.t12.s2",
+            "u_linalg.u07.t12.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u07.t13",
+          "unit_id": "u_linalg.u07",
+          "title_zh": "逆问题（由特征值/特征向量反求原矩阵 $A$）与马尔可夫链稳态建模",
+          "textbook_section": "§5.3–5.4",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m7.k7"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u07.t13.s1",
+            "u_linalg.u07.t13.s2",
+            "u_linalg.u07.t13.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_linalg.u08",
+      "module_id": "u_linalg.u08",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 8,
+      "name_zh": "二次型、标准形、规范形与正定性",
+      "core_literacy_goals_zh": [
+        "熟练实现二次型多项式与唯一实对称矩阵 $A$（交叉项必除以 2）双向互转；精通正交变换法与拉格朗日配方法（含平方项与无平方项双路径）及初等合同变换法化二次型为标准形与唯一规范形；深刻理解惯性定理与合同矩阵充要条件；掌握正定、负定与半正定的全套等价判据（定义、特征值、顺序主子式、合同于 $E$、$A=D^TD$）及其在多元极值 Hessian 与二次曲面主轴化简中的应用"
+      ],
+      "prereq_units": [
+        "u_linalg.u01",
+        "u_linalg.u02",
+        "u_linalg.u03",
+        "u_linalg.u07"
+      ],
+      "successor_units": [
+        "u_linalg.u09",
+        "u_linalg.u10"
+      ],
+      "core_problem_models_zh": [
+        "① 交叉项除 2 写对称阵",
+        "② 正交变换法求 $x=Qy$ 与标准形（含已知标准形反求含参对称阵）",
+        "③ 拉格朗日配方法（含 $2x_1x_2$ 无平方项引入 $x_1=y_1+y_2,x_2=y_1-y_2$）并检验变换阵 $C$ 可逆",
+        "④ 规范形与正负惯性指数 $(p,q)$ 求法",
+        "⑤ 赫尔维茨顺序主子式求含参正定/负定范围（严格区分半正定需全主子式）",
+        "⑥ 约束最值瑞利商 $\\lambda_{\\min}\\le \\frac{x^TAx}{x^Tx}\\le\\lambda_{\\max}$ 与二次曲线主轴化简"
+      ],
+      "misconception_alerts": [
+        "ul_quad_form_offdiag_half",
+        "ul_quad_congruence_vs_sim",
+        "ul_pos_def_sylvester_err",
+        "ul_lagrange_no_sq_sub_miss",
+        "ul_lagrange_transform_singular",
+        "ul_neg_def_sylvester_sign_err",
+        "ul_semidef_leading_minor_trap"
+      ],
+      "mandatory_experiments": [
+        "调用 `linalg_quad_conic_axes_v1` 拖动 $a_{11},a_{12},a_{22}$，实时观察椭圆/双曲/退化等高线与正交旋转对齐主轴动画，对比一般合同缩放与刚体正交旋转"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_linalg.u08.t01.s1",
+          "u_linalg.u08.t01.s2",
+          "u_linalg.u08.t02.s1",
+          "u_linalg.u08.t03.s1",
+          "u_linalg.u08.t03.s2",
+          "u_linalg.u08.t04.s1",
+          "u_linalg.u08.t04.s2",
+          "u_linalg.u08.t05.s1",
+          "u_linalg.u08.t05.s2",
+          "u_linalg.u08.t07.s1",
+          "u_linalg.u08.t07.s2",
+          "u_linalg.u08.t07.s3",
+          "u_linalg.u08.t08.s1",
+          "u_linalg.u08.t08.s2",
+          "u_linalg.u08.t09.s1",
+          "u_linalg.u08.t09.s2"
+        ],
+        "B": [
+          "u_linalg.u08.t01.s3",
+          "u_linalg.u08.t02.s2",
+          "u_linalg.u08.t02.s3",
+          "u_linalg.u08.t03.s3",
+          "u_linalg.u08.t04.s3",
+          "u_linalg.u08.t04.s4",
+          "u_linalg.u08.t05.s3",
+          "u_linalg.u08.t06.s1",
+          "u_linalg.u08.t06.s2",
+          "u_linalg.u08.t07.s4",
+          "u_linalg.u08.t08.s3",
+          "u_linalg.u08.t09.s3",
+          "u_linalg.u08.t10.s1",
+          "u_linalg.u08.t10.s2",
+          "u_linalg.u08.t11.s1",
+          "u_linalg.u08.t11.s2",
+          "u_linalg.u08.t12.s1"
+        ],
+        "C": [
+          "u_linalg.u08.t06.s3",
+          "u_linalg.u08.t10.s3",
+          "u_linalg.u08.t11.s3",
+          "u_linalg.u08.t12.s2",
+          "u_linalg.u08.t12.s3"
+        ]
+      },
+      "recommended_hours": 4.8,
+      "lesson_splits": [
+        {
+          "topic_id": "u_linalg.u08.t01",
+          "title_zh": "二次型定义、实对称矩阵唯一表示（交叉项必除以 2）与二次型秩",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u08.t02",
+          "title_zh": "二次型矩阵双向互转与含参二次型秩判定",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u08.t03",
+          "title_zh": "可逆线性替换 $x=Cy$ 与矩阵合同关系 $B=C^TAC$ 本质",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u08.t04",
+          "title_zh": "正交变换法 $x=Qy$ 化二次型为标准形（同时相似与合同）",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u08.t05",
+          "title_zh": "拉格朗日配方法（含平方项）与可逆合同阵 $C$ 构造",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u08.t06",
+          "title_zh": "拉格朗日配方法（无平方项处理）与初等合同变换法",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u08.t07",
+          "title_zh": "惯性定理、正负惯性指数 $(p,q)$、规范形与实对称矩阵合同判别",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u08.t08",
+          "title_zh": "正定二次型定义与五大等价充要条件（特征值/惯性指数/合同于 $E$/$A=D^TD$）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u08.t09",
+          "title_zh": "赫尔维茨顺序主子式判据（$\\Delta_k>0$）与含参正定范围求解",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u08.t10",
+          "title_zh": "负定（交错变号）、半正定（全主子式 $\\ge 0$）与不定二次型系统区分",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u08.t11",
+          "title_zh": "单位球面约束最值（瑞利商 $\\lambda_{\\min}\\le x^TAx\\le\\lambda_{\\max}$）与二次曲面主轴化简",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u08.t12",
+          "title_zh": "二次型在多元函数极值 Hessian 矩阵二阶判定中的应用",
+          "est_minutes": 22,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_linalg.u08.t01",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "二次型定义、实对称矩阵唯一表示（交叉项必除以 2）与二次型秩",
+          "textbook_section": "§5.5",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t01.s1",
+            "u_linalg.u08.t01.s2",
+            "u_linalg.u08.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t02",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "二次型矩阵双向互转与含参二次型秩判定",
+          "textbook_section": "§5.5",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t02.s1",
+            "u_linalg.u08.t02.s2",
+            "u_linalg.u08.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t03",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "可逆线性替换 $x=Cy$ 与矩阵合同关系 $B=C^TAC$ 本质",
+          "textbook_section": "§5.5",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t03.s1",
+            "u_linalg.u08.t03.s2",
+            "u_linalg.u08.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t04",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "正交变换法 $x=Qy$ 化二次型为标准形（同时相似与合同）",
+          "textbook_section": "§5.5",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t04.s1",
+            "u_linalg.u08.t04.s2",
+            "u_linalg.u08.t04.s3",
+            "u_linalg.u08.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t05",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "拉格朗日配方法（含平方项）与可逆合同阵 $C$ 构造",
+          "textbook_section": "§5.6",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t05.s1",
+            "u_linalg.u08.t05.s2",
+            "u_linalg.u08.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t06",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "拉格朗日配方法（无平方项处理）与初等合同变换法",
+          "textbook_section": "§5.6",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t06.s1",
+            "u_linalg.u08.t06.s2",
+            "u_linalg.u08.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t07",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "惯性定理、正负惯性指数 $(p,q)$、规范形与实对称矩阵合同判别",
+          "textbook_section": "§5.6",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t07.s1",
+            "u_linalg.u08.t07.s2",
+            "u_linalg.u08.t07.s3",
+            "u_linalg.u08.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t08",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "正定二次型定义与五大等价充要条件（特征值/惯性指数/合同于 $E$/$A=D^TD$）",
+          "textbook_section": "§5.7",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t08.s1",
+            "u_linalg.u08.t08.s2",
+            "u_linalg.u08.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t09",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "赫尔维茨顺序主子式判据（$\\Delta_k>0$）与含参正定范围求解",
+          "textbook_section": "§5.7",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t09.s1",
+            "u_linalg.u08.t09.s2",
+            "u_linalg.u08.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t10",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "负定（交错变号）、半正定（全主子式 $\\ge 0$）与不定二次型系统区分",
+          "textbook_section": "§5.7",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t10.s1",
+            "u_linalg.u08.t10.s2",
+            "u_linalg.u08.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t11",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "单位球面约束最值（瑞利商 $\\lambda_{\\min}\\le x^TAx\\le\\lambda_{\\max}$）与二次曲面主轴化简",
+          "textbook_section": "§5.5–5.7",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t11.s1",
+            "u_linalg.u08.t11.s2",
+            "u_linalg.u08.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u08.t12",
+          "unit_id": "u_linalg.u08",
+          "title_zh": "二次型在多元函数极值 Hessian 矩阵二阶判定中的应用",
+          "textbook_section": "§5.7（软联高数）",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u08.t12.s1",
+            "u_linalg.u08.t12.s2",
+            "u_linalg.u08.t12.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_linalg.u09",
+      "module_id": "u_linalg.u09",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 9,
+      "name_zh": "等价/相似/合同三关系与可逆十等价命题网",
+      "core_literacy_goals_zh": [
+        "将前 8 单元所有分散定理编织为两张终极结构图——「三大矩阵关系蕴含与不变量判别矩阵」与「$n$ 阶方阵可逆 10 大等价命题网」；彻底根除“等价/相似/合同混为一谈”“特征值相同即相似”“相似必合同（非对称反例）”“把可逆等价链误用于长方阵”等最顽固的概念顽疾；具备综合求解考研级含参三关系判定与抽象矩阵谱分解大题的能力"
+      ],
+      "prereq_units": [
+        "u_linalg.u01",
+        "u_linalg.u02",
+        "u_linalg.u03",
+        "u_linalg.u05",
+        "u_linalg.u07",
+        "u_linalg.u08"
+      ],
+      "successor_units": [
+        "u_linalg.u10"
+      ],
+      "core_problem_models_zh": [
+        "① 给定具体/含参 $A,B$ 一站式判定等价、相似、合同与正交相似四真值",
+        "② 构造反例（相似不合同的非对称阵、合同不相似的对称阵、特征值相同不相似的 Jordan 块）",
+        "③ 可逆 10 等价命题跨章推导（如由 $A^2+A-2E=O$ 链式推出 $|A|$、特征值、秩、$Ax=0$ 解与 $A^TA$ 正定性）",
+        "④ $A^TA$ 与 $AA^T$ 秩、非零特征值与正定性全对比",
+        "⑤ 实对称阵谱分解 $A=\\sum\\lambda_i q_iq_i^T$ 与双二次型同时合同对角化（C 级）"
+      ],
+      "misconception_alerts": [
+        "ul_equiv_implies_sim_converse",
+        "ul_sim_implies_congruent_nonsym",
+        "ul_congruence_preserves_eigval_err",
+        "ul_invertible_chain_non_square",
+        "ul_ata_rank_posdef_mix",
+        "ul_orthog_sim_symmetric_only"
+      ],
+      "mandatory_experiments": [
+        "组合调用 `linalg_four_subspaces_v1`（等价/秩与四空间维度不变量）、`linalg_eigen_power_iter_v1`（相似不变特征方向结构）与 `linalg_quad_conic_axes_v1`（合同正负惯性符号），同屏对比三大矩阵关系的几何差异"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_linalg.u09.t01.s1",
+          "u_linalg.u09.t01.s2",
+          "u_linalg.u09.t02.s1",
+          "u_linalg.u09.t02.s2",
+          "u_linalg.u09.t03.s1",
+          "u_linalg.u09.t03.s2",
+          "u_linalg.u09.t03.s3",
+          "u_linalg.u09.t05.s1",
+          "u_linalg.u09.t05.s2"
+        ],
+        "B": [
+          "u_linalg.u09.t01.s3",
+          "u_linalg.u09.t02.s3",
+          "u_linalg.u09.t03.s4",
+          "u_linalg.u09.t04.s1",
+          "u_linalg.u09.t04.s2",
+          "u_linalg.u09.t06.s1",
+          "u_linalg.u09.t06.s2",
+          "u_linalg.u09.t06.s3",
+          "u_linalg.u09.t07.s1"
+        ],
+        "C": [
+          "u_linalg.u09.t04.s3",
+          "u_linalg.u09.t05.s3",
+          "u_linalg.u09.t07.s2",
+          "u_linalg.u09.t07.s3"
+        ]
+      },
+      "recommended_hours": 2.8,
+      "lesson_splits": [
+        {
+          "topic_id": "u_linalg.u09.t01",
+          "title_zh": "$n$ 阶方阵可逆 10 大等价命题全景网（U01–U08 螺旋贯通）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u09.t02",
+          "title_zh": "等价、相似、合同与正交相似四关系不变量对照矩阵",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u09.t03",
+          "title_zh": "具体与含参矩阵三关系一站式综合判别流程",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u09.t04",
+          "title_zh": "三关系经典反例库构造（相似不合同 / 合同不相似 / 等价不相似）",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u09.t05",
+          "title_zh": "抽象矩阵综合推导（多项式方程→可逆性→秩→特征值→正定性链）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u09.t06",
+          "title_zh": "$A^TA$ 与 $AA^T$ 深度对账（秩、非零特征值、半正定/正定与投影）",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u09.t07",
+          "title_zh": "考研压轴专题：同时相似对角化与双二次型同时合同对角化",
+          "est_minutes": 22,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_linalg.u09.t01",
+          "unit_id": "u_linalg.u09",
+          "title_zh": "$n$ 阶方阵可逆 10 大等价命题全景网（U01–U08 螺旋贯通）",
+          "textbook_section": "跨章总汇",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u09.t01.s1",
+            "u_linalg.u09.t01.s2",
+            "u_linalg.u09.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u09.t02",
+          "unit_id": "u_linalg.u09",
+          "title_zh": "等价、相似、合同与正交相似四关系不变量对照矩阵",
+          "textbook_section": "跨章总汇",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u09.t02.s1",
+            "u_linalg.u09.t02.s2",
+            "u_linalg.u09.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u09.t03",
+          "unit_id": "u_linalg.u09",
+          "title_zh": "具体与含参矩阵三关系一站式综合判别流程",
+          "textbook_section": "跨章总汇",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u09.t03.s1",
+            "u_linalg.u09.t03.s2",
+            "u_linalg.u09.t03.s3",
+            "u_linalg.u09.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u09.t04",
+          "unit_id": "u_linalg.u09",
+          "title_zh": "三关系经典反例库构造（相似不合同 / 合同不相似 / 等价不相似）",
+          "textbook_section": "跨章总汇",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u09.t04.s1",
+            "u_linalg.u09.t04.s2",
+            "u_linalg.u09.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u09.t05",
+          "unit_id": "u_linalg.u09",
+          "title_zh": "抽象矩阵综合推导（多项式方程→可逆性→秩→特征值→正定性链）",
+          "textbook_section": "跨章总汇",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u09.t05.s1",
+            "u_linalg.u09.t05.s2",
+            "u_linalg.u09.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u09.t06",
+          "unit_id": "u_linalg.u09",
+          "title_zh": "$A^TA$ 与 $AA^T$ 深度对账（秩、非零特征值、半正定/正定与投影）",
+          "textbook_section": "跨章总汇",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u09.t06.s1",
+            "u_linalg.u09.t06.s2",
+            "u_linalg.u09.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u09.t07",
+          "unit_id": "u_linalg.u09",
+          "title_zh": "考研压轴专题：同时相似对角化与双二次型同时合同对角化",
+          "textbook_section": "跨章压轴",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u09.t07.s1",
+            "u_linalg.u09.t07.s2",
+            "u_linalg.u09.t07.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_linalg.u10",
+      "module_id": "u_linalg.u10",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 10,
+      "name_zh": "抽象线性空间、线性变换与 SVD 现代拓展",
+      "core_literacy_goals_zh": [
+        "实现从具体坐标数组 $\\mathbb{R}^n$ 到一般公理化线性空间（多项式空间 $P_n[x]$、矩阵空间 $M_{m\\times n}$、函数空间）的认知跃迁；理解“选定基后任意线性变换与矩阵同构”；掌握核与值域维数公式及不同基下矩阵相似本质 $B=P^{-1}AP$；建立现代工科与机器学习皇冠工具 SVD 奇异值分解 $A=U\\Sigma V^T$ 的几何直觉、$A^TA$ 手算构造与低秩截断逼近（PCA/图像压缩直觉）"
+      ],
+      "prereq_units": [
+        "u_linalg.u02",
+        "u_linalg.u04",
+        "u_linalg.u05",
+        "u_linalg.u06",
+        "u_linalg.u07",
+        "u_linalg.u08",
+        "u_linalg.u09"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "① 子空间三步快检（零元/加法/数乘）与非标准运算空间公理反例",
+        "② 多项式空间 $P_n[x]$（维数 $n+1$）与矩阵空间基坐标及同构映射",
+        "③ 求微分/投影/反射/转置线性变换在指定基下的矩阵表示",
+        "④ $\\dim\\ker(T)+\\dim\\mathrm{Im}(T)=n$ 与幂零变换 $\\ker(T)=\\mathrm{Im}(T)$ 非直和反例",
+        "⑤ 不变子空间与分块上三角化",
+        "⑥ 2×2 / 2×3 矩阵手算 SVD（$A^TA$ 特征分解 → 奇异值 $\\sigma_i$ → $u_i=Av_i/\\sigma_i$ → 补全正交基）与 Eckart-Young 低秩逼近误差直觉"
+      ],
+      "misconception_alerts": [
+        "ul_subspace_zero_closure",
+        "ul_poly_space_dim_deg_off1",
+        "ul_lin_map_affine_shift_trap",
+        "ul_lin_map_mat_col_vs_row",
+        "ul_lin_map_diff_basis_sim_dir",
+        "ul_ker_im_direct_sum_assume",
+        "ul_svd_singular_vs_eigval",
+        "ul_svd_uv_same_basis_err"
+      ],
+      "mandatory_experiments": [
+        "调用 `linalg_transform_det_v1` SVD 三步动画模式，可视化单位圆经 $V^T$ 旋转 → $\\Sigma$ 沿坐标轴缩放成椭圆（半轴长 $\\sigma_1,\\sigma_2$）→ $U$ 旋转至目标方向"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_linalg.u10.t01.s1",
+          "u_linalg.u10.t04.s1",
+          "u_linalg.u10.t05.s1",
+          "u_linalg.u10.t05.s2"
+        ],
+        "B": [
+          "u_linalg.u10.t01.s2",
+          "u_linalg.u10.t02.s1",
+          "u_linalg.u10.t02.s2",
+          "u_linalg.u10.t02.s3",
+          "u_linalg.u10.t03.s1",
+          "u_linalg.u10.t03.s2",
+          "u_linalg.u10.t03.s3",
+          "u_linalg.u10.t04.s2",
+          "u_linalg.u10.t04.s3",
+          "u_linalg.u10.t05.s3",
+          "u_linalg.u10.t06.s1",
+          "u_linalg.u10.t06.s2",
+          "u_linalg.u10.t07.s1",
+          "u_linalg.u10.t07.s2",
+          "u_linalg.u10.t08.s1"
+        ],
+        "C": [
+          "u_linalg.u10.t01.s3",
+          "u_linalg.u10.t06.s3",
+          "u_linalg.u10.t07.s3",
+          "u_linalg.u10.t08.s2",
+          "u_linalg.u10.t08.s3",
+          "u_linalg.u10.t09.s1",
+          "u_linalg.u10.t09.s2",
+          "u_linalg.u10.t09.s3",
+          "u_linalg.u10.t10.s1",
+          "u_linalg.u10.t10.s2",
+          "u_linalg.u10.t10.s3",
+          "u_linalg.u10.t11.s1",
+          "u_linalg.u10.t11.s2",
+          "u_linalg.u10.t11.s3"
+        ]
+      },
+      "recommended_hours": 4.0667,
+      "lesson_splits": [
+        {
+          "topic_id": "u_linalg.u10.t01",
+          "title_zh": "线性空间八条公理与子空间三步快检法（零元/加法/数乘）",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u10.t02",
+          "title_zh": "多项式空间 $P_n[x]$、矩阵空间 $M_{m\\times n}$ 与非标准运算空间辨析",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u10.t03",
+          "title_zh": "抽象线性空间的维数、基、坐标与同构 $V \\cong \\mathbb{R}^n$",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u10.t04",
+          "title_zh": "线性变换定义（区分仿射平移）与常见几何/微分算子",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u10.t05",
+          "title_zh": "线性变换在指定基下的矩阵表示 $T(\\alpha_1,\\dots,\\alpha_n)=(\\alpha_1,\\dots,\\alpha_n)A$",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_linalg.u10.t06",
+          "title_zh": "核空间 $\\ker(T)$ 与值域 $\\mathrm{Im}(T)$ 维数公式及非直和反例",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u10.t07",
+          "title_zh": "同一线性变换在不同基下矩阵的相似关系 $B=P^{-1}AP$ 几何统一",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u10.t08",
+          "title_zh": "不变子空间、特征子空间与分块上三角化几何直觉",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_linalg.u10.t09",
+          "title_zh": "SVD 奇异值分解几何直觉：任意矩阵 = 旋转 × 拉伸 × 旋转",
+          "est_minutes": 22,
+          "tier": "C"
+        },
+        {
+          "topic_id": "u_linalg.u10.t10",
+          "title_zh": "SVD 代数构造手算：由 $A^TA$ 谱分解求 $\\sigma_i, V, U$（$2\\times 2 / 2\\times 3$）",
+          "est_minutes": 22,
+          "tier": "C"
+        },
+        {
+          "topic_id": "u_linalg.u10.t11",
+          "title_zh": "SVD 秩-1 展开、低秩逼近（Eckart-Young）与 PCA/图像压缩直觉",
+          "est_minutes": 22,
+          "tier": "C"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_linalg.u10.t01",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "线性空间八条公理与子空间三步快检法（零元/加法/数乘）",
+          "textbook_section": "§6.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m6.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u10.t01.s1",
+            "u_linalg.u10.t01.s2",
+            "u_linalg.u10.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u10.t02",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "多项式空间 $P_n[x]$、矩阵空间 $M_{m\\times n}$ 与非标准运算空间辨析",
+          "textbook_section": "§6.1",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m6.k1"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u10.t02.s1",
+            "u_linalg.u10.t02.s2",
+            "u_linalg.u10.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u10.t03",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "抽象线性空间的维数、基、坐标与同构 $V \\cong \\mathbb{R}^n$",
+          "textbook_section": "§6.2–6.3",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m6.k2"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u10.t03.s1",
+            "u_linalg.u10.t03.s2",
+            "u_linalg.u10.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u10.t04",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "线性变换定义（区分仿射平移）与常见几何/微分算子",
+          "textbook_section": "§6.4",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m6.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u10.t04.s1",
+            "u_linalg.u10.t04.s2",
+            "u_linalg.u10.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u10.t05",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "线性变换在指定基下的矩阵表示 $T(\\alpha_1,\\dots,\\alpha_n)=(\\alpha_1,\\dots,\\alpha_n)A$",
+          "textbook_section": "§6.5",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m6.k3"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u10.t05.s1",
+            "u_linalg.u10.t05.s2",
+            "u_linalg.u10.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u10.t06",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "核空间 $\\ker(T)$ 与值域 $\\mathrm{Im}(T)$ 维数公式及非直和反例",
+          "textbook_section": "§6.4",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m6.k4"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u10.t06.s1",
+            "u_linalg.u10.t06.s2",
+            "u_linalg.u10.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u10.t07",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "同一线性变换在不同基下矩阵的相似关系 $B=P^{-1}AP$ 几何统一",
+          "textbook_section": "§6.5",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u10.t07.s1",
+            "u_linalg.u10.t07.s2",
+            "u_linalg.u10.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u10.t08",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "不变子空间、特征子空间与分块上三角化几何直觉",
+          "textbook_section": "§6.5（拓展）",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_linalg.m6.k6"
+          ],
+          "sub_kc_ids": [
+            "u_linalg.u10.t08.s1",
+            "u_linalg.u10.t08.s2",
+            "u_linalg.u10.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u10.t09",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "SVD 奇异值分解几何直觉：任意矩阵 = 旋转 × 拉伸 × 旋转",
+          "textbook_section": "Strang SVD",
+          "est_minutes": 22,
+          "tier": "C",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u10.t09.s1",
+            "u_linalg.u10.t09.s2",
+            "u_linalg.u10.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u10.t10",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "SVD 代数构造手算：由 $A^TA$ 谱分解求 $\\sigma_i, V, U$（$2\\times 2 / 2\\times 3$）",
+          "textbook_section": "Strang SVD",
+          "est_minutes": 22,
+          "tier": "C",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u10.t10.s1",
+            "u_linalg.u10.t10.s2",
+            "u_linalg.u10.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_linalg.u10.t11",
+          "unit_id": "u_linalg.u10",
+          "title_zh": "SVD 秩-1 展开、低秩逼近（Eckart-Young）与 PCA/图像压缩直觉",
+          "textbook_section": "Strang SVD",
+          "est_minutes": 22,
+          "tier": "C",
+          "kaoyan_tracks": [
+            "ENG"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_linalg.u10.t11.s1",
+            "u_linalg.u10.t11.s2",
+            "u_linalg.u10.t11.s3"
+          ]
+        }
+      ]
+    }
+  ]
+}

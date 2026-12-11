@@ -1,0 +1,200 @@
+{
+  "complete_with_private_and_duplicate": {
+    "id": "PLsampleCourseA",
+    "title": "示例课程",
+    "items": [
+      {
+        "position": 1,
+        "id": "aaaaaaaaaaa",
+        "title": "第一讲",
+        "available": true,
+        "unavailable_reason": null,
+        "duplicate_of": null
+      },
+      {
+        "position": 2,
+        "id": "ddddddddddd",
+        "title": "[Private video]",
+        "available": false,
+        "unavailable_reason": "private",
+        "duplicate_of": null
+      },
+      {
+        "position": 3,
+        "id": "aaaaaaaaaaa",
+        "title": "第一讲 · 再看",
+        "available": true,
+        "unavailable_reason": null,
+        "duplicate_of": 1
+      }
+    ],
+    "complete": true,
+    "expected": 3,
+    "checked": 1700000000.0,
+    "reason": null,
+    "status": "complete",
+    "source": "selected",
+    "received": 3,
+    "membership_confirmed": true,
+    "stale": false,
+    "candidates": []
+  },
+  "only_first_page": {
+    "id": "PLsampleCourseA",
+    "title": "示例课程",
+    "items": [
+      {
+        "position": 1,
+        "id": "aaaaaaaaaaa",
+        "title": "第一讲",
+        "available": true,
+        "unavailable_reason": null,
+        "duplicate_of": null
+      }
+    ],
+    "complete": false,
+    "expected": 3,
+    "checked": 1700000000.0,
+    "reason": "pagination_interrupted",
+    "status": "partial",
+    "source": "selected",
+    "received": 1,
+    "membership_confirmed": false,
+    "stale": false,
+    "candidates": []
+  },
+  "unknown_total": {
+    "id": "PLsampleCourseA",
+    "title": "示例课程",
+    "items": [
+      {
+        "position": 1,
+        "id": "aaaaaaaaaaa",
+        "title": "第一讲",
+        "available": true,
+        "unavailable_reason": null,
+        "duplicate_of": null
+      },
+      {
+        "position": 2,
+        "id": "ddddddddddd",
+        "title": "[Private video]",
+        "available": false,
+        "unavailable_reason": "private",
+        "duplicate_of": null
+      },
+      {
+        "position": 3,
+        "id": "aaaaaaaaaaa",
+        "title": "第一讲 · 再看",
+        "available": true,
+        "unavailable_reason": null,
+        "duplicate_of": 1
+      }
+    ],
+    "complete": false,
+    "expected": null,
+    "checked": 1700000000.0,
+    "reason": "total_unknown",
+    "status": "partial",
+    "source": "selected",
+    "received": 3,
+    "membership_confirmed": true,
+    "stale": false,
+    "candidates": []
+  },
+  "cached_when_source_failed": {
+    "id": "PLsampleCourseA",
+    "title": "示例课程",
+    "items": [
+      {
+        "position": 1,
+        "id": "aaaaaaaaaaa",
+        "title": "第一讲",
+        "available": true,
+        "unavailable_reason": null,
+        "duplicate_of": null
+      },
+      {
+        "position": 2,
+        "id": "ddddddddddd",
+        "title": "[Private video]",
+        "available": false,
+        "unavailable_reason": "private",
+        "duplicate_of": null
+      },
+      {
+        "position": 3,
+        "id": "aaaaaaaaaaa",
+        "title": "第一讲 · 再看",
+        "available": true,
+        "unavailable_reason": null,
+        "duplicate_of": 1
+      }
+    ],
+    "complete": true,
+    "expected": 3,
+    "checked": 1700000000.0,
+    "reason": "source_unavailable",
+    "status": "stale",
+    "source": "saved",
+    "received": 3,
+    "membership_confirmed": true,
+    "stale": true,
+    "candidates": []
+  },
+  "choose_course": {
+    "id": "",
+    "title": "",
+    "items": [],
+    "complete": false,
+    "expected": null,
+    "checked": 0.0,
+    "reason": null,
+    "status": "ambiguous",
+    "source": "none",
+    "received": 0,
+    "membership_confirmed": false,
+    "stale": false,
+    "candidates": [
+      {
+        "id": "PLsampleCourseA",
+        "title": "课程 A"
+      },
+      {
+        "id": "PLsampleCourseB",
+        "title": "课程 B"
+      }
+    ]
+  },
+  "no_known_course": {
+    "id": "",
+    "title": "",
+    "items": [],
+    "complete": false,
+    "expected": null,
+    "checked": 0.0,
+    "reason": null,
+    "status": "needs_playlist",
+    "source": "none",
+    "received": 0,
+    "membership_confirmed": false,
+    "stale": false,
+    "candidates": []
+  },
+  "source_unreachable": {
+    "id": "PLsampleCourseA",
+    "title": "",
+    "items": [],
+    "complete": false,
+    "expected": null,
+    "checked": 1700000000.0,
+    "reason": "source_unavailable",
+    "status": "unavailable",
+    "source": "selected",
+    "received": 0,
+    "membership_confirmed": false,
+    "stale": false,
+    "candidates": []
+  }
+}

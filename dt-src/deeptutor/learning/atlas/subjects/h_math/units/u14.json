@@ -1,0 +1,1708 @@
+{
+  "unit_id": "h_math.u14",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_math.u14.t01.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t01",
+      "name_zh": "分类“独立完成互斥相加”与分步“缺一不可连续相乘”本质界定与防重漏准则",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k1"
+      ],
+      "misconception_codes": [
+        "hm_counting_overlap_or_omit",
+        "hm_empty_set_omitted",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"mu":-1.86}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t01.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t01",
+      "name_zh": "组数（首位不为 0）、路径选法与先分类后分步混合计数标准求解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k1"
+      ],
+      "misconception_codes": [
+        "hm_counting_overlap_or_omit",
+        "domain_boundary_omitted",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.86}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t01.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t01",
+      "name_zh": "区域相邻不同色涂色问题（按同色/异色核心分叉点分类计数）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_counting_overlap_or_omit",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t02.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t02",
+      "name_zh": "排列（有序 $A_n^m$）vs 组合（无序 $C_n^m$）核心判别及组合数互补/帕斯卡性质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_comb_perm_order_err",
+        "hm_counting_overlap_or_omit",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"mu":-0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t02.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t02",
+      "name_zh": "有限制排列五大经典法：特殊优先、捆绑法（乘内部排列）、插空法与定序消序",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k2"
+      ],
+      "misconception_codes": [
+        "hm_comb_perm_order_err",
+        "hm_counting_overlap_or_omit",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3,"mu":-1.86}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t02.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t02",
+      "name_zh": "“先选后排”混合排队问题及间接剔除法（总方案减去非法方案防重复减）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_counting_overlap_or_omit",
+        "hm_comb_perm_order_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":2,"mu":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t03.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t03",
+      "name_zh": "辨析“不同元素分给不同/相同盒子”与“相同元素分给不同盒子”四大分配模型",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_comb_perm_order_err",
+        "hm_stars_bars_zero_bound",
+        "hm_counting_overlap_or_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":60,"mu":0.2,"sigma":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t03.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t03",
+      "name_zh": "部分/完全平均分组必除 $k!$ 消重及“先分组再分配”求解名额/志愿者分配",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k2"
+      ],
+      "misconception_codes": [
+        "hm_comb_perm_order_err",
+        "hm_counting_overlap_or_omit",
+        "hm_stars_bars_zero_bound"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":1,"mu":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t03.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t03",
+      "name_zh": "隔板法求正整数解个数 $C_{n-1}^{k-1}$ 及“允许空盒/至少 $m$ 个”先借球/先发球转化",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_stars_bars_zero_bound",
+        "hm_comb_perm_order_err",
+        "hm_counting_overlap_or_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3,"mu":-1.79}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t04.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t04",
+      "name_zh": "严格区分“二项式系数 $C_n^r$”与“该项的系数”（含正负常数因子）及通项下标 $T_{r+1}$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_binom_coeff_vs_term",
+        "formula_misapplied",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"mu":-1.79}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t04.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t04",
+      "name_zh": "利用通项 $T_{r+1}=C_n^r a^{n-r}b^r$ 求常数项、指定幂次项系数及两式乘积展开指定项",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k3"
+      ],
+      "misconception_codes": [
+        "hm_binom_coeff_vs_term",
+        "hm_counting_overlap_or_omit",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.79}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t04.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t04",
+      "name_zh": "赋值法（令 $x=1, x=-1, x=0$）求各项系数和/奇偶项系数和/绝对值系数和与整除余数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k3"
+      ],
+      "misconception_codes": [
+        "hm_binom_coeff_vs_term",
+        "hm_abs_neg_branch_drop",
+        "hm_counting_overlap_or_omit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3,"mu":-1.72}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t04.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t04",
+      "name_zh": "三项式展开 $(a+b+c)^n$ 组合选取法与系数最大项不等式组（与二项式系数最大项辨析）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_binom_coeff_vs_term",
+        "hm_comb_perm_order_err",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_counting_binom_coeff"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t05.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t05",
+      "name_zh": "条件概率缩减样本空间本质 $P(B\\mid A)=\\frac{P(AB)}{P(A)}=\\frac{n(AB)}{n(A)}$（禁混淆 $P(B\\mid A)$ 与 $P(A\\mid B)$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t09.s1",
+        "h_math.u14.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_cond_prob_swap_given",
+        "hm_mutually_excl_vs_indep",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"mu":-1.72}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t05.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t05",
+      "name_zh": "缩小样本空间法与定义公式法求条件概率及链式乘法公式解不放回抽签公平性",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k6"
+      ],
+      "misconception_codes": [
+        "hm_cond_prob_swap_given",
+        "hm_mutually_excl_vs_indep",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.72}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t05.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t05",
+      "name_zh": "结合排列组合计数的复杂古典概型（摸球、分组分配与条件限定概率）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t05.s2",
+        "h_math.u14.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_comb_perm_order_err",
+        "hm_cond_prob_swap_given",
+        "hm_classical_prob_not_equiprob"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.65}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t06.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t06",
+      "name_zh": "样本空间完备事件组（两两互斥且并集为 $\\Omega$）与全概率“由因推果”树状结构",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_total_prob_partition_gap",
+        "hm_cond_prob_swap_given",
+        "hm_prob_union_double_count"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"k_sigma":2,"mu":-1.86}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t06.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t06",
+      "name_zh": "全概率公式多分支加权求和与贝叶斯公式“由果溯因”后验概率精确计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m10.k6"
+      ],
+      "misconception_codes": [
+        "hm_total_prob_partition_gap",
+        "hm_cond_prob_swap_given",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.58}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t06.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t06",
+      "name_zh": "贝叶斯医疗检测假阳性/假阴性决策与多台机床次品溯源建模分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_cond_prob_swap_given",
+        "hm_total_prob_partition_gap",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"mu":-0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t07.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t07",
+      "name_zh": "随机变量实值映射本质与分布列两大硬性质（$p_i\\ge 0$ 且 $\\sum p_i=1$）及两点分布",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_rv_pmf_sum_not_one",
+        "domain_boundary_omitted",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"mu":-1.65}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t07.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t07",
+      "name_zh": "列举 $X$ 全部可能取值（严防漏 $X=0$）、逐项算概率、制表并回验 $\\sum p_i=1$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t07.s1",
+        "h_math.u14.t02.s1",
+        "h_math.u08.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_rv_pmf_sum_not_one",
+        "hm_counting_overlap_or_omit",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.51}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t07.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t07",
+      "name_zh": "由分布列归一性反求未知常数 $c$ 及求复合区间事件 $P(\\lvert X-a\\rvert \\le b)$ 概率",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t07.s2",
+        "h_math.u14.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_rv_pmf_sum_not_one",
+        "hm_ineq_endpt_eq_err",
+        "hm_abs_neg_branch_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":1,"mu":-1.93}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t08.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t08",
+      "name_zh": "均值 $E(X)$ 长期平均含义、方差 $D(X)=E(X^2)-[E(X)]^2$ 与线性变换 $D(aX+b)=a^2D(X)$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t07.s2",
+        "h_math.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_rv_var_linear_no_sq",
+        "hm_rv_pmf_sum_not_one",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"mu":-1.58}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t08.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t08",
+      "name_zh": "由分布列规范计算 $E(X), D(X)$ 及收益函数 $Y=aX+b$ 期望方差比较决策",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_rv_var_linear_no_sq",
+        "hm_rv_pmf_sum_not_one",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":2,"mu":-1.93}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t08.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t08",
+      "name_zh": "结合均值（收益高低）与方差（风险波动）在商业保险/抽奖/竞赛方案中作优化决策",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_rv_var_linear_no_sq",
+        "hm_rv_pmf_sum_not_one",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"mu":-1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t09.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t09",
+      "name_zh": "二项分布（独立重复/放回/大总体近似）vs 超几何分布（有限总体不放回）精准判型",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t08.s1",
+        "h_math.u14.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_binom_vs_hypergeom_mix",
+        "hm_rv_pmf_sum_not_one",
+        "hm_mutually_excl_vs_indep"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":50,"sigma":1.55}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t09.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t09",
+      "name_zh": "二项分布概率 $C_n^k p^k(1-p)^{n-k}$、期望 $np$、方差 $np(1-p)$ 及超几何期望 $n\\frac{M}{N}$ 计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_binom_vs_hypergeom_mix",
+        "hm_rv_var_linear_no_sq",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":1,"mu":-1.86}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t09.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t09",
+      "name_zh": "二项分布概率最大点（解 $P(X=k)\\ge P(X=k\\pm 1)$ 得 $(n+1)p$ 判据）与混合抽样大题",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t09.s2",
+        "h_math.u12.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_binom_vs_hypergeom_mix",
+        "hm_seq_mono_discrete_vs_cont",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.44}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t09.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t09",
+      "name_zh": "混采核酸/分组检验最优组大小 $k$ 期望检测次数导数极值建模（高考经典）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t09.s2",
+        "h_math.u13.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_binom_vs_hypergeom_mix",
+        "hm_rv_var_linear_no_sq",
+        "hm_deriv_sign_not_checked"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"k_sigma":3}
+      },
+      "template_quality": "generic"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t10.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t10",
+      "name_zh": "正态密度曲线钟形对称轴 $x=\\mu$、胖瘦由 $\\sigma$ 决定及 $N(\\mu,\\sigma^2)$ 第二参数是方差 $\\sigma^2$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t08.s1",
+        "h_math.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_normal_sigma_sq_confuse",
+        "hm_hist_height_as_freq",
+        "hm_rv_var_linear_no_sq"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"normal","k_sigma":1,"mu":0.0,"sigma":1.0,"p_pct":68}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t10.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t10",
+      "name_zh": "利用曲线对称性与 $3\\sigma$ 原则（$0.6827 / 0.9545 / 0.9973$）精确切分单/双侧区间概率",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_normal_sigma_sq_confuse",
+        "hm_ineq_endpt_eq_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"normal","k_sigma":1,"mu":0.0,"sigma":1.5,"p_pct":27}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t10.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t10",
+      "name_zh": "正态分布+二项分布嵌套质检模型（先用 $3\\sigma$ 判单件达标率 $p$，再对 $n$ 件用 $B(n,p)$ 求期望）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t10.s2",
+        "h_math.u14.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_normal_sigma_sq_confuse",
+        "hm_binom_vs_hypergeom_mix",
+        "hm_rv_var_linear_no_sq"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"normal","k_sigma":1,"mu":0.5,"sigma":1.4,"p_pct":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t11.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t11",
+      "name_zh": "相关关系 vs 函数确定性关系区分、散点图正负相关判读及 $\\lvert r\\rvert \\le 1$ 线性强弱边界",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_corr_r_causality_or_range_err",
+        "converse_confusion",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":60,"mu":-2.0,"k_sigma":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t11.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t11",
+      "name_zh": "运用样本相关系数公式 $r=\\frac{\\sum(x_i-\\bar{x})(y_i-\\bar{y})}{\\sqrt{\\sum(x_i-\\bar{x})^2\\sum(y_i-\\bar{y})^2}}$ 精确计算与比较两模型线性度",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_corr_r_causality_or_range_err",
+        "formula_misapplied",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.37}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t11.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t11",
+      "name_zh": "剔除明显异常离群点前后样本相关系数 $\\lvert r\\rvert$ 变化方向定性定量分析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_corr_r_causality_or_range_err",
+        "sign_inversion",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":60,"mu":0.2,"k_sigma":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t12.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t12",
+      "name_zh": "最小二乘思想、回归直线必过样本中心 $(\\bar{x},\\bar{y})$、残差图均匀带宽与决定系数 $R^2$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_reg_r_chi2_interpret_err",
+        "sign_inversion",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":60,"mu":-2.0,"k_sigma":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t12.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t12",
+      "name_zh": "规范求解经验回归方程 $\\hat{y}=\\hat{b}x+\\hat{a}$（利用 $\\hat{a}=\\bar{y}-\\hat{b}\\bar{x}$）并进行预报与残差计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_reg_r_chi2_interpret_err",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":2,"mu":-1.86}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t12.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t12",
+      "name_zh": "非线性模型（$y=c e^{dx}, y=a+b\\ln x, y=c x^d$）取对数/换元化为线性回归拟合与择优建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t12.s2",
+        "h_math.u03.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_reg_r_chi2_interpret_err",
+        "hm_log_sum_as_prod_err",
+        "hm_exp_base_mono_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"mu":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t13.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t13",
+      "name_zh": "独立性检验零假设 $H_0$ 思想、$2\\times 2$ 列联表等高条形图直观与显著性水平 $\\alpha$ 含义（破“因果/概率误读”）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t11.s1",
+        "h_math.u08.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_reg_r_chi2_interpret_err",
+        "converse_confusion",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":60,"mu":-1.93,"k_sigma":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t13.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t13",
+      "name_zh": "补全 $2\\times 2$ 列联表、套用 $\\chi^2=\\frac{n(ad-bc)^2}{(a+b)(c+d)(a+c)(b+d)}$ 并对照临界值表规范判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t13.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_reg_r_chi2_interpret_err",
+        "formula_misapplied",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":0.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t13.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t13",
+      "name_zh": "抽样调查列联表与条件频率估计融合决策（区分样本推断与总体必然结论）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t13.s2",
+        "h_math.u14.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_reg_r_chi2_interpret_err",
+        "hm_cond_prob_swap_given",
+        "hm_stratified_sample_ratio"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"k_sigma":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t14.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t14",
+      "name_zh": "新高考压轴：由全概率公式建立状态转移概率递推方程 $P_{n+1}=p P_n + q$ 并构造辅助等比求通项",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t06.s2",
+        "h_math.u12.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_total_prob_partition_gap",
+        "hm_seq_recur_const_shift_err",
+        "hm_cond_prob_swap_given"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":2,"mu":-1.79}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t14.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t14",
+      "name_zh": "概率递推（马尔可夫链/随机游走/传染或博弈停止）与数列通项、导数最值融合压轴建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t14.s1",
+        "h_math.u13.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_total_prob_partition_gap",
+        "hm_seq_recur_const_shift_err",
+        "hm_rv_pmf_sum_not_one"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"k_sigma":2,"mu":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u14.t14.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u14",
+      "topic_id": "h_math.u14.t14",
+      "name_zh": "统计决策压轴综合：从原始调查表完成独立性检验→条件频率→二项/超几何收益期望最优决策",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u14.t13.s2",
+        "h_math.u14.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_reg_r_chi2_interpret_err",
+        "hm_binom_vs_hypergeom_mix",
+        "hm_rv_var_linear_no_sq"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_prob_dist_stats_reg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_normal_hist_v1",
+        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"k_sigma":3,"mu":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+const {contextBridge,ipcRenderer}=require('electron');
+
+const visibilityListeners = new Set();
+let hiddenSince = 0;
+
+function normalizeVisibilityPayload(payload) {
+  const rawState = typeof payload === 'string' ? payload : payload && payload.state;
+  if (rawState !== 'hidden' && rawState !== 'visible') return null;
+  if (rawState === 'hidden') {
+    if (!hiddenSince) hiddenSince = Date.now();
+    return Object.freeze({ state: 'hidden', hiddenDurationMs: 0, cleanupHint: false });
+  }
+  const measuredHiddenMs =
+    payload && typeof payload.hiddenDurationMs === 'number' && Number.isFinite(payload.hiddenDurationMs)
+      ? Math.max(0, payload.hiddenDurationMs)
+      : (hiddenSince > 0 ? Math.max(0, Date.now() - hiddenSince) : 0);
+  hiddenSince = 0;
+  const detail = {
+    state: 'visible',
+    hiddenDurationMs: measuredHiddenMs,
+    cleanupHint: measuredHiddenMs > 30000,
+  };
+  if (payload && typeof payload.reopenDurationMs === 'number' && Number.isFinite(payload.reopenDurationMs)) {
+    detail.reopenDurationMs = Math.max(0, payload.reopenDurationMs);
+  }
+  return Object.freeze(detail);
+}
+
+ipcRenderer.on('desktop:visibility', (_event, payload) => {
+  if (process.isMainFrame === false) return;
+  const detail = normalizeVisibilityPayload(payload);
+  if (!detail) return;
+  try {
+    if (typeof window !== 'undefined' && typeof CustomEvent === 'function' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('lucern:desktop-visibility', { detail: { ...detail } }));
+    }
+  } catch {}
+  for (const listener of [...visibilityListeners]) {
+    try {
+      listener(detail);
+    } catch {}
+  }
+});
+
+contextBridge.exposeInMainWorld('learningBrowser',Object.freeze({
+  command:(action,payload)=>ipcRenderer.invoke('learning-browser:command',action,payload),
+  onLesson:callback=>{const handler=(_event,url)=>callback(url);ipcRenderer.on('learning-browser:lesson',handler);return()=>ipcRenderer.removeListener('learning-browser:lesson',handler);},
+  onState:callback=>{const handler=(_event,state)=>callback(state);ipcRenderer.on('learning-browser:state',handler);return()=>ipcRenderer.removeListener('learning-browser:state',handler);},
+  onShortcut:callback=>{const handler=(_event,payload)=>callback(payload);ipcRenderer.on('learning-browser:shortcut',handler);return()=>ipcRenderer.removeListener('learning-browser:shortcut',handler);},
+  onEvent:callback=>{const handler=(_event,payload)=>callback(payload);ipcRenderer.on('learning-browser:event',handler);return()=>ipcRenderer.removeListener('learning-browser:event',handler);},
+}));
+contextBridge.exposeInMainWorld('deeptutorDesktop',Object.freeze({
+  vaultStatus:()=>ipcRenderer.invoke('desktop:vault-status'),
+  vaultUnlock:input=>ipcRenderer.invoke('desktop:vault-unlock',input),
+  vaultSetupPassphrase:input=>ipcRenderer.invoke('desktop:vault-setup-passphrase',input),
+  vaultReset:input=>ipcRenderer.invoke('desktop:vault-reset',input),
+  onNavigateHistory:callback=>{if(typeof callback!=='function')return()=>{};const handler=(_event,direction)=>callback(direction);ipcRenderer.on('desktop:nav-history',handler);return()=>ipcRenderer.removeListener('desktop:nav-history',handler);},
+  onVisibilityChange:callback=>{if(typeof callback!=='function')return()=>{};const entry=detail=>callback(detail);visibilityListeners.add(entry);return()=>{visibilityListeners.delete(entry);};},
+  onSetupHandoff:callback=>{if(typeof callback!=='function')return()=>{};const handler=(_event,uri)=>{if(typeof uri==='string')callback(uri);};ipcRenderer.on('desktop:setup-handoff',handler);return()=>ipcRenderer.removeListener('desktop:setup-handoff',handler);},
+  consumePendingSetupLink:()=>ipcRenderer.invoke('desktop:consume-setup-handoff'),
+  readClipboardKeyCandidate:()=>ipcRenderer.invoke('desktop:read-clipboard-key-candidate'),
+}));
+contextBridge.exposeInMainWorld('desktop',Object.freeze({
+  platform:process.platform,
+  exportDiagnostics:options=>ipcRenderer.invoke('desktop:export-diagnostics',options),
+  vaultUnlock:input=>ipcRenderer.invoke('desktop:vault-unlock',input),
+  backup:(action,ticket,profile)=>ipcRenderer.invoke('desktop:backup',action,ticket,profile),
+  pickDirectory:title=>ipcRenderer.invoke('desktop:pick-directory',title),
+  pickFile:options=>ipcRenderer.invoke('desktop:pick-file',options),
+}));
+
+
+const DEFAULT_SETTLING_SELECTOR =
+  '[data-workspace-gate-pending="true"], [data-llm-setup-pending="true"], [data-onboarding-loading="true"], [data-onboarding-chrome-pending="true"]';
+
+// Observe the real document in the isolated preload world. Images or fonts may
+// still be loading when a user can already act on a visible learning control.
+ipcRenderer.on('desktop:observe-content', (_event, id, selector, settlingSelector) => {
+  if (!process.isMainFrame || typeof id !== 'string' || typeof selector !== 'string') return;
+  const activeSettlingSelector =
+    typeof settlingSelector === 'string' && settlingSelector.trim()
+      ? settlingSelector
+      : DEFAULT_SETTLING_SELECTOR;
+  let scheduled = false;
+  let lastCapture = -Infinity;
+  const settling = () => Boolean(document.querySelector && document.querySelector(activeSettlingSelector));
+  const usable = () => !document.hidden && !settling() && [...document.querySelectorAll(selector)].find(element => {
+    const style = getComputedStyle(element);
+    if (style.visibility !== 'visible' || style.opacity === '0') return false;
+    const bounds = element.getBoundingClientRect();
+    const x = (Math.max(0, bounds.left) + Math.min(innerWidth, bounds.right)) / 2;
+    const y = (Math.max(0, bounds.top) + Math.min(innerHeight, bounds.bottom)) / 2;
+    return element.contains(document.elementFromPoint(x, y)) && bounds.width > 0 && bounds.height > 0 && bounds.right > 0 && bounds.bottom > 0 &&
+      bounds.left < innerWidth && bounds.top < innerHeight && !element.disabled && !element.readOnly &&
+      !element.closest('[inert], [aria-hidden="true"]');
+  });
+  const check = () => {
+    const control = usable();
+    if (!control) return;
+    // The first compositor surface can be empty while the onboarding wizard
+    // replaces the navigation. Refresh the actual visible control until painted.
+    if (performance.now() - lastCapture >= 160) {
+      lastCapture = performance.now();
+      const rect = control.getBoundingClientRect();
+      const x = Math.max(0, Math.floor(rect.x));
+      const y = Math.max(0, Math.floor(rect.y));
+      const width = Math.min(256, Math.floor(Math.min(innerWidth, rect.right) - x));
+      const height = Math.min(96, Math.floor(Math.min(innerHeight, rect.bottom) - y));
+      if (width > 0 && height > 0) ipcRenderer.send('desktop:visible-control', id, { x, y, width, height });
+    }
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      scheduled = false;
+      if (!usable()) return;
+      stop();
+      ipcRenderer.send('desktop:usable-frame', id);
+    }));
+  };
+  const observer = new MutationObserver(check);
+  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+  document.addEventListener('visibilitychange', check);
+  const retry = setInterval(check, 180);
+  const timer = setTimeout(stop, 15000);
+  function stop() {
+    clearTimeout(timer);
+    clearInterval(retry);
+    observer.disconnect();
+    document.removeEventListener('visibilitychange', check);
+    ipcRenderer.removeListener('desktop:end-content-observation', end);
+  }
+  function end(_event, nonce) { if (nonce === id) stop(); }
+  ipcRenderer.on('desktop:end-content-observation', end);
+  check();
+});

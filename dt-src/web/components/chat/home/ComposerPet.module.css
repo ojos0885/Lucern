@@ -1,0 +1,63 @@
+/* Positioned out of normal flow so the tooltip host never inserts a phantom
+   line box above the composer card. */
+.perchHost {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* The owl's feet sit on the composer's top border, inside the flat run of the
+   16px corner radius so it never hangs over the curve. */
+.perch {
+  position: absolute;
+  right: 56px;
+  bottom: calc(100% - 2px);
+  z-index: 2;
+  display: block;
+  width: 75px;
+  height: 66px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transform-origin: 50% 100%;
+  transition: transform var(--dt-duration-short) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.perch[data-state="carried"] {
+  cursor: grabbing;
+}
+
+.perch:not([data-state="carried"]):active {
+  transform: scale(0.96, 0.94);
+}
+
+.sprite {
+  display: block;
+  overflow: visible;
+  image-rendering: pixelated;
+}
+
+/* Sleep glyphs and thinking dots follow the theme ink. */
+.ink {
+  fill: #9c8b78;
+}
+
+:global(.dark) .ink {
+  fill: #d8c9b4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perch {
+    transition: none;
+  }
+
+  .perch:not([data-state="carried"]):active {
+    transform: none;
+  }
+}

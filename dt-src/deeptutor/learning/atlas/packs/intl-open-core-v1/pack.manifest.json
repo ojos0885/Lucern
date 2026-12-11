@@ -1,0 +1,58 @@
+{
+  "schema_version": "lucern.curriculum_pack.v1",
+  "pack_id": "intl-open-core-v1",
+  "pack_version": "1.0.0",
+  "title": "Lucern International Open-Core STEM Pack",
+  "description": "Cleanroom Apache-2.0 open-core bilingual curriculum pack covering AP Calculus BC, AP Physics C, MIT Linear Algebra, and MIT Probability & Statistics, plus original Master Craft Pattern exemplars.",
+  "distribution_tier": "open_core",
+  "license_spdx": "Apache-2.0",
+  "license_provenance_path": "LICENSE_PROVENANCE.json",
+  "sha256sums_path": "SHA256SUMS.json",
+  "subjects_root": ".",
+  "banks_root": ".",
+  "subjects": [
+    {
+      "subject_id": "intl_ap_calc_bc",
+      "title_zh": "AP 微积分 BC",
+      "title_en": "AP Calculus BC",
+      "grade_band": "intl",
+      "offline_pack_path": "../../offline_packs/international_bilingual/intl_ap_calc_bc.jsonl.gz",
+      "license": "Apache-2.0"
+    },
+    {
+      "subject_id": "intl_ap_phys_c",
+      "title_zh": "AP 物理 C",
+      "title_en": "AP Physics C",
+      "grade_band": "intl",
+      "offline_pack_path": "../../offline_packs/international_bilingual/intl_ap_phys_c.jsonl.gz",
+      "license": "Apache-2.0"
+    },
+    {
+      "subject_id": "intl_mit_linalg",
+      "title_zh": "MIT 线性代数",
+      "title_en": "MIT Linear Algebra",
+      "grade_band": "intl",
+      "offline_pack_path": "../../offline_packs/international_bilingual/intl_mit_linalg.jsonl.gz",
+      "license": "Apache-2.0"
+    },
+    {
+      "subject_id": "intl_mit_prob",
+      "title_zh": "MIT 概率论",
+      "title_en": "MIT Probability",
+      "grade_band": "intl",
+      "offline_pack_path": "../../offline_packs/international_bilingual/intl_mit_prob.jsonl.gz",
+      "license": "Apache-2.0"
+    }
+  ],
+  "bridges": {
+    "edge_count": 0
+  },
+  "offline_assets": {
+    "international_bilingual_dir": "../../offline_packs/international_bilingual"
+  },
+  "craft_patterns": [
+    "../../master_craft_patterns/README.md",
+    "../../master_craft_patterns/u_calc/u_calc_craft_sample_01.json",
+    "../../master_craft_patterns/j_math/j_math_craft_sample_01.json"
+  ]
+}

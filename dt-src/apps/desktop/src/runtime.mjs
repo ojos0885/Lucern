@@ -1,0 +1,473 @@
+import { randomUUID } from 'node:crypto';
+import { request } from 'node:http';
+import { setTimeout as delay } from 'node:timers/promises';
+import { EventEmitter } from 'node:events';
+import { access, cp, mkdir, readFile, rm, symlink, realpath, readdir, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import path from 'node:path';
+import { maintenanceRequest } from './backup-host.mjs';
+import { CrashLoopBreaker } from './crash-breaker.mjs';
+import { registerLogSecret } from './log-redactor.mjs';
+import { withoutVaultEnv } from './vault-kek.mjs';
+import { validateConfig } from './config.mjs';
+import { ProcessGroup, availablePort, closeProbeAgent, waitReady, probe } from './processes.mjs';
+import { WINDOWS, runtimePath } from './platform.mjs';
+
+const SKIP = new Set(['node_modules', 'dist', 'out', 'coverage', 'playwright-report', 'test-results', '.git']);
+
+export async function stageBundledWeb(source, cachePath, backendURL, authEnabled) {
+  // This build uses same-origin browser requests and a server-side API origin.
+  // It can run in its installed directory without copying or patching the UI.
+  try {
+    if ((await readFile(path.join(source, '.desktop-relative-api'), 'utf8')).trim() === '1') return source;
+  } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  const target = path.join(cachePath, 'web');
+  const marker = JSON.stringify({ source, backendURL, authEnabled });
+  try {
+    if (await readFile(path.join(target, '.desktop-config'), 'utf8') === marker) return target;
+  } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  await rm(target, { recursive: true, force: true });
+  await cp(source, target, { recursive: true });
+  async function patch(file) {
+    if (!/\.(js|json|html|txt)$/.test(file)) return;
+    const text = await readFile(file, 'utf8');
+    const updated = text.replaceAll('__NEXT_PUBLIC_API_BASE_PLACEHOLDER__', backendURL)
+      .replaceAll('__NEXT_PUBLIC_AUTH_ENABLED_PLACEHOLDER__', authEnabled);
+    if (updated !== text) await writeFile(file, updated);
+  }
+  async function walk(folder) {
+    for (const entry of await readdir(folder, { withFileTypes: true })) {
+      const filename = path.join(folder, entry.name);
+      if (entry.isDirectory()) await walk(filename);
+      else if (entry.isFile()) await patch(filename);
+    }
+  }
+  await walk(path.join(target, '.next'));
+  await patch(path.join(target, 'server.js'));
+  await writeFile(path.join(target, '.desktop-config'), marker);
+  return target;
+}
+
+export async function stageWeb(sourcePath, cachePath) {
+  const source = path.join(sourcePath, 'web');
+  const target = path.join(cachePath, 'web');
+  await rm(target, { recursive: true, force: true });
+  await mkdir(cachePath, { recursive: true });
+  await cp(source, target, {
+    recursive: true,
+    filter: file => {
+      const relative = path.relative(source, file);
+      return !relative.split(path.sep).some(name => SKIP.has(name) || name.startsWith('.next')
+        || name.startsWith('.env') || name.endsWith('.tsbuildinfo') || name.startsWith('tsconfig.deeptutor-'));
+    },
+  });
+  await symlink(path.join(source, 'node_modules'), path.join(target, 'node_modules'), WINDOWS ? 'junction' : 'dir');
+  // Next's version display reads this sibling file. It is a disposable runtime cache.
+  await mkdir(path.join(cachePath, 'deeptutor'), { recursive: true });
+  await cp(path.join(sourcePath, 'deeptutor', '__version__.py'), path.join(cachePath, 'deeptutor', '__version__.py'));
+  return target;
+}
+
+function settlementStatus(port, instance) {
+  return new Promise(resolve => {
+    const req = request({
+      host: '127.0.0.1', port, path: '/health/desktop-settlement',
+      headers: { 'X-DeepTutor-Instance': instance }, signal: AbortSignal.timeout(500),
+    }, res => { res.resume(); resolve(res.statusCode); });
+    req.on('error', () => resolve(null));
+    req.end();
+  });
+}
+
+function mergeLoopbackNoProxy(existing) {
+  const entries = String(existing || '')
+    .split(',')
+    .map(item => item.trim())
+    .filter(Boolean);
+  for (const host of ['127.0.0.1', 'localhost', '::1']) {
+    if (!entries.some(item => item.toLowerCase() === host)) entries.push(host);
+  }
+  return entries.join(',');
+}
+
+export function resolveBundledFrontendNodeOptions(existing = '') {
+  const trimmed = String(existing || '').trim();
+  if (/(?:^|\s)--max-old-space-size(?:=|\s|$)/.test(trimmed)) {
+    return trimmed;
+  }
+  return trimmed ? `${trimmed} --max-old-space-size=384` : '--max-old-space-size=384';
+}
+
+export class SourceRuntime extends EventEmitter {
+  constructor({ log = () => {} } = {}) {
+    super();
+    this.group = new ProcessGroup(log);
+    this.controller = new AbortController();
+    this.state = { protocolVersion: 1, phase: 'idle' };
+    this.suspended = false;
+    this.suspendedAt = 0;
+    this.resumeGraceUntil = 0;
+    this.restartingChild = false;
+    this.backendBreaker = new CrashLoopBreaker({
+      windowMs: 180_000,
+      maxFailures: 4,
+      backoffsMs: [1000, 2000, 5000, 10000],
+      fastExitMs: 10_000,
+      maxConsecutiveFastExits: 2,
+    });
+    this.frontendBreaker = new CrashLoopBreaker({
+      windowMs: 180_000,
+      maxFailures: 4,
+      backoffsMs: [1000, 2000, 5000],
+      fastExitMs: 10_000,
+      maxConsecutiveFastExits: 2,
+    });
+  }
+
+  _sendPowerEvent(payload) {
+    if (!this.settlement || !this.group.alive(this.backend)) return;
+    const { port, instance } = this.settlement;
+    void fetch(`http://127.0.0.1:${port}/internal/maintenance/power-event`, {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(1200),
+      headers: { 'Content-Type': 'application/json', 'X-DeepTutor-Instance': instance },
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+  }
+
+  onPowerSuspend() {
+    this.suspended = true;
+    this.suspendedAt = Date.now();
+    this.misses = 0;
+    this._sendPowerEvent({ state: 'suspend' });
+  }
+
+  onTrayBackground() {
+    this._sendPowerEvent({ state: 'tray_background' });
+  }
+
+  onTrayForeground() {
+    this._sendPowerEvent({ state: 'foreground' });
+  }
+
+  onPowerResume() {
+    const sleepDurationMs = this.suspendedAt ? Math.max(0, Date.now() - this.suspendedAt) : 0;
+    this.suspended = false;
+    this.suspendedAt = 0;
+    this.misses = 0;
+    this.resumeGraceUntil = Date.now() + 30000;
+    if (this.state.phase === 'ready' && this.backend && !this.group.alive(this.backend)) {
+      void this._recoverChild('backend');
+      return;
+    }
+    if (this.settlement) {
+      void maintenanceRequest(this.settlement, 'power-event', {
+        state: 'resume',
+        sleep_duration_ms: sleepDurationMs,
+      }).catch(() => {});
+    }
+  }
+
+  update(state) { this.state = { ...this.state, ...state }; this.emit('status', this.state); }
+
+  async start(input, cachePath, vaultBootstrap, launchOptions = {}) {
+    const config = validateConfig(input);
+    this.config = config;
+    this.cachePath = cachePath;
+    this.launchOptions = launchOptions || {};
+    this.group.jobPython = config.pythonPath;
+    this.update({ phase: 'starting', step: 'checking', mode: config.mode });
+    try {
+      if (config.mode === 'attach') {
+        await waitReady(config.url, { timeout: 10000, signal: this.controller.signal });
+        this.update({ phase: 'ready', step: 'attached', url: config.url, owned: false });
+        return;
+      }
+      for (const file of [config.pythonPath, config.nodePath]) await access(file, constants.X_OK);
+      const desktopServer = config.mode === 'bundled' && await access(path.join(config.sourcePath, 'deeptutor/api/desktop_server.py'))
+        .then(() => true, error => { if (error.code === 'ENOENT') return false; throw error; });
+      if (!desktopServer) {
+        await access(path.join(config.sourcePath, 'deeptutor_cli', 'main.py'));
+      }
+      if (config.mode === 'source') await access(path.join(config.sourcePath, 'web', 'node_modules', 'next', 'dist', 'bin', 'next'));
+      else await access(path.join(config.webPath, 'server.js'));
+      await mkdir(config.runtimeHome, { recursive: true, mode: 0o700 });
+      validateConfig({ ...config, sourcePath: await realpath(config.sourcePath), runtimeHome: await realpath(config.runtimeHome) });
+      const isolated = process.env.OPEN_DEEPTUTOR_ISOLATED === '1' && process.env.OPEN_DEEPTUTOR_TEST_HOME;
+      const backendPort = await availablePort(isolated ? 0 : 18801);
+      const frontendPort = await availablePort(isolated ? 0 : 18802, new Set([backendPort]));
+      const backendURL = `http://127.0.0.1:${backendPort}`;
+      const url = `http://127.0.0.1:${frontendPort}`;
+      const instance = randomUUID();
+      registerLogSecret(instance);
+      const noProxy = mergeLoopbackNoProxy(process.env.NO_PROXY || process.env.no_proxy);
+      const env = {
+        ...withoutVaultEnv(process.env),
+        NO_PROXY: noProxy,
+        no_proxy: noProxy,
+        PATH: runtimePath(config.nodePath, config.pythonPath),
+        PYTHONPATH: config.sourcePath,
+        PYTHONUNBUFFERED: '1',
+        PYTHONDONTWRITEBYTECODE: '1',
+        // Windows pipes otherwise use the legacy code page. Initialization
+        // prints the data path, which can contain names outside that encoding.
+        PYTHONUTF8: '1',
+        PYTHONIOENCODING: 'utf-8',
+        DEEPTUTOR_HOME: config.runtimeHome,
+        DEEPTUTOR_SUPERVISOR_PID: String(process.pid),
+        DEEPTUTOR_DESKTOP_LAZY_ROUTERS: process.env.DEEPTUTOR_DESKTOP_LAZY_ROUTERS ?? '1',
+        BACKEND_PORT: String(backendPort), FRONTEND_PORT: String(frontendPort),
+        ...(process.platform === 'linux'
+          ? {
+              MALLOC_ARENA_MAX: process.env.MALLOC_ARENA_MAX ?? '2',
+              MALLOC_TRIM_THRESHOLD_: process.env.MALLOC_TRIM_THRESHOLD_ ?? '131072',
+            }
+          : {}),
+      };
+      // A source adapter never hands environment mutation to the core's updater.
+      delete env.DEEPTUTOR_LAUNCHER_PID;
+      delete env.ELECTRON_RUN_AS_NODE;
+      delete env.PYTHONHOME;
+      const startupZipPresent = config.mode === 'bundled'
+        ? await access(path.join(config.sourcePath, 'deeptutor', '_desktop_startup.zip')).then(() => true, () => false)
+        : false;
+      const authFile = path.join(config.runtimeHome, 'data/user/settings/auth.json');
+      // Older bundles and new homes still get their full initialization before
+      // we derive the frontend auth policy. The server repairs defaults on every start.
+      let auth = desktopServer ? await readFile(authFile, 'utf8').catch(error => {
+        if (error.code === 'ENOENT') return null;
+        throw error;
+      }) : null;
+      if (auth === null) {
+        const initialize = desktopServer ? ['-m', 'deeptutor.api.desktop_server', '--initialize']
+          : ['-m', 'deeptutor_cli.main', 'init', '--non-interactive', '--home', config.runtimeHome];
+        await this.group.run(config.pythonPath, initialize, { cwd: config.runtimeHome, env });
+        auth = await readFile(authFile, 'utf8').catch(error => {
+          if (error.code === 'ENOENT') return '{}';
+          throw error;
+        });
+      }
+      auth = JSON.parse(auth);
+      const authEnabled = String(Boolean(auth.enabled));
+      Object.assign(env, {
+        AUTH_ENABLED: authEnabled, NEXT_PUBLIC_AUTH_ENABLED: authEnabled,
+        DEEPTUTOR_AUTH_ENABLED: authEnabled, DEEPTUTOR_API_BASE_URL: backendURL,
+        NEXT_PUBLIC_API_BASE_EXTERNAL: backendURL, NEXT_PUBLIC_API_BASE: backendURL,
+      });
+      this.controller.signal.throwIfAborted();
+      this.update({ step: 'startingCore', ...(config.mode === 'bundled' ? { startupZipPresent } : {}) });
+      let stdinFrame;
+      if (vaultBootstrap) {
+        stdinFrame = Buffer.from(JSON.stringify(vaultBootstrap.frame) + '\n');
+        delete vaultBootstrap.frame.kek_b64;
+        if (stdinFrame.length > 4096) { stdinFrame.fill(0); throw new Error('Invalid vault bootstrap.'); }
+      }
+      this.backendLaunchSpec = {
+        args: desktopServer
+          ? ['-m', 'deeptutor.api.desktop_server', String(backendPort)]
+          : ['-m', 'deeptutor_cli.main', 'serve', '--host', '127.0.0.1', '--port', String(backendPort)],
+        backendURL,
+        env: {
+          ...env,
+          DEEPTUTOR_DESKTOP_INSTANCE: instance,
+          ...(vaultBootstrap ? { DEEPTUTOR_VAULT_STDIN: '1', LUCERN_VAULT_PATH: vaultBootstrap.file } : {}),
+          ...(desktopServer ? { DEEPTUTOR_DESKTOP_WARM_AFTER_HOME: '1' } : {}),
+          ...(this.launchOptions.preflightDone ? { DEEPTUTOR_PREFLIGHT_DONE: '1' } : {}),
+          ...(this.launchOptions.readonlySchema ? { DEEPTUTOR_READONLY_SCHEMA_MODE: '1' } : {}),
+          ...(Array.isArray(this.launchOptions.cloudSyncPaths) && this.launchOptions.cloudSyncPaths.length
+            ? { LUCERN_CLOUD_SYNC_PATHS: JSON.stringify(this.launchOptions.cloudSyncPaths) }
+            : {}),
+        },
+      };
+      this.backendBreaker.markStarted();
+      this.backend = this.group.spawn(config.pythonPath, this.backendLaunchSpec.args, {
+        cwd: config.runtimeHome,
+        stdinFrame,
+        env: this.backendLaunchSpec.env,
+      });
+      if (desktopServer) this.warmup = { port: backendPort, instance };
+      this.settlement = { port: backendPort, instance };
+      // The packaged root redirects to /chat. Let Next apply its normal session
+      // policy directly at that route. Older bundles retain their own landing page.
+      const hasChat = config.mode === 'bundled' && await access(path.join(config.webPath, '.next/server/app/chat.html'))
+        .then(() => true, () => false);
+      const entryURL = hasChat ? url + '/chat' : url;
+      this.update({ step: 'preparingUi', url, backendURL, entryURL });
+      const webPath = config.mode === 'bundled'
+        ? await stageBundledWeb(config.webPath, cachePath, backendURL, authEnabled)
+        : await stageWeb(config.sourcePath, cachePath);
+      this.controller.signal.throwIfAborted();
+      if (config.mode === 'source') await this.group.run(config.nodePath, [path.join(webPath, 'scripts/copy-pdfjs-assets.mjs')], { cwd: webPath, env });
+      this.update({ step: 'openingSpace' });
+      const cacheHook = path.join(config.sourcePath, 'scripts/desktop-node-cache.cjs');
+      const managedWeb = config.mode === 'bundled' && await access(cacheHook).then(() => true, () => false);
+      const frontendArgs = config.mode === 'bundled' ? [
+        ...(managedWeb ? ['--require', cacheHook] : []), path.join(webPath, 'server.js'),
+      ] : [path.join(webPath, 'scripts/dev.mjs'), '--webpack', '--hostname', '127.0.0.1', '--port', String(frontendPort)];
+      this.frontendLaunchSpec = {
+        args: frontendArgs,
+        cwd: webPath,
+        entryURL,
+        env: {
+          ...env,
+          PORT: String(frontendPort),
+          HOSTNAME: '127.0.0.1',
+          ...(config.mode === 'bundled' ? { NODE_OPTIONS: resolveBundledFrontendNodeOptions(env.NODE_OPTIONS) } : {}),
+          ...(managedWeb ? { NODE_COMPILE_CACHE: path.join(cachePath, 'node-bytecode') } : {}),
+          DEEPTUTOR_NEXT_DIST_DIR: '.next',
+          DEEPTUTOR_NEXT_TSCONFIG: 'tsconfig.json',
+          NEXT_TELEMETRY_DISABLED: '1',
+        },
+      };
+      this.frontendBreaker.markStarted();
+      this.frontend = this.group.spawn(config.nodePath, this.frontendLaunchSpec.args, {
+        cwd: this.frontendLaunchSpec.cwd,
+        env: this.frontendLaunchSpec.env,
+      });
+      const alive = () => this.group.alive(this.frontend) && this.group.alive(this.backend);
+      await Promise.all([
+        waitReady(backendURL + '/health/ready', { signal: this.controller.signal, alive }).then(() => this.emit('backend-ready')),
+        waitReady(entryURL, { signal: this.controller.signal, timeout: 240000, alive }),
+      ]);
+      const versionFile = await readFile(path.join(config.sourcePath, 'deeptutor/__version__.py'), 'utf8');
+      const coreVersion = /__version__\s*=\s*['"]([^'"]+)/.exec(versionFile)?.[1] ?? 'dev';
+      this.update({ phase: 'ready', step: 'ready', coreVersion, url, owned: true });
+      this._watchChild('backend', this.backend);
+      this._watchChild('frontend', this.frontend);
+      this.monitor = setInterval(async () => {
+        if (this.checking || this.restartingChild || this.state.phase !== 'ready') return;
+        if (this.suspended || Date.now() < this.resumeGraceUntil) return;
+        if (!this.group.alive(this.backend)) {
+          await this._recoverChild('backend');
+          return;
+        }
+        this.checking = true;
+        try {
+          const healthy = await probe(`${backendURL}/health/ready`);
+          this.misses = healthy ? 0 : (this.misses ?? 0) + 1;
+          if (healthy) {
+            this.backendBreaker.checkHealthyReset();
+            this.frontendBreaker.checkHealthyReset();
+          }
+          // R73 P0-4 / ADR-A2 §6.2: Tolerate 6x5s (30s) pauses before tiered backend recovery.
+          if (this.misses >= 6 && this.state.phase === 'ready') {
+            this.misses = 0;
+            this.group.signal(this.backend, 'SIGTERM');
+            await this._recoverChild('backend');
+          }
+        } finally { this.checking = false; }
+      }, 5000);
+    } catch (error) {
+      if (this.state.phase !== 'stopping' && this.state.phase !== 'stopped') await this.fail(error);
+    }
+  }
+
+  _watchChild(role, child) {
+    child.done.then(() => {
+      if (this.state.phase !== 'ready' || this.restartingChild) return;
+      if ((role === 'backend' && this.backend !== child) || (role === 'frontend' && this.frontend !== child)) return;
+      void this._recoverChild(role);
+    });
+  }
+
+  async _recoverChild(role) {
+    if (this.restartingChild || this.state.phase !== 'ready') return;
+    const breaker = role === 'backend' ? this.backendBreaker : this.frontendBreaker;
+    const decision = breaker.recordFailure();
+    if (!decision.allowRestart) {
+      await this.fail(new Error(`The core ${role} process tripped its crash-loop breaker. Restart or roll back the core.`));
+      return;
+    }
+    this.restartingChild = true;
+    try {
+      this.group.log(`Recovering ${role} process after ${decision.delayMs}ms backoff (attempt ${decision.failuresInWindow})\n`);
+      await delay(decision.delayMs, undefined, { signal: this.controller.signal });
+      if (this.state.phase !== 'ready') return;
+      if (role === 'backend' && this.backendLaunchSpec) {
+        const restartEnv = { ...this.backendLaunchSpec.env };
+        // On independent restart, stdin vault bootstrap is not replayed; backend falls back to locked/keychain unlock.
+        delete restartEnv.DEEPTUTOR_VAULT_STDIN;
+        breaker.markStarted();
+        this.backend = this.group.spawn(this.config.pythonPath, this.backendLaunchSpec.args, {
+          cwd: this.config.runtimeHome,
+          env: restartEnv,
+        });
+        await waitReady(this.backendLaunchSpec.backendURL + '/health/ready', {
+          signal: this.controller.signal,
+          alive: () => this.group.alive(this.backend),
+          timeout: 60000,
+        });
+        this._watchChild('backend', this.backend);
+        this.emit('backend-ready');
+      } else if (role === 'frontend' && this.frontendLaunchSpec) {
+        breaker.markStarted();
+        this.frontend = this.group.spawn(this.config.nodePath, this.frontendLaunchSpec.args, {
+          cwd: this.frontendLaunchSpec.cwd,
+          env: this.frontendLaunchSpec.env,
+        });
+        await waitReady(this.frontendLaunchSpec.entryURL, {
+          signal: this.controller.signal,
+          alive: () => this.group.alive(this.frontend),
+          timeout: 120000,
+        });
+        this._watchChild('frontend', this.frontend);
+      }
+    } catch (error) {
+      if (this.state.phase === 'ready') {
+        await this.fail(error instanceof Error ? error : new Error(String(error)));
+      }
+    } finally {
+      this.restartingChild = false;
+    }
+  }
+
+  async fail(error) {
+    clearInterval(this.monitor);
+    this.update({ phase: 'error', step: null, message: error.message });
+    await this.group.stop();
+  }
+
+  async contentReady() {
+    const owned = this.warmup;
+    if (!owned || this.state.phase !== 'ready') return;
+    this.warmup = undefined;
+    try {
+      const response = await fetch(`http://127.0.0.1:${owned.port}/health/desktop-home-ready`, {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+        headers: { 'x-deeptutor-instance': owned.instance },
+      });
+      if (!response.ok) this.group.log(`Background retrieval returned HTTP ${response.status}\n`);
+    } catch { this.group.log('Could not schedule background retrieval\n'); }
+  }
+
+  async stop() {
+    if (this.state.phase === 'stopped') return;
+    clearInterval(this.monitor);
+    this.update({ phase: 'stopping', step: 'stopping' });
+    this.controller.abort();
+    if (this.settlement && this.group.alive(this.backend)) {
+      const { port, instance } = this.settlement;
+      const deadline = Date.now() + 23000;
+      let status = await settlementStatus(port, instance);
+      if (status === 202) {
+        while ((status === 202 || status === null) && Date.now() < deadline && this.group.alive(this.backend)) {
+          await delay(120);
+          status = await settlementStatus(port, instance);
+        }
+      }
+    }
+    if (this.settlement) {
+      const {port, instance} = this.settlement;
+      const shutdown = await fetch('http://127.0.0.1:' + port + '/internal/maintenance/shutdown', {
+        method:'POST', redirect:'error', headers:{'X-DeepTutor-Instance':instance},
+        signal:AbortSignal.timeout(1500),
+      }).catch(() => {});
+      const deadline = Date.now() + 8000;
+      while (shutdown?.status === 202 && this.backend && this.group.alive(this.backend) && Date.now() < deadline) await delay(100);
+    }
+    await this.group.stop();
+    closeProbeAgent();
+    this.update({ phase: 'stopped', step: 'stopped' });
+  }
+}

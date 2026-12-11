@@ -1,0 +1,678 @@
+import React from "react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { initI18n } from "@/i18n/init";
+import phase1En from "@/locales/en/app.json";
+import { StepScaffoldCard } from "@/components/space/learning/StepScaffoldCard";
+import type {
+  StepHintRequest,
+  StepHintResponse,
+  StepScaffoldSessionResponse,
+  StepSubmitRequest,
+  StepSubmitResponse,
+} from "@/lib/learning-api";
+
+beforeAll(() => {
+  const i18n = initI18n("en");
+  i18n.addResourceBundle("en", "app", phase1En, true, true);
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+const INTERNAL_TERM_RE =
+  /\b(KST|BKT|FSRS|CBM|L0|L1|L2|univ_stem|sub_kc_id|dedicated_verified|m0_foundation_gaps|jm_linear_sign_flip)\b/;
+
+function makeL1Session(
+  overrides: Partial<StepScaffoldSessionResponse> = {},
+): StepScaffoldSessionResponse {
+  return {
+    session_id: "sess_l1_001",
+    path_id: "path_j_math",
+    problem_id: "prob_001",
+    atlas_kc_id: "j_math.u03.t01.s01",
+    subject_id: "j_math",
+    unit_id: "u03",
+    kc_name_zh: "一元一次方程移项求解",
+    mode: "L1",
+    phase: "p4_l1_scaffold",
+    discipline_family: "math",
+    mastery_tier: "practiced_assisted",
+    stem_zh: "解方程：$2x + 3 = 7$，请分步求解 $x$。",
+    stem_en: "Solve the equation step by step: $2x + 3 = 7$.",
+    angle: "standard",
+    unseen: false,
+    explicit_worked_example_mode: false,
+    can_use_hints: true,
+    cbm_required: false,
+    current_step_index: 0,
+    total_steps: 2,
+    completed_step_ids: [],
+    hint_levels_used: {},
+    steps: [
+      {
+        step_id: "s1",
+        step_index: 1,
+        kc_id: "j_math.u03.t01.s01",
+        prompt_zh: "移项得到 $2x =$ 多少？",
+        prompt_en: "Move constant to the right: $2x = ?$",
+        answer_type: "numeric",
+        options: [],
+        quantity_kind: "default",
+        enforce_target_unit: false,
+        unit_suffix: null,
+        completed: false,
+        hint_level_used: 0,
+        max_hints: 3,
+        action_zh: "",
+        why_zh: "",
+        worked_answer: null,
+      },
+      {
+        step_id: "s2",
+        step_index: 2,
+        kc_id: "j_math.u03.t01.s01",
+        prompt_zh: "两边同除以 $2$，得到 $x =$ ？",
+        prompt_en: "Divide both sides by $2$: $x = ?$",
+        answer_type: "numeric",
+        options: [],
+        quantity_kind: "default",
+        enforce_target_unit: false,
+        unit_suffix: null,
+        completed: false,
+        hint_level_used: 0,
+        max_hints: 3,
+        action_zh: "",
+        why_zh: "",
+        worked_answer: null,
+      },
+    ],
+    concept_rubric: [],
+    completed: false,
+    independent_pass: false,
+    visualizer_engine: "",
+    visualizer_template_id: "",
+    ...overrides,
+  };
+}
+
+describe("StepScaffoldCard", () => {
+  it("renders 5-beat dots, 5-state mastery badge, reading-tier KaTeX stem, and zero internal terms", () => {
+    const { container } = render(
+      <StepScaffoldCard pathId="path_j_math" session={makeL1Session()} />,
+    );
+
+    expect(screen.getByTestId("phase-dot-p1_hook")).toBeInTheDocument();
+    expect(screen.getByTestId("phase-dot-p4_l1_scaffold")).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    expect(screen.getByTestId("phase-dot-p5_l2_transfer")).toBeInTheDocument();
+    expect(screen.getByTestId("step-scaffold-mastery-badge")).toHaveTextContent(
+      "Practiced with hints",
+    );
+
+    const stem = screen.getByTestId("step-scaffold-stem");
+    expect(stem.className).toContain("text-[17px]");
+    expect(stem.className).toContain("leading-[1.75]");
+    expect(stem.className).toContain("max-w-[68ch]");
+    expect(container.querySelectorAll(".katex").length).toBeGreaterThan(0);
+    expect(container.textContent ?? "").not.toMatch(INTERNAL_TERM_RE);
+  });
+
+  it("supports progressive Hints 1 -> interactive Hint 2 sub-scaffold -> Hint 3 and gentle misconception remediation", async () => {
+    const onRequestHint = vi.fn(
+      async (req: StepHintRequest): Promise<StepHintResponse> => {
+        if (req.level === 1) {
+          return {
+            session_id: req.session_id,
+            step_id: req.step_id,
+            step_index: 1,
+            level: 1,
+            kind: "text_hint",
+            prompt_zh: "把常数项移到等号右边时记得变号。",
+            prompt_en: "Remember to flip the sign when moving +3 across =.",
+            sub_answer_type: "",
+            sub_options: [],
+            quantity_kind: "default",
+            enforce_target_unit: false,
+            unit_suffix: null,
+            sub_answer_checked: null,
+            sub_answer_correct: null,
+            worked_step: null,
+            why_zh: "",
+            hint_level_used: 1,
+            mastery_blocked: true,
+          };
+        }
+        if (req.level === 2) {
+          return {
+            session_id: req.session_id,
+            step_id: req.step_id,
+            step_index: 1,
+            level: 2,
+            kind: "sub_scaffold",
+            prompt_zh: "先算 $7 - 3 = ?$",
+            prompt_en: "First compute $7 - 3 = ?$",
+            sub_answer_type: "numeric",
+            sub_options: [],
+            quantity_kind: "default",
+            enforce_target_unit: false,
+            unit_suffix: null,
+            sub_answer_checked: req.sub_answer != null,
+            sub_answer_correct: req.sub_answer === "4" ? true : req.sub_answer ? false : null,
+            worked_step: null,
+            why_zh: "",
+            hint_level_used: 2,
+            mastery_blocked: true,
+          };
+        }
+        return {
+          session_id: req.session_id,
+          step_id: req.step_id,
+          step_index: 1,
+          level: 3,
+          kind: "worked_step",
+          prompt_zh: "本步参考做法",
+          prompt_en: "Worked step",
+          sub_answer_type: "",
+          sub_options: [],
+          quantity_kind: "default",
+          enforce_target_unit: false,
+          unit_suffix: null,
+          sub_answer_checked: null,
+          sub_answer_correct: null,
+          worked_step: "$2x = 7 - 3 = 4$",
+          why_zh: "两边同时减去 3 保持等式成立",
+          hint_level_used: 3,
+          mastery_blocked: true,
+        };
+      },
+    );
+
+    const onSubmitStep = vi.fn(
+      async (req: StepSubmitRequest): Promise<StepSubmitResponse> => {
+        if (req.answer === "10") {
+          return {
+            session_id: req.session_id,
+            step_id: req.step_id,
+            step_index: 1,
+            is_correct: false,
+            sub_scaffold_correct: null,
+            hint_level_used: 0,
+            misconception_code: "jm_linear_sign_flip",
+            misconception_tag_zh: "移项未变号",
+            bridge_zh: "移项时要改变符号：$7 - 3 = 4$，不是 $7 + 3$。",
+            bridge_en: "Flip the sign when moving +3 across =: $7 - 3 = 4$.",
+            feedback_zh: "",
+            feedback_en: "",
+            grading_tier: "symbolic",
+            next_step_index: 0,
+            session_completed: false,
+            independent_pass: false,
+            mastery_updated: false,
+            mastery_tier: "practiced_assisted",
+            verified_attempts_incremented: false,
+            phase: "p4_l1_scaffold",
+            rollback_target_phase: "",
+            rollback_step_index: null,
+            confidence: null,
+            cbm_quadrant: "",
+          };
+        }
+        return {
+          session_id: req.session_id,
+          step_id: req.step_id,
+          step_index: 1,
+          is_correct: true,
+          sub_scaffold_correct: null,
+          hint_level_used: 3,
+          misconception_code: "",
+          misconception_tag_zh: "",
+          bridge_zh: "",
+          bridge_en: "",
+          feedback_zh: "",
+          feedback_en: "",
+          grading_tier: "symbolic",
+          next_step_index: 1,
+          session_completed: false,
+          independent_pass: false,
+          mastery_updated: true,
+          mastery_tier: "practiced_assisted",
+          verified_attempts_incremented: false,
+          phase: "p4_l1_scaffold",
+          rollback_target_phase: "",
+          rollback_step_index: null,
+          confidence: null,
+          cbm_quadrant: "",
+        };
+      },
+    );
+
+    const { container } = render(
+      <StepScaffoldCard
+        pathId="path_j_math"
+        session={makeL1Session()}
+        onRequestHint={onRequestHint}
+        onSubmitStep={onSubmitStep}
+      />,
+    );
+
+    // Wrong answer shows gentle bridge without exposing raw misconception_code
+    fireEvent.change(screen.getByTestId("step-answer-input"), {
+      target: { value: "10" },
+    });
+    fireEvent.click(screen.getByTestId("step-submit-btn"));
+    const callout = await screen.findByTestId("step-remediation-callout");
+    expect(callout).toHaveTextContent("Flip the sign when moving +3 across =");
+    expect(container.textContent ?? "").not.toContain("jm_linear_sign_flip");
+
+    // Hint 1
+    fireEvent.click(screen.getByTestId("step-hint-btn"));
+    expect(await screen.findByTestId("step-hint-panel-level-1")).toBeInTheDocument();
+
+    // Hint 2 interactive sub-scaffold
+    fireEvent.click(screen.getByTestId("step-hint-btn"));
+    await screen.findByTestId("step-hint-sub-scaffold");
+    fireEvent.change(screen.getByTestId("step-sub-answer-input"), {
+      target: { value: "4" },
+    });
+    fireEvent.click(screen.getByTestId("step-sub-verify-btn"));
+    expect(await screen.findByTestId("step-sub-feedback")).toHaveTextContent(
+      "Mini step looks good",
+    );
+
+    // Hint 3 worked step + assisted mastery note
+    fireEvent.click(screen.getByTestId("step-hint-btn"));
+    expect(await screen.findByTestId("step-hint-assisted-note")).toBeInTheDocument();
+
+    // Correct step 1 submission collapses step 1 into green check row and advances to step 2
+    expect(screen.getByTestId("step-scaffold-progress")).toHaveTextContent(
+      "Step 1 of 2",
+    );
+    fireEvent.change(screen.getByTestId("step-answer-input"), {
+      target: { value: "4" },
+    });
+    fireEvent.click(screen.getByTestId("step-submit-btn"));
+    expect(await screen.findByTestId("step-completed-row-1")).toBeInTheDocument();
+    expect(screen.getByTestId("step-active-panel-2")).toBeInTheDocument();
+    expect(screen.getByTestId("step-scaffold-progress")).toHaveTextContent(
+      "Step 2 of 2",
+    );
+  });
+
+  it("tracks 0-based multi-step progress (1->2->3 of 3), wires L1->L2 transition, and guards transfer state", async () => {
+    const base = makeL1Session();
+    const threeStepSession = makeL1Session({
+      current_step_index: 0,
+      total_steps: 3,
+      steps: [
+        base.steps[0],
+        base.steps[1],
+        {
+          ...base.steps[1],
+          step_id: "s3",
+          step_index: 3,
+          prompt_zh: "检验解是否正确",
+          prompt_en: "Verify the solution",
+        },
+      ],
+    });
+
+    const onStartMode = vi.fn();
+    let stepCalls = 0;
+    const onSubmitStep = vi.fn(
+      async (req: StepSubmitRequest): Promise<StepSubmitResponse> => {
+        stepCalls += 1;
+        return {
+          session_id: req.session_id,
+          step_id: req.step_id,
+          step_index: stepCalls,
+          is_correct: true,
+          sub_scaffold_correct: null,
+          hint_level_used: 1,
+          misconception_code: "",
+          misconception_tag_zh: "",
+          bridge_zh: "",
+          bridge_en: "",
+          feedback_zh: "",
+          feedback_en: "",
+          grading_tier: "symbolic",
+          next_step_index: stepCalls,
+          session_completed: stepCalls >= 3,
+          independent_pass: false,
+          mastery_updated: false,
+          mastery_tier: "practiced_assisted",
+          verified_attempts_incremented: false,
+          phase: "p4_l1_scaffold",
+          rollback_target_phase: "",
+          rollback_step_index: null,
+          confidence: null,
+          cbm_quadrant: "",
+        };
+      },
+    );
+
+    render(
+      <StepScaffoldCard
+        pathId="path_j_math"
+        session={threeStepSession}
+        onSubmitStep={onSubmitStep}
+        onStartMode={onStartMode}
+      />,
+    );
+
+    expect(screen.getByTestId("step-scaffold-progress")).toHaveTextContent(
+      "Step 1 of 3",
+    );
+    fireEvent.change(screen.getByTestId("step-answer-input"), {
+      target: { value: "4" },
+    });
+    fireEvent.click(screen.getByTestId("step-submit-btn"));
+    await screen.findByTestId("step-active-panel-2");
+    expect(screen.getByTestId("step-scaffold-progress")).toHaveTextContent(
+      "Step 2 of 3",
+    );
+
+    fireEvent.change(screen.getByTestId("step-answer-input"), {
+      target: { value: "2" },
+    });
+    fireEvent.click(screen.getByTestId("step-submit-btn"));
+    await screen.findByTestId("step-active-panel-3");
+    expect(screen.getByTestId("step-scaffold-progress")).toHaveTextContent(
+      "Step 3 of 3",
+    );
+
+    fireEvent.change(screen.getByTestId("step-answer-input"), {
+      target: { value: "2" },
+    });
+    fireEvent.click(screen.getByTestId("step-submit-btn"));
+    expect(
+      await screen.findByTestId("step-scaffold-completed-banner"),
+    ).toBeInTheDocument();
+
+    const startL2Btn = screen.getByTestId("step-start-l2-btn");
+    expect(startL2Btn.className).toContain("min-h-[44px]");
+    expect(screen.getByTestId("step-start-l0-btn")).toBeInTheDocument();
+    fireEvent.click(startL2Btn);
+    expect(onStartMode).toHaveBeenCalledWith("L2");
+  });
+
+  it("never collapses all steps when session_completed is false during p5_l2_transfer", async () => {
+    const singleStep = makeL1Session({
+      total_steps: 1,
+      current_step_index: 0,
+      steps: [makeL1Session().steps[0]],
+    });
+    const onSubmitStep = vi.fn(
+      async (req: StepSubmitRequest): Promise<StepSubmitResponse> => ({
+        session_id: req.session_id,
+        step_id: req.step_id,
+        step_index: 1,
+        is_correct: true,
+        sub_scaffold_correct: null,
+        hint_level_used: 1,
+        misconception_code: "",
+        misconception_tag_zh: "",
+        bridge_zh: "",
+        bridge_en: "",
+        feedback_zh: "",
+        feedback_en: "",
+        grading_tier: "symbolic",
+        next_step_index: 0,
+        session_completed: false,
+        independent_pass: false,
+        mastery_updated: false,
+        mastery_tier: "practiced_assisted",
+        verified_attempts_incremented: false,
+        phase: "p5_l2_transfer",
+        rollback_target_phase: "",
+        rollback_step_index: null,
+        confidence: null,
+        cbm_quadrant: "",
+      }),
+    );
+
+    render(
+      <StepScaffoldCard
+        pathId="path_j_math"
+        session={singleStep}
+        onSubmitStep={onSubmitStep}
+      />,
+    );
+    fireEvent.change(screen.getByTestId("step-answer-input"), {
+      target: { value: "4" },
+    });
+    fireEvent.click(screen.getByTestId("step-submit-btn"));
+    expect(await screen.findByTestId("step-l2-cbm")).toBeInTheDocument();
+    expect(screen.getByTestId("step-active-panel-1")).toBeInTheDocument();
+  });
+
+  it("hides hints in L2 independent check, requires CBM certainty, and handles rollback", async () => {
+    const l2Session = makeL1Session({
+      mode: "L2",
+      phase: "p5_l2_transfer",
+      can_use_hints: false,
+      cbm_required: true,
+      unseen: true,
+      current_step_index: 0,
+      total_steps: 1,
+      mastery_tier: "provisional_mastered",
+      steps: [
+        {
+          ...makeL1Session().steps[0],
+          max_hints: 0,
+        },
+      ],
+    });
+
+    const onSubmitStep = vi.fn(
+      async (req: StepSubmitRequest): Promise<StepSubmitResponse> => ({
+        session_id: req.session_id,
+        step_id: req.step_id,
+        step_index: 1,
+        is_correct: false,
+        sub_scaffold_correct: null,
+        hint_level_used: 0,
+        misconception_code: "jm_linear_sign_flip",
+        misconception_tag_zh: "移项符号错误",
+        bridge_zh: "请回到支架练习巩固移项变号。",
+        bridge_en: "Let's review sign flipping in guided steps.",
+        feedback_zh: "",
+        feedback_en: "",
+        grading_tier: "symbolic",
+        next_step_index: 0,
+        session_completed: false,
+        independent_pass: false,
+        mastery_updated: false,
+        mastery_tier: "practiced_assisted",
+        verified_attempts_incremented: false,
+        phase: "p4_l1_scaffold",
+        rollback_target_phase: "p4_l1_scaffold",
+        rollback_step_index: 1,
+        confidence: req.confidence ?? null,
+        cbm_quadrant: "hypercorrection",
+      }),
+    );
+
+    render(
+      <StepScaffoldCard
+        pathId="path_j_math"
+        session={l2Session}
+        onSubmitStep={onSubmitStep}
+      />,
+    );
+
+    expect(screen.queryByTestId("step-hint-btn")).not.toBeInTheDocument();
+    expect(screen.getByTestId("step-l2-cbm")).toBeInTheDocument();
+    expect(screen.getByTestId("step-scaffold-unseen-badge")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId("step-answer-input"), {
+      target: { value: "10" },
+    });
+    // Submit blocked until certainty selected
+    expect(screen.getByTestId("step-submit-btn")).toBeDisabled();
+
+    fireEvent.keyDown(window, { key: "1", code: "Digit1", altKey: true });
+    expect(screen.getByTestId("step-submit-btn")).not.toBeDisabled();
+
+    fireEvent.click(screen.getByTestId("step-submit-btn"));
+    await waitFor(() =>
+      expect(onSubmitStep).toHaveBeenCalledWith(
+        expect.objectContaining({ confidence: "certain", answer: "10" }),
+      ),
+    );
+    expect(await screen.findByTestId("step-remediation-callout")).toHaveTextContent(
+      "revisit the earlier step",
+    );
+    expect(screen.getByTestId("phase-dot-p4_l1_scaffold")).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+  });
+
+  it("keeps CBM visible and hints hidden after L2 rollback on step 2, allows valid CBM retry, and offers L1 CTA", async () => {
+    const base = makeL1Session();
+    const l2TwoStepSession = makeL1Session({
+      session_id: "sess_l2_rb_002",
+      mode: "L2",
+      phase: "p5_l2_transfer",
+      can_use_hints: false,
+      cbm_required: true,
+      unseen: true,
+      current_step_index: 1,
+      total_steps: 2,
+      completed_step_ids: ["s1"],
+      mastery_tier: "provisional_mastered",
+      steps: [
+        {
+          ...base.steps[0],
+          completed: true,
+          max_hints: 0,
+        },
+        {
+          ...base.steps[1],
+          completed: false,
+          max_hints: 0,
+        },
+      ],
+    });
+
+    const onStartMode = vi.fn();
+    const onSubmitStep = vi.fn(
+      async (req: StepSubmitRequest): Promise<StepSubmitResponse> => {
+        if (req.answer === "999") {
+          return {
+            session_id: req.session_id,
+            step_id: req.step_id,
+            step_index: 2,
+            is_correct: false,
+            sub_scaffold_correct: null,
+            hint_level_used: 0,
+            misconception_code: "jm_linear_sign_flip",
+            misconception_tag_zh: "系数化为1出错",
+            bridge_zh: "两边同除以系数 $2$ 时注意别漏除。",
+            bridge_en: "Divide both sides by 2 carefully.",
+            feedback_zh: "",
+            feedback_en: "",
+            grading_tier: "symbolic",
+            next_step_index: 1,
+            session_completed: false,
+            independent_pass: false,
+            mastery_updated: false,
+            mastery_tier: "practiced_assisted",
+            verified_attempts_incremented: false,
+            phase: "p5_l2_transfer",
+            rollback_target_phase: "p4_l1_scaffold",
+            rollback_step_index: 2,
+            confidence: req.confidence ?? null,
+            cbm_quadrant: "uncertain_miss",
+          };
+        }
+        return {
+          session_id: req.session_id,
+          step_id: req.step_id,
+          step_index: 2,
+          is_correct: true,
+          sub_scaffold_correct: null,
+          hint_level_used: 0,
+          misconception_code: "",
+          misconception_tag_zh: "",
+          bridge_zh: "",
+          bridge_en: "",
+          feedback_zh: "",
+          feedback_en: "",
+          grading_tier: "symbolic",
+          next_step_index: 2,
+          session_completed: true,
+          independent_pass: false,
+          mastery_updated: true,
+          mastery_tier: "practiced_assisted",
+          verified_attempts_incremented: true,
+          phase: "p5_l2_transfer",
+          rollback_target_phase: "",
+          rollback_step_index: null,
+          confidence: req.confidence ?? null,
+          cbm_quadrant: "calibrated_hit",
+        };
+      },
+    );
+
+    render(
+      <StepScaffoldCard
+        pathId="path_j_math"
+        session={l2TwoStepSession}
+        onSubmitStep={onSubmitStep}
+        onStartMode={onStartMode}
+      />,
+    );
+
+    expect(screen.getByTestId("step-completed-row-1")).toBeInTheDocument();
+    expect(screen.getByTestId("step-active-panel-2")).toBeInTheDocument();
+
+    // Wrong submission on step 2 triggers L2 procedural rollback to step 2
+    fireEvent.change(screen.getByTestId("step-answer-input"), {
+      target: { value: "999" },
+    });
+    fireEvent.click(screen.getByTestId("step-l2-cbm-unsure"));
+    fireEvent.click(screen.getByTestId("step-submit-btn"));
+
+    const callout = await screen.findByTestId("step-remediation-callout");
+    const rollbackL1Btn = within(callout).getByTestId("step-rollback-l1-btn");
+    expect(rollbackL1Btn).toBeVisible();
+    expect(rollbackL1Btn.className).toContain("min-h-[44px]");
+
+    // Must keep CBM bar visible and hints hidden on the active L2 session
+    expect(screen.getByTestId("step-l2-cbm-certain")).toBeVisible();
+    expect(screen.queryByTestId("step-hint-btn")).not.toBeInTheDocument();
+    expect(screen.getByTestId("step-active-panel-2")).toBeInTheDocument();
+
+    // Explicit rollback CTA launches a fresh L1 guided session
+    fireEvent.click(rollbackL1Btn);
+    expect(onStartMode).toHaveBeenCalledWith("L1");
+
+    // Retrying step 2 on the active L2 session still requires and sends CBM confidence
+    fireEvent.change(screen.getByTestId("step-answer-input"), {
+      target: { value: "2" },
+    });
+    expect(screen.getByTestId("step-submit-btn")).toBeDisabled();
+    fireEvent.click(screen.getByTestId("step-l2-cbm-certain"));
+    expect(screen.getByTestId("step-submit-btn")).not.toBeDisabled();
+    fireEvent.click(screen.getByTestId("step-submit-btn"));
+
+    await waitFor(() =>
+      expect(onSubmitStep).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          step_id: "s2",
+          answer: "2",
+          confidence: "certain",
+        }),
+      ),
+    );
+    expect(
+      await screen.findByTestId("step-scaffold-completed-banner"),
+    ).toBeInTheDocument();
+  });
+});

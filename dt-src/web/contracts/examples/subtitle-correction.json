@@ -1,0 +1,43 @@
+{
+  "initial": {
+    "material_id": "example-material",
+    "revision": 4,
+    "locator": 7,
+    "text": "使用贝叶思公式。",
+    "start_seconds": 42.125,
+    "end_seconds": 45.5,
+    "end_source": "caption",
+    "transcript_source": "local_whisper",
+    "source": "local_whisper",
+    "previous_source": null,
+    "previous_text": null,
+    "previous_revision": null,
+    "edited_at": null
+  },
+  "patch": {
+    "base_revision": 4,
+    "text": "使用贝叶斯公式。"
+  },
+  "saved": {
+    "material_id": "example-material",
+    "revision": 5,
+    "locator": 7,
+    "text": "使用贝叶斯公式。",
+    "start_seconds": 42.125,
+    "end_seconds": 45.5,
+    "end_source": "caption",
+    "transcript_source": "local_whisper",
+    "source": "user_edit",
+    "previous_source": "local_whisper",
+    "previous_text": "使用贝叶思公式。",
+    "previous_revision": 4,
+    "edited_at": "2026-11-16T18:24:05Z"
+  },
+  "stale": {
+    "detail": {
+      "code": "subtitle_revision_changed",
+      "current_revision": 5,
+      "locator": 7
+    }
+  }
+}

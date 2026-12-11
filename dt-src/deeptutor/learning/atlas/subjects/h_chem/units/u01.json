@@ -1,0 +1,1464 @@
+{
+  "unit_id": "h_chem.u01",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_chem.u01.t01.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t01",
+      "name_zh": "树状分类法与交叉分类法及同素异形体辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u01.t01.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u04.t04.s1",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "物质分类与溶液概念"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_pure_mixture_allotrope_err",
+        "hc_colloid_essence_err",
+        "hc_oxide_class_cross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_substance_classification"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"infer","step":1,"reagent":2,"title_zh":"树状分类法与交叉分类法及同素异形体辨析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t01.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t01",
+      "name_zh": "分散系分类本质（$1\\text{–}100\\text{ nm}$）与丁达尔效应",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_colloid_essence_err",
+        "hc_oxide_class_cross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_substance_classification"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":2,"reagent":1,"title_zh":"分散系分类本质（1–100 nm）与丁达尔效应"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t01.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t01",
+      "name_zh": "$\\text{Fe(OH)}_3$ 胶体制备条件、聚沉与渗析提纯",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_colloid_essence_err",
+        "hc_oxide_class_cross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_substance_classification"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"purify","step":3,"reagent":3,"title_zh":"Fe(OH)₃ 胶体制备条件、聚沉与渗析提纯"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t02.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t02",
+      "name_zh": "酸性氧化物、碱性氧化物与两性/不成盐氧化物辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_oxide_class_cross_err",
+        "hc_colloid_essence_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_substance_classification"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":2.0,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t02.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t02",
+      "name_zh": "单质—氧化物—酸碱—盐转化通则与一步转化判断",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_oxide_class_cross_err",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_atom_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":2.5,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t02.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t02",
+      "name_zh": "同种元素不同类别物质“价—类”二维图初建",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_oxide_class_cross_err",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_substance_classification"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"neutral","n_mol":3.0,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t03.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t03",
+      "name_zh": "电解质与非电解质定义边界（单质/混合物/$\\text{CO}_2/\\text{NH}_3$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k1"
+      ],
+      "misconception_codes": [
+        "hc_electrolyte_self_ion",
+        "hc_pure_mixture_allotrope_err",
+        "hc_oxide_class_cross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":3.5,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t03.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t03",
+      "name_zh": "强酸强碱盐在水溶液与熔融态的电离方程式书写",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k1"
+      ],
+      "misconception_codes": [
+        "hc_electrolyte_self_ion",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_charge_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":0.5,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t03.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t03",
+      "name_zh": "酸式盐（$\\text{NaHSO}_4$ vs $\\text{NaHCO}_3$）水溶液与熔融态电离差异",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k1"
+      ],
+      "misconception_codes": [
+        "hc_electrolyte_self_ion",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":1.0,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t04.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t04",
+      "name_zh": "强弱电解质电离程度本质与溶液导电性区分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k2"
+      ],
+      "misconception_codes": [
+        "hc_electrolyte_self_ion",
+        "hc_weak_electrolyte_split"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":1.5,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t04.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t04",
+      "name_zh": "常见强弱酸碱盐及难溶物溶解性词典速记",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t04.s1",
+        "j_chem.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u01.t04.s2",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u09.t07.s2",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "初中常见酸碱盐溶解性表与复分解反应三条件"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k2"
+      ],
+      "misconception_codes": [
+        "hc_weak_electrolyte_split",
+        "hc_electrolyte_self_ion"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":2.0,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t04.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t04",
+      "name_zh": "微溶物（$\\text{Ca(OH)}_2/\\text{CaSO}_4$）澄清与浑浊态拆写边界",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k2"
+      ],
+      "misconception_codes": [
+        "hc_weak_electrolyte_split",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":2.5,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t05.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t05",
+      "name_zh": "离子方程式“写—拆—删—查”标准步骤与不拆清单",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k3"
+      ],
+      "misconception_codes": [
+        "hc_weak_electrolyte_split",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":3.0,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t05.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t05",
+      "name_zh": "离子方程式原子守恒与净电荷双守恒校验",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k4"
+      ],
+      "misconception_codes": [
+        "hc_charge_not_balanced",
+        "hc_atom_not_balanced",
+        "hc_weak_electrolyte_split"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_charge_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":3.5,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t05.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t05",
+      "name_zh": "离子方程式正误高频陷阱（漏离子/比例错/强弱拆错）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k3"
+      ],
+      "misconception_codes": [
+        "hc_weak_electrolyte_split",
+        "hc_charge_not_balanced",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":0.5,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t05.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t05",
+      "name_zh": "从离子方程式逆推对应的典型化学反应组合",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k3"
+      ],
+      "misconception_codes": [
+        "hc_weak_electrolyte_split",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":1.0,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t06.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t06",
+      "name_zh": "“以少定多”原则确定酸式盐与强碱反应计量比",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k5"
+      ],
+      "misconception_codes": [
+        "hc_acid_salt_ratio_err",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":1.5,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t06.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t06",
+      "name_zh": "$\\text{NaHCO}_3/\\text{Ca(HCO}_3)_2$ 与 $\\text{Ca(OH)}_2/\\text{NaOH}$ 少/过量离子式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k5"
+      ],
+      "misconception_codes": [
+        "hc_acid_salt_ratio_err",
+        "hc_charge_not_balanced",
+        "hc_weak_electrolyte_split"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_charge_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":2.0,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t06.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t06",
+      "name_zh": "$\\text{Ba(OH)}_2$ 与 $\\text{NaHSO}_4/\\text{KAl(SO}_4)_2$ 呈中性或沉淀最大离子式",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k5"
+      ],
+      "misconception_codes": [
+        "hc_acid_salt_ratio_err",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_charge_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":2.5,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t07.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t07",
+      "name_zh": "离子间复分解互斥（沉淀/气体/弱电解质）判定",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k6"
+      ],
+      "misconception_codes": [
+        "hc_ion_coexist_hidden_err",
+        "hc_weak_electrolyte_split"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":3.0,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t07.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t07",
+      "name_zh": "隐含限定条件（无色/强酸碱/与 Al 放 $\\text{H}_2$ 双可能）解读",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k6"
+      ],
+      "misconception_codes": [
+        "hc_ion_coexist_hidden_err",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":3.5,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t07.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t07",
+      "name_zh": "酸式盐弱酸根（$\\text{HCO}_3^-/\\text{HS}^-/\\text{HSO}_3^-$）与强酸/强碱均互斥的共存边界判定",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t07.s2",
+        "h_chem.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k6"
+      ],
+      "misconception_codes": [
+        "hc_ion_coexist_hidden_err",
+        "hc_acid_salt_ratio_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":0.5,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t08.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t08",
+      "name_zh": "常见及特殊化合物（过氧化物/氢化物/$\\text{FeS}_2$/$\\text{Na}_2\\text{FeO}_4$）化合价标定",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t02.s1",
+        "j_chem.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u01.t08.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u04.t06.s2",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "常见元素与原子团化合价代数和为零规则"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k1"
+      ],
+      "misconception_codes": [
+        "hc_ox_state_assign_err",
+        "hc_oxide_class_cross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"4FeS2 + 11O2 = 2Fe2O3 + 8SO2","bridge":"double","medium":"neutral"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t08.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t08",
+      "name_zh": "氧化剂、还原剂、氧化产物与还原产物四概念配对",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k2"
+      ],
+      "misconception_codes": [
+        "hc_oxidant_reductant_swap",
+        "hc_ox_state_assign_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"Zn + 2HCl = ZnCl2 + H2","bridge":"double","medium":"acid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t08.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t08",
+      "name_zh": "双线桥法与单线桥法规范表示电子转移方向与总数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k3"
+      ],
+      "misconception_codes": [
+        "hc_redox_e_not_balanced",
+        "hc_oxidant_reductant_swap",
+        "hc_ox_state_assign_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2Al + Fe2O3 = Al2O3 + 2Fe","bridge":"single","medium":"neutral"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t08.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t08",
+      "name_zh": "部分氧化还原反应中被氧化/被还原与起酸性作用比例计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k3"
+      ],
+      "misconception_codes": [
+        "hc_oxidant_reductant_swap",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"Cu + 4HNO3 = Cu(NO3)2 + 2NO2 + 2H2O","bridge":"double","medium":"acid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t09.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t09",
+      "name_zh": "根据化学方程式、反应条件及元素周期律比较氧化性/还原性强弱",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t08.s2",
+        "j_chem.u07.t04.s1",
+        "j_chem.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u01.t09.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u07.t04.s1",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "金属活动性顺序表与金属置换反应规律"
+        },
+        {
+          "source_kc_id": "h_chem.u01.t09.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u07.t04.s2",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "金属活动性顺序表与金属置换反应规律"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k5"
+      ],
+      "misconception_codes": [
+        "hc_oxidant_reductant_swap",
+        "hc_ox_state_assign_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"Cl2 + 2KBr = 2KCl + Br2","bridge":"double","medium":"neutral"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t09.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t09",
+      "name_zh": "“强者优先”规律判定混合体系（如 $\\text{Fe}^{2+}/\\text{I}^-/\\text{Br}^-$）氧化还原先后",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k5"
+      ],
+      "misconception_codes": [
+        "hc_oxidant_reductant_swap",
+        "hc_ion_coexist_hidden_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2FeI2 + 3Cl2 = 2FeCl3 + 2I2","bridge":"double","medium":"neutral"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t09.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t09",
+      "name_zh": "含定量通入（如 $\\text{FeBr}_2/\\text{FeI}_2+\\text{Cl}_2$ 不同比例）分步离子方程式",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t09.s2",
+        "h_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k5"
+      ],
+      "misconception_codes": [
+        "hc_oxidant_reductant_swap",
+        "hc_charge_not_balanced",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2FeBr2 + 3Cl2 = 2FeCl3 + 2Br2","bridge":"double","medium":"neutral","title_zh":"含定量通入（如 FeBr₂/FeI₂+Cl₂ 不同比例）分步离子方程式"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t10.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t10",
+      "name_zh": "化合价升降法（最小公倍数）配平常规氧化还原方程式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k4"
+      ],
+      "misconception_codes": [
+        "hc_redox_e_not_balanced",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"3Cu + 8HNO3 = 3Cu(NO3)2 + 2NO + 4H2O","bridge":"double","medium":"acid","title_zh":"化合价升降法（最小公倍数）配平常规氧化还原方程式"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t10.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t10",
+      "name_zh": "歧化反应与归中反应电子转移单向计数与配平",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k6"
+      ],
+      "misconception_codes": [
+        "hc_disprop_e_count_err",
+        "hc_redox_e_not_balanced",
+        "hc_ox_state_assign_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"KClO3 + 6HCl = KCl + 3Cl2 + 3H2O","bridge":"disprop","medium":"acid","title_zh":"歧化反应与归中反应电子转移单向计数与配平"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t10.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t10",
+      "name_zh": "电子守恒法快速求解多步连续氧化还原定量计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k4"
+      ],
+      "misconception_codes": [
+        "hc_redox_e_not_balanced",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"3Fe + 2O2 = Fe3O4","bridge":"single","medium":"neutral","title_zh":"电子守恒法快速求解多步连续氧化还原定量计算"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t10.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t10",
+      "name_zh": "陌生情境离子型氧化还原缺项（$\\text{H}^+/\\text{OH}^-/\\text{H}_2\\text{O}$）配平",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t10.s2",
+        "h_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m3.k7"
+      ],
+      "misconception_codes": [
+        "hc_redox_medium_pad_err",
+        "hc_redox_e_not_balanced",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2MnO4- + 5H2O2 + 6H+ = 2Mn2+ + 5O2 + 8H2O","bridge":"double","medium":"acid","title_zh":"陌生情境离子型氧化还原缺项（H⁺/OH⁻/H₂O）配平"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t11.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t11",
+      "name_zh": "兼顾氧化还原（$\\text{Fe}^{2+}/\\text{NO}_3^-/\\text{H}^+$、$\\text{MnO}_4^-/\\text{Cl}^-$、$\\text{ClO}^-/\\text{I}^-$）与络合的综合离子共存推断",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t07.s2",
+        "h_chem.u01.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k6"
+      ],
+      "misconception_codes": [
+        "hc_ion_coexist_hidden_err",
+        "hc_oxidant_reductant_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":3.0,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t11.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t11",
+      "name_zh": "陌生酸碱介质中结合强弱先后顺序的多步氧化还原总离子方程式书写",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t09.s3",
+        "h_chem.u01.t10.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k6"
+      ],
+      "misconception_codes": [
+        "hc_oxidant_reductant_swap",
+        "hc_redox_medium_pad_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":3.5,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u01.t11.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u01",
+      "topic_id": "h_chem.u01.t11",
+      "name_zh": "结合溶液颜色、沉淀与氧化还原现象的未知离子组合步进推断",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m2.k6"
+      ],
+      "misconception_codes": [
+        "hc_oxidant_reductant_swap",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":0.5,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,1000 @@
+{
+  "unit_id": "j_chem.u02",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_chem.u02.t01.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t01",
+      "name_zh": "空气各主要成分的体积分数（$\\text{N}_2\\ 78\\%$、$\\text{O}_2\\ 21\\%$）与体积分数/质量分数辨析",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_air_o2_mass_vs_vol",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"o2","temp":78,"o2":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t01.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t01",
+      "name_zh": "氧气、氮气、稀有气体的典型性质与现实用途精准配对",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_prop_vs_change_mix",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"o2","temp":80,"fuel":1,"o2":21}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t01.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t01",
+      "name_zh": "拉瓦锡测定空气组成实验原理与现代空气成分表述陷阱辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_air_o2_mass_vs_vol",
+        "jc_obs_conclusion_as_phenom",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"o2","temp":80,"o2":23,"fuel":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t02.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t02",
+      "name_zh": "红磷燃烧测定空气中氧气含量的压强差原理与实验现象规范描述",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t01.s1",
+        "j_chem.u01.t07.s2",
+        "j_phys.u07.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u02.t02.s1",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u07.t06.s1",
+          "legacy_v1_hint": "j_phys.m4.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "大气压强与气体气压差"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_burn_smoke_vs_fog",
+        "jc_red_p_water_level_err",
+        "jc_air_o2_mass_vs_vol"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"o2","temp":240,"fuel":1,"o2":21}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t02.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t02",
+      "name_zh": "测氧结果小于 $1/5$（红磷不足/漏气/未冷却）与大于 $1/5$（止水夹未夹紧/伸入过慢）误差归因",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_red_p_water_level_err",
+        "jc_airtight_check_no_seal",
+        "jc_air_o2_mass_vs_vol"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"o2","temp":80,"fuel":0,"o2":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t02.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t02",
+      "name_zh": "替代红磷试剂（木炭/硫粉/铁丝/铜粉）可行性评判与吸收液改良思路",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_red_p_water_level_err",
+        "jc_exp_control_var_missing",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"o2","temp":80,"o2":23,"fuel":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t02.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t02",
+      "name_zh": "密闭注射器/气压传感器数字化测氧装置的体积计算与压强曲线解读",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_red_p_water_level_err",
+        "jc_quant_ratio_unit_err",
+        "jc_airtight_check_no_seal"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"fire","temp":80,"o2":23,"fuel":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t03.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t03",
+      "name_zh": "纯净物与混合物的定义及宏观/微观组成判据",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_pure_mix_elem_comp_mix",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"fire","temp":80,"o2":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t03.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t03",
+      "name_zh": "常见易错物质（冰水混合物、液氧、澄清石灰水、矿泉水、洁净空气）纯净/混合判别",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_pure_mix_elem_comp_mix",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"o2","temp":80,"o2":19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t03.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t03",
+      "name_zh": "空气污染物（$\\text{SO}_2/\\text{NO}_2/\\text{CO}/\\text{PM}_{2.5}/\\text{O}_3$，不含 $\\text{CO}_2$）与空气质量分级解读",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_pure_mix_elem_comp_mix",
+        "jc_prop_vs_change_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"o2","temp":20,"o2":23,"fuel":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t04.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t04",
+      "name_zh": "氧气的物理性质（无色无味、不易溶于水、密度略大于空气、三态变色）与带火星木条检验",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_combust_vs_support",
+        "jc_prop_vs_change_mix",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"o2","temp":80,"fuel":0,"o2":21}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t04.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t04",
+      "name_zh": "碳、硫、磷、镁、铁丝在空气与纯氧中燃烧的现象规范表述（严分烟/雾/光/火焰，禁说产物名）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_burn_smoke_vs_fog",
+        "jc_obs_conclusion_as_phenom",
+        "jc_o2_combust_vs_support"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"carbon","temp":240,"o2":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t04.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t04",
+      "name_zh": "硫与铁丝燃烧集气瓶底留水/细沙的不同作用及氧浓度对燃烧剧烈程度的影响",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_iron_wire_no_water",
+        "jc_o2_burn_smoke_vs_fog",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"fire","temp":240,"o2":23,"fuel":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t04.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t04",
+      "name_zh": "铁丝绕螺旋状、系火柴梗引燃及伸入时机不当导致铁丝未燃烧的故障排查",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_iron_wire_no_water",
+        "jc_obs_conclusion_as_phenom",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"fire","temp":240,"o2":23,"fuel":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t05.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t05",
+      "name_zh": "化合反应（“多变一”）与氧化反应（物质与氧反应）的概念及交叉包含关系辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_decomp_vs_comb_type",
+        "jc_o2_combust_vs_support",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"fire","temp":80,"fuel":1,"o2":21}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t05.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t05",
+      "name_zh": "判断具体文字表达式是否属于化合反应、氧化反应或两者兼具",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_decomp_vs_comb_type",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"fire","temp":20,"o2":23,"fuel":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t05.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t05",
+      "name_zh": "剧烈氧化（燃烧）与缓慢氧化（动植物呼吸、食物腐烂、铁生锈）的共同点（放热/化学变化）辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_decomp_vs_comb_type",
+        "jc_change_phenom_as_proof",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_combustion_carbon_cycle_v1",
+        "default_params": {"mode":"fire","temp":21,"o2":23,"fuel":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t06.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t06",
+      "name_zh": "实验室制氧反应原理（$\\text{KMnO}_4$、$\\text{H}_2\\text{O}_2/\\text{MnO}_2$ 与 $\\text{KClO}_3/\\text{MnO}_2$）与分解反应（“一变多”）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_decomp_vs_comb_type",
+        "jc_o2_catalyst_mass_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":6,"stage":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t06.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t06",
+      "name_zh": "催化剂“一变两不变”（改速率，不改产量，反应前后质量与化学性质不变）核心辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_catalyst_mass_change",
+        "jc_decomp_vs_comb_type",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":1,"stage":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t06.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t06",
+      "name_zh": "验证某固体是否为 $\\text{H}_2\\text{O}_2$ 分解催化剂的三步完整对照实验设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_catalyst_mass_change",
+        "jc_exp_control_var_missing",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":2,"stage":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t07.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t07",
+      "name_zh": "固固加热型与固液常温型制氧发生装置选择依据及试管口放棉花/略向下倾斜原因",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t06.s1",
+        "j_chem.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_heating_tube_angle_err",
+        "jc_o2_collect_stop_order",
+        "jc_airtight_check_no_seal"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_gas_apparatus"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"O2","ub_in":"long_in","title_zh":"固固加热型与固液常温型制氧发生装置选择依据及试管口放棉花/略向下倾斜原因"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t07.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t07",
+      "name_zh": "排水法与向上排空气法收集氧气的选择、纯度/干燥度对比及检验/验满操作区分",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_collect_stop_order",
+        "jc_lab_apparatus_safety_err",
+        "jc_airtight_check_no_seal"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_gas_apparatus"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"O2","ub_in":"water_short_in","title_zh":"排水法与向上排空气法收集氧气的选择、纯度/干燥度对比及检验/验满操作区分"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t07.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t07",
+      "name_zh": "加热制氧“查装定点收离熄”操作顺序与先熄灯后移导管引发倒吸的故障诊断",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_collect_stop_order",
+        "jc_heating_tube_angle_err",
+        "jc_airtight_check_no_seal"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"H2","ub_in":"short_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t08.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t08",
+      "name_zh": "工业分离液态空气制氧原理（利用沸点不同，属物理变化）与富氧膜分离简介",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t01.s1",
+        "j_chem.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_phys_vs_chem_change",
+        "jc_pure_mix_elem_comp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":6,"stage":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t08.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t08",
+      "name_zh": "简易供氧器（过碳酸钠+$\\text{MnO}_2$ 反应仓+加湿观察仓）工作原理与气泡速率监测",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t07.s2",
+        "j_chem.u02.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_catalyst_mass_change",
+        "jc_airtight_check_no_seal",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_gas_apparatus"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":1,"stage":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u02.t08.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u02",
+      "topic_id": "j_chem.u02.t08",
+      "name_zh": "跨学科评价不同制氧剂（便携性、安全性、成本、速率调控）的工程权衡",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_catalyst_mass_change",
+        "jc_exp_control_var_missing",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":2,"stage":2}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

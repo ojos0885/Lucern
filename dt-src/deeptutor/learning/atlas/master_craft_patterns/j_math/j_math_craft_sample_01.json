@@ -1,0 +1,71 @@
+{
+  "schema_version": "lucern.master_craft_pattern.v1",
+  "pattern_id": "j_math.craft.numline_abs_distance.01",
+  "subject_id": "j_math",
+  "grade_band": "junior",
+  "strictness_profile": "junior",
+  "license": "Apache-2.0",
+  "title_zh": "数轴两点距离与绝对值双解直觉",
+  "title_en": "Number Line Distance & Two-Branch Absolute Value Intuition",
+  "target_kc_ids": [
+    "j_math.u01.t01.s2"
+  ],
+  "misconception_traps": [
+    {
+      "code": "jm_numline_dist_one_side",
+      "trigger": "Only checking the point to the right of the anchor on the number line.",
+      "rebuttal_zh": "数轴上到定点距离为 $d$ 的点左右各有 1 个，别漏掉左侧分支。",
+      "rebuttal_en": "On a number line, there is one point at distance d to the right and one to the left; check both sides."
+    },
+    {
+      "code": "jm_abs_neg_sign_drop",
+      "trigger": "Assuming $|x - a| = d$ gives only $x = a + d$ and dropping $x = a - d$.",
+      "rebuttal_zh": "当 $x - a < 0$ 时，$|x - a| = -(x - a) = d$，可解出另一个对称点。",
+      "rebuttal_en": "When x - a < 0, |x - a| = -(x - a) = d yields the symmetric left-hand solution."
+    }
+  ],
+  "socratic_ladder": [
+    {
+      "step": 1,
+      "kind": "visualize",
+      "prompt_zh": "先在数轴上标出基准点 $a$ 的位置，思考“距离等于 $d$”在数轴上有几个方向可以走？",
+      "prompt_en": "Mark the anchor point a on the number line first and count how many directions give distance d.",
+      "spoil_answer": false
+    },
+    {
+      "step": 2,
+      "kind": "branch",
+      "prompt_zh": "分别写出向右侧移动 $d$ 个单位与向左侧移动 $d$ 个单位对应的数轴位置。",
+      "prompt_en": "Write down the coordinates obtained by moving d units to the right and d units to the left of a.",
+      "spoil_answer": false
+    },
+    {
+      "step": 3,
+      "kind": "check",
+      "prompt_zh": "将两个位置分别代回 $|x - a|$ 验证其绝对值是否都等于 $d$。",
+      "prompt_en": "Substitute both values back into |x - a| to confirm both satisfy the distance condition.",
+      "spoil_answer": false
+    }
+  ],
+  "verifier_contract": {
+    "plugin": "math_school",
+    "checker": "check_abs_branches",
+    "strictness_profile": "junior",
+    "sample_question": "Find all real x such that |x - 2| = 3.",
+    "sample_expected": "{-1, 5}"
+  },
+  "visual_kit_v2_binding": {
+    "engine": "html_kit_v2",
+    "template_id": "math_numline_abs_v1",
+    "default_params": {
+      "mode": "abs",
+      "x": 2.0,
+      "a": -1,
+      "b": 5
+    }
+  },
+  "anti_spoiler_rules": [
+    "Step 1 must focus on geometric direction symmetry without stating numeric roots.",
+    "Require verifying both left and right candidates against |x - a|."
+  ]
+}

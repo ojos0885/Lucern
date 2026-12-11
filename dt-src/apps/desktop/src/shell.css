@@ -1,0 +1,258 @@
+:root {
+  color-scheme: light;
+  --bg: #f7f5f0;
+  --fg: #1e1b18;
+  --muted: #6e665d;
+  --line: #e3ddd1;
+  --well: #ece7dc;
+  --accent: #a84b18;
+  --glow: color-mix(in srgb, var(--accent) 12%, transparent);
+  --bg-radial: radial-gradient(64% 56% at 50% 37%, var(--glow), transparent);
+  --ink: var(--fg);
+  --on-ink: var(--bg);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #181614;
+  --fg: #ede9e2;
+  --muted: #a39b90;
+  --line: #342f2a;
+  --well: #2b2723;
+  --accent: #e0834f;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; }
+body {
+  position: relative;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg);
+  background-image: var(--bg-radial);
+  color: var(--fg);
+  font: 13px/1.5 "Segoe UI Variable Text", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  -webkit-font-smoothing: antialiased; user-select: none; cursor: default;
+  -webkit-app-region: drag;
+}
+:root[data-platform="win32"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.titlebar {
+  flex: none; height: 44px; display: flex; align-items: center; justify-content: center;
+  border-bottom: 1px solid transparent; -webkit-app-region: drag;
+  transition: border-color .25s ease;
+}
+.titlebar-name {
+  display: flex; align-items: center; justify-content: center; opacity: 0;
+  transition: opacity .25s ease;
+}
+.titlebar-mark { width: 18px; height: 18px; }
+.mark-ring { stroke: var(--fg); stroke-opacity: 0.85; }
+.mark-folio { fill: var(--fg); }
+:root[data-phase="ready"] .titlebar { border-bottom-color: var(--line); }
+:root[data-platform="win32"] .titlebar { display: none; }
+:root[data-phase="ready"] .titlebar-name { opacity: .92; }
+
+.splash-close {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  display: none;
+  place-items: center;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background-color 160ms ease, color 160ms ease;
+  z-index: 10;
+}
+:root[data-platform="win32"] .splash-close { display: grid; }
+.splash-close:hover {
+  background: var(--well);
+  color: var(--fg);
+}
+
+/* Frameless white editorial splash anchored on the white Lucern mark */
+.stage {
+  flex: 1; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+.splash-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-bottom: 42px;
+  overflow: hidden;
+}
+.brand {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.mark-stage {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+}
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.orbit-1 {
+  width: 148px;
+  height: 148px;
+  border: 1px solid color-mix(in srgb, var(--fg) 4.5%, transparent);
+}
+.orbit-2 {
+  width: 214px;
+  height: 214px;
+  border: 1px solid color-mix(in srgb, var(--fg) 2.5%, transparent);
+}
+.ambient-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 224px;
+  height: 224px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow) 0%, rgba(244, 189, 108, 0.05) 48%, transparent 72%);
+  pointer-events: none;
+  animation: breathe 3.8s ease-in-out infinite;
+}
+.mark {
+  position: relative;
+  width: 96px; height: 96px; display: block;
+  filter: drop-shadow(0 14px 30px rgba(24, 18, 10, 0.09)) drop-shadow(0 2px 6px rgba(24, 18, 10, 0.045));
+}
+.anim-flame, .anim-aura {
+  transform-origin: 64px 65.5px;
+  animation: hearthPulse 3.8s ease-in-out infinite;
+}
+.brand-lockup {
+  position: relative;
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.brand-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+}
+.brand-en {
+  font-family: "Segoe UI Variable Display", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  color: var(--fg);
+}
+.brand-rule {
+  width: 1px;
+  height: 13px;
+  background: color-mix(in srgb, var(--fg) 16%, transparent);
+}
+.brand-zh {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--fg);
+  padding-top: 1px;
+}
+.brand-sub {
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.11em;
+  color: var(--muted);
+}
+.splash-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+.progress-track {
+  position: relative;
+  width: 216px;
+  height: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 6.5%, transparent);
+  overflow: hidden;
+}
+.progress-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 46%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(224, 158, 64, 0) 0%, rgba(224, 158, 64, 0.52) 26%, rgba(196, 118, 30, 0.90) 54%, rgba(224, 158, 64, 0.44) 80%, rgba(224, 158, 64, 0) 100%);
+  animation: filamentGlide 2.1s cubic-bezier(.4, 0, .2, 1) -0.65s infinite;
+}
+.status-text {
+  min-height: 16px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* Fatal recovery panel: strictly hidden during normal boot */
+.problem {
+  position: relative; z-index: 2;
+  margin-top: 18px; width: min(440px, calc(100% - 48px));
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  -webkit-app-region: no-drag;
+  animation: fade .35s both;
+}
+.problem h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+.problem p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.problem pre {
+  margin: 10px 0 0; width: 100%; max-height: 76px; overflow: auto; padding: 8px 10px;
+  border-radius: 8px; background: var(--well); color: var(--muted); text-align: left;
+  font: 11px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word;
+  user-select: text; cursor: text;
+}
+.problem pre:empty { display: none; }
+.actions { margin-top: 14px; display: flex; gap: 10px; }
+button.primary, button.ghost {
+  border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1;
+  transition: opacity .2s ease, background-color .2s ease, transform .12s ease;
+}
+button.primary:active, button.ghost:active { transform: scale(.97); }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.primary { background: var(--ink); color: var(--on-ink); }
+.primary:hover { opacity: .88; }
+.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
+.ghost:hover { background: var(--well); }
+
+[hidden] { display: none !important; }
+@keyframes hearthPulse { 0%, 100% { transform: scale(.985); opacity: .80; } 50% { transform: scale(1.04); opacity: 1; } }
+@keyframes breathe { 0%, 100% { opacity: .72; transform: translate(-50%, -50%) scale(.98); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); } }
+@keyframes filamentGlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(250%); } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ambient-glow, .anim-flame, .anim-aura, .progress-bar, .problem { animation: none; transition: none; }
+  .orbit-1, .orbit-2, .ambient-glow { transform: translate(-50%, -50%) !important; }
+  .progress-bar { left: 27%; transform: none !important; }
+}

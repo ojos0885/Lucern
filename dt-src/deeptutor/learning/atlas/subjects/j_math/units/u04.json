@@ -1,0 +1,989 @@
+{
+  "unit_id": "j_math.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_math.u04.t01.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t01",
+      "name_zh": "算术平方根定义与非负前提辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k5"
+      ],
+      "misconception_codes": [
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_radical_domain_neg_miss",
+        "jm_pow_neg_base_paren"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sqrt_square_abs"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "j_math.u04.t01.sqrt_square_area"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t01.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t01",
+      "name_zh": "求完全平方数的算术平方根及 $\\sqrt{\\sqrt{a}}$ 嵌套陷阱",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k5"
+      ],
+      "misconception_codes": [
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_abs_neg_sign_drop",
+        "jm_radical_domain_neg_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sqrt_square_abs"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"area":1.0},
+        "scene_id": "j_math.u04.t01.sqrt_square_area"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t01.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t01",
+      "name_zh": "三大非负数之和为零模型（$\\lvert x\\rvert+y^2+\\sqrt{z}=0$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t01.s2",
+        "j_math.u01.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_radical_domain_neg_miss",
+        "jm_abs_neg_sign_drop",
+        "jm_pow_neg_base_paren"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"area":1.5},
+        "scene_id": "j_math.u04.t01.sqrt_square_area"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t02.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t02",
+      "name_zh": "平方根定义及正数两互为相反数平方根特性",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_abs_neg_sign_drop",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "j_math.u04.t02.two_square_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t02.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t02",
+      "name_zh": "利用开平方解 $(ax+b)^2=c$ 简单方程",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t02.s1",
+        "j_math.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_transposition_no_flip",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"c":0.5},
+        "scene_id": "j_math.u04.t02.two_square_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t02.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t02",
+      "name_zh": "已知一个正数的两个平方根求原数（同根与异根讨论）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_transposition_no_flip",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"c":1.0},
+        "scene_id": "j_math.u04.t02.two_square_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t03.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t03",
+      "name_zh": "立方根定义及正负零均有唯一同号立方根性质",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_cube_root_neg_forbid",
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sign_flip"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "j_math.u04.t03.cbrt_cube_edge"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t03.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t03",
+      "name_zh": "立方根求值与 $(x+a)^3=b$ 方程求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t03.s1",
+        "j_math.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_cube_root_neg_forbid",
+        "jm_transposition_no_flip",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"b":-8.0},
+        "scene_id": "j_math.u04.t03.cbrt_cube_edge"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t03.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t03",
+      "name_zh": "被开方数小数点 2 位/3 位移动规律速算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t03.s2",
+        "j_math.u04.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_sci_notation_mantissa",
+        "jm_cube_root_neg_forbid",
+        "jm_sqrt_vs_arith_sqrt_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_neg_order"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"b":-7.5},
+        "scene_id": "j_math.u04.t03.cbrt_cube_edge"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t04.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t04",
+      "name_zh": "无理数三类常见形态识别与实数分类表",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t03.s1",
+        "j_math.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_irrational_classify_err",
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_cube_root_neg_forbid"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_neg_order"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-8.0,"a":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t04.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t04",
+      "name_zh": "实数与数轴一一对应及实数相反数/绝对值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t04.s1",
+        "j_math.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_abs_neg_sign_drop",
+        "jm_irrational_classify_err",
+        "jm_neg_num_order"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"b":6},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u04.t04.irrational_numline"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t04.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t04",
+      "name_zh": "实数绝对值结合数轴位置化简（无理数判号）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_abs_neg_sign_drop",
+        "jm_paren_minus_partial",
+        "jm_neg_num_order"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-5.0,"a":-4,"b":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t05.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t05",
+      "name_zh": "夹逼法确定 $\\sqrt{n}$ 所在的相邻整数区间",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_neg_num_order",
+        "jm_irrational_classify_err",
+        "jm_sqrt_vs_arith_sqrt_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_neg_order"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"a":5,"b":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t05.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t05",
+      "name_zh": "实数大小比较（平方法、作差法与估值法）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_neg_num_order",
+        "jm_abs_neg_sign_drop",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_neg_order"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-8.0,"a":-4,"b":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t05.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t05",
+      "name_zh": "求无理数整数部分与小数部分及实数混合运算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_paren_minus_partial",
+        "jm_abs_neg_sign_drop",
+        "jm_cube_root_neg_forbid"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sign_flip"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t06.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t06",
+      "name_zh": "平面直角坐标系象限符号与坐标轴上点特征",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t01.s2",
+        "j_math.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m8.k1"
+      ],
+      "misconception_codes": [
+        "jm_coord_sym_stat_err",
+        "jm_coord_axis_dist_swap",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t06.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t06",
+      "name_zh": "点 $P(x,y)$ 到 $x$ 轴、$y$ 轴距离与反求点坐标",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t06.s1",
+        "j_math.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m8.k1"
+      ],
+      "misconception_codes": [
+        "jm_coord_axis_dist_swap",
+        "jm_abs_neg_sign_drop",
+        "jm_coord_sym_stat_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t06.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t06",
+      "name_zh": "象限角平分线上点坐标规律与含参象限定位",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_axis_dist_swap",
+        "jm_coord_sym_stat_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":1.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u04.t06.quadrant_bisector"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t07.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t07",
+      "name_zh": "平行于 $x$ 轴/$y$ 轴直线上点的纵/横坐标不变规律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t06.s2",
+        "j_math.u03.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_axis_dist_swap",
+        "jm_coord_sym_stat_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":2.0,"b":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t07.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t07",
+      "name_zh": "坐标系中水平/竖直线段长度计算与割补法求三角形面积",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_axis_dist_swap",
+        "jm_abs_neg_sign_drop",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":2.0,"b":2.2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u04.t07.coord_tri_area"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t07.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t07",
+      "name_zh": "已知坐标三角形面积反求坐标轴上动点双解",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_numline_dist_one_side",
+        "jm_coord_axis_dist_swap",
+        "jm_abs_neg_sign_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":-4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t08.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t08",
+      "name_zh": "点的坐标平移法则（右加左减、上加下减）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t06.s2",
+        "j_math.u03.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_translate_sign_flip",
+        "jm_coord_sym_stat_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":-3.87},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "j_math.u04.t08.coord_translate"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t08.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t08",
+      "name_zh": "由一对对应点坐标反推图形整体平移向量并求新顶点",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_translate_sign_flip",
+        "sign_inversion",
+        "jm_coord_axis_dist_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"quad","k":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t08.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t08",
+      "name_zh": "建立适当坐标系表示实际地图与格点周期跳动规律",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_translate_sign_flip",
+        "jm_coord_axis_dist_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":-3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u04.t08.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u04",
+      "topic_id": "j_math.u04.t08",
+      "name_zh": "坐标系中平移扫过面积与含参动点综合建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t08.s2",
+        "j_math.u04.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_translate_sign_flip",
+        "jm_coord_axis_dist_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":-3.74}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

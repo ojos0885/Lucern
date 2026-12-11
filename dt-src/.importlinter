@@ -1,0 +1,52 @@
+[importlinter]
+root_package = deeptutor
+include_external_packages = True
+
+[importlinter:contract:core-purity]
+name = Core contains values and protocols only
+type = forbidden
+source_modules =
+    deeptutor.core
+forbidden_modules =
+    deeptutor.app
+    deeptutor.api
+    deeptutor.runtime
+    deeptutor.services
+
+[importlinter:contract:no-api-backimports]
+name = Runtime and service layers do not import API adapters
+type = forbidden
+source_modules =
+    deeptutor.runtime
+    deeptutor.services
+    deeptutor.tarn_core
+    deeptutor.knowledge
+    deeptutor.learning
+    deeptutor.multi_user
+    deeptutor.notes
+    deeptutor.capabilities
+    deeptutor.agents
+forbidden_modules =
+    deeptutor.api
+
+[importlinter:contract:app-adapter-direction]
+name = Application does not import API adapters
+type = forbidden
+source_modules =
+    deeptutor.app
+forbidden_modules =
+    deeptutor.api
+
+[importlinter:contract:pdf-libraries]
+name = Only the PDF backend imports native PDF readers
+type = forbidden
+source_modules =
+    deeptutor
+forbidden_modules =
+    pypdfium2
+    pdfplumber
+allow_indirect_imports = True
+unmatched_ignore_imports_alerting = none
+ignore_imports =
+    deeptutor.services.pdf_backend.** -> pypdfium2
+    deeptutor.services.pdf_backend.** -> pdfplumber

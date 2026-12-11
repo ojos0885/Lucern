@@ -1,0 +1,1307 @@
+{
+  "unit_id": "h_bio.u02",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_bio.u02.t01.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t01",
+      "name_zh": "磷脂双分子层支架、糖被外侧定位与膜蛋白决定功能复杂程度",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t04.s2",
+        "h_bio.u01.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k5"
+      ],
+      "misconception_codes": [
+        "hb_membrane_fluid_vs_select",
+        "hb_organelle_membrane_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":20,"temp_c":15,"ph":2.0,"atp_on":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t01.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t01",
+      "name_zh": "流动性（结构特点，人鼠细胞荧光融合证据）与选择透过性（功能特性）因果关联",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k5"
+      ],
+      "misconception_codes": [
+        "hb_membrane_fluid_vs_select",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":30,"temp_c":25,"ph":3.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t01.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t01",
+      "name_zh": "细胞间信息交流三方式（激素体液/膜直接接触/高等植物胞间连丝）辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k5"
+      ],
+      "misconception_codes": [
+        "hb_membrane_fluid_vs_select",
+        "hb_organelle_membrane_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":40,"temp_c":35,"ph":5.0,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t02.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t02",
+      "name_zh": "按膜层数（双膜/单膜/无膜）、含核酸/色素与动植物分布分类八大细胞器及细胞骨架（蛋白质纤维网架，锚定支撑细胞器与细胞运动分裂）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t01.s1",
+        "h_bio.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k6"
+      ],
+      "misconception_codes": [
+        "hb_organelle_membrane_err",
+        "hb_prokaryote_virus_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":50,"temp_c":45,"ph":6.5,"atp_on":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t02.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t02",
+      "name_zh": "差速离心法分离细胞器原理及高倍镜观察黑藻/藓类叶绿体与胞质环流操作",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t02.s1",
+        "h_bio.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k6"
+      ],
+      "misconception_codes": [
+        "hb_organelle_membrane_err",
+        "hb_microscope_move_mag_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":60,"temp_c":55,"ph":8.0,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t02.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t02",
+      "name_zh": "视野中细胞质环流方向与实际方向一致性判定及温光预处理优化探究",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k6"
+      ],
+      "misconception_codes": [
+        "hb_microscope_move_mag_err",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":70,"temp_c":65,"ph":9.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t03.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t03",
+      "name_zh": "$^{3}\\text{H}$ 亮氨酸追踪分泌蛋白“游离核糖体→信号肽→ER→高尔基体→细胞膜”路径",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k6"
+      ],
+      "misconception_codes": [
+        "hb_organelle_membrane_err",
+        "hb_secretory_membrane_area_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":80,"temp_c":15,"ph":2.0,"atp_on":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t03.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t03",
+      "name_zh": "分泌前后内质网膜（减小）、高尔基体膜（先增后减基本不变）、细胞膜（增大）面积曲线判读",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k6"
+      ],
+      "misconception_codes": [
+        "hb_secretory_membrane_area_err",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":90,"temp_c":25,"ph":3.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t03.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t03",
+      "name_zh": "囊泡定向运输故障突变体（如 sec 突变株）表型反推与生物膜系统边界辨析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m1.k6"
+      ],
+      "misconception_codes": [
+        "hb_secretory_membrane_area_err",
+        "hb_organelle_membrane_err",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":20,"temp_c":35,"ph":5.0,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t04.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t04",
+      "name_zh": "核膜（双层四层磷脂）、核仁（rRNA与核糖体装配）、核孔（选择性大分子通道）与染色质",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t02.s1",
+        "h_bio.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_nucleus_control_center_err",
+        "hb_organelle_membrane_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":30,"temp_c":45,"ph":6.5,"atp_on":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t04.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t04",
+      "name_zh": "美西螈核移植、蝾螈受精卵横缢、变形虫去核与伞藻嫁接/核移植对照逻辑拆解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_nucleus_control_center_err",
+        "hb_blank_vs_mutual_control_err",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":40,"temp_c":55,"ph":8.0,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t04.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t04",
+      "name_zh": "细胞核为“遗传和代谢控制中心”（非代谢主要场所）及核质依存因果长句表达",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t04.s1"
+      ],
+      "soft_reference_ids": [
+        "h_bio.u02.t04.s2"
+      ],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_nucleus_control_center_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":50,"temp_c":65,"ph":9.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t05.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t05",
+      "name_zh": "渗透作用两条件（半透膜+浓度差）及平衡时漏斗液面差与内外溶液浓度关系",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t01.s2",
+        "j_chem.u08.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u02.t05.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u08.t05.s3",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "溶液组成与溶质质量分数/浓度高低直觉比较"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k1"
+      ],
+      "misconception_codes": [
+        "hb_osmosis_conc_dir_err",
+        "hb_membrane_fluid_vs_select"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":60,"temp_c":15,"ph":2.0,"atp_on":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t05.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t05",
+      "name_zh": "原生质层构成及紫色洋葱外表皮质壁分离与复原自身对照实验操作与现象",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k1"
+      ],
+      "misconception_codes": [
+        "hb_osmosis_conc_dir_err",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":70,"temp_c":25,"ph":3.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t05.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t05",
+      "name_zh": "蔗糖溶液（不自动复原）vs $\\text{KNO}_3$/尿素/甘油溶液（自动复原）与死细胞陷阱判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k1"
+      ],
+      "misconception_codes": [
+        "hb_plasmolysis_auto_recover_err",
+        "hb_osmosis_conc_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":80,"temp_c":35,"ph":5.0,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t05.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t05",
+      "name_zh": "利用梯度蔗糖溶液测定未知植物细胞液等渗浓度区间实验设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k1"
+      ],
+      "misconception_codes": [
+        "hb_osmosis_conc_dir_err",
+        "hb_plasmolysis_auto_recover_err",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":90,"temp_c":45,"ph":6.5,"atp_on":false}
+      },
+      "template_quality": "generic"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t06.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t06",
+      "name_zh": "自由扩散、协助扩散（通道蛋白不结合 vs 载体蛋白构象改变）与主动运输三判据",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k2"
+      ],
+      "misconception_codes": [
+        "hb_transport_energy_carrier",
+        "hb_osmosis_conc_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":20,"temp_c":55,"ph":8.0,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t06.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t06",
+      "name_zh": "运输速率随底物浓度、$\\text{O}_2$ 浓度变化曲线拐点与限制因素（载体数量/能量）分析",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k2"
+      ],
+      "misconception_codes": [
+        "hb_transport_energy_carrier",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":30,"temp_c":65,"ph":9.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t06.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t06",
+      "name_zh": "协同转运（如小肠上皮 $\\text{Na}^+$ 梯度驱动葡萄糖次级主动运输）与呼吸抑制剂对照设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k2"
+      ],
+      "misconception_codes": [
+        "hb_transport_energy_carrier",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":40,"temp_c":15,"ph":2.0,"atp_on":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t07.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t07",
+      "name_zh": "胞吞胞吐依赖膜流动性、需膜蛋白识别且消耗能量，跨膜层数记为 0 层",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t01.s2",
+        "h_bio.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k3"
+      ],
+      "misconception_codes": [
+        "hb_endocytosis_transmembrane_err",
+        "hb_membrane_fluid_vs_select"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":50,"temp_c":25,"ph":3.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t07.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t07",
+      "name_zh": "小分子特例辨析（神经递质胞吐释放、水分子借水通道蛋白协助扩散为主）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k3"
+      ],
+      "misconception_codes": [
+        "hb_endocytosis_transmembrane_err",
+        "hb_transport_energy_carrier"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":60,"temp_c":35,"ph":5.0,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t07.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t07",
+      "name_zh": "综合陌生物质运输情境（离子/抗体/$\\text{O}_2$/甘油）决策树快速判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k3"
+      ],
+      "misconception_codes": [
+        "hb_transport_energy_carrier",
+        "hb_endocytosis_transmembrane_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":70,"temp_c":45,"ph":6.5,"atp_on":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t08.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t08",
+      "name_zh": "酶化学本质（绝大多数蛋白质、少数 RNA）及降低活化能而不改变化学平衡点本质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t07.s1",
+        "h_bio.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k4"
+      ],
+      "misconception_codes": [
+        "hb_enzyme_eq_shift_vs_rate",
+        "hb_enzyme_temp_ph_denat"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"enzyme_curve","conc":80,"temp_c":55,"ph":8.0,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t08.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t08",
+      "name_zh": "比较 $\\text{H}_2\\text{O}_2$ 在加热/$\\text{FeCl}_3$/过氧化氢酶下分解的自变量、因变量与对照原则",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k4"
+      ],
+      "misconception_codes": [
+        "hb_control_var_multi_change",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"enzyme_curve","conc":90,"temp_c":65,"ph":9.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t08.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t08",
+      "name_zh": "淀粉酶催化淀粉/蔗糖专一性实验选用斐林试剂而非碘液的严谨逻辑论证",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t08.s2",
+        "h_bio.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k4"
+      ],
+      "misconception_codes": [
+        "hb_reagent_fehling_biuret_mix",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"enzyme_curve","conc":20,"temp_c":15,"ph":2.0,"atp_on":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t09.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t09",
+      "name_zh": "低温可逆抑制（适于低温保存）vs 高温/过酸/过碱破坏空间结构不可逆失活",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t08.s1",
+        "h_bio.u01.t07.s2",
+        "j_chem.u09.t02.s1"
+      ],
+      "soft_reference_ids": [
+        "h_chem.u07.t02.s1",
+        "h_chem.u07.t03.s2"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u02.t09.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u09.t02.s1",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "溶液酸碱性与 pH 标尺直觉"
+        },
+        {
+          "source_kc_id": "h_bio.u02.t09.s1",
+          "target_subject": "h_chem",
+          "target_kc_id": "h_chem.u07.t02.s1",
+          "legacy_v1_hint": "h_chem.m6.k2",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "水的离子积 Kw、缓冲溶液与酸碱混合 pH 定量计算"
+        },
+        {
+          "source_kc_id": "h_bio.u02.t09.s1",
+          "target_subject": "h_chem",
+          "target_kc_id": "h_chem.u07.t03.s2",
+          "legacy_v1_hint": "h_chem.m6.k2",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "水的离子积 Kw、缓冲溶液与酸碱混合 pH 定量计算"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k5"
+      ],
+      "misconception_codes": [
+        "hb_enzyme_temp_ph_denat",
+        "hb_protein_denat_peptide_break"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"inhibition","conc":30,"temp_c":25,"ph":3.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t09.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t09",
+      "name_zh": "温度/pH 影响酶活性实验选材禁区（温忌 $\\text{H}_2\\text{O}_2$、pH 忌淀粉）与先调温/pH 后混合操作",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k5"
+      ],
+      "misconception_codes": [
+        "hb_enzyme_temp_ph_denat",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"enzyme_curve","conc":40,"temp_c":35,"ph":5.0,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t09.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t09",
+      "name_zh": "酶浓度、底物浓度、产物总量时间曲线与最适温度/pH 回调失活陷阱判读",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k5"
+      ],
+      "misconception_codes": [
+        "hb_enzyme_eq_shift_vs_rate",
+        "hb_enzyme_temp_ph_denat",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"enzyme_curve","conc":50,"temp_c":45,"ph":6.5,"atp_on":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t09.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t09",
+      "name_zh": "竞争性抑制剂（增大底物可解除）与非竞争性抑制剂（$V_{\\max}$ 下降）曲线辨析与验证设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k5"
+      ],
+      "misconception_codes": [
+        "hb_enzyme_eq_shift_vs_rate",
+        "hb_graph_axis_unit_misread",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"inhibition","conc":60,"temp_c":55,"ph":8.0,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t10.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t10",
+      "name_zh": "$\\text{A-P}\\sim\\text{P}\\sim\\text{P}$ 结构拆解（A=腺苷；脱 2 磷酸为 RNA 原料腺嘌呤核糖核苷酸）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k6"
+      ],
+      "misconception_codes": [
+        "hb_atp_store_vs_turnover_err",
+        "hb_nucleic_hydrolysis_products"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":10,"temp_c":65,"ph":9.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t10.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t10",
+      "name_zh": "ATP 含量少转化极快、合成酶/水解酶不同及非可逆反应本质辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t10.s1",
+        "h_bio.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k6"
+      ],
+      "misconception_codes": [
+        "hb_atp_store_vs_turnover_err",
+        "hb_enzyme_eq_shift_vs_rate"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"enzyme_curve","conc":80,"temp_c":15,"ph":2.0,"atp_on":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u02.t10.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u02",
+      "topic_id": "h_bio.u02.t10",
+      "name_zh": "ATP 水解耦联吸能反应（主动运输/蛋白磷酸化变构）与合成耦联放能反应综合",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t10.s2",
+        "h_bio.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m2.k6"
+      ],
+      "misconception_codes": [
+        "hb_atp_store_vs_turnover_err",
+        "hb_transport_energy_carrier"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_membrane_transport_enzyme_v1",
+        "default_params": {"mode":"transport","conc":10,"temp_c":25,"ph":3.5,"atp_on":true}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

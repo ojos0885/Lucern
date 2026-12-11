@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-12",
+  "status": "Researched before implementation; model behaviour requires separate acceptance, no learning efficacy claim",
+  "scope": "Seven original built-in roles in optional quick setup. Existing partners and their custom definitions remain unchanged. Roles use the configured model and do not create model accounts or automatic scheduled jobs.",
+  "roles": [
+    {"id":"guided","name":"启发导师","task":"根据学习者的尝试逐步提示，允许直接要答案","basis":["ies"]},
+    {"id":"direct","name":"讲解老师","task":"概念、条件、例题与解释，区分原文和推导","basis":["ies"]},
+    {"id":"review","name":"复习教练","task":"先主动回忆，后反馈，复习建议不伪装成提醒","basis":["ies","retrieval"]},
+    {"id":"diagnostic","name":"错题侦探","task":"检查已有解题过程，找第一处偏差，反馈后给针对性练习","basis":["ies","eef"],"inference":"角色划分为产品设计推断，并非文献对这个AI角色的直接验证"},
+    {"id":"teachback","name":"复述搭档","task":"学习者讲给伙伴听，通过关键追问修补理解","basis":["teachback"],"limit":"同伴教学研究不能直接证明AI角色会产生相同学习收益"},
+    {"id":"planner","name":"备考规划师","task":"围绕范围、时间、目标安排小步骤并反思执行","basis":["eef"]},
+    {"id":"examiner","name":"模拟考官","task":"约定范围与评价标准，作答后集中反馈","basis":["ies","retrieval"],"inference":"与逐题复习的区分属于交互设计，不声称模拟题有官方效力"}
+  ],
+  "sources": [
+    {"id":"ies","title":"IES / WWC: Organizing Instruction and Study to Improve Student Learning","url":"https://ies.ed.gov/ncee/wwc/practiceguide/1","used":"例题与自主练习交替、检索练习、解释性提问；不同建议的证据强度不同"},
+    {"id":"eef","title":"EEF: Metacognition and Self-Regulated Learning, second edition","url":"https://educationendowmentfoundation.org.uk/education-evidence/guidance-reports/metacognition/","used":"计划、监控、评价与逐渐减少支架；不自动推断学习类型"},
+    {"id":"retrieval","title":"Roediger & Karpicke (2006), Test-Enhanced Learning","url":"https://learninglab.psych.purdue.edu/downloads/2006/2006_Roediger_Karpicke_PsychSci.pdf","used":"延迟测验中的回忆练习结果支持先回忆后反馈的方向；不外推为个人提分比例"},
+    {"id":"teachback","title":"Roscoe & Chi, Tutor learning: the role of explaining and responding to questions","url":"https://education.asu.edu/sites/g/files/litvpz656/files/lcl/roscoe_chi_tutor_learning_2008_3.pdf","used":"有推理和反思的解释，比单纯复述更有设计参考价值"},
+    {"id":"sillytavern","title":"SillyTavern character design and project","url":"https://docs.sillytavern.app/usage/core-concepts/characterdesign/","repository":"https://github.com/SillyTavern/SillyTavern","license_observed":"AGPL-3.0","used":"借鉴角色介绍、行为、开场示例分层；常驻角色定义占上下文，故长中文介绍只在界面显示","adoption":"Concepts only, no source/assets copied and no dependency added"},
+    {"id":"cardspec","title":"Character Card V2 specification","url":"https://github.com/malfoyslastname/character-card-spec-v2/blob/main/spec_v2.md","blob_sha":"cde6a3bf77631ff1f298583d4af8d079e4b21cdb","license_observed":"API metadata null; no reuse permission inferred","used":"面向用户的说明与送给模型的行为文本分离；本轮不导入第三方卡，不接管系统提示或加入角色世界书"},
+    {"id":"learn-mode","title":"Living-Mirrors/learn-mode (screened, not adopted)","url":"https://github.com/Living-Mirrors/learn-mode","readme_blob_sha":"e5c40d26d300e2be02521f5b1cfe29a354977b1f","rejected":"不采纳其编码深度百分比、仅从行为断定学习画像等未充分支持的具体主张；不复制提示词"}
+  ],
+  "implementation": {"role_id_and_version":"Included in persisted custom soul, no data migration","introductions":"Chinese and English, loaded only on setup route; other languages currently English fallback","permissions":"All roles keep the same explicit learning tool whitelist and existing model selection; roles do not grant new permissions","budget":"Only selected compact behaviour text is included in the prompt; no call on selecting or creating a role","migration":"Existing partners are unchanged; advanced setup receives the chosen role definition and name","guidance":"One short introduction per card, detailed method/boundary/example in a native disclosure"},
+  "acceptance": ["All seven roles selectable by keyboard and pointer", "Chinese introductions and boundaries visible without model calls", "Only selected versioned role saved", "Advanced setup preserves selected role and name", "No automatic calls on selection or creation", "Narrow screens scroll without obscured actions", "Existing model/textbook sample tests with call accounting", "P0/P1 fixes before deployment; P2/P3 recorded"]
+}

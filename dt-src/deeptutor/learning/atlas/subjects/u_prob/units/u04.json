@@ -1,0 +1,1328 @@
+{
+  "unit_id": "u_prob.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_prob.u04.t01.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t01",
+      "name_zh": "独立充要条件 $F(x,y)=F_X(x)F_Y(y)$ 与支撑域必为矩形的秒判法",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t05.s2",
+        "u_prob.u01.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k1"
+      ],
+      "misconception_codes": [
+        "up_indep_nonrect_support",
+        "up_uncorr_vs_indep_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_uncorr_indep"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"rect_indep","axis":"fy","pos":0.62}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t01.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t01",
+      "name_zh": "离散联合矩阵表检验 $p_{ij}=p_{i\\cdot}p_{\\cdot j}$ 及由独立性反求未知参数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t01.s1",
+        "u_prob.u03.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k1"
+      ],
+      "misconception_codes": [
+        "up_discrete_marginal_row_col",
+        "up_indep_nonrect_support"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_uncorr_indep"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"rect_indep","axis":"fx","pos":0.05}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t01.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t01",
+      "name_zh": "连续联合密度因子分解检验 $f(x,y)=g(x)h(y)$（含矩形域与非矩形陷阱）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k1"
+      ],
+      "misconception_codes": [
+        "up_indep_nonrect_support",
+        "up_marginal_int_var_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_uncorr_indep"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"rect_indep","axis":"fx","pos":1.76}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t01.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t01",
+      "name_zh": "三维以上两两独立 vs 相互独立在多维随机向量中的推广",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t01.s1",
+        "u_prob.u01.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_pairwise_vs_mutual_indep",
+        "up_indep_nonrect_support"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_uncorr_indep"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"rect_indep","axis":"fx","pos":0.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t02.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t02",
+      "name_zh": "由 $X\\perp Y$ 直接拼出联合密度 $f_X(x)f_Y(y)$ 求 $P(X<Y)$ 等比较概率",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_joint_pdf_region_lim",
+        "up_indep_nonrect_support"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u04.t02.indep_exp_compare"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t02.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t02",
+      "name_zh": "独立性传递定理：$X\\perp Y \\implies g(X)\\perp h(Y)$ 的直接运用",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k1"
+      ],
+      "misconception_codes": [
+        "up_indep_vs_mut_excl",
+        "up_pairwise_vs_mutual_indep"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_uncorr_indep"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"l1":0.5},
+        "scene_id": "u_prob.u04.t02.indep_exp_compare"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t02.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t02",
+      "name_zh": "两独立指数寿命比较 $P(X<Y)=\\frac{\\lambda_1}{\\lambda_1+\\lambda_2}$ 推导与应用",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t02.s1",
+        "u_prob.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_exp_memoryless_err",
+        "up_joint_pdf_region_lim"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_exp_dist"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"l1":0.6},
+        "scene_id": "u_prob.u04.t02.indep_exp_compare"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t03.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t03",
+      "name_zh": "独立离散和分布卷积求和及泊松分布可加性 $P(\\lambda_1+\\lambda_2)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t01.s2",
+        "u_prob.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k2"
+      ],
+      "misconception_codes": [
+        "up_binom_poisson_param",
+        "up_indep_vs_mut_excl"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_binom_poisson"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u04.t03.indep_norm_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t03.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t03",
+      "name_zh": "二项可加性（严守同参数 $p$ 且独立！）与独立正态线性组合（方差相加非标准差）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t03.s1",
+        "u_prob.u02.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k2"
+      ],
+      "misconception_codes": [
+        "up_binom_add_diff_p",
+        "up_normal_add_sd_not_var"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_normal_z_score"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"s1":0.6},
+        "scene_id": "u_prob.u04.t03.indep_norm_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t03.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t03",
+      "name_zh": "给定 $X+Y=k$ 时独立泊松条件分布退化为二项分布 $B(k,\\frac{\\lambda_1}{\\lambda_1+\\lambda_2})$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t03.s1",
+        "u_prob.u03.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k2"
+      ],
+      "misconception_codes": [
+        "up_binom_poisson_param",
+        "up_cond_vs_joint_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_binom_poisson"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"s1":0.7},
+        "scene_id": "u_prob.u04.t03.indep_norm_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t04.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t04",
+      "name_zh": "卷积公式 $f_Z(z)=\\int f_X(x)f_Y(z-x)\\,dx$ 推导与支集联立不等式组",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t02.s1",
+        "u_prob.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k3"
+      ],
+      "misconception_codes": [
+        "up_conv_z_bounds_err",
+        "up_joint_pdf_region_lim"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_convolution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"conv_sum","axis":"fy","pos":1.19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t04.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t04",
+      "name_zh": "按 $z$ 分段确定卷积积分上下限（$x\\in\\text{supp}(X)$ 且 $z-x\\in\\text{supp}(Y)$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t04.s1",
+        "u_calc.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_prob.u04.t04.s2",
+          "target_subject": "u_calc",
+          "target_kc_id": "u_calc.u10.t02.s2",
+          "legacy_v1_hint": "u_calc.m9.k1",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "二重积分直角坐标累次积分与定限"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k3"
+      ],
+      "misconception_codes": [
+        "up_conv_z_bounds_err",
+        "up_rv_func_support_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_convolution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":1.57}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t04.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t04",
+      "name_zh": "差分布 $Z=X-Y$ 与线性组合 $Z=aX+bY$ 变换卷积求密度",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k3"
+      ],
+      "misconception_codes": [
+        "up_conv_z_bounds_err",
+        "up_rv_func_jacobian_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_convolution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":0.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t04.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t04",
+      "name_zh": "离散+连续独立和（如 $X$ 两点分布 + $Y$ 正态/均匀）全概率混合密度法",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t04.s2",
+        "u_prob.u02.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_total_prob_branch_miss",
+        "up_conv_z_bounds_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_convolution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t05.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t05",
+      "name_zh": "两独立均匀分布之和导出对称/梯形三角分布完整分段密度",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t04.s2",
+        "u_prob.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_conv_z_bounds_err",
+        "up_pdf_gt1_illegal_myth"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_convolution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"rect_indep","axis":"fx","pos":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t05.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t05",
+      "name_zh": "独立均匀+指数与独立同参/异参指数之和（$\\Gamma(2,\\lambda)$ 分布）卷积",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t04.s2",
+        "u_prob.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k3"
+      ],
+      "misconception_codes": [
+        "up_conv_z_bounds_err",
+        "up_exp_memoryless_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_convolution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":0.05}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t05.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t05",
+      "name_zh": "卷积结果必做端点连续性与全实轴积分归一自检",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_conv_z_bounds_err",
+        "up_pmf_pdf_norm_const"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_convolution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":0.69}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t06.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t06",
+      "name_zh": "独立极值核心转换：$\\max\\le z\\iff$ 全部 $\\le z$，$\\min>z\\iff$ 全部 $>z$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k4"
+      ],
+      "misconception_codes": [
+        "up_max_min_cdf_power",
+        "up_event_op_demorgan_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_order_stats"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u04.t06.order_stat_minmax"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t06.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t06",
+      "name_zh": "$n$ 个 i.i.d. 随机变量 $M=\\max, N=\\min$ 的分布函数与密度公式计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k4"
+      ],
+      "misconception_codes": [
+        "up_max_min_cdf_power",
+        "up_rv_func_support_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_order_stats"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"n":2},
+        "scene_id": "u_prob.u04.t06.order_stat_minmax"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t06.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t06",
+      "name_zh": "独立指数分布最小值 $N=\\min(X_1,\\dots,X_n)\\sim E(\\sum\\lambda_i)$ 速算与串联寿命",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t06.s2",
+        "u_prob.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k4"
+      ],
+      "misconception_codes": [
+        "up_max_min_cdf_power",
+        "up_exp_memoryless_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_order_stats"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"n":3},
+        "scene_id": "u_prob.u04.t06.order_stat_minmax"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t06.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t06",
+      "name_zh": "非同分布独立极值及 $M$ 与 $N$ 联合分布函数 $P(N>x,M\\le y)$ 推导",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_max_min_cdf_power",
+        "up_joint_cdf_rect_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_order_stats"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"n":4},
+        "scene_id": "u_prob.u04.t06.order_stat_minmax"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t07.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t07",
+      "name_zh": "商分布 $Z=Y/X$ 与积分布 $Z=XY$ 分布函数分象限（$X>0$ vs $X<0$）定限",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_quotient_prod_jacobian",
+        "up_joint_pdf_region_lim"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_convolution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t07.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t07",
+      "name_zh": "非独立连续变量 $(X,Y)$ 用二重积分分布函数法求 $Z=X+Y$ 或 $Z=Y/X$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t07.s1",
+        "u_prob.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k4"
+      ],
+      "misconception_codes": [
+        "up_joint_pdf_region_lim",
+        "up_conv_z_bounds_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"conv_sum","axis":"fx","pos":0.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t07.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t07",
+      "name_zh": "二维变换雅可比行列式法与极坐标变换求 $R=\\sqrt{X^2+Y^2}$（瑞利分布）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t07.s1",
+        "u_prob.u02.t09.s1"
+      ],
+      "soft_reference_ids": [
+        "u_calc.u10.t05.s2"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_prob.u04.t07.s3",
+          "target_subject": "u_calc",
+          "target_kc_id": "u_calc.u10.t05.s2",
+          "legacy_v1_hint": "u_calc.m9.k2",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "二重积分极坐标雅可比变换"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_quotient_prod_jacobian",
+        "up_rv_func_jacobian_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_rv_transform"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.69}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t08.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t08",
+      "name_zh": "逻辑链辨析：独立 $\\implies$ 不相关，一般分布不相关 $\\not\\implies$ 独立",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t01.s1",
+        "u_prob.u03.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k5"
+      ],
+      "misconception_codes": [
+        "up_uncorr_vs_indep_trap",
+        "up_indep_vs_mut_excl"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_uncorr_indep"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u04.t08.uncorr_not_indep"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t08.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t08",
+      "name_zh": "经典反例构造：$X\\sim U(-1,1), Y=X^2$ 与单位圆均匀分布不相关但不独立",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k5"
+      ],
+      "misconception_codes": [
+        "up_uncorr_vs_indep_trap",
+        "up_indep_nonrect_support"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_uncorr_indep"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a_lim":0.8},
+        "scene_id": "u_prob.u04.t08.uncorr_not_indep"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t08.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t08",
+      "name_zh": "二维正态分布 $\\rho=0 \\iff$ 独立的充要性证明与线性组合独立判定",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t08.s1",
+        "u_prob.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k5"
+      ],
+      "misconception_codes": [
+        "up_uncorr_vs_indep_trap",
+        "up_biv_normal_param_read"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_uncorr_indep"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a_lim":0.9},
+        "scene_id": "u_prob.u04.t08.uncorr_not_indep"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t09.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t09",
+      "name_zh": "多元件串联（$\\min$）、并联（$\\max$）与冷储备（卷积和）系统寿命建模",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t06.s3",
+        "u_prob.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k6"
+      ],
+      "misconception_codes": [
+        "up_max_min_cdf_power",
+        "up_conv_z_bounds_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_order_stats"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u04.t09.series_parallel_life"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t09.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t09",
+      "name_zh": "$n$ 选 $k$ 表决系统与一般第 $k$ 顺序统计量 $X_{(k)}$ 密度直观构造",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k6"
+      ],
+      "misconception_codes": [
+        "up_max_min_cdf_power",
+        "up_bernoulli_order_combo_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_order_stats"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"n":2},
+        "scene_id": "u_prob.u04.t09.series_parallel_life"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u04.t09.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u04",
+      "topic_id": "u_prob.u04.t09",
+      "name_zh": "独立性假设在多维抽样似然连乘化简中的桥梁作用",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u04.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m4.k6"
+      ],
+      "misconception_codes": [
+        "up_indep_nonrect_support",
+        "up_mle_log_prod_to_sum"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_uncorr_indep"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"n":3},
+        "scene_id": "u_prob.u04.t09.series_parallel_life"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,1713 @@
+{
+  "unit_id": "h_bio.u06",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_bio.u06.t01.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t01",
+      "name_zh": "豌豆选材优势（闭花受粉纯合）与人工异花传粉“去雄→套袋→授粉→再套袋”流程",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k1"
+      ],
+      "misconception_codes": [
+        "hb_mendel_hypo_deduct_step_err",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"none"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t01.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t01",
+      "name_zh": "假说-演绎四步界定（观察现象→提出假说→测交演绎推理→测交实验验证）精准归类",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k1"
+      ],
+      "misconception_codes": [
+        "hb_mendel_hypo_deduct_step_err",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"9331"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t01.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t01",
+      "name_zh": "性状分离比模拟实验（单桶 $D:d=1:1$、两桶总数可不等、抓后放回）与雌雄配子数误区",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k1"
+      ],
+      "misconception_codes": [
+        "hb_segregation_gamete_vs_zygote",
+        "hb_mendel_hypo_deduct_step_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"97"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t02.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t02",
+      "name_zh": "分离定律细胞学实质（减 I 后期等位基因随同源分离）及真核有性生殖核基因适用前提",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t01.s2",
+        "h_bio.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k1"
+      ],
+      "misconception_codes": [
+        "hb_segregation_gamete_vs_zygote",
+        "hb_fertilization_recomb_miscon"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"1231"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t02.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t02",
+      "name_zh": "六种基本杂交组合正反推亲本基因型、配子比与子代显隐性分离比",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t02.s1",
+        "j_math.u12.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u06.t02.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u12.t12.s2",
+          "legacy_v1_hint": "j_math.m8.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "树状图与列表法求等可能事件概率"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k1"
+      ],
+      "misconception_codes": [
+        "hb_selfing_vs_random",
+        "hb_segregation_gamete_vs_zygote"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_selfing_vs_random"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"none"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t02.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t02",
+      "name_zh": "显隐性判断（具相对性状纯合杂交/性状分离）与纯杂合鉴定（植物优选自交、动物优选测交）设计",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k1"
+      ],
+      "misconception_codes": [
+        "hb_mendel_hypo_deduct_step_err",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"151"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t03.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t03",
+      "name_zh": "混合群体（如 $\\frac{1}{3}AA+\\frac{2}{3}Aa$）自交加权汇总 vs 自由交配配子库 $(p+q)^2$ 对比",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t02.s2"
+      ],
+      "soft_reference_ids": [
+        "h_math.u08.t07.s2",
+        "h_math.u08.t08.s2"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u06.t03.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u08.t07.s2",
+          "legacy_v1_hint": "h_math.m10.k4",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "古典概型互斥事件加法公式与随机事件运算"
+        },
+        {
+          "source_kc_id": "h_bio.u06.t03.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u08.t08.s2",
+          "legacy_v1_hint": "h_math.m10.k4",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "古典概型互斥事件加法公式与随机事件运算"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k2"
+      ],
+      "misconception_codes": [
+        "hb_selfing_vs_random",
+        "hb_hw_carrier_denom"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_selfing_vs_random"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"9331"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t03.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t03",
+      "name_zh": "杂合子 $Aa$ 连续自交 $n$ 代杂合子占比 $(1/2)^n$ 与纯合子占比 $1-(1/2)^n$ 公式推导",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k2"
+      ],
+      "misconception_codes": [
+        "hb_selfing_vs_random",
+        "hb_lethal_not_renorm"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_selfing_vs_random"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"97"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t03.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t03",
+      "name_zh": "连续自交逐代淘汰隐性纯合 $aa$ 后第 $n$ 代杂合子 $\\frac{2}{2^n+1}$ 与显性纯合占比推导",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k2"
+      ],
+      "misconception_codes": [
+        "hb_selfing_vs_random",
+        "hb_lethal_not_renorm"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_selfing_vs_random"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"1231"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t03.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t03",
+      "name_zh": "雌雄群体基因型频率不同时的自由交配（分求雌配子 $p_1,q_1$ 与雄配子 $p_2,q_2$ 相乘）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k2"
+      ],
+      "misconception_codes": [
+        "hb_selfing_vs_random",
+        "hb_segregation_gamete_vs_zygote"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_selfing_vs_random"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"151"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t04.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t04",
+      "name_zh": "自由组合定律细胞学实质（非同源染色体上非等位基因减 I 后期自由组合）与适用前提",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t02.s1",
+        "h_bio.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k3"
+      ],
+      "misconception_codes": [
+        "hb_linkage_crossover_indep_err",
+        "hb_segregation_gamete_vs_zygote"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"9331","title_zh":"自由组合定律细胞学实质（非同源染色体上非等位基因减 I 后期自由组合）与适用前提"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t04.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t04",
+      "name_zh": "“先拆单对后相乘”速算多对独立基因的配子种类、基因型种类、表型比与重组型占比",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t04.s1",
+        "h_bio.u06.t02.s2"
+      ],
+      "soft_reference_ids": [
+        "h_math.u08.t09.s1"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u06.t04.s2",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u08.t09.s1",
+          "legacy_v1_hint": "h_math.m10.k5",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "相互独立事件乘法公式 $P(AB)=P(A)P(B)$"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k3"
+      ],
+      "misconception_codes": [
+        "hb_two_trait_cond_prob",
+        "hb_selfing_vs_random"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_two_trait_prob"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"none","title_zh":"“先拆单对后相乘”速算多对独立基因的配子种类、基因型种类、表型比与重组型占比"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t04.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t04",
+      "name_zh": "由子代表型比例（如 $3:1:3:1$、$1:1:1:1$）逆向分解推断亲本基因型组合",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k3"
+      ],
+      "misconception_codes": [
+        "hb_epistasis_9331_testcross_err",
+        "hb_two_trait_cond_prob"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_two_trait_prob"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"97","title_zh":"由子代表型比例（如 3:1:3:1、1:1:1:1）逆向分解推断亲本基因型组合"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t05.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t05",
+      "name_zh": "识别和为 $16$ 的变式比（$9:7, 9:6:1, 12:3:1, 15:1, 9:3:4, 1:4:6:4:1$ 累加效应）并归类基因型",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k3"
+      ],
+      "misconception_codes": [
+        "hb_epistasis_9331_testcross_err",
+        "hb_two_trait_cond_prob"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"97","title_zh":"识别和为 16 的变式比（9:7, 9:6:1, 12:3:1, 15:1, 9:3:4, 1:4:6:4:1 累加效应）并归类基因型"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t05.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t05",
+      "name_zh": "由 $F_2$ 变式比反推双杂合 $AaBb$ 测交（$\\times aabb$）表型比（$1:3, 1:2:1, 2:1:1, 3:1$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k3"
+      ],
+      "misconception_codes": [
+        "hb_epistasis_9331_testcross_err",
+        "hb_selfing_vs_random"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_epistasis_and_linkage"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"none","title_zh":"由 F₂ 变式比反推双杂合 AaBb 测交（× aabb）表型比（1:3, 1:2:1, 2:1:1, 3:1）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t05.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t05",
+      "name_zh": "已知 $F_2$ 特定表型个体（如 $9:7$ 中的白花）内能稳定遗传纯合子占比的条件概率计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k3"
+      ],
+      "misconception_codes": [
+        "hb_epistasis_9331_testcross_err",
+        "hb_pedigree_cond_joint_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_epistasis_and_linkage"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"97","title_zh":"已知 F₂ 特定表型个体（如 9:7 中的白花）内能稳定遗传纯合子占比的条件概率计算"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t05.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t05",
+      "name_zh": "利用三对独立基因（和为 64）或双酶代谢途径图推断花色/粒色显隐上位机制",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k3"
+      ],
+      "misconception_codes": [
+        "hb_epistasis_9331_testcross_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"9331","title_zh":"利用三对独立基因（和为 64）或双酶代谢途径图推断花色/粒色显隐上位机制"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t06.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t06",
+      "name_zh": "显性纯合致死（$2:1$）、双杂合显性致死（$4:2:2:1$ 或 $6:3:2:1$）机理识别与重归一化原则",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k4"
+      ],
+      "misconception_codes": [
+        "hb_lethal_not_renorm",
+        "hb_epistasis_9331_testcross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"lethal","mate":"self","epi":"none"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t06.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t06",
+      "name_zh": "单/双基因胚胎致死剔除后存活子代精确分数分布与再次自由交配代际频率计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t06.s1",
+        "h_bio.u06.t03.s1",
+        "j_math.u07.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u06.t06.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t09.s2",
+          "legacy_v1_hint": "j_math.m2.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "异分母分式通分、约分与分数加减归一化运算"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k4"
+      ],
+      "misconception_codes": [
+        "hb_lethal_not_renorm",
+        "hb_selfing_vs_random"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_lethal_renorm"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"lethal","mate":"random","epi":"none"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t06.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t06",
+      "name_zh": "雄配子（花粉）致死或部分不育（如 $a$ 花粉半数败育）对正反交及自交后代比例的不对称修正",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k4"
+      ],
+      "misconception_codes": [
+        "hb_lethal_not_renorm",
+        "hb_segregation_gamete_vs_zygote"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_lethal_renorm"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"lethal","mate":"random","epi":"97"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t06.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t06",
+      "name_zh": "结合 $F_2$ 异常分离比设计正反交/测交区分“合子致死”与“雄配子致死”验证实验",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k4"
+      ],
+      "misconception_codes": [
+        "hb_lethal_not_renorm",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"lethal","mate":"self","epi":"9331"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t07.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t07",
+      "name_zh": "复等位基因遵循分离定律及基因型种类数辨析：一般复等位（如 ABO 血型含纯合子）为 $\\frac{n(n+1)}{2}$ vs 配子体自交不亲和 $S$ 基因（花粉遇同 $S_i$ 柱头不萌发、无纯合子 $S_iS_i$）为 $\\frac{n(n-1)}{2}$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_selfing_vs_random",
+        "hb_lethal_not_renorm"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_selfing_vs_random"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"97","title_zh":"复等位基因遵循分离定律及基因型种类数辨析：一般复等位（如 ABO 血型含纯合子）为 (n(n+1))/(2) vs 配子体自交不亲和 S 基因（花粉遇同 Sᵢ 柱头不萌发、无纯合子 SᵢSᵢ）为 (n(n-1))/(2)"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t07.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t07",
+      "name_zh": "从性遗传（常染色体、杂合子雌雄表型相反如羊角/秃顶）与伴性遗传正反交差异辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_sex_limited_vs_influenced_err",
+        "hb_sex_linked_pedigree"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"xlinked","mate":"self","epi":"none"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t07.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t07",
+      "name_zh": "两对基因完全连锁与不完全连锁（互换重组率 $r$）配子比例求算及自交/测交定位设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t04.s2",
+        "h_bio.u05.t01.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_linkage_crossover_indep_err",
+        "hb_synapsis_crossover_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"9331","title_zh":"两对基因完全连锁与不完全连锁（互换重组率 r）配子比例求算及自交/测交定位设计"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t08.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t08",
+      "name_zh": "萨顿类比推理（基因与染色体四条平行关系）vs 摩尔根假说-演绎法证实基因在染色体上",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t01.s2",
+        "h_bio.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k5"
+      ],
+      "misconception_codes": [
+        "hb_mendel_hypo_deduct_step_err",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"none","title_zh":"萨顿类比推理（基因与染色体四条平行关系）vs 摩尔根假说-演绎法证实基因在染色体上"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t08.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t08",
+      "name_zh": "摩尔根白眼果蝇 $F_2$ 性别关联现象解释与测交验证逻辑（基因在染色体上呈线性排列）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k5"
+      ],
+      "misconception_codes": [
+        "hb_sex_linked_pedigree",
+        "hb_xy_zw_homolog_region_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"9331","title_zh":"摩尔根白眼果蝇 F₂ 性别关联现象解释与测交验证逻辑（基因在染色体上呈线性排列）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t08.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t08",
+      "name_zh": "利用一次杂交（隐性雌 $\\times$ 显性雄）区分常染色体、X 非同源区段与 XY 同源区段实验设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k5"
+      ],
+      "misconception_codes": [
+        "hb_xy_zw_homolog_region_err",
+        "hb_sex_linked_pedigree",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"97","title_zh":"利用一次杂交（隐性雌 × 显性雄）区分常染色体、X 非同源区段与 XY 同源区段实验设计"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t09.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t09",
+      "name_zh": "伴 X 隐性（男多女少/交叉遗传/女病父子必病）、伴 X 显性（女多男少/男病母女必病）与伴 Y 特征",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k5"
+      ],
+      "misconception_codes": [
+        "hb_sex_linked_pedigree",
+        "hb_xy_zw_homolog_region_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_pedigree_mode"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"none","title_zh":"伴 X 隐性（男多女少/交叉遗传/女病父子必病）、伴 X 显性（女多男少/男病母女必病）与伴 Y 特征"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t09.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t09",
+      "name_zh": "ZW 性别决定（鸟类/家蚕：雄 ZZ、雌 ZW）反向应用“隐性雄 $\\times$ 显性雌”早期区分雏鸡性别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k5"
+      ],
+      "misconception_codes": [
+        "hb_xy_zw_homolog_region_err",
+        "hb_sex_linked_pedigree"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_epistasis_and_linkage"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"97","title_zh":"ZW 性别决定（鸟类/家蚕：雄 ZZ、雌 ZW）反向应用“隐性雄 × 显性雌”早期区分雏鸡性别"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t09.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t09",
+      "name_zh": "X、Y 染色体同源区段（如 $X^a X^a \\times X^a Y^A$）正反交结果差异与基因定位三步判定法",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t09.s2",
+        "h_bio.u06.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k5"
+      ],
+      "misconception_codes": [
+        "hb_xy_zw_homolog_region_err",
+        "hb_sex_limited_vs_influenced_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_epistasis_and_linkage"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"9331","title_zh":"X、Y 染色体同源区段（如 Xa Xa × Xa YA）正反交结果差异与基因定位三步判定法"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t10.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t10",
+      "name_zh": "系谱判型四步口诀（排伴Y→“无中生有/有中生无”定显隐→“女病父子/男病母女”排伴X→可能度优先）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k7"
+      ],
+      "misconception_codes": [
+        "hb_sex_linked_pedigree",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_pedigree_mode"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"xlinked","mate":"random","epi":"none"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t10.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t10",
+      "name_zh": "系谱中已知正常个体（如患病兄妹的正常兄弟）为杂合子 $Aa$ 的条件概率（$2/3$ 非 $1/2$）推导",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t10.s1",
+        "h_bio.u06.t02.s2",
+        "j_math.u12.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u06.t10.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u12.t12.s2",
+          "legacy_v1_hint": "j_math.m8.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "分数比例与样本空间缩减基础"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k7"
+      ],
+      "misconception_codes": [
+        "hb_pedigree_cond_joint_swap",
+        "hb_hw_carrier_denom"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_pedigree_cond_prob"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"xlinked","mate":"random","epi":"9331"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t10.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t10",
+      "name_zh": "“患病男孩（乘 $1/2$）”与“男孩患病（条件在男孩中不乘 $1/2$）”语境精细区分",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k7"
+      ],
+      "misconception_codes": [
+        "hb_pedigree_cond_joint_swap",
+        "hb_sex_linked_pedigree"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_pedigree_cond_prob"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"97","title_zh":"“患病男孩（乘 1/2）”与“男孩患病（条件在男孩中不乘 1/2）”语境精细区分"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t10.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t10",
+      "name_zh": "系谱图叠加电泳条带/基因探针杂交结果（纯合单带 vs 杂合双带）唯一锁定遗传方式",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k7"
+      ],
+      "misconception_codes": [
+        "hb_sex_linked_pedigree",
+        "hb_pedigree_cond_joint_swap",
+        "hb_pcr_cycle_count_electro_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"xlinked","mate":"self","epi":"9331"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t11.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t11",
+      "name_zh": "独立遗传两病先分算各自患病率 $a, b$，再按乘法组合求两病皆患 $ab$ 与完全正常 $(1-a)(1-b)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t10.s2",
+        "h_bio.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k7"
+      ],
+      "misconception_codes": [
+        "hb_two_trait_cond_prob",
+        "hb_pedigree_cond_joint_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_two_trait_prob"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"none","title_zh":"独立遗传两病先分算各自患病率 a, b，再按乘法组合求两病皆患 ab 与完全正常 (1-a)(1-b)"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t11.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t11",
+      "name_zh": "互斥拆项计算“只患甲病”$a(1-b)$、“只患一病”$a(1-b)+(1-a)b$ 与“至少患一病”$1-(1-a)(1-b)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t11.s1"
+      ],
+      "soft_reference_ids": [
+        "h_math.u14.t05.s2",
+        "h_math.u14.t06.s2"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u06.t11.s2",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u14.t05.s2",
+          "legacy_v1_hint": "h_math.m10.k6",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "条件概率与全概率公式"
+        },
+        {
+          "source_kc_id": "h_bio.u06.t11.s2",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u14.t06.s2",
+          "legacy_v1_hint": "h_math.m10.k6",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "条件概率与全概率公式"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k7"
+      ],
+      "misconception_codes": [
+        "hb_two_trait_cond_prob",
+        "hb_pedigree_cond_joint_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_two_trait_prob"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"9331","title_zh":"互斥拆项计算“只患甲病”a(1-b)、“只患一病”a(1-b)+(1-a)b 与“至少患一病”1-(1-a)(1-b)"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t11.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t11",
+      "name_zh": "常染色体病叠加伴 X 遗传病生出“只患一病男孩”或“已知表型正常子代为双携带者”综合推导",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t11.s2",
+        "h_bio.u06.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k7"
+      ],
+      "misconception_codes": [
+        "hb_two_trait_cond_prob",
+        "hb_sex_linked_pedigree",
+        "hb_pedigree_cond_joint_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_two_trait_prob"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"97","title_zh":"常染色体病叠加伴 X 遗传病生出“只患一病男孩”或“已知表型正常子代为双携带者”综合推导"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t12.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t12",
+      "name_zh": "Hardy-Weinberg 平衡五大理想前提及由人群隐性发病率 $q^2$ 推求基因频率 $q, p$ 与 $2pq$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k6"
+      ],
+      "misconception_codes": [
+        "hb_hw_carrier_denom",
+        "hb_selfing_vs_random"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"self","epi":"none","title_zh":"Hardy-Weinberg 平衡五大理想前提及由人群隐性发病率 q2 推求基因频率 q, p 与 2pq"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t12.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t12",
+      "name_zh": "正常表现型人群中杂合携带者条件概率 $P(Aa\\mid\\text{正常})=\\frac{2pq}{p^2+2pq}=\\frac{2q}{1+q}$ 分母变换",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t12.s1",
+        "j_math.u07.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u06.t12.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t05.s2",
+          "legacy_v1_hint": "j_math.m2.k1",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "提公因式与分式约分"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k6"
+      ],
+      "misconception_codes": [
+        "hb_hw_carrier_denom",
+        "hb_pedigree_cond_joint_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_hardy_weinberg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"none","title_zh":"正常表现型人群中杂合携带者条件概率 P(Aa正常)=(2pq)/(p2+2pq)=(2q)/(1+q) 分母变换"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t12.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t12",
+      "name_zh": "系谱中家系成员与人群正常无血缘个体婚配生出患病儿的复合概率计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t12.s2",
+        "h_bio.u06.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k6"
+      ],
+      "misconception_codes": [
+        "hb_hw_carrier_denom",
+        "hb_two_trait_cond_prob"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_hardy_weinberg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"xlinked","mate":"random","epi":"97"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u06.t12.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u06",
+      "topic_id": "h_bio.u06.t12",
+      "name_zh": "伴 X 隐性遗传在人群中的频率换算（男性发病率即 $q$、女性发病率 $q^2$、女性正常携带者 $\\frac{2q}{1+q}$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u06.t12.s2",
+        "h_bio.u06.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m5.k6"
+      ],
+      "misconception_codes": [
+        "hb_hw_carrier_denom",
+        "hb_sex_linked_pedigree"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_hardy_weinberg"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_punnett_pedigree_v1",
+        "default_params": {"mode":"mono","mate":"random","epi":"97","title_zh":"伴 X 隐性遗传在人群中的频率换算（男性发病率即 q、女性发病率 q2、女性正常携带者 (2q)/(1+q)）"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

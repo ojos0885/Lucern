@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "courses",
+  "distribution": "deeptutor-courses",
+  "requires": [
+    "mastery"
+  ],
+  "optional": [
+    "notebook",
+    "reading"
+  ],
+  "paths": [
+    "deeptutor/capabilities/course_study",
+    "deeptutor/services/courses.py",
+    "deeptutor/services/courses_state.py",
+    "deeptutor/api/routers/courses.py"
+  ],
+  "capabilities": {
+    "course_study": {
+      "class_path": "deeptutor.capabilities.course_study.mode:CourseStudyCapability",
+      "config_model": "deeptutor.runtime.request_contracts:CourseStudyRequestConfig",
+      "order": 100,
+      "manifest": {
+        "name": "course_study",
+        "description": "Sense a course's learning state, recommend the best next action, and hand the learner to the right teaching surface.",
+        "stages": [
+          "responding"
+        ],
+        "tools_used": [
+          "course_overview",
+          "course_material",
+          "course_edit",
+          "course_handoff",
+          "rag",
+          "web_search",
+          "exec",
+          "reason"
+        ],
+        "cli_aliases": [
+          "course"
+        ]
+      }
+    }
+  },
+  "loops": {
+    "course_study": {
+      "class_path": "deeptutor.capabilities.course_study.capability:CourseStudyLoopCapability"
+    }
+  },
+  "tools": {
+    "course_overview": {
+      "class_path": "deeptutor.capabilities.course_study.tools:CourseOverviewTool",
+      "order": 200
+    },
+    "course_material": {
+      "class_path": "deeptutor.capabilities.course_study.tools:CourseMaterialTool",
+      "order": 201
+    },
+    "course_edit": {
+      "class_path": "deeptutor.capabilities.course_study.tools:CourseEditTool",
+      "order": 202
+    },
+    "course_handoff": {
+      "class_path": "deeptutor.capabilities.course_study.tools:CourseHandoffTool",
+      "order": 203
+    }
+  },
+  "routes": [
+    {
+      "reference": "deeptutor.api.routers.courses:router",
+      "options": {
+        "prefix": "/api/courses",
+        "tags": [
+          "courses"
+        ]
+      },
+      "auth": "learning",
+      "order": 1004
+    }
+  ],
+  "commands": [],
+  "navigation": ["/courses"],
+  "services": [],
+  "requirements": [],
+  "executables": [],
+  "http_paths": [
+    "/api/courses"
+  ]
+}

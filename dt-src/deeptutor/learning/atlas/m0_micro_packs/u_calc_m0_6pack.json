@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0.0",
+  "subject_id": "u_calc",
+  "max_items": 6,
+  "total_est_minutes": 28,
+  "items": [
+    {
+      "m0_pack_id": "m0.u_calc.01_piecewise_sgn_floor",
+      "order": 1,
+      "title_zh": "符号函数、取整函数与分段/绝对值去号",
+      "est_minutes": 5,
+      "anchor_atlas_kc_id": null,
+      "in_u_calc_external_prereqs": false,
+      "related_atlas_kc_ids": [
+        "h_math.u02.t03.s1",
+        "h_math.u02.t03.s2",
+        "h_math.u02.t08.s2"
+      ],
+      "consumer_u_calc_kc_ids": [
+        "u_calc.u01.t01.s1",
+        "u_calc.u01.t03.s3",
+        "u_calc.u10.t01.s3"
+      ],
+      "detour_strategy": "inline_micro_card",
+      "formula_sheet_latex": [
+        "\\operatorname{sgn}(x)=\\begin{cases}1,&x>0\\\\0,&x=0\\\\-1,&x<0\\end{cases}",
+        "x-1 < [x] \\le x,\\quad \\{x\\}=x-[x]\\in[0,1)",
+        "\\max(a,b)=\\frac{a+b+|a-b|}{2},\\quad \\min(a,b)=\\frac{a+b-|a-b|}{2}"
+      ],
+      "pitfall_zh": "分段点、绝对值零点及取整函数 $[x]$ 在整数点左右极限不相等，切忌直接套用连续函数代入法。",
+      "micro_drill_generator_id": "def_abs_piecewise",
+      "micro_drill_level_no": 177
+    },
+    {
+      "m0_pack_id": "m0.u_calc.02_inverse_trig",
+      "order": 2,
+      "title_zh": "反三角函数主值域、图像与恒等式",
+      "est_minutes": 5,
+      "anchor_atlas_kc_id": null,
+      "in_u_calc_external_prereqs": false,
+      "related_atlas_kc_ids": [
+        "h_math.u04.t01.s2",
+        "h_math.u03.t06.s1"
+      ],
+      "consumer_u_calc_kc_ids": [
+        "u_calc.u01.t03.s3",
+        "u_calc.u02.t03.s1",
+        "u_calc.u04.t02.s1"
+      ],
+      "detour_strategy": "inline_micro_card",
+      "formula_sheet_latex": [
+        "\\arcsin x \\in \\left[-\\frac{\\pi}{2},\\frac{\\pi}{2}\\right],\\quad \\arccos x \\in [0,\\pi],\\quad \\arctan x \\in \\left(-\\frac{\\pi}{2},\\frac{\\pi}{2}\\right)",
+        "\\arcsin x + \\arccos x = \\frac{\\pi}{2},\\quad \\arctan x + \\operatorname{arccot} x = \\frac{\\pi}{2}",
+        "(\\arcsin x)'=\\frac{1}{\\sqrt{1-x^2}},\\quad (\\arctan x)'=\\frac{1}{1+x^2}"
+      ],
+      "pitfall_zh": "$\\lim_{x\\to+\\infty}\\arctan x=\\frac{\\pi}{2}$ 而 $\\lim_{x\\to-\\infty}\\arctan x=-\\frac{\\pi}{2}$，求双侧无穷极限必须分正负无穷讨论。",
+      "micro_drill_generator_id": "indef_trig_radical_sub",
+      "micro_drill_level_no": 113
+    },
+    {
+      "m0_pack_id": "m0.u_calc.03_trig_identities",
+      "order": 3,
+      "title_zh": "三角降幂、积化和差与万能代换",
+      "est_minutes": 5,
+      "anchor_atlas_kc_id": "h_math.u04.t07.s2",
+      "in_u_calc_external_prereqs": true,
+      "related_atlas_kc_ids": [
+        "h_math.u04.t06.s2",
+        "h_math.u04.t03.s2",
+        "h_math.u04.t07.s3"
+      ],
+      "consumer_u_calc_kc_ids": [
+        "u_calc.u01.t07.s1",
+        "u_calc.u04.t05.s1",
+        "u_calc.u04.t10.s1"
+      ],
+      "detour_strategy": "atlas_detour_plus_inline_supplement",
+      "formula_sheet_latex": [
+        "\\sin^2 x = \\frac{1-\\cos 2x}{2},\\quad \\cos^2 x = \\frac{1+\\cos 2x}{2}",
+        "\\sin A\\cos B = \\frac{1}{2}[\\sin(A+B)+\\sin(A-B)]",
+        "t=\\tan\\frac{x}{2}\\Rightarrow \\sin x=\\frac{2t}{1+t^2},\\;\\cos x=\\frac{1-t^2}{1+t^2},\\;dx=\\frac{2\\,dt}{1+t^2}"
+      ],
+      "pitfall_zh": "万能代换仅用于不含简单偶次凑微分的三角有理式，切忌滥用导致有理函数次数翻倍。",
+      "micro_drill_generator_id": "indef_trig_rational",
+      "micro_drill_level_no": 137
+    },
+    {
+      "m0_pack_id": "m0.u_calc.04_inequalities_scaling",
+      "order": 4,
+      "title_zh": "常用微积分放缩不等式与基本不等式",
+      "est_minutes": 4,
+      "anchor_atlas_kc_id": "h_math.u01.t07.s2",
+      "in_u_calc_external_prereqs": true,
+      "related_atlas_kc_ids": [
+        "h_math.u03.t07.s3",
+        "h_math.u03.t02.s2"
+      ],
+      "consumer_u_calc_kc_ids": [
+        "u_calc.u01.t06.s4",
+        "u_calc.u03.t01.s1"
+      ],
+      "detour_strategy": "atlas_detour_plus_inline_supplement",
+      "formula_sheet_latex": [
+        "\\sin x < x < \\tan x \\quad (0 < x < \\frac{\\pi}{2})",
+        "\\frac{x}{1+x} \\le \\ln(1+x) \\le x \\le e^x - 1 \\quad (x > -1)",
+        "\\frac{2}{\\pi}x \\le \\sin x \\le x \\quad (0 \\le x \\le \\frac{\\pi}{2})"
+      ],
+      "pitfall_zh": "放缩方向须与证明目标或夹逼准则一致，使用基本不等式 $a+b\\ge 2\\sqrt{ab}$ 时务必核验正定性与取等条件。",
+      "micro_drill_generator_id": "lim_squeeze",
+      "micro_drill_level_no": 49
+    },
+    {
+      "m0_pack_id": "m0.u_calc.05_series_factor",
+      "order": 5,
+      "title_zh": "常用数列求和裂项与高阶因式分解",
+      "est_minutes": 4,
+      "anchor_atlas_kc_id": "h_math.u12.t08.s2",
+      "in_u_calc_external_prereqs": true,
+      "related_atlas_kc_ids": [
+        "h_math.u12.t06.s3",
+        "h_math.u12.t08.s3",
+        "h_math.u12.t09.s1"
+      ],
+      "consumer_u_calc_kc_ids": [
+        "u_calc.u01.t02.s1",
+        "u_calc.u05.t01.s2",
+        "u_calc.u12.t01.s1"
+      ],
+      "detour_strategy": "atlas_detour_plus_inline_supplement",
+      "formula_sheet_latex": [
+        "\\sum_{k=0}^{n-1} q^k = \\frac{1-q^n}{1-q} \\;(q\\ne 1),\\quad \\sum_{k=1}^{n} k^2 = \\frac{n(n+1)(2n+1)}{6}",
+        "a^n - b^n = (a-b)(a^{n-1}+a^{n-2}b+\\dots+b^{n-1})",
+        "\\frac{1}{k(k+m)} = \\frac{1}{m}\\left(\\frac{1}{k}-\\frac{1}{k+m}\\right)"
+      ],
+      "pitfall_zh": "裂项相消时若步长 $m>1$，首尾将各剩 $m$ 项而非 $1$ 项；等比求和必须先讨论公比 $q=1$ 的退化情形。",
+      "micro_drill_generator_id": "indef_partial_frac",
+      "micro_drill_level_no": 129
+    },
+    {
+      "m0_pack_id": "m0.u_calc.06_polar_3d_curves",
+      "order": 6,
+      "title_zh": "极坐标常见曲线与空间解析几何基础",
+      "est_minutes": 5,
+      "anchor_atlas_kc_id": "h_math.u10.t05.s2",
+      "in_u_calc_external_prereqs": true,
+      "related_atlas_kc_ids": [
+        "h_math.u05.t02.s2",
+        "h_math.u09.t04.s2",
+        "h_math.u11.t01.s2",
+        "h_math.u11.t03.s2",
+        "h_math.u11.t05.s2"
+      ],
+      "consumer_u_calc_kc_ids": [
+        "u_calc.u06.t03.s2",
+        "u_calc.u08.t01.s1",
+        "u_calc.u08.t09.s1",
+        "u_calc.u10.t05.s1"
+      ],
+      "detour_strategy": "atlas_detour_plus_inline_supplement",
+      "formula_sheet_latex": [
+        "r = a(1+\\cos\\theta)\\;(\\text{心形线},\\;\\theta\\in[0,2\\pi]),\\quad r^2 = a^2\\cos 2\\theta\\;(\\text{双纽线})",
+        "r = 2a\\cos\\theta\\;(\\text{偏心圆}:\\; (x-a)^2+y^2=a^2,\\;\\theta\\in[-\\frac{\\pi}{2},\\frac{\\pi}{2}])",
+        "r = a\\sin n\\theta\\;(\\text{玫瑰线}),\\quad \\mathrm{d}A = \\frac{1}{2}r^2\\,\\mathrm{d}\\theta,\\quad \\mathrm{d}\\sigma = r\\,\\mathrm{d}r\\,\\mathrm{d}\\theta"
+      ],
+      "pitfall_zh": "极坐标二重积分遇到偏心圆 $r=2a\\cos\\theta$ 时，极角范围是 $[-\\frac{\\pi}{2},\\frac{\\pi}{2}]$ 而非 $[0,2\\pi]$，且面积微元别漏雅可比 $r$。",
+      "micro_drill_generator_id": "mv_double_int_swap_polar",
+      "micro_drill_level_no": 201
+    }
+  ]
+}

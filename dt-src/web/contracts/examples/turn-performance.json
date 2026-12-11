@@ -1,0 +1,38 @@
+{
+  "session_id": "sample-session",
+  "turn_id": "sample-turn",
+  "task_kind": "video_article",
+  "status": "completed",
+  "wall_seconds": 8.4,
+  "first_answer_event_seconds": 7.9,
+  "ledger_status": "available",
+  "reported_tokens": 320,
+  "estimated_tokens": 0,
+  "pending_calls": 0,
+  "budget": {
+    "status": "unset",
+    "policy_version": 0,
+    "captured_at": 100
+  },
+  "calls": [
+    {
+      "call_id": "sample-call",
+      "operation_id": "sample-turn",
+      "task_kind": "immersive_reading",
+      "model": "sample-model",
+      "provider": "sample-provider",
+      "status": "completed",
+      "usage_state": "reported",
+      "started_at": 101,
+      "finished_at": 108,
+      "total_tokens": 320,
+      "cache_read_input_tokens": null,
+      "reasoning_tokens": 25,
+      "stream_open_seconds": 0.9,
+      "first_model_delta_seconds": 1.4,
+      "open_to_first_delta_seconds": 0.5,
+      "generation_seconds": 5.1,
+      "duration_seconds": 7
+    }
+  ]
+}

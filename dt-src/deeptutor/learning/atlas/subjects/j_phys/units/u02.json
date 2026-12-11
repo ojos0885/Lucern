@@ -1,0 +1,721 @@
+{
+  "unit_id": "j_phys.u02",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_phys.u02.t01.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t01",
+      "name_zh": "声音由物体振动产生（转换法：音叉弹乒乓球）与发声体识别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m1.k4"
+      ],
+      "misconception_codes": [
+        "jp_sound_vibrate_stop_err",
+        "jp_sound_vacuum_propagate"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"wave_3factors","amp":0.8,"freq":200,"timbre":"tuning_fork","dist_m":68}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t01.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t01",
+      "name_zh": "声音传播需介质、真空不能传声（真空铃理想推理）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_sound_vacuum_propagate",
+        "jp_sound_vibrate_stop_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"wave_3factors","amp":1.0,"freq":300,"timbre":"flute","dist_m":136}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t01.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t01",
+      "name_zh": "声速规律（$v_\\text{固}>v_\\text{液}>v_\\text{气}$、$15^\\circ\\text{C}$ 空气 $340\\text{ m/s}$）与铁管听双响",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t01.s2",
+        "j_phys.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_sound_vacuum_propagate",
+        "jp_speed_unit_unconverted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_acoustics_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"wave_3factors","amp":1.2,"freq":400,"timbre":"violin","dist_m":204}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t02.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t02",
+      "name_zh": "频率与音调、振幅/距离与响度、材料结构与音色本质辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_sound_pitch_loud_mix",
+        "jp_sound_vibrate_stop_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"timbre_harmonic","amp":1.4,"freq":500,"timbre":"tuning_fork","dist_m":272}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t02.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t02",
+      "name_zh": "钢尺伸出桌沿控制变量探究音调与响度影响因素",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_sound_pitch_loud_mix",
+        "jp_ctrl_var_uncontrolled",
+        "jp_sound_vibrate_stop_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"wave_3factors","amp":1.6,"freq":600,"timbre":"flute","dist_m":340}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t02.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t02",
+      "name_zh": "生活俗语（“引吭高歌/低声细语/闻声辨人/男女高音”）三特性归类",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_sound_pitch_loud_mix",
+        "jp_sound_vibrate_stop_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"wave_3factors","amp":1.8,"freq":700,"timbre":"violin","dist_m":408}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t03.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t03",
+      "name_zh": "由示波器波形疏密、波幅高度与波形轮廓判定音调、响度、音色",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_sound_pitch_loud_mix",
+        "jp_sound_vibrate_stop_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_acoustics_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"timbre_harmonic","amp":2.0,"freq":800,"timbre":"tuning_fork","dist_m":476}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t03.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t03",
+      "name_zh": "吹水瓶（空气柱振动）vs 敲水瓶（瓶水振动）音调高低辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_sound_pitch_loud_mix",
+        "jp_sound_vibrate_stop_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_acoustics_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"wave_3factors","amp":2.2,"freq":900,"timbre":"flute","dist_m":544}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t03.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t03",
+      "name_zh": "弦乐器长短/粗细/松紧与管乐器气柱长度调音设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_sound_pitch_loud_mix",
+        "jp_ctrl_var_uncontrolled"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"timbre_harmonic","amp":2.4,"freq":200,"timbre":"violin","dist_m":68}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t04.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t04",
+      "name_zh": "人耳听觉范围（$20\\text{–}20000\\text{ Hz}$）与超声波/次声波界定",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ultrasound_info_energy_mix",
+        "jp_sound_pitch_loud_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_acoustics_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"wave_3factors","amp":0.8,"freq":300,"timbre":"tuning_fork","dist_m":136}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t04.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t04",
+      "name_zh": "声传递信息（B超/声呐/探伤）vs 声传递能量（碎石/清洗）辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ultrasound_info_energy_mix",
+        "jp_sound_pitch_loud_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"echo_sonar","amp":1.0,"freq":400,"timbre":"flute","dist_m":204}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t04.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t04",
+      "name_zh": "航天探测为何禁用声呐及地震次声波预警情境迁移",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t04.s2",
+        "j_phys.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_sound_vacuum_propagate",
+        "jp_ultrasound_info_energy_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"echo_sonar","amp":1.2,"freq":500,"timbre":"violin","dist_m":272}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t05.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t05",
+      "name_zh": "回声产生条件（$\\Delta t\\ge 0.1\\text{ s}, s\\ge 17\\text{ m}$）与静止声源往返除 2 计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t01.s3",
+        "j_phys.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_echo_roundtrip_half_miss",
+        "jp_speed_unit_unconverted",
+        "jp_sound_vacuum_propagate"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"echo_sonar","amp":1.4,"freq":600,"timbre":"tuning_fork","dist_m":340}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t05.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t05",
+      "name_zh": "铁管敲击声速时间差求管长与倒车雷达超声波测距计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t05.s1",
+        "j_phys.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_echo_roundtrip_half_miss",
+        "jp_sound_vacuum_propagate",
+        "jp_ultrasound_info_energy_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"echo_sonar","amp":1.6,"freq":700,"timbre":"flute","dist_m":408}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t05.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t05",
+      "name_zh": "汽车鸣笛向崖/离崖行驶中回声测距画图建方程求解",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t05.s2",
+        "j_phys.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_echo_roundtrip_half_miss",
+        "jp_rel_motion_ref_swap",
+        "jp_speed_unit_unconverted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"echo_sonar","amp":1.8,"freq":800,"timbre":"violin","dist_m":476}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t05.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t05",
+      "name_zh": "超声波测速仪双脉冲反射时间差测车速综合建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t05.s3",
+        "j_phys.u02.t04.s1",
+        "j_phys.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_echo_roundtrip_half_miss",
+        "jp_avg_speed_arith_mean",
+        "jp_ultrasound_info_energy_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"echo_sonar","amp":2.0,"freq":900,"timbre":"tuning_fork","dist_m":544}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t06.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t06",
+      "name_zh": "噪声物理学/环保学定义与分贝（$\\text{dB}$）噪声监测仪功能辨析",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_noise_control_stage_mix",
+        "jp_sound_pitch_loud_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"wave_3factors","amp":2.2,"freq":200,"timbre":"flute","dist_m":68}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t06.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t06",
+      "name_zh": "减弱噪声三途径（声源处、传播过程中、人耳处）精准归类",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_noise_control_stage_mix",
+        "jp_sound_pitch_loud_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"wave_3factors","amp":2.4,"freq":300,"timbre":"violin","dist_m":136}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u02.t06.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u02",
+      "topic_id": "j_phys.u02.t06",
+      "name_zh": "跨学科实践：隔音房间模型材料厚度/缝隙控制变量与听距评估",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u02.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
+        "jp_noise_control_stage_mix",
+        "jp_sound_vacuum_propagate"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_sound_oscilloscope_v1",
+        "default_params": {"mode":"wave_3factors","amp":0.8,"freq":400,"timbre":"tuning_fork","dist_m":204}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Lucern · 澄灯",
+  "short_name": "Lucern",
+  "description": "A quiet light for deep minds — local-first scholarly reading, vector ink, concept map & spaced-repetition pocket companion.",
+  "start_url": "/pocket",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "/brand/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/lucern-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/lucern-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

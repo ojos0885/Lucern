@@ -1,0 +1,68 @@
+{
+  "not_saved": {
+    "source": {
+      "material_id": "sample-video",
+      "revision": 2,
+      "first_locator": 4,
+      "last_locator": 5,
+      "start_seconds": 12.375,
+      "end_seconds": 19.5,
+      "end_source": "next_cue",
+      "href": "/learning/reading/sample-course?material=sample-video&rev=2&dt_workspace=&at=12.375&cue=4"
+    },
+    "review": null,
+    "board": null
+  },
+  "both_saved": {
+    "source": {
+      "material_id": "sample-video",
+      "revision": 2,
+      "first_locator": 4,
+      "last_locator": 5,
+      "start_seconds": 12.375,
+      "end_seconds": 19.5,
+      "end_source": "next_cue",
+      "href": "/learning/reading/sample-course?material=sample-video&rev=2&dt_workspace=&at=12.375&cue=4"
+    },
+    "review": {
+      "page_id": "sample-page",
+      "card_id": "sample-review",
+      "status": "saved",
+      "href": "/notebooks?dt_workspace=#sample-review",
+      "reviewed_at": null,
+      "due_at": null
+    },
+    "board": {
+      "card_id": "sample-task",
+      "status": "todo",
+      "href": "/kanban?dt_workspace=#task-sample-task",
+      "archived": false
+    }
+  },
+  "after_review": {
+    "source": {
+      "material_id": "sample-video",
+      "revision": 2,
+      "first_locator": 4,
+      "last_locator": 5,
+      "start_seconds": 12.375,
+      "end_seconds": 19.5,
+      "end_source": "next_cue",
+      "href": "/learning/reading/sample-course?material=sample-video&rev=2&dt_workspace=&at=12.375&cue=4"
+    },
+    "review": {
+      "page_id": "sample-page",
+      "card_id": "sample-review",
+      "status": "scheduled",
+      "href": "/notebooks?dt_workspace=#sample-review",
+      "reviewed_at": 1794800000,
+      "due_at": 1794886400
+    },
+    "board": {
+      "card_id": "sample-task",
+      "status": "done",
+      "href": "/kanban?dt_workspace=#task-sample-task",
+      "archived": false
+    }
+  }
+}

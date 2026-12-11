@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Lucern STEM Playground — Zero-Backend Interactive Lab</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="pg-shell">
+    <header class="pg-header">
+      <div class="pg-brand">
+        <span class="pg-brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </span>
+        <div>
+          <h1 class="pg-brand-title" id="pg-title">Lucern STEM Playground</h1>
+          <p class="pg-brand-sub" id="pg-subtitle">100% Static Offline Lab · 14 Flagship STEM Units · Zero Cloud Dependency</p>
+        </div>
+      </div>
+
+      <div class="pg-header-actions">
+        <span class="pg-badge pg-badge-sage" id="pg-privacy-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="pg-privacy-text">0 Backend · 0 Telemetry</span>
+        </span>
+
+        <div class="pg-seg" role="group" aria-label="Language toggle">
+          <button type="button" id="pg-lang-zh" data-testid="pg-lang-zh" aria-pressed="true">中文</button>
+          <button type="button" id="pg-lang-en" data-testid="pg-lang-en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="pg-main">
+      <aside class="pg-sidebar" aria-label="Unit catalog">
+        <div class="pg-track-tabs" role="group" aria-label="Track filter">
+          <button type="button" id="pg-filter-all" data-track="all" aria-pressed="true">All (14)</button>
+          <button type="button" id="pg-filter-cn" data-track="cn" aria-pressed="false">CN (10)</button>
+          <button type="button" id="pg-filter-intl" data-track="intl" aria-pressed="false">Intl (4)</button>
+        </div>
+        <div class="pg-unit-list" id="pg-unit-list" data-testid="pg-unit-list"></div>
+      </aside>
+
+      <section class="pg-workspace" id="pg-workspace" aria-live="polite">
+        <div class="pg-card" id="pg-unit-card">
+          <div class="pg-unit-header">
+            <div>
+              <h2 class="pg-unit-title" id="pg-unit-title">Loading unit...</h2>
+              <div id="pg-unit-meta" class="pg-brand-sub"></div>
+            </div>
+            <span class="pg-badge" id="pg-unit-license"></span>
+          </div>
+          <div class="pg-kc-pills" id="pg-kc-pills" data-testid="pg-kc-pills"></div>
+        </div>
+
+        <div class="pg-grid-2">
+          <div class="pg-card">
+            <h3 class="pg-section-label" id="pg-lab-heading">Interactive Visualizer</h3>
+            <div id="pg-lab-container">
+              <div class="pg-iframe-wrap" id="pg-iframe-wrap" hidden>
+                <iframe
+                  id="pg-kit-frame"
+                  data-testid="pg-kit-iframe"
+                  class="pg-kit-frame"
+                  sandbox="allow-scripts"
+                  referrerpolicy="no-referrer"
+                  title="Interactive STEM Visualizer"
+                ></iframe>
+              </div>
+              <div class="pg-svg-box" id="pg-svg-box" data-testid="pg-diagram-svg" hidden></div>
+              <div class="pg-frames-list" id="pg-frames-list" hidden></div>
+              <p id="pg-lab-empty" class="pg-brand-sub" hidden></p>
+            </div>
+          </div>
+
+          <div class="pg-card">
+            <h3 class="pg-section-label" id="pg-problem-heading">Step Scaffold &amp; Grader</h3>
+            <div class="pg-stem" id="pg-stem" data-testid="pg-problem-stem"></div>
+            <div class="pg-step-tabs" id="pg-step-tabs" data-testid="pg-step-tabs"></div>
+            <div id="pg-step-prompt" style="font-weight: 600; margin-bottom: 8px;"></div>
+            <div id="pg-step-input-area"></div>
+            <div class="pg-input-row">
+              <button type="button" id="pg-check-btn" data-testid="pg-check-answer-btn" class="pg-btn pg-btn-sage">Check Step</button>
+              <button type="button" id="pg-hint-btn" data-testid="pg-hint-btn" class="pg-btn">Show Hint</button>
+              <button type="button" id="pg-next-step-btn" data-testid="pg-next-step-btn" class="pg-btn" hidden>Next Step</button>
+            </div>
+            <div id="pg-feedback-box" data-testid="pg-feedback-box" class="pg-feedback" hidden></div>
+            <div id="pg-hint-box" data-testid="pg-hint-box" class="pg-hint-box" hidden></div>
+          </div>
+        </div>
+
+        <div class="pg-grid-2">
+          <div class="pg-card">
+            <h3 class="pg-section-label" id="pg-feynman-heading">Feynman Intuition Card</h3>
+            <div class="pg-feynman-grid" id="pg-feynman-box" data-testid="pg-feynman-card"></div>
+          </div>
+
+          <div class="pg-card">
+            <h3 class="pg-section-label" id="pg-followup-heading">Socratic Follow-up Tree</h3>
+            <div class="pg-followup-chips" id="pg-followup-chips" data-testid="pg-followup-chips"></div>
+            <div id="pg-followup-answer" class="pg-feynman-block" hidden></div>
+
+            <div class="pg-webgpu-panel">
+              <div>
+                <strong id="pg-webgpu-title">Optional Local WebGPU Follow-up</strong>
+                <div id="pg-webgpu-desc" class="pg-brand-sub">0 bytes fetched unless you click to probe local WebGPU adapter.</div>
+              </div>
+              <button type="button" id="pg-webgpu-btn" data-testid="pg-webgpu-btn" class="pg-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span id="pg-webgpu-btn-label">Enable Local WebGPU</span>
+              </button>
+            </div>
+            <div id="pg-webgpu-status" data-testid="pg-webgpu-status" class="pg-brand-sub" style="margin-top: 8px;" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pg-convert-bar" id="pg-convert-bar" data-testid="pg-desktop-conversion-bar" aria-label="Desktop full version download">
+        <div class="pg-convert-info">
+          <strong id="pg-convert-headline">Need full local PDF reading, 3,992-KC Mastery Atlas &amp; private vault?</strong>
+          <span id="pg-convert-os-label" data-testid="pg-desktop-os-label">Detected: Desktop</span>
+          <code class="pg-sha-pill" id="pg-sha-display" data-testid="pg-desktop-sha256">Verify via SHA256SUMS.txt</code>
+        </div>
+        <div class="pg-convert-actions">
+          <a id="pg-download-primary" data-testid="pg-desktop-download-link" class="pg-btn pg-btn-primary" href="https://github.com/lucern-ai/lucern/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="pg-download-label">Download Lucern Desktop v1.1.0</span>
+          </a>
+          <a id="pg-download-alt" class="pg-btn" href="https://github.com/lucern-ai/lucern/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">
+            <span id="pg-download-alt-label">All Platforms &amp; SHA256SUMS.txt</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pg-footer">
+      <span id="pg-footer-left">Lucern · 澄灯 Static Playground · Sandboxed Kit v2 &amp; Deterministic Grader</span>
+      <span id="pg-footer-right">MIT / Apache-2.0 Open-Core Intl + Dual-License CN STEM</span>
+    </footer>
+  </div>
+
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./vendor/katex/contrib/auto-render.min.js"></script>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

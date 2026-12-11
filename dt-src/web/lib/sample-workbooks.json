@@ -1,0 +1,80 @@
+{
+  "stem_math": {
+    "en": {
+      "title": "Probability & Bayesian Inference",
+      "heading": "Why a 99%-Accurate Test Can Still Be Mostly False Alarms",
+      "paragraphs": [
+        "Consider a rare condition affecting 1 in 1,000 people in the general population. A well-validated screening test is 99% accurate: it catches 99% of true cases and correctly clears 99% of healthy individuals (a 1% false-positive rate).",
+        "Suppose you take the test during a routine checkup and receive a positive result. In a famous Harvard Medical School survey, nearly 80% of practicing physicians estimated the chance of actually having the condition at 95%–99%.",
+        "Yet the true probability is under 10%."
+      ],
+      "highlight": "Yet the true probability is under 10%.",
+      "reflection": "Skip the formulas for now. Picture 1,000 ordinary people taking this test: roughly how many actually have the condition, and how many healthy people receive a false positive?",
+      "sha256": "be1c61b66063d53730f750e9fb1e8b61bf3eab7757f0d16b0ade4a0535bf3dd5"
+    },
+    "zh": {
+      "title": "概率直觉与贝叶斯推断",
+      "heading": "1978 年，60 位哈佛顶尖医生一起答错的一张化验单",
+      "paragraphs": [
+        "1978 年春，波士顿哈佛医学院的阶梯教室里，三位研究者向 60 位经验老到的临床医生与高年级医学生发下一张单页病例：一种罕见病在普通人群中发病率为千分之一（0.1%），现有筛查技术的准确率高达 99%（真正患病者 99% 测出阳性，健康人 99% 测出阴性，仅 1% 误报）。",
+        "此刻，一位参加常规体检的普通人刚拿到「阳性」报告单，焦急地坐在诊室对面。研究者请大家用三分钟写下：这位受检者真正患病的概率有多大？",
+        "收卷结果令在场所有人震惊——近半数一线医生毫不犹豫写下了 95%，还有人直接写了 99%。直到研究者转身在黑板上写下真正的数字：不到 10%，整间教室瞬间安静下来。"
+      ],
+      "highlight": "这位受检者真正患病的概率有多大？",
+      "reflection": "每天都在看化验单的顶尖临床医生，为什么会被「99% 准确」四个字集体晃晕？把右侧伴读里的直觉测一测点开，或者翻至第 2 页把 1,000 张化验单摊在桌面。",
+      "sha256": "22ad84a4bd8c41c92ce4c64f2752570323da0267daf787a7dfef9c13ac08af9d"
+    }
+  },
+  "humanities_reading": {
+    "en": {
+      "title": "Causal Inference & Empirical Reasoning",
+      "heading": "When Ice Cream Sales Track Drownings: What Went Wrong?",
+      "paragraphs": [
+        "A coastal city audits ten years of monthly municipal records and uncovers a remarkably tight statistical pattern: whenever ice cream sales spike, beach drowning rescues climb in lockstep, with a correlation of r = 0.89.",
+        "The numbers are accurate and the sample spans a decade. Yet if someone waved this chart at a city council hearing and proposed restricting beachside ice cream stands to save lives, you would immediately sense a flaw.",
+        "The data are real and the correlation is strong — so why does the policy conclusion collapse?"
+      ],
+      "highlight": "The data are real and the correlation is strong — so why does the policy conclusion collapse?",
+      "reflection": "Before naming any statistical term, ask what hidden third factor in the real world pushes up both ice cream consumption and swimming at the exact same time.",
+      "sha256": "bae15a5371aa6a919b6459e6f62220e3e8fae89a186c2bd435bc5e2a42f45c96"
+    },
+    "zh": {
+      "title": "因果推断与实证思辨",
+      "heading": "1949 年全美疯传「吃冰淇淋致小儿麻痹」：数据曲线几乎重合，真相却藏在别处",
+      "paragraphs": [
+        "1949 年盛夏，全美爆发严重的小儿麻痹症（脊髓灰质炎）疫情。纽约卫生部门公布的一张统计图让无数家长毛骨悚然：每当全城冰淇淋销量飙升，儿童新增住院人数就同步冲顶，两条曲线几乎严丝合缝，相关系数高达 r = 0.89。",
+        "一时间，「吃冷饮会诱发小儿麻痹」的说法在报纸和社区里迅速发酵。不少家长严令孩子远离冷饮，部分街区甚至施压撤掉了街角冰淇淋摊，指望靠禁售冷饮压下疫情。",
+        "然而几周后新一批医院报表送回，所有人都愣住了——冷饮销量大幅回落，病房里的新增患儿曲线却丝毫没有下降。"
+      ],
+      "highlight": "相关系数高达 r = 0.89。",
+      "reflection": "两条几乎严丝合缝贴在一起的真实统计曲线，为什么强行压低其中一条，另一条却纹丝不动？在右侧伴读里亲自做一次「禁售干预实验」，再翻到第 2 页看因果科学如何拆穿假象。",
+      "sha256": "450334cba662db375fb5f933559854ef8c9ca94665f4369a9aab523773c31f8c"
+    }
+  },
+  "exam_cert": {
+    "en": {
+      "title": "Marginal Decisions & Commercial Logic",
+      "heading": "Why Airlines Sell $800-Average Seats for $199 Before Takeoff",
+      "paragraphs": [
+        "A 200-seat commercial flight costs $160,000 to operate in fuel, crew, landing fees, and aircraft depreciation — an average cost of $800 per seat.",
+        "One hour before boarding, 12 seats remain empty. A standby channel offers to fill all 12 seats at $199 each. Carrying one additional passenger adds only $50 in catering, handling, and marginal fuel burn.",
+        "Everyday intuition says selling below $800 loses $601 per ticket — yet airlines routinely accept the offer."
+      ],
+      "highlight": "Everyday intuition says selling below $800 loses $601 per ticket",
+      "reflection": "If those 12 seats depart empty, does the $160,000 operating bill shrink by a single dollar? Does selling the 12 tickets raise or lower the flight's total net profit?",
+      "sha256": "a0d28b99ccc95d0f215db9386fc52bc0dc228d6cae09f17ba5d27c83212330d0"
+    },
+    "zh": {
+      "title": "边际决策与商业逻辑",
+      "heading": "1962 年，一家航司靠「每张倒贴 601 元的票」反超全美同行",
+      "paragraphs": [
+        "1962 年冬，丹佛总部会议室里爆发了一场激烈的争吵。美国大陆航空（Continental Airlines）半数夜间红眼航班空着大片座位，总裁罗伯特·西克斯决定在起飞前一小时，把最后 12 个空位按 199 元/张 的极低价放给候补乘客。",
+        "财务总监当场拍桌反对，摊开厚厚的总成本表：一架 200 座客机执飞单程，航油、机组、起降费与折旧固定高达 16 万元——折算每个座位均摊成本 800 元。「放 199 元的票，岂不是每卖一张就倒贴 601 元，越飞越亏？」",
+        "西克斯盯着停机坪上即将滑行的波音 707，只确认了一个数字：多载一位乘客，实际新增的配餐与微量航油只有 50 元。他力排众议签了字——次年全美同行大面积亏损，大陆航空却凭这批「账面必亏的机票」多挣出数百万美元利润，震惊华尔街。"
+      ],
+      "highlight": "折算每个座位均摊成本 800 元。",
+      "reflection": "财务总监的成本表算得一分不差，为什么现实账本却狠狠打了他的脸？在右侧伴读里先替西克斯拍一次板、拖一拖票价滑块，再翻到第 2 页看那条改写航空史的增量方程。",
+      "sha256": "89d3fe3114ad0c42ed8da4b5a4e10c320f8b4f46588f9e9bc2767d5543ef3460"
+    }
+  }
+}

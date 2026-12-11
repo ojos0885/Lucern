@@ -1,0 +1,15 @@
+{
+  "sha256": "bae15a5371aa6a919b6459e6f62220e3e8fae89a186c2bd435bc5e2a42f45c96",
+  "units": [
+    "Guided Sample · Causal Inference & Empirical Reasoning · Page 1 of 3\nWhen Ice Cream Sales Track Drownings: What Went\nWrong?\nA coastal city audits ten years of monthly municipal records and uncovers a remarkably tight\nstatistical pattern: whenever ice cream sales spike, beach drowning rescues climb in lockstep, with\na correlation of r = 0.89.\nThe numbers are accurate and the sample spans a decade. Yet if someone waved this chart at a\ncity council hearing and proposed restricting beachside ice cream stands to save lives, you would\nimmediately sense a ﬂaw.\nThe data are real and the correlation is strong — so why does the policy conclusion collapse?\nPause for 5 seconds before turning the page\nBefore naming any statistical term, ask what hidden third factor in the real world pushes up\nboth ice cream consumption and swimming at the exact same time.\nHold your answer and turn to Page 2 →\nLucern Guided Sample · Causal Inference & Empirical Reasoning · Page 1\n",
+    "Guided Sample · Causal Inference & Empirical Reasoning · Page 2 of 3\nFrom Summer Heat to Causal Adjustment\nThe hidden driver is ambient temperature. Hot summer days push up both ice cream demand\nand beach attendance. Once you compare only days with the same temperature (say, 30°C), the\nlink between ice cream and drownings disappears.\nIn modern causal inference, Judea Pearl formalized this separation between passive observation\nand active intervention with the backdoor adjustment formula:\nEq. (1) Pearl's Backdoor Adjustment Formula\nFirst time seeing do(X) notation? Unpack it in place\nCross-disciplinary reading slows down most when unfamiliar notation interrupts your ﬂow.\nTry it now: click Snip in the top bar, drag over the formula above, and click Ask AI — Lucern maps\nX, Y, Z, and do(X) straight back to the Page 1 ice-cream case without leaving the page.\nAfter trying the formula snip, turn to Page 3 →\nLucern Guided Sample · Causal Inference & Empirical Reasoning · Page 2\n\n[图片 1: image-01.png]",
+    "Guided Sample · Causal Inference & Empirical Reasoning · Page 3 of 3\nFramework: Confounders & Controlled Comparison\nA third factor like temperature that inﬂuences both the candidate cause (X) and the outcome (Y) is\na confounder. Treating raw correlation as causal leverage is one of the most common errors in\nmedia headlines and business reports.\nTwo checkpoints when reading empirical claims\n•  Ask what sits upstream: When studies link home library size to exam scores, family\nresources and habits often drive both.\n•  Look for stratiﬁcation or randomization: Only after adjusting for Z (or randomizing X) does\nan observed gap measure real causal impact.\nUse the 3 paired self-check drills below to test your causal reasoning right away.\nLucern Guided Sample · Causal Inference & Empirical Reasoning · Page 3 of 3\n"
+  ],
+  "title": "",
+  "extractor": "pdfbackend",
+  "outline": [],
+  "unit_refs": [],
+  "scan_empty_pages": [],
+  "garbled_text_pages": [],
+  "formula_review_pages": []
+}

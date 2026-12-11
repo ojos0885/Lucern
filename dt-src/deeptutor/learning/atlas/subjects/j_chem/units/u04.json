@@ -1,0 +1,1019 @@
+{
+  "unit_id": "j_chem.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_chem.u04.t01.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t01",
+      "name_zh": "自来水厂净水步骤（絮凝沉降→过滤→活性炭吸附→投药消毒）及物化变化判定",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_water_purify_hard_soft",
+        "jc_phys_vs_chem_change",
+        "jc_pure_mix_elem_comp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"purify","charge_q":1,"stage":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t01.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t01",
+      "name_zh": "明矾絮凝与活性炭疏松多孔吸附异味色素的不同作用边界（不除可溶性钙镁离子）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_water_purify_hard_soft",
+        "jc_prop_vs_change_mix",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":1,"stage":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t01.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t01",
+      "name_zh": "自制简易净水器（小卵石→石英砂→活性炭→蓬松棉）层级排布与水资源保护实践",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_water_purify_hard_soft",
+        "jc_pure_mix_elem_comp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"purify","charge_q":3,"stage":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t02.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t02",
+      "name_zh": "过滤操作“一贴二低三靠”规范及滤液仍浑浊的三类故障排查",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t05.s2",
+        "j_chem.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_water_purify_hard_soft",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"purify","charge_q":4,"stage":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t02.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t02",
+      "name_zh": "硬水与软水的肥皂水鉴别（泡沫/浮渣）及生活中煮沸、实验室蒸馏的软化方法",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_water_purify_hard_soft",
+        "jc_pure_mix_elem_comp_mix",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"hard_soft","charge_q":5,"stage":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t02.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t02",
+      "name_zh": "净水程度排序（静置<过滤<吸附<蒸馏）与蒸馏加沸石防暴沸及冷凝水“下进上出”",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_water_purify_hard_soft",
+        "jc_lab_apparatus_safety_err",
+        "jc_pure_mix_elem_comp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"purify","charge_q":6,"stage":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t03.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t03",
+      "name_zh": "氢气的物理性质、淡蓝色火焰燃烧与点燃前验纯操作规范",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_o2_burn_smoke_vs_fog",
+        "jc_o2_combust_vs_support",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":2,"stage":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t03.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t03",
+      "name_zh": "电解水实验“正氧负氢、体积比 1:2”现象、气体检验与元素守恒推水组成",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t03.s1",
+        "j_chem.u03.t07.s1"
+      ],
+      "soft_reference_ids": [
+        "j_phys.u10.t01.s2"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u04.t03.s2",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u10.t01.s2",
+          "legacy_v1_hint": "j_phys.m6.k1",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "原子核与正负电荷吸引"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_electrolysis_h2_o2_pole",
+        "jc_element_vs_atom_macro_micro",
+        "jc_atom_vs_molecule_div"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":1,"stage":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t03.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t03",
+      "name_zh": "电解水体积比 $V(\\text{H}_2):V(\\text{O}_2)=2:1$ 与质量比 $m(\\text{H}):m(\\text{O})=1:8$ 换算及加 $\\text{Na}_2\\text{SO}_4$ 增强导电性",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_electrolysis_h2_o2_pole",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":3,"stage":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t03.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t03",
+      "name_zh": "电解水实测氢氧体积比略大于 $2:1$ 的原因（$\\text{O}_2$ 在水中溶解度略大于 $\\text{H}_2$ 且易与电极反应）深度归因",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_electrolysis_h2_o2_pole",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_water_electrolysis_lab_v1",
+        "default_params": {"mode":"electrolysis","charge_q":4,"stage":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t04.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t04",
+      "name_zh": "单质、化合物、氧化物的严格定义与从纯净物逐级分叉的物质分类树",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t03.s2",
+        "j_chem.u03.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_pure_mix_elem_comp_mix",
+        "jc_oxide_def_three_elem",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":8,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t04.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t04",
+      "name_zh": "区分含氧化合物（如 $\\text{KMnO}_4$、$\\text{H}_2\\text{SO}_4$）与氧化物（仅两元素且其一为氧）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_oxide_def_three_elem",
+        "jc_pure_mix_elem_comp_mix",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":8,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t04.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t04",
+      "name_zh": "同种元素组成的混合物（如 $\\text{O}_2$ 与 $\\text{O}_3$、金刚石与石墨）与微观示意图物质分类判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t04.s2",
+        "j_chem.u03.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_pure_mix_elem_comp_mix",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":9,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t05.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t05",
+      "name_zh": "化学式的四层含义（宏观物质/元素组成 + 微观一个分子/分子内原子构成）规范表述",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t07.s2",
+        "j_chem.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_element_vs_atom_macro_micro",
+        "jc_formula_subscript_mix",
+        "jc_atom_vs_molecule_div"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"cross","z":11,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t05.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t05",
+      "name_zh": "化学符号周围四个位置数字（前计量数、右下角标、右上电荷数、正上方化合价）含义精准解读",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t05.s1",
+        "j_chem.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_formula_subscript_mix",
+        "jc_ion_charge_sign_pos",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"cross","z":11,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t05.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t05",
+      "name_zh": "按“只具微观意义”要求用化学用语准确写出指定个数分子/原子/离子（如 $2\\text{H}_2\\text{O}$、$3\\text{Fe}^{2+}$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_formula_subscript_mix",
+        "jc_ion_charge_sign_pos",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"ion","z":1,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t06.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t06",
+      "name_zh": "常见元素与五大原子团化合价口诀记忆及单质中元素化合价恒为 $0$ 规则",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_valence_sum_nonzero",
+        "jc_valence_vs_ion_notation",
+        "jc_ion_charge_sign_pos"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"cross","z":11,"pair":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t06.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t06",
+      "name_zh": "化合物正负化合价代数和为零规则及变价元素（$\\text{Fe}+2/+3$、$\\text{Mn}$、$\\text{N}$、$\\text{S}$、$\\text{Cl}$）化合价计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_valence_sum_nonzero",
+        "jc_valence_vs_ion_notation",
+        "jc_formula_subscript_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"cross","z":1,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t06.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t06",
+      "name_zh": "化合价正上方标注（$\\overset{+2}{\\text{Mg}}$、$\\overset{-1}{\\text{Cl}}$）与离子符号右上角标注（$\\text{Mg}^{2+}$、$\\text{Cl}^-$）对比纠错",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_valence_vs_ion_notation",
+        "jc_formula_subscript_mix",
+        "jc_valence_sum_nonzero"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"cross","z":1,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t07.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t07",
+      "name_zh": "已知化合价用最小公倍数/十字交叉法书写二元化合物化学式并约简最简整数比",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_valence_sum_nonzero",
+        "jc_formula_subscript_mix",
+        "jc_valence_vs_ion_notation"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"cross","z":6,"pair":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t07.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t07",
+      "name_zh": "含原子团化合物（如 $\\text{Ca(OH)}_2$、$\\text{Fe}_2(\\text{SO}_4)_3$、$\\text{(NH}_4)_2\\text{CO}_3$）加括号书写与命名互译",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_formula_subscript_mix",
+        "jc_valence_sum_nonzero",
+        "jc_valence_vs_ion_notation"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":6,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t07.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t07",
+      "name_zh": "同一化合物中同种元素显不同化合价（如 $\\text{NH}_4\\text{NO}_3$ 中 $-3/+5$ 价氮）的分团标价法",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_valence_sum_nonzero",
+        "jc_formula_subscript_mix",
+        "jc_valence_vs_ion_notation"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"cross","z":2,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t07.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t07",
+      "name_zh": "由陌生元素电子层排布推断主化合价并写出氧化物/氯化物/硫酸盐化学式",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t07.s2",
+        "j_chem.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_valence_sum_nonzero",
+        "jc_ion_diagram_neutral_mix",
+        "jc_formula_subscript_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"cross","z":17,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t08.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t08",
+      "name_zh": "化学式相对分子质量（含括号原子团与结晶水 $\\text{CuSO}_4\\cdot 5\\text{H}_2\\text{O}$）与各元素质量比计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t07.s2",
+        "j_chem.u03.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_formula_mr_add_mul_err",
+        "jc_formula_elem_mass_vs_count",
+        "jc_formula_subscript_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_mass"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"cross","z":5,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t08.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t08",
+      "name_zh": "某元素质量分数计算及已知化合物质量与元素质量双向换算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t08.s1",
+        "j_math.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u04.t08.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t08.s2",
+          "legacy_v1_hint": "j_math.m2.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "分式约分与元素质量比"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_formula_mass_frac_100",
+        "jc_formula_elem_mass_vs_count",
+        "jc_formula_mr_add_mul_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_mass"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":7,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u04.t08.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u04",
+      "topic_id": "j_chem.u04.t08",
+      "name_zh": "化肥/补钙剂标签“样品纯度 $=$ 实际含某元素质量分数 $\\div$ 纯净物理论质量分数”与多物质元素含量速比",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_formula_mass_frac_100",
+        "jc_formula_elem_mass_vs_count",
+        "jc_formula_mr_add_mul_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_mass"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":10,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

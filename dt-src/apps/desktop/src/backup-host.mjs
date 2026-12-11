@@ -1,0 +1,198 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { rm } from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import { translate } from './i18n.mjs';
+import { BackupOrchestrator } from './backup-orchestrator.mjs';
+
+const execute = promisify(execFile);
+const operations = new Set([
+  'quiesce',
+  'shutdown',
+  'authorize',
+  'health-summary',
+  'rebuild-fts',
+  'vault-unlock',
+  'power-event',
+  'host-metrics',
+  'memory-pressure',
+]);
+
+export async function maintenanceRequest(connection, operation, payload = {}) {
+  if (
+    !operations.has(operation) ||
+    !connection?.instance ||
+    !Number.isInteger(connection.port) ||
+    connection.port < 1 ||
+    connection.port > 65535
+  )
+    throw new Error('Local maintenance service is unavailable.');
+  const base = 'http://127.0.0.1:' + connection.port;
+  const response = await fetch(base + '/internal/maintenance/' + operation, {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(20000),
+    headers: { 'Content-Type': 'application/json', 'X-DeepTutor-Instance': connection.instance },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error('Maintenance request failed (' + response.status + '): ' + operation);
+  const raw = await response.text();
+  return raw ? JSON.parse(raw) : {};
+}
+
+export function supervisorRequest(child, operation, payload = {}) {
+  if (!child?.connected || !operations.has(operation))
+    return Promise.reject(new Error('Desktop service is offline.'));
+  return new Promise((resolve, reject) => {
+    const id = randomUUID();
+    const finish = (fn, value) => {
+      clearTimeout(timer);
+      child.removeListener('exit', gone);
+      child.removeListener('message', received);
+      fn(value);
+    };
+    const gone = () => finish(reject, new Error('Desktop service stopped.'));
+    const received = (message) => {
+      if (message.type === 'maintenance-result' && message.id === id) {
+        if (message.error) finish(reject, new Error(message.error));
+        else finish(resolve, message.value);
+      }
+    };
+    const timer = setTimeout(() => finish(reject, new Error('Maintenance request timed out.')), 22000);
+    child.on('message', received);
+    child.once('exit', gone);
+    child.send({ type: 'maintenance', id, operation, payload }, (error) => {
+      if (error) finish(reject, error);
+    });
+  });
+}
+
+export function credentialRefillLabels(fields, language) {
+  const groups = new Set();
+  for (const field of fields) {
+    const file = field.split('#', 1)[0].split('/').at(-1).toLowerCase();
+    let group = 'refillOther';
+    if (/^(?:model_catalog|settings_draft)\.json/.test(file)) group = 'refillModel';
+    else if (/^due_reminders\.json/.test(file)) group = 'refillReminder';
+    else if (/webdav/.test(file)) group = 'refillWebdav';
+    else if (/^(?:document_parsing|mineru)\.json/.test(file)) group = 'refillParser';
+    else if (/^llamaindex\.json/.test(file)) group = 'refillReranker';
+    else if (/^(?:kb_config|ima|lightrag_server)\.json/.test(file)) group = 'refillKnowledge';
+    else if (/^(?:auth|users\.json|device_credentials|clipper_tokens|lan_companion_devices)/.test(file)) group = 'refillLogin';
+    else if (/^(?:integrations|skill_hub_auth)\.json/.test(file)) group = 'refillIntegrations';
+    groups.add(translate(language, group));
+  }
+  return [...groups];
+}
+
+export function createBackupHost(options) {
+  const { home, profileDir, dialog, getWindow, rpc, language } = options;
+  const copy = (en, zh) => (language?.() === 'zh' ? zh : en);
+  async function engine(...args) {
+    const { pythonPath, sourcePath } = options.config();
+    return (
+      await execute(pythonPath, ['-X', 'utf8', '-m', 'deeptutor.services.backup', '--home', home, ...args], {
+        cwd: sourcePath,
+        windowsHide: true,
+        timeout: 600000,
+        maxBuffer: 4 * 1024 * 1024,
+        env: {
+          ...Object.fromEntries(
+            Object.entries(process.env).filter(([name]) =>
+              /^(PATH|PATHEXT|SYSTEMROOT|WINDIR|TEMP|TMP|TMPDIR|USERPROFILE|HOME|LANG|LC_ALL|TZ|APPDATA|LOCALAPPDATA)$/i.test(
+                name
+              )
+            )
+          ),
+          DEEPTUTOR_HOME: home,
+          PYTHONPATH: sourcePath,
+          PYTHONNOUSERSITE: '1',
+        },
+      })
+    ).stdout;
+  }
+  const host = {
+    ...options,
+    dataDir: path.join(home, 'data'),
+    profileDir,
+    async chooseArchive() {
+      const pick = await dialog.showOpenDialog(getWindow(), {
+        properties: ['openFile'],
+        filters: [{ name: 'Lucern ZIP', extensions: ['zip'] }],
+      });
+      return pick.canceled ? null : pick.filePaths[0];
+    },
+    async prepare(file, stage) {
+      // A locked or damaged local vault cannot prevent recovery of learning data.
+      // The CLI can still compare a readable public kid, or report the fields to refill.
+      let kid;
+      try { kid = await options.vaultKid?.(); } catch { kid = null; }
+      if (kid != null && !/^[a-f0-9]{8}$/.test(kid)) throw new Error('Invalid vault identifier.');
+      return JSON.parse(await engine('prepare-restore', file, '--stage', stage, ...(kid ? ['--vault-kid', kid] : [])));
+    },
+    async confirm(summary) {
+      const detail = [
+        copy('Files: ', '文件数：') + summary.files,
+        copy('Bytes: ', '字节数：') + summary.total_bytes,
+        summary.profile,
+        summary.refill_fields.length
+          ? copy('Some saved credentials need to be entered again.', '部分凭据需要重新输入。')
+          : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+      const choice = await dialog.showMessageBox(getWindow(), {
+        type: 'warning',
+        message: copy('Restore this archive?', '恢复此备份？'),
+        detail,
+        buttons: [copy('Cancel', '取消'), copy('Restore', '恢复')],
+        defaultId: 0,
+        cancelId: 0,
+      });
+      return choice.response === 1;
+    },
+    async checkHealth(signal = AbortSignal.timeout(30000)) {
+      for (;;) {
+        signal.throwIfAborted();
+        try {
+          const health = await rpc('health-summary');
+          if (health.ok) return;
+        } catch (error) {
+          if (signal.aborted) throw error;
+        }
+        await delay(200, undefined, { signal });
+      }
+    },
+    scheduleIndexRebuild: () => rpc('rebuild-fts'),
+    async showCredentialNotice(fields) {
+      await dialog.showMessageBox(getWindow(), {
+        type: 'info',
+        message: copy('Re-enter the following credentials in Settings.', '请在设置中重新输入以下凭据。'),
+        detail: credentialRefillLabels(fields, language?.()).join('\n'),
+      });
+    },
+  };
+  const restore = new BackupOrchestrator(host);
+  return {
+    recover: () => restore.recover(),
+    async perform(action, ticket, profile = 'full') {
+      if (!['restore', 'export'].includes(action) || typeof ticket !== 'string' || ticket.length > 128)
+        throw new Error('Invalid desktop backup operation.');
+      await rpc('authorize', { ticket, action });
+      if (action === 'restore') return restore.restore();
+      if (!['full', 'compact-learning'].includes(profile)) throw new Error('Unknown backup profile.');
+      const result = await rpc('quiesce', { profile, max_hold_ms: 15000 });
+      const stage = path.resolve(home, '.backup-stage', result.snapshot_epoch_id);
+      if (!/^[0-9a-f]{32}$/.test(result.snapshot_epoch_id) || path.resolve(result.stage_dir) !== stage)
+        throw new Error('Unexpected capture location.');
+      try {
+        await engine('export', '--no-secrets', '--profile', profile, '--snapshot', stage);
+        return { created: true };
+      } finally {
+        await rm(stage, { recursive: true, force: true });
+      }
+    },
+  };
+}

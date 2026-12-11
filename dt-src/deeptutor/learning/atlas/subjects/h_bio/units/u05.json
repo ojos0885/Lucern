@@ -1,0 +1,899 @@
+{
+  "unit_id": "h_bio.u05",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_bio.u05.t01.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t01",
+      "name_zh": "同源染色体三要素（来源一父一母、形态大小一般相同、减 I 联会）及非同源染色体辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k2"
+      ],
+      "misconception_codes": [
+        "hb_synapsis_crossover_err",
+        "hb_mitosis_meiosis_count"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":8,"title_zh":"同源染色体三要素（来源一父一母、形态大小一般相同、减 I 联会）及非同源染色体辨析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t01.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t01",
+      "name_zh": "四分体定量换算（$1$ 四分体 $=1$ 对同源 $=2$ 染色体 $=4$ 染色单体 $=4$ 核 DNA）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k2"
+      ],
+      "misconception_codes": [
+        "hb_synapsis_crossover_err",
+        "hb_mitosis_meiosis_count"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"四分体定量换算（1 四分体 =1 对同源 =2 染色体 =4 染色单体 =4 核 DNA）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t01.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t01",
+      "name_zh": "减 I 前期非姐妹染色单体互换（基因重组）vs 姐妹单体误判及非同源易位边界辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k2"
+      ],
+      "misconception_codes": [
+        "hb_synapsis_crossover_err",
+        "hb_mutation_vs_recomb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":3,"title_zh":"减 I 前期非姐妹染色单体互换（基因重组）vs 姐妹单体误判及非同源易位边界辨析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t01.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t01",
+      "name_zh": "发生一次互换后一个初级精母细胞产生配子种类（$2\\to 4$ 种）与基因型组合推演",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k2"
+      ],
+      "misconception_codes": [
+        "hb_synapsis_crossover_err",
+        "hb_meiosis_non_disjunct"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":6,"title_zh":"发生一次互换后一个初级精母细胞产生配子种类（2→ 4 种）与基因型组合推演"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t02.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t02",
+      "name_zh": "减 I 后期同源分离+非同源自由组合（着丝粒不裂）与减 II 后期着丝粒分裂对比",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k3"
+      ],
+      "misconception_codes": [
+        "hb_mitosis_meiosis_count",
+        "hb_synapsis_crossover_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":4,"title_zh":"减 I 后期同源分离+非同源自由组合（着丝粒不裂）与减 II 后期着丝粒分裂对比"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t02.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t02",
+      "name_zh": "精子（两次均等分裂+变形，产 4 精）vs 卵细胞（初/次级不均等+第一极体均等，产 1 卵 3 极体）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k3"
+      ],
+      "misconception_codes": [
+        "hb_mitosis_meiosis_micrograph",
+        "hb_mitosis_meiosis_count"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"精子（两次均等分裂+变形，产 4 精）vs 卵细胞（初/次级不均等+第一极体均等，产 1 卵 3 极体）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t02.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t02",
+      "name_zh": "1 个精原细胞 vs 1 个雄性个体产生配子种类数（$2$ vs $2^n$）经典边界陷阱",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k3"
+      ],
+      "misconception_codes": [
+        "hb_synapsis_crossover_err",
+        "hb_segregation_gamete_vs_zygote"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":2,"title_zh":"1 个精原细胞 vs 1 个雄性个体产生配子种类数（2 vs 2n）经典边界陷阱"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t03.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t03",
+      "name_zh": "有丝 vs 减 I vs 减 II 各时期染色体、染色单体、核 DNA、同源对数与染色体组数全表",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t02.s1",
+        "h_bio.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k4"
+      ],
+      "misconception_codes": [
+        "hb_mitosis_meiosis_count",
+        "hb_dna_per_chrom_ratio_curve"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":3,"title_zh":"有丝 vs 减 I vs 减 II 各时期染色体、染色单体、核 DNA、同源对数与染色体组数全表"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t03.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t03",
+      "name_zh": "纵轴“细胞核 DNA 数”与“每条染色体 DNA 数”双曲线叠加及骤降点（着丝粒裂 vs 胞质裂）定位",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t03.s1",
+        "h_bio.u04.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k4"
+      ],
+      "misconception_codes": [
+        "hb_dna_per_chrom_ratio_curve",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":2,"title_zh":"纵轴“细胞核 DNA 数”与“每条染色体 DNA 数”双曲线叠加及骤降点（着丝粒裂 vs 胞质裂）定位"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t03.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t03",
+      "name_zh": "柱状图（染色体/单体/DNA 比例 $2n:4n:4n$、$n:2n:2n$、$2n:0:2n$）与分裂时期双向映射",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k4"
+      ],
+      "misconception_codes": [
+        "hb_mitosis_meiosis_count",
+        "hb_dna_per_chrom_ratio_curve"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"柱状图（染色体/单体/DNA 比例 2n:4n:4n、n:2n:2n、2n:0:2n）与分裂时期双向映射"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t03.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t03",
+      "name_zh": "坐标轴含“同源染色体对数”或“染色体/核 DNA 比值（$1 \\to 1/2 \\to 1$）”变式折线判读",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k4"
+      ],
+      "misconception_codes": [
+        "hb_dna_per_chrom_ratio_curve",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":6,"title_zh":"坐标轴含“同源染色体对数”或“染色体/核 DNA 比值（1 → 1/2 → 1）”变式折线判读"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t04.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t04",
+      "name_zh": "观察蝗虫精母细胞减数分裂装片选材原因（雄性精母多、染色体大易辨）及低高倍查找流程",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t02.s1",
+        "h_bio.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k5"
+      ],
+      "misconception_codes": [
+        "hb_mitosis_meiosis_micrograph",
+        "hb_microscope_move_mag_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"观察蝗虫精母细胞减数分裂装片选材原因（雄性精母多、染色体大易辨）及低高倍查找流程"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t04.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t04",
+      "name_zh": "二倍体分裂图“一看奇偶→二看有无同源→三看联会/分离行为”三步决策法",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k5"
+      ],
+      "misconception_codes": [
+        "hb_mitosis_meiosis_micrograph",
+        "hb_mitosis_meiosis_count"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":2,"title_zh":"二倍体分裂图“一看奇偶→二看有无同源→三看联会/分离行为”三步决策法"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t04.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t04",
+      "name_zh": "由细胞质均等/不均等分裂判定性别及减 II 后期均等分裂双解（次级精母或第一极体）陷阱",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t04.s2",
+        "h_bio.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k5"
+      ],
+      "misconception_codes": [
+        "hb_mitosis_meiosis_micrograph",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":4,"title_zh":"由细胞质均等/不均等分裂判定性别及减 II 后期均等分裂双解（次级精母或第一极体）陷阱"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t05.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t05",
+      "name_zh": "受精作用精卵识别融合（膜流动性）及核基因父母各半、质基因（线粒体）几乎全来自卵细胞",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t02.s2",
+        "h_bio.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_fertilization_recomb_miscon",
+        "hb_membrane_fluid_vs_select"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":4,"title_zh":"受精作用精卵识别融合（膜流动性）及核基因父母各半、质基因（线粒体）几乎全来自卵细胞"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t05.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t05",
+      "name_zh": "减数分裂与受精作用共同维持前后代染色体数恒定及配子随机结合（非基因重组！）辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_fertilization_recomb_miscon",
+        "hb_mutation_vs_recomb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"减数分裂与受精作用共同维持前后代染色体数恒定及配子随机结合（非基因重组！）辨析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t05.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t05",
+      "name_zh": "受精卵核 DNA 恢复 $2n$ 而总 DNA 略大于 $2n$（含胞质 DNA）精细概念辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_fertilization_recomb_miscon",
+        "hb_mitosis_meiosis_count"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":3,"title_zh":"受精卵核 DNA 恢复 2n 而总 DNA 略大于 2n（含胞质 DNA）精细概念辨析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t06.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t06",
+      "name_zh": "减 I 同源未分离（产含等位基因 $Aa$ 或 $XY$ 异常配子）vs 减 II 姐妹未分离（产 $AA/aa/YY$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k6"
+      ],
+      "misconception_codes": [
+        "hb_meiosis_non_disjunct",
+        "hb_synapsis_crossover_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":2,"title_zh":"减 I 同源未分离（产含等位基因 Aa 或 XY 异常配子）vs 减 II 姐妹未分离（产 AA/aa/YY）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t06.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t06",
+      "name_zh": "结合亲本红绿色盲基因型逆推 $X^B X^B Y$、$X^b X^b Y$、$X^B X^b Y$ 与 $X^b O$ 的异常亲方与时期",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k6"
+      ],
+      "misconception_codes": [
+        "hb_meiosis_non_disjunct",
+        "hb_sex_linked_pedigree"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":5,"title_zh":"结合亲本红绿色盲基因型逆推 XB XB Y、Xb Xb Y、XB Xb Y 与 Xb O 的异常亲方与时期"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t06.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t06",
+      "name_zh": "兼顾交叉互换时减 I 与减 II 均可能产生异常等位组合的双解讨论边界",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t06.s2",
+        "h_bio.u05.t01.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k6"
+      ],
+      "misconception_codes": [
+        "hb_meiosis_non_disjunct",
+        "hb_synapsis_crossover_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":7,"title_zh":"兼顾交叉互换时减 I 与减 II 均可能产生异常等位组合的双解讨论边界"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t07.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t07",
+      "name_zh": "放射性 $^{3}\\text{H}$ 标记双链 DNA 经 1 次和 2 次无标记有丝分裂后，带标记染色体与子细胞数上下界",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t04.s1",
+        "h_bio.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_division_isotope_track_err",
+        "hb_semiconserv_ratio"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_free_dntp_and_isotope"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"mitosis","stage":6}
+      },
+      "template_quality": "generic"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t07.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t07",
+      "name_zh": "1 个精原细胞先 1 次有丝再 1 次减数分裂后带标记精细胞数区间推导（明确双口径：追踪单个子细胞所产 4 个精细胞在 $n\\ge 2$ 时为 $[2, 4]$，追踪全部 8 个精细胞为 $[4, 8]$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t07.s1",
+        "h_bio.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_division_isotope_track_err",
+        "hb_mitosis_meiosis_count"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_free_dntp_and_isotope"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":8,"title_zh":"1 个精原细胞先 1 次有丝再 1 次减数分裂后带标记精细胞数区间推导（明确双口径：追踪单个子细胞所产 4 个精细胞在 n≥ 2 时为 [2, 4]，追踪全部 8 个精细胞为 [4, 8]）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u05.t07.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u05",
+      "topic_id": "h_bio.u05.t07",
+      "name_zh": "细胞分裂过程中四色荧光基因位点在细胞两极分布推理及异常亮斑成因分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u05.t07.s2",
+        "h_bio.u05.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_division_isotope_track_err",
+        "hb_meiosis_non_disjunct"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":7,"title_zh":"细胞分裂过程中四色荧光基因位点在细胞两极分布推理及异常亮斑成因分析"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

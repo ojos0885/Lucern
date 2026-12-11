@@ -1,0 +1,1660 @@
+import { BrowserWindow, WebContentsView, ipcMain, session, app } from 'electron';
+import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { captureVideoAudio } from './learning-audio.mjs';
+import { createAutoBoardWatcher, rgbaOrBgraToGray } from './learning-board-watcher.mjs';
+import { applyFocusMode } from './learning-focus-css.mjs';
+import { CrashLoopBreaker } from './crash-breaker.mjs';
+import {
+  DOMESTIC_DIRECT_BYPASS_RULES,
+  cleanBrowserInputUrl,
+  clipBounds,
+  clipCaptureRect,
+  isBlockedShortsUrl,
+  isDomesticLearningUrl,
+  isP2pMcdnUrl,
+  isSsoAuthLikeUrl,
+  learningSite,
+  matchCampusIntranetSite,
+  normalizeCampusIntranetOrigin,
+  normalizeTrustedSiteHost,
+  publicRequest,
+  selectedVideo,
+} from './learning-browser-policy.mjs';
+
+const GUEST_PRELOAD_PATH = fileURLToPath(new URL('./learning-guest-preload.cjs', import.meta.url));
+const MAX_TRUSTED_SITES = 50;
+const MAX_TELEMETRY_BYTES = 8192;
+const EPHEMERAL_AUTH_TTL_MS = 180_000;
+const EPHEMERAL_AUTH_MAX_HOPS = 6;
+
+const RETENTION_BY_GUARD_LEVEL = {
+  NORMAL: 10 * 60_000,   // C5: 10 minutes hot retention on NORMAL
+  PRESSURE: 60_000,      // C5: 60 seconds on PRESSURE
+  CRITICAL: 15_000,      // C5: 15 seconds on CRITICAL + clearCache
+  SUSPENDED: 60_000,
+};
+
+function cleanChromeUserAgent(rawUa) {
+  // Defensively strip legacy Electron/Lucern/TARN tokens so Bilibili/MOOC handshakes see standard Chromium UA.
+  return String(rawUa || '')
+    .replace(/\s(?:Electron|Lucern|lucern|TARN|tarn|OpenDeepTutor|open-deeptutor)\/[^\s]+/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+// Main-frame transport, proxy, DNS, and TLS stall failures for which a refreshed route can recover.
+const transientErrors = new Set([
+  -7, -21, -100, -101, -102, -105, -106, -107, -109, -111, -113, -118, -127, -130, -320, -324, -336,
+]);
+
+// Cross-frame probe script: traverses document + open shadow roots to score visible <video> elements.
+const FRAME_VIDEO_PROBE_SCRIPT = `(() => {
+  const seen = new Set();
+  const videos = [];
+  const walk = (root) => {
+    if (!root || seen.has(root)) return;
+    seen.add(root);
+    const list = root.querySelectorAll ? root.querySelectorAll('video') : [];
+    for (let i = 0; i < list.length; i += 1) videos.push(list[i]);
+    const all = root.querySelectorAll ? root.querySelectorAll('*') : [];
+    for (let i = 0; i < all.length && seen.size < 200; i += 1) {
+      if (all[i] && all[i].shadowRoot) walk(all[i].shadowRoot);
+    }
+  };
+  walk(document);
+  const vw = window.innerWidth || 1;
+  const vh = window.innerHeight || 1;
+  let best = null;
+  for (let i = 0; i < videos.length; i += 1) {
+    const v = videos[i];
+    const r = v.getBoundingClientRect();
+    if (!r || r.width < 120 || r.height < 90) continue;
+    const cs = getComputedStyle(v);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') continue;
+    const ix = Math.max(0, Math.min(vw, r.right) - Math.max(0, r.left));
+    const iy = Math.max(0, Math.min(vh, r.bottom) - Math.max(0, r.top));
+    const area = r.width * r.height;
+    const inViewportRatio = area > 0 ? (ix * iy) / area : 0;
+    const duration = Number(v.duration) || 0;
+    const score =
+      inViewportRatio * 120 +
+      (Math.min(area, 1920 * 1080) / 10000) * 3 +
+      (!v.paused ? 500 : 0) +
+      (v.readyState >= 2 ? 120 : 0) +
+      (duration > 60 ? 80 : 0) +
+      (v.muted ? -60 : 40);
+    if (!best || score > best.score) {
+      let cx = r.left, cy = r.top, cw = r.width, ch = r.height;
+      if (v.videoWidth > 0 && v.videoHeight > 0 && cw > 0 && ch > 0) {
+        const videoAspect = v.videoWidth / v.videoHeight;
+        const boxAspect = cw / ch;
+        if (Math.abs(videoAspect - boxAspect) > 0.03) {
+          if (boxAspect > videoAspect) {
+            const realW = ch * videoAspect;
+            cx += (cw - realW) / 2;
+            cw = realW;
+          } else {
+            const realH = cw / videoAspect;
+            cy += (ch - realH) / 2;
+            ch = realH;
+          }
+        }
+      }
+      best = {
+        index: i,
+        score,
+        playing: !v.paused,
+        currentTime: Number(v.currentTime) || 0,
+        duration,
+        playbackRate: Number(v.playbackRate) || 1,
+        readyState: Number(v.readyState) || 0,
+        rect: { x: cx, y: cy, width: cw, height: ch },
+      };
+    }
+  }
+  const biliSub = Array.from(document.querySelectorAll('.bpx-player-subtitle-panel-text')).map(n => n.textContent?.trim() || '').filter(Boolean).join(' ');
+  const ytSub = Array.from(document.querySelectorAll('.ytp-caption-segment')).map(n => n.textContent?.trim() || '').filter(Boolean).join(' ');
+  const genericSub = Array.from(document.querySelectorAll('.vjs-text-track-display, .ux-video-subtitle, [class*="subtitle-text"]')).map(n => n.textContent?.trim() || '').filter(Boolean).join(' ');
+  let trackCue = '';
+  if (best && videos[best.index] && videos[best.index].textTracks) {
+    const tracks = videos[best.index].textTracks;
+    for (let i = 0; i < tracks.length; i += 1) {
+      const cues = tracks[i]?.activeCues;
+      if (cues && cues.length) {
+        trackCue = Array.from(cues).map(c => String(c.text || '').trim()).filter(Boolean).join(' ');
+        if (trackCue) break;
+      }
+    }
+  }
+  return {
+    best,
+    subtitleText: (biliSub || ytSub || trackCue || genericSub || '').slice(0, 360),
+    scrollY: Number(window.scrollY) || 0,
+  };
+})()`;
+
+/** Only the app-owned learning route can operate this sandboxed, account-specific view. */
+export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
+  let view, account, rect, shown = false, hiddenSince = 0, suspendTimer, statsTimer, generation = 0, proxyAuth, opening = Promise.resolve();
+  let routeKey, requestedURL = '', failedURL = '';
+  let resourceGuardLevel = 'NORMAL';
+  let editableFocusState = { editable: false, composing: false };
+  let ephemeralAuthPass = null; // { allowedHosts: Set<string>, returnOrigin: string, expiresAt: number, remainingHops: number }
+  let pendingSsoHost = '';
+  let pendingSsoUrl = '';
+  let cachedPrimaryFrame = null; // { frame, expiresAt }
+  let qrAuthWindow = null;
+  // §2.1 One-time 5s display-media audio capture arm token (Tier 1 single-tab or opt-in Tier 2 loopback)
+  let audioCaptureArm = null; // { mode: 'tab' | 'loopback', expiresAt: number }
+  let displayMediaBoundSession = null;
+
+  function ensureDisplayMediaHandler() {
+    const owner = getOwner();
+    const ownerSession = owner?.session;
+    if (!ownerSession || displayMediaBoundSession === ownerSession) return;
+    if (typeof ownerSession.setDisplayMediaRequestHandler !== 'function') return;
+    displayMediaBoundSession = ownerSession;
+    ownerSession.setDisplayMediaRequestHandler((request, callback) => {
+      const curOwner = getOwner();
+      const arm = audioCaptureArm;
+      audioCaptureArm = null; // One-time token: immediately consumed
+      if (
+        !arm ||
+        Date.now() > arm.expiresAt ||
+        !curOwner ||
+        curOwner.isDestroyed() ||
+        request.frame !== curOwner.mainFrame ||
+        !view ||
+        view.webContents.isDestroyed()
+      ) {
+        callback({});
+        return;
+      }
+      if (arm.mode === 'loopback') {
+        // D-VID-1: Opt-in Tier 2 system loopback (user explicitly checked yellow warning)
+        callback({ video: view.webContents.mainFrame, audio: 'loopback' });
+        return;
+      }
+      // Tier 1 primary: Electron 45 single-tab WebFrameMain mirror + local echo (zero TCC, zero bleed)
+      callback({
+        video: view.webContents.mainFrame,
+        audio: view.webContents.mainFrame,
+        enableLocalEcho: true,
+      });
+    });
+  }
+
+  const videoBreaker = new CrashLoopBreaker({
+    windowMs: 120_000,
+    maxFailures: 2,
+    backoffsMs: [1500],
+    fastExitMs: 0,
+    maxConsecutiveFastExits: 0,
+  });
+
+  let state = {
+    url: '',
+    title: '',
+    loading: false,
+    canGoBack: false,
+    canGoForward: false,
+    error: '',
+    errorDetail: '',
+    network: '',
+    activeRoute: '',
+    activePort: null,
+    fallbackActive: false,
+    video: null,
+    focusMode: true,
+    focusAutoFallback: false,
+    resourceGuardLevel: 'NORMAL',
+    intranetActive: false,
+    pendingSsoHost: '',
+    pendingSsoUrl: '',
+    trustedSites: [],
+    campusIntranetSites: [],
+    autoBoardEnabled: true,
+  };
+
+  // V2-P2 §4.1 & D-VID-3: 0-Token auto-board watcher (NORMAL + playing + visible only)
+  const autoBoardWatcher = createAutoBoardWatcher({
+    getContext: async () => {
+      if (!view || view.webContents.isDestroyed() || !shown || window.isDestroyed() || window.isMinimized() || !onRoute()) {
+        return { visible: false, minimized: true, playing: false, resourceGuardLevel, lectureKey: '' };
+      }
+      const { probe } = await resolvePrimaryVideoFrame(view.webContents);
+      return {
+        visible: true,
+        minimized: false,
+        playing: Boolean(probe?.best?.playing),
+        resourceGuardLevel,
+        lectureKey: state.video?.url || state.url || '',
+      };
+    },
+    captureCoarseGray: async () => {
+      if (!view || view.webContents.isDestroyed()) return null;
+      const captured = await view.webContents.capturePage().catch(() => null);
+      if (!captured || captured.isEmpty()) return null;
+      const small = captured.resize({ width: 96, height: 54 });
+      const size = small.getSize();
+      const bmp = small.toBitmap();
+      return { gray: rgbaOrBgraToGray(bmp, size.width, size.height, { bgra: true }), width: size.width, height: size.height };
+    },
+    captureFullBoard: async () => {
+      if (!view || view.webContents.isDestroyed()) return null;
+      return captureCleanBoardFrame(view.webContents);
+    },
+    onBoardCaptured: (frame) => {
+      emitEvent({ type: 'auto-board-frame', frame });
+    },
+  });
+  autoBoardWatcher.start();
+
+  const defaults = { focusMode: true };
+  let filters = { ...defaults }, reveal = false;
+  let trustedSites = [];
+  let campusIntranetSites = [];
+
+  const allowShorts = () => reveal || !filters.focusMode;
+
+  function activeEphemeralHosts() {
+    if (!ephemeralAuthPass) return [];
+    if (Date.now() > ephemeralAuthPass.expiresAt || ephemeralAuthPass.remainingHops <= 0) {
+      ephemeralAuthPass = null;
+      return [];
+    }
+    return [...ephemeralAuthPass.allowedHosts];
+  }
+
+  function policyOpts() {
+    return {
+      allowShorts: allowShorts(),
+      trustedSites,
+      campusIntranetSites,
+      ephemeralAuthHosts: activeEphemeralHosts(),
+    };
+  }
+
+  function preferenceFile() {
+    return path.join(app.getPath('userData'), 'learning-focus-' + account + '.json');
+  }
+
+  function trustedSitesFile() {
+    return path.join(app.getPath('userData'), 'learning-trusted-sites.json');
+  }
+
+  function loadTrustedSiteSettings() {
+    try {
+      const raw = JSON.parse(readFileSync(trustedSitesFile(), 'utf8'));
+      const rawTrusted = Array.isArray(raw?.trustedSites) ? raw.trustedSites : [];
+      const rawIntranet = Array.isArray(raw?.campusIntranetSites) ? raw.campusIntranetSites : [];
+      trustedSites = rawTrusted
+        .map((item) => {
+          const host = normalizeTrustedSiteHost(typeof item === 'string' ? item : item?.host);
+          if (!host) return null;
+          const routing = ['auto', 'direct', 'follow'].includes(item?.routing) ? item.routing : 'auto';
+          return { host, routing };
+        })
+        .filter(Boolean)
+        .slice(0, MAX_TRUSTED_SITES);
+      campusIntranetSites = rawIntranet
+        .map((item) => normalizeCampusIntranetOrigin(typeof item === 'string' ? item : item?.origin))
+        .filter(Boolean)
+        .slice(0, 20);
+    } catch {
+      trustedSites = [];
+      campusIntranetSites = [];
+    }
+  }
+
+  function saveTrustedSiteSettings() {
+    try {
+      const file = trustedSitesFile();
+      mkdirSync(path.dirname(file), { recursive: true });
+      const payload = JSON.stringify({ version: 1, trustedSites, campusIntranetSites }, null, 2);
+      writeFileSync(file + '.tmp', payload, 'utf8');
+      renameSync(file + '.tmp', file);
+    } catch {
+      // Ignore disk write issues on read-only environments.
+    }
+  }
+
+  loadTrustedSiteSettings();
+
+  function emit() {
+    const owner = getOwner();
+    if (owner && !owner.isDestroyed()) {
+      owner.send('learning-browser:state', {
+        ...state,
+        resourceGuardLevel,
+        pendingSsoHost,
+        pendingSsoUrl,
+        trustedSites,
+        campusIntranetSites,
+      });
+    }
+  }
+
+  function emitEvent(payload) {
+    const owner = getOwner();
+    if (owner && !owner.isDestroyed()) owner.send('learning-browser:event', payload);
+  }
+
+  function emitShortcut(payload) {
+    const owner = getOwner();
+    if (owner && !owner.isDestroyed()) owner.send('learning-browser:shortcut', payload);
+  }
+
+  function applyFocus() {
+    if (!view || view.webContents.isDestroyed()) return;
+    let hostname = '';
+    try {
+      hostname = new URL(view.webContents.getURL()).hostname;
+    } catch {}
+    const settings = { focusMode: Boolean(filters.focusMode), reveal: Boolean(reveal), hostname };
+    void view.webContents
+      .executeJavaScriptInIsolatedWorld(1010, [
+        { code: '(' + applyFocusMode.toString() + ')(' + JSON.stringify(settings) + ')' },
+      ])
+      .then((res) => {
+        if (res && res.autoFallback) {
+          state = { ...state, focusMode: false, focusAutoFallback: true };
+          emit();
+          emitEvent({ type: 'focus-auto-fallback', hostname });
+        }
+      })
+      .catch(() => {});
+  }
+
+  const ownerURL = () => {
+    try {
+      return new URL(getOwner()?.getURL());
+    } catch {
+      return null;
+    }
+  };
+
+  // Unified route guard: only active on /learning/video-browser or /learning/watching?tab=browser (or ?url=...)
+  const onRoute = () => {
+    const u = ownerURL();
+    if (!u) return false;
+    const p = u.pathname || '';
+    if (p === '/learning/video-browser') return true;
+    if (p === '/learning/watching') {
+      const tab = u.searchParams.get('tab');
+      return tab === 'browser' || (u.searchParams.has('url') && tab !== 'library');
+    }
+    return false;
+  };
+  const onReadingRoute = () => Boolean(ownerURL()?.pathname?.startsWith('/learning/reading'));
+
+  function trusted(event, { allowReading = false } = {}) {
+    const owner = getOwner(), url = ownerURL();
+    const routeAllowed = onRoute() || (allowReading && onReadingRoute());
+    if (
+      !owner ||
+      event.sender !== owner ||
+      event.senderFrame !== owner.mainFrame ||
+      !url ||
+      url.protocol !== 'http:' ||
+      !['127.0.0.1', 'localhost'].includes(url.hostname) ||
+      !routeAllowed
+    ) {
+      throw new Error('browser_untrusted');
+    }
+  }
+
+  function runInStudyWorld(code) {
+    return view.webContents.executeJavaScriptInIsolatedWorld(1010, [{ code }]);
+  }
+
+  async function resolvePrimaryVideoFrame(wc) {
+    const now = Date.now();
+    if (cachedPrimaryFrame && cachedPrimaryFrame.expiresAt > now) {
+      const f = cachedPrimaryFrame.frame;
+      if (f && !f.isDestroyed?.()) {
+        try {
+          const probe = await f.executeJavaScript(FRAME_VIDEO_PROBE_SCRIPT, false);
+          if (probe?.best) return { frame: f, probe };
+        } catch {}
+      }
+      cachedPrimaryFrame = null;
+    }
+    const frames = [];
+    try {
+      const subtree = wc.mainFrame?.framesInSubtree || [wc.mainFrame];
+      for (const f of subtree) {
+        if (!f || f.isDestroyed?.()) continue;
+        const furl = String(f.url || '');
+        if (!furl || furl.startsWith('https:') || furl.startsWith('http:') || furl.startsWith('blob:') || furl === 'about:blank') {
+          frames.push(f);
+        }
+      }
+    } catch {
+      if (wc.mainFrame) frames.push(wc.mainFrame);
+    }
+    const results = await Promise.all(
+      frames.map(async (f) => {
+        try {
+          const probe = await f.executeJavaScript(FRAME_VIDEO_PROBE_SCRIPT, false);
+          return { frame: f, probe };
+        } catch {
+          return { frame: f, probe: null };
+        }
+      }),
+    );
+    let winner = null;
+    for (const item of results) {
+      if (!item.probe?.best) continue;
+      if (!winner || item.probe.best.score > winner.probe.best.score) {
+        winner = item;
+      }
+    }
+    if (winner) {
+      cachedPrimaryFrame = { frame: winner.frame, expiresAt: now + 3000 };
+      return winner;
+    }
+    const mainRes = results.find((r) => r.frame === wc.mainFrame) || { frame: wc.mainFrame, probe: null };
+    return mainRes;
+  }
+
+  async function computeAbsoluteVideoRect(wc, targetFrame, localRect) {
+    if (!localRect) return null;
+    let x = localRect.x;
+    let y = localRect.y;
+    let w = localRect.width;
+    let h = localRect.height;
+    let cur = targetFrame;
+    let guard = 0;
+    while (cur && cur !== wc.mainFrame && cur.parent && guard < 6) {
+      guard += 1;
+      const childUrl = cur.url || '';
+      const childName = cur.name || '';
+      try {
+        const offset = await cur.parent.executeJavaScript(
+          `(() => {
+            const iframes = Array.from(document.querySelectorAll('iframe'));
+            const targetUrl = ${JSON.stringify(childUrl)};
+            const targetName = ${JSON.stringify(childName)};
+            let match = iframes.find(el => (targetName && el.name === targetName) || (targetUrl && el.src && targetUrl.startsWith(el.src.split('#')[0])));
+            if (!match) {
+              match = iframes.sort((a, b) => {
+                const ra = a.getBoundingClientRect();
+                const rb = b.getBoundingClientRect();
+                return (rb.width * rb.height) - (ra.width * ra.height);
+              })[0];
+            }
+            if (!match) return null;
+            const r = match.getBoundingClientRect();
+            const cs = getComputedStyle(match);
+            const bl = parseFloat(cs.borderLeftWidth) || 0;
+            const bt = parseFloat(cs.borderTopWidth) || 0;
+            const pl = parseFloat(cs.paddingLeft) || 0;
+            const pt = parseFloat(cs.paddingTop) || 0;
+            return { x: r.left + bl + pl, y: r.top + bt + pt, vw: window.innerWidth || 0, vh: window.innerHeight || 0 };
+          })()`,
+          false,
+        );
+        if (offset) {
+          x += offset.x;
+          y += offset.y;
+        }
+      } catch {}
+      cur = cur.parent;
+    }
+    return { x, y, width: w, height: h };
+  }
+
+  async function verifiedSeek(wc, targetSec, { verify = true, maxWaitMs = 10000 } = {}) {
+    const sec = Math.max(0, Math.min(14400, Number(targetSec) || 0));
+    const started = Date.now();
+    let attempts = 0;
+    while (Date.now() - started < maxWaitMs && attempts < 3) {
+      if (!view || view.webContents !== wc || wc.isDestroyed()) return { ok: false, seconds: sec };
+      const { frame } = await resolvePrimaryVideoFrame(wc);
+      if (!frame) {
+        await new Promise((r) => setTimeout(r, 400));
+        continue;
+      }
+      const seekRes = await frame
+        .executeJavaScript(
+          `new Promise((resolve) => {
+            const seen = new Set();
+            const videos = [];
+            const walk = (root) => {
+              if (!root || seen.has(root)) return;
+              seen.add(root);
+              if (root.querySelectorAll) {
+                root.querySelectorAll('video').forEach(v => videos.push(v));
+                const all = root.querySelectorAll('*');
+                for (let i = 0; i < all.length && seen.size < 200; i += 1) {
+                  if (all[i]?.shadowRoot) walk(all[i].shadowRoot);
+                }
+              }
+            };
+            walk(document);
+            const v = videos.find(el => { const r = el.getBoundingClientRect(); return r.width >= 120 && r.height >= 90; }) || videos[0];
+            if (!v) return resolve({ found: false, ready: false, currentTime: 0 });
+            const apply = () => {
+              try { v.currentTime = ${sec}; void v.play?.().catch(() => {}); } catch {}
+              resolve({ found: true, ready: true, currentTime: Number(v.currentTime) || 0 });
+            };
+            if (v.readyState >= 1) return apply();
+            let done = false;
+            const finish = () => { if (done) return; done = true; v.removeEventListener('loadedmetadata', finish); v.removeEventListener('canplay', finish); apply(); };
+            v.addEventListener('loadedmetadata', finish, { once: true });
+            v.addEventListener('canplay', finish, { once: true });
+            setTimeout(() => { if (!done) { done = true; resolve({ found: true, ready: false, currentTime: Number(v.currentTime) || 0 }); } }, 1500);
+          })`,
+          true,
+        )
+        .catch(() => ({ found: false, ready: false, currentTime: 0 }));
+
+      if (!seekRes?.found || !seekRes?.ready) {
+        await new Promise((r) => setTimeout(r, 400));
+        continue;
+      }
+      attempts += 1;
+      if (!verify) return { ok: true, seconds: sec };
+      await new Promise((r) => setTimeout(r, 800));
+      if (!view || view.webContents !== wc || wc.isDestroyed()) return { ok: false, seconds: sec };
+      const check = await frame
+        .executeJavaScript(
+          `(() => {
+            const v = document.querySelector('video');
+            return v ? Number(v.currentTime) || 0 : -1;
+          })()`,
+          false,
+        )
+        .catch(() => -1);
+      if (check >= 0 && Math.abs(check - sec) <= 2.5) {
+        return { ok: true, seconds: check };
+      }
+      // If user dragged far away (>5s after initial jump had succeeded >2s), abort retries
+      if (check > 5 && Math.abs(check - sec) > 5 && Math.abs(seekRes.currentTime - sec) <= 2.5) {
+        return { ok: true, seconds: check };
+      }
+    }
+    return { ok: true, seconds: sec };
+  }
+
+  function layout() {
+    if (!view || window.isDestroyed()) return;
+    const box = clipBounds(rect, window.getContentBounds(), getOwner()?.getZoomFactor() || 1, header);
+    const visible = !!box && shown && !failedURL && onRoute() && !window.isMinimized();
+    view.setVisible(visible);
+    if (visible) view.setBounds(box);
+  }
+
+  function update(next = {}) {
+    if (view && !view.webContents.isDestroyed()) {
+      const wc = view.webContents;
+      const curUrl = wc.getURL();
+      const opts = policyOpts();
+      const url = failedURL || learningSite(curUrl, opts) || requestedURL;
+      const intranetActive = Boolean(matchCampusIntranetSite(curUrl, campusIntranetSites));
+      state = {
+        ...state,
+        url,
+        title: wc.getTitle().slice(0, 160),
+        loading: wc.isLoading(),
+        canGoBack: wc.navigationHistory.canGoBack(),
+        canGoForward: wc.navigationHistory.canGoForward(),
+        video: failedURL ? null : selectedVideo(curUrl, 0, opts),
+        intranetActive,
+        ...next,
+      };
+    } else {
+      state = { ...state, ...next };
+    }
+    layout();
+    emit();
+  }
+
+  function closeQrWindow() {
+    if (qrAuthWindow && !qrAuthWindow.isDestroyed()) {
+      try {
+        qrAuthWindow.close();
+      } catch {}
+    }
+    qrAuthWindow = null;
+  }
+
+  function disposeView() {
+    autoBoardWatcher.stop();
+    autoBoardWatcher.resetLecture('');
+    clearTimeout(statsTimer);
+    clearTimeout(suspendTimer);
+    cachedPrimaryFrame = null;
+    editableFocusState = { editable: false, composing: false };
+    ephemeralAuthPass = null;
+    pendingSsoHost = '';
+    pendingSsoUrl = '';
+    closeQrWindow();
+    if (view) {
+      if (!window.isDestroyed()) window.contentView.removeChildView(view);
+      if (!view.webContents.isDestroyed()) view.webContents.close();
+      view = undefined;
+    }
+    proxyAuth = undefined;
+    routeKey = undefined;
+    requestedURL = '';
+    failedURL = '';
+  }
+
+  function scheduleRetentionDispose() {
+    clearTimeout(suspendTimer);
+    if (!view || shown) return;
+    const limitMs = RETENTION_BY_GUARD_LEVEL[resourceGuardLevel] ?? RETENTION_BY_GUARD_LEVEL.NORMAL;
+    const elapsed = hiddenSince > 0 ? Date.now() - hiddenSince : 0;
+    const remaining = Math.max(0, limitMs - elapsed);
+    suspendTimer = setTimeout(() => {
+      if (shown) return;
+      disposeView();
+      if (resourceGuardLevel === 'CRITICAL' && account) {
+        const ses = session.fromPartition('persist:learning-video-' + account);
+        void ses.clearCache().catch(() => {});
+      }
+    }, remaining);
+    suspendTimer.unref?.();
+  }
+
+  function hide() {
+    generation++;
+    shown = false;
+    hiddenSince = Date.now();
+    rect = null;
+    clearTimeout(suspendTimer);
+    clearTimeout(statsTimer);
+    if (view && !view.webContents.isDestroyed()) {
+      view.setVisible(false);
+      view.webContents.setAudioMuted(true);
+      void runInStudyWorld('document.querySelectorAll("video,audio").forEach(media=>media.pause())').catch(() => {});
+      scheduleRetentionDispose();
+    }
+  }
+
+  async function handleMemoryCritical() {
+    resourceGuardLevel = 'CRITICAL';
+    emitEvent({ type: 'resource-guard-level', level: 'CRITICAL' });
+    if (view && !shown && hiddenSince > 0 && Date.now() - hiddenSince >= RETENTION_BY_GUARD_LEVEL.CRITICAL) {
+      disposeView();
+    } else if (view && !shown) {
+      scheduleRetentionDispose();
+    }
+    if (account) {
+      const ses = session.fromPartition('persist:learning-video-' + account);
+      await ses.clearCache().catch(() => {});
+    }
+    emit();
+  }
+
+  function onResourceGuardLevel(level) {
+    const normalized = String(level || 'NORMAL').toUpperCase();
+    if (!['NORMAL', 'PRESSURE', 'CRITICAL', 'SUSPENDED'].includes(normalized)) return;
+    const changed = normalized !== resourceGuardLevel;
+    resourceGuardLevel = normalized;
+    if (normalized !== 'NORMAL') {
+      autoBoardWatcher.stop();
+    } else if (autoBoardWatcher.isEnabled()) {
+      autoBoardWatcher.start();
+    }
+    if (normalized === 'CRITICAL') {
+      void handleMemoryCritical();
+      return;
+    }
+    if (!shown && view) {
+      scheduleRetentionDispose();
+    }
+    if (changed) {
+      emitEvent({ type: 'resource-guard-level', level: normalized });
+      emit();
+    }
+  }
+
+  function onPowerSuspend() {
+    if (view && !view.webContents.isDestroyed()) {
+      view.webContents.setAudioMuted(true);
+      void runInStudyWorld('document.querySelectorAll("video,audio").forEach(media=>media.pause())').catch(() => {});
+    }
+    emitEvent({ type: 'power-suspend' });
+  }
+
+  function onPowerResume() {
+    if (account) {
+      const ses = session.fromPartition('persist:learning-video-' + account);
+      void ses.closeAllConnections?.().catch(() => {});
+    }
+    emitEvent({ type: 'power-resume' });
+  }
+
+  async function localJSON(apiPath, { method = 'GET', body, timeoutMs = 15000 } = {}) {
+    const owner = getOwner(), url = ownerURL();
+    if (!owner || !url || !onRoute()) throw new Error('browser_untrusted');
+    const headers = body !== undefined ? { 'Content-Type': 'application/json' } : undefined;
+    const response = await owner.session.fetch(new URL(apiPath, url.origin).href, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      credentials: 'include',
+      redirect: 'error',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!response.ok) throw new Error('browser_connection_failed');
+    return response.json();
+  }
+
+  function handleShortcutInput(wc, event, input) {
+    if (input.type !== 'keyDown' || !input.alt || input.control || input.meta) return;
+    if (editableFocusState.editable || editableFocusState.composing) return;
+    const code = String(input.code || '');
+    const key = String(input.key || '').toLowerCase();
+    const isRepeat = Boolean(input.isAutoRepeat);
+
+    if (code === 'KeyP' && !input.shift) {
+      if (isRepeat) return;
+      event.preventDefault();
+      void commandFromShortcut(wc, 'toggle-play');
+      return;
+    }
+    if (code === 'KeyS') {
+      if (isRepeat) return;
+      event.preventDefault();
+      emitShortcut({ action: input.shift ? 'crop-board-frame' : 'capture-board-frame' });
+      return;
+    }
+    if (code === 'KeyJ' || code === 'KeyL') {
+      event.preventDefault();
+      const delta = (code === 'KeyJ' ? -1 : 1) * (input.shift ? 15 : 5);
+      void commandFromShortcut(wc, 'seek-delta', { delta });
+      return;
+    }
+    if ((code === 'BracketLeft' || code === 'BracketRight' || key === '[' || key === ']') && !input.shift) {
+      if (isRepeat) return;
+      event.preventDefault();
+      const deltaRate = code === 'BracketLeft' || key === '[' ? -0.25 : 0.25;
+      void commandFromShortcut(wc, 'adjust-rate', { delta: deltaRate });
+      return;
+    }
+    if (code === 'KeyN' && !input.shift) {
+      if (isRepeat) return;
+      event.preventDefault();
+      emitShortcut({ action: 'focus-note' });
+    }
+  }
+
+  async function commandFromShortcut(wc, action, payload = {}) {
+    if (!view || view.webContents !== wc || wc.isDestroyed()) return;
+    const { frame } = await resolvePrimaryVideoFrame(wc);
+    if (!frame) return;
+    if (action === 'toggle-play') {
+      const res = await frame
+        .executeJavaScript(
+          `(() => {
+            const v = document.querySelector('video');
+            if (!v) return null;
+            if (v.paused) void v.play?.().catch(() => {}); else v.pause?.();
+            return { playing: !v.paused, currentTime: Number(v.currentTime) || 0, duration: Number(v.duration) || 0 };
+          })()`,
+          true,
+        )
+        .catch(() => null);
+      emitShortcut({ action: 'toggle-play', player: res });
+    } else if (action === 'seek-delta') {
+      const delta = Number(payload.delta) || 0;
+      const res = await frame
+        .executeJavaScript(
+          `(() => {
+            const v = document.querySelector('video');
+            if (!v) return null;
+            const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 14400;
+            v.currentTime = Math.max(0, Math.min(dur, (Number(v.currentTime) || 0) + ${delta}));
+            return { playing: !v.paused, currentTime: Number(v.currentTime) || 0, duration: Number(v.duration) || 0 };
+          })()`,
+          true,
+        )
+        .catch(() => null);
+      emitShortcut({ action: 'seek-delta', delta, player: res });
+    } else if (action === 'adjust-rate') {
+      const delta = Number(payload.delta) || 0;
+      const res = await frame
+        .executeJavaScript(
+          `(() => {
+            const v = document.querySelector('video');
+            if (!v) return null;
+            const next = Math.max(0.5, Math.min(3.0, Math.round(((Number(v.playbackRate) || 1) + ${delta}) * 4) / 4));
+            v.playbackRate = next;
+            return { playbackRate: next };
+          })()`,
+          true,
+        )
+        .catch(() => null);
+      emitShortcut({ action: 'set-rate', rate: res?.playbackRate ?? 1 });
+    }
+  }
+
+  async function captureCleanBoardFrame(wc) {
+    const viewBounds = view.getBounds();
+    const zoom = wc.getZoomFactor() || 1;
+    const { frame, probe } = await resolvePrimaryVideoFrame(wc);
+    let absRect = null;
+    let cropMode = 'viewport';
+    if (probe?.best?.rect) {
+      absRect = await computeAbsoluteVideoRect(wc, frame, probe.best.rect);
+      if (absRect) cropMode = 'video';
+    }
+    if (!absRect && frame && frame !== wc.mainFrame) {
+      absRect = await computeAbsoluteVideoRect(wc, frame, { x: 0, y: 0, width: 640, height: 360 });
+      if (absRect) cropMode = 'iframe';
+    }
+
+    // Transient clean-snap (<35ms): hide danmaku & player overlays, wait 1 rAF, capture, restore in finally
+    const framesToClean = [wc.mainFrame, ...(frame && frame !== wc.mainFrame ? [frame] : [])].filter(Boolean);
+    const setSnapFlag = async (on) => {
+      await Promise.all(
+        framesToClean.map((f) =>
+          f
+            .executeJavaScript(
+              on
+                ? `new Promise(r => { document.documentElement?.setAttribute('data-lucern-clean-snap', '1'); requestAnimationFrame(() => r(true)); })`
+                : `(() => { document.documentElement?.removeAttribute('data-lucern-clean-snap'); })()`,
+              false,
+            )
+            .catch(() => {}),
+        ),
+      );
+    };
+
+    let captured;
+    try {
+      await setSnapFlag(true);
+      // T-08: Strictly view-relative (0, 0) DIP rect — NEVER add viewBounds.x/y!
+      const dipRect = absRect ? clipCaptureRect(absRect, viewBounds, zoom) : null;
+      if (dipRect) {
+        captured = await wc.capturePage(dipRect);
+      } else {
+        cropMode = 'viewport';
+        captured = await wc.capturePage();
+      }
+    } finally {
+      await setSnapFlag(false);
+    }
+
+    if (!captured || captured.isEmpty()) return null;
+    const size = captured.getSize();
+    const scaled = size.width > 1280 ? captured.resize({ width: 1280 }) : captured;
+    const jpeg = scaled.toJPEG(86);
+    const base64 = jpeg.toString('base64');
+    const seconds = Math.max(0, Math.floor(Number(probe?.best?.currentTime) || 0));
+    const subtitleText = String(probe?.subtitleText || '');
+    return {
+      base64,
+      mimeType: 'image/jpeg',
+      dataUrl: 'data:image/jpeg;base64,' + base64,
+      seconds,
+      subtitleText,
+      cropMode,
+    };
+  }
+
+  async function open(rawUrl, { force = false, recover = true, refresh = false } = {}) {
+    const url = cleanBrowserInputUrl(rawUrl);
+    if (!allowShorts() && isBlockedShortsUrl(url)) {
+      update({ error: 'browser_shorts_blocked', errorDetail: '' });
+      return state;
+    }
+    const opts = policyOpts();
+    const target = learningSite(url, opts);
+    if (!target) throw new Error('browser_unsupported_site');
+    const domesticTarget = isDomesticLearningUrl(target, opts);
+    const version = ++generation;
+    let auth, route;
+    try {
+      const qs = new URLSearchParams();
+      if (refresh) qs.set('refresh', 'true');
+      qs.set('target_url', target);
+      const connPath = `/api/reading/browser-connection?${qs.toString()}`;
+      [auth, route] = await Promise.all([
+        localJSON('/api/auth/status', { timeoutMs: 6000 }),
+        localJSON(connPath, { timeoutMs: 14000 }),
+      ]);
+    } catch (error) {
+      if (version !== generation || !onRoute()) return state;
+      requestedURL = target;
+      failedURL = target;
+      update({ url: target, video: null, loading: false, error: 'browser_connection_failed', errorDetail: 'backend_route_error' });
+      if (recover && error.message !== 'browser_untrusted') {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        if (version === generation && onRoute()) return open(target, { force: true, recover: false, refresh: true });
+      }
+      throw error;
+    }
+    if (version !== generation || !onRoute()) return;
+    if (!auth.authenticated || !auth.user_id) throw new Error('browser_sign_in');
+    const identity = createHash('sha256').update(String(auth.user_id)).digest('hex').slice(0, 24);
+    if (account !== identity) {
+      disposeView();
+      account = identity;
+      filters = { ...defaults };
+      reveal = false;
+      try {
+        const saved = JSON.parse(readFileSync(preferenceFile(), 'utf8'));
+        for (const key of Object.keys(defaults)) {
+          if (typeof saved[key] === 'boolean') filters[key] = saved[key];
+        }
+      } catch {}
+    }
+    if (!allowShorts() && isBlockedShortsUrl(target)) {
+      update({ error: 'browser_shorts_blocked', errorDetail: '' });
+      return state;
+    }
+    state = {
+      ...state,
+      focusMode: Boolean(filters.focusMode && !reveal),
+      focusAutoFallback: false,
+      filters: { focusMode: Boolean(filters.focusMode), reveal },
+    };
+    const ses = session.fromPartition('persist:learning-video-' + identity);
+    // Strip Electron/Lucern/TARN tokens before creating WebContentsView so Bilibili/MOOC handshakes see authentic Chromium UA.
+    if (!ses.__learningCleanUaApplied) {
+      ses.setUserAgent(cleanChromeUserAgent(ses.getUserAgent()));
+      ses.__learningCleanUaApplied = true;
+    }
+    // T-07: Register zero-bridge sandboxed guest frame preload once per session.
+    if (!ses.__learningGuestPreloadRegistered && typeof ses.registerPreloadScript === 'function') {
+      try {
+        ses.registerPreloadScript({
+          type: 'frame',
+          id: 'lucern-learning-guest',
+          filePath: GUEST_PRELOAD_PATH,
+        });
+        ses.__learningGuestPreloadRegistered = true;
+      } catch {
+        // Fallback when running under older test mocks.
+      }
+    }
+
+    const nextKey = createHash('sha256')
+      .update(JSON.stringify([route.mode, route.proxy_url || '', domesticTarget]))
+      .digest('hex');
+    if (refresh || routeKey !== nextKey) {
+      let config, nextAuth;
+      if (route.mode === 'proxy') {
+        const proxy = new URL(route.proxy_url);
+        if (!['http:', 'https:', 'socks5:'].includes(proxy.protocol)) throw new Error('browser_connection_failed');
+        nextAuth = {
+          host: proxy.hostname,
+          port: Number(proxy.port || (proxy.protocol === 'https:' ? 443 : proxy.protocol === 'http:' ? 80 : 1080)),
+          username: decodeURIComponent(proxy.username),
+          password: decodeURIComponent(proxy.password),
+        };
+        if (proxy.protocol === 'socks5:' && nextAuth.username) throw new Error('browser_connection_failed');
+        proxy.username = '';
+        proxy.password = '';
+        config = {
+          mode: 'fixed_servers',
+          proxyRules: proxy.href.replace(/\/$/, ''),
+          proxyBypassRules: DOMESTIC_DIRECT_BYPASS_RULES,
+        };
+      } else {
+        config = { mode: route.mode === 'direct' ? 'direct' : 'system' };
+      }
+      await ses.setProxy(config);
+      await ses.clearAuthCache();
+      await ses.clearHostResolverCache?.();
+      await ses.closeAllConnections();
+      routeKey = nextKey;
+      proxyAuth = nextAuth;
+    }
+    if (version !== generation || !onRoute()) return;
+
+    const allowedPerms = new Set(['fullscreen', 'mediaKeySystem', 'clipboard-sanitized-write']);
+    ses.setPermissionCheckHandler((_wc, permission) => allowedPerms.has(permission));
+    ses.setPermissionRequestHandler((_wc, permission, done) => done(allowedPerms.has(permission)));
+
+    if (!ses.__learningRequestGuard) {
+      ses.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, done) => {
+        if (isP2pMcdnUrl(details.url)) return done({ cancel: true });
+        if (publicRequest(details.url)) return done({ cancel: false });
+        // D-VID-2b: Strictly allow explicitly confirmed Campus Intranet host:port inside Learning Browser ONLY
+        // (loopback 127.0.0.0/8, localhost, ::1, and cloud metadata 169.254.0.0/16 stay permanently blocked).
+        if (matchCampusIntranetSite(details.url, campusIntranetSites)) {
+          return done({ cancel: false });
+        }
+        return done({ cancel: true });
+      });
+      ses.__learningRequestGuard = true;
+    }
+    if (!ses.__learningDownloadsBlocked) {
+      ses.on('will-download', (event) => event.preventDefault());
+      ses.__learningDownloadsBlocked = true;
+    }
+
+    clearTimeout(suspendTimer);
+    shown = true;
+    if (!view) {
+      // T-07: nodeIntegrationInSubFrames: true strictly paired with sandbox: true, contextIsolation: true,
+      // nodeIntegration: false, webSecurity: true + zero-bridge guest preload.
+      view = new WebContentsView({
+        webPreferences: {
+          session: ses,
+          contextIsolation: true,
+          sandbox: true,
+          nodeIntegration: false,
+          nodeIntegrationInSubFrames: true,
+          webSecurity: true,
+          backgroundThrottling: true,
+          spellcheck: false,
+        },
+      });
+      view.setVisible(false);
+      window.contentView.addChildView(view);
+      const wc = view.webContents;
+      wc.setUserAgent(cleanChromeUserAgent(wc.getUserAgent()));
+      wc.on('will-attach-webview', (event) => event.preventDefault());
+      wc.on('before-input-event', (event, input) => handleShortcutInput(wc, event, input));
+
+      for (const name of ['will-navigate', 'will-redirect']) {
+        wc.on(name, (event, next) => {
+          const targetUrl = event.url || next;
+          if (event.isMainFrame !== false) {
+            if (!allowShorts() && isBlockedShortsUrl(targetUrl)) {
+              event.preventDefault();
+              update({ error: 'browser_shorts_blocked', errorDetail: '' });
+              return;
+            }
+            const curOpts = policyOpts();
+            if (learningSite(targetUrl, curOpts)) {
+              if (ephemeralAuthPass) {
+                try {
+                  const destOrigin = new URL(targetUrl).origin;
+                  if (destOrigin === ephemeralAuthPass.returnOrigin) {
+                    ephemeralAuthPass = null;
+                    pendingSsoHost = '';
+                    pendingSsoUrl = '';
+                  } else {
+                    ephemeralAuthPass.remainingHops -= 1;
+                  }
+                } catch {}
+              }
+              return;
+            }
+            // C4: Offer 1-time 180s Ephemeral Auth Pass if redirecting from a trusted learning site to a public HTTPS SSO page
+            if (isSsoAuthLikeUrl(targetUrl) && learningSite(wc.getURL(), curOpts)) {
+              event.preventDefault();
+              try {
+                pendingSsoHost = new URL(targetUrl).hostname;
+                pendingSsoUrl = targetUrl;
+              } catch {}
+              update({ error: '', errorDetail: '' });
+              emitEvent({ type: 'sso-approval-needed', host: pendingSsoHost, url: pendingSsoUrl });
+              return;
+            }
+            event.preventDefault();
+            update({ error: 'browser_unsupported_site', errorDetail: '' });
+          }
+        });
+      }
+
+      wc.setWindowOpenHandler(({ url: next }) => {
+        if (!allowShorts() && isBlockedShortsUrl(next)) {
+          update({ error: 'browser_shorts_blocked', errorDetail: '' });
+          return { action: 'deny' };
+        }
+        const curOpts = policyOpts();
+        if (learningSite(next, curOpts)) {
+          // If it's a QR/auth popup (e.g. WeChat qrconnect), open a sandboxed 180s temporary child window
+          if (isSsoAuthLikeUrl(next) && /qrconnect|passport|login|oauth/i.test(next)) {
+            closeQrWindow();
+            qrAuthWindow = new BrowserWindow({
+              parent: window,
+              width: 520,
+              height: 640,
+              autoHideMenuBar: true,
+              webPreferences: {
+                session: ses,
+                contextIsolation: true,
+                sandbox: true,
+                nodeIntegration: false,
+                webSecurity: true,
+              },
+            });
+            void qrAuthWindow.loadURL(next).catch(() => {});
+            const qrTimer = setTimeout(closeQrWindow, EPHEMERAL_AUTH_TTL_MS);
+            qrTimer.unref?.();
+            qrAuthWindow.once('closed', () => {
+              clearTimeout(qrTimer);
+              qrAuthWindow = null;
+            });
+            return { action: 'deny' };
+          }
+          void open(next).catch(() => update({ error: 'browser_connection_failed' }));
+        } else if (isSsoAuthLikeUrl(next)) {
+          try {
+            pendingSsoHost = new URL(next).hostname;
+            pendingSsoUrl = next;
+          } catch {}
+          emit();
+          emitEvent({ type: 'sso-approval-needed', host: pendingSsoHost, url: pendingSsoUrl });
+        } else {
+          update({ error: 'browser_unsupported_site', errorDetail: '' });
+        }
+        return { action: 'deny' };
+      });
+
+      wc.on('login', (event, _details, info, callback) => {
+        event.preventDefault();
+        const p = proxyAuth;
+        if (info.isProxy && p && info.host === p.host && Number(info.port) === p.port) {
+          callback(p.username, p.password);
+        } else {
+          callback();
+        }
+      });
+
+      for (const name of ['did-start-loading', 'did-stop-loading', 'did-navigate', 'did-navigate-in-page', 'page-title-updated']) {
+        wc.on(name, () => {
+          cachedPrimaryFrame = null;
+          update();
+        });
+      }
+      wc.on('dom-ready', applyFocus);
+      wc.on('did-navigate-in-page', (_event, navUrl, isMainFrame) => {
+        if (isMainFrame !== false && !allowShorts() && isBlockedShortsUrl(navUrl)) {
+          if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack();
+          else void wc.loadURL('https://www.youtube.com/').catch(() => {});
+          update({ error: 'browser_shorts_blocked', errorDetail: '' });
+          return;
+        }
+        applyFocus();
+      });
+      wc.on('did-navigate', (_event, navUrl, status) => {
+        const curOpts = policyOpts();
+        const isHardFail = status >= 500 && !isDomesticLearningUrl(navUrl, curOpts);
+        failedURL = isHardFail ? learningSite(navUrl, curOpts) || requestedURL : '';
+        requestedURL = learningSite(navUrl, curOpts) || requestedURL;
+        update({
+          error: failedURL ? 'browser_load_failed' : '',
+          errorDetail: isHardFail ? `HTTP ${status}` : '',
+        });
+      });
+      wc.on('did-fail-load', (_event, code, description, failUrl, main) => {
+        if (!main || code === -3 || wc !== view?.webContents) return;
+        failedURL = learningSite(failUrl, policyOpts()) || requestedURL;
+        update({
+          loading: false,
+          error: transientErrors.has(code) ? 'browser_connection_failed' : 'browser_load_failed',
+          errorDetail: `${description || 'ERR_FAILED'} (${code})`,
+        });
+      });
+      wc.on('render-process-gone', (_event, details) => {
+        if (wc !== view?.webContents) return;
+        const targetUrl = learningSite(wc.getURL(), policyOpts()) || requestedURL;
+        const reason = details?.reason || 'renderer_gone';
+        if (reason === 'oom' && account) {
+          void session.fromPartition('persist:learning-video-' + account).clearCache().catch(() => {});
+        }
+        const decision = videoBreaker.recordFailure();
+        disposeView();
+        failedURL = targetUrl;
+        update({ loading: false, error: 'browser_load_failed', errorDetail: reason });
+        if (decision.allowRestart && targetUrl && onRoute()) {
+          setTimeout(() => {
+            if (onRoute() && failedURL === targetUrl) {
+              void open(targetUrl, { force: true, recover: false }).catch(() => {});
+            }
+          }, decision.delayMs);
+        }
+      });
+      wc.on('enter-html-full-screen', () =>
+        view?.setBounds({
+          x: 0,
+          y: 0,
+          width: window.getContentBounds().width,
+          height: window.getContentBounds().height,
+        }),
+      );
+      wc.on('leave-html-full-screen', layout);
+    }
+
+    const wc = view.webContents;
+    const navigate = force || !!failedURL || wc.getURL() !== target;
+    requestedURL = target;
+    if (navigate) failedURL = '';
+    wc.setAudioMuted(false);
+    update({
+      network: route.mode,
+      activeRoute: route.active_route || route.mode || '',
+      activePort: route.active_port || null,
+      fallbackActive: Boolean(route.fallback_active),
+      ...(navigate ? { error: '', errorDetail: '', loading: true } : {}),
+    });
+    if (navigate) {
+      try {
+        await wc.loadURL(target);
+      } catch (error) {
+        if (version !== generation || wc !== view?.webContents || error.errno === -3 || error.code === 'ERR_ABORTED') {
+          return state;
+        }
+        failedURL = target;
+        const transient = transientErrors.has(error.errno);
+        update({
+          loading: false,
+          error: transient ? 'browser_connection_failed' : 'browser_load_failed',
+          errorDetail: `${error.code || 'ERR_LOAD'} (${error.errno ?? ''})`.trim(),
+        });
+        if (recover) {
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          if (version === generation && onRoute()) {
+            return open(target, { force: true, recover: false, refresh: true });
+          }
+        }
+      }
+    }
+    return state;
+  }
+
+  // T-07: Strict sender & senderFrame validation for zero-bridge guest telemetry
+  const handleGuestTelemetry = (event, payload) => {
+    if (!view || view.webContents.isDestroyed() || event.sender !== view.webContents) return;
+    const subtree = view.webContents.mainFrame?.framesInSubtree || [];
+    if (!event.senderFrame || !subtree.includes(event.senderFrame)) return;
+    if (!payload || typeof payload !== 'object') return;
+    try {
+      if (Buffer.byteLength(JSON.stringify(payload), 'utf8') > MAX_TELEMETRY_BYTES) return;
+    } catch {
+      return;
+    }
+    if (payload.kind === 'focus') {
+      editableFocusState = {
+        editable: Boolean(payload.editable),
+        composing: Boolean(payload.composing),
+      };
+    } else if (payload.kind === 'subtitle' && typeof payload.text === 'string' && payload.text.trim()) {
+      emitEvent({
+        type: 'subtitle-cue',
+        text: payload.text.trim().slice(0, 360),
+        seconds: Math.max(0, Math.floor(Number(payload.seconds) || 0)),
+        source: String(payload.source || 'cc').slice(0, 16),
+      });
+    }
+  };
+  ipcMain.on('lucern-guest:telemetry', handleGuestTelemetry);
+
+  async function command(event, action, payload) {
+    try {
+      if (action === 'capture-player-frame') {
+        trusted(event, { allowReading: true });
+        const owner = getOwner();
+        if (!owner || owner.isDestroyed() || window.isDestroyed()) throw new Error('browser_not_open');
+        const box = clipBounds(payload, window.getContentBounds(), owner.getZoomFactor() || 1, 0);
+        if (!box) throw new Error('browser_not_open');
+        const captured = await owner.capturePage(box);
+        if (captured.isEmpty()) throw new Error('browser_not_open');
+        const size = captured.getSize();
+        const scaled = size.width > 1280 ? captured.resize({ width: 1280 }) : captured;
+        const jpeg = scaled.toJPEG(86);
+        const base64 = jpeg.toString('base64');
+        return { ok: true, frame: { base64, mimeType: 'image/jpeg', dataUrl: 'data:image/jpeg;base64,' + base64 } };
+      }
+
+      trusted(event);
+
+      if (action === 'state') {
+        const auth = await localJSON('/api/auth/status', { timeoutMs: 6000 });
+        const identity =
+          auth.authenticated && auth.user_id
+            ? createHash('sha256').update(String(auth.user_id)).digest('hex').slice(0, 24)
+            : null;
+        if (account && account !== identity) {
+          hide();
+          disposeView();
+          account = undefined;
+          state = {
+            ...state,
+            url: '',
+            title: '',
+            loading: false,
+            canGoBack: false,
+            canGoForward: false,
+            error: '',
+            errorDetail: '',
+            network: '',
+            activeRoute: '',
+            activePort: null,
+            fallbackActive: false,
+            video: null,
+            intranetActive: false,
+          };
+        }
+        return {
+          ok: true,
+          state: { ...state, resourceGuardLevel, trustedSites, campusIntranetSites, pendingSsoHost, pendingSsoUrl },
+        };
+      }
+
+      // D-VID-2 / D-VID-2b: Trusted learning site & Campus Intranet Exemption management
+      if (action === 'trust-site') {
+        const host = normalizeTrustedSiteHost(payload?.url || payload?.host);
+        if (!host) throw new Error('browser_unsupported_site');
+        const routing = ['auto', 'direct', 'follow'].includes(payload?.routing) ? payload.routing : 'auto';
+        const existingIdx = trustedSites.findIndex((s) => s.host === host);
+        if (existingIdx >= 0) trustedSites[existingIdx] = { host, routing };
+        else if (trustedSites.length < MAX_TRUSTED_SITES) trustedSites.push({ host, routing });
+        saveTrustedSiteSettings();
+        emit();
+        return { ok: true, state: { ...state, trustedSites, campusIntranetSites } };
+      }
+      if (action === 'untrust-site') {
+        const host = normalizeTrustedSiteHost(payload?.host || payload?.url);
+        trustedSites = trustedSites.filter((s) => s.host !== host);
+        saveTrustedSiteSettings();
+        emit();
+        return { ok: true, state: { ...state, trustedSites, campusIntranetSites } };
+      }
+      if (action === 'trust-campus-intranet') {
+        if (payload?.confirmed !== true) throw new Error('browser_untrusted');
+        const norm = normalizeCampusIntranetOrigin(payload?.origin || payload?.url);
+        if (!norm) throw new Error('browser_unsupported_site');
+        if (!campusIntranetSites.some((s) => s.origin === norm.origin) && campusIntranetSites.length < 20) {
+          campusIntranetSites.push(norm);
+        }
+        saveTrustedSiteSettings();
+        emit();
+        return { ok: true, state: { ...state, trustedSites, campusIntranetSites } };
+      }
+      if (action === 'untrust-campus-intranet') {
+        const norm = normalizeCampusIntranetOrigin(payload?.origin || payload?.url);
+        campusIntranetSites = campusIntranetSites.filter((s) => !norm || s.origin !== norm.origin);
+        saveTrustedSiteSettings();
+        emit();
+        return { ok: true, state: { ...state, trustedSites, campusIntranetSites } };
+      }
+      if (action === 'approve-ephemeral-auth') {
+        const targetUrl = String(payload?.url || pendingSsoUrl || '');
+        if (!isSsoAuthLikeUrl(targetUrl)) throw new Error('browser_unsupported_site');
+        const authHost = new URL(targetUrl).hostname.toLowerCase();
+        const returnOrigin = state.url ? new URL(state.url).origin : '';
+        ephemeralAuthPass = {
+          allowedHosts: new Set([authHost]),
+          returnOrigin,
+          expiresAt: Date.now() + EPHEMERAL_AUTH_TTL_MS,
+          remainingHops: EPHEMERAL_AUTH_MAX_HOPS,
+        };
+        pendingSsoHost = '';
+        pendingSsoUrl = '';
+        opening = opening.catch(() => {}).then(() => open(targetUrl, { force: true }));
+        await opening;
+        return { ok: true, state };
+      }
+      if (action === 'dismiss-ephemeral-auth') {
+        pendingSsoHost = '';
+        pendingSsoUrl = '';
+        emit();
+        return { ok: true, state };
+      }
+
+      if (action === 'diagnose') {
+        const opts = policyOpts();
+        const target = learningSite(payload?.url || state.url || requestedURL, opts);
+        const query = new URLSearchParams({
+          refresh: String(payload?.refresh !== false),
+          target_url: target ? new URL(target).origin : '',
+        });
+        const diagnostics = await localJSON('/api/reading/browser-diagnostics?' + query, { timeoutMs: 18000 });
+        return { ok: true, state, diagnostics };
+      }
+      if (action === 'repair') {
+        const opts = policyOpts();
+        const prevTarget =
+          learningSite(payload?.url, opts) ||
+          failedURL ||
+          learningSite(view?.webContents.getURL(), opts) ||
+          requestedURL ||
+          'https://www.youtube.com/';
+        const repairBody = { target_url: new URL(prevTarget).origin };
+        if (typeof payload?.strategy === 'string') repairBody.strategy = payload.strategy;
+        if (typeof payload?.localPort === 'number') repairBody.local_port = payload.localPort;
+        const repair = await localJSON('/api/reading/browser-repair', {
+          method: 'POST',
+          body: repairBody,
+          timeoutMs: 22000,
+        });
+        const ses = account ? session.fromPartition('persist:learning-video-' + account) : undefined;
+        disposeView();
+        if (ses) {
+          await ses.clearAuthCache();
+          await ses.clearHostResolverCache?.();
+          await ses.closeAllConnections();
+        }
+        if (repair?.repaired !== false && prevTarget) {
+          opening = opening.catch(() => {}).then(() => open(prevTarget, { force: true, recover: false, refresh: false }));
+          await opening;
+        }
+        return { ok: true, state, repair };
+      }
+      if (action === 'hide') {
+        hide();
+        return { ok: true };
+      }
+      if (action === 'bounds') {
+        rect = payload;
+        shown = true;
+        layout();
+        return { ok: true };
+      }
+      if (action === 'open') {
+        opening = opening.catch(() => {}).then(() => open(payload?.url));
+        await opening;
+        return { ok: true, state };
+      }
+      if (action === 'clear') {
+        hide();
+        const ses = account ? session.fromPartition('persist:learning-video-' + account) : undefined;
+        disposeView();
+        if (ses) {
+          await ses.clearStorageData();
+          await ses.clearCache();
+        }
+        state = { ...state, url: '', title: '', error: '', errorDetail: '', video: null, intranetActive: false };
+        emit();
+        return { ok: true };
+      }
+      if (action === 'reload') {
+        const target = failedURL || learningSite(view?.webContents.getURL(), policyOpts()) || requestedURL;
+        if (!target) throw new Error('browser_not_open');
+        const shouldRefresh = Boolean(failedURL || state.error);
+        opening = opening.catch(() => {}).then(() => open(target, { force: true, refresh: shouldRefresh }));
+        await opening;
+        return { ok: true, state };
+      }
+      if (!view) throw new Error('browser_not_open');
+
+      if (action === 'topics' || action === 'focus') {
+        if (!account) throw new Error('browser_sign_in');
+        const next = { ...filters };
+        if (typeof payload?.focusMode === 'boolean') next.focusMode = payload.focusMode;
+        else if (typeof payload?.entertainment === 'boolean') next.focusMode = payload.entertainment;
+        if (next.focusMode !== filters.focusMode) {
+          const file = preferenceFile();
+          writeFileSync(file + '.tmp', JSON.stringify(next));
+          renameSync(file + '.tmp', file);
+          filters = next;
+        }
+        if (typeof payload?.reveal === 'boolean') reveal = payload.reveal;
+        applyFocus();
+        update({
+          focusMode: Boolean(filters.focusMode && !reveal),
+          focusAutoFallback: false,
+          filters: { focusMode: Boolean(filters.focusMode), reveal },
+          error: state.error === 'browser_shorts_blocked' && allowShorts() ? '' : state.error,
+        });
+        return { ok: true, state };
+      }
+
+      if (action === 'back' && view.webContents.navigationHistory.canGoBack()) {
+        view.webContents.navigationHistory.goBack();
+      } else if (action === 'forward' && view.webContents.navigationHistory.canGoForward()) {
+        view.webContents.navigationHistory.goForward();
+      } else if (action === 'stop') {
+        view.webContents.stop();
+      } else if (action === 'capture') {
+        if (failedURL) throw new Error('browser_load_failed');
+        const current = view.webContents.getURL();
+        const { probe } = await resolvePrimaryVideoFrame(view.webContents);
+        const seconds = Number(probe?.best?.currentTime) || 0;
+        const video = selectedVideo(current, seconds, policyOpts());
+        if (!video) throw new Error('browser_select_video');
+        if (view.webContents.getURL() !== current) throw new Error('browser_video_changed');
+        return { ok: true, video: { ...video, title: state.error ? '' : view.webContents.getTitle().slice(0, 120) } };
+      } else if (action === 'toggle-play') {
+        const { frame } = await resolvePrimaryVideoFrame(view.webContents);
+        const res = frame
+          ? await frame
+              .executeJavaScript(
+                `(() => {
+                  const v = document.querySelector('video');
+                  if (!v) return { ok: false, playing: false, currentTime: 0, duration: 0 };
+                  if (v.paused) { void v.play?.().catch(() => {}); } else { v.pause?.(); }
+                  return { ok: true, playing: !v.paused, currentTime: Number(v.currentTime) || 0, duration: Number(v.duration) || 0 };
+                })()`,
+                true,
+              )
+              .catch(() => ({ ok: false, playing: false, currentTime: 0, duration: 0 }))
+          : { ok: false, playing: false, currentTime: 0, duration: 0 };
+        return { ok: true, player: res, state };
+      } else if (action === 'seek') {
+        const res = await verifiedSeek(view.webContents, payload?.seconds, {
+          verify: payload?.verify !== false,
+          maxWaitMs: Math.min(15000, Math.max(1000, Number(payload?.maxWaitMs) || 10000)),
+        });
+        return { ok: true, seconds: res.seconds, state };
+      } else if (action === 'seek-delta') {
+        const delta = Number(payload?.delta) || 0;
+        const { frame } = await resolvePrimaryVideoFrame(view.webContents);
+        let nextSec = 0;
+        if (frame) {
+          nextSec = await frame
+            .executeJavaScript(
+              `(() => {
+                const v = document.querySelector('video');
+                if (!v) return 0;
+                const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 14400;
+                v.currentTime = Math.max(0, Math.min(dur, (Number(v.currentTime) || 0) + ${delta}));
+                return Number(v.currentTime) || 0;
+              })()`,
+              true,
+            )
+            .catch(() => 0);
+        }
+        return { ok: true, seconds: nextSec, state };
+      } else if (action === 'set-rate') {
+        const rate = Math.max(0.5, Math.min(3.0, Number(payload?.rate) || 1.0));
+        const { frame } = await resolvePrimaryVideoFrame(view.webContents);
+        if (frame) {
+          await frame
+            .executeJavaScript(`(() => { const v = document.querySelector('video'); if (v) v.playbackRate = ${rate}; })()`, true)
+            .catch(() => {});
+        }
+        return { ok: true, rate, state };
+      } else if (action === 'read-player-state') {
+        const current = view.webContents.getURL();
+        const { probe } = await resolvePrimaryVideoFrame(view.webContents);
+        const player = {
+          playing: Boolean(probe?.best?.playing),
+          currentTime: Number(probe?.best?.currentTime) || 0,
+          duration: Number(probe?.best?.duration) || 0,
+          playbackRate: Number(probe?.best?.playbackRate) || 1,
+          subtitleText: String(probe?.subtitleText || ''),
+          scrollY: Number(probe?.scrollY) || 0,
+        };
+        return {
+          ok: true,
+          player,
+          video: selectedVideo(current, player.currentTime, policyOpts()),
+          title: view.webContents.getTitle().slice(0, 120),
+          state,
+        };
+      } else if (action === 'set-auto-board') {
+        const nextEnabled = payload?.enabled !== false;
+        autoBoardWatcher.setEnabled(nextEnabled);
+        state = { ...state, autoBoardEnabled: nextEnabled };
+        emit();
+        return { ok: true, state };
+      } else if (action === 'arm-audio-capture') {
+        ensureDisplayMediaHandler();
+        const mode = payload?.mode === 'loopback' && payload?.confirmedLoopback === true ? 'loopback' : 'tab';
+        audioCaptureArm = { mode, expiresAt: Date.now() + 5000 };
+        return { ok: true, mode, state };
+      } else if (action === 'capture-audio-chunk') {
+        const durationMs = Math.max(3000, Math.min(25000, Number(payload?.durationMs) || 12000));
+        const code = '(' + captureVideoAudio.toString() + ')(' + JSON.stringify(durationMs) + ')';
+        const chunk = await runInStudyWorld(code).catch(() => ({ ok: false, error: 'audio_capture_failed' }));
+        if (!chunk?.ok) return { ok: false, error: chunk?.error || 'audio_capture_failed' };
+        return {
+          ok: true,
+          audio: chunk,
+          video: selectedVideo(view.webContents.getURL(), chunk.startSeconds, policyOpts()),
+          title: view.webContents.getTitle().slice(0, 120),
+        };
+      } else if (action === 'capture-board-frame' || action === 'capture-view-frame') {
+        const frameData = await captureCleanBoardFrame(view.webContents);
+        if (!frameData) return { ok: false, error: 'browser_not_open' };
+        return {
+          ok: true,
+          frame: frameData,
+          video: selectedVideo(view.webContents.getURL(), frameData.seconds, policyOpts()),
+          title: view.webContents.getTitle().slice(0, 120),
+        };
+      } else if (action === 'snapshot-backdrop') {
+        const captured = await view.webContents.capturePage();
+        if (captured.isEmpty()) return { ok: false, error: 'browser_not_open' };
+        const size = captured.getSize();
+        const scaled = size.width > 1100 ? captured.resize({ width: 1100 }) : captured;
+        const base64 = scaled.toJPEG(72).toString('base64');
+        return {
+          ok: true,
+          frame: { base64, mimeType: 'image/jpeg', dataUrl: 'data:image/jpeg;base64,' + base64, seconds: 0, subtitleText: '' },
+          video: selectedVideo(view.webContents.getURL(), 0, policyOpts()),
+          title: view.webContents.getTitle().slice(0, 120),
+        };
+      }
+      return { ok: true, state };
+    } catch (error) {
+      return {
+        ok: false,
+        error: /^browser_/.test(error.message) ? error.message : 'browser_connection_failed',
+      };
+    }
+  }
+
+  ipcMain.handle('learning-browser:command', command);
+  window.on('resize', layout);
+  window.on('minimize', () => {
+    if (view) view.setVisible(false);
+  });
+  window.on('restore', layout);
+  const timer = setInterval(() => {
+    if (shown && !onRoute()) hide();
+  }, 400);
+  timer.unref();
+  window.once('closed', () => {
+    clearInterval(timer);
+    clearTimeout(suspendTimer);
+    clearTimeout(statsTimer);
+    disposeView();
+    ipcMain.removeHandler('learning-browser:command');
+    ipcMain.removeListener('lucern-guest:telemetry', handleGuestTelemetry);
+  });
+
+  return {
+    hide,
+    handleMemoryCritical,
+    onResourceGuardLevel,
+    onPowerSuspend,
+    onPowerResume,
+  };
+}

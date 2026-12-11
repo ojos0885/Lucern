@@ -1,0 +1,97 @@
+<!doctype html>
+<html translate="no" class="notranslate" lang="en" data-theme="light" data-phase="starting">
+<head><meta name="google" content="notranslate">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'">
+  <title>Lucern · 澄灯</title>
+  <script src="renderer.js"></script>
+  <link rel="stylesheet" href="shell.css">
+</head>
+<body>
+  <header class="titlebar">
+    <span class="titlebar-name">
+      <svg class="titlebar-mark" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <circle cx="64" cy="64" r="46" class="mark-ring" stroke-width="5"/>
+        <path d="M34.0 44.2 L37.3 44.2 L37.3 79.8 C47.6 81.1 56.9 85.6 62.8 95.4 C56.6 88.4 47.0 84.0 34.0 83.7 Z" class="mark-folio"/>
+        <path d="M94.0 44.2 L90.7 44.2 L90.7 79.8 C80.4 81.1 71.1 85.6 65.2 95.4 C71.4 88.4 81.0 84.0 94.0 83.7 Z" class="mark-folio"/>
+        <path d="M40.3 36.8 C50.5 38.0 59.8 43.2 62.6 51.4 C63.2 54.4 60.4 59.2 56.0 65.4 C60.4 71.6 63.0 76.6 62.8 82.0 L62.8 94.2 C58.6 85.2 50.2 79.8 40.3 77.7 Z" class="mark-folio"/>
+        <path d="M87.7 36.8 C77.5 38.0 68.2 43.2 65.4 51.4 C64.8 54.4 67.6 59.2 72.0 65.4 C67.6 71.6 65.0 76.6 65.2 82.0 L65.2 94.2 C69.4 85.2 77.8 79.8 87.7 77.7 Z" class="mark-folio"/>
+      </svg>
+    </span>
+  </header>
+  <button class="splash-close" id="splash-close" type="button" aria-label="Close">
+    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <main class="stage">
+    <div class="splash-canvas">
+      <section class="brand" aria-label="Lucern">
+        <div class="mark-stage">
+          <div class="orbit orbit-2" aria-hidden="true"></div>
+          <div class="orbit orbit-1" aria-hidden="true"></div>
+          <div class="ambient-glow" aria-hidden="true"></div>
+          <svg class="mark" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="lucernSplashTile" x1="16" y1="6" x2="112" y2="122" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFDF9"/>
+                <stop offset="56%" stop-color="#FAF7F0"/>
+                <stop offset="100%" stop-color="#F2ECE0"/>
+              </linearGradient>
+              <radialGradient id="lucernSplashAura" cx="64" cy="65" r="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F5BC6B" stop-opacity="0.56"/>
+                <stop offset="46%" stop-color="#F2BE74" stop-opacity="0.28"/>
+                <stop offset="78%" stop-color="#EBB467" stop-opacity="0.11"/>
+                <stop offset="100%" stop-color="#FAF7F0" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lucernSplashFlame" cx="64" cy="65.5" r="18.5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFDF5" stop-opacity="1"/>
+                <stop offset="42%" stop-color="#FCE0AE" stop-opacity="0.96"/>
+                <stop offset="80%" stop-color="#EAA64E" stop-opacity="0.56"/>
+                <stop offset="100%" stop-color="#E49E48" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="lucernSplashInk" cx="64" cy="65.5" r="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7A5226"/>
+                <stop offset="30%" stop-color="#2D1E11"/>
+                <stop offset="60%" stop-color="#151311"/>
+                <stop offset="100%" stop-color="#0E0D0C"/>
+              </radialGradient>
+            </defs>
+            <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#lucernSplashTile)" stroke="#171512" stroke-opacity="0.09" stroke-width="1.25"/>
+            <circle class="anim-aura" cx="64" cy="65" r="43" fill="url(#lucernSplashAura)"/>
+            <circle class="anim-ring" cx="64" cy="64" r="43.8" stroke="#141210" stroke-width="2.2"/>
+            <circle class="anim-flame" cx="64" cy="65.5" r="18.5" fill="url(#lucernSplashFlame)"/>
+            <g class="anim-leaf-l">
+              <path d="M34.0 44.2 L37.3 44.2 L37.3 79.8 C47.6 81.1 56.9 85.6 62.8 95.4 C56.6 88.4 47.0 84.0 34.0 83.7 Z" fill="#141210"/>
+              <path d="M40.3 36.8 C50.5 38.0 59.8 43.2 62.6 51.4 C63.2 54.4 60.4 59.2 56.0 65.4 C60.4 71.6 63.0 76.6 62.8 82.0 L62.8 94.2 C58.6 85.2 50.2 79.8 40.3 77.7 Z" fill="url(#lucernSplashInk)"/>
+            </g>
+            <g class="anim-leaf-r">
+              <path d="M94.0 44.2 L90.7 44.2 L90.7 79.8 C80.4 81.1 71.1 85.6 65.2 95.4 C71.4 88.4 81.0 84.0 94.0 83.7 Z" fill="#141210"/>
+              <path d="M87.7 36.8 C77.5 38.0 68.2 43.2 65.4 51.4 C64.8 54.4 67.6 59.2 72.0 65.4 C67.6 71.6 65.0 76.6 65.2 82.0 L65.2 94.2 C69.4 85.2 77.8 79.8 87.7 77.7 Z" fill="url(#lucernSplashInk)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="brand-lockup">
+          <div class="brand-name">
+            <span class="brand-en">Lucern</span>
+            <span class="brand-rule" aria-hidden="true"></span>
+            <span class="brand-zh">澄灯</span>
+          </div>
+          <div class="brand-sub">A quiet light for deep minds</div>
+        </div>
+      </section>
+      <footer class="splash-footer" id="splash-footer">
+        <div class="progress-track"><div class="progress-bar"></div></div>
+        <div class="status-text" id="status-text"></div>
+      </footer>
+      <section class="problem" id="problem" hidden>
+        <h1 id="problem-title"></h1>
+        <p id="problem-body"></p>
+        <pre id="problem-detail"></pre>
+        <div class="actions"><button id="retry" class="primary"></button><button id="logs" class="ghost"></button></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

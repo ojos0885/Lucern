@@ -1,0 +1,33 @@
+== tests/last-run.txt
+generated: 2026-10-26 11:55:25 -0400
+host: LAPTOP-RDQ1IQ4C / Windows 
+Microsoft Windows [Version 10.0.26200.9711]
+
+## tests/verify_patches.py
+[ applied] apply-reranker-gpu-patch.py  (  reranker-gpu patch: applied)
+[ applied] apply-reranker-truncation-patch.py  (backup: C:\Users\gao\Documents\deepseek-harness\default-workspace\deeptutor-home\.venv\Lib\site-packages\deeptutor\services\rag\pipelines\llamaindex\rerank.py.orig)
+
+applied: 13/13
+
+## tests/health_check.py  (DEEPTUTOR_ADMIN_TOKEN set)
+[PASS] embedding service — model=qwen3-embedding-0.6b device=cuda dim=1024 loaded=True
+[PASS] embedding encode — status=200 dim=1024 finite=True
+[PASS] backend auth status — enabled=True (expected True)
+[PASS] llamaindex preflight — {"ok": true, "checks": [{"key": "embedding", "label": "Active embedding model", "ok": true, "detail": "qwen3-embedding-0.6b \u00b7 1024d", "optional": false}, {
+[PASS] frontend — status=200
+[PASS] resolved embedding config — binding=vllm model=qwen3-embedding-0.6b dim=1024 batch=16
+
+RESULT: OK
+
+## tests/bench_search.py
+cold search: 20.40s
+warm search: 0.238 0.224 0.212 0.229 0.241 median 0.229s
+bare HTTP embedding: median 54 ms
+EmbeddingClient.embed: 0.055s (should be close to bare HTTP; if it is ~0.8s the SSL-context patch is missing)
+top-1 score=0.9948 page=36
+expected: score≈0.9948 page=36 for KB 解析验证-北大高数
+
+## tests/bench_embed.py
+96 chunks in 8.62s -> 11.1 chunks/s
+vector dim: 1024
+expected on this machine: ~11 chunks/s, dim 1024

@@ -1,0 +1,38 @@
+{
+  "first": {
+    "material_id": "sample-video",
+    "revision": 2,
+    "unit_count": 3,
+    "first_locator": 1,
+    "next_locator": 3,
+    "segments": [
+      {
+        "locator": 1,
+        "title": "00:02",
+        "text": "事件 A 已发生。",
+        "source_href": "#t=2"
+      },
+      {
+        "locator": 2,
+        "title": "00:11",
+        "text": "在条件内计算概率。",
+        "source_href": "#t=11.5"
+      }
+    ]
+  },
+  "last": {
+    "material_id": "sample-video",
+    "revision": 2,
+    "unit_count": 3,
+    "first_locator": 3,
+    "next_locator": null,
+    "segments": [
+      {
+        "locator": 3,
+        "title": "00:19",
+        "text": "检查条件概率的分母。",
+        "source_href": "#t=19"
+      }
+    ]
+  }
+}

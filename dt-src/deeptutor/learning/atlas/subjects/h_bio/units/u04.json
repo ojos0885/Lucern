@@ -1,0 +1,738 @@
+{
+  "unit_id": "h_bio.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_bio.u04.t01.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t01",
+      "name_zh": "细胞周期前提（连续分裂细胞）、扇形/线段图起点终点判读（间期在前且占 90%–95%）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k1"
+      ],
+      "misconception_codes": [
+        "hb_cell_cycle_order_and_g0",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t01.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t01",
+      "name_zh": "间期 $G_1/S/G_2$ 物质变化及 DNA 复制抑制剂（如胸苷阻断）后细胞周期同步化计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k1"
+      ],
+      "misconception_codes": [
+        "hb_cell_cycle_order_and_g0",
+        "hb_mitosis_meiosis_count"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t01.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t01",
+      "name_zh": "高度分化细胞（神经/成熟叶肉）与减数分裂细胞均无细胞周期反例辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k1"
+      ],
+      "misconception_codes": [
+        "hb_cell_cycle_order_and_g0",
+        "hb_cell_diff_totipotency"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t02.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t02",
+      "name_zh": "前/中/后/末四期核心事件（中期赤道板最清晰、后期着丝粒分裂染色体加倍）与意义",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k1"
+      ],
+      "misconception_codes": [
+        "hb_mitosis_meiosis_count",
+        "hb_cell_cycle_order_and_g0"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t02.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t02",
+      "name_zh": "动植物有丝分裂前期（纺锤体形成方式）与末期（细胞板+高尔基体 vs 细胞膜缢裂）差异",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t02.s1",
+        "h_bio.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k1"
+      ],
+      "misconception_codes": [
+        "hb_organelle_membrane_err",
+        "hb_mitosis_meiosis_count"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"mitosis","stage":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t02.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t02",
+      "name_zh": "参与有丝分裂的细胞器分工（核糖体/线粒体/中心体/高尔基体）与无丝分裂特例辨析",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k1"
+      ],
+      "misconception_codes": [
+        "hb_organelle_membrane_err",
+        "hb_mitosis_meiosis_count"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"mitosis","stage":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t03.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t03",
+      "name_zh": "装片制备“解离→漂洗→染色→制片”四步试剂作用与严禁颠倒（防酸碱中和染色失败）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_root_tip_squash_step_err",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t03.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t03",
+      "name_zh": "分生区细胞特征识别（正方形排列紧密）及解离致死故不可观察同一细胞连续分裂",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t03.s1",
+        "h_bio.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_root_tip_squash_step_err",
+        "hb_microscope_move_mag_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t03.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t03",
+      "name_zh": "由多视野统计各时期细胞数目比例估算有丝分裂各时期相对持续时间",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t03.s2",
+        "h_bio.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_root_tip_squash_step_err",
+        "hb_cell_cycle_order_and_g0"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"mitosis","stage":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t03.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t03",
+      "name_zh": "装片细胞重叠、染色极浅或全视野无分裂期细胞的实验异常原因排查",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_root_tip_squash_step_err",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t04.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t04",
+      "name_zh": "有丝分裂各时期染色体数（看着丝粒）、染色单体数（有则 $4n$，后末为 0）与核 DNA 数表",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_mitosis_meiosis_count",
+        "hb_dna_per_chrom_ratio_curve"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"mitosis","stage":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t04.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t04",
+      "name_zh": "“一个细胞核 DNA 含量”曲线 vs “每条染色体上 DNA 含量（$1\\to 2\\to 1$）”折线拐点辨析",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_dna_per_chrom_ratio_curve",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_division_counts"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t04.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t04",
+      "name_zh": "流式细胞术核 DNA 含量分布柱状图（2C/2C–4C/4C 峰）反推细胞周期阻滞药物作用时期",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t04.s2",
+        "h_bio.u04.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_dna_per_chrom_ratio_curve",
+        "hb_cell_cycle_order_and_g0"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t05.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t05",
+      "name_zh": "细胞分化实质（基因选择性表达：核 DNA 不变、mRNA 与特异蛋白变）与管家/奢侈基因辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t02.s1",
+        "h_bio.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k7"
+      ],
+      "misconception_codes": [
+        "hb_cell_diff_totipotency",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":4,"title_zh":"细胞分化实质（基因选择性表达：核 DNA 不变、mRNA 与特异蛋白变）与管家/奢侈基因辨析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t05.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t05",
+      "name_zh": "细胞全能性判断金标准（发育成完整个体或各种细胞）与动物体细胞核全能性对比",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k7"
+      ],
+      "misconception_codes": [
+        "hb_cell_diff_totipotency",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"mitosis","stage":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t05.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t05",
+      "name_zh": "胚胎干细胞、成体干细胞与 iPS 诱导多能干细胞分化潜能排序与医学前景",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k7"
+      ],
+      "misconception_codes": [
+        "hb_cell_diff_totipotency",
+        "hb_apoptosis_autophagy_cancer_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":6,"title_zh":"胚胎干细胞、成体干细胞与 iPS 诱导多能干细胞分化潜能排序与医学前景"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t06.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t06",
+      "name_zh": "细胞衰老“一大一小一多两低”特征及自由基学说、端粒学说核心机理",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k7"
+      ],
+      "misconception_codes": [
+        "hb_apoptosis_autophagy_cancer_err",
+        "hb_water_salt_func_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"mitosis","stage":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t06.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t06",
+      "name_zh": "细胞凋亡（基因调控主动程序死亡，有利）vs 细胞坏死（病理被动受损）与溶酶体自噬关系",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t06.s1",
+        "h_bio.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k7"
+      ],
+      "misconception_codes": [
+        "hb_cell_diff_totipotency",
+        "hb_apoptosis_autophagy_cancer_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"meiosis","stage":8,"title_zh":"细胞凋亡（基因调控主动程序死亡，有利）vs 细胞坏死（病理被动受损）与溶酶体自噬关系"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u04.t06.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u04",
+      "topic_id": "h_bio.u04.t06",
+      "name_zh": "结合蝌蚪尾消失、被病毒感染靶细胞裂解与炎症坏死实例论证凋亡对稳态意义",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m4.k7"
+      ],
+      "misconception_codes": [
+        "hb_apoptosis_autophagy_cancer_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_cell_division_sync_v1",
+        "default_params": {"div_type":"mitosis","stage":3}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

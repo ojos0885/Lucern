@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "connections": [
+    {
+      "id": "conn-2e09e2a6-24cc-477c-8008-34c964b473a1",
+      "name": "DeepSeek",
+      "provider": "deepseek",
+      "source_service": "llm",
+      "api_key": "sk-d61...REDACTED(len=35)",
+      "base_url": "",
+      "api_version": "",
+      "api_format": "auto",
+      "extra_headers": {}
+    },
+    {
+      "id": "conn-972ca9ca-7e3a-41ea-b552-92ee0d72c7f3",
+      "name": "Aliyun DashScope",
+      "provider": "aliyun",
+      "source_service": "embedding",
+      "api_key": "sk-ws-...REDACTED(len=115)",
+      "base_url": "",
+      "api_version": "",
+      "api_format": "auto",
+      "extra_headers": {}
+    },
+    {
+      "id": "conn-152e78a1-aca5-47e9-88e7-6481738faa55",
+      "name": "SiliconFlow",
+      "provider": "siliconflow",
+      "source_service": "llm",
+      "api_key": "sk-qgw...REDACTED(len=51)",
+      "base_url": "",
+      "api_version": "",
+      "api_format": "auto",
+      "service_overrides": {
+        "llm": {
+          "enabled": false
+        },
+        "tts": {
+          "enabled": false
+        },
+        "imagegen": {
+          "enabled": false
+        },
+        "stt": {
+          "enabled": false
+        }
+      },
+      "extra_headers": {}
+    },
+    {
+      "id": "conn-72f06dfa-74dd-477e-adf9-cce3b45507f5",
+      "name": "Zhipu AI",
+      "provider": "zhipu",
+      "source_service": "llm",
+      "api_key": "86691e...REDACTED(len=49)",
+      "base_url": "",
+      "api_version": "",
+      "api_format": "auto",
+      "service_overrides": {
+        "llm": {
+          "enabled": false
+        }
+      },
+      "extra_headers": {}
+    },
+    {
+      "id": "conn-1246d436-07a6-4979-a61f-b60b86486bde",
+      "name": "Bocha",
+      "provider": "bocha",
+      "source_service": "search",
+      "api_key": "sk-993...REDACTED(len=35)",
+      "base_url": "",
+      "api_version": "",
+      "api_format": "auto",
+      "extra_headers": {}
+    },
+    {
+      "id": "conn-local-embed",
+      "name": "Local GPU (bge-m3)",
+      "provider": "custom",
+      "source_service": "embedding",
+      "api_key": "local...REDACTED(len=5)",
+      "base_url": "http://127.0.0.1:8123/v1/embeddings",
+      "api_version": "",
+      "api_format": "auto",
+      "extra_headers": {}
+    }
+  ],
+  "services": {
+    "llm": {
+      "active_profile_id": "llm-profile-405cbf09-f91a-4ffb-bd9e-0fd3953d67f9",
+      "active_model_id": "llm-model-de3d34b1-6830-4057-9c34-9e492547ca31",
+      "profiles": [
+        {
+          "id": "llm-profile-c330e737-eabe-419b-99da-2b13f4395710",
+          "name": "DeepSeek",
+          "binding": "deepseek",
+          "provider_ref": {
+            "connection_id": "conn-2e09e2a6-24cc-477c-8008-34c964b473a1",
+            "binding": "deepseek",
+            "default_base_url": "https://api.deepseek.com"
+          },
+          "api_key": "",
+          "base_url": "",
+          "api_version": "",
+          "models": [
+            {
+              "id": "llm-model-9d474a36-9c32-4a7e-a637-47377cba740f",
+              "model": "deepseek-flash",
+              "name": "deepseek-flash",
+              "provider_ref": {
+                "connection_id": "conn-2e09e2a6-24cc-477c-8008-34c964b473a1",
+                "binding": "deepseek",
+                "default_base_url": "https://api.deepseek.com"
+              },
+              "reasoning_effort": "max"
+            }
+          ],
+          "extra_headers": {},
+          "api_format": "auto",
+          "wire_api": "auto"
+        },
+        {
+          "id": "llm-profile-f5faf7be-52e0-4f48-94d1-4e5c1e1b19e5",
+          "name": "DeepSeek",
+          "binding": "deepseek",
+          "provider_ref": {
+            "connection_id": "conn-2e09e2a6-24cc-477c-8008-34c964b473a1",
+            "binding": "deepseek",
+            "default_base_url": "https://api.deepseek.com"
+          },
+          "api_key": "",
+          "base_url": "",
+          "api_version": "",
+          "models": [
+            {
+              "id": "llm-model-25371c61-ccda-41e4-ac1a-087e3794e4de",
+              "model": "deepseek-v4-pro",
+              "name": "deepseek-v4-pro",
+              "provider_ref": {
+                "connection_id": "conn-2e09e2a6-24cc-477c-8008-34c964b473a1",
+                "binding": "deepseek",
+                "default_base_url": "https://api.deepseek.com"
+              }
+            }
+          ],
+          "extra_headers": {},
+          "api_format": "auto",
+          "wire_api": "auto"
+        },
+        {
+          "id": "llm-profile-405cbf09-f91a-4ffb-bd9e-0fd3953d67f9",
+          "name": "SiliconFlow",
+          "binding": "siliconflow",
+          "provider_ref": {
+            "connection_id": "conn-152e78a1-aca5-47e9-88e7-6481738faa55",
+            "binding": "siliconflow",
+            "default_base_url": "https://api.siliconflow.cn/v1"
+          },
+          "api_key": "",
+          "base_url": "",
+          "api_version": "",
+          "models": [
+            {
+              "id": "llm-model-de3d34b1-6830-4057-9c34-9e492547ca31",
+              "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+              "name": "DeepSeek-V4.1-Flash",
+              "provider_ref": {
+                "connection_id": "conn-152e78a1-aca5-47e9-88e7-6481738faa55",
+                "binding": "siliconflow",
+                "default_base_url": "https://api.siliconflow.cn/v1"
+              },
+              "reasoning_effort": ""
+            }
+          ],
+          "extra_headers": {},
+          "api_format": "auto",
+          "wire_api": "auto"
+        }
+      ]
+    },
+    "task": {
+      "active_profile_id": null,
+      "active_model_id": null,
+      "profiles": []
+    },
+    "embedding": {
+      "active_profile_id": "embedding-profile-local-embed",
+      "active_model_id": "embedding-model-local-embed",
+      "profiles": [
+        {
+          "id": "embedding-profile-e3f47b73-6473-44dc-bd83-f17d3d1c6332",
+          "name": "Aliyun DashScope",
+          "binding": "aliyun",
+          "provider_ref": {
+            "connection_id": "conn-972ca9ca-7e3a-41ea-b552-92ee0d72c7f3",
+            "binding": "aliyun",
+            "default_base_url": "https://dashscope.aliyuncs.com/api/v1/services/embeddings/multimodal-embedding/multimodal-embedding"
+          },
+          "api_key": "",
+          "base_url": "https://dashscope.aliyuncs.com/api/v1/services/embeddings/multimodal-embedding/multimodal-embedding",
+          "api_version": "",
+          "models": [
+            {
+              "id": "embedding-model-b73f34d4-4fec-476f-bd09-2218f5f8d512",
+              "model": "qwen3-vl-embedding",
+              "name": "qwen3-vl-embedding",
+              "provider_ref": {
+                "connection_id": "conn-972ca9ca-7e3a-41ea-b552-92ee0d72c7f3",
+                "binding": "aliyun",
+                "default_base_url": "https://dashscope.aliyuncs.com/api/v1/services/embeddings/multimodal-embedding/multimodal-embedding"
+              },
+              "dimension": "2560",
+              "supported_dimensions": "2560,2048,1536,1024,768,512,256",
+              "batch_size": 20
+            }
+          ],
+          "extra_headers": {}
+        },
+        {
+          "id": "embedding-profile-cf6f4639-74e0-40b0-8696-a58f99486487",
+          "name": "SiliconFlow",
+          "binding": "siliconflow",
+          "provider_ref": {
+            "connection_id": "conn-152e78a1-aca5-47e9-88e7-6481738faa55",
+            "binding": "siliconflow",
+            "default_base_url": "https://api.siliconflow.cn/v1/embeddings"
+          },
+          "api_key": "",
+          "base_url": "https://api.siliconflow.cn/v1/embeddings",
+          "api_version": "",
+          "models": [
+            {
+              "id": "embedding-model-0c0268e5-87b7-4711-a362-cebcbb7bd9fd",
+              "model": "Qwen/Qwen3-Embedding-8B",
+              "name": "Qwen/Qwen3-Embedding-8B",
+              "provider_ref": {
+                "connection_id": "conn-152e78a1-aca5-47e9-88e7-6481738faa55",
+                "binding": "siliconflow",
+                "default_base_url": "https://api.siliconflow.cn/v1/embeddings"
+              },
+              "dimension": "4096",
+              "supported_dimensions": "4096,3584,2560,2048,1536,1024,768,512,256",
+              "batch_size": 32
+            }
+          ],
+          "extra_headers": {}
+        },
+        {
+          "id": "embedding-profile-local-embed",
+          "name": "Local GPU (bge-m3)",
+          "binding": "custom",
+          "provider_ref": {
+            "connection_id": "conn-local-embed",
+            "binding": "custom",
+            "default_base_url": "http://127.0.0.1:8123/v1/embeddings"
+          },
+          "api_key": "",
+          "base_url": "http://127.0.0.1:8123/v1/embeddings",
+          "api_version": "",
+          "models": [
+            {
+              "id": "embedding-model-local-embed",
+              "model": "qwen3-embedding-0.6b",
+              "name": "qwen3-embedding-0.6b",
+              "provider_ref": {
+                "connection_id": "conn-local-embed",
+                "binding": "custom",
+                "default_base_url": "http://127.0.0.1:8123/v1/embeddings"
+              },
+              "dimension": "1024",
+              "supported_dimensions": "1024",
+              "batch_size": 32
+            }
+          ],
+          "extra_headers": {},
+          "batch_size": 16,
+          "batch_delay": 0.0
+        }
+      ]
+    },
+    "search": {
+      "active_profile_id": "search-profile-9562c00d-e292-42f1-ba86-789972d8394c",
+      "profiles": [
+        {
+          "id": "search-profile-9562c00d-e292-42f1-ba86-789972d8394c",
+          "name": "Zhipu AI",
+          "binding": "zhipu",
+          "provider": "zhipu",
+          "provider_ref": {
+            "connection_id": "conn-72f06dfa-74dd-477e-adf9-cce3b45507f5",
+            "binding": "zhipu",
+            "default_base_url": ""
+          },
+          "api_key": "",
+          "base_url": "",
+          "api_version": "",
+          "models": [],
+          "display_name": "Zhipu AI",
+          "proxy": ""
+        },
+        {
+          "id": "search-profile-8e55c6de-e9c8-4862-9977-32b90c77b15b",
+          "name": "Bocha",
+          "binding": "bocha",
+          "provider": "bocha",
+          "provider_ref": {
+            "connection_id": "conn-1246d436-07a6-4979-a61f-b60b86486bde",
+            "binding": "bocha",
+            "default_base_url": ""
+          },
+          "api_key": "",
+          "base_url": "",
+          "api_version": "",
+          "models": [],
+          "display_name": "Bocha",
+          "proxy": ""
+        }
+      ]
+    },
+    "tts": {
+      "active_profile_id": null,
+      "active_model_id": null,
+      "profiles": []
+    },
+    "stt": {
+      "active_profile_id": null,
+      "active_model_id": null,
+      "profiles": []
+    },
+    "imagegen": {
+      "active_profile_id": null,
+      "active_model_id": null,
+      "profiles": []
+    },
+    "videogen": {
+      "active_profile_id": null,
+      "active_model_id": null,
+      "profiles": []
+    }
+  }
+}

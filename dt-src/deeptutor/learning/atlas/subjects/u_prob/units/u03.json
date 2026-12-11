@@ -1,0 +1,1498 @@
+{
+  "unit_id": "u_prob.u03",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_prob.u03.t01.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t01",
+      "name_zh": "二维离散联合分布律非负与全表之和为 1 核验",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k1"
+      ],
+      "misconception_codes": [
+        "up_pmf_pdf_norm_const",
+        "up_discrete_marginal_row_col"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u03.t01.joint_pmf_grid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t01.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t01",
+      "name_zh": "从摸球/投骰子双指标试验构造联合分布矩阵表",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t01.s1",
+        "u_prob.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k1"
+      ],
+      "misconception_codes": [
+        "up_discrete_marginal_row_col",
+        "up_sampling_replace_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"c_sum":0.8},
+        "scene_id": "u_prob.u03.t01.joint_pmf_grid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t01.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t01",
+      "name_zh": "由联合分布表按条件不等式筛选单元格求 $P(X+Y\\le c)$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_joint_pdf_region_lim",
+        "up_prob_out_of_bounds"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"c_sum":1.0},
+        "scene_id": "u_prob.u03.t01.joint_pmf_grid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t02.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t02",
+      "name_zh": "联合分布函数 $F(x,y)$ 矩形概率 $F(b,d)-F(a,d)-F(b,c)+F(a,c)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_joint_cdf_rect_sign",
+        "up_cdf_left_vs_right_cont"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u03.t02.joint_cdf_rect"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t02.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t02",
+      "name_zh": "联合 CDF 求极限得边缘 CDF 及二阶混合偏导 $\\frac{\\partial^2 F}{\\partial x\\partial y}=f(x,y)$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t02.s1",
+        "u_prob.u02.t07.s3",
+        "u_calc.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_prob.u03.t02.s2",
+          "target_subject": "u_calc",
+          "target_kc_id": "u_calc.u09.t03.s2",
+          "legacy_v1_hint": "u_calc.m8.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "多元函数偏导数与二阶混合偏导"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k2"
+      ],
+      "misconception_codes": [
+        "up_joint_cdf_mixed_deriv",
+        "up_joint_cdf_rect_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a_x":0.2},
+        "scene_id": "u_prob.u03.t02.joint_cdf_rect"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t02.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t02",
+      "name_zh": "检验二元函数作为合法联合 CDF 的四充要条件（含矩形非负）",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_joint_cdf_rect_sign",
+        "up_cdf_three_props_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a_x":0.3},
+        "scene_id": "u_prob.u03.t02.joint_cdf_rect"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t03.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t03",
+      "name_zh": "离散联合表行汇总得 $P(X=x_i)$、列汇总得 $P(Y=y_j)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k1"
+      ],
+      "misconception_codes": [
+        "up_discrete_marginal_row_col",
+        "up_pmf_pdf_norm_const"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_marginal_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u03.t03.discrete_marginals"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t03.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t03",
+      "name_zh": "结合缺失未知项与边缘约束反求联合概率矩阵完整数值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_discrete_marginal_row_col",
+        "up_prob_out_of_bounds"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_marginal_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"delta":-0.15},
+        "scene_id": "u_prob.u03.t03.discrete_marginals"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t03.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t03",
+      "name_zh": "由相同边缘分布构造不同联合分布（边缘不能唯一定联合）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_discrete_marginal_row_col",
+        "up_uncorr_vs_indep_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_marginal_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"delta":-0.1},
+        "scene_id": "u_prob.u03.t03.discrete_marginals"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t04.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t04",
+      "name_zh": "二维连续联合密度归一性 $\\iint_D f(x,y)\\,dxdy=1$（含矩形与三角形域）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u02.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k2"
+      ],
+      "misconception_codes": [
+        "up_joint_pdf_region_lim",
+        "up_pmf_pdf_norm_const"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"rect_indep","axis":"fx","pos":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t04.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t04",
+      "name_zh": "区域概率 $P((X,Y)\\in G)$：画支持域 $D$ 并与事件 $G$ 取交集 $D\\cap G$ 积分",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t04.s1",
+        "u_calc.u10.t02.s2",
+        "u_calc.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_prob.u03.t04.s2",
+          "target_subject": "u_calc",
+          "target_kc_id": "u_calc.u10.t02.s2",
+          "legacy_v1_hint": "u_calc.m9.k1",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "二重积分直角坐标累次积分与换序"
+        },
+        {
+          "source_kc_id": "u_prob.u03.t04.s2",
+          "target_subject": "u_calc",
+          "target_kc_id": "u_calc.u10.t03.s2",
+          "legacy_v1_hint": "u_calc.m9.k1",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "二重积分直角坐标累次积分与换序"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k2"
+      ],
+      "misconception_codes": [
+        "up_joint_pdf_region_lim",
+        "up_marginal_int_var_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"triangle","axis":"fx","pos":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t04.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t04",
+      "name_zh": "二维均匀分布直接以面积比 $\\mathrm{Area}(D\\cap G)/\\mathrm{Area}(D)$ 速算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k2"
+      ],
+      "misconception_codes": [
+        "up_joint_pdf_region_lim",
+        "up_geom_prob_measure_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t04.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t04",
+      "name_zh": "含抛物线/圆域边界的二维非矩形联合密度积分与换序",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_joint_pdf_region_lim",
+        "up_marginal_int_var_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"rect_indep","axis":"fx","pos":0.69}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t05.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t05",
+      "name_zh": "边缘密度“积掉另一变量”本质：$f_X(x)=\\int f(x,y)\\,dy$ 与 $f_Y(y)=\\int f(x,y)\\,dx$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k3"
+      ],
+      "misconception_codes": [
+        "up_marginal_int_var_swap",
+        "up_joint_pdf_region_lim"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_marginal_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"triangle","axis":"fy","pos":0.81}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t05.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t05",
+      "name_zh": "三角形支撑域（如 $0<x<y<1$）固定 $x$ 竖向切片定 $y$ 限求 $f_X(x)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k3"
+      ],
+      "misconception_codes": [
+        "up_marginal_int_var_swap",
+        "up_joint_pdf_region_lim"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_marginal_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.05}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t05.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t05",
+      "name_zh": "分段/梯形支撑域边缘密度的 $x$ 分区讨论与边界外标 0",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k3"
+      ],
+      "misconception_codes": [
+        "up_marginal_int_var_swap",
+        "up_rv_func_support_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_marginal_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"trapezoid","axis":"fx","pos":0.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t05.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t05",
+      "name_zh": "无穷三角形域（如 $0<x<y<\\infty$ 含指数核）边缘密度与归一自检",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t05.s2",
+        "u_prob.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_marginal_int_var_swap",
+        "up_exp_memoryless_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_marginal_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t06.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t06",
+      "name_zh": "离散条件分布律 $P(Y=y_j\\mid X=x_i)=p_{ij}/p_{i\\cdot}$ 与行重归一",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t03.s1",
+        "u_prob.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_discrete_marginal_row_col",
+        "up_cond_vs_joint_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u03.t06.hier_poisson_binom"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t06.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t06",
+      "name_zh": "已知边缘分布与全部条件分布反构二维离散联合分布表（乘法公式）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k4"
+      ],
+      "misconception_codes": [
+        "up_cond_vs_joint_swap",
+        "up_discrete_marginal_row_col"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"p":0.2},
+        "scene_id": "u_prob.u03.t06.hier_poisson_binom"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t06.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t06",
+      "name_zh": "泊松-二项层次模型（随机试验次数 $N\\sim P(\\lambda)$ 下 $X\\mid N\\sim B(N,p)$）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t06.s2",
+        "u_prob.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_binom_poisson_param",
+        "up_cond_vs_joint_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"p":0.25},
+        "scene_id": "u_prob.u03.t06.hier_poisson_binom"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t07.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t07",
+      "name_zh": "连续条件密度 $f_{Y\\mid X}(y\\mid x)=f(x,y)/f_X(x)$ 定义域 $f_X(x)>0$ 与归一核验",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k4"
+      ],
+      "misconception_codes": [
+        "up_cond_pdf_denom_miss",
+        "up_marginal_int_var_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"triangle","axis":"fx","pos":1.76}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t07.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t07",
+      "name_zh": "非矩形区域先求边缘 $f_X(x)$ 再除得 $f_{Y\\mid X}(y\\mid x)$ 并标 $y$ 随 $x$ 区间",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k4"
+      ],
+      "misconception_codes": [
+        "up_cond_pdf_denom_miss",
+        "up_joint_pdf_region_lim"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"rect_indep","axis":"fx","pos":1.38}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t07.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t07",
+      "name_zh": "利用条件密度积分求条件事件概率 $P(Y\\le c\\mid X=x_0)$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k4"
+      ],
+      "misconception_codes": [
+        "up_cond_pdf_denom_miss",
+        "up_cond_vs_joint_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"triangle","axis":"fx","pos":0.15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t07.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t07",
+      "name_zh": "已知 $f_X(x)$ 与 $f_{Y\\mid X}(y\\mid x)$ 反向乘出联合密度再求 $f_Y(y)$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_cond_pdf_denom_miss",
+        "up_marginal_int_var_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_2d_slice_marginal_v1",
+        "default_params": {"mode":"triangle","axis":"fy","pos":0.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t08.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t08",
+      "name_zh": "二维正态分布五参数几何意义与两边缘分布必为一维正态",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t05.s1",
+        "u_prob.u02.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k5"
+      ],
+      "misconception_codes": [
+        "up_biv_normal_param_read",
+        "up_normal_std_var_sd"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u03.t08.bivar_norm_contours"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t08.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t08",
+      "name_zh": "从联合密度指数二次型配方法反读 $\\mu_1,\\mu_2,\\sigma_1,\\sigma_2,\\rho$ 与系数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k5"
+      ],
+      "misconception_codes": [
+        "up_biv_normal_param_read",
+        "up_normal_std_var_sd"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"rho":-0.85},
+        "scene_id": "u_prob.u03.t08.bivar_norm_contours"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t08.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t08",
+      "name_zh": "边缘均为正态但联合非二维正态的经典反例辨析",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_biv_normal_param_read",
+        "up_uncorr_vs_indep_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_joint_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"rho":-0.8},
+        "scene_id": "u_prob.u03.t08.bivar_norm_contours"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t09.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t09",
+      "name_zh": "二维正态条件分布 $Y\\mid X=x\\sim N(\\mu_2+\\rho\\frac{\\sigma_2}{\\sigma_1}(x-\\mu_1),\\,\\sigma_2^2(1-\\rho^2))$",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t08.s2",
+        "u_prob.u03.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_biv_normal_cond_var",
+        "up_biv_normal_param_read"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u03.t09.bivar_norm_cond"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t09.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t09",
+      "name_zh": "利用二维正态条件正态分布计算给定 $X=x_0$ 下 $Y$ 的条件概率与预测",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t09.s1",
+        "u_prob.u02.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k5"
+      ],
+      "misconception_codes": [
+        "up_biv_normal_cond_var",
+        "up_normal_std_var_sd"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"rho":-0.85},
+        "scene_id": "u_prob.u03.t09.bivar_norm_cond"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t09.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t09",
+      "name_zh": "条件方差缩小因子 $(1-\\rho^2)$ 与线性回归直觉衔接",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_biv_normal_cond_var",
+        "up_reg_r2_causation_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"rho":-0.8},
+        "scene_id": "u_prob.u03.t09.bivar_norm_cond"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t10.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t10",
+      "name_zh": "离散-连续混合条件（先离散选分支再连续抽样）的全概率密度公式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t07.s4",
+        "u_prob.u01.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k6"
+      ],
+      "misconception_codes": [
+        "up_total_prob_branch_miss",
+        "up_cond_pdf_denom_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_cond_pdf"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_prob.u03.t10.total_expectation_var"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t10.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t10",
+      "name_zh": "条件期望 $E[Y\\mid X]$ 是关于 $X$ 的随机变量与全期望公式 $E[Y]=E[E[Y\\mid X]]$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k6"
+      ],
+      "misconception_codes": [
+        "up_total_expect_var_drop",
+        "up_cond_pdf_denom_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"p_mix":0.1},
+        "scene_id": "u_prob.u03.t10.total_expectation_var"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t10.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t10",
+      "name_zh": "用全期望公式简化随机个数之和/分层模型均值计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k6"
+      ],
+      "misconception_codes": [
+        "up_total_expect_var_drop",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"p_mix":0.15},
+        "scene_id": "u_prob.u03.t10.total_expectation_var"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u03.t10.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u03",
+      "topic_id": "u_prob.u03.t10",
+      "name_zh": "全方差公式 $\\mathrm{Var}(Y)=E[\\mathrm{Var}(Y\\mid X)]+\\mathrm{Var}(E[Y\\mid X])$ 分解建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u03.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m3.k6"
+      ],
+      "misconception_codes": [
+        "up_total_expect_var_drop",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_expect_var"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"p_mix":0.2},
+        "scene_id": "u_prob.u03.t10.total_expectation_var"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

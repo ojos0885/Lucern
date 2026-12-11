@@ -1,0 +1,85 @@
+import { packager } from '@electron/packager';
+import { access, copyFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { systemTar } from '../../src/platform.mjs';
+import { appRoot } from '../../scripts/lib/target.mjs';
+import { PACKAGER, stageApp } from '../../scripts/lib/stage.mjs';
+import { pruneElectronLocales } from '../../scripts/prune-runtime.mjs';
+import { generateSha256Sums, signWindowsArtifact } from '../../scripts/sign-windows.mjs';
+
+async function findMakensis() {
+  const candidates = [path.join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'NSIS', 'makensis.exe'), 'makensis'];
+  for (const candidate of candidates) {
+    if (!path.isAbsolute(candidate)) return candidate;
+    try { await access(candidate); return candidate; } catch { /* next */ }
+  }
+}
+
+/** Windows file versions are four numbers; 1.0 becomes 1.0.0.0 and 1.7.1rc2 becomes 1.7.1.0. */
+const fileVersion = version => {
+  const parts = (String(version || '').match(/^\d+\.\d+(?:\.\d+)?/)?.[0] ?? '0.0.0').split('.');
+  while (parts.length < 4) parts.push('0');
+  return parts.slice(0, 4).join('.');
+};
+
+// Lucern-Windows-v<version>-Setup.exe and Lucern-Windows-v<version>-Portable.zip
+export default async function packageWindows(target) {
+  const { stage, version, pkg, out } = await stageApp(target);
+  const [built] = await packager({
+    ...PACKAGER, dir: stage, out,
+    appVersion: version, buildVersion: fileVersion(version), electronVersion: pkg.devDependencies.electron,
+    platform: 'win32', arch: target.arch, icon: path.join(appRoot, 'assets/icon.ico'),
+    appCopyright: 'Copyright Lucern Project. Licensed under Apache-2.0.',
+    win32metadata: {
+      CompanyName: 'Lucern Project', ProductName: 'Lucern',
+      FileDescription: 'Lucern for Windows', InternalName: 'Lucern',
+      OriginalFilename: 'Lucern.exe', 'requested-execution-level': 'asInvoker',
+    },
+  });
+
+  // Ship pre-expanded resources/runtime/ and resources/seed/runtime.json (no .tar.gz,
+  // and do NOT emit learning-edition.json so standard Lucern userRoot is preserved).
+  const resourcesDir = path.join(built, 'resources');
+  await cp(target.runtime, path.join(resourcesDir, 'runtime'), { recursive: true, verbatimSymlinks: true });
+  await mkdir(path.join(resourcesDir, 'seed'), { recursive: true });
+  await copyFile(path.join(target.seed, 'runtime.json'), path.join(resourcesDir, 'seed', 'runtime.json'));
+
+  // 1. Prune Electron locales/ (keep zh-CN.pak and en-US.pak only)
+  await pruneElectronLocales(built);
+
+  // 2. Copy NOTICE & THIRD_PARTY_NOTICES.md (Electron owns top-level LICENSE)
+  for (const name of ['NOTICE', 'THIRD_PARTY_NOTICES.md']) {
+    await copyFile(path.join(stage, name), path.join(built, name));
+  }
+
+  // 3. Sign Lucern.exe before packaging Portable.zip and Setup.exe
+  await signWindowsArtifact(path.join(built, 'Lucern.exe'));
+
+  const stem = `${target.artifact}-v${version}`;
+  const portable = path.join(out, `${stem}-Portable.zip`);
+  const portableSentinel = path.join(built, 'lucern.portable');
+  await rm(portable, { force: true });
+
+  // 4-6. Write lucern.portable -> pack Portable.zip -> delete lucern.portable
+  await writeFile(portableSentinel, JSON.stringify({ portable: true, formatVersion: 1 }) + '\n', 'utf8');
+  try {
+    execFileSync(systemTar(), ['--format', 'zip', '-cf', portable, '-C', path.dirname(built), path.basename(built)], { stdio: 'inherit' });
+  } finally {
+    await rm(portableSentinel, { force: true });
+  }
+
+  // 7-8. Build Setup.exe via makensis -> sign Setup.exe
+  const installer = path.join(out, `${stem}-Setup.exe`);
+  await rm(installer, { force: true });
+  execFileSync(await findMakensis(), [
+    `/DSOURCE=${built}`, `/DOUTFILE=${installer}`, `/DICON=${path.join(appRoot, 'assets/icon.ico')}`,
+    `/DVERSION=${version}`, `/DFILEVERSION=${fileVersion(version)}`,
+    path.join(target.folder, 'installer.nsi'),
+  ], { stdio: 'inherit' });
+  await signWindowsArtifact(installer);
+
+  // 9. Emit SHA256SUMS.txt last (after signing Portable.zip and Setup.exe)
+  const sha256Sums = await generateSha256Sums([portable, installer], path.join(out, 'SHA256SUMS.txt'));
+  return [built, portable, installer, sha256Sums];
+}

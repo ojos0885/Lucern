@@ -1,0 +1,1238 @@
+{
+  "unit_id": "u_prob.u09",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_prob.u09.t01.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t01",
+      "name_zh": "置信区间频率诠释：随机区间 95% 概率覆盖定值 $\\theta$（破除“$\\theta$ 落入具体区间概率 95%”谬误）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u07.t01.s1",
+        "u_prob.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k4"
+      ],
+      "misconception_codes": [
+        "up_ci_prob_interp_fallacy",
+        "up_param_vs_stat_confuse"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_mle_mom_estimator_v1",
+        "default_params": {"mode":"criteria_target","dist":"normal","theta_true":1.0,"n_sample":10,"bias":"unbiased"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t01.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t01",
+      "name_zh": "枢轴量两大核心要件：含且仅含单待估参数 $\\theta$ + 分布完全已知且不含任何未知参数",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t01.s1",
+        "u_prob.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k4"
+      ],
+      "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
+        "up_param_vs_stat_confuse"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_mle_mom_estimator_v1",
+        "default_params": {"mode":"criteria_target","dist":"exponential","theta_true":1.5,"n_sample":20,"bias":"biased"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t01.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t01",
+      "name_zh": "枢轴量四步通法：构造 $G(X,\\theta)$ → 定分位界 → 等价反解孤立 $\\theta$ → 代观测值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
+        "up_upper_vs_lower_quantile"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_mle_mom_estimator_v1",
+        "default_params": {"mode":"criteria_target","dist":"poisson","theta_true":2.0,"n_sample":30,"bias":"unbiased"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t01.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t01",
+      "name_zh": "非正态分布（如 $U(0,\\theta)$ 枢轴量 $X_{(n)}/\\theta$ 或指数 $2\\lambda\\sum X_i\\sim\\chi^2(2n)$）自创枢轴量 CI",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t01.s3",
+        "u_prob.u08.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_chi2_t_f_dof_err",
+        "up_exp_memoryless_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_mle_mom_estimator_v1",
+        "default_params": {"mode":"criteria_target","dist":"bernoulli","theta_true":2.5,"n_sample":40,"bias":"biased"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t02.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t02",
+      "name_zh": "已知 $\\sigma^2$ 用 $Z=\\frac{\\bar{X}-\\mu}{\\sigma/\\sqrt{n}}\\sim N(0,1)$ 构造 $\\bar{x}\\pm z_{\\alpha/2}\\frac{\\sigma}{\\sqrt{n}}$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t01.s3",
+        "u_prob.u02.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
+        "up_clt_sqrt_n_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":36,"seed":97}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t02.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t02",
+      "name_zh": "双侧置信度 $1-\\alpha$ 对应单尾分位下标 $\\alpha/2$ 与区间宽度 $2z_{\\alpha/2}\\sigma/\\sqrt{n}$ 分析",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k4"
+      ],
+      "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
+        "up_ci_one_sided_alpha_half"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":36,"seed":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t02.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t02",
+      "name_zh": "由已算出的置信区间 $[L,U]$ 反推样本均值 $\\bar{x}$、置信度 $1-\\alpha$ 或样本量 $n$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
+        "up_normal_std_var_sd"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.1,"n":36,"seed":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t03.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t03",
+      "name_zh": "未知 $\\sigma^2$ 必切至 $t$ 枢轴量 $\\frac{\\bar{X}-\\mu}{S/\\sqrt{n}}\\sim t(n-1)$（严禁误查 $z_{\\alpha/2}$！）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t02.s1",
+        "u_prob.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
+        "up_t_dist_indep_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":80}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t03.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t03",
+      "name_zh": "未知 $\\sigma^2$ 下从原始小样本数据算 $\\bar{x}, s$ 到完整写出 $t$ 置信区间 $\\bar{x}\\pm t_{\\alpha/2}(n-1)\\frac{s}{\\sqrt{n}}$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t03.s1",
+        "u_prob.u07.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k4"
+      ],
+      "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
+        "up_sample_var_n_vs_n1",
+        "up_chi2_t_f_dof_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":20,"seed":72}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t03.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t03",
+      "name_zh": "对比同样本下 $t$ 区间为何宽于 $z$ 区间（估计 $\\sigma$ 引入额外不确定性）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_known_vs_unknown_s",
+        "up_ci_prob_interp_fallacy"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t03.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t03",
+      "name_zh": "已知 $t$ 置信区间长度比较或含给定 $\\sum x_i, \\sum x_i^2$ 快捷还原 $s$ 算区间",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_sample_var_n_vs_n1",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":30,"seed":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t04.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t04",
+      "name_zh": "正态方差 $\\chi^2$ 枢轴量（未知 $\\mu$ 用 $\\chi^2(n-1)$、已知 $\\mu$ 用 $\\chi^2(n)$）选择",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t01.s3",
+        "u_prob.u07.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_chi2_t_f_dof_err",
+        "up_ci_var_chi2_bounds_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t04.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t04",
+      "name_zh": "倒数反解 $\\sigma^2$ 置信区间 $[\\frac{(n-1)s^2}{\\chi^2_{\\alpha/2}(n-1)},\\, \\frac{(n-1)s^2}{\\chi^2_{1-\\alpha/2}(n-1)}]$（大除数放左、小除数放右）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k5"
+      ],
+      "misconception_codes": [
+        "up_ci_var_chi2_bounds_swap",
+        "up_upper_vs_lower_quantile"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":15,"seed":48}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t04.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t04",
+      "name_zh": "由方差置信区间单调开方导出标准差 $\\sigma$ 置信区间（非对称中心）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_var_chi2_bounds_swap",
+        "up_normal_std_var_sd"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":90,"alpha":0.05,"n":30,"seed":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t05.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t05",
+      "name_zh": "单侧置信下限（如元件寿命最低保障）与上限（如次品率/方差最高限）用 $\\alpha$ 非 $\\alpha/2$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t03.s2",
+        "u_prob.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_one_sided_alpha_half",
+        "up_upper_vs_lower_quantile"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t05.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t05",
+      "name_zh": "0-1 总体大样本比率 $p$ 的 Wald 近似置信区间 $\\hat{p}\\pm z_{\\alpha/2}\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t02.s1",
+        "u_prob.u06.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k5"
+      ],
+      "misconception_codes": [
+        "up_de_moivre_npq_sqrt",
+        "up_ci_known_vs_unknown_s"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.07,"n":35,"seed":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t05.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t05",
+      "name_zh": "非正态总体大样本均值 CLT 近似置信区间 $\\bar{x}\\pm z_{\\alpha/2}\\frac{s}{\\sqrt{n}}$ 适用前提",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t05.s2",
+        "u_prob.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_clt_finite_var_cond",
+        "up_ci_known_vs_unknown_s"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":90,"alpha":0.05,"n":15,"seed":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t06.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t06",
+      "name_zh": "双独立正态总体方差已知均值差 $Z$ 区间（标准误 $\\sqrt{\\frac{\\sigma_1^2}{n_1}+\\frac{\\sigma_2^2}{n_2}}$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t02.s1",
+        "u_prob.u07.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_normal_add_sd_not_var",
+        "up_ci_known_vs_unknown_s"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":49,"seed":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t06.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t06",
+      "name_zh": "双独立正态总体未知等方差（$\\sigma_1^2=\\sigma_2^2$）合并方差 $S_w^2$ 与 $t_{\\alpha/2}(n_1+n_2-2)$ 区间",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t06.s1",
+        "u_prob.u07.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k5"
+      ],
+      "misconception_codes": [
+        "up_ci_pooled_var_sw_err",
+        "up_ci_known_vs_unknown_s",
+        "up_chi2_t_f_dof_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":35,"seed":88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t06.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t06",
+      "name_zh": "区间是否包含 $0$ 与两总体均值是否存在显著差异的直观初判",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ht_ci_duality_mismatch",
+        "up_ci_prob_interp_fallacy"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ht","conf":95,"alpha":0.05,"n":15,"seed":23,"delta":1.46}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t06.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t06",
+      "name_zh": "方差不齐小样本 Welch 近似自由度 $t$ 区间与大样本双总体 $Z$ 近似对比",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_pooled_var_sw_err",
+        "up_ci_known_vs_unknown_s"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":95,"alpha":0.05,"n":60,"seed":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t07.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t07",
+      "name_zh": "识别配对设计（同一对象前后测/双胞胎/同批两法）与独立双样本设计的本质差异",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_paired_vs_indep_mix",
+        "up_var_sum_drop_cov"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","preset":"skew_right","mu":-0.5,"sigma":0.9,"rho":-0.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t07.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t07",
+      "name_zh": "构造差值样本 $D_i=X_i-Y_i$ 化归单样本 $t(n-1)$ 置信区间计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t07.s1",
+        "u_prob.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k5"
+      ],
+      "misconception_codes": [
+        "up_ci_paired_vs_indep_mix",
+        "up_chi2_t_f_dof_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","preset":"quadratic_uncorr","mu":0.0,"sigma":1.2,"rho":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t07.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t07",
+      "name_zh": "从 $\\mathrm{Var}(X-Y)=\\sigma_X^2+\\sigma_Y^2-2\\mathrm{Cov}(X,Y)$ 理解配对消除个体差异的降噪增益",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t07.s2",
+        "u_prob.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_paired_vs_indep_mix",
+        "up_var_sum_drop_cov"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_expectation_variance_balance_v1",
+        "default_params": {"mode":"covariance","preset":"portfolio_hedge","mu":0.5,"sigma":1.5,"rho":0.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t08.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t08",
+      "name_zh": "双正态方差比 $F=\\frac{S_1^2/\\sigma_1^2}{S_2^2/\\sigma_2^2}\\sim F(n_1-1,n_2-1)$ 枢轴量反解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t01.s3",
+        "u_prob.u07.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_var_ratio_f_swap",
+        "up_chi2_t_f_dof_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":90,"alpha":0.05,"n":35,"seed":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t08.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t08",
+      "name_zh": "利用倒数性质 $F_{1-\\alpha/2}(n_1-1,n_2-1)=1/F_{\\alpha/2}(n_2-1,n_1-1)$ 精确写出双侧界",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t08.s1",
+        "u_prob.u07.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k5"
+      ],
+      "misconception_codes": [
+        "up_ci_var_ratio_f_swap",
+        "up_upper_vs_lower_quantile"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":90,"alpha":0.07,"n":35,"seed":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t08.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t08",
+      "name_zh": "检视方差比 CI 是否包含 $1$ 作为双样本均值差等方差前提的诊断依据",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t08.s2",
+        "u_prob.u09.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ci_var_ratio_f_swap",
+        "up_ht_ci_duality_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_ci_ht_duality_power_v1",
+        "default_params": {"tab":"ci","conf":90,"alpha":0.05,"n":60,"seed":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t09.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t09",
+      "name_zh": "置信度 $1-\\alpha$、区间半宽（精度 $E$）与样本量 $n$ 的三角权衡机制",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k6"
+      ],
+      "misconception_codes": [
+        "up_ci_sample_size_floor",
+        "up_ci_known_vs_unknown_s"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_mle_mom_estimator_v1",
+        "default_params": {"mode":"criteria_target","dist":"poisson","theta_true":2.5,"n_sample":40,"bias":"biased"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t09.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t09",
+      "name_zh": "均值估计最小样本量 $n=\\lceil(z_{\\alpha/2}\\sigma/E)^2\\rceil$ 与比率保守最坏情形（$p=0.5$）规划",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t09.s1",
+        "u_prob.u09.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k6"
+      ],
+      "misconception_codes": [
+        "up_ci_sample_size_floor",
+        "up_de_moivre_npq_sqrt"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_mle_mom_estimator_v1",
+        "default_params": {"mode":"criteria_target","dist":"bernoulli","theta_true":3.0,"n_sample":50,"bias":"unbiased"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u09.t09.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u09",
+      "topic_id": "u_prob.u09.t09",
+      "name_zh": "市场调研/质量抽检预算约束下的精度与置信度折中方案设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u09.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m8.k6"
+      ],
+      "misconception_codes": [
+        "up_ci_sample_size_floor",
+        "up_ci_prob_interp_fallacy"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ci_pivot"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_mle_mom_estimator_v1",
+        "default_params": {"mode":"criteria_target","dist":"uniform","theta_true":3.5,"n_sample":60,"bias":"biased"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+name: Holdout acceptance
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "dt-src/deeptutor/eval/**"
+      - ".github/workflows/eval-holdout-gate.yml"
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: dt-src
+    env:
+      DEEPTUTOR_HOME: ${{ github.workspace }}/.holdout-runtime
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements/full.txt
+      - run: python -m deeptutor.eval.runner --split main --output main.json
+      - run: python -m deeptutor.eval.runner --split holdout --output holdout.json
+      - run: python -m deeptutor.eval.holdout_gate main.json holdout.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: holdout-acceptance
+          path: |
+            dt-src/main.json
+            dt-src/holdout.json

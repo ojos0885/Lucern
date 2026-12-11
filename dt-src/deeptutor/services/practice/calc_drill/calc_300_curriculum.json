@@ -1,0 +1,4737 @@
+{
+  "schema_version": 1,
+  "levels": [
+    {
+      "level_no": 1,
+      "code": "D1-001",
+      "domain_id": "D1",
+      "title_zh": "根式共轭有理化求极限 · 单根式 0/0 基础",
+      "title_en": "Conjugate Rationalization Limits: Simple Radical 0/0",
+      "generator_id": "lim_rationalize",
+      "atlas_kc_id": "u_calc.u01.t05.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 18
+    },
+    {
+      "level_no": 2,
+      "code": "D1-002",
+      "domain_id": "D1",
+      "title_zh": "根式共轭有理化求极限 · 二次根式差型",
+      "title_en": "Conjugate Rationalization Limits: Difference of Sqrt",
+      "generator_id": "lim_rationalize",
+      "atlas_kc_id": "u_calc.u01.t05.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 35
+    },
+    {
+      "level_no": 3,
+      "code": "D1-003",
+      "domain_id": "D1",
+      "title_zh": "根式共轭有理化求极限 · 含常数偏移根式",
+      "title_en": "Conjugate Rationalization Limits: Shifted Radical 0/0",
+      "generator_id": "lim_rationalize",
+      "atlas_kc_id": "u_calc.u01.t05.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 52
+    },
+    {
+      "level_no": 4,
+      "code": "D1-004",
+      "domain_id": "D1",
+      "title_zh": "根式共轭有理化求极限 · ∞-∞ 根式有理化",
+      "title_en": "Conjugate Rationalization Limits: Inf-Inf Radical Rationalize",
+      "generator_id": "lim_rationalize",
+      "atlas_kc_id": "u_calc.u01.t05.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 69
+    },
+    {
+      "level_no": 5,
+      "code": "D1-005",
+      "domain_id": "D1",
+      "title_zh": "根式共轭有理化求极限 · 三次根式共轭入门",
+      "title_en": "Conjugate Rationalization Limits: Cube Root Conjugate",
+      "generator_id": "lim_rationalize",
+      "atlas_kc_id": "u_calc.u01.t05.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 86
+    },
+    {
+      "level_no": 6,
+      "code": "D1-006",
+      "domain_id": "D1",
+      "title_zh": "根式共轭有理化求极限 · 混合平方根分子分母",
+      "title_en": "Conjugate Rationalization Limits: Mixed Sqrt Numerator/Denom",
+      "generator_id": "lim_rationalize",
+      "atlas_kc_id": "u_calc.u01.t05.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 103
+    },
+    {
+      "level_no": 7,
+      "code": "D1-007",
+      "domain_id": "D1",
+      "title_zh": "根式共轭有理化求极限 · 双根式分子有理化",
+      "title_en": "Conjugate Rationalization Limits: Double Sqrt Rationalize",
+      "generator_id": "lim_rationalize",
+      "atlas_kc_id": "u_calc.u01.t05.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 120
+    },
+    {
+      "level_no": 8,
+      "code": "D1-008",
+      "domain_id": "D1",
+      "title_zh": "根式共轭有理化求极限 · 考研综合根式极限",
+      "title_en": "Conjugate Rationalization Limits: Comprehensive Radical Limit",
+      "generator_id": "lim_rationalize",
+      "atlas_kc_id": "u_calc.u01.t05.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 137
+    },
+    {
+      "level_no": 9,
+      "code": "D1-009",
+      "domain_id": "D1",
+      "title_zh": "等价无穷小替换求极限 · sin 与 tan 基础替换",
+      "title_en": "Equivalent Infinitesimal Limits: Basic sin/tan Equiv",
+      "generator_id": "lim_equiv_infinitesimal",
+      "atlas_kc_id": "u_calc.u01.t09.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 154
+    },
+    {
+      "level_no": 10,
+      "code": "D1-010",
+      "domain_id": "D1",
+      "title_zh": "等价无穷小替换求极限 · 1-cos(kx) 二阶替换",
+      "title_en": "Equivalent Infinitesimal Limits: 1-cos(kx) Quadratic Equiv",
+      "generator_id": "lim_equiv_infinitesimal",
+      "atlas_kc_id": "u_calc.u01.t09.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 171
+    },
+    {
+      "level_no": 11,
+      "code": "D1-011",
+      "domain_id": "D1",
+      "title_zh": "等价无穷小替换求极限 · ln(1+u) 与 e^u-1",
+      "title_en": "Equivalent Infinitesimal Limits: ln(1+u) and e^u-1",
+      "generator_id": "lim_equiv_infinitesimal",
+      "atlas_kc_id": "u_calc.u01.t09.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 188
+    },
+    {
+      "level_no": 12,
+      "code": "D1-012",
+      "domain_id": "D1",
+      "title_zh": "等价无穷小替换求极限 · (1+u)^a-1 幂型替换",
+      "title_en": "Equivalent Infinitesimal Limits: Power (1+u)^a-1 Equiv",
+      "generator_id": "lim_equiv_infinitesimal",
+      "atlas_kc_id": "u_calc.u01.t09.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 205
+    },
+    {
+      "level_no": 13,
+      "code": "D1-013",
+      "domain_id": "D1",
+      "title_zh": "等价无穷小替换求极限 · arcsin 与 arctan 乘除",
+      "title_en": "Equivalent Infinitesimal Limits: arcsin/arctan Products",
+      "generator_id": "lim_equiv_infinitesimal",
+      "atlas_kc_id": "u_calc.u01.t09.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 222
+    },
+    {
+      "level_no": 14,
+      "code": "D1-014",
+      "domain_id": "D1",
+      "title_zh": "等价无穷小替换求极限 · 复合函数乘积链式替换",
+      "title_en": "Equivalent Infinitesimal Limits: Composite Factor Equiv",
+      "generator_id": "lim_equiv_infinitesimal",
+      "atlas_kc_id": "u_calc.u01.t09.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 239
+    },
+    {
+      "level_no": 15,
+      "code": "D1-015",
+      "domain_id": "D1",
+      "title_zh": "等价无穷小替换求极限 · 分式多层乘除因子",
+      "title_en": "Equivalent Infinitesimal Limits: Multi-Layer Product Quotients",
+      "generator_id": "lim_equiv_infinitesimal",
+      "atlas_kc_id": "u_calc.u01.t09.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 256
+    },
+    {
+      "level_no": 16,
+      "code": "D1-016",
+      "domain_id": "D1",
+      "title_zh": "等价无穷小替换求极限 · 高阶乘除综合等价",
+      "title_en": "Equivalent Infinitesimal Limits: High-Order Factor Equiv",
+      "generator_id": "lim_equiv_infinitesimal",
+      "atlas_kc_id": "u_calc.u01.t09.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 273
+    },
+    {
+      "level_no": 17,
+      "code": "D1-017",
+      "domain_id": "D1",
+      "title_zh": "洛必达法则与非零因子提纯 · 一次 0/0 洛必达",
+      "title_en": "L-Hopital with Factor Extraction: Single 0/0 L-Hopital",
+      "generator_id": "lim_lhopital_guard",
+      "atlas_kc_id": "u_calc.u03.t05.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 290
+    },
+    {
+      "level_no": 18,
+      "code": "D1-018",
+      "domain_id": "D1",
+      "title_zh": "洛必达法则与非零因子提纯 · 二次 0/0 连续洛必达",
+      "title_en": "L-Hopital with Factor Extraction: Double 0/0 L-Hopital",
+      "generator_id": "lim_lhopital_guard",
+      "atlas_kc_id": "u_calc.u03.t05.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 307
+    },
+    {
+      "level_no": 19,
+      "code": "D1-019",
+      "domain_id": "D1",
+      "title_zh": "洛必达法则与非零因子提纯 · 0/0 先提非零因子",
+      "title_en": "L-Hopital with Factor Extraction: Extract Nonzero Factors First",
+      "generator_id": "lim_lhopital_guard",
+      "atlas_kc_id": "u_calc.u03.t05.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 324
+    },
+    {
+      "level_no": 20,
+      "code": "D1-020",
+      "domain_id": "D1",
+      "title_zh": "洛必达法则与非零因子提纯 · 指对混合 ∞/∞",
+      "title_en": "L-Hopital with Factor Extraction: Exp-Log Inf/Inf Form",
+      "generator_id": "lim_lhopital_guard",
+      "atlas_kc_id": "u_calc.u03.t05.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 341
+    },
+    {
+      "level_no": 21,
+      "code": "D1-021",
+      "domain_id": "D1",
+      "title_zh": "洛必达法则与非零因子提纯 · 0·∞ 化 0/0 型",
+      "title_en": "L-Hopital with Factor Extraction: 0*Inf to 0/0 Form",
+      "generator_id": "lim_lhopital_guard",
+      "atlas_kc_id": "u_calc.u03.t05.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 358
+    },
+    {
+      "level_no": 22,
+      "code": "D1-022",
+      "domain_id": "D1",
+      "title_zh": "洛必达法则与非零因子提纯 · ∞-∞ 通分化简型",
+      "title_en": "L-Hopital with Factor Extraction: Inf-Inf Common Denom",
+      "generator_id": "lim_lhopital_guard",
+      "atlas_kc_id": "u_calc.u03.t05.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 375
+    },
+    {
+      "level_no": 23,
+      "code": "D1-023",
+      "domain_id": "D1",
+      "title_zh": "洛必达法则与非零因子提纯 · 三次连续洛必达",
+      "title_en": "L-Hopital with Factor Extraction: Triple L-Hopital",
+      "generator_id": "lim_lhopital_guard",
+      "atlas_kc_id": "u_calc.u03.t05.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 392
+    },
+    {
+      "level_no": 24,
+      "code": "D1-024",
+      "domain_id": "D1",
+      "title_zh": "洛必达法则与非零因子提纯 · 洛必达等价混用综合",
+      "title_en": "L-Hopital with Factor Extraction: Mixed L-Hopital & Equiv",
+      "generator_id": "lim_lhopital_guard",
+      "atlas_kc_id": "u_calc.u03.t05.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 409
+    },
+    {
+      "level_no": 25,
+      "code": "D1-025",
+      "domain_id": "D1",
+      "title_zh": "泰勒展开加减相消求极限 · sin x - x 三阶相消",
+      "title_en": "Taylor Expansion Cancellation: sin(x)-x 3rd Order",
+      "generator_id": "lim_taylor_cancel",
+      "atlas_kc_id": "u_calc.u03.t08.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 426
+    },
+    {
+      "level_no": 26,
+      "code": "D1-026",
+      "domain_id": "D1",
+      "title_zh": "泰勒展开加减相消求极限 · tan x - sin x 三阶展开",
+      "title_en": "Taylor Expansion Cancellation: tan(x)-sin(x) Cancellation",
+      "generator_id": "lim_taylor_cancel",
+      "atlas_kc_id": "u_calc.u03.t08.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 443
+    },
+    {
+      "level_no": 27,
+      "code": "D1-027",
+      "domain_id": "D1",
+      "title_zh": "泰勒展开加减相消求极限 · e^x - 1 - x 二阶展开",
+      "title_en": "Taylor Expansion Cancellation: e^x-1-x 2nd Order",
+      "generator_id": "lim_taylor_cancel",
+      "atlas_kc_id": "u_calc.u03.t08.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 460
+    },
+    {
+      "level_no": 28,
+      "code": "D1-028",
+      "domain_id": "D1",
+      "title_zh": "泰勒展开加减相消求极限 · ln(1+x) - x 二阶相消",
+      "title_en": "Taylor Expansion Cancellation: ln(1+x)-x Cancellation",
+      "generator_id": "lim_taylor_cancel",
+      "atlas_kc_id": "u_calc.u03.t08.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 477
+    },
+    {
+      "level_no": 29,
+      "code": "D1-029",
+      "domain_id": "D1",
+      "title_zh": "泰勒展开加减相消求极限 · cos x 与多项式相消",
+      "title_en": "Taylor Expansion Cancellation: cos(x) Polynomial Cancel",
+      "generator_id": "lim_taylor_cancel",
+      "atlas_kc_id": "u_calc.u03.t08.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 494
+    },
+    {
+      "level_no": 30,
+      "code": "D1-030",
+      "domain_id": "D1",
+      "title_zh": "泰勒展开加减相消求极限 · 复合三角差高阶展开",
+      "title_en": "Taylor Expansion Cancellation: Composite Trig Difference",
+      "generator_id": "lim_taylor_cancel",
+      "atlas_kc_id": "u_calc.u03.t08.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 511
+    },
+    {
+      "level_no": 31,
+      "code": "D1-031",
+      "domain_id": "D1",
+      "title_zh": "泰勒展开加减相消求极限 · e^{x^2} 与 cos x 相消",
+      "title_en": "Taylor Expansion Cancellation: e^(x^2) vs cos(x)",
+      "generator_id": "lim_taylor_cancel",
+      "atlas_kc_id": "u_calc.u03.t08.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 528
+    },
+    {
+      "level_no": 32,
+      "code": "D1-032",
+      "domain_id": "D1",
+      "title_zh": "泰勒展开加减相消求极限 · 四阶五阶上下同阶展开",
+      "title_en": "Taylor Expansion Cancellation: Order-Matched 4th/5th Taylor",
+      "generator_id": "lim_taylor_cancel",
+      "atlas_kc_id": "u_calc.u03.t08.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 545
+    },
+    {
+      "level_no": 33,
+      "code": "D1-033",
+      "domain_id": "D1",
+      "title_zh": "1^∞ 幂指型重要极限 · 标准 (1+a/x)^{bx}",
+      "title_en": "1^Inf Indeterminate Power Limits: Standard (1+a/x)^(bx)",
+      "generator_id": "lim_one_inf_power",
+      "atlas_kc_id": "u_calc.u01.t07.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 562
+    },
+    {
+      "level_no": 34,
+      "code": "D1-034",
+      "domain_id": "D1",
+      "title_zh": "1^∞ 幂指型重要极限 · x→0 (1+kx)^{m/x}",
+      "title_en": "1^Inf Indeterminate Power Limits: x->0 (1+kx)^(m/x)",
+      "generator_id": "lim_one_inf_power",
+      "atlas_kc_id": "u_calc.u01.t07.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 579
+    },
+    {
+      "level_no": 35,
+      "code": "D1-035",
+      "domain_id": "D1",
+      "title_zh": "1^∞ 幂指型重要极限 · 线性分式底数 1^∞",
+      "title_en": "1^Inf Indeterminate Power Limits: Rational Base 1^Inf",
+      "generator_id": "lim_one_inf_power",
+      "atlas_kc_id": "u_calc.u01.t07.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 596
+    },
+    {
+      "level_no": 36,
+      "code": "D1-036",
+      "domain_id": "D1",
+      "title_zh": "1^∞ 幂指型重要极限 · 三角底数 (cos x)^{a/x^2}",
+      "title_en": "1^Inf Indeterminate Power Limits: Trig Base (cos x)^(a/x^2)",
+      "generator_id": "lim_one_inf_power",
+      "atlas_kc_id": "u_calc.u01.t07.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 613
+    },
+    {
+      "level_no": 37,
+      "code": "D1-037",
+      "domain_id": "D1",
+      "title_zh": "1^∞ 幂指型重要极限 · 指数底数 (e^x+a x)^{b/x}",
+      "title_en": "1^Inf Indeterminate Power Limits: Exp Base (e^x+ax)^(b/x)",
+      "generator_id": "lim_one_inf_power",
+      "atlas_kc_id": "u_calc.u01.t07.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 630
+    },
+    {
+      "level_no": 38,
+      "code": "D1-038",
+      "domain_id": "D1",
+      "title_zh": "1^∞ 幂指型重要极限 · 对数与分式幂指极限",
+      "title_en": "1^Inf Indeterminate Power Limits: Log-Mixed 1^Inf",
+      "generator_id": "lim_one_inf_power",
+      "atlas_kc_id": "u_calc.u01.t07.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 647
+    },
+    {
+      "level_no": 39,
+      "code": "D1-039",
+      "domain_id": "D1",
+      "title_zh": "1^∞ 幂指型重要极限 · 底数含高阶无穷小 1^∞",
+      "title_en": "1^Inf Indeterminate Power Limits: Higher-Order Base 1^Inf",
+      "generator_id": "lim_one_inf_power",
+      "atlas_kc_id": "u_calc.u01.t07.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 664
+    },
+    {
+      "level_no": 40,
+      "code": "D1-040",
+      "domain_id": "D1",
+      "title_zh": "1^∞ 幂指型重要极限 · 1^∞ 泰勒结合综合",
+      "title_en": "1^Inf Indeterminate Power Limits: 1^Inf + Taylor Synthesis",
+      "generator_id": "lim_one_inf_power",
+      "atlas_kc_id": "u_calc.u01.t07.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 681
+    },
+    {
+      "level_no": 41,
+      "code": "D1-041",
+      "domain_id": "D1",
+      "title_zh": "定积分定义求 n 项和式极限 · 均匀划分幂函数和式",
+      "title_en": "Riemann Sum Limits: Uniform Power Riemann Sum",
+      "generator_id": "lim_riemann_sum",
+      "atlas_kc_id": "u_calc.u05.t01.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 698
+    },
+    {
+      "level_no": 42,
+      "code": "D1-042",
+      "domain_id": "D1",
+      "title_zh": "定积分定义求 n 项和式极限 · 分母 n+k 化对数积分",
+      "title_en": "Riemann Sum Limits: 1/(n+k) Log Integral Sum",
+      "generator_id": "lim_riemann_sum",
+      "atlas_kc_id": "u_calc.u05.t01.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 715
+    },
+    {
+      "level_no": 43,
+      "code": "D1-043",
+      "domain_id": "D1",
+      "title_zh": "定积分定义求 n 项和式极限 · 三角函数等分和式",
+      "title_en": "Riemann Sum Limits: Trig Partition Riemann Sum",
+      "generator_id": "lim_riemann_sum",
+      "atlas_kc_id": "u_calc.u05.t01.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 732
+    },
+    {
+      "level_no": 44,
+      "code": "D1-044",
+      "domain_id": "D1",
+      "title_zh": "定积分定义求 n 项和式极限 · 指数项 e^{k/n} 和式",
+      "title_en": "Riemann Sum Limits: Exponential e^(k/n) Sum",
+      "generator_id": "lim_riemann_sum",
+      "atlas_kc_id": "u_calc.u05.t01.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 749
+    },
+    {
+      "level_no": 45,
+      "code": "D1-045",
+      "domain_id": "D1",
+      "title_zh": "定积分定义求 n 项和式极限 · 平方和与根式 1/(n^2+k^2)",
+      "title_en": "Riemann Sum Limits: 1/(n^2+k^2) Arctan Sum",
+      "generator_id": "lim_riemann_sum",
+      "atlas_kc_id": "u_calc.u05.t01.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 766
+    },
+    {
+      "level_no": 46,
+      "code": "D1-046",
+      "domain_id": "D1",
+      "title_zh": "定积分定义求 n 项和式极限 · 含常数倍区间 [0,a] 和式",
+      "title_en": "Riemann Sum Limits: Scaled Interval [0,a] Sum",
+      "generator_id": "lim_riemann_sum",
+      "atlas_kc_id": "u_calc.u05.t01.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 783
+    },
+    {
+      "level_no": 47,
+      "code": "D1-047",
+      "domain_id": "D1",
+      "title_zh": "定积分定义求 n 项和式极限 · 偏置起点 2k/n 划分",
+      "title_en": "Riemann Sum Limits: Shifted Partition 2k/n",
+      "generator_id": "lim_riemann_sum",
+      "atlas_kc_id": "u_calc.u05.t01.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 800
+    },
+    {
+      "level_no": 48,
+      "code": "D1-048",
+      "domain_id": "D1",
+      "title_zh": "定积分定义求 n 项和式极限 · 考研真题型和式积分",
+      "title_en": "Riemann Sum Limits: Exam-Grade Riemann Sum",
+      "generator_id": "lim_riemann_sum",
+      "atlas_kc_id": "u_calc.u05.t01.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 817
+    },
+    {
+      "level_no": 49,
+      "code": "D1-049",
+      "domain_id": "D1",
+      "title_zh": "夹逼准则与最大项放缩极限 · 多项式 n 项和夹逼",
+      "title_en": "Squeeze Theorem Limits: Polynomial Sum Squeeze",
+      "generator_id": "lim_squeeze",
+      "atlas_kc_id": "u_calc.u01.t06.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 834
+    },
+    {
+      "level_no": 50,
+      "code": "D1-050",
+      "domain_id": "D1",
+      "title_zh": "夹逼准则与最大项放缩极限 · 等比底数最大项提取",
+      "title_en": "Squeeze Theorem Limits: Max-Term Exponential Squeeze",
+      "generator_id": "lim_squeeze",
+      "atlas_kc_id": "u_calc.u01.t06.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 851
+    },
+    {
+      "level_no": 51,
+      "code": "D1-051",
+      "domain_id": "D1",
+      "title_zh": "夹逼准则与最大项放缩极限 · n 次方根幂和夹逼",
+      "title_en": "Squeeze Theorem Limits: n-th Root Power Sum",
+      "generator_id": "lim_squeeze",
+      "atlas_kc_id": "u_calc.u01.t06.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 868
+    },
+    {
+      "level_no": 52,
+      "code": "D1-052",
+      "domain_id": "D1",
+      "title_zh": "夹逼准则与最大项放缩极限 · 取整函数 [nx]/n 夹逼",
+      "title_en": "Squeeze Theorem Limits: Floor Function [nx]/n Squeeze",
+      "generator_id": "lim_squeeze",
+      "atlas_kc_id": "u_calc.u01.t06.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 885
+    },
+    {
+      "level_no": 53,
+      "code": "D1-053",
+      "domain_id": "D1",
+      "title_zh": "夹逼准则与最大项放缩极限 · 正弦有界震荡乘无穷小",
+      "title_en": "Squeeze Theorem Limits: Bounded Sin * Infinitesimal",
+      "generator_id": "lim_squeeze",
+      "atlas_kc_id": "u_calc.u01.t06.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 902
+    },
+    {
+      "level_no": 54,
+      "code": "D1-054",
+      "domain_id": "D1",
+      "title_zh": "夹逼准则与最大项放缩极限 · 分母微小扰动 n^2+k",
+      "title_en": "Squeeze Theorem Limits: Perturbed Denom n^2+k",
+      "generator_id": "lim_squeeze",
+      "atlas_kc_id": "u_calc.u01.t06.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 919
+    },
+    {
+      "level_no": 55,
+      "code": "D1-055",
+      "domain_id": "D1",
+      "title_zh": "夹逼准则与最大项放缩极限 · 指数和 n 次方根极限",
+      "title_en": "Squeeze Theorem Limits: n-th Root of Exp Sum",
+      "generator_id": "lim_squeeze",
+      "atlas_kc_id": "u_calc.u01.t06.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 936
+    },
+    {
+      "level_no": 56,
+      "code": "D1-056",
+      "domain_id": "D1",
+      "title_zh": "夹逼准则与最大项放缩极限 · 放缩夹逼综合挑战",
+      "title_en": "Squeeze Theorem Limits: Squeeze Mastery Challenge",
+      "generator_id": "lim_squeeze",
+      "atlas_kc_id": "u_calc.u01.t06.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 953
+    },
+    {
+      "level_no": 57,
+      "code": "D1-057",
+      "domain_id": "D1",
+      "title_zh": "单调有界递推数列极限 · 线性收缩递推不动点",
+      "title_en": "Monotone Bounded Recurrence Limits: Linear Contraction Fixed Point",
+      "generator_id": "lim_monotone_recurrence",
+      "atlas_kc_id": "u_calc.u01.t06.s4",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 970
+    },
+    {
+      "level_no": 58,
+      "code": "D1-058",
+      "domain_id": "D1",
+      "title_zh": "单调有界递推数列极限 · 一次分式不动点入门",
+      "title_en": "Monotone Bounded Recurrence Limits: Linear Fractional Recurrence",
+      "generator_id": "lim_monotone_recurrence",
+      "atlas_kc_id": "u_calc.u01.t06.s4",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 987
+    },
+    {
+      "level_no": 59,
+      "code": "D1-059",
+      "domain_id": "D1",
+      "title_zh": "单调有界递推数列极限 · 根式递推 sqrt(c+x_n)",
+      "title_en": "Monotone Bounded Recurrence Limits: Radical sqrt(c+x_n)",
+      "generator_id": "lim_monotone_recurrence",
+      "atlas_kc_id": "u_calc.u01.t06.s4",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1004
+    },
+    {
+      "level_no": 60,
+      "code": "D1-060",
+      "domain_id": "D1",
+      "title_zh": "单调有界递推数列极限 · 二次方程正不动点",
+      "title_en": "Monotone Bounded Recurrence Limits: Quadratic Positive Root",
+      "generator_id": "lim_monotone_recurrence",
+      "atlas_kc_id": "u_calc.u01.t06.s4",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1021
+    },
+    {
+      "level_no": 61,
+      "code": "D1-061",
+      "domain_id": "D1",
+      "title_zh": "单调有界递推数列极限 · 调和平均型递推数列",
+      "title_en": "Monotone Bounded Recurrence Limits: Harmonic-Mean Recurrence",
+      "generator_id": "lim_monotone_recurrence",
+      "atlas_kc_id": "u_calc.u01.t06.s4",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1038
+    },
+    {
+      "level_no": 62,
+      "code": "D1-062",
+      "domain_id": "D1",
+      "title_zh": "单调有界递推数列极限 · 倒数变换型递推极限",
+      "title_en": "Monotone Bounded Recurrence Limits: Reciprocal Transform Recurrence",
+      "generator_id": "lim_monotone_recurrence",
+      "atlas_kc_id": "u_calc.u01.t06.s4",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1055
+    },
+    {
+      "level_no": 63,
+      "code": "D1-063",
+      "domain_id": "D1",
+      "title_zh": "单调有界递推数列极限 · 双参数收缩递推",
+      "title_en": "Monotone Bounded Recurrence Limits: Two-Param Contraction",
+      "generator_id": "lim_monotone_recurrence",
+      "atlas_kc_id": "u_calc.u01.t06.s4",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1072
+    },
+    {
+      "level_no": 64,
+      "code": "D1-064",
+      "domain_id": "D1",
+      "title_zh": "单调有界递推数列极限 · 递推不动点综合",
+      "title_en": "Monotone Bounded Recurrence Limits: Recurrence Fixed-Point Synthesis",
+      "generator_id": "lim_monotone_recurrence",
+      "atlas_kc_id": "u_calc.u01.t06.s4",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1089
+    },
+    {
+      "level_no": 65,
+      "code": "D2-065",
+      "domain_id": "D2",
+      "title_zh": "隐函数求导与定点切线斜率 · 二次隐函数求导",
+      "title_en": "Implicit Differentiation & Slope: Quadratic Implicit Diff",
+      "generator_id": "deriv_implicit",
+      "atlas_kc_id": "u_calc.u02.t07.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1106
+    },
+    {
+      "level_no": 66,
+      "code": "D2-066",
+      "domain_id": "D2",
+      "title_zh": "隐函数求导与定点切线斜率 · 含乘积项 xy 隐式求导",
+      "title_en": "Implicit Differentiation & Slope: Product Term xy Implicit",
+      "generator_id": "deriv_implicit",
+      "atlas_kc_id": "u_calc.u02.t07.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1123
+    },
+    {
+      "level_no": 67,
+      "code": "D2-067",
+      "domain_id": "D2",
+      "title_zh": "隐函数求导与定点切线斜率 · 指数隐函数 e^y+xy=c",
+      "title_en": "Implicit Differentiation & Slope: Exp Implicit e^y+xy=c",
+      "generator_id": "deriv_implicit",
+      "atlas_kc_id": "u_calc.u02.t07.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1140
+    },
+    {
+      "level_no": 68,
+      "code": "D2-068",
+      "domain_id": "D2",
+      "title_zh": "隐函数求导与定点切线斜率 · 三角隐函数 sin y + xy",
+      "title_en": "Implicit Differentiation & Slope: Trig Implicit sin y + xy",
+      "generator_id": "deriv_implicit",
+      "atlas_kc_id": "u_calc.u02.t07.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1157
+    },
+    {
+      "level_no": 69,
+      "code": "D2-069",
+      "domain_id": "D2",
+      "title_zh": "隐函数求导与定点切线斜率 · 对数隐函数 ln y + ax",
+      "title_en": "Implicit Differentiation & Slope: Log Implicit ln y + ax",
+      "generator_id": "deriv_implicit",
+      "atlas_kc_id": "u_calc.u02.t07.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1174
+    },
+    {
+      "level_no": 70,
+      "code": "D2-070",
+      "domain_id": "D2",
+      "title_zh": "隐函数求导与定点切线斜率 · 反三角隐函数定点斜率",
+      "title_en": "Implicit Differentiation & Slope: Inverse Trig Implicit",
+      "generator_id": "deriv_implicit",
+      "atlas_kc_id": "u_calc.u02.t07.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1191
+    },
+    {
+      "level_no": 71,
+      "code": "D2-071",
+      "domain_id": "D2",
+      "title_zh": "隐函数求导与定点切线斜率 · 混合超越隐函数求导",
+      "title_en": "Implicit Differentiation & Slope: Mixed Transcendental Implicit",
+      "generator_id": "deriv_implicit",
+      "atlas_kc_id": "u_calc.u02.t07.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1208
+    },
+    {
+      "level_no": 72,
+      "code": "D2-072",
+      "domain_id": "D2",
+      "title_zh": "隐函数求导与定点切线斜率 · 定点切线斜率综合",
+      "title_en": "Implicit Differentiation & Slope: Pointwise Tangent Slope",
+      "generator_id": "deriv_implicit",
+      "atlas_kc_id": "u_calc.u02.t07.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1225
+    },
+    {
+      "level_no": 73,
+      "code": "D2-073",
+      "domain_id": "D2",
+      "title_zh": "参数方程二阶导数 · 多项式参数曲线二阶导",
+      "title_en": "Parametric 2nd Derivatives: Polynomial Parametric d2y/dx2",
+      "generator_id": "deriv_parametric_2nd",
+      "atlas_kc_id": "u_calc.u02.t09.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 1242
+    },
+    {
+      "level_no": 74,
+      "code": "D2-074",
+      "domain_id": "D2",
+      "title_zh": "参数方程二阶导数 · 抛物线参数方程二阶导",
+      "title_en": "Parametric 2nd Derivatives: Parabolic Parametric d2y/dx2",
+      "generator_id": "deriv_parametric_2nd",
+      "atlas_kc_id": "u_calc.u02.t09.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 1259
+    },
+    {
+      "level_no": 75,
+      "code": "D2-075",
+      "domain_id": "D2",
+      "title_zh": "参数方程二阶导数 · 三角圆椭圆参数二阶导",
+      "title_en": "Parametric 2nd Derivatives: Trig Ellipse Parametric d2y/dx2",
+      "generator_id": "deriv_parametric_2nd",
+      "atlas_kc_id": "u_calc.u02.t09.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 1276
+    },
+    {
+      "level_no": 76,
+      "code": "D2-076",
+      "domain_id": "D2",
+      "title_zh": "参数方程二阶导数 · 摆线型参数方程二阶导",
+      "title_en": "Parametric 2nd Derivatives: Cycloid Parametric d2y/dx2",
+      "generator_id": "deriv_parametric_2nd",
+      "atlas_kc_id": "u_calc.u02.t09.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 1293
+    },
+    {
+      "level_no": 77,
+      "code": "D2-077",
+      "domain_id": "D2",
+      "title_zh": "参数方程二阶导数 · 指数型参数方程二阶导",
+      "title_en": "Parametric 2nd Derivatives: Exp Parametric d2y/dx2",
+      "generator_id": "deriv_parametric_2nd",
+      "atlas_kc_id": "u_calc.u02.t09.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 1310
+    },
+    {
+      "level_no": 78,
+      "code": "D2-078",
+      "domain_id": "D2",
+      "title_zh": "参数方程二阶导数 · 定点参数值二阶导数",
+      "title_en": "Parametric 2nd Derivatives: Pointwise Parametric d2y/dx2",
+      "generator_id": "deriv_parametric_2nd",
+      "atlas_kc_id": "u_calc.u02.t09.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 1327
+    },
+    {
+      "level_no": 79,
+      "code": "D2-079",
+      "domain_id": "D2",
+      "title_zh": "参数方程二阶导数 · 对数混合参数二阶导",
+      "title_en": "Parametric 2nd Derivatives: Log Parametric d2y/dx2",
+      "generator_id": "deriv_parametric_2nd",
+      "atlas_kc_id": "u_calc.u02.t09.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 1344
+    },
+    {
+      "level_no": 80,
+      "code": "D2-080",
+      "domain_id": "D2",
+      "title_zh": "参数方程二阶导数 · 高阶参数求导综合",
+      "title_en": "Parametric 2nd Derivatives: Parametric 2nd Deriv Mastery",
+      "generator_id": "deriv_parametric_2nd",
+      "atlas_kc_id": "u_calc.u02.t09.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 1361
+    },
+    {
+      "level_no": 81,
+      "code": "D2-081",
+      "domain_id": "D2",
+      "title_zh": "对数求导法与幂指函数求导 · x^{kx} 对数求导基础",
+      "title_en": "Logarithmic & Power-Exp Differentiation: Basic x^(kx) Log Diff",
+      "generator_id": "deriv_log_power",
+      "atlas_kc_id": "u_calc.u02.t08.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1378
+    },
+    {
+      "level_no": 82,
+      "code": "D2-082",
+      "domain_id": "D2",
+      "title_zh": "对数求导法与幂指函数求导 · (ax+b)^{cx} 幂指求导",
+      "title_en": "Logarithmic & Power-Exp Differentiation: (ax+b)^(cx) Power-Exp Diff",
+      "generator_id": "deriv_log_power",
+      "atlas_kc_id": "u_calc.u02.t08.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1395
+    },
+    {
+      "level_no": 83,
+      "code": "D2-083",
+      "domain_id": "D2",
+      "title_zh": "对数求导法与幂指函数求导 · 定点处幂指函数导数值",
+      "title_en": "Logarithmic & Power-Exp Differentiation: Pointwise Power-Exp Value",
+      "generator_id": "deriv_log_power",
+      "atlas_kc_id": "u_calc.u02.t08.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1412
+    },
+    {
+      "level_no": 84,
+      "code": "D2-084",
+      "domain_id": "D2",
+      "title_zh": "对数求导法与幂指函数求导 · sin/cos 底数幂指求导",
+      "title_en": "Logarithmic & Power-Exp Differentiation: Trig Base Power-Exp Diff",
+      "generator_id": "deriv_log_power",
+      "atlas_kc_id": "u_calc.u02.t08.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1429
+    },
+    {
+      "level_no": 85,
+      "code": "D2-085",
+      "domain_id": "D2",
+      "title_zh": "对数求导法与幂指函数求导 · 连乘分式对数求导化简",
+      "title_en": "Logarithmic & Power-Exp Differentiation: Rational Product Log Diff",
+      "generator_id": "deriv_log_power",
+      "atlas_kc_id": "u_calc.u02.t08.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1446
+    },
+    {
+      "level_no": 86,
+      "code": "D2-086",
+      "domain_id": "D2",
+      "title_zh": "对数求导法与幂指函数求导 · 指数套幂指函数求导",
+      "title_en": "Logarithmic & Power-Exp Differentiation: Nested Exp-Power Diff",
+      "generator_id": "deriv_log_power",
+      "atlas_kc_id": "u_calc.u02.t08.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1463
+    },
+    {
+      "level_no": 87,
+      "code": "D2-087",
+      "domain_id": "D2",
+      "title_zh": "对数求导法与幂指函数求导 · 根式连乘对数求导",
+      "title_en": "Logarithmic & Power-Exp Differentiation: Radical Product Log Diff",
+      "generator_id": "deriv_log_power",
+      "atlas_kc_id": "u_calc.u02.t08.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1480
+    },
+    {
+      "level_no": 88,
+      "code": "D2-088",
+      "domain_id": "D2",
+      "title_zh": "对数求导法与幂指函数求导 · 幂指与连乘求导综合",
+      "title_en": "Logarithmic & Power-Exp Differentiation: Power-Exp & Product Mastery",
+      "generator_id": "deriv_log_power",
+      "atlas_kc_id": "u_calc.u02.t08.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1497
+    },
+    {
+      "level_no": 89,
+      "code": "D2-089",
+      "domain_id": "D2",
+      "title_zh": "莱布尼茨公式求高阶导数 · 一次多项式×e^{kx} n阶导",
+      "title_en": "Leibniz Rule Higher Derivatives: Linear*e^(kx) n-th Deriv",
+      "generator_id": "deriv_leibniz_nth",
+      "atlas_kc_id": "u_calc.u02.t06.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1514
+    },
+    {
+      "level_no": 90,
+      "code": "D2-090",
+      "domain_id": "D2",
+      "title_zh": "莱布尼茨公式求高阶导数 · 二次多项式×e^{kx} n阶导",
+      "title_en": "Leibniz Rule Higher Derivatives: Quadratic*e^(kx) n-th Deriv",
+      "generator_id": "deriv_leibniz_nth",
+      "atlas_kc_id": "u_calc.u02.t06.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1531
+    },
+    {
+      "level_no": 91,
+      "code": "D2-091",
+      "domain_id": "D2",
+      "title_zh": "莱布尼茨公式求高阶导数 · 多项式×sin/cos n阶导",
+      "title_en": "Leibniz Rule Higher Derivatives: Poly*Trig n-th Deriv",
+      "generator_id": "deriv_leibniz_nth",
+      "atlas_kc_id": "u_calc.u02.t06.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1548
+    },
+    {
+      "level_no": 92,
+      "code": "D2-092",
+      "domain_id": "D2",
+      "title_zh": "莱布尼茨公式求高阶导数 · 定点 x=0 处 n 阶导数值",
+      "title_en": "Leibniz Rule Higher Derivatives: n-th Deriv at x=0",
+      "generator_id": "deriv_leibniz_nth",
+      "atlas_kc_id": "u_calc.u02.t06.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1565
+    },
+    {
+      "level_no": 93,
+      "code": "D2-093",
+      "domain_id": "D2",
+      "title_zh": "莱布尼茨公式求高阶导数 · 多项式×ln(1+ax) 高阶导",
+      "title_en": "Leibniz Rule Higher Derivatives: Poly*ln(1+ax) High Deriv",
+      "generator_id": "deriv_leibniz_nth",
+      "atlas_kc_id": "u_calc.u02.t06.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1582
+    },
+    {
+      "level_no": 94,
+      "code": "D2-094",
+      "domain_id": "D2",
+      "title_zh": "莱布尼茨公式求高阶导数 · 分式拆解高阶导数",
+      "title_en": "Leibniz Rule Higher Derivatives: Rational Split n-th Deriv",
+      "generator_id": "deriv_leibniz_nth",
+      "atlas_kc_id": "u_calc.u02.t06.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1599
+    },
+    {
+      "level_no": 95,
+      "code": "D2-095",
+      "domain_id": "D2",
+      "title_zh": "莱布尼茨公式求高阶导数 · x^2 e^{ax} 5~8阶导数",
+      "title_en": "Leibniz Rule Higher Derivatives: x^2 e^(ax) High Order",
+      "generator_id": "deriv_leibniz_nth",
+      "atlas_kc_id": "u_calc.u02.t06.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1616
+    },
+    {
+      "level_no": 96,
+      "code": "D2-096",
+      "domain_id": "D2",
+      "title_zh": "莱布尼茨公式求高阶导数 · 莱布尼茨公式综合",
+      "title_en": "Leibniz Rule Higher Derivatives: Leibniz Formula Synthesis",
+      "generator_id": "deriv_leibniz_nth",
+      "atlas_kc_id": "u_calc.u02.t06.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1633
+    },
+    {
+      "level_no": 97,
+      "code": "D2-097",
+      "domain_id": "D2",
+      "title_zh": "分段点可导性与导数定义求值 · 多项式分段点左右导数",
+      "title_en": "Piecewise Differentiability & Limit Def: Poly Piecewise Left/Right Deriv",
+      "generator_id": "deriv_piecewise_def",
+      "atlas_kc_id": "u_calc.u02.t01.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1650
+    },
+    {
+      "level_no": 98,
+      "code": "D2-098",
+      "domain_id": "D2",
+      "title_zh": "分段点可导性与导数定义求值 · x^2 sin(1/x) 震荡点求导",
+      "title_en": "Piecewise Differentiability & Limit Def: Oscillatory x^2 sin(1/x)",
+      "generator_id": "deriv_piecewise_def",
+      "atlas_kc_id": "u_calc.u02.t01.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1667
+    },
+    {
+      "level_no": 99,
+      "code": "D2-099",
+      "domain_id": "D2",
+      "title_zh": "分段点可导性与导数定义求值 · 含绝对值 |x-a|g(x) 可导性",
+      "title_en": "Piecewise Differentiability & Limit Def: Abs Factor |x-a|g(x) Deriv",
+      "generator_id": "deriv_piecewise_def",
+      "atlas_kc_id": "u_calc.u02.t01.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1684
+    },
+    {
+      "level_no": 100,
+      "code": "D2-100",
+      "domain_id": "D2",
+      "title_zh": "分段点可导性与导数定义求值 · 差商极限 [f(x0+ah)-f(x0-bh)]/h",
+      "title_en": "Piecewise Differentiability & Limit Def: Difference Quotient Limit",
+      "generator_id": "deriv_piecewise_def",
+      "atlas_kc_id": "u_calc.u02.t01.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1701
+    },
+    {
+      "level_no": 101,
+      "code": "D2-101",
+      "domain_id": "D2",
+      "title_zh": "分段点可导性与导数定义求值 · 可导必连续反推参数",
+      "title_en": "Piecewise Differentiability & Limit Def: Continuity-Diff Parameter Match",
+      "generator_id": "deriv_piecewise_def",
+      "atlas_kc_id": "u_calc.u02.t01.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1718
+    },
+    {
+      "level_no": 102,
+      "code": "D2-102",
+      "domain_id": "D2",
+      "title_zh": "分段点可导性与导数定义求值 · 分段指数函数衔接点导数",
+      "title_en": "Piecewise Differentiability & Limit Def: Piecewise Exp Junction Deriv",
+      "generator_id": "deriv_piecewise_def",
+      "atlas_kc_id": "u_calc.u02.t01.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1735
+    },
+    {
+      "level_no": 103,
+      "code": "D2-103",
+      "domain_id": "D2",
+      "title_zh": "分段点可导性与导数定义求值 · 变系数差商导数定义",
+      "title_en": "Piecewise Differentiability & Limit Def: Weighted Diff Quotient",
+      "generator_id": "deriv_piecewise_def",
+      "atlas_kc_id": "u_calc.u02.t01.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1752
+    },
+    {
+      "level_no": 104,
+      "code": "D2-104",
+      "domain_id": "D2",
+      "title_zh": "分段点可导性与导数定义求值 · 分段可导与定义综合",
+      "title_en": "Piecewise Differentiability & Limit Def: Piecewise & Def Synthesis",
+      "generator_id": "deriv_piecewise_def",
+      "atlas_kc_id": "u_calc.u02.t01.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1769
+    },
+    {
+      "level_no": 105,
+      "code": "D3-105",
+      "domain_id": "D3",
+      "title_zh": "第一类换元（凑微分）不定积分 · 线性内层 (ax+b)^n 凑微分",
+      "title_en": "u-Substitution Indefinite Integrals: Linear (ax+b)^n u-Sub",
+      "generator_id": "indef_u_sub",
+      "atlas_kc_id": "u_calc.u04.t03.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1786
+    },
+    {
+      "level_no": 106,
+      "code": "D3-106",
+      "domain_id": "D3",
+      "title_zh": "第一类换元（凑微分）不定积分 · 三角线性复合 cos(ax+b)",
+      "title_en": "u-Substitution Indefinite Integrals: Trig Composite cos(ax+b)",
+      "generator_id": "indef_u_sub",
+      "atlas_kc_id": "u_calc.u04.t03.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1803
+    },
+    {
+      "level_no": 107,
+      "code": "D3-107",
+      "domain_id": "D3",
+      "title_zh": "第一类换元（凑微分）不定积分 · 分式对数型 f'(x)/f(x)",
+      "title_en": "u-Substitution Indefinite Integrals: Log Quotient f'(x)/f(x)",
+      "generator_id": "indef_u_sub",
+      "atlas_kc_id": "u_calc.u04.t03.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1820
+    },
+    {
+      "level_no": 108,
+      "code": "D3-108",
+      "domain_id": "D3",
+      "title_zh": "第一类换元（凑微分）不定积分 · 指数复合 x e^{ax^2} dx",
+      "title_en": "u-Substitution Indefinite Integrals: Exp Composite x e^(ax^2)",
+      "generator_id": "indef_u_sub",
+      "atlas_kc_id": "u_calc.u04.t03.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1837
+    },
+    {
+      "level_no": 109,
+      "code": "D3-109",
+      "domain_id": "D3",
+      "title_zh": "第一类换元（凑微分）不定积分 · 根式凑微分 x sqrt(x^2+a)",
+      "title_en": "u-Substitution Indefinite Integrals: Radical x sqrt(x^2+a)",
+      "generator_id": "indef_u_sub",
+      "atlas_kc_id": "u_calc.u04.t03.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1854
+    },
+    {
+      "level_no": 110,
+      "code": "D3-110",
+      "domain_id": "D3",
+      "title_zh": "第一类换元（凑微分）不定积分 · 反三角凑微分 1/(a^2+x^2)",
+      "title_en": "u-Substitution Indefinite Integrals: Arctan Form 1/(a^2+x^2)",
+      "generator_id": "indef_u_sub",
+      "atlas_kc_id": "u_calc.u04.t03.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1871
+    },
+    {
+      "level_no": 111,
+      "code": "D3-111",
+      "domain_id": "D3",
+      "title_zh": "第一类换元（凑微分）不定积分 · ln x / x 幂次凑微分",
+      "title_en": "u-Substitution Indefinite Integrals: ln(x)/x Power u-Sub",
+      "generator_id": "indef_u_sub",
+      "atlas_kc_id": "u_calc.u04.t03.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1888
+    },
+    {
+      "level_no": 112,
+      "code": "D3-112",
+      "domain_id": "D3",
+      "title_zh": "第一类换元（凑微分）不定积分 · 复合三角对数凑微分综合",
+      "title_en": "u-Substitution Indefinite Integrals: Composite u-Sub Mastery",
+      "generator_id": "indef_u_sub",
+      "atlas_kc_id": "u_calc.u04.t03.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1905
+    },
+    {
+      "level_no": 113,
+      "code": "D3-113",
+      "domain_id": "D3",
+      "title_zh": "三角代换与无理根式不定积分 · 1/sqrt(a^2-x^2) 反正弦型",
+      "title_en": "Trig & Radical Substitution Integrals: Arcsin 1/sqrt(a^2-x^2)",
+      "generator_id": "indef_trig_radical_sub",
+      "atlas_kc_id": "u_calc.u04.t05.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1922
+    },
+    {
+      "level_no": 114,
+      "code": "D3-114",
+      "domain_id": "D3",
+      "title_zh": "三角代换与无理根式不定积分 · x/sqrt(a^2-x^2) 根式代换",
+      "title_en": "Trig & Radical Substitution Integrals: x/sqrt(a^2-x^2) Radical Sub",
+      "generator_id": "indef_trig_radical_sub",
+      "atlas_kc_id": "u_calc.u04.t05.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1939
+    },
+    {
+      "level_no": 115,
+      "code": "D3-115",
+      "domain_id": "D3",
+      "title_zh": "三角代换与无理根式不定积分 · sqrt(a^2-x^2) 二倍角回代",
+      "title_en": "Trig & Radical Substitution Integrals: sqrt(a^2-x^2) Back-Sub",
+      "generator_id": "indef_trig_radical_sub",
+      "atlas_kc_id": "u_calc.u04.t05.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1956
+    },
+    {
+      "level_no": 116,
+      "code": "D3-116",
+      "domain_id": "D3",
+      "title_zh": "三角代换与无理根式不定积分 · 1/(x^2+a^2)^{3/2} 正切代换",
+      "title_en": "Trig & Radical Substitution Integrals: 1/(x^2+a^2)^(3/2) Tan Sub",
+      "generator_id": "indef_trig_radical_sub",
+      "atlas_kc_id": "u_calc.u04.t05.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1973
+    },
+    {
+      "level_no": 117,
+      "code": "D3-117",
+      "domain_id": "D3",
+      "title_zh": "三角代换与无理根式不定积分 · 简单无理根式 t=sqrt(ax+b)",
+      "title_en": "Trig & Radical Substitution Integrals: Algebraic Root t=sqrt(ax+b)",
+      "generator_id": "indef_trig_radical_sub",
+      "atlas_kc_id": "u_calc.u04.t05.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 1990
+    },
+    {
+      "level_no": 118,
+      "code": "D3-118",
+      "domain_id": "D3",
+      "title_zh": "三角代换与无理根式不定积分 · 指数根式 t=sqrt(e^x+a)",
+      "title_en": "Trig & Radical Substitution Integrals: Exp Root t=sqrt(e^x+a)",
+      "generator_id": "indef_trig_radical_sub",
+      "atlas_kc_id": "u_calc.u04.t05.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2007
+    },
+    {
+      "level_no": 119,
+      "code": "D3-119",
+      "domain_id": "D3",
+      "title_zh": "三角代换与无理根式不定积分 · 平方差倒数根式积分",
+      "title_en": "Trig & Radical Substitution Integrals: Diff-of-Squares Radical",
+      "generator_id": "indef_trig_radical_sub",
+      "atlas_kc_id": "u_calc.u04.t05.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2024
+    },
+    {
+      "level_no": 120,
+      "code": "D3-120",
+      "domain_id": "D3",
+      "title_zh": "三角代换与无理根式不定积分 · 三角代换回代综合",
+      "title_en": "Trig & Radical Substitution Integrals: Trig Subst Back-Var Mastery",
+      "generator_id": "indef_trig_radical_sub",
+      "atlas_kc_id": "u_calc.u04.t05.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2041
+    },
+    {
+      "level_no": 121,
+      "code": "D3-121",
+      "domain_id": "D3",
+      "title_zh": "分部积分法与循环移项积分 · 一次多项式×e^{kx} 分部积分",
+      "title_en": "Integration by Parts & Cycling: Linear*e^(kx) By Parts",
+      "generator_id": "indef_by_parts_cycle",
+      "atlas_kc_id": "u_calc.u04.t08.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2058
+    },
+    {
+      "level_no": 122,
+      "code": "D3-122",
+      "domain_id": "D3",
+      "title_zh": "分部积分法与循环移项积分 · 一次多项式×sin/cos 分部",
+      "title_en": "Integration by Parts & Cycling: Linear*Trig By Parts",
+      "generator_id": "indef_by_parts_cycle",
+      "atlas_kc_id": "u_calc.u04.t08.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2075
+    },
+    {
+      "level_no": 123,
+      "code": "D3-123",
+      "domain_id": "D3",
+      "title_zh": "分部积分法与循环移项积分 · 对数函数 ln(ax+b) 分部积分",
+      "title_en": "Integration by Parts & Cycling: Log ln(ax+b) By Parts",
+      "generator_id": "indef_by_parts_cycle",
+      "atlas_kc_id": "u_calc.u04.t08.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2092
+    },
+    {
+      "level_no": 124,
+      "code": "D3-124",
+      "domain_id": "D3",
+      "title_zh": "分部积分法与循环移项积分 · 反三角 arctan(kx) 分部积分",
+      "title_en": "Integration by Parts & Cycling: Arctan(kx) By Parts",
+      "generator_id": "indef_by_parts_cycle",
+      "atlas_kc_id": "u_calc.u04.t08.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2109
+    },
+    {
+      "level_no": 125,
+      "code": "D3-125",
+      "domain_id": "D3",
+      "title_zh": "分部积分法与循环移项积分 · 二次多项式×e^{kx} 两次分部",
+      "title_en": "Integration by Parts & Cycling: Quadratic*e^(kx) Double IBP",
+      "generator_id": "indef_by_parts_cycle",
+      "atlas_kc_id": "u_calc.u04.t08.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2126
+    },
+    {
+      "level_no": 126,
+      "code": "D3-126",
+      "domain_id": "D3",
+      "title_zh": "分部积分法与循环移项积分 · e^{ax} sin(bx) 循环移项求解",
+      "title_en": "Integration by Parts & Cycling: e^(ax) sin(bx) Cycle IBP",
+      "generator_id": "indef_by_parts_cycle",
+      "atlas_kc_id": "u_calc.u04.t08.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2143
+    },
+    {
+      "level_no": 127,
+      "code": "D3-127",
+      "domain_id": "D3",
+      "title_zh": "分部积分法与循环移项积分 · e^{ax} cos(bx) 循环移项求解",
+      "title_en": "Integration by Parts & Cycling: e^(ax) cos(bx) Cycle IBP",
+      "generator_id": "indef_by_parts_cycle",
+      "atlas_kc_id": "u_calc.u04.t08.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2160
+    },
+    {
+      "level_no": 128,
+      "code": "D3-128",
+      "domain_id": "D3",
+      "title_zh": "分部积分法与循环移项积分 · 反三角与对数高阶分部综合",
+      "title_en": "Integration by Parts & Cycling: Advanced IBP Mastery",
+      "generator_id": "indef_by_parts_cycle",
+      "atlas_kc_id": "u_calc.u04.t08.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2177
+    },
+    {
+      "level_no": 129,
+      "code": "D3-129",
+      "domain_id": "D3",
+      "title_zh": "有理函数部分分式分解积分 · 相异一次双因式 1/((x-a)(x-b))",
+      "title_en": "Partial Fraction Indefinite Integrals: Distinct Linear Factors",
+      "generator_id": "indef_partial_frac",
+      "atlas_kc_id": "u_calc.u04.t09.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2194
+    },
+    {
+      "level_no": 130,
+      "code": "D3-130",
+      "domain_id": "D3",
+      "title_zh": "有理函数部分分式分解积分 · 分子一次分母相异双因子",
+      "title_en": "Partial Fraction Indefinite Integrals: Linear Num / Distinct Denom",
+      "generator_id": "indef_partial_frac",
+      "atlas_kc_id": "u_calc.u04.t09.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2211
+    },
+    {
+      "level_no": 131,
+      "code": "D3-131",
+      "domain_id": "D3",
+      "title_zh": "有理函数部分分式分解积分 · 重一次因式 (x-a)^2 拆解",
+      "title_en": "Partial Fraction Indefinite Integrals: Repeated Linear (x-a)^2",
+      "generator_id": "indef_partial_frac",
+      "atlas_kc_id": "u_calc.u04.t09.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2228
+    },
+    {
+      "level_no": 132,
+      "code": "D3-132",
+      "domain_id": "D3",
+      "title_zh": "有理函数部分分式分解积分 · 假分式先多项式除法降次",
+      "title_en": "Partial Fraction Indefinite Integrals: Improper Rational Long Div",
+      "generator_id": "indef_partial_frac",
+      "atlas_kc_id": "u_calc.u04.t09.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2245
+    },
+    {
+      "level_no": 133,
+      "code": "D3-133",
+      "domain_id": "D3",
+      "title_zh": "有理函数部分分式分解积分 · 不可约二次因子 x^2+a^2 拆分",
+      "title_en": "Partial Fraction Indefinite Integrals: Irreducible Quadratic x^2+a^2",
+      "generator_id": "indef_partial_frac",
+      "atlas_kc_id": "u_calc.u04.t09.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2262
+    },
+    {
+      "level_no": 134,
+      "code": "D3-134",
+      "domain_id": "D3",
+      "title_zh": "有理函数部分分式分解积分 · 一次因子×(x^2+a^2) 混合拆分",
+      "title_en": "Partial Fraction Indefinite Integrals: Linear * (x^2+a^2) Split",
+      "generator_id": "indef_partial_frac",
+      "atlas_kc_id": "u_calc.u04.t09.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2279
+    },
+    {
+      "level_no": 135,
+      "code": "D3-135",
+      "domain_id": "D3",
+      "title_zh": "有理函数部分分式分解积分 · 重因子与对数绝对值组合",
+      "title_en": "Partial Fraction Indefinite Integrals: Repeated Factor + ln|u|",
+      "generator_id": "indef_partial_frac",
+      "atlas_kc_id": "u_calc.u04.t09.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2296
+    },
+    {
+      "level_no": 136,
+      "code": "D3-136",
+      "domain_id": "D3",
+      "title_zh": "有理函数部分分式分解积分 · 部分分式留数综合",
+      "title_en": "Partial Fraction Indefinite Integrals: Partial Fraction Mastery",
+      "generator_id": "indef_partial_frac",
+      "atlas_kc_id": "u_calc.u04.t09.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2313
+    },
+    {
+      "level_no": 137,
+      "code": "D3-137",
+      "domain_id": "D3",
+      "title_zh": "三角有理式与万能代换积分 · 奇次幂凑微分 sin^3 x 或 cos^3 x",
+      "title_en": "Trig Rational & Weierstrass Sub: Odd Power sin^3 / cos^3",
+      "generator_id": "indef_trig_rational",
+      "atlas_kc_id": "u_calc.u04.t10.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2330
+    },
+    {
+      "level_no": 138,
+      "code": "D3-138",
+      "domain_id": "D3",
+      "title_zh": "三角有理式与万能代换积分 · sin^2 x 与 cos^2 x 降幂倍角",
+      "title_en": "Trig Rational & Weierstrass Sub: Even Power Half-Angle",
+      "generator_id": "indef_trig_rational",
+      "atlas_kc_id": "u_calc.u04.t10.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2347
+    },
+    {
+      "level_no": 139,
+      "code": "D3-139",
+      "domain_id": "D3",
+      "title_zh": "三角有理式与万能代换积分 · tan^2 x / sec^2 x 恒等代换",
+      "title_en": "Trig Rational & Weierstrass Sub: tan^2 / sec^2 Identity",
+      "generator_id": "indef_trig_rational",
+      "atlas_kc_id": "u_calc.u04.t10.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2364
+    },
+    {
+      "level_no": 140,
+      "code": "D3-140",
+      "domain_id": "D3",
+      "title_zh": "三角有理式与万能代换积分 · 1/(a + b cos x) 万能代换入门",
+      "title_en": "Trig Rational & Weierstrass Sub: 1/(a+b cos x) Half-Angle",
+      "generator_id": "indef_trig_rational",
+      "atlas_kc_id": "u_calc.u04.t10.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2381
+    },
+    {
+      "level_no": 141,
+      "code": "D3-141",
+      "domain_id": "D3",
+      "title_zh": "三角有理式与万能代换积分 · 1/(a + b sin x) 通用代换",
+      "title_en": "Trig Rational & Weierstrass Sub: 1/(a+b sin x) Half-Angle",
+      "generator_id": "indef_trig_rational",
+      "atlas_kc_id": "u_calc.u04.t10.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2398
+    },
+    {
+      "level_no": 142,
+      "code": "D3-142",
+      "domain_id": "D3",
+      "title_zh": "三角有理式与万能代换积分 · 1/(a sin^2 x + b cos^2 x) 除 cos^2",
+      "title_en": "Trig Rational & Weierstrass Sub: 1/(a sin^2+b cos^2) Tan Sub",
+      "generator_id": "indef_trig_rational",
+      "atlas_kc_id": "u_calc.u04.t10.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2415
+    },
+    {
+      "level_no": 143,
+      "code": "D3-143",
+      "domain_id": "D3",
+      "title_zh": "三角有理式与万能代换积分 · 分子含常数的三角分式拆分",
+      "title_en": "Trig Rational & Weierstrass Sub: Trig Linear Numerator Split",
+      "generator_id": "indef_trig_rational",
+      "atlas_kc_id": "u_calc.u04.t10.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2432
+    },
+    {
+      "level_no": 144,
+      "code": "D3-144",
+      "domain_id": "D3",
+      "title_zh": "三角有理式与万能代换积分 · 三角有理式综合",
+      "title_en": "Trig Rational & Weierstrass Sub: Trig Rational Synthesis",
+      "generator_id": "indef_trig_rational",
+      "atlas_kc_id": "u_calc.u04.t10.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2449
+    },
+    {
+      "level_no": 145,
+      "code": "D3-145",
+      "domain_id": "D3",
+      "title_zh": "倒代换与对称配对降次积分 · 1/(x(x^n+a)) 提取最高次倒代换",
+      "title_en": "Reciprocal Substitution Integrals: 1/(x(x^n+a)) Reciprocal Sub",
+      "generator_id": "indef_reciprocal_sub",
+      "atlas_kc_id": "u_calc.u04.t06.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2466
+    },
+    {
+      "level_no": 146,
+      "code": "D3-146",
+      "domain_id": "D3",
+      "title_zh": "倒代换与对称配对降次积分 · 1/(x sqrt(x^2+a^2)) 倒代换入门",
+      "title_en": "Reciprocal Substitution Integrals: 1/(x sqrt(x^2+a^2)) Sub",
+      "generator_id": "indef_reciprocal_sub",
+      "atlas_kc_id": "u_calc.u04.t06.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2483
+    },
+    {
+      "level_no": 147,
+      "code": "D3-147",
+      "domain_id": "D3",
+      "title_zh": "倒代换与对称配对降次积分 · 1/(x^2 sqrt(x^2+a^2)) 倒代换",
+      "title_en": "Reciprocal Substitution Integrals: 1/(x^2 sqrt(x^2+a^2)) Sub",
+      "generator_id": "indef_reciprocal_sub",
+      "atlas_kc_id": "u_calc.u04.t06.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2500
+    },
+    {
+      "level_no": 148,
+      "code": "D3-148",
+      "domain_id": "D3",
+      "title_zh": "倒代换与对称配对降次积分 · 1/(x^2 sqrt(a^2-x^2)) 倒代换",
+      "title_en": "Reciprocal Substitution Integrals: 1/(x^2 sqrt(a^2-x^2)) Sub",
+      "generator_id": "indef_reciprocal_sub",
+      "atlas_kc_id": "u_calc.u04.t06.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2517
+    },
+    {
+      "level_no": 149,
+      "code": "D3-149",
+      "domain_id": "D3",
+      "title_zh": "倒代换与对称配对降次积分 · 分子含 x 的高次倒代换",
+      "title_en": "Reciprocal Substitution Integrals: Higher Power Reciprocal Sub",
+      "generator_id": "indef_reciprocal_sub",
+      "atlas_kc_id": "u_calc.u04.t06.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2534
+    },
+    {
+      "level_no": 150,
+      "code": "D3-150",
+      "domain_id": "D3",
+      "title_zh": "倒代换与对称配对降次积分 · 1/(x(ln x)^2+x) 复合倒代换",
+      "title_en": "Reciprocal Substitution Integrals: Composite Log Reciprocal",
+      "generator_id": "indef_reciprocal_sub",
+      "atlas_kc_id": "u_calc.u04.t06.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2551
+    },
+    {
+      "level_no": 151,
+      "code": "D3-151",
+      "domain_id": "D3",
+      "title_zh": "倒代换与对称配对降次积分 · 倒代换结合部分分式",
+      "title_en": "Reciprocal Substitution Integrals: Reciprocal + Partial Frac",
+      "generator_id": "indef_reciprocal_sub",
+      "atlas_kc_id": "u_calc.u04.t06.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2568
+    },
+    {
+      "level_no": 152,
+      "code": "D3-152",
+      "domain_id": "D3",
+      "title_zh": "倒代换与对称配对降次积分 · 高次分母倒代换综合",
+      "title_en": "Reciprocal Substitution Integrals: Reciprocal Sub Mastery",
+      "generator_id": "indef_reciprocal_sub",
+      "atlas_kc_id": "u_calc.u04.t06.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "canonical_seed": 2585
+    },
+    {
+      "level_no": 153,
+      "code": "D4-153",
+      "domain_id": "D4",
+      "title_zh": "对称区间奇偶性与周期定积分 · 对称区间奇函数直接归零",
+      "title_en": "Symmetry & Periodic Definite Integrals: Odd Integrand Vanishes",
+      "generator_id": "def_symmetry_periodic",
+      "atlas_kc_id": "u_calc.u05.t08.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2602
+    },
+    {
+      "level_no": 154,
+      "code": "D4-154",
+      "domain_id": "D4",
+      "title_zh": "对称区间奇偶性与周期定积分 · 奇偶函数拆分只算偶部",
+      "title_en": "Symmetry & Periodic Definite Integrals: Even-Odd Decomposition",
+      "generator_id": "def_symmetry_periodic",
+      "atlas_kc_id": "u_calc.u05.t08.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2619
+    },
+    {
+      "level_no": 155,
+      "code": "D4-155",
+      "domain_id": "D4",
+      "title_zh": "对称区间奇偶性与周期定积分 · 指数奇偶变形 x/(e^x+1)",
+      "title_en": "Symmetry & Periodic Definite Integrals: Exp Odd-Even Trick x/(e^x+1)",
+      "generator_id": "def_symmetry_periodic",
+      "atlas_kc_id": "u_calc.u05.t08.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2636
+    },
+    {
+      "level_no": 156,
+      "code": "D4-156",
+      "domain_id": "D4",
+      "title_zh": "对称区间奇偶性与周期定积分 · 绝对值偶函数对称区间",
+      "title_en": "Symmetry & Periodic Definite Integrals: Symmetric Abs Value Integral",
+      "generator_id": "def_symmetry_periodic",
+      "atlas_kc_id": "u_calc.u05.t08.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2653
+    },
+    {
+      "level_no": 157,
+      "code": "D4-157",
+      "domain_id": "D4",
+      "title_zh": "对称区间奇偶性与周期定积分 · 三角周期函数整周期定积分",
+      "title_en": "Symmetry & Periodic Definite Integrals: Periodic Trig Full-Period",
+      "generator_id": "def_symmetry_periodic",
+      "atlas_kc_id": "u_calc.u05.t08.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2670
+    },
+    {
+      "level_no": 158,
+      "code": "D4-158",
+      "domain_id": "D4",
+      "title_zh": "对称区间奇偶性与周期定积分 · 分式奇偶拆分 (x+a)/(x^2+b)",
+      "title_en": "Symmetry & Periodic Definite Integrals: Rational Even-Odd Split",
+      "generator_id": "def_symmetry_periodic",
+      "atlas_kc_id": "u_calc.u05.t08.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2687
+    },
+    {
+      "level_no": 159,
+      "code": "D4-159",
+      "domain_id": "D4",
+      "title_zh": "对称区间奇偶性与周期定积分 · 对数奇函数 ln((a+x)/(a-x))",
+      "title_en": "Symmetry & Periodic Definite Integrals: Odd Log ln((a+x)/(a-x))",
+      "generator_id": "def_symmetry_periodic",
+      "atlas_kc_id": "u_calc.u05.t08.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2704
+    },
+    {
+      "level_no": 160,
+      "code": "D4-160",
+      "domain_id": "D4",
+      "title_zh": "对称区间奇偶性与周期定积分 · 奇偶周期综合定积分",
+      "title_en": "Symmetry & Periodic Definite Integrals: Symmetry & Period Mastery",
+      "generator_id": "def_symmetry_periodic",
+      "atlas_kc_id": "u_calc.u05.t08.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2721
+    },
+    {
+      "level_no": 161,
+      "code": "D4-161",
+      "domain_id": "D4",
+      "title_zh": "区间再现（King公式）与华里士公式 · Wallis 公式奇数次幂 sin^{2k+1}",
+      "title_en": "King Property & Wallis Formula: Wallis Odd Power sin^(2k+1)",
+      "generator_id": "def_king_wallis",
+      "atlas_kc_id": "u_calc.u05.t09.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2738
+    },
+    {
+      "level_no": 162,
+      "code": "D4-162",
+      "domain_id": "D4",
+      "title_zh": "区间再现（King公式）与华里士公式 · Wallis 公式偶数次幂 cos^{2k}",
+      "title_en": "King Property & Wallis Formula: Wallis Even Power cos^(2k)",
+      "generator_id": "def_king_wallis",
+      "atlas_kc_id": "u_calc.u05.t09.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2755
+    },
+    {
+      "level_no": 163,
+      "code": "D4-163",
+      "domain_id": "D4",
+      "title_zh": "区间再现（King公式）与华里士公式 · Wallis 乘积型 sin^m cos^n",
+      "title_en": "King Property & Wallis Formula: Wallis Product sin^m cos^n",
+      "generator_id": "def_king_wallis",
+      "atlas_kc_id": "u_calc.u05.t09.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2772
+    },
+    {
+      "level_no": 164,
+      "code": "D4-164",
+      "domain_id": "D4",
+      "title_zh": "区间再现（King公式）与华里士公式 · King 公式 [0,π/2] 互余配对",
+      "title_en": "King Property & Wallis Formula: King Property on [0,pi/2]",
+      "generator_id": "def_king_wallis",
+      "atlas_kc_id": "u_calc.u05.t09.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2789
+    },
+    {
+      "level_no": 165,
+      "code": "D4-165",
+      "domain_id": "D4",
+      "title_zh": "区间再现（King公式）与华里士公式 · King 公式 [0,π] 提 x 消元",
+      "title_en": "King Property & Wallis Formula: King Property on [0,pi]",
+      "generator_id": "def_king_wallis",
+      "atlas_kc_id": "u_calc.u05.t09.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2806
+    },
+    {
+      "level_no": 166,
+      "code": "D4-166",
+      "domain_id": "D4",
+      "title_zh": "区间再现（King公式）与华里士公式 · 一般区间 [a,b] x→a+b-x 配对",
+      "title_en": "King Property & Wallis Formula: General [a,b] Reflection",
+      "generator_id": "def_king_wallis",
+      "atlas_kc_id": "u_calc.u05.t09.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2823
+    },
+    {
+      "level_no": 167,
+      "code": "D4-167",
+      "domain_id": "D4",
+      "title_zh": "区间再现（King公式）与华里士公式 · x f(sin x) 对称消 x",
+      "title_en": "King Property & Wallis Formula: x f(sin x) Elimination",
+      "generator_id": "def_king_wallis",
+      "atlas_kc_id": "u_calc.u05.t09.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2840
+    },
+    {
+      "level_no": 168,
+      "code": "D4-168",
+      "domain_id": "D4",
+      "title_zh": "区间再现（King公式）与华里士公式 · King 与 Wallis 综合",
+      "title_en": "King Property & Wallis Formula: King & Wallis Synthesis",
+      "generator_id": "def_king_wallis",
+      "atlas_kc_id": "u_calc.u05.t09.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2857
+    },
+    {
+      "level_no": 169,
+      "code": "D4-169",
+      "domain_id": "D4",
+      "title_zh": "变限积分求导与积分方程 · 标准变上限 ∫_0^x f(t)dt 求导",
+      "title_en": "Variable-Limit Integral Derivatives: Basic Upper Limit Deriv",
+      "generator_id": "def_var_limit_deriv",
+      "atlas_kc_id": "u_calc.u05.t04.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2874
+    },
+    {
+      "level_no": 170,
+      "code": "D4-170",
+      "domain_id": "D4",
+      "title_zh": "变限积分求导与积分方程 · 变下限负号与上下限均含 x",
+      "title_en": "Variable-Limit Integral Derivatives: Both Limits Variable Deriv",
+      "generator_id": "def_var_limit_deriv",
+      "atlas_kc_id": "u_calc.u05.t04.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2891
+    },
+    {
+      "level_no": 171,
+      "code": "D4-171",
+      "domain_id": "D4",
+      "title_zh": "变限积分求导与积分方程 · 复合上限 g(x) 链式求导",
+      "title_en": "Variable-Limit Integral Derivatives: Chain Rule g(x) Upper Limit",
+      "generator_id": "def_var_limit_deriv",
+      "atlas_kc_id": "u_calc.u05.t04.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2908
+    },
+    {
+      "level_no": 172,
+      "code": "D4-172",
+      "domain_id": "D4",
+      "title_zh": "变限积分求导与积分方程 · 被积函数含 x 先拆出再求导",
+      "title_en": "Variable-Limit Integral Derivatives: Extract x from Integrand",
+      "generator_id": "def_var_limit_deriv",
+      "atlas_kc_id": "u_calc.u05.t04.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2925
+    },
+    {
+      "level_no": 173,
+      "code": "D4-173",
+      "domain_id": "D4",
+      "title_zh": "变限积分求导与积分方程 · 变限积分求极限（洛必达）",
+      "title_en": "Variable-Limit Integral Derivatives: Limit of Variable Integral",
+      "generator_id": "def_var_limit_deriv",
+      "atlas_kc_id": "u_calc.u05.t04.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2942
+    },
+    {
+      "level_no": 174,
+      "code": "D4-174",
+      "domain_id": "D4",
+      "title_zh": "变限积分求导与积分方程 · 变限积分定点一阶/二阶导数",
+      "title_en": "Variable-Limit Integral Derivatives: Pointwise 1st/2nd Deriv",
+      "generator_id": "def_var_limit_deriv",
+      "atlas_kc_id": "u_calc.u05.t04.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2959
+    },
+    {
+      "level_no": 175,
+      "code": "D4-175",
+      "domain_id": "D4",
+      "title_zh": "变限积分求导与积分方程 · 变量替换消内层 x 变限求导",
+      "title_en": "Variable-Limit Integral Derivatives: Substitution Before Leibniz",
+      "generator_id": "def_var_limit_deriv",
+      "atlas_kc_id": "u_calc.u05.t04.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2976
+    },
+    {
+      "level_no": 176,
+      "code": "D4-176",
+      "domain_id": "D4",
+      "title_zh": "变限积分求导与积分方程 · 变限积分综合计算",
+      "title_en": "Variable-Limit Integral Derivatives: Variable-Limit Mastery",
+      "generator_id": "def_var_limit_deriv",
+      "atlas_kc_id": "u_calc.u05.t04.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 2993
+    },
+    {
+      "level_no": 177,
+      "code": "D4-177",
+      "domain_id": "D4",
+      "title_zh": "绝对值与分段函数定积分 · 线性绝对值 |ax-b| 分段积分",
+      "title_en": "Absolute Value & Piecewise Integrals: Linear |ax-b| Integral",
+      "generator_id": "def_abs_piecewise",
+      "atlas_kc_id": "u_calc.u05.t02.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3010
+    },
+    {
+      "level_no": 178,
+      "code": "D4-178",
+      "domain_id": "D4",
+      "title_zh": "绝对值与分段函数定积分 · 二次根号开方 sqrt((x-a)^2)",
+      "title_en": "Absolute Value & Piecewise Integrals: Sqrt of Square Integral",
+      "generator_id": "def_abs_piecewise",
+      "atlas_kc_id": "u_calc.u05.t02.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3027
+    },
+    {
+      "level_no": 179,
+      "code": "D4-179",
+      "domain_id": "D4",
+      "title_zh": "绝对值与分段函数定积分 · 三角绝对值 |sin x| / |cos x|",
+      "title_en": "Absolute Value & Piecewise Integrals: Trig Abs |sin x| Integral",
+      "generator_id": "def_abs_piecewise",
+      "atlas_kc_id": "u_calc.u05.t02.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3044
+    },
+    {
+      "level_no": 180,
+      "code": "D4-180",
+      "domain_id": "D4",
+      "title_zh": "绝对值与分段函数定积分 · 分段多项式/指数定积分",
+      "title_en": "Absolute Value & Piecewise Integrals: Piecewise Poly/Exp Integral",
+      "generator_id": "def_abs_piecewise",
+      "atlas_kc_id": "u_calc.u05.t02.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3061
+    },
+    {
+      "level_no": 181,
+      "code": "D4-181",
+      "domain_id": "D4",
+      "title_zh": "绝对值与分段函数定积分 · max/min 函数分段定积分",
+      "title_en": "Absolute Value & Piecewise Integrals: Max/Min Function Integral",
+      "generator_id": "def_abs_piecewise",
+      "atlas_kc_id": "u_calc.u05.t02.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3078
+    },
+    {
+      "level_no": 182,
+      "code": "D4-182",
+      "domain_id": "D4",
+      "title_zh": "绝对值与分段函数定积分 · 含取整函数 [x] 定积分",
+      "title_en": "Absolute Value & Piecewise Integrals: Floor Function [x] Integral",
+      "generator_id": "def_abs_piecewise",
+      "atlas_kc_id": "u_calc.u05.t02.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3095
+    },
+    {
+      "level_no": 183,
+      "code": "D4-183",
+      "domain_id": "D4",
+      "title_zh": "绝对值与分段函数定积分 · 指数绝对值 |e^x - 1| 定积分",
+      "title_en": "Absolute Value & Piecewise Integrals: Exp Abs |e^x-1| Integral",
+      "generator_id": "def_abs_piecewise",
+      "atlas_kc_id": "u_calc.u05.t02.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3112
+    },
+    {
+      "level_no": 184,
+      "code": "D4-184",
+      "domain_id": "D4",
+      "title_zh": "绝对值与分段函数定积分 · 分段绝对值定积分综合",
+      "title_en": "Absolute Value & Piecewise Integrals: Piecewise & Abs Mastery",
+      "generator_id": "def_abs_piecewise",
+      "atlas_kc_id": "u_calc.u05.t02.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3129
+    },
+    {
+      "level_no": 185,
+      "code": "D4-185",
+      "domain_id": "D4",
+      "title_zh": "反常积分（无穷限与瑕积分）求值 · 无穷限幂次 1/(x+a)^p (p>1)",
+      "title_en": "Improper & Singular Integrals: Infinite Power 1/(x+a)^p",
+      "generator_id": "improper_converge_eval",
+      "atlas_kc_id": "u_calc.u05.t10.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3146
+    },
+    {
+      "level_no": 186,
+      "code": "D4-186",
+      "domain_id": "D4",
+      "title_zh": "反常积分（无穷限与瑕积分）求值 · 无穷限指数 e^{-kx} dx",
+      "title_en": "Improper & Singular Integrals: Infinite Exp e^(-kx)",
+      "generator_id": "improper_converge_eval",
+      "atlas_kc_id": "u_calc.u05.t10.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3163
+    },
+    {
+      "level_no": 187,
+      "code": "D4-187",
+      "domain_id": "D4",
+      "title_zh": "反常积分（无穷限与瑕积分）求值 · 无穷限反正切 1/(x^2+a^2)",
+      "title_en": "Improper & Singular Integrals: Infinite Arctan 1/(x^2+a^2)",
+      "generator_id": "improper_converge_eval",
+      "atlas_kc_id": "u_calc.u05.t10.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3180
+    },
+    {
+      "level_no": 188,
+      "code": "D4-188",
+      "domain_id": "D4",
+      "title_zh": "反常积分（无穷限与瑕积分）求值 · 无穷限分部积分 x e^{-kx}",
+      "title_en": "Improper & Singular Integrals: Infinite IBP x e^(-kx)",
+      "generator_id": "improper_converge_eval",
+      "atlas_kc_id": "u_calc.u05.t10.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3197
+    },
+    {
+      "level_no": 189,
+      "code": "D4-189",
+      "domain_id": "D4",
+      "title_zh": "反常积分（无穷限与瑕积分）求值 · 左端点瑕积分 1/sqrt(x-a)",
+      "title_en": "Improper & Singular Integrals: Left Endpoint Singularity",
+      "generator_id": "improper_converge_eval",
+      "atlas_kc_id": "u_calc.u05.t10.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3214
+    },
+    {
+      "level_no": 190,
+      "code": "D4-190",
+      "domain_id": "D4",
+      "title_zh": "反常积分（无穷限与瑕积分）求值 · 右端点瑕积分 1/(b-x)^p",
+      "title_en": "Improper & Singular Integrals: Right Endpoint Singularity",
+      "generator_id": "improper_converge_eval",
+      "atlas_kc_id": "u_calc.u05.t10.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3231
+    },
+    {
+      "level_no": 191,
+      "code": "D4-191",
+      "domain_id": "D4",
+      "title_zh": "反常积分（无穷限与瑕积分）求值 · 可拆奇点收敛瑕积分",
+      "title_en": "Improper & Singular Integrals: Split Interior Singularity",
+      "generator_id": "improper_converge_eval",
+      "atlas_kc_id": "u_calc.u05.t10.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3248
+    },
+    {
+      "level_no": 192,
+      "code": "D4-192",
+      "domain_id": "D4",
+      "title_zh": "反常积分（无穷限与瑕积分）求值 · 双侧无穷限反常积分综合",
+      "title_en": "Improper & Singular Integrals: Two-Sided Improper Mastery",
+      "generator_id": "improper_converge_eval",
+      "atlas_kc_id": "u_calc.u05.t10.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3265
+    },
+    {
+      "level_no": 193,
+      "code": "D5-193",
+      "domain_id": "D5",
+      "title_zh": "多元复合函数一阶/二阶偏导数 · 显式二元函数一阶偏导值",
+      "title_en": "Multivariable Chain Rule & Partials: Explicit 1st Partial Value",
+      "generator_id": "mv_chain_partial",
+      "atlas_kc_id": "u_calc.u09.t06.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3282
+    },
+    {
+      "level_no": 194,
+      "code": "D5-194",
+      "domain_id": "D5",
+      "title_zh": "多元复合函数一阶/二阶偏导数 · 显式二元函数混合二阶偏导",
+      "title_en": "Multivariable Chain Rule & Partials: Mixed 2nd Partial Value",
+      "generator_id": "mv_chain_partial",
+      "atlas_kc_id": "u_calc.u09.t06.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3299
+    },
+    {
+      "level_no": 195,
+      "code": "D5-195",
+      "domain_id": "D5",
+      "title_zh": "多元复合函数一阶/二阶偏导数 · 复合函数 z=f(ax+by,cx+dy) 链式",
+      "title_en": "Multivariable Chain Rule & Partials: Linear Composite Chain Rule",
+      "generator_id": "mv_chain_partial",
+      "atlas_kc_id": "u_calc.u09.t06.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3316
+    },
+    {
+      "level_no": 196,
+      "code": "D5-196",
+      "domain_id": "D5",
+      "title_zh": "多元复合函数一阶/二阶偏导数 · 极坐标变换下偏导值计算",
+      "title_en": "Multivariable Chain Rule & Partials: Polar Transform Partials",
+      "generator_id": "mv_chain_partial",
+      "atlas_kc_id": "u_calc.u09.t06.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3333
+    },
+    {
+      "level_no": 197,
+      "code": "D5-197",
+      "domain_id": "D5",
+      "title_zh": "多元复合函数一阶/二阶偏导数 · 抽象二元复合一阶偏导表达式",
+      "title_en": "Multivariable Chain Rule & Partials: Abstract Composite 1st Partial",
+      "generator_id": "mv_chain_partial",
+      "atlas_kc_id": "u_calc.u09.t06.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3350
+    },
+    {
+      "level_no": 198,
+      "code": "D5-198",
+      "domain_id": "D5",
+      "title_zh": "多元复合函数一阶/二阶偏导数 · 抽象二元复合二阶偏导表达式",
+      "title_en": "Multivariable Chain Rule & Partials: Abstract Composite 2nd Partial",
+      "generator_id": "mv_chain_partial",
+      "atlas_kc_id": "u_calc.u09.t06.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3367
+    },
+    {
+      "level_no": 199,
+      "code": "D5-199",
+      "domain_id": "D5",
+      "title_zh": "多元复合函数一阶/二阶偏导数 · 隐函数偏导 ∂z/∂x 定点求值",
+      "title_en": "Multivariable Chain Rule & Partials: Implicit Partial dz/dx Value",
+      "generator_id": "mv_chain_partial",
+      "atlas_kc_id": "u_calc.u09.t06.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3384
+    },
+    {
+      "level_no": 200,
+      "code": "D5-200",
+      "domain_id": "D5",
+      "title_zh": "多元复合函数一阶/二阶偏导数 · 多元复合求偏导综合",
+      "title_en": "Multivariable Chain Rule & Partials: Multivariable Chain Mastery",
+      "generator_id": "mv_chain_partial",
+      "atlas_kc_id": "u_calc.u09.t06.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3401
+    },
+    {
+      "level_no": 201,
+      "code": "D5-201",
+      "domain_id": "D5",
+      "title_zh": "二重积分直角/极坐标计算与换序 · 矩形域可分离二重积分",
+      "title_en": "Double Integrals: Cartesian & Polar: Separable Rectangular Region",
+      "generator_id": "mv_double_int_swap_polar",
+      "atlas_kc_id": "u_calc.u10.t03.s4",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3418
+    },
+    {
+      "level_no": 202,
+      "code": "D5-202",
+      "domain_id": "D5",
+      "title_zh": "二重积分直角/极坐标计算与换序 · 三角形区域先 y 后 x 积分",
+      "title_en": "Double Integrals: Cartesian & Polar: Triangular Region Double Int",
+      "generator_id": "mv_double_int_swap_polar",
+      "atlas_kc_id": "u_calc.u10.t03.s4",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3435
+    },
+    {
+      "level_no": 203,
+      "code": "D5-203",
+      "domain_id": "D5",
+      "title_zh": "二重积分直角/极坐标计算与换序 · 抛物线与直线围成区域积分",
+      "title_en": "Double Integrals: Cartesian & Polar: Parabolic Bounded Region",
+      "generator_id": "mv_double_int_swap_polar",
+      "atlas_kc_id": "u_calc.u10.t03.s4",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3452
+    },
+    {
+      "level_no": 204,
+      "code": "D5-204",
+      "domain_id": "D5",
+      "title_zh": "二重积分直角/极坐标计算与换序 · 极坐标圆盘 x^2+y^2 <= R^2",
+      "title_en": "Double Integrals: Cartesian & Polar: Polar Disk x^2+y^2<=R^2",
+      "generator_id": "mv_double_int_swap_polar",
+      "atlas_kc_id": "u_calc.u10.t03.s4",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3469
+    },
+    {
+      "level_no": 205,
+      "code": "D5-205",
+      "domain_id": "D5",
+      "title_zh": "二重积分直角/极坐标计算与换序 · 扇形/圆环极坐标二重积分",
+      "title_en": "Double Integrals: Cartesian & Polar: Annulus Polar Double Int",
+      "generator_id": "mv_double_int_swap_polar",
+      "atlas_kc_id": "u_calc.u10.t03.s4",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3486
+    },
+    {
+      "level_no": 206,
+      "code": "D5-206",
+      "domain_id": "D5",
+      "title_zh": "二重积分直角/极坐标计算与换序 · 偏心圆 r=2a cos θ 极坐标积分",
+      "title_en": "Double Integrals: Cartesian & Polar: Shifted Circle r=2a cos(t)",
+      "generator_id": "mv_double_int_swap_polar",
+      "atlas_kc_id": "u_calc.u10.t03.s4",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3503
+    },
+    {
+      "level_no": 207,
+      "code": "D5-207",
+      "domain_id": "D5",
+      "title_zh": "二重积分直角/极坐标计算与换序 · 对称性奇零偶倍二重积分",
+      "title_en": "Double Integrals: Cartesian & Polar: Symmetry Double Integral",
+      "generator_id": "mv_double_int_swap_polar",
+      "atlas_kc_id": "u_calc.u10.t03.s4",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3520
+    },
+    {
+      "level_no": 208,
+      "code": "D5-208",
+      "domain_id": "D5",
+      "title_zh": "二重积分直角/极坐标计算与换序 · 极坐标直角转换综合",
+      "title_en": "Double Integrals: Cartesian & Polar: Double Integral Mastery",
+      "generator_id": "mv_double_int_swap_polar",
+      "atlas_kc_id": "u_calc.u10.t03.s4",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3537
+    },
+    {
+      "level_no": 209,
+      "code": "D5-209",
+      "domain_id": "D5",
+      "title_zh": "一阶线性微分方程标准求解 · 常系数一阶齐次 y'+ay=0",
+      "title_en": "First-Order Linear ODEs: Constant Homog y'+ay=0",
+      "generator_id": "ode_first_linear_bernoulli",
+      "atlas_kc_id": "u_calc.u07.t04.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3554
+    },
+    {
+      "level_no": 210,
+      "code": "D5-210",
+      "domain_id": "D5",
+      "title_zh": "一阶线性微分方程标准求解 · 常系数一阶非齐次（多项式右端）",
+      "title_en": "First-Order Linear ODEs: Constant Nonhomog Linear ODE",
+      "generator_id": "ode_first_linear_bernoulli",
+      "atlas_kc_id": "u_calc.u07.t04.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3571
+    },
+    {
+      "level_no": 211,
+      "code": "D5-211",
+      "domain_id": "D5",
+      "title_zh": "一阶线性微分方程标准求解 · 变系数一阶线性 y'+(k/x)y=ax^m",
+      "title_en": "First-Order Linear ODEs: Variable Coeff y'+(k/x)y=ax^m",
+      "generator_id": "ode_first_linear_bernoulli",
+      "atlas_kc_id": "u_calc.u07.t04.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3588
+    },
+    {
+      "level_no": 212,
+      "code": "D5-212",
+      "domain_id": "D5",
+      "title_zh": "一阶线性微分方程标准求解 · 一阶线性初值问题特解",
+      "title_en": "First-Order Linear ODEs: First-Order IVP Particular",
+      "generator_id": "ode_first_linear_bernoulli",
+      "atlas_kc_id": "u_calc.u07.t04.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3605
+    },
+    {
+      "level_no": 213,
+      "code": "D5-213",
+      "domain_id": "D5",
+      "title_zh": "伯努利微分方程化归求解 · n=2 伯努利方程标准化归",
+      "title_en": "Bernoulli Differential Equations: Bernoulli n=2 Standard",
+      "generator_id": "ode_first_linear_bernoulli",
+      "atlas_kc_id": "u_calc.u07.t05.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "canonical_seed": 3622
+    },
+    {
+      "level_no": 214,
+      "code": "D5-214",
+      "domain_id": "D5",
+      "title_zh": "伯努利微分方程化归求解 · n=3 伯努利方程通解",
+      "title_en": "Bernoulli Differential Equations: Bernoulli n=3 General Sol",
+      "generator_id": "ode_first_linear_bernoulli",
+      "atlas_kc_id": "u_calc.u07.t05.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "canonical_seed": 3639
+    },
+    {
+      "level_no": 215,
+      "code": "D5-215",
+      "domain_id": "D5",
+      "title_zh": "伯努利微分方程化归求解 · 含 x^{-1} 伯努利方程",
+      "title_en": "Bernoulli Differential Equations: Bernoulli with 1/x Term",
+      "generator_id": "ode_first_linear_bernoulli",
+      "atlas_kc_id": "u_calc.u07.t05.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "canonical_seed": 3656
+    },
+    {
+      "level_no": 216,
+      "code": "D5-216",
+      "domain_id": "D5",
+      "title_zh": "伯努利微分方程化归求解 · 伯努利方程初值特解",
+      "title_en": "Bernoulli Differential Equations: Bernoulli IVP Particular",
+      "generator_id": "ode_first_linear_bernoulli",
+      "atlas_kc_id": "u_calc.u07.t05.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "canonical_seed": 3673
+    },
+    {
+      "level_no": 217,
+      "code": "D5-217",
+      "domain_id": "D5",
+      "title_zh": "二阶常系数线性微分方程 · 相异实特征根齐次通解",
+      "title_en": "2nd-Order Constant-Coeff ODEs: Distinct Real Roots Homog",
+      "generator_id": "ode_second_const_coeff",
+      "atlas_kc_id": "u_calc.u07.t09.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3690
+    },
+    {
+      "level_no": 218,
+      "code": "D5-218",
+      "domain_id": "D5",
+      "title_zh": "二阶常系数线性微分方程 · 重实特征根齐次通解",
+      "title_en": "2nd-Order Constant-Coeff ODEs: Repeated Real Root Homog",
+      "generator_id": "ode_second_const_coeff",
+      "atlas_kc_id": "u_calc.u07.t09.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3707
+    },
+    {
+      "level_no": 219,
+      "code": "D5-219",
+      "domain_id": "D5",
+      "title_zh": "二阶常系数线性微分方程 · 共轭复特征根齐次通解",
+      "title_en": "2nd-Order Constant-Coeff ODEs: Complex Conjugate Roots Homog",
+      "generator_id": "ode_second_const_coeff",
+      "atlas_kc_id": "u_calc.u07.t09.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3724
+    },
+    {
+      "level_no": 220,
+      "code": "D5-220",
+      "domain_id": "D5",
+      "title_zh": "二阶常系数线性微分方程 · 右端为指数 e^{kx} 非重根特解",
+      "title_en": "2nd-Order Constant-Coeff ODEs: Exp RHS Non-Resonant",
+      "generator_id": "ode_second_const_coeff",
+      "atlas_kc_id": "u_calc.u07.t09.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3741
+    },
+    {
+      "level_no": 221,
+      "code": "D5-221",
+      "domain_id": "D5",
+      "title_zh": "二阶常系数线性微分方程 · 右端 e^{kx} 撞特征根特解",
+      "title_en": "2nd-Order Constant-Coeff ODEs: Exp RHS Resonant Root",
+      "generator_id": "ode_second_const_coeff",
+      "atlas_kc_id": "u_calc.u07.t09.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3758
+    },
+    {
+      "level_no": 222,
+      "code": "D5-222",
+      "domain_id": "D5",
+      "title_zh": "二阶常系数线性微分方程 · 右端一次多项式非齐次通解",
+      "title_en": "2nd-Order Constant-Coeff ODEs: Linear Poly RHS ODE",
+      "generator_id": "ode_second_const_coeff",
+      "atlas_kc_id": "u_calc.u07.t09.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3775
+    },
+    {
+      "level_no": 223,
+      "code": "D5-223",
+      "domain_id": "D5",
+      "title_zh": "二阶常系数线性微分方程 · 右端三角 sin/cos 非齐次特解",
+      "title_en": "2nd-Order Constant-Coeff ODEs: Trig RHS Particular Sol",
+      "generator_id": "ode_second_const_coeff",
+      "atlas_kc_id": "u_calc.u07.t09.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3792
+    },
+    {
+      "level_no": 224,
+      "code": "D5-224",
+      "domain_id": "D5",
+      "title_zh": "二阶常系数线性微分方程 · 二阶非齐次初值问题综合",
+      "title_en": "2nd-Order Constant-Coeff ODEs: 2nd-Order IVP Synthesis",
+      "generator_id": "ode_second_const_coeff",
+      "atlas_kc_id": "u_calc.u07.t09.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3809
+    },
+    {
+      "level_no": 225,
+      "code": "D6-225",
+      "domain_id": "D6",
+      "title_zh": "结构化行列式（爪形/行和相等）计算 · 三阶数字行列式基础",
+      "title_en": "Structured Determinants (Arrowhead/Row-Sum): 3x3 Numeric Determinant",
+      "generator_id": "la_structured_det",
+      "atlas_kc_id": "u_linalg.u01.t08.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3826
+    },
+    {
+      "level_no": 226,
+      "code": "D6-226",
+      "domain_id": "D6",
+      "title_zh": "结构化行列式（爪形/行和相等）计算 · 三阶行和相等行列式",
+      "title_en": "Structured Determinants (Arrowhead/Row-Sum): 3x3 Equal Row-Sum Det",
+      "generator_id": "la_structured_det",
+      "atlas_kc_id": "u_linalg.u01.t08.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3843
+    },
+    {
+      "level_no": 227,
+      "code": "D6-227",
+      "domain_id": "D6",
+      "title_zh": "结构化行列式（爪形/行和相等）计算 · 三阶爪形（箭形）行列式",
+      "title_en": "Structured Determinants (Arrowhead/Row-Sum): 3x3 Arrowhead Determinant",
+      "generator_id": "la_structured_det",
+      "atlas_kc_id": "u_linalg.u01.t08.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3860
+    },
+    {
+      "level_no": 228,
+      "code": "D6-228",
+      "domain_id": "D6",
+      "title_zh": "结构化行列式（爪形/行和相等）计算 · 四阶行和相等行列式",
+      "title_en": "Structured Determinants (Arrowhead/Row-Sum): 4x4 Equal Row-Sum Det",
+      "generator_id": "la_structured_det",
+      "atlas_kc_id": "u_linalg.u01.t08.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3877
+    },
+    {
+      "level_no": 229,
+      "code": "D6-229",
+      "domain_id": "D6",
+      "title_zh": "结构化行列式（爪形/行和相等）计算 · 四阶爪形（箭形）行列式",
+      "title_en": "Structured Determinants (Arrowhead/Row-Sum): 4x4 Arrowhead Determinant",
+      "generator_id": "la_structured_det",
+      "atlas_kc_id": "u_linalg.u01.t08.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3894
+    },
+    {
+      "level_no": 230,
+      "code": "D6-230",
+      "domain_id": "D6",
+      "title_zh": "结构化行列式（爪形/行和相等）计算 · 三对角/上三角带扰动行列式",
+      "title_en": "Structured Determinants (Arrowhead/Row-Sum): Triangular Perturbed Det",
+      "generator_id": "la_structured_det",
+      "atlas_kc_id": "u_linalg.u01.t08.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3911
+    },
+    {
+      "level_no": 231,
+      "code": "D6-231",
+      "domain_id": "D6",
+      "title_zh": "结构化行列式（爪形/行和相等）计算 · 范德蒙德型 3阶/4阶行列式",
+      "title_en": "Structured Determinants (Arrowhead/Row-Sum): Vandermonde 3x3/4x4 Det",
+      "generator_id": "la_structured_det",
+      "atlas_kc_id": "u_linalg.u01.t08.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3928
+    },
+    {
+      "level_no": 232,
+      "code": "D6-232",
+      "domain_id": "D6",
+      "title_zh": "结构化行列式（爪形/行和相等）计算 · 分块矩阵行列式 |A||B|",
+      "title_en": "Structured Determinants (Arrowhead/Row-Sum): Block Matrix Determinant",
+      "generator_id": "la_structured_det",
+      "atlas_kc_id": "u_linalg.u01.t08.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3945
+    },
+    {
+      "level_no": 233,
+      "code": "D6-233",
+      "domain_id": "D6",
+      "title_zh": "结构化行列式（爪形/行和相等）计算 · 含参 3阶行列式求值",
+      "title_en": "Structured Determinants (Arrowhead/Row-Sum): Parametric 3x3 Det",
+      "generator_id": "la_structured_det",
+      "atlas_kc_id": "u_linalg.u01.t08.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3962
+    },
+    {
+      "level_no": 234,
+      "code": "D6-234",
+      "domain_id": "D6",
+      "title_zh": "结构化行列式（爪形/行和相等）计算 · 高阶结构化行列式综合",
+      "title_en": "Structured Determinants (Arrowhead/Row-Sum): Structured Det Mastery",
+      "generator_id": "la_structured_det",
+      "atlas_kc_id": "u_linalg.u01.t08.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3979
+    },
+    {
+      "level_no": 235,
+      "code": "D6-235",
+      "domain_id": "D6",
+      "title_zh": "伴随矩阵、逆矩阵与分块矩阵求逆 · 二阶矩阵逆矩阵 A^{-1}",
+      "title_en": "Adjugate, Inverse & Block Matrix Inverse: 2x2 Matrix Inverse",
+      "generator_id": "la_block_adj_inv",
+      "atlas_kc_id": "u_linalg.u02.t07.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 3996
+    },
+    {
+      "level_no": 236,
+      "code": "D6-236",
+      "domain_id": "D6",
+      "title_zh": "伴随矩阵、逆矩阵与分块矩阵求逆 · 二阶伴随矩阵 A^*",
+      "title_en": "Adjugate, Inverse & Block Matrix Inverse: 2x2 Adjugate Matrix",
+      "generator_id": "la_block_adj_inv",
+      "atlas_kc_id": "u_linalg.u02.t07.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4013
+    },
+    {
+      "level_no": 237,
+      "code": "D6-237",
+      "domain_id": "D6",
+      "title_zh": "伴随矩阵、逆矩阵与分块矩阵求逆 · 三阶上/下三角阵求逆",
+      "title_en": "Adjugate, Inverse & Block Matrix Inverse: 3x3 Triangular Inverse",
+      "generator_id": "la_block_adj_inv",
+      "atlas_kc_id": "u_linalg.u02.t07.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4030
+    },
+    {
+      "level_no": 238,
+      "code": "D6-238",
+      "domain_id": "D6",
+      "title_zh": "伴随矩阵、逆矩阵与分块矩阵求逆 · 初等行变换求三阶逆矩阵",
+      "title_en": "Adjugate, Inverse & Block Matrix Inverse: 3x3 Elementary Row Inverse",
+      "generator_id": "la_block_adj_inv",
+      "atlas_kc_id": "u_linalg.u02.t07.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4047
+    },
+    {
+      "level_no": 239,
+      "code": "D6-239",
+      "domain_id": "D6",
+      "title_zh": "伴随矩阵、逆矩阵与分块矩阵求逆 · 利用伴随矩阵公式求三阶逆",
+      "title_en": "Adjugate, Inverse & Block Matrix Inverse: 3x3 Adjugate Formula Inverse",
+      "generator_id": "la_block_adj_inv",
+      "atlas_kc_id": "u_linalg.u02.t07.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4064
+    },
+    {
+      "level_no": 240,
+      "code": "D6-240",
+      "domain_id": "D6",
+      "title_zh": "伴随矩阵、逆矩阵与分块矩阵求逆 · 分块对角阵求逆 diag(A,B)",
+      "title_en": "Adjugate, Inverse & Block Matrix Inverse: Block Diagonal Inverse",
+      "generator_id": "la_block_adj_inv",
+      "atlas_kc_id": "u_linalg.u02.t07.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4081
+    },
+    {
+      "level_no": 241,
+      "code": "D6-241",
+      "domain_id": "D6",
+      "title_zh": "伴随矩阵、逆矩阵与分块矩阵求逆 · 分块副对角阵求逆",
+      "title_en": "Adjugate, Inverse & Block Matrix Inverse: Anti-Diagonal Block Inverse",
+      "generator_id": "la_block_adj_inv",
+      "atlas_kc_id": "u_linalg.u02.t07.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4098
+    },
+    {
+      "level_no": 242,
+      "code": "D6-242",
+      "domain_id": "D6",
+      "title_zh": "伴随矩阵、逆矩阵与分块矩阵求逆 · 矩阵方程 AX=B 求解",
+      "title_en": "Adjugate, Inverse & Block Matrix Inverse: Matrix Equation AX=B",
+      "generator_id": "la_block_adj_inv",
+      "atlas_kc_id": "u_linalg.u02.t07.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4115
+    },
+    {
+      "level_no": 243,
+      "code": "D6-243",
+      "domain_id": "D6",
+      "title_zh": "伴随矩阵、逆矩阵与分块矩阵求逆 · 伴随矩阵行列式与缩放 |kA^*|",
+      "title_en": "Adjugate, Inverse & Block Matrix Inverse: Scaled Adjugate |kA^*|",
+      "generator_id": "la_block_adj_inv",
+      "atlas_kc_id": "u_linalg.u02.t07.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4132
+    },
+    {
+      "level_no": 244,
+      "code": "D6-244",
+      "domain_id": "D6",
+      "title_zh": "伴随矩阵、逆矩阵与分块矩阵求逆 · 分块与伴随逆综合",
+      "title_en": "Adjugate, Inverse & Block Matrix Inverse: Block & Adjugate Mastery",
+      "generator_id": "la_block_adj_inv",
+      "atlas_kc_id": "u_linalg.u02.t07.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4149
+    },
+    {
+      "level_no": 245,
+      "code": "D6-245",
+      "domain_id": "D6",
+      "title_zh": "含参线性方程组解的判定与通解 · 3阶齐次方程组基础解系",
+      "title_en": "Parametric Linear Systems & Solutions: 3x3 Homog Fundamental Sol",
+      "generator_id": "la_param_linear_sys",
+      "atlas_kc_id": "u_linalg.u05.t07.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4166
+    },
+    {
+      "level_no": 246,
+      "code": "D6-246",
+      "domain_id": "D6",
+      "title_zh": "含参线性方程组解的判定与通解 · 含单参数齐次阵非零解判定",
+      "title_en": "Parametric Linear Systems & Solutions: Param Homog Nonzero Sol",
+      "generator_id": "la_param_linear_sys",
+      "atlas_kc_id": "u_linalg.u05.t07.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4183
+    },
+    {
+      "level_no": 247,
+      "code": "D6-247",
+      "domain_id": "D6",
+      "title_zh": "含参线性方程组解的判定与通解 · 非齐次唯一解求解",
+      "title_en": "Parametric Linear Systems & Solutions: Unique Nonhomog Solution",
+      "generator_id": "la_param_linear_sys",
+      "atlas_kc_id": "u_linalg.u05.t07.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4200
+    },
+    {
+      "level_no": 248,
+      "code": "D6-248",
+      "domain_id": "D6",
+      "title_zh": "含参线性方程组解的判定与通解 · 无穷多解通解（特解+齐通）",
+      "title_en": "Parametric Linear Systems & Solutions: Infinite Sol General Form",
+      "generator_id": "la_param_linear_sys",
+      "atlas_kc_id": "u_linalg.u05.t07.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4217
+    },
+    {
+      "level_no": 249,
+      "code": "D6-249",
+      "domain_id": "D6",
+      "title_zh": "含参线性方程组解的判定与通解 · 含单参数非齐次无解判定",
+      "title_en": "Parametric Linear Systems & Solutions: Parametric Inconsistency",
+      "generator_id": "la_param_linear_sys",
+      "atlas_kc_id": "u_linalg.u05.t07.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4234
+    },
+    {
+      "level_no": 250,
+      "code": "D6-250",
+      "domain_id": "D6",
+      "title_zh": "含参线性方程组解的判定与通解 · 含参数矩阵秩 r(A) 计算",
+      "title_en": "Parametric Linear Systems & Solutions: Parametric Matrix Rank",
+      "generator_id": "la_param_linear_sys",
+      "atlas_kc_id": "u_linalg.u05.t07.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4251
+    },
+    {
+      "level_no": 251,
+      "code": "D6-251",
+      "domain_id": "D6",
+      "title_zh": "含参线性方程组解的判定与通解 · 双参数 (a,b) 无解/无穷解临界",
+      "title_en": "Parametric Linear Systems & Solutions: Two-Param (a,b) Criticals",
+      "generator_id": "la_param_linear_sys",
+      "atlas_kc_id": "u_linalg.u05.t07.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4268
+    },
+    {
+      "level_no": 252,
+      "code": "D6-252",
+      "domain_id": "D6",
+      "title_zh": "含参线性方程组解的判定与通解 · 线性表出系数向量求解",
+      "title_en": "Parametric Linear Systems & Solutions: Linear Combination Coeffs",
+      "generator_id": "la_param_linear_sys",
+      "atlas_kc_id": "u_linalg.u05.t07.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4285
+    },
+    {
+      "level_no": 253,
+      "code": "D6-253",
+      "domain_id": "D6",
+      "title_zh": "含参线性方程组解的判定与通解 · 解空间维数 n - r(A) 计算",
+      "title_en": "Parametric Linear Systems & Solutions: Solution Space Dimension",
+      "generator_id": "la_param_linear_sys",
+      "atlas_kc_id": "u_linalg.u05.t07.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4302
+    },
+    {
+      "level_no": 254,
+      "code": "D6-254",
+      "domain_id": "D6",
+      "title_zh": "含参线性方程组解的判定与通解 · 含参线性方程组综合",
+      "title_en": "Parametric Linear Systems & Solutions: Parametric System Mastery",
+      "generator_id": "la_param_linear_sys",
+      "atlas_kc_id": "u_linalg.u05.t07.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4319
+    },
+    {
+      "level_no": 255,
+      "code": "D6-255",
+      "domain_id": "D6",
+      "title_zh": "特征值与实对称矩阵正交对角化 · 二阶矩阵特征值多重集",
+      "title_en": "Eigenvalues & Symmetric Orthogonal Diag: 2x2 Eigenvalue Multiset",
+      "generator_id": "la_sym_eigen_orthog",
+      "atlas_kc_id": "u_linalg.u07.t10.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4336
+    },
+    {
+      "level_no": 256,
+      "code": "D6-256",
+      "domain_id": "D6",
+      "title_zh": "特征值与实对称矩阵正交对角化 · 二阶实对称矩阵特征向量",
+      "title_en": "Eigenvalues & Symmetric Orthogonal Diag: 2x2 Symmetric Eigenvectors",
+      "generator_id": "la_sym_eigen_orthog",
+      "atlas_kc_id": "u_linalg.u07.t10.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4353
+    },
+    {
+      "level_no": 257,
+      "code": "D6-257",
+      "domain_id": "D6",
+      "title_zh": "特征值与实对称矩阵正交对角化 · 三阶三角阵特征值多重集",
+      "title_en": "Eigenvalues & Symmetric Orthogonal Diag: 3x3 Triangular Eigenvalues",
+      "generator_id": "la_sym_eigen_orthog",
+      "atlas_kc_id": "u_linalg.u07.t10.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4370
+    },
+    {
+      "level_no": 258,
+      "code": "D6-258",
+      "domain_id": "D6",
+      "title_zh": "特征值与实对称矩阵正交对角化 · 三阶实对称阵特征值（含重根）",
+      "title_en": "Eigenvalues & Symmetric Orthogonal Diag: 3x3 Symmetric Repeated Eigs",
+      "generator_id": "la_sym_eigen_orthog",
+      "atlas_kc_id": "u_linalg.u07.t10.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4387
+    },
+    {
+      "level_no": 259,
+      "code": "D6-259",
+      "domain_id": "D6",
+      "title_zh": "特征值与实对称矩阵正交对角化 · 特征值与迹/行列式反推参数",
+      "title_en": "Eigenvalues & Symmetric Orthogonal Diag: Trace/Det Param Recovery",
+      "generator_id": "la_sym_eigen_orthog",
+      "atlas_kc_id": "u_linalg.u07.t10.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4404
+    },
+    {
+      "level_no": 260,
+      "code": "D6-260",
+      "domain_id": "D6",
+      "title_zh": "特征值与实对称矩阵正交对角化 · 矩阵多项式 f(A) 特征值计算",
+      "title_en": "Eigenvalues & Symmetric Orthogonal Diag: Matrix Poly f(A) Eigenvalues",
+      "generator_id": "la_sym_eigen_orthog",
+      "atlas_kc_id": "u_linalg.u07.t10.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4421
+    },
+    {
+      "level_no": 261,
+      "code": "D6-261",
+      "domain_id": "D6",
+      "title_zh": "特征值与实对称矩阵正交对角化 · 实对称阵正交矩阵 Q 构造",
+      "title_en": "Eigenvalues & Symmetric Orthogonal Diag: Orthogonal Matrix Q Build",
+      "generator_id": "la_sym_eigen_orthog",
+      "atlas_kc_id": "u_linalg.u07.t10.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4438
+    },
+    {
+      "level_no": 262,
+      "code": "D6-262",
+      "domain_id": "D6",
+      "title_zh": "特征值与实对称矩阵正交对角化 · 二次型矩阵与正惯性指数",
+      "title_en": "Eigenvalues & Symmetric Orthogonal Diag: Quadratic Form Positive Index",
+      "generator_id": "la_sym_eigen_orthog",
+      "atlas_kc_id": "u_linalg.u07.t10.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4455
+    },
+    {
+      "level_no": 263,
+      "code": "D6-263",
+      "domain_id": "D6",
+      "title_zh": "特征值与实对称矩阵正交对角化 · 正定矩阵参数阈值判定",
+      "title_en": "Eigenvalues & Symmetric Orthogonal Diag: Positive Definite Threshold",
+      "generator_id": "la_sym_eigen_orthog",
+      "atlas_kc_id": "u_linalg.u07.t10.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4472
+    },
+    {
+      "level_no": 264,
+      "code": "D6-264",
+      "domain_id": "D6",
+      "title_zh": "特征值与实对称矩阵正交对角化 · 实对称正交对角化综合",
+      "title_en": "Eigenvalues & Symmetric Orthogonal Diag: Orthogonal Diag Mastery",
+      "generator_id": "la_sym_eigen_orthog",
+      "atlas_kc_id": "u_linalg.u07.t10.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "canonical_seed": 4489
+    },
+    {
+      "level_no": 265,
+      "code": "D7-265",
+      "domain_id": "D7",
+      "title_zh": "常用分布数字特征 E(X) 与 D(X) · 0-1 分布与二项分布期望方差",
+      "title_en": "Common Distributions: Mean & Variance: Bernoulli & Binomial Moments",
+      "generator_id": "prob_common_moments",
+      "atlas_kc_id": "u_prob.u05.t04.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4506
+    },
+    {
+      "level_no": 266,
+      "code": "D7-266",
+      "domain_id": "D7",
+      "title_zh": "常用分布数字特征 E(X) 与 D(X) · 泊松分布 E(X^2) 计算",
+      "title_en": "Common Distributions: Mean & Variance: Poisson E(X^2) Calculation",
+      "generator_id": "prob_common_moments",
+      "atlas_kc_id": "u_prob.u05.t04.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4523
+    },
+    {
+      "level_no": 267,
+      "code": "D7-267",
+      "domain_id": "D7",
+      "title_zh": "常用分布数字特征 E(X) 与 D(X) · 几何分布期望与方差",
+      "title_en": "Common Distributions: Mean & Variance: Geometric Mean & Variance",
+      "generator_id": "prob_common_moments",
+      "atlas_kc_id": "u_prob.u05.t04.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4540
+    },
+    {
+      "level_no": 268,
+      "code": "D7-268",
+      "domain_id": "D7",
+      "title_zh": "常用分布数字特征 E(X) 与 D(X) · 均匀分布 U(a,b) 数字特征",
+      "title_en": "Common Distributions: Mean & Variance: Uniform U(a,b) Moments",
+      "generator_id": "prob_common_moments",
+      "atlas_kc_id": "u_prob.u05.t04.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4557
+    },
+    {
+      "level_no": 269,
+      "code": "D7-269",
+      "domain_id": "D7",
+      "title_zh": "常用分布数字特征 E(X) 与 D(X) · 指数分布 E(X) 与 E(X^2)",
+      "title_en": "Common Distributions: Mean & Variance: Exponential E(X) & E(X^2)",
+      "generator_id": "prob_common_moments",
+      "atlas_kc_id": "u_prob.u05.t04.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4574
+    },
+    {
+      "level_no": 270,
+      "code": "D7-270",
+      "domain_id": "D7",
+      "title_zh": "常用分布数字特征 E(X) 与 D(X) · 正态分布线性变换期望方差",
+      "title_en": "Common Distributions: Mean & Variance: Normal Linear Transform",
+      "generator_id": "prob_common_moments",
+      "atlas_kc_id": "u_prob.u05.t04.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4591
+    },
+    {
+      "level_no": 271,
+      "code": "D7-271",
+      "domain_id": "D7",
+      "title_zh": "常用分布数字特征 E(X) 与 D(X) · 随机变量线性组合方差 D(aX+b)",
+      "title_en": "Common Distributions: Mean & Variance: Variance Scaling D(aX+b)",
+      "generator_id": "prob_common_moments",
+      "atlas_kc_id": "u_prob.u05.t04.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4608
+    },
+    {
+      "level_no": 272,
+      "code": "D7-272",
+      "domain_id": "D7",
+      "title_zh": "常用分布数字特征 E(X) 与 D(X) · 离散分布列求 E(X) 与 D(X)",
+      "title_en": "Common Distributions: Mean & Variance: Discrete PMF E(X) & D(X)",
+      "generator_id": "prob_common_moments",
+      "atlas_kc_id": "u_prob.u05.t04.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4625
+    },
+    {
+      "level_no": 273,
+      "code": "D7-273",
+      "domain_id": "D7",
+      "title_zh": "常用分布数字特征 E(X) 与 D(X) · 常用分布数字特征综合",
+      "title_en": "Common Distributions: Mean & Variance: Common Moments Mastery",
+      "generator_id": "prob_common_moments",
+      "atlas_kc_id": "u_prob.u05.t04.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4642
+    },
+    {
+      "level_no": 274,
+      "code": "D7-274",
+      "domain_id": "D7",
+      "title_zh": "二维分布归一化、边缘密度与独立性 · 矩形域联合密度归一化常数 c",
+      "title_en": "2D Distributions: Norm, Marginal & Indep: Rect Joint PDF Norm Const",
+      "generator_id": "prob_2d_marginal_indep",
+      "atlas_kc_id": "u_prob.u03.t05.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4659
+    },
+    {
+      "level_no": 275,
+      "code": "D7-275",
+      "domain_id": "D7",
+      "title_zh": "二维分布归一化、边缘密度与独立性 · 矩形域边缘密度 f_X(x) 计算",
+      "title_en": "2D Distributions: Norm, Marginal & Indep: Rect Marginal PDF f_X(x)",
+      "generator_id": "prob_2d_marginal_indep",
+      "atlas_kc_id": "u_prob.u03.t05.s1",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4676
+    },
+    {
+      "level_no": 276,
+      "code": "D7-276",
+      "domain_id": "D7",
+      "title_zh": "二维分布归一化、边缘密度与独立性 · 三角域 0<x<y<a 归一化常数",
+      "title_en": "2D Distributions: Norm, Marginal & Indep: Triangular Joint Norm Const",
+      "generator_id": "prob_2d_marginal_indep",
+      "atlas_kc_id": "u_prob.u03.t05.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4693
+    },
+    {
+      "level_no": 277,
+      "code": "D7-277",
+      "domain_id": "D7",
+      "title_zh": "二维分布归一化、边缘密度与独立性 · 三角域边缘密度 f_X(x) 计算",
+      "title_en": "2D Distributions: Norm, Marginal & Indep: Triangular Marginal f_X(x)",
+      "generator_id": "prob_2d_marginal_indep",
+      "atlas_kc_id": "u_prob.u03.t05.s1",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4710
+    },
+    {
+      "level_no": 278,
+      "code": "D7-278",
+      "domain_id": "D7",
+      "title_zh": "二维分布归一化、边缘密度与独立性 · 二维随机变量独立性参数求解",
+      "title_en": "2D Distributions: Norm, Marginal & Indep: Independence Param Solving",
+      "generator_id": "prob_2d_marginal_indep",
+      "atlas_kc_id": "u_prob.u03.t05.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4727
+    },
+    {
+      "level_no": 279,
+      "code": "D7-279",
+      "domain_id": "D7",
+      "title_zh": "二维分布归一化、边缘密度与独立性 · 已知边缘求区域概率 P(X+Y<a)",
+      "title_en": "2D Distributions: Norm, Marginal & Indep: Region Prob P(X+Y<a)",
+      "generator_id": "prob_2d_marginal_indep",
+      "atlas_kc_id": "u_prob.u03.t05.s1",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4744
+    },
+    {
+      "level_no": 280,
+      "code": "D7-280",
+      "domain_id": "D7",
+      "title_zh": "二维分布归一化、边缘密度与独立性 · 条件密度 f_{Y|X}(y|x) 计算",
+      "title_en": "2D Distributions: Norm, Marginal & Indep: Conditional PDF f_(Y|X)",
+      "generator_id": "prob_2d_marginal_indep",
+      "atlas_kc_id": "u_prob.u03.t05.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4761
+    },
+    {
+      "level_no": 281,
+      "code": "D7-281",
+      "domain_id": "D7",
+      "title_zh": "二维分布归一化、边缘密度与独立性 · 二维协方差 Cov(X,Y) 计算",
+      "title_en": "2D Distributions: Norm, Marginal & Indep: Covariance Cov(X,Y)",
+      "generator_id": "prob_2d_marginal_indep",
+      "atlas_kc_id": "u_prob.u03.t05.s1",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4778
+    },
+    {
+      "level_no": 282,
+      "code": "D7-282",
+      "domain_id": "D7",
+      "title_zh": "二维分布归一化、边缘密度与独立性 · 二维分布综合",
+      "title_en": "2D Distributions: Norm, Marginal & Indep: 2D Distribution Mastery",
+      "generator_id": "prob_2d_marginal_indep",
+      "atlas_kc_id": "u_prob.u03.t05.s1",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4795
+    },
+    {
+      "level_no": 283,
+      "code": "D7-283",
+      "domain_id": "D7",
+      "title_zh": "矩估计与极大似然估计（MOM / MLE） · 均匀分布 [0,θ] 矩估计量",
+      "title_en": "Method of Moments & MLE: Uniform [0,theta] MOM",
+      "generator_id": "prob_mle_mom_est",
+      "atlas_kc_id": "u_prob.u08.t04.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4812
+    },
+    {
+      "level_no": 284,
+      "code": "D7-284",
+      "domain_id": "D7",
+      "title_zh": "矩估计与极大似然估计（MOM / MLE） · 均匀分布 [0,θ] 极大似然估计",
+      "title_en": "Method of Moments & MLE: Uniform [0,theta] MLE",
+      "generator_id": "prob_mle_mom_est",
+      "atlas_kc_id": "u_prob.u08.t04.s2",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4829
+    },
+    {
+      "level_no": 285,
+      "code": "D7-285",
+      "domain_id": "D7",
+      "title_zh": "矩估计与极大似然估计（MOM / MLE） · 指数分布参数 λ 矩估计值",
+      "title_en": "Method of Moments & MLE: Exponential lambda MOM",
+      "generator_id": "prob_mle_mom_est",
+      "atlas_kc_id": "u_prob.u08.t04.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4846
+    },
+    {
+      "level_no": 286,
+      "code": "D7-286",
+      "domain_id": "D7",
+      "title_zh": "矩估计与极大似然估计（MOM / MLE） · 指数分布参数 λ 极大似然估计",
+      "title_en": "Method of Moments & MLE: Exponential lambda MLE",
+      "generator_id": "prob_mle_mom_est",
+      "atlas_kc_id": "u_prob.u08.t04.s2",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4863
+    },
+    {
+      "level_no": 287,
+      "code": "D7-287",
+      "domain_id": "D7",
+      "title_zh": "矩估计与极大似然估计（MOM / MLE） · 泊松分布参数 λ 极大似然估计",
+      "title_en": "Method of Moments & MLE: Poisson lambda MLE",
+      "generator_id": "prob_mle_mom_est",
+      "atlas_kc_id": "u_prob.u08.t04.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4880
+    },
+    {
+      "level_no": 288,
+      "code": "D7-288",
+      "domain_id": "D7",
+      "title_zh": "矩估计与极大似然估计（MOM / MLE） · 正态分布均值 μ 极大似然估计",
+      "title_en": "Method of Moments & MLE: Normal mu MLE",
+      "generator_id": "prob_mle_mom_est",
+      "atlas_kc_id": "u_prob.u08.t04.s2",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4897
+    },
+    {
+      "level_no": 289,
+      "code": "D7-289",
+      "domain_id": "D7",
+      "title_zh": "矩估计与极大似然估计（MOM / MLE） · 几何/离散幂律参数 MLE",
+      "title_en": "Method of Moments & MLE: Discrete Param MLE",
+      "generator_id": "prob_mle_mom_est",
+      "atlas_kc_id": "u_prob.u08.t04.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4914
+    },
+    {
+      "level_no": 290,
+      "code": "D7-290",
+      "domain_id": "D7",
+      "title_zh": "矩估计与极大似然估计（MOM / MLE） · 无偏性常数系数校准",
+      "title_en": "Method of Moments & MLE: Unbiased Estimator Scaling",
+      "generator_id": "prob_mle_mom_est",
+      "atlas_kc_id": "u_prob.u08.t04.s2",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4931
+    },
+    {
+      "level_no": 291,
+      "code": "D7-291",
+      "domain_id": "D7",
+      "title_zh": "矩估计与极大似然估计（MOM / MLE） · MOM 与 MLE 综合",
+      "title_en": "Method of Moments & MLE: MOM & MLE Mastery",
+      "generator_id": "prob_mle_mom_est",
+      "atlas_kc_id": "u_prob.u08.t04.s2",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4948
+    },
+    {
+      "level_no": 292,
+      "code": "D7-292",
+      "domain_id": "D7",
+      "title_zh": "三大抽样分布与样本方差自由度 · 样本均值方差期望 E(\\bar{X}), D(\\bar{X})",
+      "title_en": "Chi-Square, t, F Sampling Distributions: Sample Mean Moments",
+      "generator_id": "prob_sampling_chi_t_f",
+      "atlas_kc_id": "u_prob.u07.t06.s3",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4965
+    },
+    {
+      "level_no": 293,
+      "code": "D7-293",
+      "domain_id": "D7",
+      "title_zh": "三大抽样分布与样本方差自由度 · 标准正态平方和卡方自由度识别",
+      "title_en": "Chi-Square, t, F Sampling Distributions: Standard Normal Chi2 DoF",
+      "generator_id": "prob_sampling_chi_t_f",
+      "atlas_kc_id": "u_prob.u07.t06.s3",
+      "difficulty": 1,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4982
+    },
+    {
+      "level_no": 294,
+      "code": "D7-294",
+      "domain_id": "D7",
+      "title_zh": "三大抽样分布与样本方差自由度 · 非标准正态归一化卡方系数 c",
+      "title_en": "Chi-Square, t, F Sampling Distributions: Non-Std Normal Chi2 Scaling",
+      "generator_id": "prob_sampling_chi_t_f",
+      "atlas_kc_id": "u_prob.u07.t06.s3",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 4999
+    },
+    {
+      "level_no": 295,
+      "code": "D7-295",
+      "domain_id": "D7",
+      "title_zh": "三大抽样分布与样本方差自由度 · 样本方差与卡方分布系数匹配",
+      "title_en": "Chi-Square, t, F Sampling Distributions: Sample Variance Chi2 Match",
+      "generator_id": "prob_sampling_chi_t_f",
+      "atlas_kc_id": "u_prob.u07.t06.s3",
+      "difficulty": 2,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 5016
+    },
+    {
+      "level_no": 296,
+      "code": "D7-296",
+      "domain_id": "D7",
+      "title_zh": "三大抽样分布与样本方差自由度 · 独立正态构造 t 分布比例常数",
+      "title_en": "Chi-Square, t, F Sampling Distributions: t-Distribution Construction",
+      "generator_id": "prob_sampling_chi_t_f",
+      "atlas_kc_id": "u_prob.u07.t06.s3",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 5033
+    },
+    {
+      "level_no": 297,
+      "code": "D7-297",
+      "domain_id": "D7",
+      "title_zh": "三大抽样分布与样本方差自由度 · 两独立卡方比值构造 F 分布",
+      "title_en": "Chi-Square, t, F Sampling Distributions: F-Distribution Ratio Scale",
+      "generator_id": "prob_sampling_chi_t_f",
+      "atlas_kc_id": "u_prob.u07.t06.s3",
+      "difficulty": 3,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 5050
+    },
+    {
+      "level_no": 298,
+      "code": "D7-298",
+      "domain_id": "D7",
+      "title_zh": "三大抽样分布与样本方差自由度 · 卡方分布期望 E(χ^2(n)) 与方差",
+      "title_en": "Chi-Square, t, F Sampling Distributions: Chi2 Mean & Variance",
+      "generator_id": "prob_sampling_chi_t_f",
+      "atlas_kc_id": "u_prob.u07.t06.s3",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 5067
+    },
+    {
+      "level_no": 299,
+      "code": "D7-299",
+      "domain_id": "D7",
+      "title_zh": "三大抽样分布与样本方差自由度 · 置信区间半宽/pivotal 量系数",
+      "title_en": "Chi-Square, t, F Sampling Distributions: Pivotal Quantity Scaling",
+      "generator_id": "prob_sampling_chi_t_f",
+      "atlas_kc_id": "u_prob.u07.t06.s3",
+      "difficulty": 4,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 5084
+    },
+    {
+      "level_no": 300,
+      "code": "D7-300",
+      "domain_id": "D7",
+      "title_zh": "三大抽样分布与样本方差自由度 · 三大抽样分布综合",
+      "title_en": "Chi-Square, t, F Sampling Distributions: Sampling Dist Mastery",
+      "generator_id": "prob_sampling_chi_t_f",
+      "atlas_kc_id": "u_prob.u07.t06.s3",
+      "difficulty": 5,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "canonical_seed": 5101
+    }
+  ]
+}

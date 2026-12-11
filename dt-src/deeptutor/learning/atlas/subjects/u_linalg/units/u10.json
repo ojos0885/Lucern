@@ -1,0 +1,1432 @@
+{
+  "unit_id": "u_linalg.u10",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_linalg.u10.t01.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t01",
+      "name_zh": "线性子空间三步快检法（含零元、加法封闭、数乘封闭）与反例诊断",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t01.s1",
+        "u_linalg.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k1"
+      ],
+      "misconception_codes": [
+        "ul_subspace_zero_closure",
+        "ul_nonhomog_sol_struct",
+        "ul_homog_sol_omit_particular"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gram_schmidt_proj_v1",
+        "default_params": {"mode":"gs","theta":27,"step":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.subspace_inter_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t01.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t01",
+      "name_zh": "线性空间八条公理检验（含“非零实数对乘法作加法”非标准运算空间）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k1"
+      ],
+      "misconception_codes": [
+        "ul_subspace_zero_closure",
+        "ul_lin_space_axiom_or_union"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gram_schmidt_proj_v1",
+        "default_params": {"mode":"gs","theta":28,"step":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.subspace_inter_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t01.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t01",
+      "name_zh": "子空间交 $W_1\\cap W_2$ 必为子空间 vs 并 $W_1\\cup W_2$ 一般非子空间及维数公式",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k1"
+      ],
+      "misconception_codes": [
+        "ul_subspace_zero_closure",
+        "ul_lin_space_axiom_or_union"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"子空间交 W₁∩W₂ 必为子空间 vs 并 W₁∪W₂ 一般非子空间及维数公式"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.subspace_inter_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t02.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t02",
+      "name_zh": "多项式空间 $P_n[x]$ 的自然基与维数必为 $n+1$（严防漏常数项 $1$）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k1"
+      ],
+      "misconception_codes": [
+        "ul_poly_space_dim_deg_off1",
+        "ul_subspace_zero_closure"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gram_schmidt_proj_v1",
+        "default_params": {"mode":"gs","theta":29,"step":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.subspace_inter_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t02.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t02",
+      "name_zh": "矩阵空间 $M_{m\\times n}$、对称阵空间 $\\frac{n(n+1)}{2}$ 与反对称阵空间维数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t02.s1",
+        "u_linalg.u02.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k1"
+      ],
+      "misconception_codes": [
+        "ul_skew_sym_diag_nonzero",
+        "ul_poly_space_dim_deg_off1"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gram_schmidt_proj_v1",
+        "default_params": {"mode":"gs","theta":30,"step":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.subspace_inter_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t02.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t02",
+      "name_zh": "检验多项式/矩阵子集（如 $p(1)=0$ 或 $\\mathrm{tr}(A)=0$）是否为子空间并求维数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k1"
+      ],
+      "misconception_codes": [
+        "ul_subspace_zero_closure",
+        "ul_poly_space_dim_deg_off1"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gram_schmidt_proj_v1",
+        "default_params": {"mode":"gs","theta":25,"step":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.subspace_inter_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t03.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t03",
+      "name_zh": "坐标同构映射 $\\varphi: V\\to\\mathbb{R}^n$ 将多项式/矩阵无关性转化为列向量秩问题",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t02.s1",
+        "u_linalg.u04.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k2"
+      ],
+      "misconception_codes": [
+        "ul_poly_space_dim_deg_off1",
+        "ul_basis_coord_row_col_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gram_schmidt_proj_v1",
+        "default_params": {"mode":"gs","theta":26,"step":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.subspace_inter_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t03.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t03",
+      "name_zh": "求多项式 $p(x)$ 在非标准基下的坐标与两组多项式基间过渡矩阵 $P$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t03.s1",
+        "u_linalg.u04.t11.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k2"
+      ],
+      "misconception_codes": [
+        "ul_basis_trans_mat_dir",
+        "ul_basis_coord_row_col_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gram_schmidt_proj_v1",
+        "default_params": {"mode":"gs","theta":31,"step":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.subspace_inter_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t03.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t03",
+      "name_zh": "求 $M_{2\\times 2}$ 中某矩阵在指定矩阵基下的坐标向量",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t03.s2",
+        "u_linalg.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k2"
+      ],
+      "misconception_codes": [
+        "ul_basis_coord_row_col_mix",
+        "ul_poly_space_dim_deg_off1"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_gram_schmidt_proj_v1",
+        "default_params": {"mode":"gs","theta":27,"step":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.subspace_inter_sum"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t04.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t04",
+      "name_zh": "线性变换保加法与数乘定义（$T(0)=0$ 必检；彻底排除仿射平移 $Ax+b$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t01.s1",
+        "u_linalg.u02.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k3"
+      ],
+      "misconception_codes": [
+        "ul_lin_map_affine_shift_trap",
+        "ul_subspace_zero_closure"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":2.0,"c":-0.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.linear_map_rot_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t04.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t04",
+      "name_zh": "判定微分算子 $D(p)=p'$、矩阵转置 $T(X)=X^T$、投影与平移映射线性性",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t04.s1",
+        "u_linalg.u10.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k3"
+      ],
+      "misconception_codes": [
+        "ul_lin_map_affine_shift_trap",
+        "ul_poly_space_dim_deg_off1"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":-1.5,"b":0.3,"d":1.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.linear_map_rot_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t04.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t04",
+      "name_zh": "线性变换由基向量的像唯一决定（给出基像即求任意向量像）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t04.s2",
+        "u_linalg.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k3"
+      ],
+      "misconception_codes": [
+        "ul_lin_map_affine_shift_trap",
+        "ul_basis_coord_row_col_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":-1.5,"b":0.3,"c":-2.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.linear_map_rot_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t05.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t05",
+      "name_zh": "基下矩阵表示规则：第 $j$ 列为像 $T(\\alpha_j)$ 在基 $\\alpha$ 下的坐标（按列非按行）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k3"
+      ],
+      "misconception_codes": [
+        "ul_lin_map_mat_col_vs_row",
+        "ul_basis_coord_row_col_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":2.0,"b":-1.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.linear_map_rot_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t05.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t05",
+      "name_zh": "求旋转、镜像、投影与微分算子 $D:P_3[x]\\to P_3[x]$ 在指定基下的矩阵",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k3"
+      ],
+      "misconception_codes": [
+        "ul_lin_map_mat_col_vs_row",
+        "ul_basis_coord_row_col_mix",
+        "ul_lin_map_affine_shift_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":2.0,"d":0.0,"b":0.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.linear_map_rot_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t05.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t05",
+      "name_zh": "算子复合对应矩阵乘法、可逆线性变换对应可逆矩阵验证",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t05.s2",
+        "u_linalg.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k3"
+      ],
+      "misconception_codes": [
+        "ul_matmul_commute_assume",
+        "ul_lin_map_mat_col_vs_row"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":-1.5,"b":0.3,"c":1.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.linear_map_rot_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t06.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t06",
+      "name_zh": "核空间 $\\ker(T)$ 与值域 $\\mathrm{Im}(T)$ 定义及维数定理 $\\dim\\ker(T)+\\dim\\mathrm{Im}(T)=\\dim V$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t05.s2",
+        "u_linalg.u05.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k4"
+      ],
+      "misconception_codes": [
+        "ul_rank_nullity_miss",
+        "ul_lin_map_mat_col_vs_row"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rank_nullity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":4,"r":3,"title_zh":"核空间 (T) 与值域 Im(T) 定义及维数定理 (T)+(T)= V"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.linear_map_rot_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t06.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t06",
+      "name_zh": "由基下矩阵求线性变换 $\\ker(T)$ 与 $\\mathrm{Im}(T)$ 的基与维数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k4"
+      ],
+      "misconception_codes": [
+        "ul_rank_nullity_miss",
+        "ul_max_indep_pick_rref_rows"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_subspace_affine_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":4,"n":3,"r":2,"title_zh":"由基下矩阵求线性变换 (T) 与 Im(T) 的基与维数"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.linear_map_rot_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t06.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t06",
+      "name_zh": "破除直和误区：$\\dim\\ker+\\dim\\mathrm{Im}=n$ 但 $\\ker(T)\\cap\\mathrm{Im}(T)$ 可非零（微分/幂零反例）",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k4"
+      ],
+      "misconception_codes": [
+        "ul_ker_im_direct_sum_assume",
+        "ul_subspace_zero_closure"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":4,"r":3,"title_zh":"破除直和误区：+=n 但 (T)(T) 可非零（微分/幂零反例）"},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.linear_map_rot_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t07.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t07",
+      "name_zh": "换基 $[\\beta]=[\\alpha]P$ 下矩阵相似变换 $B=P^{-1}AP$ 推导与左右防反",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t05.s2",
+        "u_linalg.u04.t11.s2",
+        "u_linalg.u07.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k5"
+      ],
+      "misconception_codes": [
+        "ul_lin_map_diff_basis_sim_dir",
+        "ul_basis_trans_mat_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":3,"angle":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.rot3d_invariant_axis"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t07.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t07",
+      "name_zh": "由原基下矩阵 $A$ 与过渡阵 $P$ 求新基下变换矩阵 $B=P^{-1}AP$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k5"
+      ],
+      "misconception_codes": [
+        "ul_lin_map_diff_basis_sim_dir",
+        "ul_mat_power_diag_order"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":4,"angle":5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.rot3d_invariant_axis"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t07.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t07",
+      "name_zh": "揭示相似对角化终极几何含义：选特征基作为新基使线性变换退化为纯坐标轴拉伸",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t07.s1",
+        "u_linalg.u07.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k5"
+      ],
+      "misconception_codes": [
+        "ul_lin_map_diff_basis_sim_dir",
+        "ul_diag_geom_mult_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":4,"angle":6},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.rot3d_invariant_axis"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t08.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t08",
+      "name_zh": "$T$-不变子空间定义（$T(W)\\subseteq W$）与特征子空间/核/值域示例",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t06.s1",
+        "u_linalg.u07.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k6"
+      ],
+      "misconception_codes": [
+        "ul_subspace_zero_closure",
+        "ul_ker_im_direct_sum_assume"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":3,"angle":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.rot3d_invariant_axis"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t08.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t08",
+      "name_zh": "扩张不变子空间基为全空间基后变换矩阵呈分块上三角结构",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t08.s1",
+        "u_linalg.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k6"
+      ],
+      "misconception_codes": [
+        "ul_lin_map_mat_col_vs_row",
+        "ul_ker_im_direct_sum_assume"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":4,"angle":7},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.rot3d_invariant_axis"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t08.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t08",
+      "name_zh": "三维旋转变换的一维实不变旋转轴与二维不变旋转平面几何剖析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t08.s1",
+        "u_linalg.u06.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k6"
+      ],
+      "misconception_codes": [
+        "ul_orthog_det_only_plus1",
+        "ul_subspace_zero_closure"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"complex_rot","k_iter":6,"angle":47},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.rot3d_invariant_axis"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t09.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t09",
+      "name_zh": "SVD 几何三步直觉：任意 $m\\times n$ 矩阵 $A=U\\Sigma V^T$（$V^T$ 旋转→$\\Sigma$ 拉伸→$U$ 旋转）",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t10.s2",
+        "u_linalg.u06.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_svd_singular_vs_eigval",
+        "ul_svd_uv_same_basis_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":-1.5,"b":0.3,"c":-0.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.svd_ellipsoid_pca"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t09.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t09",
+      "name_zh": "奇异值 $\\sigma_i=\\sqrt{\\lambda_i(A^TA)}\\ge 0$ 与特征值 $\\lambda_i$ 区别及非零奇异值个数 $=r(A)$",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t09.s1",
+        "u_linalg.u09.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_svd_singular_vs_eigval",
+        "ul_ata_rank_posdef_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":-2.5,"b":0.3,"c":1.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.svd_ellipsoid_pca"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t09.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t09",
+      "name_zh": "左右奇异向量 $U,V$ 分别给出 Strang 四大基本子空间的标准正交基（一般 $U\\neq V$）",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t09.s2",
+        "u_linalg.u06.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_svd_uv_same_basis_err",
+        "ul_four_subspace_orth_pair_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":2.0,"b":0.3,"c":1.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.svd_ellipsoid_pca"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t10.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t10",
+      "name_zh": "由 $A^TA$ 正交对角化求右奇异阵 $V$ 与降序奇异值矩阵 $\\Sigma$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t09.s2",
+        "u_linalg.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_svd_singular_vs_eigval",
+        "ul_orthog_vec_norm_not_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":-1.5,"b":1.0,"c":0.5,"d":1.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.svd_ellipsoid_pca"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t10.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t10",
+      "name_zh": "由 $u_i=\\frac{1}{\\sigma_i}Av_i$ 求左奇异列并补全正交阵 $U$，验证 $U\\Sigma V^T=A$（2×2 / 2×3）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t10.s1",
+        "u_linalg.u06.t06.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_svd_uv_same_basis_err",
+        "ul_orthog_vec_norm_not_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":-2.5,"b":0.3,"c":-2.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.svd_ellipsoid_pca"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t10.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t10",
+      "name_zh": "SVD 与实对称谱分解退化关系：仅半正定对称阵满足 $U=V$ 且 $\\sigma_i=\\lambda_i$",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t10.s2",
+        "u_linalg.u07.t10.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_svd_singular_vs_eigval",
+        "ul_svd_uv_same_basis_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":-2.5,"b":0.3,"c":-0.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.svd_ellipsoid_pca"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t11.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t11",
+      "name_zh": "SVD 秩 1 外积展开 $A=\\sum_{i=1}^r \\sigma_i u_i v_i^T$ 与按奇异值大小排序能量占比",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t10.s2",
+        "u_linalg.u02.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_svd_singular_vs_eigval",
+        "ul_rank1_power_trace_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":-1.5,"b":0.3,"d":-1.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.svd_ellipsoid_pca"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t11.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t11",
+      "name_zh": "Eckart-Young 最优秩-$k$ 逼近 $A_k=\\sum_{i=1}^k\\sigma_i u_i v_i^T$ 与截断误差 $\\sigma_{k+1}$ 计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_svd_singular_vs_eigval",
+        "ul_svd_uv_same_basis_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":-2.42,"b":0.3,"c":-0.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.svd_ellipsoid_pca"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u10.t11.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u10",
+      "topic_id": "u_linalg.u10.t11",
+      "name_zh": "图像压缩存储比估算与主成分分析（PCA）最大方差方向 SVD 建模直觉",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "ENG"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u10.t11.s2",
+        "u_linalg.u08.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_svd_singular_vs_eigval",
+        "ul_quad_orthog_vs_congruence_eigen"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_transform_det_v1",
+        "default_params": {"mode":"svd","a":2.2,"b":0.3,"c":1.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u10.svd_ellipsoid_pca"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

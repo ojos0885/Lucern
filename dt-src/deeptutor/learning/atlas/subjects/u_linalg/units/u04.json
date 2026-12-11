@@ -1,0 +1,1853 @@
+{
+  "unit_id": "u_linalg.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_linalg.u04.t01.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t01",
+      "name_zh": "列向量组线性组合 $x_1\\alpha_1+\\dots+x_s\\alpha_s=Ax$ 双向翻译",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u02.t03.s2",
+        "h_math.u05.t03.s2",
+        "h_math.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_linalg.u04.t01.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u05.t03.s2",
+          "legacy_v1_hint": "h_math.m5.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "平面向量基本定理与正交分解"
+        },
+        {
+          "source_kc_id": "u_linalg.u04.t01.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u05.t04.s2",
+          "legacy_v1_hint": "h_math.m5.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "平面向量基本定理与正交分解"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k1"
+      ],
+      "misconception_codes": [
+        "ul_matmul_dim_mismatch",
+        "ul_basis_coord_row_col_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":3,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t01.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t01",
+      "name_zh": "给定线性组合系数求目标向量与矩阵列空间直觉",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k1"
+      ],
+      "misconception_codes": [
+        "ul_matmul_dim_mismatch",
+        "ul_basis_coord_row_col_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":3,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t01.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t01",
+      "name_zh": "行向量组线性组合 $y^TA$ 与左乘视角区分",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k1"
+      ],
+      "misconception_codes": [
+        "ul_basis_coord_row_col_mix",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":4,"r":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t02.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t02",
+      "name_zh": "线性表出存在性 ($r(A)=r(A,\\beta)$) 与唯一性 ($=s$) 区分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t01.s1",
+        "u_linalg.u03.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k1"
+      ],
+      "misconception_codes": [
+        "ul_vec_rep_unique_vs_exist",
+        "ul_rank_ineq_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":2,"n":3,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t02.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t02",
+      "name_zh": "增广阵行变换求向量 $\\beta$ 的具体线性表出系数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t02.s1",
+        "u_linalg.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k1"
+      ],
+      "misconception_codes": [
+        "ul_row_col_ops_mixed",
+        "ul_vec_rep_unique_vs_exist"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":2,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t02.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t02",
+      "name_zh": "含参向量 $\\beta$ 可唯一表出 / 无穷表出 / 不能表出分类讨论",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t02.s2",
+        "u_linalg.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k1"
+      ],
+      "misconception_codes": [
+        "ul_vec_rep_unique_vs_exist",
+        "ul_param_row_div_zero_branch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":2,"n":2,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t03.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t03",
+      "name_zh": "线性相关（存在不全为零）与无关（仅全零解）量词精准辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_vec_rep_unique_vs_exist"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":3,"n":3,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t03.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t03",
+      "name_zh": "用矩阵秩 $r(A)=s$ vs $r(A)<s$ 判定具体向量组相关性",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t03.s1",
+        "u_linalg.u03.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_rank_ineq_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":4,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t03.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t03",
+      "name_zh": "含参方阵向量组利用行列式 $\\det(A)=0$ 快速判相关",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t03.s2",
+        "u_linalg.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_cramer_det_zero_case",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":2,"n":4,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t03.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t03",
+      "name_zh": "向量组线性相关 $\\iff$ 至少一个向量可由其余向量线性表出",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t03.s1",
+        "u_linalg.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_vec_rep_unique_vs_exist"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":3,"n":4,"r":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t04.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t04",
+      "name_zh": "含零向量必相关、单个非零向量必无关边界核验",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_single_zero_vec_indep",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":2,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t04.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t04",
+      "name_zh": "“部分相关则整体相关，整体无关则部分无关”推论",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_single_zero_vec_indep"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":3,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t04.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t04",
+      "name_zh": "向量个数大于维数 ($s>n$) 必相关与添加向量相关性突变",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t04.s2",
+        "u_linalg.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_rank_ineq_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":2,"n":3,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t05.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t05",
+      "name_zh": "增维接长保无关、减维截短保相关方向判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_extend_shorten_dir_swap",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":4,"r":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t05.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t05",
+      "name_zh": "“以少表多必相关”定理及大小方向应用",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_replace_thm_size_dir_err",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":3,"r":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t05.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t05",
+      "name_zh": "利用接长与以少表多证明抽象向量组相关性结论",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t05.s1",
+        "u_linalg.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_extend_shorten_dir_swap",
+        "ul_replace_thm_size_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":3,"r":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.linear_dep_coplanar"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t06.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t06",
+      "name_zh": "极大线性无关组双定义（自身无关+添任一变相关）及不唯一性",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t03.s2",
+        "u_linalg.u04.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k3"
+      ],
+      "misconception_codes": [
+        "ul_max_indep_pick_rref_rows",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":4,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t06.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t06",
+      "name_zh": "初等行变换保列向量组线性关系（严禁误取 RREF 列或混行组）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t06.s1",
+        "u_linalg.u03.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k3"
+      ],
+      "misconception_codes": [
+        "ul_row_ops_row_vs_col_rel",
+        "ul_max_indep_pick_rref_rows",
+        "ul_row_col_ops_mixed"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":4,"n":3,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t06.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t06",
+      "name_zh": "给定列向量组求秩并选出一组极大线性无关组（允许任意合法选法）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t06.s2",
+        "u_linalg.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k3"
+      ],
+      "misconception_codes": [
+        "ul_max_indep_pick_rref_rows",
+        "ul_rref_pivot_not_cleared"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":2,"n":3,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t06.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t06",
+      "name_zh": "行向量组求极大无关组为何必须先转置成列向量组（或只做列变换）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k3"
+      ],
+      "misconception_codes": [
+        "ul_row_ops_row_vs_col_rel",
+        "ul_row_col_ops_mixed"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":4,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t07.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t07",
+      "name_zh": "从 RREF 非主元列直接读取其余列由主元列的线性表出系数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k3"
+      ],
+      "misconception_codes": [
+        "ul_rref_pivot_not_cleared",
+        "ul_max_indep_pick_rref_rows"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":4,"n":2,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t07.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t07",
+      "name_zh": "完整 4×5 向量组一次 RREF 求秩、极大无关组与全部表出式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k3"
+      ],
+      "misconception_codes": [
+        "ul_max_indep_pick_rref_rows",
+        "ul_row_ops_row_vs_col_rel"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":2,"n":2,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t07.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t07",
+      "name_zh": "指定特定极大线性无关组（换列排序）反求其余向量表出式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k3"
+      ],
+      "misconception_codes": [
+        "ul_row_col_ops_mixed",
+        "ul_max_indep_pick_rref_rows"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":3,"n":3,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t08.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t08",
+      "name_zh": "向量组 $B$ 可由 $A$ 表出 $\\iff \\exists C$ 使 $B=AC \\iff r(A)=r(A,B)$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t02.s1",
+        "u_linalg.u03.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k4"
+      ],
+      "misconception_codes": [
+        "ul_vec_rep_unique_vs_exist",
+        "ul_mat_eq_side_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":3,"n":2,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t08.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t08",
+      "name_zh": "利用 $[A\\mid B]$ 行变换同时判定表出性并求表出矩阵 $C$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t08.s1",
+        "u_linalg.u03.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k4"
+      ],
+      "misconception_codes": [
+        "ul_row_col_ops_mixed",
+        "ul_vec_rep_unique_vs_exist"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":4,"n":4,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t08.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t08",
+      "name_zh": "矩阵乘积 $C=AB$ 的列空间含于 $A$、行空间含于 $B$ 推论",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k4"
+      ],
+      "misconception_codes": [
+        "ul_rank_ineq_dir_err",
+        "ul_row_ops_row_vs_col_rel"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rank_and_equiv_form"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":4,"n":4,"r":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t09.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t09",
+      "name_zh": "向量组等价三秩判据 $r(A)=r(B)=r(A,B)$（破除“仅秩等即等价”）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k7"
+      ],
+      "misconception_codes": [
+        "ul_vec_equiv_rank_only_trap",
+        "ul_row_ops_row_vs_col_rel"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":3,"n":4,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t09.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t09",
+      "name_zh": "判定两具体/含参向量组是否等价（含同秩但不同张成空间反例）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k7"
+      ],
+      "misconception_codes": [
+        "ul_vec_equiv_rank_only_trap",
+        "ul_param_row_div_zero_branch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":4,"n":3,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t09.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t09",
+      "name_zh": "矩阵行秩 = 列秩 = 矩阵秩的几何统一（与矩阵等价区分）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t09.s1",
+        "u_linalg.u03.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k7"
+      ],
+      "misconception_codes": [
+        "ul_vec_equiv_rank_only_trap",
+        "ul_row_ops_row_vs_col_rel"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rank_and_equiv_form"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":3,"n":3,"r":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t09.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t09",
+      "name_zh": "利用向量组等价证明 $r(A^TA)=r(A)$ 与列空间不变性",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t09.s3",
+        "u_linalg.u03.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k7"
+      ],
+      "misconception_codes": [
+        "ul_vec_equiv_rank_only_trap",
+        "ul_rank_ineq_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rank_and_equiv_form"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":4,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.span_linear_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t10.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t10",
+      "name_zh": "$\\mathbb{R}^n$ 的基与维数定义（线性无关且个数 $=n$，不含正交要求）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t06.s1",
+        "u_linalg.u04.t04.s3",
+        "h_math.u09.t03.s2",
+        "h_math.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_linalg.u04.t10.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u09.t03.s2",
+          "legacy_v1_hint": "h_math.m7.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "空间直角坐标系与空间向量基底法向量"
+        },
+        {
+          "source_kc_id": "u_linalg.u04.t10.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u09.t04.s2",
+          "legacy_v1_hint": "h_math.m7.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "空间直角坐标系与空间向量基底法向量"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k5"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_max_indep_pick_rref_rows"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":3,"n":4,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t10.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t10",
+      "name_zh": "基底扩张定理：将线性无关组补全为 $\\mathbb{R}^n$ 的一组基",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t10.s1",
+        "u_linalg.u04.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k5"
+      ],
+      "misconception_codes": [
+        "ul_max_indep_pick_rref_rows",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":4,"n":3,"r":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t10.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t10",
+      "name_zh": "子空间维数公式与生成空间维数等于生成组秩",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k5"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_single_zero_vec_indep"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_rank_and_equiv_form"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":2,"n":4,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t11.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t11",
+      "name_zh": "过渡矩阵定义 $[\\beta]=[\\alpha]P$（$\\beta_j$ 坐标按列排列）",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k6"
+      ],
+      "misconception_codes": [
+        "ul_basis_coord_row_col_mix",
+        "ul_basis_trans_mat_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":2,"n":4,"r":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t11.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t11",
+      "name_zh": "用 $[A\\mid B]\\xrightarrow{\\text{行}}[E\\mid A^{-1}B]$ 求基 $\\alpha$ 到基 $\\beta$ 的过渡矩阵 $P$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t11.s1",
+        "u_linalg.u03.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k6"
+      ],
+      "misconception_codes": [
+        "ul_basis_trans_mat_dir",
+        "ul_basis_coord_row_col_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":2,"n":3,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t11.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t11",
+      "name_zh": "连续换基过渡矩阵乘法顺序与反向过渡矩阵 $P^{-1}$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t11.s2",
+        "u_linalg.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k6"
+      ],
+      "misconception_codes": [
+        "ul_basis_trans_mat_dir",
+        "ul_inv_trans_order_keep"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"span_3d","m":3,"n":3,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t11.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t11",
+      "name_zh": "坐标变换反变公式 $X=PY$ / $Y=P^{-1}X$ 推导与方向防反",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k6"
+      ],
+      "misconception_codes": [
+        "ul_basis_trans_mat_dir",
+        "ul_basis_coord_row_col_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_lin_map_and_svd_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_four_subspaces_v1",
+        "default_params": {"view":"strang","m":4,"n":2,"r":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u04.basis_transition_r3"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t12.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t12",
+      "name_zh": "由线性组合矩阵表达 $B=AC$ 化归抽象向量组相关性与秩判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t08.s1",
+        "u_linalg.u03.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_rank_ineq_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_linalg.u04.abstract_matrix_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t12.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t12",
+      "name_zh": "抽象向量组 $(\\alpha_1+\\alpha_2,\\alpha_2+\\alpha_3,\\dots)$ 借系数矩阵行列式判无关",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t12.s1",
+        "u_linalg.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_det_perm_inv_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"title_zh":"抽象向量组 (α₁+α₂, α₂+α₃, α₃+α₁) 借系数矩阵行列式判无关"},
+        "scene_id": "u_linalg.u04.abstract_matrix_comb"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u04.t12.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u04",
+      "topic_id": "u_linalg.u04.t12",
+      "name_zh": "构造矩阵左乘/反证法证明抽象向量组线性无关综合设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u04.t12.s2",
+        "u_linalg.u04.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m4.k2"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_zero_divisor_cancel"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_vector_lin_comb_and_basis"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"title_zh":"构造矩阵左乘/反证法证明抽象向量组线性无关综合设计"},
+        "scene_id": "u_linalg.u04.abstract_matrix_comb"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

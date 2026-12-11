@@ -1,0 +1,71 @@
+{
+  "schema_version": "lucern.master_craft_pattern.v1",
+  "pattern_id": "u_calc.craft.secant_to_tangent.01",
+  "subject_id": "u_calc",
+  "grade_band": "university",
+  "strictness_profile": "university",
+  "license": "Apache-2.0",
+  "title_zh": "差商极限与单侧可导边界辨析",
+  "title_en": "Difference Quotient Limit & One-Sided Differentiability Boundary",
+  "target_kc_ids": [
+    "u_calc.u02.t01.s1"
+  ],
+  "misconception_traps": [
+    {
+      "code": "uc_one_sided_lim_sign",
+      "trigger": "Confusing continuity at a corner point with equality of left and right derivative limits.",
+      "rebuttal_zh": "先分别写出 $h\\to 0^+$ 与 $h\\to 0^-$ 的差商表达式，再比较两个单侧极限是否相等。",
+      "rebuttal_en": "Write out the difference quotient separately for h -> 0+ and h -> 0-, then test whether both one-sided limits agree."
+    },
+    {
+      "code": "chain_rule_missing_inner",
+      "trigger": "Dropping the inner sign/factor when evaluating $|x|$ branches.",
+      "rebuttal_zh": "分段展开绝对值时注意 $x<0$ 分支带负号。",
+      "rebuttal_en": "Keep track of the negative sign on the x < 0 branch when expanding absolute value."
+    }
+  ],
+  "socratic_ladder": [
+    {
+      "step": 1,
+      "kind": "orient",
+      "prompt_zh": "先不要急着套用求导公式：观察在 $x=x_0$ 左右两侧，函数的解析式结构是否发生了分段切换？",
+      "prompt_en": "Before applying differentiation rules, observe whether the function definition switches branches across x = x0.",
+      "spoil_answer": false
+    },
+    {
+      "step": 2,
+      "kind": "decompose",
+      "prompt_zh": "分别写出右差商 $\\frac{f(x_0+h)-f(x_0)}{h} (h>0)$ 与左差商 $(h<0)$，并化简到不含 $h$ 在分母的最简式。",
+      "prompt_en": "Form the right-hand quotient (h > 0) and left-hand quotient (h < 0) separately and cancel the h factor.",
+      "spoil_answer": false
+    },
+    {
+      "step": 3,
+      "kind": "verify_boundary",
+      "prompt_zh": "比较左导数 $f'_-(x_0)$ 与右导数 $f'_+(x_0)$：仅当两者均存在且相等时，函数在该点才可导。",
+      "prompt_en": "Compare the left and right derivative limits; differentiability holds if and only if both exist and are equal.",
+      "spoil_answer": false
+    }
+  ],
+  "verifier_contract": {
+    "plugin": "u_calc",
+    "checker": "check_limit_exact",
+    "strictness_profile": "university",
+    "sample_question": "Does f(x) = |x - 1| have a derivative at x = 1? Give f'_+(1) - f'_-(1).",
+    "sample_expected": "2"
+  },
+  "visual_kit_v2_binding": {
+    "engine": "html_kit_v2",
+    "template_id": "ucalc_deriv_tangent_mvt_v1",
+    "default_params": {
+      "mode": "deriv",
+      "x0": 0.5,
+      "h": 0.8
+    }
+  },
+  "anti_spoiler_rules": [
+    "Step 1 must never reveal numeric values of left or right derivative limits.",
+    "Always prompt branch splitting before evaluating limit equivalence.",
+    "Require explicit comparison of f'_-(x0) and f'_+(x0) before concluding."
+  ]
+}

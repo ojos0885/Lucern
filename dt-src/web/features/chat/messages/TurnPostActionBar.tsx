@@ -1,0 +1,527 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useMemo, useState } from "react";
+import { BookOpen, Compass, Lightbulb, Scale } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type {
+  PedagogyTurnClientConfig,
+  TurnPedagogyMeta,
+} from "@/contracts/generated/turn-protocol";
+import { extractInteractivePrompt } from "@/lib/chat-interactive-choices";
+import Tooltip from "@/shared/ui/Tooltip";
+import {
+  TurnMicroCheckBar,
+  shouldShowTurnPedagogyBar,
+} from "./TurnMicroCheckBar";
+
+const PaceSuggestUpdateAlert = dynamic(
+  () =>
+    import("@/features/pedagogy/components/PaceSuggestUpdateAlert").then(
+      (m) => m.PaceSuggestUpdateAlert,
+    ),
+  { ssr: false },
+);
+
+export type ExplanationMove =
+  | "plain_analogy"
+  | "counterexample"
+  | "why_invent"
+  | "strict_textbook";
+
+export type PedagogyTurnWithExplanationMove = PedagogyTurnClientConfig & {
+  explanation_move?: ExplanationMove | null;
+};
+
+export interface TurnPedagogyActionPayload {
+  prompt: string;
+  pedagogyTurn: PedagogyTurnWithExplanationMove;
+}
+
+export interface TurnPostActionBarProps {
+  userPrompt?: string;
+  assistantAnswer: string;
+  sessionId?: string | null;
+  turnId?: string;
+  materialId?: string;
+  materialTitle?: string;
+  materialKind?: "general" | "paper";
+  locator?: number;
+  language?: string;
+  capability?: string;
+  isLastAssistant?: boolean;
+  compactActions?: boolean;
+  hasInlineCards?: boolean;
+  hasMasteryQuestion?: boolean;
+  turnPedagogyMeta?: TurnPedagogyMeta | null;
+  onSendFollowup?: (prompt: string) => void;
+  onPedagogyAction?: (action: TurnPedagogyActionPayload) => void;
+  onPrefillComposer?: (text: string) => void;
+}
+
+const MIN_SUBSTANTIVE_LENGTH = 120;
+
+export function TurnPostActionBar({
+  userPrompt,
+  assistantAnswer,
+  sessionId,
+  turnId,
+  materialId,
+  materialTitle,
+  materialKind,
+  locator,
+  capability,
+  isLastAssistant = false,
+  compactActions = false,
+  hasInlineCards = false,
+  hasMasteryQuestion = false,
+  turnPedagogyMeta,
+  onSendFollowup,
+  onPedagogyAction,
+  onPrefillComposer,
+}: TurnPostActionBarProps) {
+  const { t } = useTranslation();
+  const cleanAnswer = (assistantAnswer || "").trim();
+  const hasInteractiveChoices = useMemo(
+    () => extractInteractivePrompt(cleanAnswer) !== null,
+    [cleanAnswer],
+  );
+  const offerKey = `${turnId ?? ""}:${turnPedagogyMeta?.pace_delta ?? ""}:${turnPedagogyMeta?.suggested_direction ?? ""}`;
+  const [prevOfferKey, setPrevOfferKey] = useState(offerKey);
+  const [offerDismissed, setOfferDismissed] = useState(false);
+  if (prevOfferKey !== offerKey) {
+    setPrevOfferKey(offerKey);
+    setOfferDismissed(false);
+  }
+
+  // Yield completely when interactive cards or choice bars already own the turn's next action.
+  if (hasInlineCards || hasInteractiveChoices || capability === "quiz") {
+    return null;
+  }
+
+  const dispatchAction = (
+    prompt: string,
+    pedagogyTurn: PedagogyTurnWithExplanationMove,
+  ) => {
+    if (onPedagogyAction) {
+      onPedagogyAction({ prompt, pedagogyTurn });
+    } else {
+      onSendFollowup?.(prompt);
+    }
+  };
+
+  const hasActionHandler = Boolean(onPedagogyAction || onSendFollowup);
+
+  const showRefinementChips =
+    isLastAssistant &&
+    hasActionHandler &&
+    !compactActions &&
+    cleanAnswer.length >= MIN_SUBSTANTIVE_LENGTH &&
+    capability !== "mastery_path" &&
+    capability !== "video_lesson" &&
+    !hasMasteryQuestion &&
+    turnPedagogyMeta?.stage !== "feynman_invite" &&
+    turnPedagogyMeta?.one_bite_has_more !== true;
+
+  const renderRefinementBar = (hasSiblingMainBar: boolean) => {
+    if (!showRefinementChips) return null;
+    const chips = [
+      {
+        move: "plain_analogy" as const,
+        label: t("phase4_ui.chips.plainAnalogy", {
+          defaultValue: "再说人话一点",
+        }),
+        prompt: t("phase4_ui.chips.plainAnalogyPrompt", {
+          defaultValue:
+            "请换用更直观的大白话和生活小例子再讲一遍，同时注明这个类比在什么边界处会失效。",
+        }),
+        icon: Lightbulb,
+      },
+      {
+        move: "counterexample" as const,
+        label: t("phase4_ui.chips.counterexample", {
+          defaultValue: "举个反例",
+        }),
+        prompt: t("phase4_ui.chips.counterexamplePrompt", {
+          defaultValue:
+            "请给出一个只差一个条件的正例与临界反例对比，帮我辨析这个结论成立的必要边界。",
+        }),
+        icon: Scale,
+      },
+      {
+        move: "why_invent" as const,
+        label: t("phase4_ui.chips.whyInvent", {
+          defaultValue: "为什么要发明它",
+        }),
+        prompt: t("phase4_ui.chips.whyInventPrompt", {
+          defaultValue:
+            "请从发明者视角讲讲：以前的方法会遇到什么卡壳，才逼出了这个定义或工具？",
+        }),
+        icon: Compass,
+      },
+      {
+        move: "strict_textbook" as const,
+        label: t("phase4_ui.chips.strictTextbook", {
+          defaultValue: "教材原文严谨版",
+        }),
+        prompt: t("phase4_ui.chips.strictTextbookPrompt", {
+          defaultValue:
+            "请去掉通俗类比，仅按教材严谨定义、前提条件、核心公式与页码依据给出简明推导。",
+        }),
+        icon: BookOpen,
+      },
+    ];
+    return (
+      <div
+        data-study-actions=""
+        data-testid="explanation-refinement-bar"
+        role="group"
+        aria-label={t("phase4_ui.chips.groupLabel", {
+          defaultValue: "讲解微调",
+        })}
+        className={
+          hasSiblingMainBar
+            ? "mt-1.5 flex flex-wrap items-center gap-1.5"
+            : "mt-2.5 flex flex-wrap items-center gap-1.5"
+        }
+      >
+        {chips.map(({ move, label, prompt, icon: Icon }) => (
+          <button
+            key={move}
+            type="button"
+            data-testid={`explanation-chip-${move}`}
+            onClick={() => dispatchAction(prompt, { explanation_move: move })}
+            className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground-secondary)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+          >
+            <Icon
+              size={12.5}
+              aria-hidden="true"
+              className="shrink-0 text-[var(--primary)]"
+            />
+            <span className="break-words">{label}</span>
+          </button>
+        ))}
+      </div>
+    );
+  };
+
+  // Strict C4 mutually exclusive single-row slots when turnPedagogyMeta is provided.
+  if (turnPedagogyMeta != null) {
+    if (turnPedagogyMeta.stage === "feynman_invite") {
+      if (!isLastAssistant || !cleanAnswer || !hasActionHandler) {
+        return null;
+      }
+      return (
+        <div
+          data-study-actions=""
+          data-testid="turn-post-action-bar"
+          className="mt-2.5"
+        >
+          <div
+            data-testid="feynman-invite-bar"
+            role="group"
+            aria-label={t("cognitive.feynmanBarAria")}
+            className="inline-flex min-w-0 items-center gap-1.5"
+          >
+            <button
+              type="button"
+              data-testid="feynman-skip-direct-btn"
+              onClick={() =>
+                dispatchAction(t("cognitive.feynmanSkipDirectPrompt"), {
+                  feynman_action: "skip_direct",
+                })
+              }
+              className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1 text-xs font-medium text-[var(--foreground-secondary)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              <span>{t("cognitive.feynmanSkipDirectBtn")}</span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (turnPedagogyMeta.one_bite_has_more === true) {
+      if (!isLastAssistant || !cleanAnswer || !hasActionHandler) {
+        return null;
+      }
+      const nextStepIndex = (turnPedagogyMeta.one_bite_step_index ?? 0) + 1;
+      const continuePrompt =
+        turnPedagogyMeta.next_bite_label?.trim() ||
+        t("cognitive.oneBiteContinuePrompt");
+      return (
+        <div
+          data-study-actions=""
+          data-testid="turn-post-action-bar"
+          className="mt-2.5"
+        >
+          <div
+            data-testid="one-bite-action-bar"
+            role="group"
+            aria-label={t("cognitive.oneBiteBarAria")}
+            className="inline-flex min-w-0 flex-wrap items-center gap-1.5"
+          >
+            <button
+              type="button"
+              data-testid="one-bite-continue-btn"
+              onClick={() =>
+                dispatchAction(continuePrompt, {
+                  one_bite_action: "continue",
+                  one_bite_step_index: nextStepIndex,
+                })
+              }
+              className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--accent)] px-3 py-1 text-xs font-medium text-[var(--accent-foreground)] transition-colors hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              <span>{t("cognitive.oneBiteContinueBtn")}</span>
+            </button>
+            <button
+              type="button"
+              data-testid="one-bite-expand-all-btn"
+              onClick={() =>
+                dispatchAction(t("cognitive.oneBiteExpandAllPrompt"), {
+                  one_bite_action: "expand_all",
+                })
+              }
+              className="inline-flex min-h-7 min-w-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              <span>{t("cognitive.oneBiteExpandAllBtn")}</span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    const showMicroCheck =
+      !compactActions &&
+      shouldShowTurnPedagogyBar(userPrompt, cleanAnswer) &&
+      (capability !== "mastery_path" || !hasMasteryQuestion);
+
+    const showPaceControls =
+      isLastAssistant &&
+      hasActionHandler &&
+      cleanAnswer.length >= MIN_SUBSTANTIVE_LENGTH &&
+      capability !== "mastery_path" &&
+      capability !== "video_lesson";
+
+    const showMainBar = showMicroCheck || showPaceControls;
+
+    if (!showMainBar && !showRefinementChips) {
+      return null;
+    }
+
+    const paceDelta = turnPedagogyMeta.pace_delta ?? 0;
+    const simplerDisabled = paceDelta <= -2;
+    const tighterDisabled = paceDelta >= 2;
+
+    const paceControls = showPaceControls ? (
+      <div
+        data-testid="guided-followup-bar"
+        role="group"
+        aria-label={t("cognitive.paceBarAria")}
+        className="inline-flex min-w-0 items-center gap-1.5"
+      >
+        <Tooltip
+          label={t("cognitive.paceSimpler")}
+          description={t("cognitive.paceSimplerDesc")}
+          side="top"
+        >
+          <button
+            type="button"
+            data-testid="pace-simpler-btn"
+            aria-disabled={simplerDisabled ? "true" : undefined}
+            onClick={() => {
+              if (simplerDisabled) return;
+              dispatchAction(t("cognitive.paceSimplerPrompt"), {
+                pace_delta_step: -1,
+              });
+            }}
+            className={`inline-flex min-h-7 min-w-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+              simplerDisabled
+                ? "cursor-not-allowed text-[var(--muted-foreground)] opacity-50"
+                : "text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+            }`}
+          >
+            <span className="break-words">{t("cognitive.paceSimpler")}</span>
+          </button>
+        </Tooltip>
+        <Tooltip
+          label={t("cognitive.paceTighter")}
+          description={t("cognitive.paceTighterDesc")}
+          side="top"
+        >
+          <button
+            type="button"
+            data-testid="pace-tighter-btn"
+            aria-disabled={tighterDisabled ? "true" : undefined}
+            onClick={() => {
+              if (tighterDisabled) return;
+              dispatchAction(t("cognitive.paceTighterPrompt"), {
+                pace_delta_step: 1,
+              });
+            }}
+            className={`inline-flex min-h-7 min-w-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] ${
+              tighterDisabled
+                ? "cursor-not-allowed text-[var(--muted-foreground)] opacity-50"
+                : "text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+            }`}
+          >
+            <span className="break-words">{t("cognitive.paceTighter")}</span>
+          </button>
+        </Tooltip>
+      </div>
+    ) : null;
+
+    const defaultCollapsedMicroCheck =
+      turnPedagogyMeta.effective_band === "research_pro" ||
+      materialKind === "paper" ||
+      Boolean(turnPedagogyMeta.suppress_micro_check_bar);
+
+    const handleAnalogyLens =
+      isLastAssistant && hasActionHandler
+        ? () =>
+            dispatchAction(t("cognitive.lensAnalogyPrompt"), {
+              cognitive_lens: "analogy",
+              lens_selection_excerpt: cleanAnswer.slice(0, 1200),
+            })
+        : undefined;
+
+    const suggestDirection =
+      turnPedagogyMeta.suggested_direction === "tighter"
+        ? "tighter"
+        : paceDelta > 0
+          ? "tighter"
+          : "simpler";
+
+    return (
+      <>
+        {showMainBar ? (
+          <div
+            data-study-actions=""
+            data-testid="turn-post-action-bar"
+            className={isLastAssistant ? "mt-2.5" : "contents"}
+          >
+            {showMicroCheck ? (
+              <TurnMicroCheckBar
+                userPrompt={userPrompt}
+                assistantAnswer={cleanAnswer}
+                sessionId={sessionId}
+                turnId={turnId}
+                materialId={materialId}
+                materialTitle={materialTitle}
+                materialKind={materialKind}
+                locator={locator}
+                isLastAssistant={isLastAssistant}
+                onPrefillComposer={onPrefillComposer}
+                overflowOnly={!isLastAssistant}
+                defaultCollapsed={defaultCollapsedMicroCheck}
+                onAnalogyLens={handleAnalogyLens}
+              >
+                {paceControls}
+              </TurnMicroCheckBar>
+            ) : (
+              paceControls
+            )}
+            {isLastAssistant &&
+              turnPedagogyMeta.suggest_default_update &&
+              !offerDismissed && (
+                <PaceSuggestUpdateAlert
+                  direction={suggestDirection}
+                  onDismiss={() => setOfferDismissed(true)}
+                />
+              )}
+          </div>
+        ) : null}
+        {renderRefinementBar(showMainBar)}
+      </>
+    );
+  }
+
+  // Legacy fallback when turnPedagogyMeta is omitted (historical records / r51, r58, r73 tests).
+  const showMicroCheck =
+    !compactActions &&
+    shouldShowTurnPedagogyBar(userPrompt, cleanAnswer) &&
+    (capability !== "mastery_path" || !hasMasteryQuestion);
+
+  const showFollowupPills =
+    isLastAssistant &&
+    Boolean(onSendFollowup) &&
+    cleanAnswer.length >= MIN_SUBSTANTIVE_LENGTH &&
+    capability !== "mastery_path" &&
+    capability !== "video_lesson";
+
+  const showMainBar = showMicroCheck || showFollowupPills;
+
+  if (!showMainBar && !showRefinementChips) {
+    return null;
+  }
+
+  const followups = showFollowupPills && onSendFollowup && (
+    <div
+      data-testid="guided-followup-bar"
+      role="group"
+      aria-label={t("Guided learning actions")}
+      className="inline-flex min-w-0 items-center gap-1.5"
+    >
+      <button
+        type="button"
+        onClick={() =>
+          onSendFollowup(
+            t(
+              "Please explain the core concept above more simply using an intuitive everyday analogy.",
+            ),
+          )
+        }
+        className="inline-flex min-h-7 min-w-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+      >
+        <Lightbulb size={13} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
+        <span className="break-words">{t("Explain more simply")}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          onSendFollowup(
+            t(
+              "Please go one step deeper into the underlying mechanism, boundary conditions, and common pitfalls.",
+            ),
+          )
+        }
+        className="inline-flex min-h-7 min-w-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+      >
+        <Compass size={13} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
+        <span className="break-words">{t("Go deeper")}</span>
+      </button>
+    </div>
+  );
+
+  return (
+    <>
+      {showMainBar ? (
+        <div
+          data-study-actions=""
+          data-testid="turn-post-action-bar"
+          className={isLastAssistant ? "mt-2.5" : "contents"}
+        >
+          {showMicroCheck ? (
+            <TurnMicroCheckBar
+              userPrompt={userPrompt}
+              assistantAnswer={cleanAnswer}
+              sessionId={sessionId}
+              turnId={turnId}
+              materialId={materialId}
+              materialTitle={materialTitle}
+              materialKind={materialKind}
+              locator={locator}
+              isLastAssistant={isLastAssistant}
+              onPrefillComposer={onPrefillComposer}
+              overflowOnly={!isLastAssistant}
+            >
+              {followups}
+            </TurnMicroCheckBar>
+          ) : (
+            followups
+          )}
+        </div>
+      ) : null}
+      {renderRefinementBar(showMainBar)}
+    </>
+  );
+}

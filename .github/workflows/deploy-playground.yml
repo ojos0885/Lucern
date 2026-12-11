@@ -1,0 +1,75 @@
+name: Deploy Static Playground
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - dt-src/apps/playground/**
+      - dt-src/scripts/export_playground_bundle.py
+      - .github/workflows/deploy-playground.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-playground
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python exporter runtime dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pydantic
+
+      - name: Install offline KaTeX assets
+        run: |
+          mkdir -p /tmp/katex-staging
+          npm install --prefix /tmp/katex-staging --no-save katex@0.16.22
+
+      - name: Validate & export Playground bundle
+        env:
+          PYTHONPATH: ${{ github.workspace }}/dt-src
+        run: |
+          python dt-src/scripts/export_playground_bundle.py --check
+          python dt-src/scripts/export_playground_bundle.py --out "${{ runner.temp }}/playground-bundle"
+
+      - name: Build static Playground & verify budgets
+        run: |
+          node dt-src/apps/playground/build.mjs \
+            --out dt-src/apps/playground/dist \
+            --bundle-dir "${{ runner.temp }}/playground-bundle" \
+            --katex-dist /tmp/katex-staging/node_modules/katex/dist
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dt-src/apps/playground/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

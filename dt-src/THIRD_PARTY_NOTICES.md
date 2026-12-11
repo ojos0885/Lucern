@@ -1,0 +1,150 @@
+# Third-party notices
+
+## PDF reading
+
+- pypdfium2 provides the Python bindings. Its distribution includes Apache-2.0 and BSD-3-Clause license texts, the PDFium notice, and licenses for the libraries compiled into the native binary. The corresponding texts are retained under `pypdfium2-*.dist-info/licenses/` in the Python runtime. [Bindings and build sources](https://github.com/pypdfium2-team/pypdfium2), [PDFium source and license](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/LICENSE).
+- pypdf reads and writes PDF structure under BSD-3-Clause. [Source and license](https://github.com/py-pdf/pypdf).
+- pdfplumber is available for layout extraction under the MIT license. Its PDF parser, pdfminer.six, is also MIT-licensed. [pdfplumber source](https://github.com/jsvine/pdfplumber), [pdfminer.six source](https://github.com/pdfminer/pdfminer.six).
+
+## Editor, certificates and browser data
+
+- `@blocknote/core` and `@blocknote/react` are the MPL-2.0 packages used by the editor. The Web lockfile identifies the exact release. The published source packages for version 0.56.0 are available for [@blocknote/core](https://registry.npmjs.org/@blocknote/core/-/core-0.56.0.tgz) and [@blocknote/react](https://registry.npmjs.org/@blocknote/react/-/react-0.56.0.tgz). [BlockNote source](https://github.com/TypeCellOS/BlockNote), [MPL-2.0](https://www.mozilla.org/MPL/2.0/).
+- certifi distributes Mozilla's certificate authority bundle under MPL-2.0. Its installed distribution identifies the version and includes its license. [certifi source and releases](https://github.com/certifi/python-certifi), [Mozilla CA program](https://www.mozilla.org/about/governance/policies/security-group/certs/).
+- tqdm carries MPL-2.0 and MIT notices. Its `LICENCE` identifies the terms and authors for individual contributions. [Source and release history](https://github.com/tqdm/tqdm).
+- caniuse-lite packages the Can I Use browser compatibility data by Alexis Deveria and contributors in compressed form under CC-BY-4.0. [Original data](https://caniuse.com/), [caniuse-lite source](https://github.com/browserslist/caniuse-lite), [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Native numerical libraries and Windows packaging
+
+The NumPy Windows wheel includes OpenBLAS and LAPACK. The reviewed NumPy 2.5.4 and CPython 3.12 NumPy 2.5.5 wheels identify GCC runtime library code statically linked into `numpy.libs/libscipy_openblas*.dll` as `GPL-3.0-or-later WITH GCC-exception-3.1`, copyright (C) 2002–2017 Free Software Foundation, Inc. Lucern's reviewed exception applies to the GCC runtime material identified in the relevant wheel. The full GPL and GCC Runtime Library Exception remain alongside NumPy's license in its installed distribution. [NumPy source](https://github.com/numpy/numpy), [OpenBLAS source](https://github.com/OpenMathLib/OpenBLAS), [GCC Runtime Library Exception 3.1](https://www.gnu.org/licenses/gcc-exception-3.1.html).
+
+The Windows NumPy 2.5.5 wheel also includes a private Microsoft C++ runtime DLL under `numpy.libs/msvcp140-*.dll`. The wheel license inventory does not state its redistribution terms. U4 tracks this file separately under `U4-WINDOWS-CPP-RUNTIME`. For Windows desktop builds, Lucern strips the private `numpy.libs/msvcp140-*.dll` binary (and removes its `RECORD` entry) and ships verified official App-Local Microsoft Visual Studio Redistributable C++ Runtime DLLs (`msvcp140.dll`, `msvcp140_1.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`, `concrt140.dll`) whitelisted in `license-policy.json` under the Microsoft Visual Studio Redistributable Code license terms (`https://visualstudio.microsoft.com/license-terms/`). [NumPy distribution files](https://pypi.org/project/numpy/2.5.5/#files).
+
+The reviewed Windows x64 lxml 6.1.3 and CPython 3.12 lxml 6.2.0 wheels statically link GNU libiconv under the LGPL. The lean Windows release gate rejects this binary. For Windows desktop releases, `U4-LXML-GNU-ICONV` builds `lxml` against `win-iconv` (MIT / Public Domain, [win-iconv source](https://github.com/win-iconv/win-iconv)) and pins the verified `etree.cp312-win_amd64.pyd` SHA-256 in `license-policy.json`. lxml itself uses BSD-3-Clause. [lxml source and build](https://github.com/lxml/lxml), [GNU libiconv](https://www.gnu.org/software/libiconv/).
+
+## CSSwitch
+
+- Project: [SuperJJ007/CSSwitch](https://github.com/SuperJJ007/CSSwitch)
+- Source commit: `4e0af6ba7909dca22f1257b168172ecbe4af4836`
+- License: MIT
+- Copyright: Copyright (c) 2026 shanjunjie
+- Adapted concepts: PKCE loopback login, auth generations, atomic credential updates, model-catalog cache invalidation, and redacted operation states.
+
+DeepTutor's Codex OAuth support draws on the design concepts listed above and
+implements them independently against DeepTutor's own settings directory, model
+catalog, and provider lifecycle. The MIT license text from that source commit
+follows:
+
+```text
+MIT License
+
+Copyright (c) 2026 shanjunjie
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Hermes Agent
+
+- Project: [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
+- Source commit: `7d6db4efb885856078e4d19f804035226df81e0d`
+- License: MIT
+- Copyright: Copyright (c) 2025 Nous Research
+- Adapted concepts: Feishu/Lark device-code bot registration and the WeCom AI
+  Bot QR creation flow, including their retry and terminal-error semantics.
+
+DeepTutor implements these protocols with its own async HTTP service, in-memory
+session model, partner configuration merge, and Web administration interface.
+The MIT license text from that source commit follows:
+
+```text
+MIT License
+
+Copyright (c) 2025 Nous Research
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## thinking-orbs
+
+- Project: [Jakubantalik/Libraries](https://github.com/Jakubantalik/Libraries) (`packages/thinking-orbs`)
+- Source commit: `3862ffa345217443b63696a8c331a0664eea4b04`
+- License: MIT
+- Copyright: Copyright (c) 2026 Jakub Antalik
+- Vendored files: `web/vendor/thinking-orbs/`
+
+DeepTutor vendors this package's source rather than depending on the published
+`thinking-orbs` npm package, so the dotted thought-orbs can take the host row's
+`currentColor` instead of a flat greyscale ramp. Those local changes are listed at the top of
+`web/vendor/thinking-orbs/index.ts` and marked at each site. Everything else is
+upstream's, unmodified. The MIT license text from that source commit follows:
+
+```text
+MIT License
+
+Copyright (c) 2026 Jakub Antalik
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+
+## R65–R66 local video learning and embedded browser
+
+- Electron 45.3.2 (MIT), including Chromium notices shipped as `LICENSES.chromium.html`: https://github.com/electron/electron
+- faster-whisper 1.2.1 (MIT): https://github.com/SYSTRAN/faster-whisper
+- Whisper small converted weights, Systran revision 536b0662742c02347bc0e980a01041f333bce120 (MIT); downloaded separately with integrity verification: https://huggingface.co/Systran/faster-whisper-small
+- yt-dlp 2026.10.26 (Unlicense): https://github.com/yt-dlp/yt-dlp
+- PyAV 19.0.2 (BSD-3-Clause) and its FFmpeg libraries (LGPL notices included in the wheel): https://github.com/PyAV-Org/PyAV
+- CTranslate2 4.9.0 (MIT): https://github.com/OpenNMT/CTranslate2
+
+The independent `deeptutor_video_vendor` directory retains each distribution’s license files and metadata. These tools do not grant rights to download or redistribute third-party videos. The application imports only the selected video, with no automatic playlist, cookie extraction, or paywall bypass.
+
+## Optional browser scientific runtime (Interactive Learning Lab 2.0)
+
+- Pyodide 0.27.5 (`MPL-2.0`): https://github.com/pyodide/pyodide, [MPL-2.0](https://www.mozilla.org/MPL/2.0/). Pyodide is NOT bundled in Lucern's default `lean` desktop installer (+0 MB bundle impact). It is loaded optionally at runtime inside an opaque-origin sandboxed browser Worker either from an allowlisted CDN mirror (`cdn.jsdelivr.net` / `fastly.jsdelivr.net`) or from an operator-provided local `/pyodide/` static directory.

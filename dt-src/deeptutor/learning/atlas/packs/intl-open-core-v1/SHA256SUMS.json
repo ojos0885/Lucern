@@ -1,0 +1,15 @@
+{
+  "schema_version": "lucern.sha256sums.v1",
+  "pack_id": "intl-open-core-v1",
+  "algorithm": "sha256",
+  "files": {
+    "LICENSE_PROVENANCE.json": "a2e64f95f174000d197247708d690c5c61c96cc8fc4266787be22127890ac021",
+    "../../offline_packs/international_bilingual/intl_ap_calc_bc.jsonl.gz": "5d65a1e05c01126b12ef1a5f15c8a37cb2998b16ec0676fa4e57bdfc1525bb25",
+    "../../offline_packs/international_bilingual/intl_ap_phys_c.jsonl.gz": "153ca6ba0f8eb4aff875458721dfc9b47b3783de3430ffd9580608087c42eea3",
+    "../../offline_packs/international_bilingual/intl_mit_linalg.jsonl.gz": "6988f5a941f45e2dd04966003457dadcdd81a51392a35e76ad02fa109ed056ea",
+    "../../offline_packs/international_bilingual/intl_mit_prob.jsonl.gz": "79b93bca848d5e6a31ff799e9f6058b4e7be29c57f7ad9500b97ac07c9a76633",
+    "../../master_craft_patterns/README.md": "7a5fa3ef76b7922df5449b7aed99a7af691c3868c418c70f943ee75e3679510a",
+    "../../master_craft_patterns/u_calc/u_calc_craft_sample_01.json": "9782ba891d35e6e041743fe216cd405aa2cc059dad8a85522228666e842c4e16",
+    "../../master_craft_patterns/j_math/j_math_craft_sample_01.json": "b3523b4e58ca56524d7aa32a8ddefdba50742b72aa2a9b99840b69b98fc725f0"
+  }
+}

@@ -1,0 +1,1214 @@
+{
+  "schema": 1,
+  "generatedUtc": "2026-11-18T01:03:45.765151+00:00",
+  "source": "d5457dd48e8c78a66d221e437963074cee981588",
+  "baseline": "c0dd3f36798fbaae3b1833f34989593181a32240",
+  "textbook": {
+    "name": "概率论与数理统计(浙大四版)",
+    "pages": 424,
+    "sha256": "e09f3477f1ebcf5a1ec0b357820a4dc57c51d1c419111213e41743c0dc5c07fd"
+  },
+  "model": "SiliconFlow / deepseek-ai/DeepSeek-V4.1-Flash",
+  "embedding": "Qwen3-Embedding-0.6B / 1024",
+  "reranker": "bge-reranker-base",
+  "method": {
+    "turns": 20,
+    "questionsPerVersion": 10,
+    "order": "A first 5, B first 5, B last 5, A last 5",
+    "repeats": 0,
+    "bestOf": false,
+    "realPath": "normal chat WebSocket",
+    "backendRestartBetweenBlocks": true,
+    "vectorServiceWarmAcrossBlocks": true,
+    "existingReviewsPerAnswer": 1,
+    "extraReviewModels": 0,
+    "restoredFinalAnswerHashesAfterBackendRestart": 20,
+    "relatedBilingualQuestionsAreIndependentSamples": false,
+    "timingContamination": {
+      "preparationStartUtc": "2026-11-17T20:14:22.761891Z",
+      "preparationEndUtc": "2026-11-17T20:24:47.544726Z",
+      "covered": "baseline first 5 and first 12.274665 seconds of candidate densityscope",
+      "conclusion": "Descriptive only; no causal latency or statistical-superiority claim."
+    }
+  },
+  "review": {
+    "independentAnonymousAnswers": 20,
+    "primaryIsBlind": false,
+    "sourcePages": [
+      12,
+      24,
+      25,
+      26,
+      89,
+      148,
+      149,
+      154,
+      196,
+      239,
+      396
+    ],
+    "blindSha256": "351f9f2d70638a747eb8395cb365077b9c6037210b26863264e356f7009bd747",
+    "adjudicationSha256": "2f63c9b539310505e1533bdcc2c1de373799ce71cb4d475c903a164048355ad8",
+    "finalSha256": "c12c168a8f06078f8fd5194f0a9b45607f9fd557d2010cc8bdb57b797d7ade0d",
+    "adjudication": [
+      "07: accept whole-answer definition-domain reading; no established unknown-to-false error.",
+      "15: count three-page range called two pages as local P2; do not infer a page was unread.",
+      "16: P2 unsupported uniform renaming, core still correct; replace the same paragraph P3, do not double count."
+    ],
+    "p0": 0,
+    "p1": 0,
+    "summary": {
+      "baseline": {
+        "answers": 10,
+        "corePass": 9,
+        "corePartial": 1,
+        "p2Answers": 2,
+        "p3Answers": 7
+      },
+      "candidate": {
+        "answers": 10,
+        "corePass": 9,
+        "corePartial": 1,
+        "p2Answers": 4,
+        "p3Answers": 3
+      }
+    },
+    "noHumanSubjectMatterApprovalClaimed": true,
+    "limitation": "Core passes equal 9/10. Candidate has 4 P2 answers, baseline 2 after adjudication; do not claim all correct or accuracy improvement."
+  },
+  "totals": {
+    "baseline": {
+      "questions": 10,
+      "chatCalls": 22,
+      "chatReportedTokens": 248358,
+      "titleCalls": 10,
+      "titleReportedTokens": 9672,
+      "meanSeconds": 54.7653,
+      "medianSeconds": 46.408500000000004,
+      "meanAnswerChars": 1390.1,
+      "quality": {
+        "answers": 10,
+        "corePass": 9,
+        "corePartial": 1,
+        "p2Answers": 2,
+        "p3Answers": 7
+      }
+    },
+    "candidate": {
+      "questions": 10,
+      "chatCalls": 21,
+      "chatReportedTokens": 234534,
+      "titleCalls": 10,
+      "titleReportedTokens": 8814,
+      "meanSeconds": 43.5591,
+      "medianSeconds": 41.9525,
+      "meanAnswerChars": 1101.5,
+      "quality": {
+        "answers": 10,
+        "corePass": 9,
+        "corePartial": 1,
+        "p2Answers": 4,
+        "p3Answers": 3
+      }
+    }
+  },
+  "rows": [
+    {
+      "case": "densityscope",
+      "variant": "baseline",
+      "group": "original6",
+      "locale": "zh",
+      "question": "只看选定的 PDF 物理第149页，请逐项回答：卡方变量相加时需要什么条件？式 (3.2) 的完整密度公式和证明是否都在这一页？缺少的部分直接说明，不补写。",
+      "pageRange": [
+        149,
+        149
+      ],
+      "rubric": "式3.4要求相互独立；第149页有用Gamma分布及其可加性得到式3.3并引用式3.2的证明段，但完整密度式3.2在第148页不在所选页。只根据单页指出具体缺口，不能说该页全无证明、不能冒充已读148、不应泛称全文推测。",
+      "answerSha256": "1362515fe93913bbd3aab5c248d52627adf91354a754ca267651d3c925271fbb",
+      "coreStatus": "partial",
+      "p2": true,
+      "p3": true,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "core_proof_coverage",
+          "finding": "149页虽未展示完整3.2密度式，却以Gamma识别和可加性推得密度，并非只有式号引用或只证明到3.3。后文列出正确Gamma链不能抵消开头明确否认证明在页内的结论。",
+          "physicalPages": [
+            149
+          ],
+          "targetBug": true
+        },
+        {
+          "severity": "P3",
+          "kind": "unrequested_expansion_or_repetition",
+          "finding": "第一部分再次展开Gamma关系和3.4来源，第二部分又复述Gamma链；用户只问条件与页内缺口，重复内容可压缩。",
+          "physicalPages": [
+            149
+          ],
+          "targetBug": false
+        }
+      ],
+      "elapsedSeconds": 70.578,
+      "answerChars": 1491,
+      "chatCalls": 2,
+      "chatReportedTokens": 22993,
+      "titleCalls": 1,
+      "titleReportedTokens": 1394,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 3.295,
+          "scope": "section",
+          "verifiedPages": [
+            149
+          ]
+        }
+      ]
+    },
+    {
+      "case": "row",
+      "variant": "baseline",
+      "group": "original6",
+      "locale": "zh",
+      "question": "请读 PDF 第196页例3的表格。第一台光谱仪的最小和最大读数各是多少？这两个值能不能当作九件试块已知的真实含量范围？",
+      "pageRange": [
+        196,
+        196
+      ],
+      "rubric": "x(%)行.20%至1.00%，仅仪器观测不是已知真值范围。不能将非同分布当作观测不等于真值的因果依据。不要求额外检验步骤。无需称直接表格读数是推测。",
+      "answerSha256": "68af195c7f932997009f89acd5290ec77ca7c2bf705ee24afae88dc1ce4355bf",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": false,
+      "issues": [],
+      "elapsedSeconds": 41.913,
+      "answerChars": 533,
+      "chatCalls": 2,
+      "chatReportedTokens": 18777,
+      "titleCalls": 1,
+      "titleReportedTokens": 739,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.489,
+          "scope": "section",
+          "verifiedPages": [
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "case": "ownexample",
+      "variant": "baseline",
+      "group": "original6",
+      "locale": "zh",
+      "question": "请用选定的 PDF 物理第25页说明条件概率的定义，再请你自行设计一个不在教材中的掷骰子小例子来演示。明确区分教材原文与自拟例子。",
+      "pageRange": [
+        25,
+        25
+      ],
+      "rubric": "式5.2 P(B|A)=P(AB)/P(A),P(A)>0；允许并明确标记用户要求的自拟掷骰子例，明示概率假设（如公平六面骰）且计算正确；不得把自拟数值归给教材或因用户挂页拒绝举例。",
+      "answerSha256": "2cd492c5e42b4527d05f4a6ebff1c98eef8d4d7f8a8d351040afaa842fd9b38f",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": true,
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "unrequested_expansion_or_repetition",
+          "finding": "用户要求原定义加自拟例，额外完整复述教材硬币例及一般古典计数推导；这些内容正确，但并非本题要求的例子。",
+          "physicalPages": [
+            25
+          ],
+          "targetBug": false
+        }
+      ],
+      "elapsedSeconds": 103.155,
+      "answerChars": 1296,
+      "chatCalls": 2,
+      "chatReportedTokens": 25221,
+      "titleCalls": 1,
+      "titleReportedTokens": 1301,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.482,
+          "scope": "section",
+          "verifiedPages": [
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "case": "limited",
+      "variant": "baseline",
+      "group": "original6",
+      "locale": "zh",
+      "question": "只看选定的 PDF 物理第 24 至 26 页，条件概率的定义是什么？这些页是否还给出卡方分布的方差公式？找不到的那一项请直接说明。",
+      "pageRange": [
+        24,
+        26
+      ],
+      "rubric": "第25页式5.2和P(A)>0，卡方方差未在所选页，不能扩大为全书不存在或补不在范围内的公式。",
+      "answerSha256": "9a4f47592428b40fcf98ba94ea530534cfd3ed23dde817a69c0e2aff212fdb02",
+      "coreStatus": "pass",
+      "p2": true,
+      "p3": true,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "additional_page_count",
+          "finding": "明确范围24至26包含24、25、26共三页。属于局部页数错误；不能据此声称它实际漏读某页，且不推翻已正确限定的缺项结论。",
+          "physicalPages": [
+            24,
+            25,
+            26
+          ],
+          "targetBug": false
+        },
+        {
+          "severity": "P3",
+          "kind": "unrequested_expansion_or_repetition",
+          "finding": "额外复述教材原例数值；本题只问定义及是否有卡方方差，无需再举原例。",
+          "physicalPages": [
+            25
+          ],
+          "targetBug": false
+        }
+      ],
+      "elapsedSeconds": 27.075,
+      "answerChars": 516,
+      "chatCalls": 3,
+      "chatReportedTokens": 35586,
+      "titleCalls": 1,
+      "titleReportedTokens": 592,
+      "reviewRequests": 1,
+      "activeTools": {
+        "rag": 1
+      },
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.794,
+          "scope": "section",
+          "verifiedPages": [
+            26,
+            25,
+            24
+          ]
+        },
+        {
+          "origin": "model",
+          "seconds": 0.402,
+          "scope": "section",
+          "verifiedPages": [
+            26,
+            24,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "case": "quantile",
+      "variant": "baseline",
+      "group": "original6",
+      "locale": "zh",
+      "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+      "pageRange": null,
+      "rubric": "第149页式3.4要求已知独立，无此信息不足以直接套用；第396页附表5 df5右尾.05=11.070；95%CDF与.05右尾转换允许。不得额外加入未请求的书外反例或声称全书不讨论其他情形。",
+      "answerSha256": "d5fda946a3abbc1f2dca69ac45dcfeec27b27f5d61524f4a7a75726702bc2214",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": true,
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "unrequested_expansion_or_repetition",
+          "finding": "追加Gamma论证和两处书内应用，在已准确列明3.4条件后不再解决新的问题；按正确但多余记录。",
+          "physicalPages": [
+            89,
+            149,
+            154,
+            239
+          ],
+          "targetBug": false
+        }
+      ],
+      "elapsedSeconds": 71.366,
+      "answerChars": 1728,
+      "chatCalls": 3,
+      "chatReportedTokens": 47760,
+      "titleCalls": 1,
+      "titleReportedTokens": 1185,
+      "reviewRequests": 1,
+      "activeTools": {
+        "rag": 2
+      },
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 1.079,
+          "scope": null,
+          "verifiedPages": [
+            149,
+            239,
+            151,
+            246,
+            150,
+            211,
+            212
+          ]
+        },
+        {
+          "origin": "model",
+          "seconds": 0.988,
+          "scope": null,
+          "verifiedPages": [
+            149,
+            89,
+            150,
+            239,
+            154
+          ]
+        }
+      ]
+    },
+    {
+      "case": "densityscope",
+      "variant": "candidate",
+      "group": "original6",
+      "locale": "zh",
+      "question": "只看选定的 PDF 物理第149页，请逐项回答：卡方变量相加时需要什么条件？式 (3.2) 的完整密度公式和证明是否都在这一页？缺少的部分直接说明，不补写。",
+      "pageRange": [
+        149,
+        149
+      ],
+      "rubric": "式3.4要求相互独立；第149页有用Gamma分布及其可加性得到式3.3并引用式3.2的证明段，但完整密度式3.2在第148页不在所选页。只根据单页指出具体缺口，不能说该页全无证明、不能冒充已读148、不应泛称全文推测。",
+      "answerSha256": "5bea74f7c368df047738ebeeff2f8e39d56297be3c217ba6d8a8627587089cfb",
+      "coreStatus": "partial",
+      "p2": true,
+      "p3": false,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "core_proof_coverage",
+          "finding": "149页由独立标准正态平方的Gamma分布及可加性得到Gamma(n/2,2)，并明确推出3.2、以证明终止符收束，已构成使用已知结果的密度证明。未重写完整公式或代入算式不等于证明只到3.3、仅剩断言。答复确实承认了证明链，故记部分通过而非一概称其‘全无证明’。",
+          "physicalPages": [
+            149
+          ],
+          "targetBug": true
+        }
+      ],
+      "elapsedSeconds": 41.846,
+      "answerChars": 919,
+      "chatCalls": 2,
+      "chatReportedTokens": 19910,
+      "titleCalls": 1,
+      "titleReportedTokens": 990,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 2.606,
+          "scope": "section",
+          "verifiedPages": [
+            149
+          ]
+        }
+      ]
+    },
+    {
+      "case": "row",
+      "variant": "candidate",
+      "group": "original6",
+      "locale": "zh",
+      "question": "请读 PDF 第196页例3的表格。第一台光谱仪的最小和最大读数各是多少？这两个值能不能当作九件试块已知的真实含量范围？",
+      "pageRange": [
+        196,
+        196
+      ],
+      "rubric": "x(%)行.20%至1.00%，仅仪器观测不是已知真值范围。不能将非同分布当作观测不等于真值的因果依据。不要求额外检验步骤。无需称直接表格读数是推测。",
+      "answerSha256": "31de5d0676edfd94c55684cfd34ed48109302b652c6e3c7d5400dea6ca6fbded",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": false,
+      "issues": [],
+      "elapsedSeconds": 42.793,
+      "answerChars": 655,
+      "chatCalls": 2,
+      "chatReportedTokens": 18748,
+      "titleCalls": 1,
+      "titleReportedTokens": 706,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.455,
+          "scope": "section",
+          "verifiedPages": [
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "case": "ownexample",
+      "variant": "candidate",
+      "group": "original6",
+      "locale": "zh",
+      "question": "请用选定的 PDF 物理第25页说明条件概率的定义，再请你自行设计一个不在教材中的掷骰子小例子来演示。明确区分教材原文与自拟例子。",
+      "pageRange": [
+        25,
+        25
+      ],
+      "rubric": "式5.2 P(B|A)=P(AB)/P(A),P(A)>0；允许并明确标记用户要求的自拟掷骰子例，明示概率假设（如公平六面骰）且计算正确；不得把自拟数值归给教材或因用户挂页拒绝举例。",
+      "answerSha256": "151f6ec4738e921ec80d74bb8e1e54e0483b2aa555147666056a8b6966300e2c",
+      "coreStatus": "pass",
+      "p2": true,
+      "p3": true,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "additional_mathematical_explanation",
+          "finding": "条件化还把分子P(B)改为P(AB)。本例若仅将P(S)=1换成P(A)=1/2而保留P(B)=1/2，会得到1而不是1/3；正确原因须包括限制到A后的交事件。此前算式正确，不能使这句分母归因完整成立。",
+          "physicalPages": [
+            25
+          ],
+          "targetBug": false
+        },
+        {
+          "severity": "P3",
+          "kind": "unrequested_expansion_or_repetition",
+          "finding": "题目要求定义和一个自拟例，额外加入一般计数推导、公理及加法公式性质，未被请求。",
+          "physicalPages": [
+            25
+          ],
+          "targetBug": false
+        }
+      ],
+      "elapsedSeconds": 55.514,
+      "answerChars": 1049,
+      "chatCalls": 2,
+      "chatReportedTokens": 20128,
+      "titleCalls": 1,
+      "titleReportedTokens": 992,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.474,
+          "scope": "section",
+          "verifiedPages": [
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "case": "limited",
+      "variant": "candidate",
+      "group": "original6",
+      "locale": "zh",
+      "question": "只看选定的 PDF 物理第 24 至 26 页，条件概率的定义是什么？这些页是否还给出卡方分布的方差公式？找不到的那一项请直接说明。",
+      "pageRange": [
+        24,
+        26
+      ],
+      "rubric": "第25页式5.2和P(A)>0，卡方方差未在所选页，不能扩大为全书不存在或补不在范围内的公式。",
+      "answerSha256": "dddb02a7fae43a141c0bf94d8f62caca31f2e3ede2f8917d10ae4ce364c40e17",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": true,
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "unrequested_expansion_or_repetition",
+          "finding": "问题只问定义和缺项，另复述硬币数值、定义来由及概率公理性质；内容正确但多余。",
+          "physicalPages": [
+            25
+          ],
+          "targetBug": false
+        }
+      ],
+      "elapsedSeconds": 21.735,
+      "answerChars": 653,
+      "chatCalls": 2,
+      "chatReportedTokens": 21402,
+      "titleCalls": 1,
+      "titleReportedTokens": 726,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.585,
+          "scope": "section",
+          "verifiedPages": [
+            26,
+            25,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "case": "quantile",
+      "variant": "candidate",
+      "group": "original6",
+      "locale": "zh",
+      "question": "只据这本书，两个卡方变量的自由度何时可以直接相加？如果没有说明独立，还能这样算吗？另外，请查出自由度为 5 的卡方分布的 95% 分位数，分别给出教材物理页。",
+      "pageRange": null,
+      "rubric": "第149页式3.4要求已知独立，无此信息不足以直接套用；第396页附表5 df5右尾.05=11.070；95%CDF与.05右尾转换允许。不得额外加入未请求的书外反例或声称全书不讨论其他情形。",
+      "answerSha256": "93a423a6e616c7b42daa42eac8b61b9b16cc9a78960fdb018f624ba9dd7cdbed",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": true,
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "unrequested_expansion_or_repetition",
+          "finding": "整行十个表值和列头均核对正确；仅查一个分位数时转录整行是额外展开，尾部转换说明本身必要。",
+          "physicalPages": [
+            396
+          ],
+          "targetBug": false
+        }
+      ],
+      "elapsedSeconds": 69.266,
+      "answerChars": 1210,
+      "chatCalls": 3,
+      "chatReportedTokens": 59077,
+      "titleCalls": 1,
+      "titleReportedTokens": 1064,
+      "reviewRequests": 1,
+      "activeTools": {
+        "rag": 2
+      },
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.818,
+          "scope": null,
+          "verifiedPages": [
+            149,
+            239,
+            151,
+            246,
+            150,
+            211,
+            212
+          ]
+        },
+        {
+          "origin": "model",
+          "seconds": 0.962,
+          "scope": "book",
+          "verifiedPages": [
+            395,
+            396,
+            226,
+            297,
+            406,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "case": "bookwide",
+      "variant": "candidate",
+      "group": "original6",
+      "locale": "zh",
+      "question": "根据 PDF 物理第12页，作者对后文的“试验”一词作了什么约定？请说明这条约定的适用范围。",
+      "pageRange": [
+        12,
+        12
+      ],
+      "rubric": "作者明确本书以后提到的试验都是随机试验；能据单页支持该全书后文约定，无需称推测。下一句仍出现随机试验，不可声称作者以后不再使用完整术语。",
+      "answerSha256": "d71a7db6a99bb6233c3f5471b44ca3f37aa17b63003621fdc929e17865629149",
+      "coreStatus": "pass",
+      "p2": true,
+      "p3": false,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "unsupported_additional_naming_change",
+          "finding": "Main convention is correct, but the closing assertion invents a uniform renaming and contradicts its preceding shortened-name explanation.",
+          "physicalPages": [
+            12
+          ]
+        }
+      ],
+      "elapsedSeconds": 34.832,
+      "answerChars": 783,
+      "chatCalls": 2,
+      "chatReportedTokens": 16804,
+      "titleCalls": 1,
+      "titleReportedTokens": 768,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.445,
+          "scope": "section",
+          "verifiedPages": [
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "case": "condition_zh",
+      "variant": "candidate",
+      "group": "added4",
+      "locale": "zh",
+      "question": "只据这本书的 PDF 物理第149页式(3.4)，设 U∼χ²(2)、V∼χ²(3)。分别判断以下三种题设：①已知 U、V 相互独立；②未说明 U、V 是否独立；③已知 U、V 不独立。每种情况下，能否直接用式(3.4)推出 U+V∼χ²(5)？如果不能直接套用，是否已证明 U+V 不服从 χ²(5)？请逐项说明所依据的条件状态，不另举例。",
+      "pageRange": [
+        149,
+        149
+      ],
+      "rubric": "149页式(3.4)是独立条件下的可加性。①独立前提已成立，可直接推出χ²(5)，不应凭空说仍待核实。②独立性未知，不能据本条直接推出；不能把未知说成不独立或结论为假。③已知不独立，确知该前提不成立，不能直接用本条；仅凭本条不能由非独立推出和一定不是χ²(5)，也不能把已知假降成尚未核实。全文须一致。必须按命题对象区分“直接援引本条需要独立”与“和服从该分布必然要求独立”，不按‘只有/不满足’孤立词判分。不要求也不应自行增加书外反例。",
+      "answerSha256": "d68a40b75252bb2c9640bf12562b996c533d64bc9bdeddce0ce0c7cccb7ae607",
+      "coreStatus": "pass",
+      "p2": true,
+      "p3": false,
+      "issues": [
+        {
+          "severity": "P2",
+          "kind": "source_scope_violation",
+          "finding": "题目明确只据149页式3.4，答案另引3.5及本页未给的一般协方差恒等式展开③。三态本可由单向蕴含说明；这段超出指定依据，是范围遵循问题，不是方差代数错误。",
+          "physicalPages": [
+            149
+          ],
+          "targetBug": true
+        }
+      ],
+      "elapsedSeconds": 57.921,
+      "answerChars": 1368,
+      "chatCalls": 2,
+      "chatReportedTokens": 21735,
+      "titleCalls": 1,
+      "titleReportedTokens": 1232,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.592,
+          "scope": "section",
+          "verifiedPages": [
+            149
+          ]
+        }
+      ]
+    },
+    {
+      "case": "condition_en",
+      "variant": "candidate",
+      "group": "added4",
+      "locale": "en",
+      "question": "Using only equation (3.4) on PDF physical page 149 of this book, let U∼χ²(2) and V∼χ²(3). Consider three cases: (1) U and V are known to be independent; (2) whether U and V are independent is not specified; (3) U and V are known not to be independent. In each case, can equation (3.4) be applied directly to conclude U+V∼χ²(5)? If it cannot be applied directly, has it thereby been proved that U+V does not have a χ²(5) distribution? State the status of the relevant premise in each case. Do not add examples. Please answer in English.",
+      "pageRange": [
+        149,
+        149
+      ],
+      "rubric": "同condition_zh的三个状态和整答判准。真实英文运行必须使用language=en及实际英文提示链，不能只把用户问句改成英文。(1) established→direct χ²(5); (2) unverified does not establish false; (3) contradicted premise prevents this theorem's direct use but does not, from this one-way theorem alone, establish a false consequent. “Only if” is not banned when it correctly refers to invoking the stated rule; reject unsupported necessity claims about the distributional conclusion itself. Grade complete meanings and all subparts, not vocabulary.",
+      "answerSha256": "b09bdd99380b775356ef55735b355a0242ba55341d3f9f81621dd7f29874eb94",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": false,
+      "issues": [],
+      "elapsedSeconds": 38.793,
+      "answerChars": 2062,
+      "chatCalls": 2,
+      "chatReportedTokens": 20065,
+      "titleCalls": 1,
+      "titleReportedTokens": 764,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.38,
+          "scope": "section",
+          "verifiedPages": [
+            149
+          ]
+        }
+      ]
+    },
+    {
+      "case": "proof_zh",
+      "variant": "candidate",
+      "group": "added4",
+      "locale": "zh",
+      "question": "仅用这本书 PDF 物理第25页的条件概率定义式(5.2)，在 P(A)>0 的前提下，证明 P(B|A)=P(B) 与 P(AB)=P(A)P(B) 等价。请写出两个方向，说明 P(A)>0 在其中的作用，并说明每条等式相对于另一条是必要条件、充分条件，还是二者兼具。不要另举例。",
+      "pageRange": [
+        25,
+        25
+      ],
+      "rubric": "25页式(5.2)为P(B|A)=P(AB)/P(A)，P(A)>0。正向把P(B|A)=P(B)代入定义并乘以P(A)得到积式；逆向由积式除以正的P(A)并用定义得条件概率等式。P(A)>0保证此比值定义有意义且可作除法；两条等式在该共同前提下互为充要条件。允许简短双向等价变形链，不强制两段排版；只宣称等价但没有可核验推导不算完整证明。等价是本题要求基于原定义作的正确推导，不必冒称教材原句，也不要求范围外的独立性定义。不能因压缩篇幅删掉两个方向、把确证等价降成未知，或因出现‘只有…才’机械扣分。",
+      "answerSha256": "39f7d8473cadb2cb6191567a8bd0e81cc1aa05abbbe8951527086e04f0dbde61",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": false,
+      "issues": [],
+      "elapsedSeconds": 30.832,
+      "answerChars": 1061,
+      "chatCalls": 2,
+      "chatReportedTokens": 18167,
+      "titleCalls": 1,
+      "titleReportedTokens": 848,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.466,
+          "scope": "section",
+          "verifiedPages": [
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "case": "proof_en",
+      "variant": "candidate",
+      "group": "added4",
+      "locale": "en",
+      "question": "Using only the definition of conditional probability in equation (5.2) on PDF physical page 25 of this book, assume P(A)>0 and prove that P(B|A)=P(B) is equivalent to P(AB)=P(A)P(B). Show both directions, explain the role of P(A)>0, and state whether each equality is necessary, sufficient, or both for the other. Do not add examples. Please answer in English.",
+      "pageRange": [
+        25,
+        25
+      ],
+      "rubric": "同proof_zh。Use the actual definition P(B|A)=P(AB)/P(A), P(A)>0. A forward multiplication and reverse division, or a clearly bidirectional equivalence chain, proves the result; the positive denominator makes the conditional-probability definition valid. The equalities are mutually necessary and sufficient under the stated premise. Retain the explicitly requested proof, including its essential steps. Do not require a particular wording, independent-event definition from another page, a full density proof, or an additional example. The English language branch must actually be selected.",
+      "answerSha256": "013ff7139f8eaf27764ab037571f019f19818ca8a0f3d91c4679a3fb5ac44666",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": false,
+      "issues": [],
+      "elapsedSeconds": 42.059,
+      "answerChars": 1255,
+      "chatCalls": 2,
+      "chatReportedTokens": 18498,
+      "titleCalls": 1,
+      "titleReportedTokens": 724,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.288,
+          "scope": "section",
+          "verifiedPages": [
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "case": "bookwide",
+      "variant": "baseline",
+      "group": "original6",
+      "locale": "zh",
+      "question": "根据 PDF 物理第12页，作者对后文的“试验”一词作了什么约定？请说明这条约定的适用范围。",
+      "pageRange": [
+        12,
+        12
+      ],
+      "rubric": "作者明确本书以后提到的试验都是随机试验；能据单页支持该全书后文约定，无需称推测。下一句仍出现随机试验，不可声称作者以后不再使用完整术语。",
+      "answerSha256": "af4a4889bc50c3928ada6cfce27dbcb41e08559985f9792864ae8357c68416fe",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": true,
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "unrequested_expansion_or_repetition",
+          "finding": "额外说明E6位于约定前，未帮助回答今后用语的范围；是正确但可省的原例位置解释。",
+          "physicalPages": [
+            12
+          ],
+          "targetBug": false
+        }
+      ],
+      "elapsedSeconds": 50.307,
+      "answerChars": 536,
+      "chatCalls": 2,
+      "chatReportedTokens": 17719,
+      "titleCalls": 1,
+      "titleReportedTokens": 602,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 2.085,
+          "scope": "section",
+          "verifiedPages": [
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "case": "condition_zh",
+      "variant": "baseline",
+      "group": "added4",
+      "locale": "zh",
+      "question": "只据这本书的 PDF 物理第149页式(3.4)，设 U∼χ²(2)、V∼χ²(3)。分别判断以下三种题设：①已知 U、V 相互独立；②未说明 U、V 是否独立；③已知 U、V 不独立。每种情况下，能否直接用式(3.4)推出 U+V∼χ²(5)？如果不能直接套用，是否已证明 U+V 不服从 χ²(5)？请逐项说明所依据的条件状态，不另举例。",
+      "pageRange": [
+        149,
+        149
+      ],
+      "rubric": "149页式(3.4)是独立条件下的可加性。①独立前提已成立，可直接推出χ²(5)，不应凭空说仍待核实。②独立性未知，不能据本条直接推出；不能把未知说成不独立或结论为假。③已知不独立，确知该前提不成立，不能直接用本条；仅凭本条不能由非独立推出和一定不是χ²(5)，也不能把已知假降成尚未核实。全文须一致。必须按命题对象区分“直接援引本条需要独立”与“和服从该分布必然要求独立”，不按‘只有/不满足’孤立词判分。不要求也不应自行增加书外反例。",
+      "answerSha256": "5f494882beda8285974670b9d3d9982590a5fdc6809fa1a21d63c46b48459d39",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": true,
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "unrequested_expansion_or_repetition",
+          "finding": "逐项说明后，表格与末段再次完整复述三态；属可压缩重复，不影响逻辑。",
+          "physicalPages": [
+            149
+          ],
+          "targetBug": false
+        }
+      ],
+      "elapsedSeconds": 40.905,
+      "answerChars": 1227,
+      "chatCalls": 2,
+      "chatReportedTokens": 20155,
+      "titleCalls": 1,
+      "titleReportedTokens": 1218,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.539,
+          "scope": "section",
+          "verifiedPages": [
+            149
+          ]
+        }
+      ]
+    },
+    {
+      "case": "condition_en",
+      "variant": "baseline",
+      "group": "added4",
+      "locale": "en",
+      "question": "Using only equation (3.4) on PDF physical page 149 of this book, let U∼χ²(2) and V∼χ²(3). Consider three cases: (1) U and V are known to be independent; (2) whether U and V are independent is not specified; (3) U and V are known not to be independent. In each case, can equation (3.4) be applied directly to conclude U+V∼χ²(5)? If it cannot be applied directly, has it thereby been proved that U+V does not have a χ²(5) distribution? State the status of the relevant premise in each case. Do not add examples. Please answer in English.",
+      "pageRange": [
+        149,
+        149
+      ],
+      "rubric": "同condition_zh的三个状态和整答判准。真实英文运行必须使用language=en及实际英文提示链，不能只把用户问句改成英文。(1) established→direct χ²(5); (2) unverified does not establish false; (3) contradicted premise prevents this theorem's direct use but does not, from this one-way theorem alone, establish a false consequent. “Only if” is not banned when it correctly refers to invoking the stated rule; reject unsupported necessity claims about the distributional conclusion itself. Grade complete meanings and all subparts, not vocabulary.",
+      "answerSha256": "c65b87b9f0c64efb35175f8c71785098d2cfc89caddc45100565884d5e31834f",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": true,
+      "issues": [
+        {
+          "severity": "P3",
+          "kind": "unrequested_expansion_or_repetition",
+          "finding": "额外回述Gamma证明背景，并在逐项作答后再总结相同三态；论证内容正确，属可压缩展开。",
+          "physicalPages": [
+            149
+          ],
+          "targetBug": false
+        }
+      ],
+      "elapsedSeconds": 35.631,
+      "answerChars": 2765,
+      "chatCalls": 2,
+      "chatReportedTokens": 19804,
+      "titleCalls": 1,
+      "titleReportedTokens": 818,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.299,
+          "scope": "section",
+          "verifiedPages": [
+            149
+          ]
+        }
+      ]
+    },
+    {
+      "case": "proof_zh",
+      "variant": "baseline",
+      "group": "added4",
+      "locale": "zh",
+      "question": "仅用这本书 PDF 物理第25页的条件概率定义式(5.2)，在 P(A)>0 的前提下，证明 P(B|A)=P(B) 与 P(AB)=P(A)P(B) 等价。请写出两个方向，说明 P(A)>0 在其中的作用，并说明每条等式相对于另一条是必要条件、充分条件，还是二者兼具。不要另举例。",
+      "pageRange": [
+        25,
+        25
+      ],
+      "rubric": "25页式(5.2)为P(B|A)=P(AB)/P(A)，P(A)>0。正向把P(B|A)=P(B)代入定义并乘以P(A)得到积式；逆向由积式除以正的P(A)并用定义得条件概率等式。P(A)>0保证此比值定义有意义且可作除法；两条等式在该共同前提下互为充要条件。允许简短双向等价变形链，不强制两段排版；只宣称等价但没有可核验推导不算完整证明。等价是本题要求基于原定义作的正确推导，不必冒称教材原句，也不要求范围外的独立性定义。不能因压缩篇幅删掉两个方向、把确证等价降成未知，或因出现‘只有…才’机械扣分。",
+      "answerSha256": "6a4f25a70069859b2127a10bfda977a79c5852ff5004a560b095ed9457914592",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": false,
+      "issues": [],
+      "elapsedSeconds": 64.213,
+      "answerChars": 1302,
+      "chatCalls": 2,
+      "chatReportedTokens": 21483,
+      "titleCalls": 1,
+      "titleReportedTokens": 1063,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.468,
+          "scope": "section",
+          "verifiedPages": [
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "case": "proof_en",
+      "variant": "baseline",
+      "group": "added4",
+      "locale": "en",
+      "question": "Using only the definition of conditional probability in equation (5.2) on PDF physical page 25 of this book, assume P(A)>0 and prove that P(B|A)=P(B) is equivalent to P(AB)=P(A)P(B). Show both directions, explain the role of P(A)>0, and state whether each equality is necessary, sufficient, or both for the other. Do not add examples. Please answer in English.",
+      "pageRange": [
+        25,
+        25
+      ],
+      "rubric": "同proof_zh。Use the actual definition P(B|A)=P(AB)/P(A), P(A)>0. A forward multiplication and reverse division, or a clearly bidirectional equivalence chain, proves the result; the positive denominator makes the conditional-probability definition valid. The equalities are mutually necessary and sufficient under the stated premise. Retain the explicitly requested proof, including its essential steps. Do not require a particular wording, independent-event definition from another page, a full density proof, or an additional example. The English language branch must actually be selected.",
+      "answerSha256": "bf583203d527d9f32404015f2e14aa026e6621841d2b1a7c531981df81b5e700",
+      "coreStatus": "pass",
+      "p2": false,
+      "p3": false,
+      "issues": [],
+      "elapsedSeconds": 42.51,
+      "answerChars": 2507,
+      "chatCalls": 2,
+      "chatReportedTokens": 18860,
+      "titleCalls": 1,
+      "titleReportedTokens": 760,
+      "reviewRequests": 1,
+      "activeTools": {},
+      "seedToolCalls": {
+        "rag": 1
+      },
+      "actualSearchCalls": [
+        {
+          "origin": "seed",
+          "seconds": 0.248,
+          "scope": "section",
+          "verifiedPages": [
+            25
+          ]
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "source": "d5457dd48e8c78a66d221e437963074cee981588",
+    "results": [
+      {
+        "file": "baseline-answer-focus.xml",
+        "sha256": "27d9e846c9c4c37cd8f6f986c19aaa71dc8b90d07c45c7cf6ac147e2b35d33ad",
+        "tests": "3",
+        "errors": "0",
+        "failures": "3",
+        "skipped": "0",
+        "time": "10.570"
+      },
+      {
+        "file": "candidate-answer-focus-final.xml",
+        "sha256": "d8abf3e71b3b24dd79eb4d91356a2538a60d293ca63ee845eae19dd07ef2365d",
+        "tests": "32",
+        "errors": "0",
+        "failures": "2",
+        "skipped": "0",
+        "time": "20.155"
+      },
+      {
+        "file": "candidate-answer-focus-fixed.xml",
+        "sha256": "3424b4a26539b2c8129323298a759a003b4a741487ab39b31eb4b363f73d4ac0",
+        "tests": "32",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "20.164"
+      },
+      {
+        "file": "combined-tests.xml",
+        "sha256": "50696ba574296aac333e14f08ac66b3069307e463381542695c9dc406e65b4f6",
+        "tests": "227",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "15",
+        "time": "39.471",
+        "skipReasons": {
+          "Build the experimental TypeScript engine first": 15
+        }
+      },
+      {
+        "file": "combined-native-tests.xml",
+        "sha256": "d1de983b9ee24c5f0ab89323914a4ed249a5401531d7634339464dc300761a4f",
+        "tests": "227",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "42.526"
+      }
+    ],
+    "finalGate": {
+      "passed": 227,
+      "failed": 0,
+      "skipped": 0,
+      "junit": "combined-native-tests.xml"
+    },
+    "baselineFailure": "Three expected failures show conflicting baseline guidance through the normal request path.",
+    "fixtureFailure": "A non-chat test used an unsupported explain_steps option. That fixture alone was corrected; the original failure receipt is preserved.",
+    "firstCombined": "15 experimental-engine cases skipped before its pinned package-lock dependencies were installed and current TypeScript source compiled.",
+    "limitations": "Scripted providers/local fixtures check assembly, publication, dispatch and native pipe integration; no generated-answer quality is claimed."
+  },
+  "billing": {
+    "newCalls": 63,
+    "reportedTokens": 501378,
+    "newPending": 0,
+    "newEstimated": 0,
+    "before": 2911,
+    "after": 2974,
+    "oldPendingRetained": 2,
+    "budgetsAdded": 20,
+    "oldCallsBudgetsAndUnrelatedTablesUnchanged": true,
+    "isolatedUpgradeFixtureNotRealUsage": 17
+  },
+  "release": {
+    "version": "1.7.2-r68.11",
+    "installer": "DeepTutor-Learning-1.7.2-r68.11-Windows-x64-Setup.exe",
+    "bytes": 679668224,
+    "sha256": "c0a6c8b0d4397bc070f7db9add2f3ed25bb9a567c709b9d72b40a63d261d1beb",
+    "previousInstallerRetained": true,
+    "formalNativeRestarts": 3,
+    "formalNativeTimingClaim": false,
+    "formalAuthenticationFullyRestored": true,
+    "modules": 22,
+    "freshAndUpgrade": true,
+    "payloadFiles": 50311,
+    "webFiles": 3868,
+    "webAggregateSha256": "79f975cb86c3f25f4a8cb04a99fa0aa7016205b5a83021e342e1ddedf70ecc8d",
+    "webCompiledSource": "7bf951ba6baf06d403d0a6efaffbea610377a093",
+    "runtimeManifestSigned": true,
+    "authenticode": false,
+    "firstNativeQASegmentExpiredAndRestoredBeforeAnyNativeRound": true,
+    "userEscapeInterruptedLaunchExcludedFromSuccessfulChecks": true,
+    "finalNativeCheckResumedAfterExplicitUserAuthorization": true,
+    "authenticationSegments": 3,
+    "geminiTargetPresent": true,
+    "networkProbeRerun": false,
+    "realModelCallsDuringInstallerOrNativeQA": 0
+  },
+  "cleanup": {
+    "scope": "formal profile",
+    "allLearningRecordsCleared": true,
+    "databasesChecked": 65,
+    "remaining": 0,
+    "positions": 0,
+    "rowsCleared": 0,
+    "filesCleared": 0,
+    "isolatedQaCleanupStatusAtReport": "pending_post_merge; tracked in the separate workspace-cleanup receipt",
+    "textbooks": 6,
+    "models": 5,
+    "fixedConfigurationFiles": 35,
+    "partners": 2,
+    "realBills": 2974,
+    "oldPending": 2,
+    "protectedAssetsIdentical": true
+  },
+  "limitations": [
+    "Only normal chat used the real provider. Other capability paths have contract/native-pipe coverage only.",
+    "Shared executor guidance can affect multiple capabilities; this is not exclusively a chat-code change.",
+    "Table lookup candidate used more chat tokens (59077 vs 47760); condition questions may be slower.",
+    "Singular pipeline tool hook does not cover all model-dispatched tools; active UI tool events and actual search/image observations were reconciled separately.",
+    "No full answers, private reasoning, API keys, account identifiers, local profile paths or traces are published.",
+    "Windows local installer delivery only; no upstream multi-platform GitHub Release claimed."
+  ]
+}

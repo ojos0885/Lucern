@@ -1,0 +1,898 @@
+{
+  "unit_id": "h_chem.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_chem.u04.t01.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t01",
+      "name_zh": "硫单质弱氧化性（$\\text{FeS}/\\text{Cu}_2\\text{S}$）与 $\\text{SO}_2$ 酸性氧化物性质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t08.s2",
+        "h_chem.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_so2_bleach_vs_redox",
+        "hc_oxide_class_cross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2Cu + S = Cu2S","bridge":"double","medium":"neutral","title_zh":"硫单质弱氧化性（FeS/Cu₂S）与 SO₂ 酸性氧化物性质"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t01.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t01",
+      "name_zh": "$\\text{SO}_2$ 可逆漂白性（品红）vs 还原性（溴水/$\\text{KMnO}_4$/$\\text{Fe}^{3+}$）辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_so2_bleach_vs_redox",
+        "hc_oxidant_reductant_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"SO2 + Br2 + 2H2O = H2SO4 + 2HBr","bridge":"double","medium":"acid","title_zh":"SO₂ 可逆漂白性（品红）vs 还原性（溴水/KMnO₄/Fe³⁺）辨析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t01.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t01",
+      "name_zh": "$\\text{SO}_2$ 与 $\\text{CO}_2$ 混合气体检验及除杂先后顺序（品红→$\\text{KMnO}_4$→品红→石灰水）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_so2_bleach_vs_redox",
+        "hc_exp_gas_purify_order"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_gas_apparatus_chain_v1",
+        "default_params": {"gas":"SO2","order":"purify_first","tail":"direct","tube":"long_in","dryer":"H2SO4"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t02.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t02",
+      "name_zh": "浓硫酸吸水性、脱水性（蔗糖黑面包）与强氧化性本质区分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k5"
+      ],
+      "misconception_codes": [
+        "hc_n_s_cl_redox_prod",
+        "hc_so2_bleach_vs_redox"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_conc_acid_lab_v1",
+        "default_params": {"acid":"conc_H2SO4","metal":"Cu","heated":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t02.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t02",
+      "name_zh": "必修必做实验 #3：$-2/0/+4/+6$ 价含硫物质氧化还原转化及 $\\text{Cu/C}+$ 浓 $\\text{H}_2\\text{SO}_4$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t02.s1",
+        "h_chem.u01.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k5"
+      ],
+      "misconception_codes": [
+        "hc_n_s_cl_redox_prod",
+        "hc_redox_e_not_balanced",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"Cu + 2H2SO4 = CuSO4 + SO2 + 2H2O","bridge":"double","medium":"acid","title_zh":"必修必做实验 #3：-2/0/+4/+6 价含硫物质氧化还原转化及 Cu/C+ 浓 H₂SO₄"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t02.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t02",
+      "name_zh": "浓硫酸变稀后与 $\\text{Cu}$ 停止反应及常温 $\\text{Fe/Al}$ 钝化边界条件",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k5"
+      ],
+      "misconception_codes": [
+        "hc_n_s_cl_redox_prod",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_conc_acid_lab_v1",
+        "default_params": {"acid":"dilute_H2SO4","metal":"Fe","heated":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t02.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t02",
+      "name_zh": "必修必做实验 #3：含硫转化实验方案设计、$\\text{SO}_4^{2-}$ 检验与石灰石脱硫",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k5"
+      ],
+      "misconception_codes": [
+        "hc_ion_test_order_interfere",
+        "hc_exp_gas_purify_order"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {"mode":"sulfate_test","step":2,"reagent":"BaCl2","title_zh":"必修必做实验 #3：含硫转化实验方案设计、SO₄²⁻ 检验与石灰石脱硫"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t03.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t03",
+      "name_zh": "氮的固定（自然/人工/生物）与 $\\text{N}_2/\\text{NO}/\\text{NO}_2$ 性质及收集方式",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_oxide_class_cross_err",
+        "hc_exp_gas_purify_order"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"N2 + 3H2 = 2NH3","bridge":"double","medium":"neutral","title_zh":"氮的固定（自然/人工/生物）与 N₂/NO/NO₂ 性质及收集方式"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t03.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t03",
+      "name_zh": "$\\text{NO}_2$ 溶于水及 $\\text{NO}/\\text{NO}_2/\\text{O}_2$ 混合吸收方程式与 $4:3/4:1$ 计量比",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 10,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t03.s1",
+        "h_chem.u02.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_fountain_no2_vol_err",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"4NO2 + O2 + 2H2O = 4HNO3","bridge":"double","medium":"acid","title_zh":"NO₂ 溶于水及 NO/NO₂/O₂ 混合吸收方程式与 4:3/4:1 计量比"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t03.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t03",
+      "name_zh": "氮氧化物溶于水剩余气体推算与碱液吸收（$\\text{NO}+\\text{NO}_2+2\\text{NaOH}$）尾气处理",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_fountain_no2_vol_err",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"NO + NO2 + 2NaOH = 2NaNO2 + H2O","bridge":"disprop","medium":"base","title_zh":"氮氧化物溶于水剩余气体推算与碱液吸收（NO+NO₂+2NaOH）尾气处理"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t04.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t04",
+      "name_zh": "氨气实验室固固加热制备（$\\text{NH}_4\\text{Cl}+\\text{Ca(OH)}_2$）、碱石灰干燥与验满",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t05.s1",
+        "h_chem.u02.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k6"
+      ],
+      "misconception_codes": [
+        "hc_exp_gas_purify_order",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_gas_apparatus_chain_v1",
+        "default_params": {"gas":"NH3","dryer":"soda_lime","order":"purify_first","tail":"direct","tube":"long_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t04.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t04",
+      "name_zh": "喷泉实验压强差原理（$\\text{NH}_3/\\text{HCl}/\\text{CO}_2+\\text{NaOH}$）及 $\\text{NO}_2$ 喷泉浓度计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t04.s1",
+        "h_chem.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k6"
+      ],
+      "misconception_codes": [
+        "hc_fountain_no2_vol_err",
+        "hc_conc_dilute_vol_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_molarity_solution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_gas_apparatus_chain_v1",
+        "default_params": {"gas":"NH3","order":"dry_first","tube":"short_in","dryer":"soda_lime","tail":"funnel","title_zh":"喷泉实验压强差原理（NH₃/HCl/CO₂+NaOH）及 NO₂ 喷泉浓度计算"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t04.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t04",
+      "name_zh": "铵盐受热分解及 $\\text{NH}_4^+$ 特征检验（浓 $\\text{NaOH}$ 加热 + 湿润红色石蕊试纸）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k6"
+      ],
+      "misconception_codes": [
+        "hc_exp_gas_purify_order",
+        "hc_ion_test_order_interfere"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {"mode":"cation_sep","step":3,"reagent":"NaOH","title_zh":"铵盐受热分解及 NH₄⁺ 特征检验（浓 NaOH 加热 + 湿润红色石蕊试纸）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t05.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t05",
+      "name_zh": "硝酸不稳定性（棕色瓶避光）与浓稀 $\\text{HNO}_3$ 氧化金属产物差异（$\\text{NO}_2$ vs $\\text{NO}$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t03.s1",
+        "h_chem.u01.t08.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k6"
+      ],
+      "misconception_codes": [
+        "hc_n_s_cl_redox_prod",
+        "hc_oxidant_reductant_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_conc_acid_lab_v1",
+        "default_params": {"acid":"conc_HNO3","metal":"Cu","heated":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t05.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t05",
+      "name_zh": "$\\text{Cu}/\\text{Fe}$ 与浓稀硝酸反应方程式及原子守恒/电子守恒求耗酸量与产气量",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t05.s1",
+        "h_chem.u01.t10.s1"
+      ],
+      "soft_reference_ids": [
+        "h_chem.u01.t10.s3"
+      ],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k6"
+      ],
+      "misconception_codes": [
+        "hc_n_s_cl_redox_prod",
+        "hc_redox_e_not_balanced",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_conc_acid_lab_v1",
+        "default_params": {"acid":"conc_HNO3","metal":"Cu","heated":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t05.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t05",
+      "name_zh": "硝酸酸雾/过量铁生成 $\\text{Fe}^{2+}$ 及加稀硫酸后 $\\text{NO}_3^-$ 重新溶解残余 $\\text{Cu}$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t05.s2",
+        "h_chem.u03.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k6"
+      ],
+      "misconception_codes": [
+        "hc_n_s_cl_redox_prod",
+        "hc_ion_coexist_hidden_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_conc_acid_lab_v1",
+        "default_params": {"acid":"dilute_HNO3","metal":"Fe","heated":false}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t05.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t05",
+      "name_zh": "金属与混酸（$\\text{HNO}_3+\\text{H}_2\\text{SO}_4$）反应的离子守恒与极值定量综合计算",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t05.s3",
+        "h_chem.u02.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k6"
+      ],
+      "misconception_codes": [
+        "hc_n_s_cl_redox_prod",
+        "hc_limiting_reagent_miss",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_conc_acid_lab_v1",
+        "default_params": {"acid":"conc_HNO3","metal":"Fe","heated":true}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t06.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t06",
+      "name_zh": "硅单质半导体特性、粗硅制备（$\\text{SiO}_2+2\\text{C}\\to\\text{Si}+2\\text{CO}\\uparrow$）与提纯",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u03.t06.s3"
+      ],
+      "soft_reference_ids": [
+        "h_chem.u03.t06.s4"
+      ],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_sio2_acid_reaction_err",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_atom_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"SiO2 + 2C = Si + 2CO","bridge":"single","medium":"neutral","title_zh":"硅单质半导体特性、粗硅制备（SiO₂+2C→Si+2CO）与提纯"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t06.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t06",
+      "name_zh": "$\\text{SiO}_2$ 酸性氧化物性质、氢氟酸蚀刻玻璃及盛碱液用橡胶塞原因",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t06.s1",
+        "h_chem.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_sio2_acid_reaction_err",
+        "hc_oxide_class_cross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_substance_classification"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"crystal","cell":"hex","mol":"CO2","title_zh":"SiO₂ 酸性氧化物性质、氢氟酸蚀刻玻璃及盛碱液用橡胶塞原因"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t06.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t06",
+      "name_zh": "传统硅酸盐（水泥/玻璃/陶瓷）与新型无机非金属材料（$\\text{SiC}/\\text{Si}_3\\text{N}_4$/光导纤维）",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_sio2_acid_reaction_err",
+        "hc_oxide_class_cross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_substance_classification"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {"tab":"crystal","cell":"diamond","mol":"CO2","title_zh":"传统硅酸盐（水泥/玻璃/陶瓷）与新型无机非金属材料（SiC/Si₃N₄/光导纤维）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t07.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t07",
+      "name_zh": "必修必做实验 #4：粗盐除 $\\text{SO}_4^{2-}/\\text{Ca}^{2+}/\\text{Mg}^{2+}$ 试剂选择与顺序刚性逻辑（$\\text{BaCl}_2$ 必在 $\\text{Na}_2\\text{CO}_3$ 前）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t05.s1",
+        "h_chem.u04.t02.s2"
+      ],
+      "soft_reference_ids": [
+        "h_chem.u04.t02.s4"
+      ],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_brine_purify_order_err",
+        "hc_weak_electrolyte_split"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {"mode":"brine_purify","step":1,"reagent":"BaCl2"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t07.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t07",
+      "name_zh": "必修必做实验 #4：沉淀完全检验与“先过滤、后加盐酸”防沉淀复溶",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_brine_purify_order_err",
+        "hc_ion_test_order_interfere"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {"mode":"cation_sep","step":2,"reagent":"NaOH"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u04.t07.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u04",
+      "topic_id": "h_chem.u04.t07",
+      "name_zh": "结合氯碱盐水精制与含硫废水除杂的多离子化学沉淀除杂顺序迁移设计",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_brine_purify_order_err",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {"mode":"brine_purify","step":3,"reagent":"Na2CO3"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lucern · 澄灯 Clipper</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="brand-bar">
+      <div class="brand-left">
+        <span class="lamp-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Lucern · 澄灯</h1>
+          <p class="subtitle">Zero-Cloud Academic Clipper</p>
+        </div>
+      </div>
+      <button id="toggleSettingsBtn" type="button" class="ghost-btn">Token</button>
+    </header>
+
+    <section id="settingsPanel" class="card hidden">
+      <label class="field">
+        <span>Local Lucern Server</span>
+        <input id="serverInput" type="url" placeholder="http://127.0.0.1:18801 or :8001" />
+      </label>
+      <label class="field">
+        <span>Scoped Token (<code>dt_clip_...</code>)</span>
+        <input id="tokenInput" type="password" placeholder="dt_clip_..." />
+      </label>
+      <div style="display:flex;gap:6px;">
+        <button id="detectServerBtn" type="button" class="secondary-btn" style="flex:1;">Auto-Detect Port</button>
+        <button id="saveSettingsBtn" type="button" class="secondary-btn" style="flex:1;">Save Connection</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div id="paperBadge" class="paper-badge hidden"></div>
+      <div id="queueBanner" class="paper-badge hidden" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span id="queueBannerText"></span>
+        <button id="flushQueueBtn" type="button" class="ghost-btn">Sync Now</button>
+      </div>
+      <label class="field">
+        <span>Title</span>
+        <input id="titleInput" type="text" maxlength="200" />
+      </label>
+      <label class="field">
+        <span>URL</span>
+        <input id="urlInput" type="url" readonly />
+      </label>
+      <label class="field">
+        <span>Selected Excerpt / Note</span>
+        <textarea id="excerptInput" rows="4" placeholder="Highlight text on the page or jot a quick note..."></textarea>
+      </label>
+      <button id="clipSubmitBtn" type="button" class="primary-btn">Clip to Lucern Pocket</button>
+      <p id="statusMsg" class="status" role="status"></p>
+    </section>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

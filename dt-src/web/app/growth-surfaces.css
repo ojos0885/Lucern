@@ -1,0 +1,164 @@
+/* Bundled Offline SIL-OFL Fountain-Pen Running-Script Handwriting Font */
+@font-face {
+  font-family: "TarnHandwriting";
+  src: url("/fonts/LongCang-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --growth-bar-gradient: linear-gradient(90deg, #b0501e 0%, #d97706 58%, #f59e0b 100%);
+  --growth-pond-0: #1b2430;
+  --growth-pond-1: #233b4d;
+  --growth-pond-2: #2f5d73;
+  --growth-pond-wave-a: rgba(94, 168, 196, 0.38);
+  --growth-pond-wave-b: rgba(235, 179, 108, 0.24);
+  --growth-radar-fill: rgba(176, 80, 30, 0.18);
+  --growth-radar-stroke: #b0501e;
+  --growth-radar-grid: rgba(176, 80, 30, 0.16);
+  --growth-seal-cinnabar: #9f2b1e;
+  --growth-seal-cinnabar-bg: rgba(159, 43, 30, 0.09);
+  --growth-gold-bg: #fff6df;
+  --growth-gold-fg: #784208;
+  --growth-gold-border: rgba(180, 105, 14, 0.38);
+}
+
+.dark {
+  --growth-bar-gradient: linear-gradient(90deg, #d4734b 0%, #f59e0b 58%, #38bdf8 100%);
+  --growth-pond-0: #08121e;
+  --growth-pond-1: #0c2238;
+  --growth-pond-2: #123b5c;
+  --growth-pond-wave-a: rgba(14, 165, 233, 0.32);
+  --growth-pond-wave-b: rgba(245, 158, 11, 0.2);
+  --growth-radar-fill: rgba(212, 115, 75, 0.22);
+  --growth-radar-stroke: #f0946d;
+  --growth-radar-grid: rgba(232, 228, 222, 0.15);
+  --growth-seal-cinnabar: #f28b82;
+  --growth-seal-cinnabar-bg: rgba(242, 139, 130, 0.12);
+  --growth-gold-bg: rgba(245, 158, 11, 0.16);
+  --growth-gold-fg: #fde68a;
+  --growth-gold-border: rgba(251, 191, 36, 0.36);
+}
+
+.dt-growth-bar-fill {
+  background: var(--growth-bar-gradient);
+}
+
+.dt-growth-gold-pill {
+  background: var(--growth-gold-bg);
+  color: var(--growth-gold-fg);
+  border: 1px solid var(--growth-gold-border);
+}
+
+/* Equipable Crest Frame Halos */
+.dt-frame-cobalt {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px #2563eb, 0 0 18px rgba(37, 99, 235, 0.32);
+}
+.dt-frame-amber {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px #d97706, 0 0 20px rgba(217, 119, 6, 0.34);
+}
+.dt-frame-frost {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4.5px #06b6d4, 0 0 22px rgba(6, 182, 212, 0.42);
+}
+.dt-frame-gold {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4.5px #eab308, 0 0 26px rgba(234, 179, 8, 0.46);
+}
+.dt-frame-starlight {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 5px #818cf8, 0 0 30px rgba(129, 140, 248, 0.52);
+}
+
+/* Equipable Passport Card Themes (Shared across light and dark palettes) */
+.dt-passport-porcelain {
+  background: var(--card);
+  border-color: var(--border);
+}
+.dt-passport-cobalt {
+  background: linear-gradient(135deg, var(--card) 0%, color-mix(in srgb, var(--primary) 8%, var(--card)) 58%, color-mix(in srgb, #0284c7 11%, var(--card)) 100%);
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+}
+.dt-passport-amber {
+  background: linear-gradient(135deg, var(--card) 0%, color-mix(in srgb, #d97706 8%, var(--card)) 58%, color-mix(in srgb, #ea580c 11%, var(--card)) 100%);
+  border-color: color-mix(in srgb, #d97706 38%, var(--border));
+}
+.dt-passport-frost {
+  background: linear-gradient(135deg, color-mix(in srgb, #e0f2fe 35%, var(--card)) 0%, color-mix(in srgb, #cffafe 28%, var(--card)) 55%, color-mix(in srgb, #e0e7ff 28%, var(--card)) 100%);
+  border-color: color-mix(in srgb, #06b6d4 42%, var(--border));
+}
+.dark .dt-passport-frost {
+  background: linear-gradient(135deg, #172330 0%, #122b38 56%, #1a2138 100%);
+}
+.dt-passport-celadon {
+  background: linear-gradient(135deg, color-mix(in srgb, #d1fae5 30%, var(--card)) 0%, color-mix(in srgb, #ccfbf1 25%, var(--card)) 58%, var(--card) 100%);
+  border-color: color-mix(in srgb, #10b981 38%, var(--border));
+}
+.dark .dt-passport-celadon {
+  background: linear-gradient(135deg, #162923 0%, #132a28 58%, #1f2220 100%);
+}
+.dt-passport-gilded {
+  background: linear-gradient(135deg, color-mix(in srgb, #fef3c7 38%, var(--card)) 0%, color-mix(in srgb, #fde68a 22%, var(--card)) 58%, var(--card) 100%);
+  border-color: color-mix(in srgb, #eab308 48%, var(--border));
+}
+.dark .dt-passport-gilded {
+  background: linear-gradient(135deg, #2b2316 0%, #261f14 58%, #1e1c1a 100%);
+}
+.dt-passport-celestial {
+  background: linear-gradient(135deg, #0b192e 0%, #0f294a 55%, #1d2452 100%);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #f1f5f9;
+}
+.dt-passport-cosmos {
+  background: linear-gradient(135deg, #090f1d 0%, #161b42 52%, #0c2d42 100%);
+  border-color: rgba(129, 140, 248, 0.48);
+  color: #f1f5f9;
+}
+
+/* Carved Oriental Seal Medallion Border */
+.dt-carved-seal {
+  position: relative;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+.dt-carved-seal::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, currentColor 28%, transparent);
+  pointer-events: none;
+}
+
+/* Specimen Perforated Index Note */
+.dt-specimen-card {
+  position: relative;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 4%, var(--card)) 0%, var(--card) 36px);
+}
+
+/* Scholarly Folio Secret & Mythic Ceremony Banners (5-Theme Adaptive, Zero Neon Clash) */
+.dt-scholar-toast-secret {
+  background: linear-gradient(
+    135deg,
+    var(--card) 0%,
+    color-mix(in srgb, var(--growth-gold-bg) 52%, var(--card)) 100%
+  );
+  border-color: var(--growth-gold-border);
+  color: var(--foreground);
+}
+
+.dt-scholar-toast-mythic {
+  background: linear-gradient(
+    135deg,
+    var(--card) 0%,
+    color-mix(in srgb, var(--primary) 10%, var(--card)) 58%,
+    color-mix(in srgb, var(--growth-gold-bg) 48%, var(--card)) 100%
+  );
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--growth-gold-border));
+  color: var(--foreground);
+}
+
+.dt-scholar-seal-pill {
+  background: var(--growth-seal-cinnabar-bg);
+  color: var(--growth-seal-cinnabar);
+  border: 1px solid color-mix(in srgb, var(--growth-seal-cinnabar) 28%, transparent);
+}

@@ -1,0 +1,127 @@
+"""Use build-time desktop bytecode while preserving real module paths and package resources."""
+
+import _imp
+import atexit
+import hashlib
+from importlib import machinery, util
+import json
+import os
+import sys
+import sysconfig
+import zipimport
+
+
+class _WindowsBytecode:
+    """Read a sealed startup ZIP through one handle across Windows module imports."""
+
+    def __init__(self, filename):
+        from zipfile import ZipFile
+
+        self.stream = ZipFile(filename)
+
+    def get_data(self, name):
+        from zipfile import BadZipFile
+
+        try:
+            return self.stream.read(name)
+        except BadZipFile as exc:
+            raise ImportError("Damaged desktop bytecode archive") from exc
+
+    def get_code(self, token):
+        import marshal
+        from types import CodeType
+
+        contents = self.get_data(token + ".pyc")
+        # The build emits timestamp-format CPython bytecode. Source and ABI
+        # have already been matched by the finder. Reject a malformed record.
+        if len(contents) < 16 or contents[:8] != util.MAGIC_NUMBER + bytes(4):
+            raise ImportError("Unexpected desktop bytecode header")
+        # This is the local interpreter cache built from installed source, just like zipimport.
+        code = marshal.loads(memoryview(contents)[16:])  # nosec B302
+        if not isinstance(code, CodeType):
+            raise ImportError("Unexpected desktop bytecode payload")
+        return code
+
+
+class _CachedSource(machinery.SourceFileLoader):
+    def __init__(self, fullname, origin, archive, token):
+        super().__init__(fullname, origin)
+        self.archive = archive
+        self.token = token
+
+    def get_code(self, fullname):
+        try:
+            code = self.archive.get_code(self.token)
+        except (ImportError, OSError, ValueError, EOFError, KeyError):
+            return super().get_code(fullname)
+        _imp._fix_co_filename(code, self.path)
+        return code
+
+
+class DesktopImports:
+    def __init__(self, archive, modules, roots):
+        self.archive = archive
+        self.modules = modules
+        self.roots = roots
+
+    def find_spec(self, fullname, path, target=None):
+        row = self.modules.get(fullname)
+        if row is None:
+            return None
+        kind, relative, size, stamp, digest, token = row
+        origin = os.path.join(self.roots[kind], *relative.split("/"))
+        if path is None:
+            # Preserve normal sys.path precedence for top-level packages.
+            original = machinery.PathFinder.find_spec(fullname, path)
+            if original is None or os.path.normcase(original.origin or "") != os.path.normcase(
+                origin
+            ):
+                return None
+        else:
+            parent = os.path.dirname(origin)
+            if relative.endswith("/__init__.py"):
+                parent = os.path.dirname(parent)
+            if parent not in path:
+                return None
+        try:
+            stat = os.stat(origin)
+            if stat.st_size != size:
+                return None
+            if stat.st_mtime_ns != stamp:
+                # Tar/zip movers can round timestamps. Verify bytes before using the installed cache.
+                with open(origin, "rb") as stream:
+                    if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                        return None
+        except OSError:
+            return None
+        return util.spec_from_file_location(
+            fullname, origin, loader=_CachedSource(fullname, origin, self.archive, token)
+        )
+
+
+def enable(core):
+    filename = os.path.join(core, "deeptutor", "_desktop_startup.zip")
+    try:
+        if os.name == "nt":
+            from zipfile import BadZipFile
+
+            try:
+                archive = _WindowsBytecode(filename)
+            except BadZipFile:
+                return
+            atexit.register(archive.stream.close)
+        else:
+            archive = zipimport.zipimporter(filename)
+        index = json.loads(archive.get_data("startup-index.json"))
+        if index["magic"] != util.MAGIC_NUMBER.hex() or index["optimize"] != sys.flags.optimize:
+            return
+    except (ImportError, KeyError, OSError, ValueError):
+        return
+    roots = {
+        "core": core,
+        "stdlib": sysconfig.get_path("stdlib"),
+        "site": sysconfig.get_path("purelib"),
+    }
+    sys.meta_path.insert(
+        sys.meta_path.index(machinery.PathFinder), DesktopImports(archive, index["modules"], roots)
+    )

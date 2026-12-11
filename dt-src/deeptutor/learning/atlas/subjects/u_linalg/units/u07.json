@@ -1,0 +1,1935 @@
+{
+  "unit_id": "u_linalg.u07",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_linalg.u07.t01.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t01",
+      "name_zh": "$Av=\\lambda v$ 几何不变方向本质与特征向量必须非零（$v\\neq 0$）铁律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u05.t01.s1",
+        "u_linalg.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k1"
+      ],
+      "misconception_codes": [
+        "ul_eigvec_zero_accepted",
+        "ul_matmul_commute_assume"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":25},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t01.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t01",
+      "name_zh": "检验给定非零向量是否为 $A$ 的特征向量并读取对应 $\\lambda$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k1"
+      ],
+      "misconception_codes": [
+        "ul_eigvec_zero_accepted",
+        "ul_matmul_dim_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t01.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t01",
+      "name_zh": "$0$ 是 $A$ 的特征值 $\\iff \\lvert A\\rvert=0$（$A$ 不可逆），破除“有 0 特征值不可对角化”",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t01.s1",
+        "u_linalg.u01.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k1"
+      ],
+      "misconception_codes": [
+        "ul_eigen_zero_rank_confusion",
+        "ul_cramer_det_zero_case"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_trace_det"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"shear_defective","k_iter":2,"angle":106},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t02.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t02",
+      "name_zh": "迹与行列式双验记忆锚点：$\\sum\\lambda_i=\\mathrm{tr}(A)$ 且 $\\prod\\lambda_i=\\det(A)$",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t01.s1",
+        "u_linalg.u07.t01.s3",
+        "u_linalg.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k2"
+      ],
+      "misconception_codes": [
+        "ul_eigen_char_sign",
+        "ul_det_cofactor_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_trace_det"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":1,"angle":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t02.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t02",
+      "name_zh": "用因式分解技巧解 2×2 / 3×3 特征方程 $\\lvert \\lambda E-A\\rvert=0$ 并做迹/行列式双验",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k2"
+      ],
+      "misconception_codes": [
+        "ul_char_poly_det_expand_err",
+        "ul_eigen_char_sign",
+        "ul_det_cofactor_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_trace_det"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t02.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t02",
+      "name_zh": "三角阵、分块三角阵与秩 1 矩阵 $\\alpha\\beta^T$ 特征值秒算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t02.s2",
+        "u_linalg.u01.t03.s2",
+        "u_linalg.u02.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k2"
+      ],
+      "misconception_codes": [
+        "ul_eigen_zero_rank_confusion",
+        "ul_rank1_power_trace_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_trace_det"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":90},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t02.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t02",
+      "name_zh": "由迹与行列式反求未知特征值或矩阵未知对角元（含行和相等矩阵特征值）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k2"
+      ],
+      "misconception_codes": [
+        "ul_eigen_char_sign",
+        "ul_char_poly_det_expand_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_trace_det"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":4,"angle":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t03.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t03",
+      "name_zh": "解齐次方程 $(\\lambda_i E-A)x=0$ 基础解系求全部特征向量（含 $k\\neq 0$ 标注）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t02.s2",
+        "u_linalg.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k2"
+      ],
+      "misconception_codes": [
+        "ul_eigvec_zero_accepted",
+        "ul_pivot_var_sign_flip_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t03.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t03",
+      "name_zh": "由已知特征向量反求未知参数矩阵中的元素及对应特征值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k2"
+      ],
+      "misconception_codes": [
+        "ul_eigen_char_sign",
+        "ul_eigvec_zero_accepted"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":4,"angle":0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t03.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t03",
+      "name_zh": "理解特征子空间 $V_\\lambda=\\ker(\\lambda E-A)$ 包含零向量但特征向量不含零",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k2"
+      ],
+      "misconception_codes": [
+        "ul_eigvec_zero_accepted",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":3,"angle":46},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t04.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t04",
+      "name_zh": "不同特征值对应特征向量必线性无关定理及归纳证明思想",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t03.s1",
+        "u_linalg.u04.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k3"
+      ],
+      "misconception_codes": [
+        "ul_lin_indep_comb_err",
+        "ul_eigvec_zero_accepted"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":204},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t04.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t04",
+      "name_zh": "同特征值特征向量非零组合仍为特征向量 vs 异特征值之和绝非特征向量",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k3"
+      ],
+      "misconception_codes": [
+        "ul_eigvec_sum_diff_eigval",
+        "ul_eigvec_zero_accepted"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":138},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t04.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t04",
+      "name_zh": "不同特征值各自线性无关特征向量合并后整体仍线性无关推论",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k3"
+      ],
+      "misconception_codes": [
+        "ul_eigvec_sum_diff_eigval",
+        "ul_lin_indep_comb_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_diagonalizable"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":233},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.eigen_invariant_dir"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t05.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t05",
+      "name_zh": "相似矩阵 $P^{-1}AP=B$ 六大不变量（特征多项式/特征值/迹/行列式/秩/几何重数）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t02.s1",
+        "u_linalg.u03.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k5"
+      ],
+      "misconception_codes": [
+        "ul_sim_mat_order_inv",
+        "ul_eigen_char_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_three_relations_invariants"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":1,"angle":181},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t05.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t05",
+      "name_zh": "特征值相同并非相似充分条件（反例辨析与 $r(\\lambda E-A)=r(\\lambda E-B)$ 核查）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k5"
+      ],
+      "misconception_codes": [
+        "ul_sim_mat_order_inv",
+        "ul_rank_minor_partial_check"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_three_relations_invariants"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":122},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t05.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t05",
+      "name_zh": "相似变换下特征向量的对应规律 $v_B=P^{-1}v_A$ 与相似不变量反求未知参",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t05.s1",
+        "u_linalg.u07.t02.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m6.k5"
+      ],
+      "misconception_codes": [
+        "ul_sim_mat_order_inv",
+        "ul_mat_eq_side_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_trace_det"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":4,"angle":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t06.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t06",
+      "name_zh": "$A$ 可相似对角化 $\\iff$ 存在 $n$ 个线性无关特征向量（$n$ 异根为充分非必要）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t04.s3",
+        "u_linalg.u07.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k4"
+      ],
+      "misconception_codes": [
+        "ul_sim_mat_order_inv",
+        "ul_eigen_zero_rank_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_diagonalizable"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":287},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t06.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t06",
+      "name_zh": "构造 $P=(\\xi_1,\\dots,\\xi_n)$ 与 $\\Lambda=\\mathrm{diag}(\\lambda_1,\\dots,\\lambda_n)$ 使 $P^{-1}AP=\\Lambda$（列严格对齐）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t06.s1",
+        "u_linalg.u07.t03.s1",
+        "u_linalg.u02.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k4"
+      ],
+      "misconception_codes": [
+        "ul_eigvec_col_lambda_misalign",
+        "ul_mat_eq_side_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t06.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t06",
+      "name_zh": "识别对角化自由度（特征向量列任意置换与非零缩放均合法）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k4"
+      ],
+      "misconception_codes": [
+        "ul_eigvec_col_lambda_misalign",
+        "ul_eigvec_zero_accepted"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":3,"angle":0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t07.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t07",
+      "name_zh": "代数重数 $m_a(\\lambda)$ 与几何重数 $m_g(\\lambda)=n-r(\\lambda E-A)$ 严格定义与 $1\\le m_g\\le m_a$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t06.s1",
+        "u_linalg.u05.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k5"
+      ],
+      "misconception_codes": [
+        "ul_diag_geom_mult_miss",
+        "ul_rank_nullity_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_diagonalizable"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":259},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t07.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t07",
+      "name_zh": "含重根 3×3 矩阵检验 $n-r(\\lambda E-A)=m_a(\\lambda)$ 判定能否相似对角化",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k5"
+      ],
+      "misconception_codes": [
+        "ul_diag_geom_mult_miss",
+        "ul_sim_mat_order_inv",
+        "ul_rank_nullity_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_diagonalizable"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t07.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t07",
+      "name_zh": "识别不可对角化缺陷矩阵（Jordan 块剪切几何）与 $A^2=A$ 必可对角化特例",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k5"
+      ],
+      "misconception_codes": [
+        "ul_diag_geom_mult_miss",
+        "ul_eigen_zero_rank_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_diagonalizable"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"shear_defective","k_iter":3,"angle":46},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t07.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t07",
+      "name_zh": "对重特征值且满足 $m_g=m_a$ 的 3×3 矩阵完成完整相似对角化 $(P,\\Lambda)$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t07.s2",
+        "u_linalg.u07.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k5"
+      ],
+      "misconception_codes": [
+        "ul_diag_geom_mult_miss",
+        "ul_eigvec_col_lambda_misalign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"shear_defective","k_iter":4,"angle":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t08.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t08",
+      "name_zh": "含单参/双参 3×3 矩阵按重根秩条件 $r(\\lambda E-A)=n-m_a$ 求可对角化参数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t07.s2",
+        "u_linalg.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k5"
+      ],
+      "misconception_codes": [
+        "ul_diag_geom_mult_miss",
+        "ul_param_row_div_zero_branch"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_diagonalizable"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t08.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t08",
+      "name_zh": "已知 $A$ 相似于对角阵 $\\Lambda$ 求未知矩阵元与过渡矩阵 $P$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t08.s1",
+        "u_linalg.u07.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k5"
+      ],
+      "misconception_codes": [
+        "ul_sim_mat_order_inv",
+        "ul_diag_geom_mult_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":4,"angle":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t08.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t08",
+      "name_zh": "构造满足指定特征值却不可对角化（或满足指定几何重数）的矩阵反例",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t08.s1",
+        "u_linalg.u07.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k5"
+      ],
+      "misconception_codes": [
+        "ul_diag_geom_mult_miss",
+        "ul_sim_mat_order_inv"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_diagonalizable"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"shear_defective","k_iter":6,"angle":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sim_diag_3d_axes"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t09.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t09",
+      "name_zh": "实对称矩阵谱定理四大核心结论记忆锚点（全实、异根正交、必可正交对角化、$m_g=m_a$）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u06.t06.s1",
+        "u_linalg.u07.t07.s1",
+        "u_linalg.u02.t03.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k6"
+      ],
+      "misconception_codes": [
+        "ul_symm_orthog_eigvec",
+        "ul_orthog_sim_symmetric_only"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"sym_ortho","k_iter":1,"angle":4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sym_spectral_ortho"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t09.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t09",
+      "name_zh": "证明实对称阵不同特征值特征向量必正交（共轭转置消去法）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k6"
+      ],
+      "misconception_codes": [
+        "ul_symm_orthog_eigvec",
+        "ul_eigvec_sum_diff_eigval"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"sym_ortho","k_iter":3,"angle":46},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sym_spectral_ortho"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t09.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t09",
+      "name_zh": "实对称阵重特征值空间内部未必天然正交（必须手工施密特正交化）警示",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t09.s1",
+        "u_linalg.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k6"
+      ],
+      "misconception_codes": [
+        "ul_symm_orthog_eigvec",
+        "ul_gram_schmidt_proj_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"shear_defective","k_iter":2,"angle":165},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sym_spectral_ortho"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t10.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t10",
+      "name_zh": "三异根实对称矩阵快速构造正交矩阵 $Q$（免施密特直接单位化）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t09.s1",
+        "u_linalg.u06.t06.s1",
+        "u_linalg.u07.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k6"
+      ],
+      "misconception_codes": [
+        "ul_orthog_vec_norm_not_unit",
+        "ul_eigvec_col_lambda_misalign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"sym_ortho","k_iter":2,"angle":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sym_spectral_ortho"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t10.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t10",
+      "name_zh": "含二重根 3×3 实对称阵正交相似对角化全流程（求解→重根施密特→全体单位化→验 $Q^TAQ=\\Lambda$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t09.s3",
+        "u_linalg.u06.t05.s2",
+        "u_linalg.u07.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k6"
+      ],
+      "misconception_codes": [
+        "ul_symm_orthog_eigvec",
+        "ul_gram_schmidt_proj_err",
+        "ul_orthog_vec_norm_not_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"sym_ortho","k_iter":2,"angle":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sym_spectral_ortho"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t10.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t10",
+      "name_zh": "利用异根正交性秒求实对称阵另一特征向量（免展开特征多项式）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t09.s2",
+        "u_linalg.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k6"
+      ],
+      "misconception_codes": [
+        "ul_symm_orthog_eigvec",
+        "ul_eigen_char_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"sym_ortho","k_iter":4,"angle":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sym_spectral_ortho"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t10.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t10",
+      "name_zh": "实对称矩阵谱分解 $A=\\sum\\lambda_i q_i q_i^T$（正交投影矩阵加权和）",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t10.s2",
+        "u_linalg.u02.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k6"
+      ],
+      "misconception_codes": [
+        "ul_symm_orthog_eigvec",
+        "ul_rank1_power_trace_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"sym_ortho","k_iter":4,"angle":47},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.sym_spectral_ortho"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t11.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t11",
+      "name_zh": "抽象矩阵 $f(A), A^{-1}, A^*$ 特征值变换规律（特征向量同保留）与 $A^T$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t01.s1",
+        "u_linalg.u07.t02.s1",
+        "u_linalg.u02.t07.s3",
+        "u_linalg.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k3"
+      ],
+      "misconception_codes": [
+        "ul_abstract_eigval_adj_inv_mix",
+        "ul_eigen_char_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_trace_det"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":6},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.matrix_power_markov"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t11.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t11",
+      "name_zh": "结合多项式零化条件 $f(A)=O$ 锁定抽象矩阵可能特征值与求 $\\lvert g(A)\\rvert$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t11.s1",
+        "u_linalg.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k3"
+      ],
+      "misconception_codes": [
+        "ul_abstract_eigval_adj_inv_mix",
+        "ul_mat_poly_identity_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_trace_det"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":7},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.matrix_power_markov"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t11.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t11",
+      "name_zh": "破除误区：$A+B$ 特征值不等于 $\\lambda_A+\\lambda_B$（仅同基/同特征向量时可加）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k3"
+      ],
+      "misconception_codes": [
+        "ul_eigval_sum_mat_add_trap",
+        "ul_eigvec_sum_diff_eigval"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_trace_det"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":3,"angle":1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.matrix_power_markov"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t12.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t12",
+      "name_zh": "$AP=P\\Lambda \\Rightarrow A=P\\Lambda P^{-1} \\Rightarrow A^k=P\\Lambda^k P^{-1}$ 左右顺序铁律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t06.s2",
+        "u_linalg.u02.t08.s1",
+        "u_linalg.u02.t06.s2",
+        "u_linalg.u02.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k7"
+      ],
+      "misconception_codes": [
+        "ul_mat_power_diag_order",
+        "ul_inv_trans_order_keep"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":135},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.matrix_power_markov"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t12.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t12",
+      "name_zh": "利用相似对角化精确计算 2×2 / 3×3 矩阵高次幂 $A^n$ 与矩阵多项式 $f(A)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k7"
+      ],
+      "misconception_codes": [
+        "ul_mat_power_diag_order",
+        "ul_eigvec_col_lambda_misalign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":2,"angle":8},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.matrix_power_markov"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t12.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t12",
+      "name_zh": "用对角化求递推数列通项（斐波那契型 $x_{k+1}=Ax_k$）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k7"
+      ],
+      "misconception_codes": [
+        "ul_mat_power_diag_order",
+        "ul_eigen_char_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_matmul_dims"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":6,"angle":47},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.matrix_power_markov"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t13.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t13",
+      "name_zh": "逆向反求原矩阵：已知特征值与对应特征向量（或正交阵 $Q$）还原 $A=P\\Lambda P^{-1}$",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t12.s1",
+        "u_linalg.u07.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k7"
+      ],
+      "misconception_codes": [
+        "ul_mat_power_diag_order",
+        "ul_eigvec_col_lambda_misalign",
+        "ul_symm_orthog_eigvec"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"sym_ortho","k_iter":4,"angle":2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.matrix_power_markov"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t13.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t13",
+      "name_zh": "仅知实对称阵部分特征值与特征向量（借异根正交性补全）反求原矩阵 $A$",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t13.s1",
+        "u_linalg.u07.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k7"
+      ],
+      "misconception_codes": [
+        "ul_symm_orthog_eigvec",
+        "ul_mat_power_diag_order"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"sym_ortho","k_iter":6,"angle":3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.matrix_power_markov"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u07.t13.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u07",
+      "topic_id": "u_linalg.u07.t13",
+      "name_zh": "矩阵对角化高次幂极限建模：概率转移阵（马尔可夫链，$\\lambda_1=1$）稳态分布",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u07.t12.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m7.k7"
+      ],
+      "misconception_codes": [
+        "ul_eigen_char_sign",
+        "ul_mat_power_diag_order"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_eigen_pair_and_diag_equiv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_eigen_power_iter_v1",
+        "default_params": {"preset":"oblique","k_iter":6,"angle":0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_linalg.u07.matrix_power_markov"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

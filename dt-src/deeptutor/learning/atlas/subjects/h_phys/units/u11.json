@@ -1,0 +1,995 @@
+{
+  "unit_id": "h_phys.u11",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_phys.u11.t01.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t01",
+      "name_zh": "中性面（$\\Phi$ 最大、$e=0$、电流换向）vs 垂直中性面（$\\Phi=0$、$e=E_m$）特征",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t09.s3",
+        "h_phys.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ac_neutral_plane_max_mix",
+        "hp_flux_area_proj_angle_err",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":0.5,"F":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t01.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t01",
+      "name_zh": "矩形线圈匀速转动电动势峰值 $E_m=NBS\\omega$（与轴位置/形状无关）及瞬时式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ac_neutral_plane_max_mix",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"F":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t01.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t01",
+      "name_zh": "由 $e$-$t$ 或 $\\Phi$-$t$ 图像反推线圈转速、任意时刻磁通量与电流方向",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t01.s2",
+        "h_phys.u09.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ac_neutral_plane_max_mix",
+        "hp_xt_vt_slope_area_mix",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.5,"R":1.8,"F":8.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t02.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t02",
+      "name_zh": "正弦交流电四值场景铁律（电表/焦耳热/额定→有效值；击穿→峰值；电荷量→平均值）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ac_four_values_heat_charge",
+        "hp_ac_neutral_plane_max_mix",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_joule_heat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.0,"F":11.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t02.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t02",
+      "name_zh": "正弦有效值 $U=U_m/\\sqrt{2}$、外电阻发热功率与电容器耐压判定计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ac_four_values_heat_charge",
+        "hp_internal_res_omitted",
+        "hp_ac_neutral_plane_max_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_joule_heat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"cap","B":1.0,"R":9.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t02.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t02",
+      "name_zh": "线圈转过 $90^\\circ$/$180^\\circ$ 通过电阻电荷量 $q=N\\Delta\\Phi/R_{\\text{总}}$（禁用有效值算 $q$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t02.s2",
+        "h_phys.u10.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ac_four_values_heat_charge",
+        "hp_rod_charge_q_avg_vs_inst",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_joule_heat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":2.0,"R":4.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t02.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t02",
+      "name_zh": "感抗（通低频阻高频）与容抗（通高频阻低频、隔直通交）定性分析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t02.s2",
+        "h_phys.u10.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ac_four_values_heat_charge",
+        "hp_faraday_turns_n_drop",
+        "hp_cap_const_q_vs_u"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_joule_heat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":1.2,"R":2.2,"F":9.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t03.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t03",
+      "name_zh": "有效值热效应定义（同一电阻在一个周期 $T$ 内发热量相等）本质理解",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ac_rms_non_sine_root2",
+        "hp_ac_four_values_heat_charge"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_joule_heat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":0.5,"R":2.2,"F":8.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t03.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t03",
+      "name_zh": "分段恒流方波、正弦半波（含理想二极管）有效值分段焦耳热方程求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ac_rms_non_sine_root2",
+        "hp_ac_four_values_heat_charge"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_joule_heat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":0.5,"R":1.8,"F":9.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t03.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t03",
+      "name_zh": "正负半周不等幅正弦/交直流叠加波形有效值综合计算",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_ac_rms_non_sine_root2",
+        "hp_ac_four_values_heat_charge",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_joule_heat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_em_rod_coupled_v1",
+        "default_params": {"mode":"pull","B":2.0,"R":1.8,"F":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t04.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t04",
+      "name_zh": "【实验#18】变压器互感原理（必须用低压交流电、直流电副线圈电压为零）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t01.s2",
+        "h_phys.u10.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_trans_dc_or_causal_order",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":1.0,"r_int":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t04.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t04",
+      "name_zh": "【实验#18】控制变量法测 $U_1,U_2$ 与 $n_1,n_2$ 比值及安全操作（交流挡、低电压）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_trans_dc_or_causal_order",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":18.0,"r_int":0.8,"r1":6.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t04.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t04",
+      "name_zh": "【实验#18】铁芯未闭合漏磁、铜损铁损导致实测 $U_2/U_1 < n_2/n_1$ 误差分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_trans_dc_or_causal_order",
+        "hp_internal_res_omitted",
+        "hp_circuit_series_parallel_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":1.0,"r_int":0.8,"r2":8.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t05.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t05",
+      "name_zh": "理想变压器因果制约顺序（$U_1\\to U_2$；$P_2\\to P_1$；$I_2\\to I_1$，切勿因果颠倒）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_trans_dc_or_causal_order",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":1.82,"r_int":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t05.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t05",
+      "name_zh": "单副线圈与多副线圈功率守恒（$U_1 I_1 = U_2 I_2 + U_3 I_3$）定量计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_trans_dc_or_causal_order",
+        "hp_ac_four_values_heat_charge",
+        "hp_circuit_series_parallel_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":12.0,"r_int":9.01,"r1":5.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t05.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t05",
+      "name_zh": "原线圈串联定值电阻/灯泡的等效电阻法 $R_{\\text{等}}=(n_1/n_2)^2 R_{\\text{负}}$ 动态分析",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t05.s2",
+        "h_phys.u07.t08.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_trans_equiv_r_turns_sq",
+        "hp_trans_dc_or_causal_order",
+        "hp_internal_res_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":18.0,"r_int":5.0,"r1":2.0,"r2":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t05.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t05",
+      "name_zh": "自耦调压变压器与互感器（电流互感器串联少匝、电压互感器并联多匝）综合",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_trans_equiv_r_turns_sq",
+        "hp_trans_dc_or_causal_order",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":24.0,"r_int":0.8,"r2":5.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t06.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t06",
+      "name_zh": "远距离输电“三回路”分解及线损 $\\Delta P=I_{\\text{线}}^2 R_{\\text{线}}=\\frac{\\Delta U^2}{R_{\\text{线}}}$（严禁用 $U_2^2/R_{\\text{线}}$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_grid_loss_u_vs_du_mix",
+        "hp_internal_res_omitted",
+        "hp_trans_dc_or_causal_order"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_circuit_r"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":2.64,"r_int":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t06.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t06",
+      "name_zh": "升压/降压变压器全链路定量求解输电电流、电压损失、功率损失与用户功率",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_grid_loss_u_vs_du_mix",
+        "hp_trans_dc_or_causal_order",
+        "hp_circuit_series_parallel_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":12.0,"r_int":9.01,"r1":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t06.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t06",
+      "name_zh": "用户负载增多引起输电线损增大、用户端电压下降的动态联动分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t06.s2",
+        "h_phys.u11.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_grid_loss_u_vs_du_mix",
+        "hp_trans_equiv_r_turns_sq",
+        "hp_internal_res_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_circuit_r"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":24.0,"r_int":0.8,"r1":6.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t07.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t07",
+      "name_zh": "LC 振荡电路充放电过程中 $q, u, E_{\\text{电}}$ 与 $i, B, E_{\\text{磁}}$ 同步反相转化规律",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u10.t11.s2",
+        "h_phys.u06.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_cap_const_q_vs_u",
+        "hp_lenz_induce_b_dir_err",
+        "hp_faraday_turns_n_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":15.0,"r_int":1.2,"r1":8.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t07.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t07",
+      "name_zh": "LC 固有周期公式 $T=2\\pi\\sqrt{LC}$ 调节（改变电容 $d/S/\\varepsilon_r$ 或插铁芯改 $L$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t07.s1",
+        "h_phys.u09.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_cap_const_q_vs_u",
+        "hp_dim_homogeneity_exp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_faraday_emf"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":18.0,"r_int":0.8,"r1":3.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t07.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t07",
+      "name_zh": "麦克斯韦电磁场理论、电磁波横波特性与无线电调制解调/电磁波谱应用",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u07.t12.s3",
+        "h_phys.u11.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_optics_medium_ray_geom_err",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_circuit_ohm_v1",
+        "default_params": {"meter_mode":"ideal","emf":15.0,"r_int":1.2,"r1":7.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t08.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t08",
+      "name_zh": "常见敏感元件特性（光敏电阻光强增 $R$ 减；NTC 热敏电阻温升 $R$ 减；金属热电阻温升 $R$ 增）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u07.t08.s4",
+        "h_phys.u10.t05.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_sensor_ntc_ldr_dir_swap",
+        "hp_circuit_series_parallel_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_rheostat_dir"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wheatstone_halfdeflect_v1",
+        "default_params": {"mode":"half_deflect","r_var":80.0,"r_x":165.0,"e_volt":5.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t08.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t08",
+      "name_zh": "传感器分压桥路（干簧管/力敏/压敏/热敏）动态电表示数与阈值计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_sensor_ntc_ldr_dir_swap",
+        "hp_divider_vs_limiter_choice",
+        "hp_internal_res_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_rheostat_dir"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wheatstone_halfdeflect_v1",
+        "default_params": {"mode":"wheatstone","r_var":100.0,"r_x":60.0,"e_volt":1.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u11.t08.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u11",
+      "topic_id": "h_phys.u11.t08",
+      "name_zh": "【实验#19】光控路灯或温控报警器继电器自动控制电路设计与灵敏度调节",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u11.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_sensor_ntc_ldr_dir_swap",
+        "hp_divider_vs_limiter_choice",
+        "hp_internal_res_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_rheostat_dir"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wheatstone_halfdeflect_v1",
+        "default_params": {"mode":"half_deflect","r_var":120.0,"r_x":75.0,"e_volt":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

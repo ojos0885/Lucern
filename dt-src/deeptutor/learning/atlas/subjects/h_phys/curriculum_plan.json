@@ -1,0 +1,4306 @@
+{
+  "schema_version": "curriculum_plan_v1",
+  "subject_id": "h_phys",
+  "discipline_family": "physics",
+  "grade_band": "high_school",
+  "name_zh": "高中物理",
+  "name_en": "High School Physics",
+  "symbol_preset": "physics",
+  "default_verifier_plugin": "physics",
+  "official_standard_ref": {
+    "document": "普通高中物理课程标准（2017年版2020年修订）",
+    "issuing_authority": "中华人民共和国教育部",
+    "year": 2020,
+    "band": "高中"
+  },
+  "edition_aliases": [
+    "人教版(PEP 2019)",
+    "粤教版",
+    "鲁科版",
+    "沪科版",
+    "教科版"
+  ],
+  "curriculum_spine_zh": "运动与相互作用 → 机械能与曲线天体 → 静电场恒定电路 → 动量振动波光 → 磁场电磁感应交变电流 → 热学与近代物理",
+  "semesters": [
+    {
+      "semester_id": "sem_1",
+      "order": 1,
+      "name_zh": "必修第一册"
+    },
+    {
+      "semester_id": "sem_2",
+      "order": 2,
+      "name_zh": "必修第二册"
+    },
+    {
+      "semester_id": "sem_3",
+      "order": 3,
+      "name_zh": "必修第三册"
+    },
+    {
+      "semester_id": "sem_4",
+      "order": 4,
+      "name_zh": "选择性必修第一册"
+    },
+    {
+      "semester_id": "sem_5",
+      "order": 5,
+      "name_zh": "选择性必修第二册"
+    },
+    {
+      "semester_id": "sem_6",
+      "order": 6,
+      "name_zh": "选择性必修第三册"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "h_phys.u01",
+      "module_id": "h_phys.u01",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 1,
+      "name_zh": "运动的描述与匀变速直线运动",
+      "core_literacy_goals_zh": [
+        "建立质点理想模型与一维矢量正方向规范",
+        "掌握加速度矢量定义与匀变速直线运动四大公式及高频推论",
+        "理解 $x$-$t$ / $v$-$t$ 图像斜率与面积的物理意义，并完成纸带测瞬时速度与逐差法实验数据处理"
+      ],
+      "prereq_units": [],
+      "successor_units": [
+        "h_phys.u03",
+        "h_phys.u04",
+        "h_phys.u05",
+        "h_phys.u06",
+        "h_phys.u08",
+        "h_phys.u09",
+        "h_phys.u13"
+      ],
+      "core_problem_models_zh": [
+        "一维矢量正方向标定",
+        "逐差法 $\\Delta x=aT^2$",
+        "刹车停时 $t_{\\text{停}}=v_0/\\lvert a \\rvert$ 越界",
+        "自由落体与竖直上抛分段/整体对称",
+        "非常规图像（$x/t$-$t$、$v^2$-$x$）",
+        "追及相遇共速临界"
+      ],
+      "misconception_alerts": [
+        "hp_particle_model_ref_err",
+        "hp_disp_vs_dist_scalar_err",
+        "hp_vector_sign_unassigned",
+        "hp_accel_dir_vel_dir_mix",
+        "hp_ticker_period_count_err",
+        "hp_diff_method_odd_drop",
+        "hp_kinematics_avg_v_err",
+        "hp_brake_stop_overshoot",
+        "hp_xt_vt_slope_area_mix",
+        "hp_chase_equal_v_miss"
+      ],
+      "mandatory_experiments": [
+        "必修 1 · #1 测量做直线运动物体的瞬时速度"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u01.t01.s1",
+          "h_phys.u01.t01.s2",
+          "h_phys.u01.t01.s3",
+          "h_phys.u01.t02.s1",
+          "h_phys.u01.t02.s2",
+          "h_phys.u01.t03.s1",
+          "h_phys.u01.t03.s2",
+          "h_phys.u01.t04.s1",
+          "h_phys.u01.t04.s2",
+          "h_phys.u01.t05.s1",
+          "h_phys.u01.t05.s2",
+          "h_phys.u01.t07.s1",
+          "h_phys.u01.t07.s2",
+          "h_phys.u01.t08.s1",
+          "h_phys.u01.t08.s2",
+          "h_phys.u01.t09.s1",
+          "h_phys.u01.t09.s2"
+        ],
+        "B": [
+          "h_phys.u01.t02.s3",
+          "h_phys.u01.t03.s3",
+          "h_phys.u01.t04.s3",
+          "h_phys.u01.t04.s4",
+          "h_phys.u01.t05.s3",
+          "h_phys.u01.t06.s1",
+          "h_phys.u01.t06.s2",
+          "h_phys.u01.t07.s3",
+          "h_phys.u01.t08.s3",
+          "h_phys.u01.t10.s1"
+        ],
+        "C": [
+          "h_phys.u01.t05.s4",
+          "h_phys.u01.t06.s3",
+          "h_phys.u01.t09.s3",
+          "h_phys.u01.t09.s4",
+          "h_phys.u01.t10.s2",
+          "h_phys.u01.t10.s3"
+        ]
+      },
+      "recommended_hours": 4.2,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u01.t01",
+          "title_zh": "质点、参考系、时间与位移（一维矢量正方向）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u01.t02",
+          "title_zh": "平均速度、瞬时速度与加速度概念辨析",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u01.t03",
+          "title_zh": "必做实验 #1：测量做直线运动物体的瞬时速度",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u01.t04",
+          "title_zh": "探究小车速度随时间变化与逐差法 $\\Delta x=aT^2$",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u01.t05",
+          "title_zh": "匀变速直线运动三大基本公式与矢量代入规范",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u01.t06",
+          "title_zh": "匀变速高频推论（中间时刻/位置、比例与逆向）",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u01.t07",
+          "title_zh": "汽车刹车停时越界判别与多阶段匀变速",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u01.t08",
+          "title_zh": "自由落体运动与竖直上抛对称性（含伽利略斜面）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u01.t09",
+          "title_zh": "$x$-$t$、$v$-$t$、$a$-$t$ 与非常规图像斜率面积",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u01.t10",
+          "title_zh": "追及相遇临界模型（共速判据与图像面积法）",
+          "est_minutes": 26,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u01.t01",
+          "unit_id": "h_phys.u01",
+          "title_zh": "质点、参考系、时间与位移（一维矢量正方向）",
+          "textbook_section": "必修一 §1.1–1.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m1.k1",
+            "h_phys.m1.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u01.t01.s1",
+            "h_phys.u01.t01.s2",
+            "h_phys.u01.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u01.t02",
+          "unit_id": "h_phys.u01",
+          "title_zh": "平均速度、瞬时速度与加速度概念辨析",
+          "textbook_section": "必修一 §1.3–1.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u01.t02.s1",
+            "h_phys.u01.t02.s2",
+            "h_phys.u01.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u01.t03",
+          "unit_id": "h_phys.u01",
+          "title_zh": "必做实验 #1：测量做直线运动物体的瞬时速度",
+          "textbook_section": "必修一 §1.3 实验",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u01.t03.s1",
+            "h_phys.u01.t03.s2",
+            "h_phys.u01.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u01.t04",
+          "unit_id": "h_phys.u01",
+          "title_zh": "探究小车速度随时间变化与逐差法 $\\Delta x=aT^2$",
+          "textbook_section": "必修一 §2.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u01.t04.s1",
+            "h_phys.u01.t04.s2",
+            "h_phys.u01.t04.s3",
+            "h_phys.u01.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u01.t05",
+          "unit_id": "h_phys.u01",
+          "title_zh": "匀变速直线运动三大基本公式与矢量代入规范",
+          "textbook_section": "必修一 §2.2–2.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m1.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u01.t05.s1",
+            "h_phys.u01.t05.s2",
+            "h_phys.u01.t05.s3",
+            "h_phys.u01.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u01.t06",
+          "unit_id": "h_phys.u01",
+          "title_zh": "匀变速高频推论（中间时刻/位置、比例与逆向）",
+          "textbook_section": "必修一 §2.3 拓展",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m1.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u01.t06.s1",
+            "h_phys.u01.t06.s2",
+            "h_phys.u01.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u01.t07",
+          "unit_id": "h_phys.u01",
+          "title_zh": "汽车刹车停时越界判别与多阶段匀变速",
+          "textbook_section": "必修一 §2.3 专题",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m1.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u01.t07.s1",
+            "h_phys.u01.t07.s2",
+            "h_phys.u01.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u01.t08",
+          "unit_id": "h_phys.u01",
+          "title_zh": "自由落体运动与竖直上抛对称性（含伽利略斜面）",
+          "textbook_section": "必修一 §2.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m1.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u01.t08.s1",
+            "h_phys.u01.t08.s2",
+            "h_phys.u01.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u01.t09",
+          "unit_id": "h_phys.u01",
+          "title_zh": "$x$-$t$、$v$-$t$、$a$-$t$ 与非常规图像斜率面积",
+          "textbook_section": "必修一 §1.3–2.3",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m1.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u01.t09.s1",
+            "h_phys.u01.t09.s2",
+            "h_phys.u01.t09.s3",
+            "h_phys.u01.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u01.t10",
+          "unit_id": "h_phys.u01",
+          "title_zh": "追及相遇临界模型（共速判据与图像面积法）",
+          "textbook_section": "必修一 Ch.2 综合",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u01.t10.s1",
+            "h_phys.u01.t10.s2",
+            "h_phys.u01.t10.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u02",
+      "module_id": "h_phys.u02",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 2,
+      "name_zh": "相互作用与共点力平衡",
+      "core_literacy_goals_zh": [
+        "形成“按施力物体找力”的严密受力分析范式（杜绝下滑力/冲力）",
+        "掌握胡克定律、静/滑动摩擦力界限判别与牛顿第三定律",
+        "熟练运用平行四边形定则、斜面正交分解与三力动态平衡模型"
+      ],
+      "prereq_units": [],
+      "successor_units": [
+        "h_phys.u03",
+        "h_phys.u04",
+        "h_phys.u05",
+        "h_phys.u06",
+        "h_phys.u08",
+        "h_phys.u09",
+        "h_phys.u10",
+        "h_phys.u12"
+      ],
+      "core_problem_models_zh": [
+        "弹簧串并联与 $F$-$L$ 图像原长截距",
+        "静/动摩擦先判运动状态与摩擦突变",
+        "斜面重力 $\\sin\\theta/\\cos\\theta$ 极限检验",
+        "活结/死结与铰链杆/固定杆",
+        "三力动态平衡（图解法/相似三角形/辅助圆）"
+      ],
+      "misconception_alerts": [
+        "hp_hooke_x_len_swap",
+        "hp_normal_force_dir_err",
+        "hp_static_vs_kinetic_fric",
+        "hp_fric_dir_vs_motion_dir",
+        "hp_newton_action_pair",
+        "hp_force_parallelogram_err",
+        "hp_fbd_missing_force",
+        "hp_incline_sin_cos_swap",
+        "hp_live_vs_dead_knot_tension",
+        "hp_dynamic_eq_tri_err"
+      ],
+      "mandatory_experiments": [
+        "必修 1 · #2 探究弹簧弹力与形变量的关系",
+        "必修 1 · #3 探究两个互成角度的力的合成规律"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u02.t01.s1",
+          "h_phys.u02.t01.s2",
+          "h_phys.u02.t01.s3",
+          "h_phys.u02.t02.s1",
+          "h_phys.u02.t02.s2",
+          "h_phys.u02.t04.s1",
+          "h_phys.u02.t04.s2",
+          "h_phys.u02.t04.s3",
+          "h_phys.u02.t05.s1",
+          "h_phys.u02.t05.s2",
+          "h_phys.u02.t06.s1",
+          "h_phys.u02.t06.s2",
+          "h_phys.u02.t08.s1",
+          "h_phys.u02.t08.s2",
+          "h_phys.u02.t08.s3"
+        ],
+        "B": [
+          "h_phys.u02.t02.s3",
+          "h_phys.u02.t03.s1",
+          "h_phys.u02.t03.s2",
+          "h_phys.u02.t04.s4",
+          "h_phys.u02.t05.s3",
+          "h_phys.u02.t06.s3",
+          "h_phys.u02.t07.s1",
+          "h_phys.u02.t07.s2",
+          "h_phys.u02.t07.s3",
+          "h_phys.u02.t08.s4",
+          "h_phys.u02.t09.s1",
+          "h_phys.u02.t09.s2",
+          "h_phys.u02.t10.s1"
+        ],
+        "C": [
+          "h_phys.u02.t03.s3",
+          "h_phys.u02.t09.s3",
+          "h_phys.u02.t10.s2",
+          "h_phys.u02.t10.s3",
+          "h_phys.u02.t10.s4"
+        ]
+      },
+      "recommended_hours": 4.2,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u02.t01",
+          "title_zh": "重力、重心与弹力产生条件及接触面方向判定",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u02.t02",
+          "title_zh": "胡克定律 $F=kx$、$F$-$L$ 图像与弹簧串并联",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u02.t03",
+          "title_zh": "必做实验 #2：探究弹簧弹力与形变量的关系",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u02.t04",
+          "title_zh": "静摩擦力与滑动摩擦力界限、方向及突变",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u02.t05",
+          "title_zh": "牛顿第三定律与相互作用力 vs 平衡力辨析",
+          "est_minutes": 23,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u02.t06",
+          "title_zh": "共点力合成平行四边形定则与合力取值范围",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u02.t07",
+          "title_zh": "必做实验 #3：探究两个互成角度的力的合成规律",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u02.t08",
+          "title_zh": "隔离整体受力分析与斜面正交分解（$\\sin/\\cos$ 检验）",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u02.t09",
+          "title_zh": "轻绳活结/死结、轻杆铰链/固定杆与轻滑轮连接体",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u02.t10",
+          "title_zh": "共点力三力动态平衡（解析/图解/相似三角形/辅助圆）",
+          "est_minutes": 28,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u02.t01",
+          "unit_id": "h_phys.u02",
+          "title_zh": "重力、重心与弹力产生条件及接触面方向判定",
+          "textbook_section": "必修一 §3.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m2.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u02.t01.s1",
+            "h_phys.u02.t01.s2",
+            "h_phys.u02.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u02.t02",
+          "unit_id": "h_phys.u02",
+          "title_zh": "胡克定律 $F=kx$、$F$-$L$ 图像与弹簧串并联",
+          "textbook_section": "必修一 §3.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m2.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u02.t02.s1",
+            "h_phys.u02.t02.s2",
+            "h_phys.u02.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u02.t03",
+          "unit_id": "h_phys.u02",
+          "title_zh": "必做实验 #2：探究弹簧弹力与形变量的关系",
+          "textbook_section": "必修一 §3.1 实验",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u02.t03.s1",
+            "h_phys.u02.t03.s2",
+            "h_phys.u02.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u02.t04",
+          "unit_id": "h_phys.u02",
+          "title_zh": "静摩擦力与滑动摩擦力界限、方向及突变",
+          "textbook_section": "必修一 §3.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m2.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u02.t04.s1",
+            "h_phys.u02.t04.s2",
+            "h_phys.u02.t04.s3",
+            "h_phys.u02.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u02.t05",
+          "unit_id": "h_phys.u02",
+          "title_zh": "牛顿第三定律与相互作用力 vs 平衡力辨析",
+          "textbook_section": "必修一 §3.3",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u02.t05.s1",
+            "h_phys.u02.t05.s2",
+            "h_phys.u02.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u02.t06",
+          "unit_id": "h_phys.u02",
+          "title_zh": "共点力合成平行四边形定则与合力取值范围",
+          "textbook_section": "必修一 §3.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m2.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u02.t06.s1",
+            "h_phys.u02.t06.s2",
+            "h_phys.u02.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u02.t07",
+          "unit_id": "h_phys.u02",
+          "title_zh": "必做实验 #3：探究两个互成角度的力的合成规律",
+          "textbook_section": "必修一 §3.4 实验",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u02.t07.s1",
+            "h_phys.u02.t07.s2",
+            "h_phys.u02.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u02.t08",
+          "unit_id": "h_phys.u02",
+          "title_zh": "隔离整体受力分析与斜面正交分解（$\\sin/\\cos$ 检验）",
+          "textbook_section": "必修一 §3.4–3.5",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m2.k3",
+            "h_phys.m2.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u02.t08.s1",
+            "h_phys.u02.t08.s2",
+            "h_phys.u02.t08.s3",
+            "h_phys.u02.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u02.t09",
+          "unit_id": "h_phys.u02",
+          "title_zh": "轻绳活结/死结、轻杆铰链/固定杆与轻滑轮连接体",
+          "textbook_section": "必修一 §3.5 专题",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m2.k7"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u02.t09.s1",
+            "h_phys.u02.t09.s2",
+            "h_phys.u02.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u02.t10",
+          "unit_id": "h_phys.u02",
+          "title_zh": "共点力三力动态平衡（解析/图解/相似三角形/辅助圆）",
+          "textbook_section": "必修一 §3.5 深化",
+          "est_minutes": 28,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m2.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u02.t10.s1",
+            "h_phys.u02.t10.s2",
+            "h_phys.u02.t10.s3",
+            "h_phys.u02.t10.s4"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u03",
+      "module_id": "h_phys.u03",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 3,
+      "name_zh": "牛顿运动定律与经典动力学模型",
+      "core_literacy_goals_zh": [
+        "确立力是改变运动状态（产生加速度）的因果观",
+        "熟记 SI 力学基本单位并能用量纲法检错",
+        "掌握超失重加速度判据、整体隔离连接体、轻绳/弹簧剪断瞬时突变及传送带/板块多阶段临界建模"
+      ],
+      "prereq_units": [
+        "h_phys.u01",
+        "h_phys.u02"
+      ],
+      "successor_units": [
+        "h_phys.u04",
+        "h_phys.u05",
+        "h_phys.u08",
+        "h_phys.u09",
+        "h_phys.u10",
+        "h_phys.u12"
+      ],
+      "core_problem_models_zh": [
+        "实验 #4 补偿阻力与 $m\\ll M$ 系统误差",
+        "SI 基本单位与量纲校验",
+        "动力学两类基本问题",
+        "电梯超失重",
+        "连接体整体隔离内力分配",
+        "弹簧绳剪断瞬时突变",
+        "水平/倾斜传送带划痕与共速拐点",
+        "光滑/粗糙地面板块临界滑动"
+      ],
+      "misconception_alerts": [
+        "hp_inertia_vel_depend_err",
+        "hp_exp_newton2_balance_tilt",
+        "hp_exp_newton2_mass_cond",
+        "hp_si_base_unit_mix",
+        "hp_derived_unit_decomp_err",
+        "hp_dim_homogeneity_exp_err",
+        "hp_over_under_weight_v_a",
+        "hp_spring_vs_rope_cut",
+        "hp_conveyor_crit_fric_err",
+        "hp_conveyor_scratch_vs_disp",
+        "hp_plank_block_rel_slip_crit"
+      ],
+      "mandatory_experiments": [
+        "必修 1 · #4 探究加速度与物体受力、物体质量的关系"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u03.t01.s1",
+          "h_phys.u03.t02.s1",
+          "h_phys.u03.t02.s2",
+          "h_phys.u03.t02.s4",
+          "h_phys.u03.t03.s1",
+          "h_phys.u03.t03.s2",
+          "h_phys.u03.t03.s3",
+          "h_phys.u03.t04.s1",
+          "h_phys.u03.t04.s2",
+          "h_phys.u03.t05.s1",
+          "h_phys.u03.t05.s2",
+          "h_phys.u03.t06.s1",
+          "h_phys.u03.t07.s1",
+          "h_phys.u03.t07.s2"
+        ],
+        "B": [
+          "h_phys.u03.t01.s2",
+          "h_phys.u03.t01.s3",
+          "h_phys.u03.t02.s3",
+          "h_phys.u03.t04.s3",
+          "h_phys.u03.t05.s3",
+          "h_phys.u03.t06.s2",
+          "h_phys.u03.t06.s3",
+          "h_phys.u03.t07.s3",
+          "h_phys.u03.t08.s1",
+          "h_phys.u03.t08.s2",
+          "h_phys.u03.t08.s3",
+          "h_phys.u03.t09.s1",
+          "h_phys.u03.t09.s2",
+          "h_phys.u03.t09.s3",
+          "h_phys.u03.t10.s1",
+          "h_phys.u03.t10.s2"
+        ],
+        "C": [
+          "h_phys.u03.t05.s4",
+          "h_phys.u03.t07.s4",
+          "h_phys.u03.t08.s4",
+          "h_phys.u03.t09.s4",
+          "h_phys.u03.t10.s3",
+          "h_phys.u03.t10.s4"
+        ]
+      },
+      "recommended_hours": 4.4833,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u03.t01",
+          "title_zh": "牛顿第一定律、惯性本质与伽利略理想斜面实验",
+          "est_minutes": 23,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u03.t02",
+          "title_zh": "必做实验 #4：探究加速度与受力、质量的关系",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u03.t03",
+          "title_zh": "牛顿第二定律矢量性、瞬时性、独立性与因果性",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u03.t04",
+          "title_zh": "力学单位制（SI 基本单位与量纲校验法）",
+          "est_minutes": 23,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u03.t05",
+          "title_zh": "动力学两类基本问题（力↔运动桥梁与多过程斜面）",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u03.t06",
+          "title_zh": "超重、失重与完全失重的加速度本质及电梯模型",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u03.t07",
+          "title_zh": "连接体动力学（整体法求 $a$、隔离法求内力与分配律）",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u03.t08",
+          "title_zh": "瞬时加速度突变模型（轻弹簧 vs 轻绳/轻杆/挡板）",
+          "est_minutes": 29,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u03.t09",
+          "title_zh": "传送带滑块动力学（水平/倾斜共速拐点与划痕）",
+          "est_minutes": 30,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u03.t10",
+          "title_zh": "板块模型临界相对滑动、共速与 $v$-$t$ 图像耦合",
+          "est_minutes": 30,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u03.t01",
+          "unit_id": "h_phys.u03",
+          "title_zh": "牛顿第一定律、惯性本质与伽利略理想斜面实验",
+          "textbook_section": "必修一 §4.1",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m3.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u03.t01.s1",
+            "h_phys.u03.t01.s2",
+            "h_phys.u03.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u03.t02",
+          "unit_id": "h_phys.u03",
+          "title_zh": "必做实验 #4：探究加速度与受力、质量的关系",
+          "textbook_section": "必修一 §4.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u03.t02.s1",
+            "h_phys.u03.t02.s2",
+            "h_phys.u03.t02.s3",
+            "h_phys.u03.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u03.t03",
+          "unit_id": "h_phys.u03",
+          "title_zh": "牛顿第二定律矢量性、瞬时性、独立性与因果性",
+          "textbook_section": "必修一 §4.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m3.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u03.t03.s1",
+            "h_phys.u03.t03.s2",
+            "h_phys.u03.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u03.t04",
+          "unit_id": "h_phys.u03",
+          "title_zh": "力学单位制（SI 基本单位与量纲校验法）",
+          "textbook_section": "必修一 §4.4",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m3.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u03.t04.s1",
+            "h_phys.u03.t04.s2",
+            "h_phys.u03.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u03.t05",
+          "unit_id": "h_phys.u03",
+          "title_zh": "动力学两类基本问题（力↔运动桥梁与多过程斜面）",
+          "textbook_section": "必修一 §4.5",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u03.t05.s1",
+            "h_phys.u03.t05.s2",
+            "h_phys.u03.t05.s3",
+            "h_phys.u03.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u03.t06",
+          "unit_id": "h_phys.u03",
+          "title_zh": "超重、失重与完全失重的加速度本质及电梯模型",
+          "textbook_section": "必修一 §4.6",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m3.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u03.t06.s1",
+            "h_phys.u03.t06.s2",
+            "h_phys.u03.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u03.t07",
+          "unit_id": "h_phys.u03",
+          "title_zh": "连接体动力学（整体法求 $a$、隔离法求内力与分配律）",
+          "textbook_section": "必修一 §4.5 专题",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m3.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u03.t07.s1",
+            "h_phys.u03.t07.s2",
+            "h_phys.u03.t07.s3",
+            "h_phys.u03.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u03.t08",
+          "unit_id": "h_phys.u03",
+          "title_zh": "瞬时加速度突变模型（轻弹簧 vs 轻绳/轻杆/挡板）",
+          "textbook_section": "必修一 §4.3 专题",
+          "est_minutes": 29,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m3.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u03.t08.s1",
+            "h_phys.u03.t08.s2",
+            "h_phys.u03.t08.s3",
+            "h_phys.u03.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u03.t09",
+          "unit_id": "h_phys.u03",
+          "title_zh": "传送带滑块动力学（水平/倾斜共速拐点与划痕）",
+          "textbook_section": "必修一 Ch.4 压轴",
+          "est_minutes": 30,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m3.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u03.t09.s1",
+            "h_phys.u03.t09.s2",
+            "h_phys.u03.t09.s3",
+            "h_phys.u03.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u03.t10",
+          "unit_id": "h_phys.u03",
+          "title_zh": "板块模型临界相对滑动、共速与 $v$-$t$ 图像耦合",
+          "textbook_section": "必修一 Ch.4 压轴",
+          "est_minutes": 30,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m3.k7"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u03.t10.s1",
+            "h_phys.u03.t10.s2",
+            "h_phys.u03.t10.s3",
+            "h_phys.u03.t10.s4"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u04",
+      "module_id": "h_phys.u04",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 4,
+      "name_zh": "曲线运动、圆周运动与万有引力",
+      "core_literacy_goals_zh": [
+        "掌握运动独立性与正交合成/分解",
+        "建立“向心力是沿半径方向合外力而非独立性质力”的观念",
+        "理解万有引力统一地面重力与天体运行的物理学史意义，掌握卫星变轨与双星建模"
+      ],
+      "prereq_units": [
+        "h_phys.u01",
+        "h_phys.u02",
+        "h_phys.u03"
+      ],
+      "successor_units": [
+        "h_phys.u05",
+        "h_phys.u06",
+        "h_phys.u08",
+        "h_phys.u10"
+      ],
+      "core_problem_models_zh": [
+        "小船渡河与关联速度绳/杆分解",
+        "频闪平抛非抛出点求 $v_0$",
+        "斜面/圆弧平抛与 $\\tan\\theta=2\\tan\\alpha$",
+        "皮带同轴传动",
+        "圆锥摆/火车转弯/转盘叠块临界",
+        "竖直圆周绳杆双模型",
+        "开普勒定律与中心天体质量密度",
+        "黄金代换",
+        "卫星变轨与双星系统"
+      ],
+      "misconception_alerts": [
+        "hp_boat_river_time_vs_path",
+        "hp_rope_proj_vel_decomp",
+        "hp_projectile_vx_vy_mix",
+        "hp_gear_belt_v_omega_mix",
+        "hp_centripetal_extra_force",
+        "hp_centripetal_turn_fric_dir",
+        "hp_vert_circ_rope_vs_rod",
+        "hp_orbit_r_v_energy_err",
+        "hp_double_star_radius_swap"
+      ],
+      "mandatory_experiments": [
+        "必修 2 · #6 探究平抛运动的特点",
+        "必修 2 · #7 探究向心力大小与半径、角速度、质量的关系"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u04.t01.s1",
+          "h_phys.u04.t01.s2",
+          "h_phys.u04.t01.s3",
+          "h_phys.u04.t02.s1",
+          "h_phys.u04.t03.s1",
+          "h_phys.u04.t03.s2",
+          "h_phys.u04.t04.s1",
+          "h_phys.u04.t04.s2",
+          "h_phys.u04.t05.s1",
+          "h_phys.u04.t05.s2",
+          "h_phys.u04.t08.s1",
+          "h_phys.u04.t08.s2",
+          "h_phys.u04.t09.s1",
+          "h_phys.u04.t09.s2",
+          "h_phys.u04.t10.s1",
+          "h_phys.u04.t10.s2"
+        ],
+        "B": [
+          "h_phys.u04.t02.s2",
+          "h_phys.u04.t02.s3",
+          "h_phys.u04.t03.s3",
+          "h_phys.u04.t05.s3",
+          "h_phys.u04.t06.s1",
+          "h_phys.u04.t06.s2",
+          "h_phys.u04.t06.s3",
+          "h_phys.u04.t07.s1",
+          "h_phys.u04.t07.s2",
+          "h_phys.u04.t07.s3",
+          "h_phys.u04.t08.s3",
+          "h_phys.u04.t09.s3",
+          "h_phys.u04.t10.s3",
+          "h_phys.u04.t11.s1",
+          "h_phys.u04.t11.s2",
+          "h_phys.u04.t12.s3"
+        ],
+        "C": [
+          "h_phys.u04.t01.s4",
+          "h_phys.u04.t03.s4",
+          "h_phys.u04.t04.s3",
+          "h_phys.u04.t07.s4",
+          "h_phys.u04.t08.s4",
+          "h_phys.u04.t11.s3",
+          "h_phys.u04.t12.s1",
+          "h_phys.u04.t12.s2"
+        ]
+      },
+      "recommended_hours": 5.0,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u04.t01",
+          "title_zh": "曲线运动条件与运动合成/分解（小船渡河、绳杆关联速度）",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u04.t02",
+          "title_zh": "必做实验 #6：探究平抛运动的特点（频闪格点求 $v_0$）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u04.t03",
+          "title_zh": "平抛与斜抛运动规律（偏角推论、斜面与圆弧约束）",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u04.t04",
+          "title_zh": "圆周运动描述物理量（$v,\\omega,T,f$）与皮带/同轴传动",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u04.t05",
+          "title_zh": "向心加速度与向心力本质（合力提供，绝非额外性质力）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u04.t06",
+          "title_zh": "必做实验 #7：探究向心力与半径、角速度、质量的关系",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u04.t07",
+          "title_zh": "水平面圆周运动（圆锥摆、火车转弯、转盘叠块临界）",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u04.t08",
+          "title_zh": "竖直平面圆周运动（轻绳/内轨 vs 轻杆/管状双模型）",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u04.t09",
+          "title_zh": "开普勒三定律、万有引力定律与中心天体质量/密度估算",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u04.t10",
+          "title_zh": "天体黄金代换、自转重力差异与“高轨低速大周期”",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u04.t11",
+          "title_zh": "三大宇宙速度、同步卫星与卫星变轨（点火加速与能量）",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u04.t12",
+          "title_zh": "双星/三星系统动力学与相对论时空观/经典力学局限",
+          "est_minutes": 24,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u04.t01",
+          "unit_id": "h_phys.u04",
+          "title_zh": "曲线运动条件与运动合成/分解（小船渡河、绳杆关联速度）",
+          "textbook_section": "必修二 §5.1–5.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m4.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u04.t01.s1",
+            "h_phys.u04.t01.s2",
+            "h_phys.u04.t01.s3",
+            "h_phys.u04.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t02",
+          "unit_id": "h_phys.u04",
+          "title_zh": "必做实验 #6：探究平抛运动的特点（频闪格点求 $v_0$）",
+          "textbook_section": "必修二 §5.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u04.t02.s1",
+            "h_phys.u04.t02.s2",
+            "h_phys.u04.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t03",
+          "unit_id": "h_phys.u04",
+          "title_zh": "平抛与斜抛运动规律（偏角推论、斜面与圆弧约束）",
+          "textbook_section": "必修二 §5.4",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m4.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u04.t03.s1",
+            "h_phys.u04.t03.s2",
+            "h_phys.u04.t03.s3",
+            "h_phys.u04.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t04",
+          "unit_id": "h_phys.u04",
+          "title_zh": "圆周运动描述物理量（$v,\\omega,T,f$）与皮带/同轴传动",
+          "textbook_section": "必修二 §6.1",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u04.t04.s1",
+            "h_phys.u04.t04.s2",
+            "h_phys.u04.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t05",
+          "unit_id": "h_phys.u04",
+          "title_zh": "向心加速度与向心力本质（合力提供，绝非额外性质力）",
+          "textbook_section": "必修二 §6.2–6.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m4.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u04.t05.s1",
+            "h_phys.u04.t05.s2",
+            "h_phys.u04.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t06",
+          "unit_id": "h_phys.u04",
+          "title_zh": "必做实验 #7：探究向心力与半径、角速度、质量的关系",
+          "textbook_section": "必修二 §6.2 实验",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u04.t06.s1",
+            "h_phys.u04.t06.s2",
+            "h_phys.u04.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t07",
+          "unit_id": "h_phys.u04",
+          "title_zh": "水平面圆周运动（圆锥摆、火车转弯、转盘叠块临界）",
+          "textbook_section": "必修二 §6.4",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m4.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u04.t07.s1",
+            "h_phys.u04.t07.s2",
+            "h_phys.u04.t07.s3",
+            "h_phys.u04.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t08",
+          "unit_id": "h_phys.u04",
+          "title_zh": "竖直平面圆周运动（轻绳/内轨 vs 轻杆/管状双模型）",
+          "textbook_section": "必修二 §6.4 深化",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m4.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u04.t08.s1",
+            "h_phys.u04.t08.s2",
+            "h_phys.u04.t08.s3",
+            "h_phys.u04.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t09",
+          "unit_id": "h_phys.u04",
+          "title_zh": "开普勒三定律、万有引力定律与中心天体质量/密度估算",
+          "textbook_section": "必修二 §7.1–7.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m4.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u04.t09.s1",
+            "h_phys.u04.t09.s2",
+            "h_phys.u04.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t10",
+          "unit_id": "h_phys.u04",
+          "title_zh": "天体黄金代换、自转重力差异与“高轨低速大周期”",
+          "textbook_section": "必修二 §7.3–7.4",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m4.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u04.t10.s1",
+            "h_phys.u04.t10.s2",
+            "h_phys.u04.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t11",
+          "unit_id": "h_phys.u04",
+          "title_zh": "三大宇宙速度、同步卫星与卫星变轨（点火加速与能量）",
+          "textbook_section": "必修二 §7.4",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m4.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u04.t11.s1",
+            "h_phys.u04.t11.s2",
+            "h_phys.u04.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u04.t12",
+          "unit_id": "h_phys.u04",
+          "title_zh": "双星/三星系统动力学与相对论时空观/经典力学局限",
+          "textbook_section": "必修二 §7.4–7.5",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m4.k7"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u04.t12.s1",
+            "h_phys.u04.t12.s2",
+            "h_phys.u04.t12.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u05",
+      "module_id": "h_phys.u05",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": 2,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 5,
+      "name_zh": "机械能与功能关系",
+      "core_literacy_goals_zh": [
+        "建立“功是能量转化的量度”的能量观",
+        "厘清势能（重力/弹性）必须在机械能守恒前建立的逻辑次序",
+        "掌握动能定理对地位移法则与摩擦生热相对路程法则"
+      ],
+      "prereq_units": [
+        "h_phys.u01",
+        "h_phys.u02",
+        "h_phys.u03",
+        "h_phys.u04"
+      ],
+      "successor_units": [
+        "h_phys.u06",
+        "h_phys.u07",
+        "h_phys.u08",
+        "h_phys.u09",
+        "h_phys.u10",
+        "h_phys.u12",
+        "h_phys.u13"
+      ],
+      "core_problem_models_zh": [
+        "恒力/变力做功（$F$-$x$ 面积、微元法）",
+        "机车恒 $P$/恒 $a$ 启动曲线",
+        "重力/弹性势能与保守力做功负号",
+        "动能定理多阶段全过程法",
+        "单体 vs 系统机械能守恒",
+        "轻弹簧与连接体机械能",
+        "传送带/板块摩擦生热 $Q=f\\cdot s_{\\text{相对}}$",
+        "能量图像斜率"
+      ],
+      "misconception_alerts": [
+        "hp_work_angle_cos_omitted",
+        "hp_power_avg_vs_inst_mix",
+        "hp_startup_const_p_vs_a",
+        "hp_grav_pe_zero_ref_err",
+        "hp_elastic_pe_work_err",
+        "hp_kinetic_thm_frame_err",
+        "hp_energy_conserv_noncons",
+        "hp_exp_meche_use_gt_vel",
+        "hp_friction_heat_abs_vs_rel",
+        "hp_energy_graph_slope_err"
+      ],
+      "mandatory_experiments": [
+        "必修 2 · #5 验证机械能守恒定律"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u05.t01.s1",
+          "h_phys.u05.t01.s2",
+          "h_phys.u05.t02.s1",
+          "h_phys.u05.t02.s2",
+          "h_phys.u05.t03.s1",
+          "h_phys.u05.t03.s2",
+          "h_phys.u05.t04.s1",
+          "h_phys.u05.t04.s2",
+          "h_phys.u05.t05.s1",
+          "h_phys.u05.t05.s2",
+          "h_phys.u05.t06.s1",
+          "h_phys.u05.t06.s2",
+          "h_phys.u05.t08.s1"
+        ],
+        "B": [
+          "h_phys.u05.t01.s3",
+          "h_phys.u05.t01.s4",
+          "h_phys.u05.t02.s3",
+          "h_phys.u05.t03.s3",
+          "h_phys.u05.t04.s3",
+          "h_phys.u05.t05.s3",
+          "h_phys.u05.t06.s3",
+          "h_phys.u05.t08.s2",
+          "h_phys.u05.t09.s1",
+          "h_phys.u05.t09.s2",
+          "h_phys.u05.t09.s3"
+        ],
+        "C": [
+          "h_phys.u05.t02.s4",
+          "h_phys.u05.t04.s4",
+          "h_phys.u05.t07.s1",
+          "h_phys.u05.t07.s2",
+          "h_phys.u05.t07.s3",
+          "h_phys.u05.t08.s3",
+          "h_phys.u05.t08.s4"
+        ]
+      },
+      "recommended_hours": 3.9,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u05.t01",
+          "title_zh": "恒力做功 $W=Fs\\cos\\theta$、正负功与变力做功",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u05.t02",
+          "title_zh": "平均/瞬时功率与机车恒功率/恒加速度启动",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u05.t03",
+          "title_zh": "重力势能、弹性势能与保守力做功",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u05.t04",
+          "title_zh": "动能与动能定理 $W_{\\text{合}}=\\Delta E_k$（惯性系与全过程）",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u05.t05",
+          "title_zh": "机械能守恒定律适用条件（单体/系统）与表达式",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u05.t06",
+          "title_zh": "必做实验 #5：验证机械能守恒定律（纸带与误差）",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u05.t07",
+          "title_zh": "绳/杆连接体与轻弹簧系统机械能转化（共速极值）",
+          "est_minutes": 26,
+          "tier": "C"
+        },
+        {
+          "topic_id": "h_phys.u05.t08",
+          "title_zh": "功能关系总表、摩擦生热 $Q=f s_{\\text{相对}}$ 与传送带能量",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u05.t09",
+          "title_zh": "能量图像斜率意义与力学三大视角选择策略",
+          "est_minutes": 24,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u05.t01",
+          "unit_id": "h_phys.u05",
+          "title_zh": "恒力做功 $W=Fs\\cos\\theta$、正负功与变力做功",
+          "textbook_section": "必修二 §8.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m5.k1",
+            "h_phys.m5.k7"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u05.t01.s1",
+            "h_phys.u05.t01.s2",
+            "h_phys.u05.t01.s3",
+            "h_phys.u05.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u05.t02",
+          "unit_id": "h_phys.u05",
+          "title_zh": "平均/瞬时功率与机车恒功率/恒加速度启动",
+          "textbook_section": "必修二 §8.1 深化",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m5.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u05.t02.s1",
+            "h_phys.u05.t02.s2",
+            "h_phys.u05.t02.s3",
+            "h_phys.u05.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u05.t03",
+          "unit_id": "h_phys.u05",
+          "title_zh": "重力势能、弹性势能与保守力做功",
+          "textbook_section": "必修二 §8.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m5.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u05.t03.s1",
+            "h_phys.u05.t03.s2",
+            "h_phys.u05.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u05.t04",
+          "unit_id": "h_phys.u05",
+          "title_zh": "动能与动能定理 $W_{\\text{合}}=\\Delta E_k$（惯性系与全过程）",
+          "textbook_section": "必修二 §8.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m5.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u05.t04.s1",
+            "h_phys.u05.t04.s2",
+            "h_phys.u05.t04.s3",
+            "h_phys.u05.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u05.t05",
+          "unit_id": "h_phys.u05",
+          "title_zh": "机械能守恒定律适用条件（单体/系统）与表达式",
+          "textbook_section": "必修二 §8.4",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m5.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u05.t05.s1",
+            "h_phys.u05.t05.s2",
+            "h_phys.u05.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u05.t06",
+          "unit_id": "h_phys.u05",
+          "title_zh": "必做实验 #5：验证机械能守恒定律（纸带与误差）",
+          "textbook_section": "必修二 §8.5",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u05.t06.s1",
+            "h_phys.u05.t06.s2",
+            "h_phys.u05.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u05.t07",
+          "unit_id": "h_phys.u05",
+          "title_zh": "绳/杆连接体与轻弹簧系统机械能转化（共速极值）",
+          "textbook_section": "必修二 §8.4 拓展",
+          "est_minutes": 26,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m5.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u05.t07.s1",
+            "h_phys.u05.t07.s2",
+            "h_phys.u05.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u05.t08",
+          "unit_id": "h_phys.u05",
+          "title_zh": "功能关系总表、摩擦生热 $Q=f s_{\\text{相对}}$ 与传送带能量",
+          "textbook_section": "必修二 Ch.8 综合",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m5.k4",
+            "h_phys.m5.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u05.t08.s1",
+            "h_phys.u05.t08.s2",
+            "h_phys.u05.t08.s3",
+            "h_phys.u05.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u05.t09",
+          "unit_id": "h_phys.u05",
+          "title_zh": "能量图像斜率意义与力学三大视角选择策略",
+          "textbook_section": "必修二 Ch.8 升华",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m5.k7"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u05.t09.s1",
+            "h_phys.u05.t09.s2",
+            "h_phys.u05.t09.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u06",
+      "module_id": "h_phys.u06",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 6,
+      "name_zh": "静电场与带电粒子在电场中的运动",
+      "core_literacy_goals_zh": [
+        "建立“场是一种客观物质”的观念，从“力（库仑力/场强）”与“能（电场力做功/电势/电势能）”两条平行线刻画静电场",
+        "掌握电容器动态变化与带电粒子加速/偏转及等效重力场建模"
+      ],
+      "prereq_units": [
+        "h_phys.u01",
+        "h_phys.u02",
+        "h_phys.u04",
+        "h_phys.u05"
+      ],
+      "successor_units": [
+        "h_phys.u07",
+        "h_phys.u09",
+        "h_phys.u10",
+        "h_phys.u11",
+        "h_phys.u13"
+      ],
+      "core_problem_models_zh": [
+        "三点电荷共线平衡",
+        "对称/填补法求场强",
+        "静电平衡导体内外场强",
+        "电场线与等势面正交及负电荷电势能变化",
+        "$U=Ed$ 投影与等分法",
+        "$\\varphi$-$x$/$E$-$x$ 图像",
+        "平行板电容器恒 $Q$/恒 $U$ 动态",
+        "电容充放电 $I$-$t$ 面积",
+        "示波管类平抛偏转",
+        "交变电场与重力-电场等效最高/最低点"
+      ],
+      "misconception_alerts": [
+        "hp_coulomb_field_dir_err",
+        "hp_electrostatic_shield_in_out",
+        "hp_ep_neg_charge_phi_err",
+        "hp_equipotential_perp_miss",
+        "hp_efield_u_ed_proj_err",
+        "hp_phi_x_slope_sign_err",
+        "hp_cap_const_q_vs_u",
+        "hp_cap_it_area_q_err",
+        "hp_e_particle_parabola_err",
+        "hp_equiv_gravity_lowest_pt"
+      ],
+      "mandatory_experiments": [
+        "必修 3 · #8 观察电容器的充、放电现象"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u06.t01.s1",
+          "h_phys.u06.t01.s2",
+          "h_phys.u06.t02.s1",
+          "h_phys.u06.t02.s2",
+          "h_phys.u06.t04.s1",
+          "h_phys.u06.t04.s2",
+          "h_phys.u06.t04.s3",
+          "h_phys.u06.t05.s1",
+          "h_phys.u06.t05.s2",
+          "h_phys.u06.t07.s1",
+          "h_phys.u06.t07.s2",
+          "h_phys.u06.t09.s1",
+          "h_phys.u06.t09.s2"
+        ],
+        "B": [
+          "h_phys.u06.t01.s3",
+          "h_phys.u06.t02.s3",
+          "h_phys.u06.t03.s1",
+          "h_phys.u06.t03.s2",
+          "h_phys.u06.t03.s3",
+          "h_phys.u06.t04.s4",
+          "h_phys.u06.t05.s3",
+          "h_phys.u06.t06.s1",
+          "h_phys.u06.t06.s2",
+          "h_phys.u06.t08.s1",
+          "h_phys.u06.t08.s2",
+          "h_phys.u06.t08.s3",
+          "h_phys.u06.t09.s3",
+          "h_phys.u06.t10.s1",
+          "h_phys.u06.t10.s2"
+        ],
+        "C": [
+          "h_phys.u06.t02.s4",
+          "h_phys.u06.t06.s3",
+          "h_phys.u06.t07.s3",
+          "h_phys.u06.t09.s4",
+          "h_phys.u06.t10.s3"
+        ]
+      },
+      "recommended_hours": 4.2,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u06.t01",
+          "title_zh": "电荷守恒、元电荷与库仑定律（三电荷平衡）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u06.t02",
+          "title_zh": "电场强度、电场线与场强矢量叠加（对称/填补法）",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u06.t03",
+          "title_zh": "静电平衡导体、静电屏蔽与静电应用",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u06.t04",
+          "title_zh": "电场力做功、电势能 $E_p=q\\varphi$、电势与等势面",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u06.t05",
+          "title_zh": "电势差 $U_{AB}$、匀强电场 $U=Ed$ 投影与等分法",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u06.t06",
+          "title_zh": "静电场 $\\varphi$-$x$ 与 $E$-$x$ 图像（斜率与面积）",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u06.t07",
+          "title_zh": "平行板电容器决定式与恒 $U$/恒 $Q$ 动态变化",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u06.t08",
+          "title_zh": "必做实验 #8：观察电容器的充、放电现象",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u06.t09",
+          "title_zh": "带电粒子直线加速与示波管类平抛偏转规律",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u06.t10",
+          "title_zh": "交变电场粒子运动与重力-电场复合等效重力场",
+          "est_minutes": 26,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u06.t01",
+          "unit_id": "h_phys.u06",
+          "title_zh": "电荷守恒、元电荷与库仑定律（三电荷平衡）",
+          "textbook_section": "必修三 §9.1–9.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m7.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u06.t01.s1",
+            "h_phys.u06.t01.s2",
+            "h_phys.u06.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u06.t02",
+          "unit_id": "h_phys.u06",
+          "title_zh": "电场强度、电场线与场强矢量叠加（对称/填补法）",
+          "textbook_section": "必修三 §9.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m7.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u06.t02.s1",
+            "h_phys.u06.t02.s2",
+            "h_phys.u06.t02.s3",
+            "h_phys.u06.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u06.t03",
+          "unit_id": "h_phys.u06",
+          "title_zh": "静电平衡导体、静电屏蔽与静电应用",
+          "textbook_section": "必修三 §9.4",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u06.t03.s1",
+            "h_phys.u06.t03.s2",
+            "h_phys.u06.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u06.t04",
+          "unit_id": "h_phys.u06",
+          "title_zh": "电场力做功、电势能 $E_p=q\\varphi$、电势与等势面",
+          "textbook_section": "必修三 §10.1",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m7.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u06.t04.s1",
+            "h_phys.u06.t04.s2",
+            "h_phys.u06.t04.s3",
+            "h_phys.u06.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u06.t05",
+          "unit_id": "h_phys.u06",
+          "title_zh": "电势差 $U_{AB}$、匀强电场 $U=Ed$ 投影与等分法",
+          "textbook_section": "必修三 §10.2–10.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m7.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u06.t05.s1",
+            "h_phys.u06.t05.s2",
+            "h_phys.u06.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u06.t06",
+          "unit_id": "h_phys.u06",
+          "title_zh": "静电场 $\\varphi$-$x$ 与 $E$-$x$ 图像（斜率与面积）",
+          "textbook_section": "必修三 §10.3 深化",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u06.t06.s1",
+            "h_phys.u06.t06.s2",
+            "h_phys.u06.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u06.t07",
+          "unit_id": "h_phys.u06",
+          "title_zh": "平行板电容器决定式与恒 $U$/恒 $Q$ 动态变化",
+          "textbook_section": "必修三 §10.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m7.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u06.t07.s1",
+            "h_phys.u06.t07.s2",
+            "h_phys.u06.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u06.t08",
+          "unit_id": "h_phys.u06",
+          "title_zh": "必做实验 #8：观察电容器的充、放电现象",
+          "textbook_section": "必修三 §10.4 实验",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m7.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u06.t08.s1",
+            "h_phys.u06.t08.s2",
+            "h_phys.u06.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u06.t09",
+          "unit_id": "h_phys.u06",
+          "title_zh": "带电粒子直线加速与示波管类平抛偏转规律",
+          "textbook_section": "必修三 §10.5",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m7.k7"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u06.t09.s1",
+            "h_phys.u06.t09.s2",
+            "h_phys.u06.t09.s3",
+            "h_phys.u06.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u06.t10",
+          "unit_id": "h_phys.u06",
+          "title_zh": "交变电场粒子运动与重力-电场复合等效重力场",
+          "textbook_section": "必修三 Ch.10 压轴",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m7.k7"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u06.t10.s1",
+            "h_phys.u06.t10.s2",
+            "h_phys.u06.t10.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u07",
+      "module_id": "h_phys.u07",
+      "semester_id": "sem_3",
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 7,
+      "name_zh": "恒定电流、闭合电路与高考电学实验专题",
+      "core_literacy_goals_zh": [
+        "攻克高考分值最高、最易丢分的电学精密测量与误差体系（游标卡尺/螺旋测微器、电表改装、内外接、分压限流、多用电表、测 $E,r$ 等效电源误差）",
+        "掌握闭合电路欧姆定律、非纯电阻功率与含容直流电路",
+        "覆盖必修三 §12.4 能源分类/能量耗散与可持续发展，并以 Ch.13 承接磁场与量子初步"
+      ],
+      "prereq_units": [
+        "h_phys.u05",
+        "h_phys.u06"
+      ],
+      "successor_units": [
+        "h_phys.u09",
+        "h_phys.u10",
+        "h_phys.u11",
+        "h_phys.u13"
+      ],
+      "core_problem_models_zh": [
+        "电流微观式与电阻定律",
+        "10/20/50 分度游标卡尺不估读 + 螺旋测微器估读 0.001 mm",
+        "表头扩程改装",
+        "伏安法大内偏大小外偏小 + 分压限流三必分压判据",
+        "多用电表欧姆挡调零/中值电阻/黑箱",
+        "电动机非纯电阻功率",
+        "闭合电路动态（串反并同检验）与 $U$-$I$ 图像",
+        "电源最大输出功率与含容稳态电荷变化",
+        "测 $E,r$ 两种接法系统误差",
+        "半偏/电桥/替代法拓展"
+      ],
+      "misconception_alerts": [
+        "hp_circuit_series_parallel_eq_err",
+        "hp_vernier_est_read_err",
+        "hp_micrometer_half_mm_miss",
+        "hp_meter_mod_shunt_series_swap",
+        "hp_volt_amp_in_out_bias",
+        "hp_divider_vs_limiter_choice",
+        "hp_ohmmeter_zero_recal_miss",
+        "hp_non_pure_r_ohm_misuse",
+        "hp_internal_res_omitted",
+        "hp_exp_er_sys_bias_dir"
+      ],
+      "mandatory_experiments": [
+        "必修 3 · #9 长度的测量及其测量工具的选用",
+        "必修 3 · #10 测量金属丝的电阻率",
+        "必修 3 · #11 用多用电表测量电学中的物理量",
+        "必修 3 · #12 测量电源的电动势和内阻"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u07.t01.s1",
+          "h_phys.u07.t01.s2",
+          "h_phys.u07.t02.s1",
+          "h_phys.u07.t02.s2",
+          "h_phys.u07.t02.s3",
+          "h_phys.u07.t03.s1",
+          "h_phys.u07.t03.s2",
+          "h_phys.u07.t04.s1",
+          "h_phys.u07.t04.s2",
+          "h_phys.u07.t04.s3",
+          "h_phys.u07.t06.s1",
+          "h_phys.u07.t07.s1",
+          "h_phys.u07.t07.s2",
+          "h_phys.u07.t08.s1",
+          "h_phys.u07.t08.s2",
+          "h_phys.u07.t08.s3",
+          "h_phys.u07.t10.s1",
+          "h_phys.u07.t10.s2",
+          "h_phys.u07.t12.s1",
+          "h_phys.u07.t12.s2",
+          "h_phys.u07.t12.s3"
+        ],
+        "B": [
+          "h_phys.u07.t01.s3",
+          "h_phys.u07.t02.s4",
+          "h_phys.u07.t03.s3",
+          "h_phys.u07.t05.s1",
+          "h_phys.u07.t05.s2",
+          "h_phys.u07.t05.s3",
+          "h_phys.u07.t06.s2",
+          "h_phys.u07.t06.s3",
+          "h_phys.u07.t07.s3",
+          "h_phys.u07.t07.s4",
+          "h_phys.u07.t08.s4",
+          "h_phys.u07.t09.s1",
+          "h_phys.u07.t09.s2",
+          "h_phys.u07.t10.s3",
+          "h_phys.u07.t11.s3"
+        ],
+        "C": [
+          "h_phys.u07.t04.s4",
+          "h_phys.u07.t06.s4",
+          "h_phys.u07.t09.s3",
+          "h_phys.u07.t10.s4",
+          "h_phys.u07.t11.s1",
+          "h_phys.u07.t11.s2"
+        ]
+      },
+      "recommended_hours": 5.15,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u07.t01",
+          "title_zh": "电流微观式、电阻定律与伏安特性曲线",
+          "est_minutes": 23,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u07.t02",
+          "title_zh": "必做实验 #9：长度测量工具（游标卡尺与螺旋测微器）",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u07.t03",
+          "title_zh": "串并联电路规律与电流表/电压表扩程改装",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u07.t04",
+          "title_zh": "伏安法内外接系统误差与分压/限流电路选型",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u07.t05",
+          "title_zh": "必做实验 #10：测量金属丝的电阻率",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u07.t06",
+          "title_zh": "必做实验 #11：用多用电表测量电学物理量",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u07.t07",
+          "title_zh": "电功、焦耳定律、非纯电阻电路与能源可持续发展",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u07.t08",
+          "title_zh": "闭合电路欧姆定律、路端 $U$-$I$ 图与电路动态分析",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u07.t09",
+          "title_zh": "电源最大输出功率、效率、等效电源与含容直流电路",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u07.t10",
+          "title_zh": "必做实验 #12：测量电源的电动势和内阻（误差剖析）",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u07.t11",
+          "title_zh": "非常规测电阻（半偏法、电桥法、替代法）与故障排查",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u07.t12",
+          "title_zh": "磁场、磁感线、磁通量与电磁波/能量量子化初步",
+          "est_minutes": 22,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u07.t01",
+          "unit_id": "h_phys.u07",
+          "title_zh": "电流微观式、电阻定律与伏安特性曲线",
+          "textbook_section": "必修三 §11.1–11.2",
+          "est_minutes": 23,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u07.t01.s1",
+            "h_phys.u07.t01.s2",
+            "h_phys.u07.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t02",
+          "unit_id": "h_phys.u07",
+          "title_zh": "必做实验 #9：长度测量工具（游标卡尺与螺旋测微器）",
+          "textbook_section": "必修三 §11.3 前置",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u07.t02.s1",
+            "h_phys.u07.t02.s2",
+            "h_phys.u07.t02.s3",
+            "h_phys.u07.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t03",
+          "unit_id": "h_phys.u07",
+          "title_zh": "串并联电路规律与电流表/电压表扩程改装",
+          "textbook_section": "必修三 §11.4",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u07.t03.s1",
+            "h_phys.u07.t03.s2",
+            "h_phys.u07.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t04",
+          "unit_id": "h_phys.u07",
+          "title_zh": "伏安法内外接系统误差与分压/限流电路选型",
+          "textbook_section": "必修三 §11.3 核心",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u07.t04.s1",
+            "h_phys.u07.t04.s2",
+            "h_phys.u07.t04.s3",
+            "h_phys.u07.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t05",
+          "unit_id": "h_phys.u07",
+          "title_zh": "必做实验 #10：测量金属丝的电阻率",
+          "textbook_section": "必修三 §11.3 实验",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u07.t05.s1",
+            "h_phys.u07.t05.s2",
+            "h_phys.u07.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t06",
+          "unit_id": "h_phys.u07",
+          "title_zh": "必做实验 #11：用多用电表测量电学物理量",
+          "textbook_section": "必修三 §11.5",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u07.t06.s1",
+            "h_phys.u07.t06.s2",
+            "h_phys.u07.t06.s3",
+            "h_phys.u07.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t07",
+          "unit_id": "h_phys.u07",
+          "title_zh": "电功、焦耳定律、非纯电阻电路与能源可持续发展",
+          "textbook_section": "必修三 §12.1, §12.4",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u07.t07.s1",
+            "h_phys.u07.t07.s2",
+            "h_phys.u07.t07.s3",
+            "h_phys.u07.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t08",
+          "unit_id": "h_phys.u07",
+          "title_zh": "闭合电路欧姆定律、路端 $U$-$I$ 图与电路动态分析",
+          "textbook_section": "必修三 §12.2",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m7.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u07.t08.s1",
+            "h_phys.u07.t08.s2",
+            "h_phys.u07.t08.s3",
+            "h_phys.u07.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t09",
+          "unit_id": "h_phys.u07",
+          "title_zh": "电源最大输出功率、效率、等效电源与含容直流电路",
+          "textbook_section": "必修三 §12.2 深化",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m7.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u07.t09.s1",
+            "h_phys.u07.t09.s2",
+            "h_phys.u07.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t10",
+          "unit_id": "h_phys.u07",
+          "title_zh": "必做实验 #12：测量电源的电动势和内阻（误差剖析）",
+          "textbook_section": "必修三 §12.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u07.t10.s1",
+            "h_phys.u07.t10.s2",
+            "h_phys.u07.t10.s3",
+            "h_phys.u07.t10.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t11",
+          "unit_id": "h_phys.u07",
+          "title_zh": "非常规测电阻（半偏法、电桥法、替代法）与故障排查",
+          "textbook_section": "必修三 Ch.11–12 拓展",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u07.t11.s1",
+            "h_phys.u07.t11.s2",
+            "h_phys.u07.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u07.t12",
+          "unit_id": "h_phys.u07",
+          "title_zh": "磁场、磁感线、磁通量与电磁波/能量量子化初步",
+          "textbook_section": "必修三 §13.1–13.5",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u07.t12.s1",
+            "h_phys.u07.t12.s2",
+            "h_phys.u07.t12.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u08",
+      "module_id": "h_phys.u08",
+      "semester_id": "sem_4",
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 8,
+      "name_zh": "动量定理与动量守恒定律",
+      "core_literacy_goals_zh": [
+        "建立高中物理第三大支柱视角（动量视角）",
+        "严守动量与冲量的矢量正负号法则",
+        "掌握碰撞分类（弹性/非弹性/完全非弹性）及动量守恒与能量守恒联立的综合求解范式"
+      ],
+      "prereq_units": [
+        "h_phys.u01",
+        "h_phys.u02",
+        "h_phys.u03",
+        "h_phys.u04",
+        "h_phys.u05"
+      ],
+      "successor_units": [
+        "h_phys.u10",
+        "h_phys.u13"
+      ],
+      "core_problem_models_zh": [
+        "$F$-$t$ 图像面积求冲量",
+        "动量定理求缓冲平均力（注意重力冲量）与流体连续冲击模型",
+        "系统总动量与单方向动量守恒判定",
+        "实验 #13 平抛射程替速度验证",
+        "一维弹性碰撞通式与质量比分类",
+        "完全非弹性最大动能损失（子弹木块/弹簧碰撞）",
+        "反冲火箭与人船模型"
+      ],
+      "misconception_alerts": [
+        "hp_impulse_thm_net_force",
+        "hp_fluid_impact_mass_rate",
+        "hp_sys_mom_dir_component_miss",
+        "hp_momentum_scalar_add",
+        "hp_exp_mom_drop_height_err",
+        "hp_elastic_mass_ratio_rebound",
+        "hp_inelastic_loss_err",
+        "hp_boat_person_ground_rel_mix"
+      ],
+      "mandatory_experiments": [
+        "选必 1 · #1 验证动量守恒定律"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u08.t01.s1",
+          "h_phys.u08.t01.s2",
+          "h_phys.u08.t02.s1",
+          "h_phys.u08.t02.s2",
+          "h_phys.u08.t03.s1",
+          "h_phys.u08.t04.s1",
+          "h_phys.u08.t04.s2",
+          "h_phys.u08.t05.s1",
+          "h_phys.u08.t05.s2"
+        ],
+        "B": [
+          "h_phys.u08.t01.s3",
+          "h_phys.u08.t02.s3",
+          "h_phys.u08.t03.s2",
+          "h_phys.u08.t03.s3",
+          "h_phys.u08.t04.s3",
+          "h_phys.u08.t05.s3",
+          "h_phys.u08.t06.s1",
+          "h_phys.u08.t06.s2",
+          "h_phys.u08.t06.s3",
+          "h_phys.u08.t07.s1",
+          "h_phys.u08.t07.s2",
+          "h_phys.u08.t08.s1",
+          "h_phys.u08.t08.s2"
+        ],
+        "C": [
+          "h_phys.u08.t02.s4",
+          "h_phys.u08.t06.s4",
+          "h_phys.u08.t07.s3",
+          "h_phys.u08.t07.s4",
+          "h_phys.u08.t08.s3"
+        ]
+      },
+      "recommended_hours": 3.4,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u08.t01",
+          "title_zh": "动量、动量变化量 $\\Delta\\vec{p}$ 与冲量（含 $F$-$t$ 面积）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u08.t02",
+          "title_zh": "动量定理 $I_{\\text{合}}=\\Delta p$（缓冲、重力冲量与流体冲击）",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u08.t03",
+          "title_zh": "动量守恒定律条件（系统总守恒与单方向守恒）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u08.t04",
+          "title_zh": "一维碰撞矢量符号规范与动量守恒标准计算",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u08.t05",
+          "title_zh": "必做实验 #13：验证动量守恒定律（平抛斜槽与气垫导轨）",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u08.t06",
+          "title_zh": "弹性碰撞一动碰一静通式、质量比分类与恢复系数",
+          "est_minutes": 27,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u08.t07",
+          "title_zh": "完全非弹性碰撞最大动能损失、子弹木块与弹簧碰撞",
+          "est_minutes": 28,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u08.t08",
+          "title_zh": "反冲运动、火箭推力与人船模型（平均动量守恒）",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u08.t01",
+          "unit_id": "h_phys.u08",
+          "title_zh": "动量、动量变化量 $\\Delta\\vec{p}$ 与冲量（含 $F$-$t$ 面积）",
+          "textbook_section": "选必一 §1.1–1.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m6.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u08.t01.s1",
+            "h_phys.u08.t01.s2",
+            "h_phys.u08.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u08.t02",
+          "unit_id": "h_phys.u08",
+          "title_zh": "动量定理 $I_{\\text{合}}=\\Delta p$（缓冲、重力冲量与流体冲击）",
+          "textbook_section": "选必一 §1.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m6.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u08.t02.s1",
+            "h_phys.u08.t02.s2",
+            "h_phys.u08.t02.s3",
+            "h_phys.u08.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u08.t03",
+          "unit_id": "h_phys.u08",
+          "title_zh": "动量守恒定律条件（系统总守恒与单方向守恒）",
+          "textbook_section": "选必一 §1.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m6.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u08.t03.s1",
+            "h_phys.u08.t03.s2",
+            "h_phys.u08.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u08.t04",
+          "unit_id": "h_phys.u08",
+          "title_zh": "一维碰撞矢量符号规范与动量守恒标准计算",
+          "textbook_section": "选必一 §1.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m6.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u08.t04.s1",
+            "h_phys.u08.t04.s2",
+            "h_phys.u08.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u08.t05",
+          "unit_id": "h_phys.u08",
+          "title_zh": "必做实验 #13：验证动量守恒定律（平抛斜槽与气垫导轨）",
+          "textbook_section": "选必一 §1.4",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u08.t05.s1",
+            "h_phys.u08.t05.s2",
+            "h_phys.u08.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u08.t06",
+          "unit_id": "h_phys.u08",
+          "title_zh": "弹性碰撞一动碰一静通式、质量比分类与恢复系数",
+          "textbook_section": "选必一 §1.5",
+          "est_minutes": 27,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m6.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u08.t06.s1",
+            "h_phys.u08.t06.s2",
+            "h_phys.u08.t06.s3",
+            "h_phys.u08.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u08.t07",
+          "unit_id": "h_phys.u08",
+          "title_zh": "完全非弹性碰撞最大动能损失、子弹木块与弹簧碰撞",
+          "textbook_section": "选必一 §1.5 深化",
+          "est_minutes": 28,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u08.t07.s1",
+            "h_phys.u08.t07.s2",
+            "h_phys.u08.t07.s3",
+            "h_phys.u08.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u08.t08",
+          "unit_id": "h_phys.u08",
+          "title_zh": "反冲运动、火箭推力与人船模型（平均动量守恒）",
+          "textbook_section": "选必一 §1.6",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m6.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u08.t08.s1",
+            "h_phys.u08.t08.s2",
+            "h_phys.u08.t08.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u09",
+      "module_id": "h_phys.u09",
+      "semester_id": "sem_4",
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 9,
+      "name_zh": "机械振动、机械波与光学",
+      "core_literacy_goals_zh": [
+        "系统建立机械振动、机械波与光学的知识体系与物理图景",
+        "建立简谐振动动力学与时空双向波动表征，彻底攻克机械波周期性/双向传播多解难题",
+        "贯通几何光学（折射/全反射）与波动光学（双缝/薄膜干涉、衍射、偏振）"
+      ],
+      "prereq_units": [
+        "h_phys.u01",
+        "h_phys.u02",
+        "h_phys.u03",
+        "h_phys.u05",
+        "h_phys.u06",
+        "h_phys.u07"
+      ],
+      "successor_units": [
+        "h_phys.u11",
+        "h_phys.u13"
+      ],
+      "core_problem_models_zh": [
+        "简谐振动 $F=-kx$ 方程/对称性/四分之一周期路程陷阱",
+        "单摆周期与等效 $g$ 及 $T^2$-$L$ 斜率",
+        "上下坡/同侧法判质点振动方向",
+        "振动-波动双图联动与双向 $+nT/+n\\lambda$ 通解",
+        "波程差干涉加强/减弱点与多普勒效应",
+        "插针法与平行玻璃砖侧移",
+        "全反射临界角与三棱镜/光纤/液面照亮圆",
+        "双缝干涉条纹间距与测量头读数",
+        "薄膜干涉增透膜与偏振"
+      ],
+      "misconception_alerts": [
+        "hp_shm_phase_quarter_t_err",
+        "hp_pendulum_len_bob_radius",
+        "hp_wave_particle_drift_err",
+        "hp_wave_multi_sol_dir_err",
+        "hp_wave_interf_path_diff_err",
+        "hp_refract_angle_interface_mix",
+        "hp_optics_medium_ray_geom_err",
+        "hp_tir_dense_to_rare_invert",
+        "hp_double_slit_dx_count_err"
+      ],
+      "mandatory_experiments": [
+        "选必 1 · #2 用单摆测量重力加速度的大小",
+        "选必 1 · #3 测量玻璃的折射率",
+        "选必 1 · #4 用双缝干涉实验测量光的波长"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u09.t01.s1",
+          "h_phys.u09.t01.s2",
+          "h_phys.u09.t03.s1",
+          "h_phys.u09.t03.s2",
+          "h_phys.u09.t04.s1",
+          "h_phys.u09.t04.s2",
+          "h_phys.u09.t04.s3",
+          "h_phys.u09.t05.s1",
+          "h_phys.u09.t05.s2",
+          "h_phys.u09.t06.s1",
+          "h_phys.u09.t06.s2",
+          "h_phys.u09.t07.s1",
+          "h_phys.u09.t07.s2",
+          "h_phys.u09.t08.s1",
+          "h_phys.u09.t08.s2",
+          "h_phys.u09.t09.s1",
+          "h_phys.u09.t09.s2"
+        ],
+        "B": [
+          "h_phys.u09.t01.s3",
+          "h_phys.u09.t02.s1",
+          "h_phys.u09.t02.s3",
+          "h_phys.u09.t03.s3",
+          "h_phys.u09.t06.s3",
+          "h_phys.u09.t07.s3",
+          "h_phys.u09.t10.s1",
+          "h_phys.u09.t10.s2",
+          "h_phys.u09.t10.s3",
+          "h_phys.u09.t11.s1",
+          "h_phys.u09.t11.s2",
+          "h_phys.u09.t11.s3"
+        ],
+        "C": [
+          "h_phys.u09.t02.s2",
+          "h_phys.u09.t03.s4",
+          "h_phys.u09.t05.s3",
+          "h_phys.u09.t05.s4",
+          "h_phys.u09.t07.s4",
+          "h_phys.u09.t08.s3",
+          "h_phys.u09.t09.s3"
+        ]
+      },
+      "recommended_hours": 4.4167,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u09.t01",
+          "title_zh": "简谐运动回复力 $F=-kx$、振动方程与图像相位",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u09.t02",
+          "title_zh": "简谐运动对称性、能量与受迫振动/共振",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u09.t03",
+          "title_zh": "单摆周期与必做实验 #14：用单摆测量重力加速度",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u09.t04",
+          "title_zh": "机械波形成、横纵波与波形图判质点振动方向",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u09.t05",
+          "title_zh": "振动与波动双图像综合及双向传播/周期多解通式",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u09.t06",
+          "title_zh": "波的衍射、波的干涉加强/减弱点与多普勒效应",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u09.t07",
+          "title_zh": "光的折射定律与必做实验 #15：测量玻璃折射率",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u09.t08",
+          "title_zh": "光的全反射条件、临界角与光纤/棱镜/液面光路",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u09.t09",
+          "title_zh": "光的双缝干涉原理、明暗条纹条件与条纹间距公式",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u09.t10",
+          "title_zh": "必做实验 #16：用双缝干涉实验测量光的波长",
+          "est_minutes": 22,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u09.t11",
+          "title_zh": "薄膜干涉（增透/劈尖）、光的衍射与偏振/激光",
+          "est_minutes": 22,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u09.t01",
+          "unit_id": "h_phys.u09",
+          "title_zh": "简谐运动回复力 $F=-kx$、振动方程与图像相位",
+          "textbook_section": "选必一 §2.1–2.3",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u09.t01.s1",
+            "h_phys.u09.t01.s2",
+            "h_phys.u09.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u09.t02",
+          "unit_id": "h_phys.u09",
+          "title_zh": "简谐运动对称性、能量与受迫振动/共振",
+          "textbook_section": "选必一 §2.3, §2.6",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u09.t02.s1",
+            "h_phys.u09.t02.s2",
+            "h_phys.u09.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u09.t03",
+          "unit_id": "h_phys.u09",
+          "title_zh": "单摆周期与必做实验 #14：用单摆测量重力加速度",
+          "textbook_section": "选必一 §2.4–2.5",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u09.t03.s1",
+            "h_phys.u09.t03.s2",
+            "h_phys.u09.t03.s3",
+            "h_phys.u09.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u09.t04",
+          "unit_id": "h_phys.u09",
+          "title_zh": "机械波形成、横纵波与波形图判质点振动方向",
+          "textbook_section": "选必一 §3.1–3.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u09.t04.s1",
+            "h_phys.u09.t04.s2",
+            "h_phys.u09.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u09.t05",
+          "unit_id": "h_phys.u09",
+          "title_zh": "振动与波动双图像综合及双向传播/周期多解通式",
+          "textbook_section": "选必一 §3.2 深化",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u09.t05.s1",
+            "h_phys.u09.t05.s2",
+            "h_phys.u09.t05.s3",
+            "h_phys.u09.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u09.t06",
+          "unit_id": "h_phys.u09",
+          "title_zh": "波的衍射、波的干涉加强/减弱点与多普勒效应",
+          "textbook_section": "选必一 §3.3–3.5",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u09.t06.s1",
+            "h_phys.u09.t06.s2",
+            "h_phys.u09.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u09.t07",
+          "unit_id": "h_phys.u09",
+          "title_zh": "光的折射定律与必做实验 #15：测量玻璃折射率",
+          "textbook_section": "选必一 §4.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u09.t07.s1",
+            "h_phys.u09.t07.s2",
+            "h_phys.u09.t07.s3",
+            "h_phys.u09.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u09.t08",
+          "unit_id": "h_phys.u09",
+          "title_zh": "光的全反射条件、临界角与光纤/棱镜/液面光路",
+          "textbook_section": "选必一 §4.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u09.t08.s1",
+            "h_phys.u09.t08.s2",
+            "h_phys.u09.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u09.t09",
+          "unit_id": "h_phys.u09",
+          "title_zh": "光的双缝干涉原理、明暗条纹条件与条纹间距公式",
+          "textbook_section": "选必一 §4.3",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u09.t09.s1",
+            "h_phys.u09.t09.s2",
+            "h_phys.u09.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u09.t10",
+          "unit_id": "h_phys.u09",
+          "title_zh": "必做实验 #16：用双缝干涉实验测量光的波长",
+          "textbook_section": "选必一 §4.4",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u09.t10.s1",
+            "h_phys.u09.t10.s2",
+            "h_phys.u09.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u09.t11",
+          "unit_id": "h_phys.u09",
+          "title_zh": "薄膜干涉（增透/劈尖）、光的衍射与偏振/激光",
+          "textbook_section": "选必一 §4.5–4.6",
+          "est_minutes": 22,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u09.t11.s1",
+            "h_phys.u09.t11.s2",
+            "h_phys.u09.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u10",
+      "module_id": "h_phys.u10",
+      "semester_id": "sem_5",
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 10,
+      "name_zh": "磁场与电磁感应",
+      "core_literacy_goals_zh": [
+        "先确立“洛伦兹力永不做功”的基本性质，再推导带电粒子在匀强磁场中的匀速圆周运动",
+        "掌握有界磁场定圆心几何极值（旋转圆/放缩圆）、现代电磁仪器与组合/复合场",
+        "打通法拉第电磁感应、楞次定律与单双杆“动力学+电路+能量+动量”终极综合"
+      ],
+      "prereq_units": [
+        "h_phys.u02",
+        "h_phys.u03",
+        "h_phys.u04",
+        "h_phys.u05",
+        "h_phys.u06",
+        "h_phys.u07",
+        "h_phys.u08"
+      ],
+      "successor_units": [
+        "h_phys.u11",
+        "h_phys.u13"
+      ],
+      "core_problem_models_zh": [
+        "弯曲导线安培力有效长度与斜面导轨平衡",
+        "洛伦兹力永不做功",
+        "匀速圆周 $R/T/t=\\frac{\\theta}{2\\pi}T$",
+        "单边/双边/圆形磁场旋转圆与放缩圆临界",
+        "速度选择器/质谱仪/回旋加速器/霍尔效应",
+        "组合场与复合场（含重力场）",
+        "楞次定律三口诀与实验 #17",
+        "感生/动生/转动切割电动势",
+        "电磁感应等效电路与电荷量 $q=N\\Delta\\Phi/R_{\\text{总}}$",
+        "自感闪亮判据",
+        "单杆/双杆含阻/含容动量-能量综合"
+      ],
+      "misconception_alerts": [
+        "hp_ampere_lhr_angle_err",
+        "hp_lorentz_work_nonzero",
+        "hp_mag_circle_center_geom_err",
+        "hp_flux_area_proj_angle_err",
+        "hp_lenz_induce_b_dir_err",
+        "hp_faraday_turns_n_drop",
+        "hp_rot_rod_emf_half_omit",
+        "hp_self_induct_flash_cond_err",
+        "hp_rod_charge_q_avg_vs_inst"
+      ],
+      "mandatory_experiments": [
+        "选必 2 · #5 探究影响感应电流方向的因素"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u10.t01.s1",
+          "h_phys.u10.t01.s2",
+          "h_phys.u10.t02.s1",
+          "h_phys.u10.t02.s2",
+          "h_phys.u10.t03.s1",
+          "h_phys.u10.t03.s2",
+          "h_phys.u10.t03.s3",
+          "h_phys.u10.t05.s1",
+          "h_phys.u10.t05.s2",
+          "h_phys.u10.t07.s1",
+          "h_phys.u10.t07.s2",
+          "h_phys.u10.t08.s1",
+          "h_phys.u10.t08.s2",
+          "h_phys.u10.t08.s3",
+          "h_phys.u10.t08.s4",
+          "h_phys.u10.t09.s1",
+          "h_phys.u10.t09.s2",
+          "h_phys.u10.t09.s3",
+          "h_phys.u10.t10.s1",
+          "h_phys.u10.t10.s2"
+        ],
+        "B": [
+          "h_phys.u10.t01.s3",
+          "h_phys.u10.t01.s4",
+          "h_phys.u10.t02.s3",
+          "h_phys.u10.t03.s4",
+          "h_phys.u10.t04.s1",
+          "h_phys.u10.t05.s3",
+          "h_phys.u10.t05.s4",
+          "h_phys.u10.t06.s1",
+          "h_phys.u10.t06.s2",
+          "h_phys.u10.t07.s3",
+          "h_phys.u10.t09.s4",
+          "h_phys.u10.t10.s3",
+          "h_phys.u10.t11.s1",
+          "h_phys.u10.t11.s2",
+          "h_phys.u10.t11.s3",
+          "h_phys.u10.t12.s1",
+          "h_phys.u10.t12.s2"
+        ],
+        "C": [
+          "h_phys.u10.t04.s2",
+          "h_phys.u10.t04.s3",
+          "h_phys.u10.t04.s4",
+          "h_phys.u10.t06.s3",
+          "h_phys.u10.t06.s4",
+          "h_phys.u10.t12.s3",
+          "h_phys.u10.t13.s1",
+          "h_phys.u10.t13.s2",
+          "h_phys.u10.t13.s3",
+          "h_phys.u10.t13.s4"
+        ]
+      },
+      "recommended_hours": 5.7,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u10.t01",
+          "title_zh": "安培力 $F=BIL\\sin\\theta$、左手定则与有效长度平衡",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u10.t02",
+          "title_zh": "洛伦兹力方向与永不做功核心性质",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u10.t03",
+          "title_zh": "带电粒子在匀强磁场中的圆周半径、周期与运动时间",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u10.t04",
+          "title_zh": "有界匀强磁场几何定圆心与临界（旋转圆/放缩圆/磁聚焦）",
+          "est_minutes": 30,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u10.t05",
+          "title_zh": "现代电磁仪器（速度选择器/质谱仪/回旋加速器/霍尔效应）",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u10.t06",
+          "title_zh": "带电粒子在组合场与正交复合场（含重力场）综合运动",
+          "est_minutes": 29,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u10.t07",
+          "title_zh": "磁通量 $\\Phi=BS\\cos\\theta$ 变化量与电磁感应条件",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u10.t08",
+          "title_zh": "必做实验 #17：影响感应电流方向因素与楞次定律/右手定则",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u10.t09",
+          "title_zh": "法拉第电磁感应定律、感生电动势与动生/转动切割",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u10.t10",
+          "title_zh": "电磁感应等效电路、电荷量 $q=N\\Delta\\Phi/R_{\\text{总}}$ 与图像",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u10.t11",
+          "title_zh": "涡流、电磁阻尼/驱动与互感自感（通断电闪亮判据）",
+          "est_minutes": 24,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u10.t12",
+          "title_zh": "单杆切割动力学、稳态终速、焦耳热与动量定理综合",
+          "est_minutes": 27,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u10.t13",
+          "title_zh": "双杆切割与含容/含源导轨动量-能量压轴综合",
+          "est_minutes": 28,
+          "tier": "C"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u10.t01",
+          "unit_id": "h_phys.u10",
+          "title_zh": "安培力 $F=BIL\\sin\\theta$、左手定则与有效长度平衡",
+          "textbook_section": "选必二 §1.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k1"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u10.t01.s1",
+            "h_phys.u10.t01.s2",
+            "h_phys.u10.t01.s3",
+            "h_phys.u10.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t02",
+          "unit_id": "h_phys.u10",
+          "title_zh": "洛伦兹力方向与永不做功核心性质",
+          "textbook_section": "选必二 §1.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k3"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u10.t02.s1",
+            "h_phys.u10.t02.s2",
+            "h_phys.u10.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t03",
+          "unit_id": "h_phys.u10",
+          "title_zh": "带电粒子在匀强磁场中的圆周半径、周期与运动时间",
+          "textbook_section": "选必二 §1.3",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u10.t03.s1",
+            "h_phys.u10.t03.s2",
+            "h_phys.u10.t03.s3",
+            "h_phys.u10.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t04",
+          "unit_id": "h_phys.u10",
+          "title_zh": "有界匀强磁场几何定圆心与临界（旋转圆/放缩圆/磁聚焦）",
+          "textbook_section": "选必二 §1.3 深化",
+          "est_minutes": 30,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k2"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u10.t04.s1",
+            "h_phys.u10.t04.s2",
+            "h_phys.u10.t04.s3",
+            "h_phys.u10.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t05",
+          "unit_id": "h_phys.u10",
+          "title_zh": "现代电磁仪器（速度选择器/质谱仪/回旋加速器/霍尔效应）",
+          "textbook_section": "选必二 §1.4",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u10.t05.s1",
+            "h_phys.u10.t05.s2",
+            "h_phys.u10.t05.s3",
+            "h_phys.u10.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t06",
+          "unit_id": "h_phys.u10",
+          "title_zh": "带电粒子在组合场与正交复合场（含重力场）综合运动",
+          "textbook_section": "选必二 Ch.1 压轴",
+          "est_minutes": 29,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u10.t06.s1",
+            "h_phys.u10.t06.s2",
+            "h_phys.u10.t06.s3",
+            "h_phys.u10.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t07",
+          "unit_id": "h_phys.u10",
+          "title_zh": "磁通量 $\\Phi=BS\\cos\\theta$ 变化量与电磁感应条件",
+          "textbook_section": "选必二 §2.1 前导",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u10.t07.s1",
+            "h_phys.u10.t07.s2",
+            "h_phys.u10.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t08",
+          "unit_id": "h_phys.u10",
+          "title_zh": "必做实验 #17：影响感应电流方向因素与楞次定律/右手定则",
+          "textbook_section": "选必二 §2.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u10.t08.s1",
+            "h_phys.u10.t08.s2",
+            "h_phys.u10.t08.s3",
+            "h_phys.u10.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t09",
+          "unit_id": "h_phys.u10",
+          "title_zh": "法拉第电磁感应定律、感生电动势与动生/转动切割",
+          "textbook_section": "选必二 §2.2",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u10.t09.s1",
+            "h_phys.u10.t09.s2",
+            "h_phys.u10.t09.s3",
+            "h_phys.u10.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t10",
+          "unit_id": "h_phys.u10",
+          "title_zh": "电磁感应等效电路、电荷量 $q=N\\Delta\\Phi/R_{\\text{总}}$ 与图像",
+          "textbook_section": "选必二 §2.2 深化",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u10.t10.s1",
+            "h_phys.u10.t10.s2",
+            "h_phys.u10.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t11",
+          "unit_id": "h_phys.u10",
+          "title_zh": "涡流、电磁阻尼/驱动与互感自感（通断电闪亮判据）",
+          "textbook_section": "选必二 §2.3–2.4",
+          "est_minutes": 24,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u10.t11.s1",
+            "h_phys.u10.t11.s2",
+            "h_phys.u10.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t12",
+          "unit_id": "h_phys.u10",
+          "title_zh": "单杆切割动力学、稳态终速、焦耳热与动量定理综合",
+          "textbook_section": "选必二 Ch.2 核心",
+          "est_minutes": 27,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k7"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u10.t12.s1",
+            "h_phys.u10.t12.s2",
+            "h_phys.u10.t12.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u10.t13",
+          "unit_id": "h_phys.u10",
+          "title_zh": "双杆切割与含容/含源导轨动量-能量压轴综合",
+          "textbook_section": "选必二 Ch.2 压轴",
+          "est_minutes": 28,
+          "tier": "C",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m8.k7"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u10.t13.s1",
+            "h_phys.u10.t13.s2",
+            "h_phys.u10.t13.s3",
+            "h_phys.u10.t13.s4"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u11",
+      "module_id": "h_phys.u11",
+      "semester_id": "sem_5",
+      "semester_order": 5,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 11,
+      "name_zh": "交变电流、理想变压器、电磁波与传感器",
+      "core_literacy_goals_zh": [
+        "系统掌握交变电流、理想变压器、远距离输电与电磁波、传感器核心知识",
+        "精确辨析正弦交流电“瞬时值/峰值/有效值/平均值”四值适用场景",
+        "掌握理想变压器因果制约、原线圈串联负载等效电阻法、远距离高压输电线损定量计算与传感器自动控制"
+      ],
+      "prereq_units": [
+        "h_phys.u06",
+        "h_phys.u07",
+        "h_phys.u09",
+        "h_phys.u10"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "中性面 vs 垂直中性面瞬时式",
+        "正弦交流电四值配对（焦耳热/电表/额定→有效值，击穿→峰值，电荷量→平均值）",
+        "非正弦分段电流热效应有效值与二极管半波整流",
+        "实验 #18 变压器电压匝数关系",
+        "理想变压器多副线圈功率守恒与原线圈含阻等效电阻",
+        "远距离高压输电三回路",
+        "LC 振荡能量相位与麦克斯韦电磁场",
+        "热敏/光敏传感器自动控制"
+      ],
+      "misconception_alerts": [
+        "hp_ac_neutral_plane_max_mix",
+        "hp_ac_four_values_heat_charge",
+        "hp_ac_rms_non_sine_root2",
+        "hp_trans_dc_or_causal_order",
+        "hp_trans_equiv_r_turns_sq",
+        "hp_grid_loss_u_vs_du_mix",
+        "hp_sensor_ntc_ldr_dir_swap"
+      ],
+      "mandatory_experiments": [
+        "选必 2 · #6 探究变压器原、副线圈电压与匝数的关系",
+        "选必 2 · #7 利用传感器制作简单的自动控制装置"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u11.t01.s1",
+          "h_phys.u11.t01.s2",
+          "h_phys.u11.t02.s1",
+          "h_phys.u11.t02.s2",
+          "h_phys.u11.t02.s3",
+          "h_phys.u11.t04.s1",
+          "h_phys.u11.t05.s1",
+          "h_phys.u11.t05.s2",
+          "h_phys.u11.t06.s1",
+          "h_phys.u11.t06.s2"
+        ],
+        "B": [
+          "h_phys.u11.t01.s3",
+          "h_phys.u11.t02.s4",
+          "h_phys.u11.t03.s1",
+          "h_phys.u11.t03.s2",
+          "h_phys.u11.t04.s2",
+          "h_phys.u11.t04.s3",
+          "h_phys.u11.t07.s1",
+          "h_phys.u11.t07.s2",
+          "h_phys.u11.t07.s3",
+          "h_phys.u11.t08.s1",
+          "h_phys.u11.t08.s2"
+        ],
+        "C": [
+          "h_phys.u11.t03.s3",
+          "h_phys.u11.t05.s3",
+          "h_phys.u11.t05.s4",
+          "h_phys.u11.t06.s3",
+          "h_phys.u11.t08.s3"
+        ]
+      },
+      "recommended_hours": 3.3,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u11.t01",
+          "title_zh": "交变电流的产生（中性面 vs 垂直中性面瞬时规律）",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u11.t02",
+          "title_zh": "正弦交变电流“四值”辨析（瞬时/峰/有效/平均）",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u11.t03",
+          "title_zh": "非正弦周期交流电有效值与含二极管半波整流",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u11.t04",
+          "title_zh": "必做实验 #18：探究变压器原副线圈电压与匝数关系",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u11.t05",
+          "title_zh": "理想变压器规律、多副线圈与原线圈含阻等效电阻法",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u11.t06",
+          "title_zh": "远距离高压输电模型与输电线损定量计算",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u11.t07",
+          "title_zh": "LC 电磁振荡周期、能量相位与麦克斯韦电磁场",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u11.t08",
+          "title_zh": "常见传感器与必做实验 #19：自动控制装置设计",
+          "est_minutes": 23,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u11.t01",
+          "unit_id": "h_phys.u11",
+          "title_zh": "交变电流的产生（中性面 vs 垂直中性面瞬时规律）",
+          "textbook_section": "选必二 §3.1",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u11.t01.s1",
+            "h_phys.u11.t01.s2",
+            "h_phys.u11.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u11.t02",
+          "unit_id": "h_phys.u11",
+          "title_zh": "正弦交变电流“四值”辨析（瞬时/峰/有效/平均）",
+          "textbook_section": "选必二 §3.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u11.t02.s1",
+            "h_phys.u11.t02.s2",
+            "h_phys.u11.t02.s3",
+            "h_phys.u11.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u11.t03",
+          "unit_id": "h_phys.u11",
+          "title_zh": "非正弦周期交流电有效值与含二极管半波整流",
+          "textbook_section": "选必二 §3.2 深化",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u11.t03.s1",
+            "h_phys.u11.t03.s2",
+            "h_phys.u11.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u11.t04",
+          "unit_id": "h_phys.u11",
+          "title_zh": "必做实验 #18：探究变压器原副线圈电压与匝数关系",
+          "textbook_section": "选必二 §3.3 实验",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u11.t04.s1",
+            "h_phys.u11.t04.s2",
+            "h_phys.u11.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u11.t05",
+          "unit_id": "h_phys.u11",
+          "title_zh": "理想变压器规律、多副线圈与原线圈含阻等效电阻法",
+          "textbook_section": "选必二 §3.3",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u11.t05.s1",
+            "h_phys.u11.t05.s2",
+            "h_phys.u11.t05.s3",
+            "h_phys.u11.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u11.t06",
+          "unit_id": "h_phys.u11",
+          "title_zh": "远距离高压输电模型与输电线损定量计算",
+          "textbook_section": "选必二 §3.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u11.t06.s1",
+            "h_phys.u11.t06.s2",
+            "h_phys.u11.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u11.t07",
+          "unit_id": "h_phys.u11",
+          "title_zh": "LC 电磁振荡周期、能量相位与麦克斯韦电磁场",
+          "textbook_section": "选必二 §4.1–4.4",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u11.t07.s1",
+            "h_phys.u11.t07.s2",
+            "h_phys.u11.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u11.t08",
+          "unit_id": "h_phys.u11",
+          "title_zh": "常见传感器与必做实验 #19：自动控制装置设计",
+          "textbook_section": "选必二 §5.1–5.3",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u11.t08.s1",
+            "h_phys.u11.t08.s2",
+            "h_phys.u11.t08.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u12",
+      "module_id": "h_phys.u12",
+      "semester_id": "sem_6",
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 12,
+      "name_zh": "热学（分子动理论、气体与热力学定律）",
+      "core_literacy_goals_zh": [
+        "独立构建热学知识体系，理清分子动理论、气体实验定律与热力学定律的逻辑脉络",
+        "建立宏观热现象与微观分子热运动的统计联系",
+        "熟练运用开尔文热力学温标、理想气体状态方程（含变质量与关联气缸）及热力学第一/第二定律"
+      ],
+      "prereq_units": [
+        "h_phys.u02",
+        "h_phys.u03",
+        "h_phys.u05"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "油膜法纯油酸体积估算与微观阿伏伽德罗计算",
+        "分子力 $F$-$r$ 与分子势能 $E_p$-$r$ 曲线（$r=r_0$ 势能最小）",
+        "麦克斯韦速率分布与温度微观意义",
+        "液柱/倾斜管/活塞压强平衡",
+        "玻意耳实验 #21 数据误差",
+        "理想气体三大定律与 $p$-$V$/$p$-$T$/$V$-$T$ 图像转化",
+        "变质量充放气与双气缸关联",
+        "晶体/液体表面张力",
+        "热力学第一定律 $\\Delta U=W+Q$ 正负号与第二定律方向性"
+      ],
+      "misconception_alerts": [
+        "hp_brownian_thermal_motion_err",
+        "hp_oil_film_pure_vol_conc",
+        "hp_mol_force_pe_r0_mix",
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_gas_piston_pressure_sign",
+        "hp_var_mass_gas_state_eq_err",
+        "hp_thermo_first_law_sign",
+        "hp_thermo_second_law_rev_err"
+      ],
+      "mandatory_experiments": [
+        "选必 3 · #8 用油膜法估测油酸分子的大小",
+        "选必 3 · #9 探究等温情况下一定质量气体压强与体积的关系"
+      ],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u12.t01.s1",
+          "h_phys.u12.t01.s2",
+          "h_phys.u12.t01.s3",
+          "h_phys.u12.t02.s1",
+          "h_phys.u12.t02.s2",
+          "h_phys.u12.t02.s3",
+          "h_phys.u12.t03.s1",
+          "h_phys.u12.t03.s2",
+          "h_phys.u12.t03.s3",
+          "h_phys.u12.t04.s1",
+          "h_phys.u12.t04.s2",
+          "h_phys.u12.t08.s1"
+        ],
+        "B": [
+          "h_phys.u12.t01.s4",
+          "h_phys.u12.t03.s4",
+          "h_phys.u12.t04.s3",
+          "h_phys.u12.t05.s1",
+          "h_phys.u12.t05.s2",
+          "h_phys.u12.t06.s1",
+          "h_phys.u12.t07.s1",
+          "h_phys.u12.t07.s2",
+          "h_phys.u12.t07.s3",
+          "h_phys.u12.t08.s2"
+        ],
+        "C": [
+          "h_phys.u12.t05.s3",
+          "h_phys.u12.t06.s2",
+          "h_phys.u12.t06.s3",
+          "h_phys.u12.t06.s4",
+          "h_phys.u12.t08.s3"
+        ]
+      },
+      "recommended_hours": 3.4,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u12.t01",
+          "title_zh": "分子动理论、阿伏伽德罗微观估算与必做实验 #20：油膜法",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u12.t02",
+          "title_zh": "分子力/分子势能曲线、温度统计意义与速率分布",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u12.t03",
+          "title_zh": "气体压强微观解释、液柱平衡与必做实验 #21：玻意耳实验",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u12.t04",
+          "title_zh": "理想气体三大实验定律与状态方程 $pV/T=C$",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u12.t05",
+          "title_zh": "气体状态变化图像（$p$-$V$, $p$-$T$, $V$-$T$）与等值线比较",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u12.t06",
+          "title_zh": "变质量气体（充放气）与关联双气缸/U形管热力综合",
+          "est_minutes": 28,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u12.t07",
+          "title_zh": "晶体与非晶体、液晶与液体表面张力/浸润毛细现象",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u12.t08",
+          "title_zh": "热力学第一定律正负号规范、$p$-$V$ 功与热力学第二定律",
+          "est_minutes": 27,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u12.t01",
+          "unit_id": "h_phys.u12",
+          "title_zh": "分子动理论、阿伏伽德罗微观估算与必做实验 #20：油膜法",
+          "textbook_section": "选必三 §1.1–1.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u12.t01.s1",
+            "h_phys.u12.t01.s2",
+            "h_phys.u12.t01.s3",
+            "h_phys.u12.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u12.t02",
+          "unit_id": "h_phys.u12",
+          "title_zh": "分子力/分子势能曲线、温度统计意义与速率分布",
+          "textbook_section": "选必三 §1.3–1.4",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u12.t02.s1",
+            "h_phys.u12.t02.s2",
+            "h_phys.u12.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u12.t03",
+          "unit_id": "h_phys.u12",
+          "title_zh": "气体压强微观解释、液柱平衡与必做实验 #21：玻意耳实验",
+          "textbook_section": "选必三 §2.1–2.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u12.t03.s1",
+            "h_phys.u12.t03.s2",
+            "h_phys.u12.t03.s3",
+            "h_phys.u12.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u12.t04",
+          "unit_id": "h_phys.u12",
+          "title_zh": "理想气体三大实验定律与状态方程 $pV/T=C$",
+          "textbook_section": "选必三 §2.2–2.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u12.t04.s1",
+            "h_phys.u12.t04.s2",
+            "h_phys.u12.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u12.t05",
+          "unit_id": "h_phys.u12",
+          "title_zh": "气体状态变化图像（$p$-$V$, $p$-$T$, $V$-$T$）与等值线比较",
+          "textbook_section": "选必三 §2.2–2.3 深化",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u12.t05.s1",
+            "h_phys.u12.t05.s2",
+            "h_phys.u12.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u12.t06",
+          "unit_id": "h_phys.u12",
+          "title_zh": "变质量气体（充放气）与关联双气缸/U形管热力综合",
+          "textbook_section": "选必三 Ch.2 压轴",
+          "est_minutes": 28,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u12.t06.s1",
+            "h_phys.u12.t06.s2",
+            "h_phys.u12.t06.s3",
+            "h_phys.u12.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u12.t07",
+          "unit_id": "h_phys.u12",
+          "title_zh": "晶体与非晶体、液晶与液体表面张力/浸润毛细现象",
+          "textbook_section": "选必三 §2.4–2.5",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u12.t07.s1",
+            "h_phys.u12.t07.s2",
+            "h_phys.u12.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u12.t08",
+          "unit_id": "h_phys.u12",
+          "title_zh": "热力学第一定律正负号规范、$p$-$V$ 功与热力学第二定律",
+          "textbook_section": "选必三 §3.1–3.4",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k4"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u12.t08.s1",
+            "h_phys.u12.t08.s2",
+            "h_phys.u12.t08.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "h_phys.u13",
+      "module_id": "h_phys.u13",
+      "semester_id": "sem_6",
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "order": 13,
+      "name_zh": "近代物理（光电效应、波粒二象性、原子结构与核物理）",
+      "core_literacy_goals_zh": [
+        "系统掌握近代物理核心概念与实验规律",
+        "突破经典物理连续观，建立能量量子化、光电效应与波粒二象性观念",
+        "掌握玻尔氢原子能级跃迁规则、核衰变双守恒与比结合能/质量亏损质能计算，培养科学态度与核安全责任"
+      ],
+      "prereq_units": [
+        "h_phys.u01",
+        "h_phys.u05",
+        "h_phys.u06",
+        "h_phys.u07",
+        "h_phys.u08",
+        "h_phys.u09",
+        "h_phys.u10"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "黑体辐射与光电效应四条实验规律（频率定 $E_{km}$，光强定饱和电流）",
+        "爱因斯坦方程与 $U_c$-$\\nu$ 图像斜率 $h/e$ / 截距",
+        "康普顿效应与德布罗意波长 $\\lambda=h/\\sqrt{2mE_k}$",
+        "$\\alpha$ 粒子散射与核式结构",
+        "玻尔氢原子能级跃迁（群原子 $C_n^2$ vs 单原子至多 $n-1$，吸收光子精准匹配 vs 实物粒子碰撞大于即可）",
+        "三种射线与 $\\alpha/\\beta$ 衰变次数方程配平",
+        "半衰期统计律",
+        "比结合能/质量亏损 $\\Delta E=\\Delta mc^2$（$1\\text{ u}\\approx 931.5\\text{ MeV}$）及选必三 §5.5 “基本”粒子（轻子/强子/夸克模型）初步"
+      ],
+      "misconception_alerts": [
+        "hp_photoelectric_hnu_err",
+        "hp_photoelectric_uc_nu_intercept",
+        "hp_de_broglie_ek_rel_err",
+        "hp_bohr_group_vs_single_lines",
+        "hp_bohr_absorb_photon_vs_elec",
+        "hp_nuclear_az_conserv_err",
+        "hp_nuclear_ray_particle_err",
+        "hp_half_life_micro_single_atom",
+        "hp_binding_energy_per_nucleon"
+      ],
+      "mandatory_experiments": [],
+      "kc_tiers": {
+        "A": [
+          "h_phys.u13.t01.s1",
+          "h_phys.u13.t01.s2",
+          "h_phys.u13.t01.s3",
+          "h_phys.u13.t02.s1",
+          "h_phys.u13.t02.s2",
+          "h_phys.u13.t04.s1",
+          "h_phys.u13.t04.s2",
+          "h_phys.u13.t05.s1",
+          "h_phys.u13.t05.s2",
+          "h_phys.u13.t05.s3",
+          "h_phys.u13.t06.s1",
+          "h_phys.u13.t06.s2"
+        ],
+        "B": [
+          "h_phys.u13.t02.s3",
+          "h_phys.u13.t03.s1",
+          "h_phys.u13.t03.s2",
+          "h_phys.u13.t05.s4",
+          "h_phys.u13.t06.s3",
+          "h_phys.u13.t07.s1",
+          "h_phys.u13.t07.s2",
+          "h_phys.u13.t07.s4"
+        ],
+        "C": [
+          "h_phys.u13.t02.s4",
+          "h_phys.u13.t03.s3",
+          "h_phys.u13.t04.s3",
+          "h_phys.u13.t07.s3"
+        ]
+      },
+      "recommended_hours": 2.9333,
+      "lesson_splits": [
+        {
+          "topic_id": "h_phys.u13.t01",
+          "title_zh": "黑体辐射能量量子化与光电效应四大实验规律",
+          "est_minutes": 24,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u13.t02",
+          "title_zh": "爱因斯坦光电效应方程、遏止电压与 $U_c$-$\\nu$ / $I$-$U$ 图像",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u13.t03",
+          "title_zh": "光的波粒二象性、康普顿效应与德布罗意物质波",
+          "est_minutes": 23,
+          "tier": "B"
+        },
+        {
+          "topic_id": "h_phys.u13.t04",
+          "title_zh": "电子发现、$\\alpha$ 粒子散射与卢瑟福核式结构模型",
+          "est_minutes": 22,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u13.t05",
+          "title_zh": "氢原子光谱与玻尔能级跃迁（群原子 vs 单原子与电离）",
+          "est_minutes": 27,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u13.t06",
+          "title_zh": "原子核组成、三种射线、$\\alpha/\\beta$ 衰变配平与半衰期",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "h_phys.u13.t07",
+          "title_zh": "核力、比结合能、质量亏损质能方程与核裂变/聚变",
+          "est_minutes": 28,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "h_phys.u13.t01",
+          "unit_id": "h_phys.u13",
+          "title_zh": "黑体辐射能量量子化与光电效应四大实验规律",
+          "textbook_section": "选必三 §4.1–4.2",
+          "est_minutes": 24,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u13.t01.s1",
+            "h_phys.u13.t01.s2",
+            "h_phys.u13.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u13.t02",
+          "unit_id": "h_phys.u13",
+          "title_zh": "爱因斯坦光电效应方程、遏止电压与 $U_c$-$\\nu$ / $I$-$U$ 图像",
+          "textbook_section": "选必三 §4.2 深化",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k5"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u13.t02.s1",
+            "h_phys.u13.t02.s2",
+            "h_phys.u13.t02.s3",
+            "h_phys.u13.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u13.t03",
+          "unit_id": "h_phys.u13",
+          "title_zh": "光的波粒二象性、康普顿效应与德布罗意物质波",
+          "textbook_section": "选必三 §4.2, §4.5",
+          "est_minutes": 23,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u13.t03.s1",
+            "h_phys.u13.t03.s2",
+            "h_phys.u13.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u13.t04",
+          "unit_id": "h_phys.u13",
+          "title_zh": "电子发现、$\\alpha$ 粒子散射与卢瑟福核式结构模型",
+          "textbook_section": "选必三 §4.3",
+          "est_minutes": 22,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "h_phys.u13.t04.s1",
+            "h_phys.u13.t04.s2",
+            "h_phys.u13.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u13.t05",
+          "unit_id": "h_phys.u13",
+          "title_zh": "氢原子光谱与玻尔能级跃迁（群原子 vs 单原子与电离）",
+          "textbook_section": "选必三 §4.4",
+          "est_minutes": 27,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u13.t05.s1",
+            "h_phys.u13.t05.s2",
+            "h_phys.u13.t05.s3",
+            "h_phys.u13.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u13.t06",
+          "unit_id": "h_phys.u13",
+          "title_zh": "原子核组成、三种射线、$\\alpha/\\beta$ 衰变配平与半衰期",
+          "textbook_section": "选必三 §5.1–5.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u13.t06.s1",
+            "h_phys.u13.t06.s2",
+            "h_phys.u13.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "h_phys.u13.t07",
+          "unit_id": "h_phys.u13",
+          "title_zh": "核力、比结合能、质量亏损质能方程与核裂变/聚变",
+          "textbook_section": "选必三 §5.3–5.5",
+          "est_minutes": 28,
+          "tier": "B",
+          "kaoyan_tracks": [],
+          "legacy_v1_kc_ids": [
+            "h_phys.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "h_phys.u13.t07.s1",
+            "h_phys.u13.t07.s2",
+            "h_phys.u13.t07.s3",
+            "h_phys.u13.t07.s4"
+          ]
+        }
+      ]
+    }
+  ]
+}

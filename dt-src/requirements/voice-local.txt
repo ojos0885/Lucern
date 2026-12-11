@@ -1,0 +1,19 @@
+# Pure commercial-safe (MIT / Apache-2.0 / BSD) on-demand local neural TTS runtime
+# Installed on demand into deeptutor_voice_vendor (ZERO lean desktop installer bloat).
+#
+# Compliance hardline (ADR-AUDIO-2.0):
+#   FORBIDDEN: misaki[en], num2words (LGPL-2.1), espeak-ng / espeakng-loader (GPL-3.0),
+#              phonemizer (GPL-3.0), piper-tts (GPL-3.0), spacy, edge-tts (LGPL-3.0).
+#   Install misaki separately with: pip install --no-deps "misaki>=0.9.0,<1.0.0"
+
+onnxruntime>=1.19.0,<2.0.0
+numpy>=1.26.0,<3.0.0
+pypinyin>=0.53.0,<1.0.0
+pypinyin-dict>=0.9.0,<1.0.0
+jieba>=0.42.1,<1.0.0
+cn2an>=0.5.22,<1.0.0
+proces>=0.1.7,<1.0.0
+addict>=2.4.0,<3.0.0
+regex>=2024.0.0
+PyYAML>=6.0
+ordered-set>=4.1.0,<5.0.0

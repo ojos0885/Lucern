@@ -1,0 +1,1532 @@
+{
+  "unit_id": "h_chem.u06",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_chem.u06.t01.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t01",
+      "name_zh": "反应热与焓变 $\\Delta H$ 正负号定义及与活化能差（$E_{a\\text{正}}-E_{a\\text{逆}}$）关系",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u05.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k1"
+      ],
+      "misconception_codes": [
+        "hc_thermochem_state_coef",
+        "hc_endo_exo_cond_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_thermochem_hess"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":4.0,"q":7.03}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t01.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t01",
+      "name_zh": "热化学方程式四要素规范书写（聚集状态、$\\Delta H$ 符号、单位与计量数成正比）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k1"
+      ],
+      "misconception_codes": [
+        "hc_thermochem_state_coef",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_thermochem_hess"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":4.0,"q":8.02}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t01.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t01",
+      "name_zh": "中和反应反应热测定实验装置、计算式与弱酸/浓硫酸误差方向判定",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k1"
+      ],
+      "misconception_codes": [
+        "hc_neutralization_heat_err",
+        "hc_thermochem_state_coef"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_thermochem_hess"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":12.0,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t01.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t01",
+      "name_zh": "标准燃烧热定义边界（$1\\text{ mol}$ 纯物质完全氧化为稳定指定产物如液态 $\\text{H}_2\\text{O}$）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k1"
+      ],
+      "misconception_codes": [
+        "hc_thermochem_state_coef",
+        "hc_neutralization_heat_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_thermochem_hess"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":8.0,"q":8.02}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t02.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t02",
+      "name_zh": "盖斯定律状态函数本质（反应热仅取决于始末态，与反应路径无关）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k2"
+      ],
+      "misconception_codes": [
+        "hc_hess_law_rev_sign",
+        "hc_thermochem_state_coef"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_thermochem_hess"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":0.1,"q":7.03}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t02.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t02",
+      "name_zh": "多热化学方程式加减乘除与反写变号求目标 $\\Delta H$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t02.s1",
+        "j_math.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u06.t02.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u05.t02.s2",
+          "legacy_v1_hint": "j_math.m3.k3",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "多元一次方程组线性加减消元法"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k2"
+      ],
+      "misconception_codes": [
+        "hc_hess_law_rev_sign",
+        "hc_thermochem_state_coef",
+        "hc_bond_energy_sign_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_thermochem_hess"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":0.1,"q":1.09}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t02.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t02",
+      "name_zh": "利用键能 $\\Delta H=\\sum E_{\\text{断}}-\\sum E_{\\text{成}}$（含 $\\text{P}_4/\\text{Si}/\\text{SiO}_2$ 真实键数）计算 $\\Delta H$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t02.s2",
+        "h_chem.u05.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k2"
+      ],
+      "misconception_codes": [
+        "hc_bond_energy_sign_swap",
+        "hc_hess_law_rev_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_thermochem_hess"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":0.1,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t02.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t02",
+      "name_zh": "结合物质能量循环图（玻恩-哈伯循环/催化历程图）反推未知键能或 $\\Delta H$",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k2"
+      ],
+      "misconception_codes": [
+        "hc_hess_law_rev_sign",
+        "hc_bond_energy_sign_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_thermochem_hess"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":20.0,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t03.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t03",
+      "name_zh": "不同物质表示速率换算与比较反应快慢“归一为同物质同单位”",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k3"
+      ],
+      "misconception_codes": [
+        "hc_rate_stoich_var_err",
+        "hc_conc_dilute_vol_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_reaction_rate"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":16.76,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t03.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t03",
+      "name_zh": "由浓度/分压—时间数据表反推化学计量数比与反应方程式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k3"
+      ],
+      "misconception_codes": [
+        "hc_atom_not_balanced",
+        "hc_rate_stoich_var_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_reaction_rate"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":0.1,"q":5.05}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t03.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t03",
+      "name_zh": "速率方程 $v=kc^m(\\text{A})c^n(\\text{B})$ 反应级数实验数据判定与阿伦尼乌斯直觉",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k3"
+      ],
+      "misconception_codes": [
+        "hc_rate_stoich_var_err",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_reaction_rate"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":0.2,"q":7.03}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t04.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t04",
+      "name_zh": "活化分子、有效碰撞与活化能 $E_a$ 降低提高活化分子百分数机理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u05.t03.s2",
+        "h_chem.u06.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_catalyst_shift_yield_err",
+        "hc_endo_exo_cond_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_reaction_rate"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":16.76,"q":7.03}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t04.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t04",
+      "name_zh": "催化剂参与反应改变历程、降低 $E_a$ 但不改 $\\Delta H$ 与平衡限度",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_catalyst_shift_yield_err",
+        "hc_eq_flag_const_var_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_reaction_rate"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":0.1,"q":4.06}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t04.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t04",
+      "name_zh": "多步反应过渡态/中间体能量图识别决速步（最大正反应能垒 $E_a$）与催化剂/中间体",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_activation_rds_err",
+        "hc_catalyst_shift_yield_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_reaction_rate"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":33.42,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t05.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t05",
+      "name_zh": "浓度、温度与压强通过改变单位体积活化分子数/百分数影响速率",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k3"
+      ],
+      "misconception_codes": [
+        "hc_rate_inert_gas_err",
+        "hc_catalyst_shift_yield_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_reaction_rate"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":16.76,"q":4.06}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t05.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t05",
+      "name_zh": "恒温恒容 vs 恒温恒压充入惰性气体对反应速率的影响对比",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k3"
+      ],
+      "misconception_codes": [
+        "hc_rate_inert_gas_err",
+        "hc_avogadro_tp_cond_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_reaction_rate"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"const_V","delta_h":-92.0,"k":4.0,"q":9.01}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t05.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t05",
+      "name_zh": "固体表面积、原电池微电池效应及温度过高催化剂失活的速率反常分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t05.s2",
+        "h_chem.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k3"
+      ],
+      "misconception_codes": [
+        "hc_catalyst_shift_yield_err",
+        "hc_rate_inert_gas_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_reaction_rate"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":50.08,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t06.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t06",
+      "name_zh": "化学平衡常数 $K_c/K_p$ 表达式书写规范（严格剔除纯固体与纯液体）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k4"
+      ],
+      "misconception_codes": [
+        "hc_eq_solid_in_k_expr",
+        "hc_eq_flag_const_var_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_equilibrium_k"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":66.74,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t06.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t06",
+      "name_zh": "浓度商 $Q$ 与平衡常数 $K$ 比较判定反应进行方向（$Q<K$ 正移、$Q>K$ 逆移）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k4"
+      ],
+      "misconception_codes": [
+        "hc_eq_solid_in_k_expr",
+        "hc_rate_inert_gas_err",
+        "hc_catalyst_shift_yield_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_equilibrium_k"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":30.0,"q":2.08}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t06.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t06",
+      "name_zh": "方程式倍乘、反写与叠加时平衡常数 $K^n, 1/K, K_1\\cdot K_2$ 代数变换",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t06.s2",
+        "h_chem.u06.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k4"
+      ],
+      "misconception_codes": [
+        "hc_eq_solid_in_k_expr",
+        "hc_hess_law_rev_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_equilibrium_k"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":12.0,"q":9.01}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t06.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t06",
+      "name_zh": "由正逆速率常数比 $K=k_{\\text{正}}/k_{\\text{逆}}$ 与温度关系推导 $\\Delta H$ 正负",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t06.s3",
+        "h_chem.u06.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k4"
+      ],
+      "misconception_codes": [
+        "hc_eq_solid_in_k_expr",
+        "hc_thermochem_state_coef"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_equilibrium_k"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":83.4,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t07.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t07",
+      "name_zh": "标准三段式（起始/转化/平衡）求各组分平衡浓度、体积分数与平衡转化率",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t06.s1",
+        "h_chem.u02.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k6"
+      ],
+      "misconception_codes": [
+        "hc_eq_solid_in_k_expr",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ice_table_kp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":33.42,"q":7.03}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t07.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t07",
+      "name_zh": "恒容容器由平衡总压与起始总压比求平衡总物质的量及分压 $p_i=x_i p_{\\text{总}}$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t07.s1",
+        "h_chem.u02.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k6"
+      ],
+      "misconception_codes": [
+        "hc_kp_mole_frac_err",
+        "hc_avogadro_tp_cond_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ice_table_kp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"const_V","delta_h":-92.0,"k":4.0,"q":5.05}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t07.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t07",
+      "name_zh": "恒压及含固体异相体系分压平衡常数 $K_p$ 与 $K_x$ 定量计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k6"
+      ],
+      "misconception_codes": [
+        "hc_kp_mole_frac_err",
+        "hc_eq_solid_in_k_expr"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ice_table_kp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"const_P","delta_h":-92.0,"k":12.0,"q":4.06}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t07.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t07",
+      "name_zh": "已知 $K_c/K_p$ 反推投料比、平衡转化率或平衡容器压强边界",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t07.s3",
+        "j_math.u11.t03.s2",
+        "j_math.u11.t04.s2",
+        "h_math.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u06.t07.s4",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u11.t03.s2",
+          "legacy_v1_hint": "j_math.m4.k1, j_math.m4.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "一元二次方程求根与含参二次方程增根取舍"
+        },
+        {
+          "source_kc_id": "h_chem.u06.t07.s4",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u11.t04.s2",
+          "legacy_v1_hint": "j_math.m4.k1, j_math.m4.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "一元二次方程求根与含参二次方程增根取舍"
+        },
+        {
+          "source_kc_id": "h_chem.u06.t07.s4",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u01.t09.s2",
+          "legacy_v1_hint": "h_math.m1.k6",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "含绝对值与一元二次不等式分段解"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k6"
+      ],
+      "misconception_codes": [
+        "hc_kp_mole_frac_err",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ice_table_kp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":2.0,"q":6.04}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t08.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t08",
+      "name_zh": "勒夏特列原理本质（减弱而非抵消）与浓度/压强/温度单一扰动方向",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k5"
+      ],
+      "misconception_codes": [
+        "hc_lechatelier_temp_dir",
+        "hc_eq_solid_in_k_expr"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_lechatelier_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":100.06,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t08.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t08",
+      "name_zh": "选必必做实验 #10：浓度（$\\text{Fe(SCN)}_3$）、温度（$\\text{NO}_2/\\text{N}_2\\text{O}_4$）与加压实验现象解释",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k5"
+      ],
+      "misconception_codes": [
+        "hc_lechatelier_temp_dir",
+        "hc_rate_inert_gas_err",
+        "hc_catalyst_shift_yield_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_lechatelier_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":0.1,"q":8.02}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t08.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t08",
+      "name_zh": "选必必做实验 #10 拓展：平衡移动中“加自身自身转化率降、他者升”及恒容恒压充惰气移动特例",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t08.s2",
+        "h_chem.u06.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k5"
+      ],
+      "misconception_codes": [
+        "hc_rate_inert_gas_err",
+        "hc_lechatelier_temp_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_lechatelier_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"const_V","delta_h":-92.0,"k":12.0,"q":1.09}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t09.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t09",
+      "name_zh": "$v$-$t$ 速率突变与连续曲线判读（区分浓/压/温/催化剂四种改变）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t08.s1",
+        "h_chem.u06.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k7"
+      ],
+      "misconception_codes": [
+        "hc_lechatelier_temp_dir",
+        "hc_catalyst_shift_yield_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_lechatelier_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":50.08,"q":7.03}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t09.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t09",
+      "name_zh": "转化率/百分含量—时间图“先拐先平数值大”与多变量图“定一议二”判 $\\Delta H$ 与 $\\Delta n_g$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k7"
+      ],
+      "misconception_codes": [
+        "hc_lechatelier_temp_dir",
+        "hc_rate_inert_gas_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_lechatelier_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":16.76,"q":1.09}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t09.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t09",
+      "name_zh": "非平衡态峰值曲线（前期动力学控制、后期热力学平衡控制）综合判读",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k7"
+      ],
+      "misconception_codes": [
+        "hc_catalyst_shift_yield_err",
+        "hc_lechatelier_temp_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_lechatelier_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":20.0,"q":5.05}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t10.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t10",
+      "name_zh": "恒温恒容 vs 恒温恒压双容器转化率、压强与平衡移动过程对照",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t08.s3",
+        "h_chem.u06.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k6"
+      ],
+      "misconception_codes": [
+        "hc_rate_inert_gas_err",
+        "hc_kp_mole_frac_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ice_table_kp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"const_V","delta_h":-92.0,"k":12.0,"q":2.08}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t10.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t10",
+      "name_zh": "一边倒归算判定恒容（$\\Delta n_g\\neq 0$ vs $=0$）与恒压等效平衡",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k6"
+      ],
+      "misconception_codes": [
+        "hc_rate_inert_gas_err",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ice_table_kp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"const_V","delta_h":-92.0,"k":0.1,"q":1.09}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t10.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t10",
+      "name_zh": "多反应平行/连串竞争体系中转化率、选择性与产率定量计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k6"
+      ],
+      "misconception_codes": [
+        "hc_competing_selectivity_err",
+        "hc_kp_mole_frac_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ice_table_kp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":12.0,"q":6.04}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t10.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t10",
+      "name_zh": "多反应耦合平衡中由平衡分压/选择性曲线联立求双反应 $K_p$",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m5.k6"
+      ],
+      "misconception_codes": [
+        "hc_competing_selectivity_err",
+        "hc_kp_mole_frac_err",
+        "hc_lechatelier_temp_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ice_table_kp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":116.72,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t11.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t11",
+      "name_zh": "熵变 $\\Delta S$ 符号判断与吉布斯自由能判据 $\\Delta G=\\Delta H-T\\Delta S<0$ 四象限",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_gibbs_spont_temp_err",
+        "hc_endo_exo_cond_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_thermochem_hess"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":8.0,"q":3.07}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t11.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t11",
+      "name_zh": "估算可逆反应自发临界温度 $T=\\Delta H/\\Delta S$（注意 $\\text{kJ}$ 与 $\\text{J}$ 单位统一）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_gibbs_spont_temp_err",
+        "hc_thermochem_state_coef"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_thermochem_hess"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":12.0,"q":8.02}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u06.t11.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u06",
+      "topic_id": "h_chem.u06.t11",
+      "name_zh": "合成氨工业适宜条件（$400\\text{–}500^\\circ\\text{C}, 10\\text{–}30\\text{ MPa}$, 铁触媒, 循环液化）综合权衡",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u06.t08.s2",
+        "h_chem.u06.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_catalyst_shift_yield_err",
+        "hc_gibbs_spont_temp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_lechatelier_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_equilibrium_v1",
+        "default_params": {"inert":"none","delta_h":-92.0,"k":12.0,"q":7.03}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

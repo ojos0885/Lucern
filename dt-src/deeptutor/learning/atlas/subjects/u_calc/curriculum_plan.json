@@ -1,0 +1,4784 @@
+{
+  "schema_version": "curriculum_plan_v1",
+  "subject_id": "u_calc",
+  "discipline_family": "math",
+  "grade_band": "university",
+  "name_zh": "大学微积分/高等数学",
+  "name_en": "University Calculus",
+  "symbol_preset": "univ_calc",
+  "default_verifier_plugin": "u_calc",
+  "official_standard_ref": {
+    "document": "工科类本科数学基础课程教学基本要求（高等数学）",
+    "issuing_authority": "教育部高等学校大学数学课程教学指导委员会",
+    "year": 2020,
+    "band": "大学本科（高等数学 / 微积分）"
+  },
+  "edition_aliases": [
+    "同济《高等数学》(7/8版)",
+    "Stewart Calculus (8/9e)",
+    "考研数学一/二/三大纲"
+  ],
+  "curriculum_spine_zh": "极限连续 → 一元微分与中值泰勒 → 一元积分与微元建模 → 微分方程 → 空间解析几何 → 多元微积分与三大守恒 → 无穷级数",
+  "semesters": [
+    {
+      "semester_id": "sem_1",
+      "order": 1,
+      "name_zh": "高等数学上册（大一上）"
+    },
+    {
+      "semester_id": "sem_2",
+      "order": 2,
+      "name_zh": "高等数学下册（大一下）"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "u_calc.u01",
+      "module_id": "u_calc.u01",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 1,
+      "name_zh": "第 1 章 函数、极限与连续",
+      "core_literacy_goals_zh": [
+        "彻底完成从“高中静态代数”向“大学 $\\varepsilon$-$\\delta$ 动态逼近与局部-整体分析”的范式跃迁；建立未定式型判别纪律与阶数直觉；精准掌握间断点四分类与闭区间存在性证明"
+      ],
+      "prereq_units": [],
+      "successor_units": [
+        "u_calc.u02",
+        "u_calc.u03",
+        "u_calc.u04",
+        "u_calc.u05",
+        "u_calc.u09",
+        "u_calc.u12"
+      ],
+      "core_problem_models_zh": [
+        "$\\varepsilon$-$\\delta$/$\\varepsilon$-$N$ 控制放缩、夹逼与递推单调有界数列极限、$1^\\infty$ 指数化简、乘除安全等价替换 vs 加减转泰勒、含参分段点连续定参、零点与介值辅助函数证明"
+      ],
+      "misconception_alerts": [
+        "uc_domain_comp_inv_miss",
+        "uc_piecewise_abs_domain_err",
+        "coefficient_dropped",
+        "uc_econ_domain_nonneg_miss",
+        "uc_eps_delta_quantifier",
+        "uc_seq_subseq_conv_err",
+        "uc_squeeze_mono_bound_miss",
+        "uc_limit_arith_exist_req"
+      ],
+      "mandatory_experiments": [
+        "离线 Kit v2 `ucalc_eps_delta_v1`（动态调 $\\varepsilon$ 反求 $\\delta$，切换可去/跳跃间断体悟去心邻域本质）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u01.t02.s1",
+          "u_calc.u01.t03.s1",
+          "u_calc.u01.t03.s2",
+          "u_calc.u01.t03.s3",
+          "u_calc.u01.t04.s1",
+          "u_calc.u01.t04.s2",
+          "u_calc.u01.t05.s1",
+          "u_calc.u01.t05.s2",
+          "u_calc.u01.t06.s1",
+          "u_calc.u01.t06.s2",
+          "u_calc.u01.t06.s3",
+          "u_calc.u01.t07.s1",
+          "u_calc.u01.t07.s2",
+          "u_calc.u01.t08.s1",
+          "u_calc.u01.t08.s2",
+          "u_calc.u01.t09.s1",
+          "u_calc.u01.t09.s2",
+          "u_calc.u01.t09.s3",
+          "u_calc.u01.t11.s1",
+          "u_calc.u01.t11.s2",
+          "u_calc.u01.t12.s1",
+          "u_calc.u01.t12.s2",
+          "u_calc.u01.t14.s1",
+          "u_calc.u01.t14.s2"
+        ],
+        "B": [
+          "u_calc.u01.t01.s1",
+          "u_calc.u01.t01.s2",
+          "u_calc.u01.t01.s3",
+          "u_calc.u01.t01.s4",
+          "u_calc.u01.t02.s2",
+          "u_calc.u01.t02.s3",
+          "u_calc.u01.t04.s3",
+          "u_calc.u01.t05.s3",
+          "u_calc.u01.t07.s3",
+          "u_calc.u01.t07.s4",
+          "u_calc.u01.t08.s3",
+          "u_calc.u01.t10.s1",
+          "u_calc.u01.t10.s2",
+          "u_calc.u01.t11.s3",
+          "u_calc.u01.t12.s3",
+          "u_calc.u01.t13.s1",
+          "u_calc.u01.t13.s2",
+          "u_calc.u01.t14.s3"
+        ],
+        "C": [
+          "u_calc.u01.t02.s4",
+          "u_calc.u01.t03.s4",
+          "u_calc.u01.t06.s4",
+          "u_calc.u01.t09.s4",
+          "u_calc.u01.t10.s3",
+          "u_calc.u01.t13.s3",
+          "u_calc.u01.t14.s4"
+        ]
+      },
+      "recommended_hours": 6.0333,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u01.t01",
+          "title_zh": "映射、函数概念与复合/反函数",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u01.t02",
+          "title_zh": "数列极限的 $\\varepsilon$-$N$ 定义与收敛性质",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u01.t03",
+          "title_zh": "函数极限的 $\\varepsilon$-$\\delta$ 定义与单侧极限",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u01.t04",
+          "title_zh": "无穷小、无穷大与局部保号性",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u01.t05",
+          "title_zh": "极限四则运算法则与复合极限换元",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u01.t06",
+          "title_zh": "夹逼准则与单调有界收敛定理",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u01.t07",
+          "title_zh": "两个重要极限与 $1^\\infty$ 幂指型通法",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u01.t08",
+          "title_zh": "无穷小的阶数比较与等价无穷小表",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u01.t09",
+          "title_zh": "等价无穷小乘除安全替换与加减相消禁区",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u01.t10",
+          "title_zh": "分段点单侧极限与含参极限反求",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u01.t11",
+          "title_zh": "函数的连续性与单侧连续判定",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u01.t12",
+          "title_zh": "间断点四分类【可去/跳跃/无穷/振荡】",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u01.t13",
+          "title_zh": "初等函数连续性与一致连续直观",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u01.t14",
+          "title_zh": "闭区间连续函数有界最值与零点/介值定理",
+          "est_minutes": 26,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u01.t01",
+          "unit_id": "u_calc.u01",
+          "title_zh": "映射、函数概念与复合/反函数",
+          "textbook_section": "§1.1",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u01.t01.s1",
+            "u_calc.u01.t01.s2",
+            "u_calc.u01.t01.s3",
+            "u_calc.u01.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t02",
+          "unit_id": "u_calc.u01",
+          "title_zh": "数列极限的 $\\varepsilon$-$N$ 定义与收敛性质",
+          "textbook_section": "§1.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m1.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t02.s1",
+            "u_calc.u01.t02.s2",
+            "u_calc.u01.t02.s3",
+            "u_calc.u01.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t03",
+          "unit_id": "u_calc.u01",
+          "title_zh": "函数极限的 $\\varepsilon$-$\\delta$ 定义与单侧极限",
+          "textbook_section": "§1.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m1.k1",
+            "u_calc.m1.k7"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t03.s1",
+            "u_calc.u01.t03.s2",
+            "u_calc.u01.t03.s3",
+            "u_calc.u01.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t04",
+          "unit_id": "u_calc.u01",
+          "title_zh": "无穷小、无穷大与局部保号性",
+          "textbook_section": "§1.4",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m1.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t04.s1",
+            "u_calc.u01.t04.s2",
+            "u_calc.u01.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t05",
+          "unit_id": "u_calc.u01",
+          "title_zh": "极限四则运算法则与复合极限换元",
+          "textbook_section": "§1.5",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m1.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t05.s1",
+            "u_calc.u01.t05.s2",
+            "u_calc.u01.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t06",
+          "unit_id": "u_calc.u01",
+          "title_zh": "夹逼准则与单调有界收敛定理",
+          "textbook_section": "§1.6",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m1.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t06.s1",
+            "u_calc.u01.t06.s2",
+            "u_calc.u01.t06.s3",
+            "u_calc.u01.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t07",
+          "unit_id": "u_calc.u01",
+          "title_zh": "两个重要极限与 $1^\\infty$ 幂指型通法",
+          "textbook_section": "§1.6",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m1.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t07.s1",
+            "u_calc.u01.t07.s2",
+            "u_calc.u01.t07.s3",
+            "u_calc.u01.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t08",
+          "unit_id": "u_calc.u01",
+          "title_zh": "无穷小的阶数比较与等价无穷小表",
+          "textbook_section": "§1.7",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m1.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t08.s1",
+            "u_calc.u01.t08.s2",
+            "u_calc.u01.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t09",
+          "unit_id": "u_calc.u01",
+          "title_zh": "等价无穷小乘除安全替换与加减相消禁区",
+          "textbook_section": "§1.7",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m1.k6",
+            "u_calc.m1.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t09.s1",
+            "u_calc.u01.t09.s2",
+            "u_calc.u01.t09.s3",
+            "u_calc.u01.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t10",
+          "unit_id": "u_calc.u01",
+          "title_zh": "分段点单侧极限与含参极限反求",
+          "textbook_section": "§1.3/§1.5",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m1.k7"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t10.s1",
+            "u_calc.u01.t10.s2",
+            "u_calc.u01.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t11",
+          "unit_id": "u_calc.u01",
+          "title_zh": "函数的连续性与单侧连续判定",
+          "textbook_section": "§1.8",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m2.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t11.s1",
+            "u_calc.u01.t11.s2",
+            "u_calc.u01.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t12",
+          "unit_id": "u_calc.u01",
+          "title_zh": "间断点四分类【可去/跳跃/无穷/振荡】",
+          "textbook_section": "§1.8",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m2.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t12.s1",
+            "u_calc.u01.t12.s2",
+            "u_calc.u01.t12.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t13",
+          "unit_id": "u_calc.u01",
+          "title_zh": "初等函数连续性与一致连续直观",
+          "textbook_section": "§1.9",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m2.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t13.s1",
+            "u_calc.u01.t13.s2",
+            "u_calc.u01.t13.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u01.t14",
+          "unit_id": "u_calc.u01",
+          "title_zh": "闭区间连续函数有界最值与零点/介值定理",
+          "textbook_section": "§1.10",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m2.k4",
+            "u_calc.m2.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u01.t14.s1",
+            "u_calc.u01.t14.s2",
+            "u_calc.u01.t14.s3",
+            "u_calc.u01.t14.s4"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u02",
+      "module_id": "u_calc.u02",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 2,
+      "name_zh": "第 2 章 导数与微分",
+      "core_literacy_goals_zh": [
+        "打通导数定义、几何切线、瞬时变化率与一阶线性微分逼近的等价视角；实现多重复合、隐函数、对数求导、参数方程二阶导与莱布尼茨高阶导的零误差符号运算"
+      ],
+      "prereq_units": [
+        "u_calc.u01"
+      ],
+      "successor_units": [
+        "u_calc.u03",
+        "u_calc.u04",
+        "u_calc.u05",
+        "u_calc.u06",
+        "u_calc.u07",
+        "u_calc.u09",
+        "u_calc.u11"
+      ],
+      "core_problem_models_zh": [
+        "导数定义增量配比与抽象函数求导、多层复合链式法则、隐函数一/二阶导、幂指函数对数求导、参数方程 $\\frac{d^2y}{dx^2}=\\frac{d(y'_x)/dt}{x'(t)}$、莱布尼茨高阶导、相关变化率与数三边际弹性"
+      ],
+      "misconception_alerts": [
+        "uc_diff_vs_cont_converse",
+        "uc_deriv_def_h_scale_err",
+        "uc_one_sided_lim_sign",
+        "coefficient_dropped",
+        "uc_deriv_func_lim_converse",
+        "uc_discontinuity_type_err",
+        "trig_function_swap",
+        "uc_quotient_rule_sign_denom"
+      ],
+      "mandatory_experiments": [
+        "对比 $y=|x|$、$y=x^{2/3}$ 与 $y=x^2\\sin(1/x)$ 的局部放大线性化失败机制"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u02.t01.s1",
+          "u_calc.u02.t01.s2",
+          "u_calc.u02.t01.s3",
+          "u_calc.u02.t02.s1",
+          "u_calc.u02.t02.s2",
+          "u_calc.u02.t03.s1",
+          "u_calc.u02.t03.s2",
+          "u_calc.u02.t04.s1",
+          "u_calc.u02.t04.s2",
+          "u_calc.u02.t07.s1",
+          "u_calc.u02.t07.s2",
+          "u_calc.u02.t08.s2",
+          "u_calc.u02.t09.s1",
+          "u_calc.u02.t09.s2",
+          "u_calc.u02.t10.s1",
+          "u_calc.u02.t10.s2"
+        ],
+        "B": [
+          "u_calc.u02.t02.s3",
+          "u_calc.u02.t03.s3",
+          "u_calc.u02.t04.s3",
+          "u_calc.u02.t05.s1",
+          "u_calc.u02.t05.s2",
+          "u_calc.u02.t06.s1",
+          "u_calc.u02.t06.s2",
+          "u_calc.u02.t06.s3",
+          "u_calc.u02.t07.s3",
+          "u_calc.u02.t07.s4",
+          "u_calc.u02.t08.s1",
+          "u_calc.u02.t08.s3",
+          "u_calc.u02.t09.s3",
+          "u_calc.u02.t11.s1",
+          "u_calc.u02.t11.s2",
+          "u_calc.u02.t11.s3"
+        ],
+        "C": [
+          "u_calc.u02.t01.s4",
+          "u_calc.u02.t04.s4",
+          "u_calc.u02.t05.s3",
+          "u_calc.u02.t06.s4",
+          "u_calc.u02.t09.s4",
+          "u_calc.u02.t10.s3"
+        ]
+      },
+      "recommended_hours": 4.6667,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u02.t01",
+          "title_zh": "导数定义、左右导数与导数增量配比",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u02.t02",
+          "title_zh": "可导必连续反例辨析与切线法线方程",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u02.t03",
+          "title_zh": "基本初等函数导数表与四则求导法则",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u02.t04",
+          "title_zh": "复合函数链式求导法则与多层复合",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u02.t05",
+          "title_zh": "反函数一阶与二阶求导法则",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u02.t06",
+          "title_zh": "高阶导数递推规律与莱布尼茨公式",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u02.t07",
+          "title_zh": "隐函数一阶与二阶求导",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u02.t08",
+          "title_zh": "对数求导法与幂指函数求导",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u02.t09",
+          "title_zh": "参数方程一阶与二阶求导",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u02.t10",
+          "title_zh": "微分概念、一阶微分形式不变性与线性近似",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u02.t11",
+          "title_zh": "相关变化率与经济边际弹性分析",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u02.t01",
+          "unit_id": "u_calc.u02",
+          "title_zh": "导数定义、左右导数与导数增量配比",
+          "textbook_section": "§2.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t01.s1",
+            "u_calc.u02.t01.s2",
+            "u_calc.u02.t01.s3",
+            "u_calc.u02.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u02.t02",
+          "unit_id": "u_calc.u02",
+          "title_zh": "可导必连续反例辨析与切线法线方程",
+          "textbook_section": "§2.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t02.s1",
+            "u_calc.u02.t02.s2",
+            "u_calc.u02.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u02.t03",
+          "unit_id": "u_calc.u02",
+          "title_zh": "基本初等函数导数表与四则求导法则",
+          "textbook_section": "§2.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t03.s1",
+            "u_calc.u02.t03.s2",
+            "u_calc.u02.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u02.t04",
+          "unit_id": "u_calc.u02",
+          "title_zh": "复合函数链式求导法则与多层复合",
+          "textbook_section": "§2.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t04.s1",
+            "u_calc.u02.t04.s2",
+            "u_calc.u02.t04.s3",
+            "u_calc.u02.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u02.t05",
+          "unit_id": "u_calc.u02",
+          "title_zh": "反函数一阶与二阶求导法则",
+          "textbook_section": "§2.2",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t05.s1",
+            "u_calc.u02.t05.s2",
+            "u_calc.u02.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u02.t06",
+          "unit_id": "u_calc.u02",
+          "title_zh": "高阶导数递推规律与莱布尼茨公式",
+          "textbook_section": "§2.3",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t06.s1",
+            "u_calc.u02.t06.s2",
+            "u_calc.u02.t06.s3",
+            "u_calc.u02.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u02.t07",
+          "unit_id": "u_calc.u02",
+          "title_zh": "隐函数一阶与二阶求导",
+          "textbook_section": "§2.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t07.s1",
+            "u_calc.u02.t07.s2",
+            "u_calc.u02.t07.s3",
+            "u_calc.u02.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u02.t08",
+          "unit_id": "u_calc.u02",
+          "title_zh": "对数求导法与幂指函数求导",
+          "textbook_section": "§2.4",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t08.s1",
+            "u_calc.u02.t08.s2",
+            "u_calc.u02.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u02.t09",
+          "unit_id": "u_calc.u02",
+          "title_zh": "参数方程一阶与二阶求导",
+          "textbook_section": "§2.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t09.s1",
+            "u_calc.u02.t09.s2",
+            "u_calc.u02.t09.s3",
+            "u_calc.u02.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u02.t10",
+          "unit_id": "u_calc.u02",
+          "title_zh": "微分概念、一阶微分形式不变性与线性近似",
+          "textbook_section": "§2.5",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k7"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t10.s1",
+            "u_calc.u02.t10.s2",
+            "u_calc.u02.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u02.t11",
+          "unit_id": "u_calc.u02",
+          "title_zh": "相关变化率与经济边际弹性分析",
+          "textbook_section": "§2.4/§2.5",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m3.k7"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u02.t11.s1",
+            "u_calc.u02.t11.s2",
+            "u_calc.u02.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u03",
+      "module_id": "u_calc.u03",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 3,
+      "name_zh": "第 3 章 微分中值定理与导数的应用",
+      "core_literacy_goals_zh": [
+        "建立“由局部导数反推整体性质”的中值证明体系；掌握洛必达严格前置核验与泰勒多项式上下同阶逼近两大极限核武器；完成从单调极值到凹凸拐点、渐近线与曲率的函数全貌刻画"
+      ],
+      "prereq_units": [
+        "u_calc.u01",
+        "u_calc.u02"
+      ],
+      "successor_units": [
+        "u_calc.u04",
+        "u_calc.u05",
+        "u_calc.u06",
+        "u_calc.u09",
+        "u_calc.u12"
+      ],
+      "core_problem_models_zh": [
+        "微分方程还原法构造罗尔辅助函数、拉格朗日/柯西双中值证明、洛必达前检验与五类变型未定式、6 大麦克劳林展开上下同阶求极限与高阶导、导数证不等式、完整函数作图与曲率圆计算"
+      ],
+      "misconception_alerts": [
+        "uc_fermat_boundary_non_diff",
+        "uc_diff_vs_cont_converse",
+        "uc_ineq_mono_endpt_sign",
+        "uc_ivt_rolle_endpt_miss",
+        "chain_rule_missing_inner",
+        "uc_quotient_rule_sign_denom",
+        "uc_cauchy_mvt_g_prime_zero",
+        "uc_limit_arith_exist_req"
+      ],
+      "mandatory_experiments": [
+        "离线 Kit v2 `ucalc_taylor_approx_v1`（动态切换泰勒阶数 $n=1..7$ 直观对比多项式逼近区间与加减相消阶数损失）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u03.t01.s1",
+          "u_calc.u03.t01.s2",
+          "u_calc.u03.t02.s1",
+          "u_calc.u03.t02.s2",
+          "u_calc.u03.t02.s3",
+          "u_calc.u03.t03.s1",
+          "u_calc.u03.t03.s2",
+          "u_calc.u03.t05.s1",
+          "u_calc.u03.t05.s2",
+          "u_calc.u03.t05.s3",
+          "u_calc.u03.t06.s1",
+          "u_calc.u03.t06.s2",
+          "u_calc.u03.t07.s1",
+          "u_calc.u03.t07.s2",
+          "u_calc.u03.t08.s1",
+          "u_calc.u03.t08.s2",
+          "u_calc.u03.t10.s1",
+          "u_calc.u03.t10.s2",
+          "u_calc.u03.t11.s1",
+          "u_calc.u03.t11.s2",
+          "u_calc.u03.t12.s1",
+          "u_calc.u03.t12.s2"
+        ],
+        "B": [
+          "u_calc.u03.t01.s3",
+          "u_calc.u03.t03.s3",
+          "u_calc.u03.t04.s1",
+          "u_calc.u03.t05.s4",
+          "u_calc.u03.t06.s3",
+          "u_calc.u03.t07.s3",
+          "u_calc.u03.t08.s3",
+          "u_calc.u03.t08.s4",
+          "u_calc.u03.t09.s1",
+          "u_calc.u03.t10.s3",
+          "u_calc.u03.t11.s3",
+          "u_calc.u03.t11.s4",
+          "u_calc.u03.t12.s3",
+          "u_calc.u03.t13.s1"
+        ],
+        "C": [
+          "u_calc.u03.t02.s4",
+          "u_calc.u03.t03.s4",
+          "u_calc.u03.t04.s2",
+          "u_calc.u03.t04.s3",
+          "u_calc.u03.t07.s4",
+          "u_calc.u03.t09.s2",
+          "u_calc.u03.t09.s3",
+          "u_calc.u03.t13.s2",
+          "u_calc.u03.t13.s3"
+        ]
+      },
+      "recommended_hours": 5.6667,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u03.t01",
+          "title_zh": "费马引理与罗尔定理及其几何条件核验",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u03.t02",
+          "title_zh": "罗尔辅助函数还原法构造与方程根存在性",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u03.t03",
+          "title_zh": "拉格朗日中值定理与有限增量不等式",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u03.t04",
+          "title_zh": "柯西中值定理与双中值证明技巧",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u03.t05",
+          "title_zh": "洛必达法则【$0/0, \\infty/\\infty$】前提检验与失效陷阱",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u03.t06",
+          "title_zh": "其他五类未定式【$0\\cdot\\infty, \\infty-\\infty, 0^0, 1^\\infty, \\infty^0$】转化求解",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u03.t07",
+          "title_zh": "泰勒公式【佩亚诺余项与拉格朗日余项】",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u03.t08",
+          "title_zh": "常见麦克劳林展开表与上下同阶极限求法",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u03.t09",
+          "title_zh": "泰勒展开用于高阶导数计算与不等式证明",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u03.t10",
+          "title_zh": "函数单调性判别与导数证不等式",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u03.t11",
+          "title_zh": "极值第一/二充分条件与闭区间最值建模",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u03.t12",
+          "title_zh": "曲线凹凸性、拐点与三类渐近线完整作图",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u03.t13",
+          "title_zh": "弧微分、曲率、曲率半径与曲率圆",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u03.t01",
+          "unit_id": "u_calc.u03",
+          "title_zh": "费马引理与罗尔定理及其几何条件核验",
+          "textbook_section": "§3.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t01.s1",
+            "u_calc.u03.t01.s2",
+            "u_calc.u03.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t02",
+          "unit_id": "u_calc.u03",
+          "title_zh": "罗尔辅助函数还原法构造与方程根存在性",
+          "textbook_section": "§3.1",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t02.s1",
+            "u_calc.u03.t02.s2",
+            "u_calc.u03.t02.s3",
+            "u_calc.u03.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t03",
+          "unit_id": "u_calc.u03",
+          "title_zh": "拉格朗日中值定理与有限增量不等式",
+          "textbook_section": "§3.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t03.s1",
+            "u_calc.u03.t03.s2",
+            "u_calc.u03.t03.s3",
+            "u_calc.u03.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t04",
+          "unit_id": "u_calc.u03",
+          "title_zh": "柯西中值定理与双中值证明技巧",
+          "textbook_section": "§3.1",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t04.s1",
+            "u_calc.u03.t04.s2",
+            "u_calc.u03.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t05",
+          "unit_id": "u_calc.u03",
+          "title_zh": "洛必达法则【$0/0, \\infty/\\infty$】前提检验与失效陷阱",
+          "textbook_section": "§3.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t05.s1",
+            "u_calc.u03.t05.s2",
+            "u_calc.u03.t05.s3",
+            "u_calc.u03.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t06",
+          "unit_id": "u_calc.u03",
+          "title_zh": "其他五类未定式【$0\\cdot\\infty, \\infty-\\infty, 0^0, 1^\\infty, \\infty^0$】转化求解",
+          "textbook_section": "§3.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t06.s1",
+            "u_calc.u03.t06.s2",
+            "u_calc.u03.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t07",
+          "unit_id": "u_calc.u03",
+          "title_zh": "泰勒公式【佩亚诺余项与拉格朗日余项】",
+          "textbook_section": "§3.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t07.s1",
+            "u_calc.u03.t07.s2",
+            "u_calc.u03.t07.s3",
+            "u_calc.u03.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t08",
+          "unit_id": "u_calc.u03",
+          "title_zh": "常见麦克劳林展开表与上下同阶极限求法",
+          "textbook_section": "§3.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t08.s1",
+            "u_calc.u03.t08.s2",
+            "u_calc.u03.t08.s3",
+            "u_calc.u03.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t09",
+          "unit_id": "u_calc.u03",
+          "title_zh": "泰勒展开用于高阶导数计算与不等式证明",
+          "textbook_section": "§3.3",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t09.s1",
+            "u_calc.u03.t09.s2",
+            "u_calc.u03.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t10",
+          "unit_id": "u_calc.u03",
+          "title_zh": "函数单调性判别与导数证不等式",
+          "textbook_section": "§3.4",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t10.s1",
+            "u_calc.u03.t10.s2",
+            "u_calc.u03.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t11",
+          "unit_id": "u_calc.u03",
+          "title_zh": "极值第一/二充分条件与闭区间最值建模",
+          "textbook_section": "§3.5",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t11.s1",
+            "u_calc.u03.t11.s2",
+            "u_calc.u03.t11.s3",
+            "u_calc.u03.t11.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t12",
+          "unit_id": "u_calc.u03",
+          "title_zh": "曲线凹凸性、拐点与三类渐近线完整作图",
+          "textbook_section": "§3.4/§3.6",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m4.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u03.t12.s1",
+            "u_calc.u03.t12.s2",
+            "u_calc.u03.t12.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u03.t13",
+          "unit_id": "u_calc.u03",
+          "title_zh": "弧微分、曲率、曲率半径与曲率圆",
+          "textbook_section": "§3.7",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u03.t13.s1",
+            "u_calc.u03.t13.s2",
+            "u_calc.u03.t13.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u04",
+      "module_id": "u_calc.u04",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 4,
+      "name_zh": "第 4 章 不定积分",
+      "core_literacy_goals_zh": [
+        "建立“识别被积结构 → 匹配凑微/二换/分部/有理拆项路径 → 必带 $+C$ 与 $\\ln\\lvert x\\rvert$ → 求导逆向自证”的闭环积分计算肌肉记忆"
+      ],
+      "prereq_units": [
+        "u_calc.u01",
+        "u_calc.u02",
+        "u_calc.u03"
+      ],
+      "successor_units": [
+        "u_calc.u05",
+        "u_calc.u07",
+        "u_calc.u12"
+      ],
+      "core_problem_models_zh": [
+        "基本积分表直接变形、凑微分线性/三角/对数缩放、三角代换（$\\sqrt{a^2-x^2}, \\sqrt{a^2+x^2}, \\sqrt{x^2-a^2}$）直角三角形回代、根式与倒代换、分部积分“反对幂指三”/表格法/循环解方程/递推、有理函数长除与重因式/不可约二次式拆项、三角有理式万能代换"
+      ],
+      "misconception_alerts": [
+        "uc_indef_const_c_missing",
+        "uc_discontinuity_type_err",
+        "coefficient_dropped",
+        "uc_diff_invariance_misuse",
+        "uc_antideriv_abs_ln_miss",
+        "uc_integral_table_arctan_ln",
+        "trig_function_swap",
+        "chain_rule_missing_inner"
+      ],
+      "mandatory_experiments": [
+        "建立“积分结构决策树”卡片 + 每道结果执行 SymPy `diff(F, x) - f == 0` 强制逆向验算习惯"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u04.t01.s1",
+          "u_calc.u04.t01.s2",
+          "u_calc.u04.t02.s1",
+          "u_calc.u04.t02.s2",
+          "u_calc.u04.t03.s1",
+          "u_calc.u04.t03.s2",
+          "u_calc.u04.t03.s3",
+          "u_calc.u04.t05.s1",
+          "u_calc.u04.t05.s2",
+          "u_calc.u04.t07.s1",
+          "u_calc.u04.t07.s2",
+          "u_calc.u04.t09.s1",
+          "u_calc.u04.t09.s2"
+        ],
+        "B": [
+          "u_calc.u04.t01.s3",
+          "u_calc.u04.t02.s3",
+          "u_calc.u04.t03.s4",
+          "u_calc.u04.t04.s1",
+          "u_calc.u04.t04.s2",
+          "u_calc.u04.t04.s3",
+          "u_calc.u04.t05.s3",
+          "u_calc.u04.t05.s4",
+          "u_calc.u04.t06.s1",
+          "u_calc.u04.t06.s2",
+          "u_calc.u04.t07.s3",
+          "u_calc.u04.t07.s4",
+          "u_calc.u04.t08.s1",
+          "u_calc.u04.t08.s2",
+          "u_calc.u04.t09.s3",
+          "u_calc.u04.t10.s1",
+          "u_calc.u04.t10.s3"
+        ],
+        "C": [
+          "u_calc.u04.t06.s3",
+          "u_calc.u04.t08.s3",
+          "u_calc.u04.t09.s4",
+          "u_calc.u04.t10.s2"
+        ]
+      },
+      "recommended_hours": 4.3333,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u04.t01",
+          "title_zh": "原函数存在定理与不定积分 $+C$ 几何族",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u04.t02",
+          "title_zh": "基本积分表与线性性质直接积分",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u04.t03",
+          "title_zh": "第一类换元法【凑微分基础与线性缩放】",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u04.t04",
+          "title_zh": "凑微分进阶：三角幂次与分式对数型配凑",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u04.t05",
+          "title_zh": "第二类换元法：三角代换去根号与回代",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u04.t06",
+          "title_zh": "第二类换元法：根式代换与倒代换",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u04.t07",
+          "title_zh": "分部积分法【反对幂指三选 $u$ 与表格法】",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u04.t08",
+          "title_zh": "循环分部积分与降幂递推公式",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u04.t09",
+          "title_zh": "有理函数长除降次与部分分式拆解积分",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u04.t10",
+          "title_zh": "三角有理式万能代换、简单无理式与求导逆验策略",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u04.t01",
+          "unit_id": "u_calc.u04",
+          "title_zh": "原函数存在定理与不定积分 $+C$ 几何族",
+          "textbook_section": "§4.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m5.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u04.t01.s1",
+            "u_calc.u04.t01.s2",
+            "u_calc.u04.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u04.t02",
+          "unit_id": "u_calc.u04",
+          "title_zh": "基本积分表与线性性质直接积分",
+          "textbook_section": "§4.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m5.k7",
+            "u_calc.m5.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u04.t02.s1",
+            "u_calc.u04.t02.s2",
+            "u_calc.u04.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u04.t03",
+          "unit_id": "u_calc.u04",
+          "title_zh": "第一类换元法【凑微分基础与线性缩放】",
+          "textbook_section": "§4.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m5.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u04.t03.s1",
+            "u_calc.u04.t03.s2",
+            "u_calc.u04.t03.s3",
+            "u_calc.u04.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u04.t04",
+          "unit_id": "u_calc.u04",
+          "title_zh": "凑微分进阶：三角幂次与分式对数型配凑",
+          "textbook_section": "§4.2",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m5.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u04.t04.s1",
+            "u_calc.u04.t04.s2",
+            "u_calc.u04.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u04.t05",
+          "unit_id": "u_calc.u04",
+          "title_zh": "第二类换元法：三角代换去根号与回代",
+          "textbook_section": "§4.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m5.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u04.t05.s1",
+            "u_calc.u04.t05.s2",
+            "u_calc.u04.t05.s3",
+            "u_calc.u04.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u04.t06",
+          "unit_id": "u_calc.u04",
+          "title_zh": "第二类换元法：根式代换与倒代换",
+          "textbook_section": "§4.2",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m5.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u04.t06.s1",
+            "u_calc.u04.t06.s2",
+            "u_calc.u04.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u04.t07",
+          "unit_id": "u_calc.u04",
+          "title_zh": "分部积分法【反对幂指三选 $u$ 与表格法】",
+          "textbook_section": "§4.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m5.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u04.t07.s1",
+            "u_calc.u04.t07.s2",
+            "u_calc.u04.t07.s3",
+            "u_calc.u04.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u04.t08",
+          "unit_id": "u_calc.u04",
+          "title_zh": "循环分部积分与降幂递推公式",
+          "textbook_section": "§4.3",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m5.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u04.t08.s1",
+            "u_calc.u04.t08.s2",
+            "u_calc.u04.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u04.t09",
+          "unit_id": "u_calc.u04",
+          "title_zh": "有理函数长除降次与部分分式拆解积分",
+          "textbook_section": "§4.4",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m5.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u04.t09.s1",
+            "u_calc.u04.t09.s2",
+            "u_calc.u04.t09.s3",
+            "u_calc.u04.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u04.t10",
+          "unit_id": "u_calc.u04",
+          "title_zh": "三角有理式万能代换、简单无理式与求导逆验策略",
+          "textbook_section": "§4.4/§4.5",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m5.k6",
+            "u_calc.m5.k7"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u04.t10.s1",
+            "u_calc.u04.t10.s2",
+            "u_calc.u04.t10.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u05",
+      "module_id": "u_calc.u05",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 5,
+      "name_zh": "第 5 章 定积分",
+      "core_literacy_goals_zh": [
+        "透彻理解定积分“分割-近似-求和-取极限”的黎曼和本质；精通变上限积分求导（含外变量 $x$ 提取）、换元必换限、对称性/区间再现/华里士点火公式，以及两类反常积分（尤其内部瑕点拆分）的精确计算与审敛判别"
+      ],
+      "prereq_units": [
+        "u_calc.u01",
+        "u_calc.u02",
+        "u_calc.u03",
+        "u_calc.u04"
+      ],
+      "successor_units": [
+        "u_calc.u06",
+        "u_calc.u07",
+        "u_calc.u10",
+        "u_calc.u12"
+      ],
+      "core_problem_models_zh": [
+        "黎曼和式极限还原定积分、积分中值不等式、变上限积分链式求导与洛必达/微分方程联用、换元换限与定积分分部、区间再现 $\\int_a^b f(x)dx=\\int_a^b f(a+b-x)dx$、华里士点火公式、两类反常积分与 $p$-比较审敛法"
+      ],
+      "misconception_alerts": [
+        "uc_riemann_sum_dx_range",
+        "uc_defint_signed_area_mix",
+        "uc_limit_arith_exist_req",
+        "coefficient_dropped",
+        "uc_defint_mvt_cont_miss",
+        "uc_discontinuity_type_err",
+        "uc_squeeze_mono_bound_miss",
+        "integral_bounds_not_updated"
+      ],
+      "mandatory_experiments": [
+        "离线 Kit v2 `ucalc_riemann_rev_3d_v1`（左侧黎曼矩形和动态细分 $n\\to\\infty$ 逼近真实面积，对比代数面积正负抵消）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u05.t01.s1",
+          "u_calc.u05.t01.s2",
+          "u_calc.u05.t02.s1",
+          "u_calc.u05.t02.s2",
+          "u_calc.u05.t04.s1",
+          "u_calc.u05.t04.s2",
+          "u_calc.u05.t04.s3",
+          "u_calc.u05.t05.s1",
+          "u_calc.u05.t06.s1",
+          "u_calc.u05.t06.s2",
+          "u_calc.u05.t07.s1",
+          "u_calc.u05.t08.s1",
+          "u_calc.u05.t08.s2",
+          "u_calc.u05.t10.s1",
+          "u_calc.u05.t10.s2",
+          "u_calc.u05.t10.s3",
+          "u_calc.u05.t11.s1"
+        ],
+        "B": [
+          "u_calc.u05.t01.s3",
+          "u_calc.u05.t02.s3",
+          "u_calc.u05.t03.s1",
+          "u_calc.u05.t03.s2",
+          "u_calc.u05.t04.s4",
+          "u_calc.u05.t05.s3",
+          "u_calc.u05.t06.s3",
+          "u_calc.u05.t06.s4",
+          "u_calc.u05.t07.s2",
+          "u_calc.u05.t08.s3",
+          "u_calc.u05.t08.s4",
+          "u_calc.u05.t09.s1",
+          "u_calc.u05.t09.s2",
+          "u_calc.u05.t09.s3",
+          "u_calc.u05.t10.s4",
+          "u_calc.u05.t11.s2"
+        ],
+        "C": [
+          "u_calc.u05.t01.s4",
+          "u_calc.u05.t03.s3",
+          "u_calc.u05.t05.s2",
+          "u_calc.u05.t07.s3",
+          "u_calc.u05.t11.s3"
+        ]
+      },
+      "recommended_hours": 4.7833,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u05.t01",
+          "title_zh": "定积分黎曼和定义、可积条件与和式极限",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u05.t02",
+          "title_zh": "定积分线性性、区间可加性与保号估值",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u05.t03",
+          "title_zh": "积分中值定理与积分不等式证明",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u05.t04",
+          "title_zh": "微积分基本定理与变上限积分求导",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u05.t05",
+          "title_zh": "被积函数含外变量 $x$ 的变限积分与牛顿-莱布尼茨公式",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u05.t06",
+          "title_zh": "定积分换元法【同步换限与非单调警惕】",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u05.t07",
+          "title_zh": "定积分分部积分法与递推恒等式",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u05.t08",
+          "title_zh": "对称区间奇偶性、周期性与区间再现公式",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u05.t09",
+          "title_zh": "华里士【Wallis】点火公式与三角对称简化",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u05.t10",
+          "title_zh": "无穷限反常积分与无界瑕积分【含内部瑕点拆分】",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u05.t11",
+          "title_zh": "反常积分审敛法【$p$ 判别/比较/极限】与 $\\Gamma$ 函数",
+          "est_minutes": 26,
+          "tier": "A"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u05.t01",
+          "unit_id": "u_calc.u05",
+          "title_zh": "定积分黎曼和定义、可积条件与和式极限",
+          "textbook_section": "§5.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t01.s1",
+            "u_calc.u05.t01.s2",
+            "u_calc.u05.t01.s3",
+            "u_calc.u05.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u05.t02",
+          "unit_id": "u_calc.u05",
+          "title_zh": "定积分线性性、区间可加性与保号估值",
+          "textbook_section": "§5.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t02.s1",
+            "u_calc.u05.t02.s2",
+            "u_calc.u05.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u05.t03",
+          "unit_id": "u_calc.u05",
+          "title_zh": "积分中值定理与积分不等式证明",
+          "textbook_section": "§5.1",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t03.s1",
+            "u_calc.u05.t03.s2",
+            "u_calc.u05.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u05.t04",
+          "unit_id": "u_calc.u05",
+          "title_zh": "微积分基本定理与变上限积分求导",
+          "textbook_section": "§5.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t04.s1",
+            "u_calc.u05.t04.s2",
+            "u_calc.u05.t04.s3",
+            "u_calc.u05.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u05.t05",
+          "unit_id": "u_calc.u05",
+          "title_zh": "被积函数含外变量 $x$ 的变限积分与牛顿-莱布尼茨公式",
+          "textbook_section": "§5.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t05.s1",
+            "u_calc.u05.t05.s2",
+            "u_calc.u05.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u05.t06",
+          "unit_id": "u_calc.u05",
+          "title_zh": "定积分换元法【同步换限与非单调警惕】",
+          "textbook_section": "§5.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t06.s1",
+            "u_calc.u05.t06.s2",
+            "u_calc.u05.t06.s3",
+            "u_calc.u05.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u05.t07",
+          "unit_id": "u_calc.u05",
+          "title_zh": "定积分分部积分法与递推恒等式",
+          "textbook_section": "§5.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t07.s1",
+            "u_calc.u05.t07.s2",
+            "u_calc.u05.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u05.t08",
+          "unit_id": "u_calc.u05",
+          "title_zh": "对称区间奇偶性、周期性与区间再现公式",
+          "textbook_section": "§5.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t08.s1",
+            "u_calc.u05.t08.s2",
+            "u_calc.u05.t08.s3",
+            "u_calc.u05.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u05.t09",
+          "unit_id": "u_calc.u05",
+          "title_zh": "华里士【Wallis】点火公式与三角对称简化",
+          "textbook_section": "§5.3",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t09.s1",
+            "u_calc.u05.t09.s2",
+            "u_calc.u05.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u05.t10",
+          "unit_id": "u_calc.u05",
+          "title_zh": "无穷限反常积分与无界瑕积分【含内部瑕点拆分】",
+          "textbook_section": "§5.4",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t10.s1",
+            "u_calc.u05.t10.s2",
+            "u_calc.u05.t10.s3",
+            "u_calc.u05.t10.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u05.t11",
+          "unit_id": "u_calc.u05",
+          "title_zh": "反常积分审敛法【$p$ 判别/比较/极限】与 $\\Gamma$ 函数",
+          "textbook_section": "§5.5",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u05.t11.s1",
+            "u_calc.u05.t11.s2",
+            "u_calc.u05.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u06",
+      "module_id": "u_calc.u06",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 6,
+      "name_zh": "第 6 章 定积分的应用",
+      "core_literacy_goals_zh": [
+        "内化微元法（元素法）“以直代曲、以常代变、高阶无穷小可舍”的建模灵魂；熟练完成直角/极坐标/参数几何量与变力做功、水压力、引力、质心及经济剩余的微元列式"
+      ],
+      "prereq_units": [
+        "u_calc.u02",
+        "u_calc.u03",
+        "u_calc.u05"
+      ],
+      "successor_units": [
+        "u_calc.u10",
+        "u_calc.u11"
+      ],
+      "core_problem_models_zh": [
+        "交点分段直角面积、心形线/双纽线极坐标面积、圆盘/垫圈/柱壳法绕任意直线旋转体体积、平行截面体积、三种方程弧长与旋转侧面积、锥形/球形水池抽水做功、梯形闸门水压力、细棒质点引力与平面形心、消费者与生产者剩余"
+      ],
+      "misconception_alerts": [
+        "uc_defint_signed_area_mix",
+        "uc_riemann_sum_dx_range",
+        "integral_bounds_not_updated",
+        "uc_arc_len_ds_missing_one",
+        "uc_infinitesimal_order_swap",
+        "coefficient_dropped",
+        "uc_defint_sym_wallis_err",
+        "uc_area_polar_half_r2"
+      ],
+      "mandatory_experiments": [
+        "离线 Kit v2 `ucalc_riemann_rev_3d_v1`（右侧 2.5D/3D 旋转体微元切片器，一键切换圆盘法 vs 柱壳法观察半径与厚度方向）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u06.t01.s1",
+          "u_calc.u06.t02.s1",
+          "u_calc.u06.t02.s2",
+          "u_calc.u06.t04.s1",
+          "u_calc.u06.t04.s2"
+        ],
+        "B": [
+          "u_calc.u06.t01.s2",
+          "u_calc.u06.t01.s3",
+          "u_calc.u06.t02.s3",
+          "u_calc.u06.t03.s1",
+          "u_calc.u06.t04.s3",
+          "u_calc.u06.t05.s1",
+          "u_calc.u06.t05.s2",
+          "u_calc.u06.t05.s3",
+          "u_calc.u06.t06.s1",
+          "u_calc.u06.t06.s2",
+          "u_calc.u06.t06.s3",
+          "u_calc.u06.t07.s1",
+          "u_calc.u06.t07.s2",
+          "u_calc.u06.t08.s1",
+          "u_calc.u06.t08.s3",
+          "u_calc.u06.t09.s1",
+          "u_calc.u06.t09.s2"
+        ],
+        "C": [
+          "u_calc.u06.t03.s2",
+          "u_calc.u06.t03.s3",
+          "u_calc.u06.t04.s4",
+          "u_calc.u06.t06.s4",
+          "u_calc.u06.t07.s3",
+          "u_calc.u06.t08.s2",
+          "u_calc.u06.t09.s3"
+        ]
+      },
+      "recommended_hours": 3.8333,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u06.t01",
+          "title_zh": "定积分微元法【元素法】思想与建模规范",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u06.t02",
+          "title_zh": "直角坐标平面图形面积与分段交点划分",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u06.t03",
+          "title_zh": "极坐标与参数方程围成的平面面积",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u06.t04",
+          "title_zh": "旋转体体积：圆盘法、垫圈法与绕非坐标轴旋转",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u06.t05",
+          "title_zh": "柱壳法与已知平行截面面积立体的体积",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u06.t06",
+          "title_zh": "平面曲线弧长与旋转体侧面积",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u06.t07",
+          "title_zh": "物理微元应用【一】：变力沿直线做功与抽水做功",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u06.t08",
+          "title_zh": "物理微元应用【二】：水压力、引力与平面形心质心",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u06.t09",
+          "title_zh": "经济积分应用：由边际求总函数与消费者/生产者剩余",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u06.t01",
+          "unit_id": "u_calc.u06",
+          "title_zh": "定积分微元法【元素法】思想与建模规范",
+          "textbook_section": "§6.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u06.t01.s1",
+            "u_calc.u06.t01.s2",
+            "u_calc.u06.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u06.t02",
+          "unit_id": "u_calc.u06",
+          "title_zh": "直角坐标平面图形面积与分段交点划分",
+          "textbook_section": "§6.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u06.t02.s1",
+            "u_calc.u06.t02.s2",
+            "u_calc.u06.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u06.t03",
+          "unit_id": "u_calc.u06",
+          "title_zh": "极坐标与参数方程围成的平面面积",
+          "textbook_section": "§6.2",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u06.t03.s1",
+            "u_calc.u06.t03.s2",
+            "u_calc.u06.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u06.t04",
+          "unit_id": "u_calc.u06",
+          "title_zh": "旋转体体积：圆盘法、垫圈法与绕非坐标轴旋转",
+          "textbook_section": "§6.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u06.t04.s1",
+            "u_calc.u06.t04.s2",
+            "u_calc.u06.t04.s3",
+            "u_calc.u06.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u06.t05",
+          "unit_id": "u_calc.u06",
+          "title_zh": "柱壳法与已知平行截面面积立体的体积",
+          "textbook_section": "§6.2",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u06.t05.s1",
+            "u_calc.u06.t05.s2",
+            "u_calc.u06.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u06.t06",
+          "unit_id": "u_calc.u06",
+          "title_zh": "平面曲线弧长与旋转体侧面积",
+          "textbook_section": "§6.2",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m6.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u06.t06.s1",
+            "u_calc.u06.t06.s2",
+            "u_calc.u06.t06.s3",
+            "u_calc.u06.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u06.t07",
+          "unit_id": "u_calc.u06",
+          "title_zh": "物理微元应用【一】：变力沿直线做功与抽水做功",
+          "textbook_section": "§6.3",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u06.t07.s1",
+            "u_calc.u06.t07.s2",
+            "u_calc.u06.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u06.t08",
+          "unit_id": "u_calc.u06",
+          "title_zh": "物理微元应用【二】：水压力、引力与平面形心质心",
+          "textbook_section": "§6.3",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u06.t08.s1",
+            "u_calc.u06.t08.s2",
+            "u_calc.u06.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u06.t09",
+          "unit_id": "u_calc.u06",
+          "title_zh": "经济积分应用：由边际求总函数与消费者/生产者剩余",
+          "textbook_section": "§6.3 拓展",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u06.t09.s1",
+            "u_calc.u06.t09.s2",
+            "u_calc.u06.t09.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u07",
+      "module_id": "u_calc.u07",
+      "semester_id": "sem_1",
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "order": 7,
+      "name_zh": "第 7 章 微分方程",
+      "core_literacy_goals_zh": [
+        "彻底理顺“判方程类型 → 求齐次通解（特征根优先！）→ 构造非齐次特解（重根共振因子 $x^k$）→ 初值定常数 → 代回原方程验算”的完整求解链，掌握常见高阶微分方程求解流程"
+      ],
+      "prereq_units": [
+        "u_calc.u02",
+        "u_calc.u04",
+        "u_calc.u05"
+      ],
+      "successor_units": [
+        "u_calc.u11",
+        "u_calc.u12"
+      ],
+      "core_problem_models_zh": [
+        "可分离/齐次/一阶线性/伯努利/全微分方程、三类可降阶高阶方程、二阶常系数齐次（实相异/实重根/共轭复根）与非齐次（多项式×指数、指数×三角、叠加原理）、欧拉方程变量替换 $x=e^t$、变限积分转初值 ODE、冷却/混合/几何切线/数三蛛网差分建模"
+      ],
+      "misconception_alerts": [
+        "uc_ode_superposition_err",
+        "uc_indef_const_c_missing",
+        "uc_ode_homog_only",
+        "coefficient_dropped",
+        "uc_implicit_y_prime_miss",
+        "uc_antideriv_abs_ln_miss",
+        "uc_ode_sep_singular_sol_loss",
+        "uc_ode_homog_y_over_x_err"
+      ],
+      "mandatory_experiments": [
+        "通过 SymPy 强检“最终通解代回原 ODE 左端恒等于右端 + 朗斯基行列式非零”，直观观察阻尼振动 $\\alpha<0$、无阻尼 $\\alpha=0$ 与共振 $x^k$ 放大机制"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u07.t01.s1",
+          "u_calc.u07.t01.s2",
+          "u_calc.u07.t02.s1",
+          "u_calc.u07.t03.s1",
+          "u_calc.u07.t04.s1",
+          "u_calc.u07.t04.s2",
+          "u_calc.u07.t06.s1",
+          "u_calc.u07.t06.s2",
+          "u_calc.u07.t07.s1",
+          "u_calc.u07.t07.s2",
+          "u_calc.u07.t08.s1",
+          "u_calc.u07.t08.s2",
+          "u_calc.u07.t09.s1",
+          "u_calc.u07.t09.s2",
+          "u_calc.u07.t09.s3"
+        ],
+        "B": [
+          "u_calc.u07.t01.s3",
+          "u_calc.u07.t02.s2",
+          "u_calc.u07.t02.s3",
+          "u_calc.u07.t03.s2",
+          "u_calc.u07.t04.s3",
+          "u_calc.u07.t04.s4",
+          "u_calc.u07.t05.s1",
+          "u_calc.u07.t05.s2",
+          "u_calc.u07.t06.s3",
+          "u_calc.u07.t07.s3",
+          "u_calc.u07.t08.s3",
+          "u_calc.u07.t08.s4",
+          "u_calc.u07.t09.s4",
+          "u_calc.u07.t11.s1",
+          "u_calc.u07.t11.s2",
+          "u_calc.u07.t12.s1",
+          "u_calc.u07.t12.s2"
+        ],
+        "C": [
+          "u_calc.u07.t03.s3",
+          "u_calc.u07.t05.s3",
+          "u_calc.u07.t06.s4",
+          "u_calc.u07.t10.s1",
+          "u_calc.u07.t10.s2",
+          "u_calc.u07.t10.s3",
+          "u_calc.u07.t11.s3",
+          "u_calc.u07.t12.s3"
+        ]
+      },
+      "recommended_hours": 5.1667,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u07.t01",
+          "title_zh": "微分方程阶数、通解、特解与初值问题",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u07.t02",
+          "title_zh": "可分离变量方程与奇解检验",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u07.t03",
+          "title_zh": "齐次方程【$y/x=u$】与可化为齐次的方程",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u07.t04",
+          "title_zh": "一阶线性微分方程：积分因子与常数变易法",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u07.t05",
+          "title_zh": "伯努利方程与全微分方程",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u07.t06",
+          "title_zh": "可降阶高阶微分方程【三类降阶代换】",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u07.t07",
+          "title_zh": "高阶线性微分方程解的结构与朗斯基行列式",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u07.t08",
+          "title_zh": "二阶常系数齐次方程：特征根【相异/重根/复根】",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u07.t09",
+          "title_zh": "二阶常系数非齐次方程：待定系数法",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u07.t10",
+          "title_zh": "欧拉方程与高阶常系数方程推广",
+          "est_minutes": 25,
+          "tier": "C"
+        },
+        {
+          "topic_id": "u_calc.u07.t11",
+          "title_zh": "微分方程几何、物理【冷却/混合/振动】与增长建模",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u07.t12",
+          "title_zh": "一阶常系数线性差分方程与经济动态模型",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u07.t01",
+          "unit_id": "u_calc.u07",
+          "title_zh": "微分方程阶数、通解、特解与初值问题",
+          "textbook_section": "§7.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m7.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u07.t01.s1",
+            "u_calc.u07.t01.s2",
+            "u_calc.u07.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t02",
+          "unit_id": "u_calc.u07",
+          "title_zh": "可分离变量方程与奇解检验",
+          "textbook_section": "§7.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m7.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u07.t02.s1",
+            "u_calc.u07.t02.s2",
+            "u_calc.u07.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t03",
+          "unit_id": "u_calc.u07",
+          "title_zh": "齐次方程【$y/x=u$】与可化为齐次的方程",
+          "textbook_section": "§7.3",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m7.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u07.t03.s1",
+            "u_calc.u07.t03.s2",
+            "u_calc.u07.t03.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t04",
+          "unit_id": "u_calc.u07",
+          "title_zh": "一阶线性微分方程：积分因子与常数变易法",
+          "textbook_section": "§7.4",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m7.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u07.t04.s1",
+            "u_calc.u07.t04.s2",
+            "u_calc.u07.t04.s3",
+            "u_calc.u07.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t05",
+          "unit_id": "u_calc.u07",
+          "title_zh": "伯努利方程与全微分方程",
+          "textbook_section": "§7.4/拓展",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u07.t05.s1",
+            "u_calc.u07.t05.s2",
+            "u_calc.u07.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t06",
+          "unit_id": "u_calc.u07",
+          "title_zh": "可降阶高阶微分方程【三类降阶代换】",
+          "textbook_section": "§7.5",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u07.t06.s1",
+            "u_calc.u07.t06.s2",
+            "u_calc.u07.t06.s3",
+            "u_calc.u07.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t07",
+          "unit_id": "u_calc.u07",
+          "title_zh": "高阶线性微分方程解的结构与朗斯基行列式",
+          "textbook_section": "§7.6",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m7.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u07.t07.s1",
+            "u_calc.u07.t07.s2",
+            "u_calc.u07.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t08",
+          "unit_id": "u_calc.u07",
+          "title_zh": "二阶常系数齐次方程：特征根【相异/重根/复根】",
+          "textbook_section": "§7.7",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m7.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u07.t08.s1",
+            "u_calc.u07.t08.s2",
+            "u_calc.u07.t08.s3",
+            "u_calc.u07.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t09",
+          "unit_id": "u_calc.u07",
+          "title_zh": "二阶常系数非齐次方程：待定系数法",
+          "textbook_section": "§7.8",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m7.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u07.t09.s1",
+            "u_calc.u07.t09.s2",
+            "u_calc.u07.t09.s3",
+            "u_calc.u07.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t10",
+          "unit_id": "u_calc.u07",
+          "title_zh": "欧拉方程与高阶常系数方程推广",
+          "textbook_section": "§7.9",
+          "est_minutes": 25,
+          "tier": "C",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u07.t10.s1",
+            "u_calc.u07.t10.s2",
+            "u_calc.u07.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t11",
+          "unit_id": "u_calc.u07",
+          "title_zh": "微分方程几何、物理【冷却/混合/振动】与增长建模",
+          "textbook_section": "§7.1–7.8",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m7.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u07.t11.s1",
+            "u_calc.u07.t11.s2",
+            "u_calc.u07.t11.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u07.t12",
+          "unit_id": "u_calc.u07",
+          "title_zh": "一阶常系数线性差分方程与经济动态模型",
+          "textbook_section": "Ch.7 数三拓展",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u07.t12.s1",
+            "u_calc.u07.t12.s2",
+            "u_calc.u07.t12.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u08",
+      "module_id": "u_calc.u08",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "order": 8,
+      "name_zh": "第 8 章 向量代数与空间解析几何",
+      "core_literacy_goals_zh": [
+        "熟练三维向量点积/叉积/混合积的代数运算与右手几何意义；精通空间平面与直线多形式互化、夹角距离公式，能凭标准方程秒画柱面、旋转曲面、常见二次曲面与空间曲线坐标面投影"
+      ],
+      "prereq_units": [],
+      "successor_units": [
+        "u_calc.u09",
+        "u_calc.u10",
+        "u_calc.u11"
+      ],
+      "core_problem_models_zh": [
+        "叉积三阶行列式求公共法向量与三角形面积、混合积判共面与四面体体积、平面束求过交线且满足条件的平面、一般式直线化对称式、点到平面/直线与异面直线距离、绕坐标轴旋转曲面生成、9 类二次曲面截痕识别、空间交线投影柱面"
+      ],
+      "misconception_alerts": [
+        "uc_vec_unit_dir_cos_err",
+        "uc_vec_dot_vs_cross_mix",
+        "coefficient_dropped",
+        "uc_cross_prod_sign_err",
+        "uc_mixed_prod_vol_orient",
+        "uc_plane_line_normal_dir",
+        "uc_line_general_dir_vec_err",
+        "uc_point_line_plane_dist_err"
+      ],
+      "mandatory_experiments": [
+        "截痕法对比单叶双曲面、双叶双曲面、椭圆抛物面与双曲抛物面（马鞍面）的 $z=c$ 截面演化"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u08.t02.s1",
+          "u_calc.u08.t02.s2",
+          "u_calc.u08.t03.s1",
+          "u_calc.u08.t03.s2",
+          "u_calc.u08.t03.s3",
+          "u_calc.u08.t05.s1",
+          "u_calc.u08.t05.s2",
+          "u_calc.u08.t06.s1",
+          "u_calc.u08.t06.s2",
+          "u_calc.u08.t07.s1",
+          "u_calc.u08.t07.s2",
+          "u_calc.u08.t08.s1",
+          "u_calc.u08.t08.s2"
+        ],
+        "B": [
+          "u_calc.u08.t01.s1",
+          "u_calc.u08.t01.s2",
+          "u_calc.u08.t01.s3",
+          "u_calc.u08.t02.s3",
+          "u_calc.u08.t04.s1",
+          "u_calc.u08.t04.s2",
+          "u_calc.u08.t04.s3",
+          "u_calc.u08.t05.s3",
+          "u_calc.u08.t06.s3",
+          "u_calc.u08.t07.s3",
+          "u_calc.u08.t09.s1",
+          "u_calc.u08.t09.s2",
+          "u_calc.u08.t09.s3",
+          "u_calc.u08.t10.s1",
+          "u_calc.u08.t10.s2",
+          "u_calc.u08.t10.s3"
+        ],
+        "C": [
+          "u_calc.u08.t03.s4",
+          "u_calc.u08.t05.s4",
+          "u_calc.u08.t06.s4",
+          "u_calc.u08.t07.s4",
+          "u_calc.u08.t08.s3"
+        ]
+      },
+      "recommended_hours": 4.25,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u08.t01",
+          "title_zh": "空间直角坐标系、向量的线性运算与方向余弦",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u08.t02",
+          "title_zh": "数量积【点积】、投影与垂直夹角判别",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u08.t03",
+          "title_zh": "向量积【叉积】行列式运算与面积法向量",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u08.t04",
+          "title_zh": "混合积、平行六面体体积与三向量共面判别",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u08.t05",
+          "title_zh": "空间平面方程【点法式/一般式/截距式/平面束】",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u08.t06",
+          "title_zh": "空间直线方程【对称式/参数式/一般式互化】",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u08.t07",
+          "title_zh": "平面与直线夹角、位置关系及点到平面/直线距离",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u08.t08",
+          "title_zh": "曲面方程、柱面与绕坐标轴旋转曲面构造",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u08.t09",
+          "title_zh": "常见二次曲面标准方程与截痕法识别",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u08.t10",
+          "title_zh": "空间曲线参数/一般方程与在坐标面上的投影柱面",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u08.t01",
+          "unit_id": "u_calc.u08",
+          "title_zh": "空间直角坐标系、向量的线性运算与方向余弦",
+          "textbook_section": "§8.1",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u08.t01.s1",
+            "u_calc.u08.t01.s2",
+            "u_calc.u08.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u08.t02",
+          "unit_id": "u_calc.u08",
+          "title_zh": "数量积【点积】、投影与垂直夹角判别",
+          "textbook_section": "§8.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u08.t02.s1",
+            "u_calc.u08.t02.s2",
+            "u_calc.u08.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u08.t03",
+          "unit_id": "u_calc.u08",
+          "title_zh": "向量积【叉积】行列式运算与面积法向量",
+          "textbook_section": "§8.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u08.t03.s1",
+            "u_calc.u08.t03.s2",
+            "u_calc.u08.t03.s3",
+            "u_calc.u08.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u08.t04",
+          "unit_id": "u_calc.u08",
+          "title_zh": "混合积、平行六面体体积与三向量共面判别",
+          "textbook_section": "§8.2",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u08.t04.s1",
+            "u_calc.u08.t04.s2",
+            "u_calc.u08.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u08.t05",
+          "unit_id": "u_calc.u08",
+          "title_zh": "空间平面方程【点法式/一般式/截距式/平面束】",
+          "textbook_section": "§8.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u08.t05.s1",
+            "u_calc.u08.t05.s2",
+            "u_calc.u08.t05.s3",
+            "u_calc.u08.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u08.t06",
+          "unit_id": "u_calc.u08",
+          "title_zh": "空间直线方程【对称式/参数式/一般式互化】",
+          "textbook_section": "§8.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u08.t06.s1",
+            "u_calc.u08.t06.s2",
+            "u_calc.u08.t06.s3",
+            "u_calc.u08.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u08.t07",
+          "unit_id": "u_calc.u08",
+          "title_zh": "平面与直线夹角、位置关系及点到平面/直线距离",
+          "textbook_section": "§8.3/§8.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u08.t07.s1",
+            "u_calc.u08.t07.s2",
+            "u_calc.u08.t07.s3",
+            "u_calc.u08.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u08.t08",
+          "unit_id": "u_calc.u08",
+          "title_zh": "曲面方程、柱面与绕坐标轴旋转曲面构造",
+          "textbook_section": "§8.5",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u08.t08.s1",
+            "u_calc.u08.t08.s2",
+            "u_calc.u08.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u08.t09",
+          "unit_id": "u_calc.u08",
+          "title_zh": "常见二次曲面标准方程与截痕法识别",
+          "textbook_section": "§8.5",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u08.t09.s1",
+            "u_calc.u08.t09.s2",
+            "u_calc.u08.t09.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u08.t10",
+          "unit_id": "u_calc.u08",
+          "title_zh": "空间曲线参数/一般方程与在坐标面上的投影柱面",
+          "textbook_section": "§8.6",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u08.t10.s1",
+            "u_calc.u08.t10.s2",
+            "u_calc.u08.t10.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u09",
+      "module_id": "u_calc.u09",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "order": 9,
+      "name_zh": "第 9 章 多元函数微分法及其应用",
+      "core_literacy_goals_zh": [
+        "彻底厘清多元函数“连续、偏导存在、可微、偏导连续”四者严密推导关系与经典反例；精通多元复合一/二阶链式树状图、隐函数（组）求导、梯度与方向导数及无条件/拉格朗日条件极值优化"
+      ],
+      "prereq_units": [
+        "u_calc.u01",
+        "u_calc.u02",
+        "u_calc.u03",
+        "u_calc.u08"
+      ],
+      "successor_units": [
+        "u_calc.u10",
+        "u_calc.u11"
+      ],
+      "core_problem_models_zh": [
+        "多元极限极坐标夹逼 vs 路径证伪、分段点先代后求偏导、抽象复合函数二阶偏导链式展开、隐函数组雅可比克莱默求偏导、显/隐式曲面切平面法线与曲线切线法平面、单位化方向导数与梯度、黑塞矩阵判无条件极值、拉格朗日乘数法与闭区域边界角点全局最值"
+      ],
+      "misconception_alerts": [
+        "uc_domain_comp_inv_miss",
+        "uc_multivar_limit_path",
+        "uc_limit_arith_exist_req",
+        "uc_squeeze_mono_bound_miss",
+        "uc_equiv_inf_in_sum",
+        "uc_discontinuity_type_err",
+        "uc_ivt_rolle_endpt_miss",
+        "uc_partial_exist_not_diff"
+      ],
+      "mandatory_experiments": [
+        "离线 Kit v2 `ucalc_grad_contour_v1`（交互旋转方向向量 $\\vec{l}$，对比单位向量投影与未单位化误差，直观验证 $\\nabla f$ 垂直等高线且为最速上升方向）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u09.t01.s2",
+          "u_calc.u09.t01.s3",
+          "u_calc.u09.t03.s1",
+          "u_calc.u09.t03.s2",
+          "u_calc.u09.t03.s3",
+          "u_calc.u09.t04.s1",
+          "u_calc.u09.t04.s2",
+          "u_calc.u09.t04.s3",
+          "u_calc.u09.t05.s1",
+          "u_calc.u09.t05.s2",
+          "u_calc.u09.t05.s3",
+          "u_calc.u09.t06.s3",
+          "u_calc.u09.t07.s1",
+          "u_calc.u09.t07.s2",
+          "u_calc.u09.t09.s2",
+          "u_calc.u09.t10.s1",
+          "u_calc.u09.t10.s2",
+          "u_calc.u09.t11.s1",
+          "u_calc.u09.t11.s2",
+          "u_calc.u09.t12.s1",
+          "u_calc.u09.t12.s2",
+          "u_calc.u09.t12.s3"
+        ],
+        "B": [
+          "u_calc.u09.t01.s1",
+          "u_calc.u09.t01.s4",
+          "u_calc.u09.t02.s1",
+          "u_calc.u09.t02.s2",
+          "u_calc.u09.t03.s4",
+          "u_calc.u09.t04.s4",
+          "u_calc.u09.t06.s1",
+          "u_calc.u09.t07.s3",
+          "u_calc.u09.t08.s1",
+          "u_calc.u09.t09.s1",
+          "u_calc.u09.t09.s3",
+          "u_calc.u09.t09.s4",
+          "u_calc.u09.t10.s3",
+          "u_calc.u09.t11.s3",
+          "u_calc.u09.t12.s4",
+          "u_calc.u09.t13.s3"
+        ],
+        "C": [
+          "u_calc.u09.t02.s3",
+          "u_calc.u09.t06.s2",
+          "u_calc.u09.t06.s4",
+          "u_calc.u09.t08.s2",
+          "u_calc.u09.t08.s3",
+          "u_calc.u09.t11.s4",
+          "u_calc.u09.t13.s1",
+          "u_calc.u09.t13.s2"
+        ]
+      },
+      "recommended_hours": 5.6667,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u09.t01",
+          "title_zh": "平面点集、多元函数极限与路径法证伪",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u09.t02",
+          "title_zh": "多元函数连续性与闭区域连续性质",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u09.t03",
+          "title_zh": "偏导数定义计算与高阶混合偏导交换条件",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u09.t04",
+          "title_zh": "全微分定义、可微必要/充分条件与线性逼近",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u09.t05",
+          "title_zh": "多元复合函数一阶链式求导树状图",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u09.t06",
+          "title_zh": "抽象多元复合函数二阶偏导与全微分形式不变性",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u09.t07",
+          "title_zh": "隐函数存在定理与单方程隐函数偏导",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u09.t08",
+          "title_zh": "隐函数组求导与雅可比行列式",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u09.t09",
+          "title_zh": "多元微分几何应用：空间曲线切线法平面与曲面切平面法线",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u09.t10",
+          "title_zh": "方向导数【单位化方向】与梯度 $\\nabla f$ 几何物理意义",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u09.t11",
+          "title_zh": "二元函数无条件极值与黑塞矩阵 $AC-B^2$ 判别",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u09.t12",
+          "title_zh": "拉格朗日乘数法与闭区域最大/最小值",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u09.t13",
+          "title_zh": "二元函数的泰勒公式与最小二乘法/经济优化引介",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u09.t01",
+          "unit_id": "u_calc.u09",
+          "title_zh": "平面点集、多元函数极限与路径法证伪",
+          "textbook_section": "§9.1",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m8.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u09.t01.s1",
+            "u_calc.u09.t01.s2",
+            "u_calc.u09.t01.s3",
+            "u_calc.u09.t01.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t02",
+          "unit_id": "u_calc.u09",
+          "title_zh": "多元函数连续性与闭区域连续性质",
+          "textbook_section": "§9.1",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u09.t02.s1",
+            "u_calc.u09.t02.s2",
+            "u_calc.u09.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t03",
+          "unit_id": "u_calc.u09",
+          "title_zh": "偏导数定义计算与高阶混合偏导交换条件",
+          "textbook_section": "§9.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m8.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u09.t03.s1",
+            "u_calc.u09.t03.s2",
+            "u_calc.u09.t03.s3",
+            "u_calc.u09.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t04",
+          "unit_id": "u_calc.u09",
+          "title_zh": "全微分定义、可微必要/充分条件与线性逼近",
+          "textbook_section": "§9.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m8.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u09.t04.s1",
+            "u_calc.u09.t04.s2",
+            "u_calc.u09.t04.s3",
+            "u_calc.u09.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t05",
+          "unit_id": "u_calc.u09",
+          "title_zh": "多元复合函数一阶链式求导树状图",
+          "textbook_section": "§9.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u09.t05.s1",
+            "u_calc.u09.t05.s2",
+            "u_calc.u09.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t06",
+          "unit_id": "u_calc.u09",
+          "title_zh": "抽象多元复合函数二阶偏导与全微分形式不变性",
+          "textbook_section": "§9.4",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u09.t06.s1",
+            "u_calc.u09.t06.s2",
+            "u_calc.u09.t06.s3",
+            "u_calc.u09.t06.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t07",
+          "unit_id": "u_calc.u09",
+          "title_zh": "隐函数存在定理与单方程隐函数偏导",
+          "textbook_section": "§9.5",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m8.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u09.t07.s1",
+            "u_calc.u09.t07.s2",
+            "u_calc.u09.t07.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t08",
+          "unit_id": "u_calc.u09",
+          "title_zh": "隐函数组求导与雅可比行列式",
+          "textbook_section": "§9.5",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u09.t08.s1",
+            "u_calc.u09.t08.s2",
+            "u_calc.u09.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t09",
+          "unit_id": "u_calc.u09",
+          "title_zh": "多元微分几何应用：空间曲线切线法平面与曲面切平面法线",
+          "textbook_section": "§9.6",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m8.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u09.t09.s1",
+            "u_calc.u09.t09.s2",
+            "u_calc.u09.t09.s3",
+            "u_calc.u09.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t10",
+          "unit_id": "u_calc.u09",
+          "title_zh": "方向导数【单位化方向】与梯度 $\\nabla f$ 几何物理意义",
+          "textbook_section": "§9.7",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m8.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u09.t10.s1",
+            "u_calc.u09.t10.s2",
+            "u_calc.u09.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t11",
+          "unit_id": "u_calc.u09",
+          "title_zh": "二元函数无条件极值与黑塞矩阵 $AC-B^2$ 判别",
+          "textbook_section": "§9.8",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m8.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u09.t11.s1",
+            "u_calc.u09.t11.s2",
+            "u_calc.u09.t11.s3",
+            "u_calc.u09.t11.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t12",
+          "unit_id": "u_calc.u09",
+          "title_zh": "拉格朗日乘数法与闭区域最大/最小值",
+          "textbook_section": "§9.8",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m8.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u09.t12.s1",
+            "u_calc.u09.t12.s2",
+            "u_calc.u09.t12.s3",
+            "u_calc.u09.t12.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u09.t13",
+          "unit_id": "u_calc.u09",
+          "title_zh": "二元函数的泰勒公式与最小二乘法/经济优化引介",
+          "textbook_section": "§9.9/§9.10",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u09.t13.s1",
+            "u_calc.u09.t13.s2",
+            "u_calc.u09.t13.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u10",
+      "module_id": "u_calc.u10",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "order": 10,
+      "name_zh": "第 10 章 重积分",
+      "core_literacy_goals_zh": [
+        "打通“画投影区域 → 判对称性（普通/轮换）→ 选最优坐标系并补齐雅可比（$r$, $r$, $\\rho^2\\sin\\varphi$）→ 定穿入穿出上下限 → 化累次积分”的重积分工业级解题流水线"
+      ],
+      "prereq_units": [
+        "u_calc.u05",
+        "u_calc.u06",
+        "u_calc.u08",
+        "u_calc.u09"
+      ],
+      "successor_units": [
+        "u_calc.u11"
+      ],
+      "core_problem_models_zh": [
+        "$X/Y$ 型区域转化与交换积分次序（含拆成两块区域）、奇偶与轮换对称降维、圆/偏心圆/环形域极坐标积分、一般线性/广义极坐标雅可比换元、三重积分投影法与截面法、柱面坐标（旋转抛物面/锥面/圆柱）与球面坐标（球体/偏心球/圆锥截球）、质心与转动惯量"
+      ],
+      "misconception_alerts": [
+        "uc_defint_signed_area_mix",
+        "uc_double_int_sym_region_err",
+        "integral_bounds_not_updated",
+        "uc_defint_mvt_cont_miss",
+        "uc_double_int_order_bounds",
+        "coefficient_dropped",
+        "uc_partial_var_not_fixed",
+        "uc_ibp_sign_or_uv_swap"
+      ],
+      "mandatory_experiments": [
+        "离线 Kit v2 `ucalc_double_int_polar_v1`（动态切换 $X$-型竖条/$Y$-型横条/极坐标射线扫描，实时高亮偏心圆 $r=2a\\cos\\theta$ 穿入穿出与 $r\\,dr\\,d\\theta$ 扇环面积微元）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u10.t01.s1",
+          "u_calc.u10.t01.s2",
+          "u_calc.u10.t02.s1",
+          "u_calc.u10.t02.s2",
+          "u_calc.u10.t02.s3",
+          "u_calc.u10.t03.s1",
+          "u_calc.u10.t03.s2",
+          "u_calc.u10.t03.s3",
+          "u_calc.u10.t04.s1",
+          "u_calc.u10.t04.s2",
+          "u_calc.u10.t05.s1",
+          "u_calc.u10.t05.s2",
+          "u_calc.u10.t07.s1",
+          "u_calc.u10.t07.s2",
+          "u_calc.u10.t07.s3",
+          "u_calc.u10.t08.s1",
+          "u_calc.u10.t08.s2",
+          "u_calc.u10.t09.s1",
+          "u_calc.u10.t09.s2"
+        ],
+        "B": [
+          "u_calc.u10.t01.s3",
+          "u_calc.u10.t03.s4",
+          "u_calc.u10.t04.s3",
+          "u_calc.u10.t05.s3",
+          "u_calc.u10.t05.s4",
+          "u_calc.u10.t07.s4",
+          "u_calc.u10.t08.s3",
+          "u_calc.u10.t09.s3",
+          "u_calc.u10.t10.s1",
+          "u_calc.u10.t10.s2",
+          "u_calc.u10.t10.s3"
+        ],
+        "C": [
+          "u_calc.u10.t02.s4",
+          "u_calc.u10.t06.s1",
+          "u_calc.u10.t06.s2",
+          "u_calc.u10.t06.s3",
+          "u_calc.u10.t09.s4",
+          "u_calc.u10.t10.s4"
+        ]
+      },
+      "recommended_hours": 4.3333,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u10.t01",
+          "title_zh": "二重积分定义、几何体积与线性/估值/中值性质",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u10.t02",
+          "title_zh": "直角坐标 $X$-型/$Y$-型区域化累次积分",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u10.t03",
+          "title_zh": "交换二重积分次序与分段区域拆分",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u10.t04",
+          "title_zh": "二重积分对称性【普通奇偶对称与轮换对称】",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u10.t05",
+          "title_zh": "二重积分极坐标变换【雅可比因子 $r$ 与偏心圆定限】",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u10.t06",
+          "title_zh": "二重积分一般雅可比换元与无界区域广义二重积分",
+          "est_minutes": 25,
+          "tier": "C"
+        },
+        {
+          "topic_id": "u_calc.u10.t07",
+          "title_zh": "三重积分直角坐标：先一后二【投影法】与先二后一【截面法】",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u10.t08",
+          "title_zh": "三重积分柱面坐标变换【$r\\,dr\\,d\\theta\\,dz$】",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u10.t09",
+          "title_zh": "三重积分球面坐标变换【$\\rho^2\\sin\\varphi\\,d\\rho\\,d\\varphi\\,d\\theta$】",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u10.t10",
+          "title_zh": "重积分几何物理应用：曲面面积、质量、质心、转动惯量与引力",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u10.t01",
+          "unit_id": "u_calc.u10",
+          "title_zh": "二重积分定义、几何体积与线性/估值/中值性质",
+          "textbook_section": "§10.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u10.t01.s1",
+            "u_calc.u10.t01.s2",
+            "u_calc.u10.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u10.t02",
+          "unit_id": "u_calc.u10",
+          "title_zh": "直角坐标 $X$-型/$Y$-型区域化累次积分",
+          "textbook_section": "§10.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u10.t02.s1",
+            "u_calc.u10.t02.s2",
+            "u_calc.u10.t02.s3",
+            "u_calc.u10.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u10.t03",
+          "unit_id": "u_calc.u10",
+          "title_zh": "交换二重积分次序与分段区域拆分",
+          "textbook_section": "§10.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u10.t03.s1",
+            "u_calc.u10.t03.s2",
+            "u_calc.u10.t03.s3",
+            "u_calc.u10.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u10.t04",
+          "unit_id": "u_calc.u10",
+          "title_zh": "二重积分对称性【普通奇偶对称与轮换对称】",
+          "textbook_section": "§10.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u10.t04.s1",
+            "u_calc.u10.t04.s2",
+            "u_calc.u10.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u10.t05",
+          "unit_id": "u_calc.u10",
+          "title_zh": "二重积分极坐标变换【雅可比因子 $r$ 与偏心圆定限】",
+          "textbook_section": "§10.2",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u10.t05.s1",
+            "u_calc.u10.t05.s2",
+            "u_calc.u10.t05.s3",
+            "u_calc.u10.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u10.t06",
+          "unit_id": "u_calc.u10",
+          "title_zh": "二重积分一般雅可比换元与无界区域广义二重积分",
+          "textbook_section": "§10.2",
+          "est_minutes": 25,
+          "tier": "C",
+          "kaoyan_tracks": [
+            "M1",
+            "M2",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u10.t06.s1",
+            "u_calc.u10.t06.s2",
+            "u_calc.u10.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u10.t07",
+          "unit_id": "u_calc.u10",
+          "title_zh": "三重积分直角坐标：先一后二【投影法】与先二后一【截面法】",
+          "textbook_section": "§10.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u10.t07.s1",
+            "u_calc.u10.t07.s2",
+            "u_calc.u10.t07.s3",
+            "u_calc.u10.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u10.t08",
+          "unit_id": "u_calc.u10",
+          "title_zh": "三重积分柱面坐标变换【$r\\,dr\\,d\\theta\\,dz$】",
+          "textbook_section": "§10.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u10.t08.s1",
+            "u_calc.u10.t08.s2",
+            "u_calc.u10.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u10.t09",
+          "unit_id": "u_calc.u10",
+          "title_zh": "三重积分球面坐标变换【$\\rho^2\\sin\\varphi\\,d\\rho\\,d\\varphi\\,d\\theta$】",
+          "textbook_section": "§10.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u10.t09.s1",
+            "u_calc.u10.t09.s2",
+            "u_calc.u10.t09.s3",
+            "u_calc.u10.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u10.t10",
+          "unit_id": "u_calc.u10",
+          "title_zh": "重积分几何物理应用：曲面面积、质量、质心、转动惯量与引力",
+          "textbook_section": "§10.4",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M2"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u10.t10.s1",
+            "u_calc.u10.t10.s2",
+            "u_calc.u10.t10.s3",
+            "u_calc.u10.t10.s4"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u11",
+      "module_id": "u_calc.u11",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "order": 11,
+      "name_zh": "第 11 章 曲线积分与曲面积分",
+      "core_literacy_goals_zh": [
+        "彻底厘清“第一型（无向标量微元 $ds/dS$，与方向无关）”与“第二型（有向矢量通量/做功，反转方向变号）”的本质鸿沟；打通牛顿-莱布尼茨 → 格林 → 斯托克斯 → 高斯三大场论统一定理，攻克复连通域奇点挖洞/挖球这一数一最高频压轴痛点"
+      ],
+      "prereq_units": [
+        "u_calc.u02",
+        "u_calc.u06",
+        "u_calc.u07",
+        "u_calc.u08",
+        "u_calc.u09",
+        "u_calc.u10"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "弧长/面积曲线曲面积分对称性与代入方程化简、参数化第二型曲线积分、格林公式补线与原点奇点挖小圆/小椭圆、路径无关验证与偏积分/折线法恢复势函数、第二型曲面合一投影法与两类转换、高斯公式补平面盖与原点挖小球、斯托克斯公式选最简辅助平面转化、散度与旋度场论运算"
+      ],
+      "misconception_alerts": [
+        "uc_line_int1_ds_missing",
+        "uc_line_int2_dir_sign_err",
+        "integral_bounds_not_updated",
+        "coefficient_dropped",
+        "uc_double_int_sym_region_err",
+        "uc_grad_dir_deriv_unit",
+        "uc_line_surf_orient_miss",
+        "uc_partial_var_not_fixed"
+      ],
+      "mandatory_experiments": [
+        "离线 Kit v2 `ucalc_green_gauss_hole_v1`（动态拖动原点奇点小圆半径 $\\varepsilon$，演示外逆内顺定向割线正反抵消，直观理解为何积分值与路径形状无关恒等于 $2\\pi$）"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u11.t01.s1",
+          "u_calc.u11.t01.s2",
+          "u_calc.u11.t02.s1",
+          "u_calc.u11.t02.s2",
+          "u_calc.u11.t03.s1",
+          "u_calc.u11.t03.s2",
+          "u_calc.u11.t05.s1",
+          "u_calc.u11.t05.s2",
+          "u_calc.u11.t05.s3",
+          "u_calc.u11.t06.s1",
+          "u_calc.u11.t06.s2",
+          "u_calc.u11.t07.s1",
+          "u_calc.u11.t07.s2",
+          "u_calc.u11.t07.s3",
+          "u_calc.u11.t09.s1",
+          "u_calc.u11.t09.s2"
+        ],
+        "B": [
+          "u_calc.u11.t01.s3",
+          "u_calc.u11.t02.s3",
+          "u_calc.u11.t02.s4",
+          "u_calc.u11.t03.s4",
+          "u_calc.u11.t04.s1",
+          "u_calc.u11.t06.s3",
+          "u_calc.u11.t07.s4",
+          "u_calc.u11.t08.s1",
+          "u_calc.u11.t08.s2",
+          "u_calc.u11.t10.s1",
+          "u_calc.u11.t10.s2",
+          "u_calc.u11.t11.s1"
+        ],
+        "C": [
+          "u_calc.u11.t03.s3",
+          "u_calc.u11.t04.s2",
+          "u_calc.u11.t04.s3",
+          "u_calc.u11.t05.s4",
+          "u_calc.u11.t08.s3",
+          "u_calc.u11.t09.s3",
+          "u_calc.u11.t09.s4",
+          "u_calc.u11.t10.s3",
+          "u_calc.u11.t11.s2",
+          "u_calc.u11.t11.s3"
+        ]
+      },
+      "recommended_hours": 4.85,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u11.t01",
+          "title_zh": "第一型【对弧长】曲线积分与对称性简化",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u11.t02",
+          "title_zh": "第二型【对坐标】曲线积分参数化与变力做功",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u11.t03",
+          "title_zh": "格林公式：正向边界、封闭补线与面积计算",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u11.t04",
+          "title_zh": "格林公式含奇点复连通域“挖洞”与边界定向抵消",
+          "est_minutes": 28,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u11.t05",
+          "title_zh": "平面曲线积分路径无关四等价条件与势函数恢复",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u11.t06",
+          "title_zh": "第一型【对面积】曲面积分与投影转化",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u11.t07",
+          "title_zh": "第二型【对坐标】曲面积分：定向侧与合一投影法",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u11.t08",
+          "title_zh": "两类曲面积分联系与方向余弦转化",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u11.t09",
+          "title_zh": "高斯【散度】公式：封闭曲面通量、补面与奇点挖球",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u11.t10",
+          "title_zh": "斯托克斯【旋度】公式与空间曲线积分降维",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u11.t11",
+          "title_zh": "向量场通量、散度 $\\operatorname{div}\\vec{F}$ 与旋度 $\\operatorname{rot}\\vec{F}$ 综合应用",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u11.t01",
+          "unit_id": "u_calc.u11",
+          "title_zh": "第一型【对弧长】曲线积分与对称性简化",
+          "textbook_section": "§11.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u11.t01.s1",
+            "u_calc.u11.t01.s2",
+            "u_calc.u11.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u11.t02",
+          "unit_id": "u_calc.u11",
+          "title_zh": "第二型【对坐标】曲线积分参数化与变力做功",
+          "textbook_section": "§11.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u11.t02.s1",
+            "u_calc.u11.t02.s2",
+            "u_calc.u11.t02.s3",
+            "u_calc.u11.t02.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u11.t03",
+          "unit_id": "u_calc.u11",
+          "title_zh": "格林公式：正向边界、封闭补线与面积计算",
+          "textbook_section": "§11.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u11.t03.s1",
+            "u_calc.u11.t03.s2",
+            "u_calc.u11.t03.s3",
+            "u_calc.u11.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u11.t04",
+          "unit_id": "u_calc.u11",
+          "title_zh": "格林公式含奇点复连通域“挖洞”与边界定向抵消",
+          "textbook_section": "§11.3",
+          "est_minutes": 28,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u11.t04.s1",
+            "u_calc.u11.t04.s2",
+            "u_calc.u11.t04.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u11.t05",
+          "unit_id": "u_calc.u11",
+          "title_zh": "平面曲线积分路径无关四等价条件与势函数恢复",
+          "textbook_section": "§11.3",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u11.t05.s1",
+            "u_calc.u11.t05.s2",
+            "u_calc.u11.t05.s3",
+            "u_calc.u11.t05.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u11.t06",
+          "unit_id": "u_calc.u11",
+          "title_zh": "第一型【对面积】曲面积分与投影转化",
+          "textbook_section": "§11.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u11.t06.s1",
+            "u_calc.u11.t06.s2",
+            "u_calc.u11.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u11.t07",
+          "unit_id": "u_calc.u11",
+          "title_zh": "第二型【对坐标】曲面积分：定向侧与合一投影法",
+          "textbook_section": "§11.5",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u11.t07.s1",
+            "u_calc.u11.t07.s2",
+            "u_calc.u11.t07.s3",
+            "u_calc.u11.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u11.t08",
+          "unit_id": "u_calc.u11",
+          "title_zh": "两类曲面积分联系与方向余弦转化",
+          "textbook_section": "§11.5",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u11.t08.s1",
+            "u_calc.u11.t08.s2",
+            "u_calc.u11.t08.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u11.t09",
+          "unit_id": "u_calc.u11",
+          "title_zh": "高斯【散度】公式：封闭曲面通量、补面与奇点挖球",
+          "textbook_section": "§11.6",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u11.t09.s1",
+            "u_calc.u11.t09.s2",
+            "u_calc.u11.t09.s3",
+            "u_calc.u11.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u11.t10",
+          "unit_id": "u_calc.u11",
+          "title_zh": "斯托克斯【旋度】公式与空间曲线积分降维",
+          "textbook_section": "§11.7",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m9.k6"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u11.t10.s1",
+            "u_calc.u11.t10.s2",
+            "u_calc.u11.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u11.t11",
+          "unit_id": "u_calc.u11",
+          "title_zh": "向量场通量、散度 $\\operatorname{div}\\vec{F}$ 与旋度 $\\operatorname{rot}\\vec{F}$ 综合应用",
+          "textbook_section": "§11.6/§11.7",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u11.t11.s1",
+            "u_calc.u11.t11.s2",
+            "u_calc.u11.t11.s3"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_id": "u_calc.u12",
+      "module_id": "u_calc.u12",
+      "semester_id": "sem_2",
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "order": 12,
+      "name_zh": "第 12 章 无穷级数",
+      "core_literacy_goals_zh": [
+        "建立离散无穷求和的严格敛散性判别体系（破解“通项趋零即收敛”的顽固直觉误区）；精通幂级数收敛域（含缺项与端点逐检）与逐项求导/积分求分析性质及和函数；深入掌握傅里叶级数、狄利克雷收敛定理与奇偶延拓"
+      ],
+      "prereq_units": [
+        "u_calc.u01",
+        "u_calc.u03",
+        "u_calc.u04",
+        "u_calc.u05",
+        "u_calc.u07"
+      ],
+      "successor_units": [],
+      "core_problem_models_zh": [
+        "部分和裂项与几何级数、正项级数比较/极限比较/$p$-标尺/比值/根值/积分判别树、交错莱布尼茨与绝对/条件收敛、含缺项/偏移中心幂级数收敛域（必检两端点）、先求导/先积分还原幂级数和函数（定常数 + $x=0$ 补定义）、利用五大标准展开间接展幂级数与求数项级数和、周期 $2\\pi$ 与 $2l$ 傅里叶系数计算、奇偶延拓与狄利克雷定点求值"
+      ],
+      "misconception_alerts": [
+        "uc_series_nth_test_rev",
+        "uc_series_tail_ops_err",
+        "uc_limit_arith_exist_req",
+        "uc_partial_frac_deg_err",
+        "uc_seq_subseq_conv_err",
+        "uc_important_lim_form",
+        "uc_equiv_inf_in_sum",
+        "uc_pos_series_comp_dir_err"
+      ],
+      "mandatory_experiments": [
+        "利用泰勒多项式误差图对照幂级数收敛半径（如 $\\frac{1}{1+x^2}$ 在 $|x|<1$ 内收敛而在 $x=\\pm 1$ 发散的复平面奇点直觉）及方波傅里叶前 $N$ 项吉布斯现象示意图"
+      ],
+      "kc_tiers": {
+        "A": [
+          "u_calc.u12.t01.s1",
+          "u_calc.u12.t01.s2",
+          "u_calc.u12.t02.s1",
+          "u_calc.u12.t02.s2",
+          "u_calc.u12.t03.s1",
+          "u_calc.u12.t03.s2",
+          "u_calc.u12.t03.s3",
+          "u_calc.u12.t04.s1",
+          "u_calc.u12.t04.s2",
+          "u_calc.u12.t05.s1",
+          "u_calc.u12.t05.s2",
+          "u_calc.u12.t06.s1",
+          "u_calc.u12.t07.s1",
+          "u_calc.u12.t07.s2",
+          "u_calc.u12.t07.s3",
+          "u_calc.u12.t08.s1",
+          "u_calc.u12.t08.s2",
+          "u_calc.u12.t09.s1",
+          "u_calc.u12.t09.s2"
+        ],
+        "B": [
+          "u_calc.u12.t01.s3",
+          "u_calc.u12.t02.s3",
+          "u_calc.u12.t03.s4",
+          "u_calc.u12.t04.s3",
+          "u_calc.u12.t06.s2",
+          "u_calc.u12.t06.s3",
+          "u_calc.u12.t07.s4",
+          "u_calc.u12.t08.s3",
+          "u_calc.u12.t09.s3",
+          "u_calc.u12.t09.s4",
+          "u_calc.u12.t10.s1",
+          "u_calc.u12.t11.s1",
+          "u_calc.u12.t11.s2",
+          "u_calc.u12.t11.s3",
+          "u_calc.u12.t12.s1"
+        ],
+        "C": [
+          "u_calc.u12.t04.s4",
+          "u_calc.u12.t05.s3",
+          "u_calc.u12.t08.s4",
+          "u_calc.u12.t10.s2",
+          "u_calc.u12.t10.s3",
+          "u_calc.u12.t11.s4",
+          "u_calc.u12.t12.s2",
+          "u_calc.u12.t12.s3"
+        ]
+      },
+      "recommended_hours": 5.1667,
+      "lesson_splits": [
+        {
+          "topic_id": "u_calc.u12.t01",
+          "title_zh": "常数项级数部分和定义、几何/调和级数与性质",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u12.t02",
+          "title_zh": "级数收敛必要条件【$\\lim u_n=0$ 非充分反例库】",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u12.t03",
+          "title_zh": "正项级数比较审敛法、极限形式与 $p$-级数标尺",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u12.t04",
+          "title_zh": "正项级数比值、根值与积分审敛法【含 $\\rho=1$ 失效处置】",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u12.t05",
+          "title_zh": "交错级数莱布尼茨判别法与余项估计",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u12.t06",
+          "title_zh": "绝对收敛、条件收敛与黎曼重排直觉",
+          "est_minutes": 25,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u12.t07",
+          "title_zh": "幂级数阿贝尔定理、收敛半径与含端点收敛域",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u12.t08",
+          "title_zh": "幂级数逐项求导/积分求分析性质与和函数",
+          "est_minutes": 28,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u12.t09",
+          "title_zh": "函数展开成幂级数【直接法/间接法与收敛域标定】",
+          "est_minutes": 26,
+          "tier": "A"
+        },
+        {
+          "topic_id": "u_calc.u12.t10",
+          "title_zh": "幂级数用于近似计算、数项级数求和与 ODE 幂级数解",
+          "est_minutes": 25,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u12.t11",
+          "title_zh": "傅里叶级数、三角正交系与狄利克雷收敛定理",
+          "est_minutes": 26,
+          "tier": "B"
+        },
+        {
+          "topic_id": "u_calc.u12.t12",
+          "title_zh": "正弦/余弦级数奇偶延拓与一般周期 $2l$ 傅里叶展开",
+          "est_minutes": 25,
+          "tier": "B"
+        }
+      ],
+      "unit_exit_criteria": {
+        "tier_a_mastery": 1.0,
+        "tier_b_mastery": 0.75,
+        "unit_checkpoint_pass_rate": 0.85
+      },
+      "topics": [
+        {
+          "topic_id": "u_calc.u12.t01",
+          "unit_id": "u_calc.u12",
+          "title_zh": "常数项级数部分和定义、几何/调和级数与性质",
+          "textbook_section": "§12.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m10.k1"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u12.t01.s1",
+            "u_calc.u12.t01.s2",
+            "u_calc.u12.t01.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t02",
+          "unit_id": "u_calc.u12",
+          "title_zh": "级数收敛必要条件【$\\lim u_n=0$ 非充分反例库】",
+          "textbook_section": "§12.1",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m10.k2"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u12.t02.s1",
+            "u_calc.u12.t02.s2",
+            "u_calc.u12.t02.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t03",
+          "unit_id": "u_calc.u12",
+          "title_zh": "正项级数比较审敛法、极限形式与 $p$-级数标尺",
+          "textbook_section": "§12.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m10.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u12.t03.s1",
+            "u_calc.u12.t03.s2",
+            "u_calc.u12.t03.s3",
+            "u_calc.u12.t03.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t04",
+          "unit_id": "u_calc.u12",
+          "title_zh": "正项级数比值、根值与积分审敛法【含 $\\rho=1$ 失效处置】",
+          "textbook_section": "§12.2",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m10.k3"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u12.t04.s1",
+            "u_calc.u12.t04.s2",
+            "u_calc.u12.t04.s3",
+            "u_calc.u12.t04.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t05",
+          "unit_id": "u_calc.u12",
+          "title_zh": "交错级数莱布尼茨判别法与余项估计",
+          "textbook_section": "§12.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m10.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u12.t05.s1",
+            "u_calc.u12.t05.s2",
+            "u_calc.u12.t05.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t06",
+          "unit_id": "u_calc.u12",
+          "title_zh": "绝对收敛、条件收敛与黎曼重排直觉",
+          "textbook_section": "§12.2",
+          "est_minutes": 25,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m10.k4"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u12.t06.s1",
+            "u_calc.u12.t06.s2",
+            "u_calc.u12.t06.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t07",
+          "unit_id": "u_calc.u12",
+          "title_zh": "幂级数阿贝尔定理、收敛半径与含端点收敛域",
+          "textbook_section": "§12.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m10.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u12.t07.s1",
+            "u_calc.u12.t07.s2",
+            "u_calc.u12.t07.s3",
+            "u_calc.u12.t07.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t08",
+          "unit_id": "u_calc.u12",
+          "title_zh": "幂级数逐项求导/积分求分析性质与和函数",
+          "textbook_section": "§12.3",
+          "est_minutes": 28,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m10.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u12.t08.s1",
+            "u_calc.u12.t08.s2",
+            "u_calc.u12.t08.s3",
+            "u_calc.u12.t08.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t09",
+          "unit_id": "u_calc.u12",
+          "title_zh": "函数展开成幂级数【直接法/间接法与收敛域标定】",
+          "textbook_section": "§12.4",
+          "est_minutes": 26,
+          "tier": "A",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [
+            "u_calc.m10.k5"
+          ],
+          "sub_kc_ids": [
+            "u_calc.u12.t09.s1",
+            "u_calc.u12.t09.s2",
+            "u_calc.u12.t09.s3",
+            "u_calc.u12.t09.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t10",
+          "unit_id": "u_calc.u12",
+          "title_zh": "幂级数用于近似计算、数项级数求和与 ODE 幂级数解",
+          "textbook_section": "§12.5",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1",
+            "M3"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u12.t10.s1",
+            "u_calc.u12.t10.s2",
+            "u_calc.u12.t10.s3"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t11",
+          "unit_id": "u_calc.u12",
+          "title_zh": "傅里叶级数、三角正交系与狄利克雷收敛定理",
+          "textbook_section": "§12.7",
+          "est_minutes": 26,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u12.t11.s1",
+            "u_calc.u12.t11.s2",
+            "u_calc.u12.t11.s3",
+            "u_calc.u12.t11.s4"
+          ]
+        },
+        {
+          "topic_id": "u_calc.u12.t12",
+          "unit_id": "u_calc.u12",
+          "title_zh": "正弦/余弦级数奇偶延拓与一般周期 $2l$ 傅里叶展开",
+          "textbook_section": "§12.7/§12.8",
+          "est_minutes": 25,
+          "tier": "B",
+          "kaoyan_tracks": [
+            "M1"
+          ],
+          "legacy_v1_kc_ids": [],
+          "sub_kc_ids": [
+            "u_calc.u12.t12.s1",
+            "u_calc.u12.t12.s2",
+            "u_calc.u12.t12.s3"
+          ]
+        }
+      ]
+    }
+  ]
+}

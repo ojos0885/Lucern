@@ -1,0 +1,1374 @@
+{
+  "unit_id": "h_math.u02",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_math.u02.t01.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t01",
+      "name_zh": "函数集合对应定义（非空数集、唯一对应）与垂线图像检验",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_func_same_dom_only_rule",
+        "hm_set_rep_var_confused",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u02.t01.vertical_line_test"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t01.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t01",
+      "name_zh": "区间表示法与利用三要素（定义域+对应关系）判定同一函数",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_func_same_dom_only_rule",
+        "domain_boundary_omitted",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":0.5},
+        "scene_id": "h_math.u02.t01.vertical_line_test"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t01.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t01",
+      "name_zh": "常见初等函数值域基本求法（配方法、分离常数法、换元法）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t01.s2",
+        "h_math.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "domain_boundary_omitted",
+        "hm_ineq_endpt_eq_err",
+        "hm_func_same_dom_only_rule"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":0.75},
+        "scene_id": "h_math.u02.t01.vertical_line_test"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t02.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t02",
+      "name_zh": "具体函数定义域三大硬约束（分母 $\\neq 0$、偶次根 $\\ge 0$、$0^0$ 无意义）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t01.s1",
+        "h_math.u01.t03.s2",
+        "j_math.u07.t07.s2",
+        "j_math.u07.t08.s2",
+        "j_math.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u02.t02.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t07.s2",
+          "legacy_v1_hint": "j_math.m2.k3, j_math.m2.k4, j_math.m1.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "分式分母非零约分与算术平方根被开方数非负"
+        },
+        {
+          "source_kc_id": "h_math.u02.t02.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t08.s2",
+          "legacy_v1_hint": "j_math.m2.k3, j_math.m2.k4, j_math.m1.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "分式分母非零约分与算术平方根被开方数非负"
+        },
+        {
+          "source_kc_id": "h_math.u02.t02.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u04.t01.s1",
+          "legacy_v1_hint": "j_math.m2.k3, j_math.m2.k4, j_math.m1.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "分式分母非零约分与算术平方根被开方数非负"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k1"
+      ],
+      "misconception_codes": [
+        "domain_boundary_omitted",
+        "hm_ineq_endpt_eq_err",
+        "hm_func_same_dom_only_rule"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u02.t02.domain_clipping"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t02.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t02",
+      "name_zh": "复合根式分式函数定义域联立求解与规范区间写法",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t02.s1",
+        "h_math.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k1"
+      ],
+      "misconception_codes": [
+        "domain_boundary_omitted",
+        "hm_ineq_endpt_eq_err",
+        "hm_frac_ineq_cross_mul"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":-2.0},
+        "scene_id": "h_math.u02.t02.domain_clipping"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t02.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t02",
+      "name_zh": "求函数解析式三大通法：换元法（标新元范围）、待定系数与方程组法",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t02.s2",
+        "h_math.u01.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "domain_boundary_omitted",
+        "formula_misapplied",
+        "hm_func_same_dom_only_rule"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":-1.75},
+        "scene_id": "h_math.u02.t02.domain_clipping"
+      },
+      "template_quality": "generic"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t03.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t03",
+      "name_zh": "分段函数本质是一个函数及定义域/值域各段并集认识",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_piecewise_branch_err",
+        "domain_boundary_omitted",
+        "hm_func_same_dom_only_rule"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u02.t03.piecewise_junction"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t03.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t03",
+      "name_zh": "嵌套分段求值 $f(f(x_0))$ 与已知函数值反求自变量（逐段回验区间）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k2"
+      ],
+      "misconception_codes": [
+        "hm_piecewise_branch_err",
+        "domain_boundary_omitted",
+        "hm_abs_neg_branch_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"k":0.0},
+        "scene_id": "h_math.u02.t03.piecewise_junction"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t03.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t03",
+      "name_zh": "分段函数解不等式及在 $\\mathbb{R}$ 上整体单调的衔接点高低检验",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t03.s2",
+        "h_math.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k2"
+      ],
+      "misconception_codes": [
+        "hm_piecewise_branch_err",
+        "hm_ineq_endpt_eq_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"k":0.5},
+        "scene_id": "h_math.u02.t03.piecewise_junction"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t04.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t04",
+      "name_zh": "区间单调性任意性本质与断开单调区间严禁用 $\\cup$ 连接",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t02.s1",
+        "j_math.u11.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u02.t04.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u11.t09.s1",
+          "legacy_v1_hint": "j_math.m4.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "二次函数解析式、开口方向与对称轴"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_monotone_interval_union",
+        "domain_boundary_omitted",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u02.t04.monotone_secant"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t04.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t04",
+      "name_zh": "定义法证明单调性四步曲（取值→作差变形→定号→下结论）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t04.s1",
+        "h_math.u01.t06.s2",
+        "j_math.u07.t06.s2",
+        "j_math.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u02.t04.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t06.s2",
+          "legacy_v1_hint": "j_math.m2.k2, j_math.m2.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "公式法与十字相乘彻底因式分解及分式约分"
+        },
+        {
+          "source_kc_id": "h_math.u02.t04.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t08.s2",
+          "legacy_v1_hint": "j_math.m2.k2, j_math.m2.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "公式法与十字相乘彻底因式分解及分式约分"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k3"
+      ],
+      "misconception_codes": [
+        "hm_monotone_interval_union",
+        "hm_frac_ineq_cross_mul",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x1":0.5},
+        "scene_id": "h_math.u02.t04.monotone_secant"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t04.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t04",
+      "name_zh": "利用函数单调性脱去抽象符号 $f$ 解不等式（勿漏定义域交集）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k3"
+      ],
+      "misconception_codes": [
+        "domain_boundary_omitted",
+        "hm_monotone_interval_union",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x1":0.75},
+        "scene_id": "h_math.u02.t04.monotone_secant"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t05.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t05",
+      "name_zh": "最大(小)值定义双条件（存在取等点 $x_0$ + 全域不等式）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_am_gm_eq_unverified",
+        "domain_boundary_omitted",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u02.t05.tick_function"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t05.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t05",
+      "name_zh": "对勾函数 $f(x)=ax+\\frac{b}{x}\\ (a,b>0)$ 极值点（单调转折点）$\\pm\\sqrt{b/a}$ 与单调最值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t05.s1",
+        "h_math.u01.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_monotone_interval_union",
+        "hm_am_gm_eq_unverified",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":0.5},
+        "scene_id": "h_math.u02.t05.tick_function"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t05.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t05",
+      "name_zh": "含参二次函数“定轴动区间”与“动轴定区间”最值分类讨论",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t05.s2",
+        "h_math.u01.t10.s2",
+        "j_math.u11.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u02.t05.s3",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u11.t11.s2",
+          "legacy_v1_hint": "j_math.m4.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "二次函数配方顶点与闭区间最值"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_quad_ineq_param_a0_miss",
+        "hm_ineq_endpt_eq_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u02.t05.moving_axis_quad"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t06.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t06",
+      "name_zh": "判奇偶第一步必验定义域关于原点对称及 $0\\notin D_f$ 反例辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k4"
+      ],
+      "misconception_codes": [
+        "hm_parity_domain_sym_miss",
+        "domain_boundary_omitted",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u02.t06.parity_symmetry"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t06.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t06",
+      "name_zh": "代数化简检验 $f(-x)=\\pm f(x)$ 与已知半侧解析式求对称侧解析式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k4"
+      ],
+      "misconception_codes": [
+        "hm_parity_domain_sym_miss",
+        "sign_inversion",
+        "hm_piecewise_branch_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":0.5},
+        "scene_id": "h_math.u02.t06.parity_symmetry"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t06.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t06",
+      "name_zh": "奇偶性与单调性联动解抽象不等式（如偶函数 $f(a)<f(b)\\Leftrightarrow \\lvert a\\rvert<\\lvert b\\rvert$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t06.s2",
+        "h_math.u02.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_parity_domain_sym_miss",
+        "hm_abs_neg_branch_drop",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":0.75},
+        "scene_id": "h_math.u02.t06.parity_symmetry"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t07.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t07",
+      "name_zh": "轴对称 $f(a+x)=f(b-x)$、中心对称 $f(a+x)+f(b-x)=2c$ 与周期式辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_sym_period_formula_swap",
+        "hm_parity_domain_sym_miss",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u02.t07.dual_sym_period"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t07.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t07",
+      "name_zh": "由 $f(x+a)=-f(x)$、$f(x+a)=1/f(x)$ 及双对称条件推导最小正周期 $T$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k5"
+      ],
+      "misconception_codes": [
+        "hm_sym_period_formula_swap",
+        "hm_parity_domain_sym_miss",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":1.0},
+        "scene_id": "h_math.u02.t07.dual_sym_period"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t07.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t07",
+      "name_zh": "周期性+奇偶性+对称性三性联动求大自变量函数值 $f(2026)$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t07.s2",
+        "h_math.u02.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_sym_period_formula_swap",
+        "hm_parity_domain_sym_miss",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":1.25},
+        "scene_id": "h_math.u02.t07.dual_sym_period"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t07.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t07",
+      "name_zh": "抽象函数赋值法（令 $x=y=0$ 或 $y=-x$）证奇偶/单调与推周期",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t07.s3",
+        "h_math.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_sym_period_formula_swap",
+        "hm_parity_domain_sym_miss",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a":1.5},
+        "scene_id": "h_math.u02.t07.dual_sym_period"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t08.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t08",
+      "name_zh": "图像平移“左加右减只换单独 $x$”与关于轴/原点/直线对称变换规则",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_func_shift_reflect_err",
+        "hm_sym_period_formula_swap",
+        "hm_parity_domain_sym_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u02.t08.abs_fold_transform"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t08.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t08",
+      "name_zh": "绝对值翻折 $\\lvert f(x)\\rvert$（下翻上）与 $f(\\lvert x\\rvert)$（留右翻左）精准作图",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k5"
+      ],
+      "misconception_codes": [
+        "hm_func_shift_reflect_err",
+        "hm_abs_neg_branch_drop",
+        "hm_parity_domain_sym_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":-1.2},
+        "scene_id": "h_math.u02.t08.abs_fold_transform"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t08.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t08",
+      "name_zh": "由解析式判别函数大致图像（定义域→奇偶→特殊点→极限趋势四步排除）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t08.s2",
+        "h_math.u02.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_func_shift_reflect_err",
+        "hm_parity_domain_sym_miss",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":-1.0},
+        "scene_id": "h_math.u02.t08.abs_fold_transform"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t09.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t09",
+      "name_zh": "抽象复合函数 $f(g(x))$ 同一对应法则括号整体等价与 $x$ 为定义域本质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k6"
+      ],
+      "misconception_codes": [
+        "hm_composite_inner_dom",
+        "domain_boundary_omitted",
+        "hm_func_same_dom_only_rule"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "h_math.u02.t09.nested_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t09.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t09",
+      "name_zh": "已知 $f(x)$ 求 $f(g(x))$ 或已知 $f(g(x))$ 求 $f(h(x))$ 定义域两步法",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m2.k6"
+      ],
+      "misconception_codes": [
+        "hm_composite_inner_dom",
+        "domain_boundary_omitted",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":-1.8},
+        "scene_id": "h_math.u02.t09.nested_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t09.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t09",
+      "name_zh": "复合函数单调性“定义域优先 + 同增异减”求单调区间与含参范围",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t09.s2",
+        "h_math.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_composite_mono_domain_miss",
+        "hm_monotone_interval_union",
+        "hm_composite_inner_dom"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":-1.6},
+        "scene_id": "h_math.u02.t09.nested_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t09.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t09",
+      "name_zh": "嵌套方程 $f(f(x))=a$ 换元分层拆解与实根个数数形判定",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t09.s3",
+        "h_math.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_composite_inner_dom",
+        "hm_piecewise_branch_err",
+        "hm_func_shift_reflect_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"x0":-1.4},
+        "scene_id": "h_math.u02.t09.nested_roots"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t10.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t10",
+      "name_zh": "幂函数 $y=x^\\alpha$ 严格形式识别（系数必为 1）与第一象限定点 $(1,1)$",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k5"
+      ],
+      "misconception_codes": [
+        "hm_power_func_quad_dom_err",
+        "domain_boundary_omitted",
+        "hm_func_same_dom_only_rule"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":true,"show_diag":false,"x_max":17},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u02.t10.power_family"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t10.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t10",
+      "name_zh": "五类基本幂函数（$\\alpha=1,2,3,\\frac{1}{2},-1$）及一般分数幂定义域/奇偶/单调",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t10.s1",
+        "h_math.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m3.k5"
+      ],
+      "misconception_codes": [
+        "hm_power_func_quad_dom_err",
+        "hm_parity_domain_sym_miss",
+        "hm_monotone_interval_union"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":true,"show_diag":false,"x_max":15},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u02.t10.power_family"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u02.t10.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u02",
+      "topic_id": "h_math.u02.t10",
+      "name_zh": "函数的应用(一)：分段计费、阶梯税率与二次/对勾利润最值建模",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u02.t03.s2",
+        "h_math.u02.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_piecewise_branch_err",
+        "domain_boundary_omitted",
+        "hm_am_gm_eq_unverified"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_exp_log_inv_v1",
+        "default_params": {"a":2.0,"show_pow":false,"show_diag":true,"x_max":5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u02.t10.power_family"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

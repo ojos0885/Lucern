@@ -1,0 +1,48 @@
+version: 1
+
+thinking_json_guard:
+  en: "Keep internal reasoning under 120 words. Output strictly valid JSON matching the requested schema."
+  zh: "将内部推理控制在120字以内，严格输出符合模式要求的合法 JSON。"
+
+tail_language_anchor:
+  en: "Respond in the user's requested language (English) and follow all constraints."
+  zh: "请严格使用中文回答，并遵守所有约束条件。"
+
+r1_checkpoint_nudge:
+  en: "Previous step exhausted the thinking budget before completing a valid action. Do not repeat deliberation; immediately emit the final tool call or concise answer now."
+  zh: "上一步思考耗时过长导致输出被截断，未完成有效操作。请勿重复推导，立即直接输出最终工具调用或简明答案。"
+
+local_repair_template:
+  en: |
+    Fix the invalid JSON below to match the schema. Return ONLY valid JSON.
+    Schema fields: {schema_skeleton}
+    Validation error: {validation_errors}
+    Broken output:
+    {broken_snippet}
+  zh: |
+    请修复下方不合法的 JSON 使其符合模式要求，仅输出合法 JSON。
+    模式字段: {schema_skeleton}
+    校验错误: {validation_errors}
+    待修复输出:
+    {broken_snippet}
+
+heavy_capabilities:
+  slide_spec:
+    max_bullets: 4
+    max_chars_per_bullet: 80
+    system_en: "Compress the slide content into a flat JSON object with 'title' and up to 4 short 'bullets'."
+    system_zh: "将幻灯片内容压缩为包含 'title' 和最多4条简短 'bullets' 的扁平 JSON。"
+  visualize:
+    max_words_html: 8
+    system_en: "Produce a single declarative visualization payload and submit it immediately via submit_visualization."
+    system_zh: "直接生成单一声明式可视化载荷，并立即调用 submit_visualization 提交。"
+  socratic_drill:
+    max_items: 3
+    system_en: "Generate concise Socratic drill items with flat fields only."
+    system_zh: "生成精简的苏格拉底引导练习题，仅使用扁平字段。"
+  matrix_v2:
+    max_cols_per_batch: 4
+    max_pages: 4
+    max_chars: 6000
+    system_en: "Extract grounded cells strictly from the given text. Use 'not_reported' when absent."
+    system_zh: "严格依据给定文本提取表格单元；原文未提及时填 'not_reported'。"

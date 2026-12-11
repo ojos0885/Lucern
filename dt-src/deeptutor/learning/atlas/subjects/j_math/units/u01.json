@@ -1,0 +1,1832 @@
+{
+  "unit_id": "j_math.u01",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_math.u01.t01.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t01",
+      "name_zh": "相反意义的量、0 的归属与有理数分类",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k1"
+      ],
+      "misconception_codes": [
+        "jm_neg_num_order",
+        "jm_numline_dist_one_side",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_neg_order"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":6.0,"a":-1,"b":-4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t01.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t01",
+      "name_zh": "数轴三要素画法与有理数大小比较",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k1"
+      ],
+      "misconception_codes": [
+        "jm_neg_num_order",
+        "jm_numline_dist_one_side",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_neg_order"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":6.0,"b":-4,"a":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t01.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t01",
+      "name_zh": "数轴上距定点定长的双向点定位",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k1"
+      ],
+      "misconception_codes": [
+        "jm_numline_dist_one_side",
+        "jm_neg_num_order",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_neg_order"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":6.0,"a":0,"b":-2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t02.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t02",
+      "name_zh": "相反数代数几何意义与多重符号化简",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k2"
+      ],
+      "misconception_codes": [
+        "sign_inversion",
+        "jm_neg_num_order",
+        "jm_abs_neg_sign_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sign_flip"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"a":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t02.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t02",
+      "name_zh": "绝对值几何定义与按符号去绝对值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k2"
+      ],
+      "misconception_codes": [
+        "jm_abs_neg_sign_drop",
+        "jm_neg_num_order",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"a":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t02.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t02",
+      "name_zh": "绝对值非负性（零和模型）与含字母去绝对值",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k2"
+      ],
+      "misconception_codes": [
+        "jm_abs_neg_sign_drop",
+        "jm_numline_dist_one_side",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":4.0,"a":-1,"b":-5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t03.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t03",
+      "name_zh": "有理数加法与减法转加相反数法则",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k3"
+      ],
+      "misconception_codes": [
+        "sign_inversion",
+        "jm_paren_minus_partial",
+        "jm_abs_neg_sign_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sign_flip"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"a":-2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t03.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t03",
+      "name_zh": "有理数加减混合与去负括号逐项变号",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k3"
+      ],
+      "misconception_codes": [
+        "jm_paren_minus_partial",
+        "sign_inversion",
+        "jm_abs_neg_sign_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sign_flip"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"a":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t03.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t03",
+      "name_zh": "拆项凑整与多重嵌套括号符号化简",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k3"
+      ],
+      "misconception_codes": [
+        "jm_paren_minus_partial",
+        "sign_inversion",
+        "jm_abs_neg_sign_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sign_flip"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-5.0,"a":1,"b":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t04.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t04",
+      "name_zh": "有理数乘除奇负偶正符号法则与倒数",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "sign_inversion",
+        "jm_frac_div_no_flip",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sign_flip"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"b":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t04.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t04",
+      "name_zh": "有理数乘除混合运算与分配律简算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_frac_div_no_flip",
+        "jm_paren_minus_partial",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sign_flip"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"b":-3,"a":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t04.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t04",
+      "name_zh": "除法无左分配律辨伪与含绝对值四则混合",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "formula_misapplied",
+        "jm_abs_neg_sign_drop",
+        "jm_frac_div_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sign_flip"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":-1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t05.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t05",
+      "name_zh": "乘方底数指数辨析与 $(-a)^n$ 对 $-a^n$ 区分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_pow_neg_base_paren",
+        "sign_inversion",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_exponent_laws"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"b":-1,"a":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t05.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t05",
+      "name_zh": "含乘方的有理数混合运算顺序执行",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_pow_neg_base_paren",
+        "jm_paren_minus_partial",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_sign_flip"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t05.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t05",
+      "name_zh": "科学记数法（大数规范表示）与近似数精确度",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_sci_notation_mantissa",
+        "jm_pow_neg_base_paren",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_neg_order"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-5.0,"a":4,"b":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t06.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t06",
+      "name_zh": "代数式规范书写与单项式系数次数辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_mono_deg_coeff_mix",
+        "sign_inversion",
+        "jm_combine_unlike_terms"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_like_terms"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":4.0,"a":-1,"b":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t06.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t06",
+      "name_zh": "多项式的项、常数项与多项式次数判定",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_poly_deg_sum_terms",
+        "jm_mono_deg_coeff_mix",
+        "jm_combine_unlike_terms"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_like_terms"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-8.0,"a":-2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t06.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t06",
+      "name_zh": "含参单项式/多项式缺项与次数反求参数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_poly_deg_sum_terms",
+        "jm_mono_deg_coeff_mix",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_like_terms"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":-4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t07.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t07",
+      "name_zh": "同类项“两相同两无关”识别准则",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t06.s2",
+        "j_math.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k7"
+      ],
+      "misconception_codes": [
+        "jm_combine_unlike_terms",
+        "jm_mono_deg_coeff_mix",
+        "jm_poly_deg_sum_terms"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_like_terms"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"a":3,"b":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t07.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t07",
+      "name_zh": "整式去括号合并同类项与化简求值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k7"
+      ],
+      "misconception_codes": [
+        "jm_combine_unlike_terms",
+        "jm_paren_minus_partial",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_like_terms"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-3.0,"a":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t07.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t07",
+      "name_zh": "与某字母取值无关及整体代入化简求值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m1.k7"
+      ],
+      "misconception_codes": [
+        "jm_paren_minus_partial",
+        "jm_combine_unlike_terms",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_like_terms"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":-3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t08.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t08",
+      "name_zh": "数轴两点距离 $\\lvert a-b\\rvert$ 几何解释与中点公式",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t02.s3",
+        "j_math.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_numline_dist_one_side",
+        "jm_abs_neg_sign_drop",
+        "jm_abs_sum_min_mid_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":4.0,"a":-1,"b":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t08.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t08",
+      "name_zh": "零点分段法化简多绝对值代数式",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_abs_neg_sign_drop",
+        "jm_paren_minus_partial",
+        "jm_abs_sum_min_mid_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-5.0,"a":0,"b":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t08.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t08",
+      "name_zh": "奇偶个绝对值之和最小值的数轴中点段法",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_abs_sum_min_mid_err",
+        "jm_numline_dist_one_side",
+        "jm_abs_neg_sign_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":-5.0,"a":1,"b":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t08.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t08",
+      "name_zh": "数轴单/双动点相遇与定值折返综合建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_numline_dist_one_side",
+        "jm_word_rate_work_unit",
+        "jm_abs_sum_min_mid_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_numline_abs_v1",
+        "default_params": {"mode":"abs","x":6.0,"a":0,"b":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t09.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t09",
+      "name_zh": "一元一次方程定义与方程解的代入检验",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k1"
+      ],
+      "misconception_codes": [
+        "jm_mono_deg_coeff_mix",
+        "jm_eq_param_coeff_zero",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t09.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t09",
+      "name_zh": "等式两条基本性质与除以含参字母禁区",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k1"
+      ],
+      "misconception_codes": [
+        "jm_eq_param_coeff_zero",
+        "jm_transposition_no_flip",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t09.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t09",
+      "name_zh": "由等式变形逆推正误辨析与等价变换",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k1"
+      ],
+      "misconception_codes": [
+        "jm_transposition_no_flip",
+        "jm_eq_param_coeff_zero",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t10.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t10",
+      "name_zh": "移项变号本质识别与同类项归类",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k2"
+      ],
+      "misconception_codes": [
+        "jm_transposition_no_flip",
+        "sign_inversion",
+        "jm_combine_unlike_terms"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t10.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t10",
+      "name_zh": "移项合并与系数化 1 解标准一元一次方程",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k2"
+      ],
+      "misconception_codes": [
+        "jm_transposition_no_flip",
+        "jm_frac_div_no_flip",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t10.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t10",
+      "name_zh": "错看符号/同解方程反求待定参数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_transposition_no_flip",
+        "sign_inversion",
+        "jm_eq_param_coeff_zero"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t11.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t11",
+      "name_zh": "含括号方程的去括号顺序与符号核验",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k2"
+      ],
+      "misconception_codes": [
+        "jm_paren_minus_partial",
+        "jm_transposition_no_flip",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t11.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t11",
+      "name_zh": "去分母解一元一次方程（整数项同乘与分子加括号）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k2"
+      ],
+      "misconception_codes": [
+        "jm_eq_clear_denom_omit_int",
+        "jm_paren_minus_partial",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t11.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t11",
+      "name_zh": "含小数分母方程的分式基本性质化整技巧",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k2"
+      ],
+      "misconception_codes": [
+        "jm_eq_clear_denom_omit_int",
+        "jm_paren_minus_partial",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t12.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t12",
+      "name_zh": "标准型 $ax=b$ 解的三情形（唯一/无解/无数解）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_eq_param_coeff_zero",
+        "jm_transposition_no_flip",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t12.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t12",
+      "name_zh": "含参一元一次方程整数解与正负解反求参数",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_eq_param_coeff_zero",
+        "jm_frac_div_no_flip",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t12.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t12",
+      "name_zh": "含绝对值一元一次方程双分支求解与验根",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t12.s1",
+        "j_math.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_abs_neg_sign_drop",
+        "jm_numline_dist_one_side",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t13.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t13",
+      "name_zh": "配套比例关系与工程“总量为 1”等量翻译",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_fraction_add_denom",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t13.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t13",
+      "name_zh": "销售折扣、进价标价利润率方程标准建模",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t13.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_paren_minus_partial",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t13.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t13",
+      "name_zh": "盈亏双商品合算与调配增减逆向建模",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t13.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_eq_clear_denom_omit_int",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t14.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t14",
+      "name_zh": "直线相遇、追及与环形跑道等量关系图解",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_transposition_no_flip",
+        "jm_numline_dist_one_side"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t14.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t14",
+      "name_zh": "顺水逆水航行与火车过桥错车方程求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t14.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_paren_minus_partial",
+        "jm_eq_clear_denom_omit_int"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t14.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t14",
+      "name_zh": "多次相遇与未指明先后位置的双解行程分类",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t14.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_numline_dist_one_side",
+        "jm_word_rate_work_unit",
+        "jm_abs_neg_sign_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t15.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t15",
+      "name_zh": "阶梯水电费/个税分段计费临界点区间判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t13.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_paren_minus_partial",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t15.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t15",
+      "name_zh": "由总费用反求阶梯用量（分段检验合理性）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t15.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_transposition_no_flip",
+        "jm_paren_minus_partial"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t15.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t15",
+      "name_zh": "电话套餐/会员卡费用相等临界点与最优决策",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t15.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_eq_param_coeff_zero",
+        "jm_transposition_no_flip"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u01.t15.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u01",
+      "topic_id": "j_math.u01.t15",
+      "name_zh": "跨月合并购票与分段优惠策略设计（综合实践）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u01.t15.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_paren_minus_partial",
+        "jm_abs_sum_min_mid_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_linear_solve"
+      },
+      "visualizer_binding": {
+        "engine": "interactive_math",
+        "template_id": null,
+        "default_params": {}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

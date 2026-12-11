@@ -1,0 +1,1397 @@
+{
+  "unit_id": "h_math.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_math.u04.t01.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t01",
+      "name_zh": "任意角正负方向、终边相同角集合表示与 $\\alpha/2$ 象限判定",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "sign_inversion",
+        "hm_radian_deg_mix_formula",
+        "hm_set_rep_var_confused"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_quadrant"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":2.0,"omega":2.0,"phi":-0.63}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t01.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t01",
+      "name_zh": "角度制与弧度制精确互化及弧度制弧长 $l=\\lvert \\alpha\\rvert R$、扇形面积 $S=\\frac{1}{2}lR$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t01.s1",
+        "j_math.u12.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u04.t01.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u12.t10.s1",
+          "legacy_v1_hint": "j_math.m6.k6",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "弧长公式与扇形面积角度制计算"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k1"
+      ],
+      "misconception_codes": [
+        "hm_radian_deg_mix_formula",
+        "formula_misapplied",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":2.25,"omega":2.0,"phi":-0.63}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t01.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t01",
+      "name_zh": "固定周长扇形面积最大值（结合基本不等式求 $\\alpha=2\\text{ rad}$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t01.s2",
+        "h_math.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_radian_deg_mix_formula",
+        "hm_am_gm_eq_unverified",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_am_gm_equality"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":1.5,"omega":3.0,"phi":-2.51},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u04.t01.radian_sector_max"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t02.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t02",
+      "name_zh": "单位圆及终边任一点 $P(x,y)$ 定义 $\\sin,\\cos,\\tan$（$r=\\sqrt{x^2+y^2}>0$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t01.s2",
+        "j_math.u14.t01.s2",
+        "j_math.u14.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u04.t02.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u14.t01.s2",
+          "legacy_v1_hint": "j_math.m7.k1, j_math.m7.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "锐角三角比定义与特殊角值"
+        },
+        {
+          "source_kc_id": "h_math.u04.t02.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u14.t02.s1",
+          "legacy_v1_hint": "j_math.m7.k1, j_math.m7.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "锐角三角比定义与特殊角值"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_quadrant_sign",
+        "hm_radian_deg_mix_formula",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_quadrant"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":2.0,"omega":2.0,"phi":2.51},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u04.t02.unit_circle_trig"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t02.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t02",
+      "name_zh": "四个象限三角函数符号“一全正、二正弦、三正切、四余弦”及终边含参求值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k1"
+      ],
+      "misconception_codes": [
+        "hm_trig_quadrant_sign",
+        "hm_abs_neg_branch_drop",
+        "hm_radian_deg_mix_formula"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_quadrant"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":2.0,"omega":2.0,"phi":-1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t02.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t02",
+      "name_zh": "已知终边落在过原点直线 $y=kx$ 上分两象限讨论求三角值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_quadrant_sign",
+        "hm_abs_neg_branch_drop",
+        "hm_even_root_abs_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_quadrant"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":1.5,"omega":3.0,"phi":1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t03.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t03",
+      "name_zh": "同角平方和与商数关系及“开方必按象限定正负”硬法则",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t02.s2",
+        "j_math.u14.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u04.t03.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u14.t03.s1",
+          "legacy_v1_hint": "j_math.m7.k3",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "锐角同角平方与商数恒等关系"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_quadrant_sign",
+        "hm_even_root_abs_drop",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_quadrant"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":2.0,"omega":2.0,"phi":1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t03.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t03",
+      "name_zh": "同角“知一求二”标准运算及齐次分式/整式（补“1”）切化弦求值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k2"
+      ],
+      "misconception_codes": [
+        "hm_trig_quadrant_sign",
+        "domain_boundary_omitted",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_quadrant"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":2.25,"omega":2.0,"phi":1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t03.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t03",
+      "name_zh": "$\\sin\\alpha\\pm\\cos\\alpha$ 与 $\\sin\\alpha\\cos\\alpha$ 知一求二（注意角区间定差号）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k2"
+      ],
+      "misconception_codes": [
+        "hm_trig_quadrant_sign",
+        "hm_even_root_abs_drop",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_quadrant"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.5,"omega":3.0,"phi":1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t04.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t04",
+      "name_zh": "诱导公式单位圆对称推导与“奇变偶不变、符号看原函数象限”原理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k3"
+      ],
+      "misconception_codes": [
+        "hm_trig_induction_sign",
+        "hm_trig_quadrant_sign",
+        "hm_radian_deg_mix_formula"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.5,"omega":2.0,"phi":1.88},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u04.t04.induction_unit_rot"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t04.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t04",
+      "name_zh": "负角化正、大角化小与含 $\\frac{k\\pi}{2}\\pm\\alpha$ 三角恒等式化简求值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t04.s1",
+        "h_math.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k3"
+      ],
+      "misconception_codes": [
+        "hm_trig_induction_sign",
+        "hm_trig_quadrant_sign",
+        "hm_radian_deg_mix_formula"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.55,"omega":2.0,"phi":1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t04.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t04",
+      "name_zh": "整体配角互补/互余诱导求值（如已知 $\\sin(\\frac{\\pi}{6}+\\alpha)$ 求 $\\cos(\\frac{\\pi}{3}-\\alpha)$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_induction_sign",
+        "hm_trig_quadrant_sign",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.55,"omega":3.0,"phi":1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t05.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t05",
+      "name_zh": "五点作图法与 $\\sin x,\\cos x,\\tan x$ 周期、值域、奇偶与渐近线对比",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t02.s1",
+        "h_math.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_tan_asymp_domain_miss",
+        "hm_monotone_interval_union",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_parity_symmetry_period"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"scale_first","A":1.0,"omega":2.0,"phi":-1.88},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u04.t05.sine_wave_five_pt"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t05.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t05",
+      "name_zh": "整体代换法求 $A\\sin(\\omega x+\\varphi)$ 与 $\\tan(\\omega x+\\varphi)$ 单调区间、对称轴与对称中心",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k7"
+      ],
+      "misconception_codes": [
+        "hm_tan_asymp_domain_miss",
+        "sign_inversion",
+        "hm_monotone_interval_union"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"scale_first","A":2.0,"omega":2.0,"phi":1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t05.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t05",
+      "name_zh": "负 $\\omega$ 先用诱导化正再求单调区间及给定闭区间解三角不等式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t05.s2",
+        "h_math.u04.t04.s2",
+        "h_math.u02.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k7"
+      ],
+      "misconception_codes": [
+        "hm_trig_induction_sign",
+        "hm_tan_asymp_domain_miss",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"scale_first","A":1.5,"omega":3.0,"phi":0.63}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t06.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t06",
+      "name_zh": "由单位圆旋转导出 $\\cos(\\alpha-\\beta)$ 及和差六公式符号口诀",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_double_angle_err",
+        "hm_trig_quadrant_sign",
+        "hm_trig_induction_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.5,"omega":2.0,"phi":-1.88},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u04.t06.cos_diff_proof"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t06.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t06",
+      "name_zh": "两角和差公式正用、逆用合并及正切变式 $\\tan\\alpha+\\tan\\beta=\\tan(\\alpha+\\beta)(1-\\tan\\alpha\\tan\\beta)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k4"
+      ],
+      "misconception_codes": [
+        "hm_trig_double_angle_err",
+        "hm_trig_quadrant_sign",
+        "hm_tan_asymp_domain_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":2.0,"omega":2.0,"phi":-1.26}
+      },
+      "template_quality": "generic"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t06.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t06",
+      "name_zh": "拆角配角求值（$\\alpha=(\\alpha+\\beta)-\\beta$）与给值求角必缩角范围定唯一解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t06.s2",
+        "h_math.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_half_angle_sign_miss",
+        "hm_trig_quadrant_sign",
+        "hm_trig_double_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.5,"omega":3.0,"phi":-2.51}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t07.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t07",
+      "name_zh": "$\\sin 2\\alpha,\\cos 2\\alpha$（三种形式）与 $\\tan 2\\alpha$ 结构特征辨识",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_double_angle_err",
+        "hm_trig_quadrant_sign",
+        "hm_trig_induction_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":1.0,"omega":2.0,"phi":-2.51}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t07.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t07",
+      "name_zh": "降幂扩角 $\\cos^2\\alpha=\\frac{1+\\cos 2\\alpha}{2}$ 与升幂缩角 $1\\pm\\cos 2\\alpha$ 标准恒等化简",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t07.s1",
+        "h_math.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k4"
+      ],
+      "misconception_codes": [
+        "hm_trig_double_angle_err",
+        "hm_trig_quadrant_sign",
+        "hm_even_root_abs_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.55,"omega":2.0,"phi":-1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t07.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t07",
+      "name_zh": "含 $\\sin^2 x,\\sin x\\cos x,\\cos^2 x$ 二次三角式降幂化一为 $A\\sin(2x+\\varphi)+B$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_double_angle_err",
+        "hm_trig_induction_sign",
+        "hm_trig_quadrant_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":1.5,"omega":3.0,"phi":0.63}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t08.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t08",
+      "name_zh": "辅助角公式 $a\\sin x+b\\cos x=\\sqrt{a^2+b^2}\\sin(x+\\varphi)$ 振幅与相角定位",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_aux_angle_err",
+        "hm_trig_quadrant_sign",
+        "hm_trig_double_angle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.5,"omega":2.0,"phi":2.51},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u04.t08.aux_angle_phasor"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t08.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t08",
+      "name_zh": "化一后锁定相位区间 $t=\\omega x+\\varphi\\in[\\alpha,\\beta]$ 结合单位圆求闭区间值域",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t08.s1",
+        "h_math.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k6"
+      ],
+      "misconception_codes": [
+        "hm_trig_aux_angle_err",
+        "hm_ineq_endpt_eq_err",
+        "hm_trig_quadrant_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"scale_first","A":2.0,"omega":2.0,"phi":2.51}
+      },
+      "template_quality": "generic"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t08.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t08",
+      "name_zh": "换元 $t=\\sin x\\pm\\cos x\\in[-\\sqrt{2},\\sqrt{2}]$ 求二次三角函数值域",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t08.s2",
+        "h_math.u04.t07.s3",
+        "h_math.u04.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k6"
+      ],
+      "misconception_codes": [
+        "hm_trig_aux_angle_err",
+        "domain_boundary_omitted",
+        "hm_quad_ineq_param_a0_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.6,"omega":3.0,"phi":1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t09.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t09",
+      "name_zh": "“先平移后伸缩”vs“先伸缩后平移”两种路径对象辨析（始终只替换单独 $x$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k5"
+      ],
+      "misconception_codes": [
+        "hm_trig_phase_shift_dir",
+        "hm_func_shift_reflect_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_phase_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"scale_first","A":0.5,"omega":2.0,"phi":1.88},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u04.t09.wave_shift_scale"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t09.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t09",
+      "name_zh": "提系数 $\\omega$ 求平移量 $\\varphi/\\omega$ 与同名化异名（$\\sin\\leftrightarrow\\cos$）最短平移",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t09.s1",
+        "h_math.u04.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m4.k5"
+      ],
+      "misconception_codes": [
+        "hm_trig_phase_shift_dir",
+        "hm_trig_induction_sign",
+        "hm_func_shift_reflect_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_phase_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"scale_first","A":2.0,"omega":2.0,"phi":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t09.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t09",
+      "name_zh": "由变换后图像对称轴/对称中心/奇偶性反求初相 $\\varphi$ 最小正值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t09.s2",
+        "h_math.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_phase_shift_dir",
+        "hm_parity_domain_sym_miss",
+        "hm_sym_period_formula_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_phase_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":1.5,"omega":3.0,"phi":-1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t10.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t10",
+      "name_zh": "由部分波形图像五点定位依次求 $A$、周期 $T\\to\\omega$ 与代最值点定 $\\varphi$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_phase_shift_dir",
+        "hm_sym_period_formula_swap",
+        "hm_trig_quadrant_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_phase_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"scale_first","A":1.5,"omega":3.0,"phi":1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t10.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t10",
+      "name_zh": "已知 $f(x)=A\\sin(\\omega x+\\varphi)$ 在给定区间单调反求 $\\omega$ 最大取值范围",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t10.s1",
+        "h_math.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_omega_bound_err",
+        "hm_ineq_endpt_eq_err",
+        "hm_trig_phase_shift_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"scale_first","A":0.5,"omega":3.0,"phi":0.63}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t10.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t10",
+      "name_zh": "已知给定开/闭区间内零点个数或极值点个数精确反求 $\\omega$ 范围",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_omega_bound_err",
+        "hm_ineq_endpt_eq_err",
+        "hm_zero_thm_endpt_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"scale_first","A":3.0,"omega":3.0,"phi":-1.26}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t10.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t10",
+      "name_zh": "三角函数多条件选填压轴（对称性+单调性+零点间距综合定参）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_omega_bound_err",
+        "hm_trig_phase_shift_dir",
+        "hm_sym_period_formula_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_phase_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"scale_first","A":3.0,"omega":3.0,"phi":2.51}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t11.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t11",
+      "name_zh": "切化弦、通分、1 的代换与二倍角综合化简陌生三角分式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t07.s2",
+        "h_math.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_double_angle_err",
+        "hm_trig_aux_angle_err",
+        "hm_trig_quadrant_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_trig_identity_simplify"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.65,"omega":3.0,"phi":1.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t11.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t11",
+      "name_zh": "几何图形中设角度为自变量构建三角函数面积/周长最值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_aux_angle_err",
+        "domain_boundary_omitted",
+        "hm_radian_deg_mix_formula"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":1.5,"omega":3.0,"phi":-1.26}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u04.t11.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u04",
+      "topic_id": "h_math.u04.t11",
+      "name_zh": "数学建模：摩天轮高度、潮汐通航时间与简谐波参数拟合求解",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t10.s1",
+        "h_math.u04.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_trig_phase_shift_dir",
+        "hm_radian_deg_mix_formula",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_phase_shift"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_trig_wave_v1",
+        "default_params": {"path":"shift_first","A":0.5,"omega":3.0,"phi":-1.88}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

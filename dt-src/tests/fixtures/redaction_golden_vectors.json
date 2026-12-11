@@ -1,0 +1,190 @@
+{
+  "marker": "[REDACTED]",
+  "vectors": [
+    {
+      "id": "G01-providers",
+      "text": "sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx sk-or-v1-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx sk-no-key-required\npublic-suffix",
+      "forbidden": [
+        "sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "sk-or-v1-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "preserve": [
+        "sk-no-key-required",
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G02-vendors",
+      "text": "AIzaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ghs_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ghr_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ghu_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx gho_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx github_pat_AAAAAAAAAAAAAAAAAAAAAA tvly-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx AKIABBBBBBBBBBBBBBBB aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.A00100020003 SCTAAAAAAAAAAAAAAAAAAAAAA\npublic-suffix",
+      "forbidden": [
+        "AIzaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "ghs_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "ghr_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "ghu_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "gho_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "github_pat_AAAAAAAAAAAAAAAAAAAAAA",
+        "tvly-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "AKIABBBBBBBBBBBBBBBB",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.A00100020003",
+        "SCTAAAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "preserve": [
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G03-internal",
+      "text": "dt_clip_AAAAAAAAAAAAAAAAAAAAAA dt_lan_AAAAAAAAAAAAAAAAAAAAAA dc_AAAAAAAAAAAAAAAAAAAAAA lxp_AAAAAAAAAAAAAAAAAAAAAA\npublic-suffix",
+      "forbidden": [
+        "dt_clip_AAAAAAAAAAAAAAAAAAAAAA",
+        "dt_lan_AAAAAAAAAAAAAAAAAAAAAA",
+        "dc_AAAAAAAAAAAAAAAAAAAAAA",
+        "lxp_AAAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "preserve": [
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G03-instance",
+      "text": "X-DeepTutor-Instance: synthetic-instance-value\npublic-suffix",
+      "forbidden": [
+        "synthetic-instance-value"
+      ],
+      "preserve": [
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G04-envelopes",
+      "text": "lucern-vault:v2:aa55bb66:AAAAAAAAAAAAAAAAAAAAAA lucern-dpapi:v1:AAAAAAAAAAAAAAAAAAAAAA enc:dpapi:v1:AAAAAAAAAAAAAAAAAAAAAA enc:local:v2:AAAAAAAAAAAAAAAAAAAAAA enc:local:v1:AAAAAAAAAAAAAAAAAAAAAA\npublic-suffix",
+      "forbidden": [
+        "lucern-vault:v2:aa55bb66:AAAAAAAAAAAAAAAAAAAAAA",
+        "lucern-dpapi:v1:AAAAAAAAAAAAAAAAAAAAAA",
+        "enc:dpapi:v1:AAAAAAAAAAAAAAAAAAAAAA",
+        "enc:local:v2:AAAAAAAAAAAAAAAAAAAAAA",
+        "enc:local:v1:AAAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "preserve": [
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G05-headers",
+      "text": "Authorization: Bearer syntheticBearerValue\nProxy-Authorization: Basic syntheticProxyValue\nx-api-key: syntheticProviderKey\nx-goog-api-key: syntheticGoogleKey\nCookie: dt_lan_token=fixtureCookie; session=fixtureSession\nSet-Cookie: fixture=fixtureResponseCookie; HttpOnly\npublic-suffix",
+      "forbidden": [
+        "syntheticBearerValue",
+        "syntheticProxyValue",
+        "syntheticProviderKey",
+        "syntheticGoogleKey",
+        "fixtureCookie",
+        "fixtureSession",
+        "fixtureResponseCookie"
+      ],
+      "preserve": [
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G05-jwt",
+      "text": "eyJaaaaaaaaaaaa.eyJbbbbbbbbbbbb.cccccccccccc\npublic-suffix",
+      "forbidden": [
+        "eyJaaaaaaaaaaaa.eyJbbbbbbbbbbbb.cccccccccccc"
+      ],
+      "preserve": [
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G05-pem",
+      "text": "-----BEGIN PRIVATE KEY-----\nSYNTHETICPEMBODY\n-----END PRIVATE KEY-----\npublic-suffix",
+      "forbidden": [
+        "SYNTHETICPEMBODY"
+      ],
+      "preserve": [
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G05-query",
+      "text": "https://clean.example/?key=sampleQueryKey&flavor=mango&sig=testSigValue\npublic-suffix",
+      "forbidden": [
+        "sampleQueryKey",
+        "testSigValue"
+      ],
+      "preserve": [
+        "flavor=mango"
+      ]
+    },
+    {
+      "id": "G05-kv",
+      "text": "{\"password\":\"sample with spaces\",\"api_token\":\"sampleToken\",\"kek_b64\":\"sampleWrapped\"}\npublic-suffix",
+      "forbidden": [
+        "sample with spaces",
+        "sampleToken",
+        "sampleWrapped"
+      ],
+      "preserve": [
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G06-webhooks",
+      "text": "https://api.day.app/syntheticBarkKey/title https://open.feishu.cn/open-apis/bot/v2/hook/syntheticFeishu https://open.larksuite.com/open-apis/bot/v2/hook/syntheticLark https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=syntheticWeCom https://sctapi.ftqq.com/syntheticServerChan.send https://oapi.dingtalk.com/robot/send?access_token=syntheticDing https://hooks.slack.com/services/T000/B000/syntheticSlack https://discord.com/api/webhooks/000/syntheticDiscord\npublic-suffix",
+      "forbidden": [
+        "syntheticBarkKey",
+        "syntheticFeishu",
+        "syntheticLark",
+        "syntheticWeCom",
+        "syntheticServerChan",
+        "syntheticDing",
+        "syntheticSlack",
+        "syntheticDiscord"
+      ],
+      "preserve": [
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G06-userinfo",
+      "text": "redis://:sampleRedisPass@cache.example/0 https://sampleSingleToken@local.example https://sampleUser:samplePwd@local.example/path\npublic-suffix",
+      "forbidden": [
+        "sampleRedisPass",
+        "sampleSingleToken",
+        "sampleUser",
+        "samplePwd"
+      ],
+      "preserve": [
+        "cache.example",
+        "local.example"
+      ]
+    },
+    {
+      "id": "G06-benign",
+      "text": "sk-no-key-required no-key backend_workers=3\npublic-suffix",
+      "forbidden": [],
+      "preserve": [
+        "sk-no-key-required",
+        "no-key",
+        "backend_workers=3",
+        "public-suffix"
+      ]
+    },
+    {
+      "id": "G05-container-values",
+      "text": "{\"api_token\": [\"nestedSecretA\", {\"token\":\"nestedSecretB\"}], \"public\": \"safe-suffix\"}",
+      "forbidden": [
+        "nestedSecretA",
+        "nestedSecretB"
+      ],
+      "preserve": [
+        "safe-suffix"
+      ]
+    }
+  ]
+}

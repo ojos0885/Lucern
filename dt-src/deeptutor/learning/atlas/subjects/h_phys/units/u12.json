@@ -1,0 +1,1085 @@
+{
+  "unit_id": "h_phys.u12",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_phys.u12.t01.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t01",
+      "name_zh": "布朗运动（固体微粒无规则运动反映液体分子热运动，非分子本身）与扩散辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_brownian_thermal_motion_err",
+        "hp_disp_vs_dist_scalar_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isotherm","t_k":240,"v_ratio":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t01.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t01",
+      "name_zh": "阿伏伽德罗常数 $N_A$ 微观估算（固体/液体球体或立方体模型 vs 气体分子间距）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t01.s1",
+        "h_phys.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_si_base_unit_mix",
+        "hp_derived_unit_decomp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isobar","t_k":270,"v_ratio":1.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t01.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t01",
+      "name_zh": "【实验#20】油膜法算纯油酸体积 $V_{\\text{纯}}=V_{\\text{一滴}}\\cdot c$、数格求面积与 $d=V_{\\text{纯}}/S$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_oil_film_pure_vol_conc",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isochore","t_k":300,"v_ratio":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t01.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t01",
+      "name_zh": "【实验#20】油酸未散开/痱子粉过多/滴数误计数致直径 $d$ 偏大偏小误差分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_oil_film_pure_vol_conc",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"adiabatic","t_k":330,"v_ratio":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t02.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t02",
+      "name_zh": "分子引斥力同时存在随 $r$ 增均减（斥力减更快）与 $r=r_0$ 合力零、势能最小",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_mol_force_pe_r0_mix",
+        "hp_brownian_thermal_motion_err",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"carnot","t_k":360,"v_ratio":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t02.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t02",
+      "name_zh": "温度是分子平均动能唯一标志与麦克斯韦“中间多两头少”高温峰值右移降矮曲线",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_mol_force_pe_r0_mix",
+        "hp_brownian_thermal_motion_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isotherm","t_k":390,"v_ratio":2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t02.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t02",
+      "name_zh": "物体内能（所有分子动能+势能总和；理想气体内能仅取决于温度 $T$ 与物质的量）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t02.s2",
+        "h_phys.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_mol_force_pe_r0_mix",
+        "hp_brownian_thermal_motion_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isobar","t_k":420,"v_ratio":2.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t03.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t03",
+      "name_zh": "气体压强微观决定两因素（分子数密度 $n$ 与分子平均动能 $T$）及开尔文温标 $T=t+273.15$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_mol_force_pe_r0_mix",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isochore","t_k":450,"v_ratio":2.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t03.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t03",
+      "name_zh": "静止/倾斜/加速玻璃管水银柱与气缸活塞受力平衡求封闭气体压强 $p$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t03.s1",
+        "h_phys.u02.t08.s3",
+        "h_phys.u03.t03.s2",
+        "j_phys.u07.t05.s1",
+        "j_phys.u07.t06.s2",
+        "j_phys.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_phys.u12.t03.s2",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u07.t05.s1",
+          "legacy_v1_hint": "j_phys.m4.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "连通器原理与大气压强托里拆利"
+        },
+        {
+          "source_kc_id": "h_phys.u12.t03.s2",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u07.t06.s2",
+          "legacy_v1_hint": "j_phys.m4.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "连通器原理与大气压强托里拆利"
+        },
+        {
+          "source_kc_id": "h_phys.u12.t03.s2",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u07.t03.s2",
+          "legacy_v1_hint": "j_phys.m4.k3",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "液体压强 $p=ρgh$ 与自由液面深度"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_gas_piston_pressure_sign",
+        "hp_incline_sin_cos_swap",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"adiabatic","t_k":480,"v_ratio":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t03.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t03",
+      "name_zh": "【实验#21】探究等温变化玻意耳定律（缓慢推拉防升温、涂润滑油防漏气、画 $p$-$1/V$ 直线）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_gas_piston_pressure_sign",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"carnot","t_k":510,"v_ratio":1.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t03.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t03",
+      "name_zh": "【实验#21】注射器胶管“死体积 $V_0$”截距修正及漏气/手握升温曲线偏折诊断",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_xt_vt_slope_area_mix",
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_gas_piston_pressure_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isotherm","t_k":240,"v_ratio":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t04.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t04",
+      "name_zh": "玻意耳/查理/盖-吕萨克三大实验定律适用条件（一定质量、理想气体、热力学温度 $T$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k4"
+      ],
+      "misconception_codes": [
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_gas_piston_pressure_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isochore","t_k":270,"v_ratio":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t04.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t04",
+      "name_zh": "理想气体状态方程 $\\frac{p_1 V_1}{T_1}=\\frac{p_2 V_2}{T_2}$ 标准两态求解（含液柱移动判断）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k4"
+      ],
+      "misconception_codes": [
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_gas_piston_pressure_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isochore","t_k":300,"v_ratio":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t04.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t04",
+      "name_zh": "U形管水银面高度差联动与玻璃管倒置水银是否溢出临界长度判定",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k4"
+      ],
+      "misconception_codes": [
+        "hp_gas_piston_pressure_sign",
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"adiabatic","t_k":330,"v_ratio":2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t05.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t05",
+      "name_zh": "$p$-$V$ 等温线（远离原点温度高）、$p$-$T$ 等容线与 $V$-$T$ 等压线斜率反比关系",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isochore","t_k":360,"v_ratio":2.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t05.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t05",
+      "name_zh": "不同气体状态图（$p$-$V \\leftrightarrow p$-$T \\leftrightarrow V$-$T$）三态循环互转与温度极值比较",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"carnot","t_k":390,"v_ratio":2.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t05.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t05",
+      "name_zh": "结合 $p$-$V$ 图上直线过程利用二次函数求气体最高温度 $T_{\\max}$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isobar","t_k":420,"v_ratio":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t06.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t06",
+      "name_zh": "变质量充气/打气/抽气/漏气问题“选整体气体为定质量研究对象”或 $pV/T$ 可加性",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_var_mass_gas_state_eq_err",
+        "hp_gas_temp_celsius_vs_kelvin"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isochore","t_k":450,"v_ratio":1.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t06.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t06",
+      "name_zh": "打气筒充气次数、抽气机残留压强等比衰减与高温热气球放气浮力计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_var_mass_gas_state_eq_err",
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_gas_piston_pressure_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"adiabatic","t_k":480,"v_ratio":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t06.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t06",
+      "name_zh": "关联双气缸（连杆活塞/大小活塞/导热隔板）受力耦合与体积约束联立方程",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t04.s3",
+        "h_phys.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_gas_piston_pressure_sign",
+        "hp_fbd_missing_force",
+        "hp_gas_temp_celsius_vs_kelvin"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"carnot","t_k":510,"v_ratio":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t06.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t06",
+      "name_zh": "带卡口挡板气缸先等压后等容两阶段转折温度判别综合设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_gas_piston_pressure_sign",
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isochore","t_k":240,"v_ratio":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t07.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t07",
+      "name_zh": "单晶体（各向异性+固定熔点）、多晶体（各向同性+固定熔点）与非晶体对比",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_brownian_thermal_motion_err",
+        "hp_mol_force_pe_r0_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isobar","t_k":270,"v_ratio":2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t07.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t07",
+      "name_zh": "液体表面张力微观成因（表面层分子稀疏显引力、趋向最小面积）与毛细升降",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_mol_force_pe_r0_mix",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"isochore","t_k":300,"v_ratio":2.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t07.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t07",
+      "name_zh": "液晶特性、饱和汽压（仅随温度升高增大，与体积无关）与相对湿度概念",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t07.s2",
+        "h_phys.u12.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_gas_temp_celsius_vs_kelvin",
+        "hp_mol_force_pe_r0_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"adiabatic","t_k":330,"v_ratio":2.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t08.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t08",
+      "name_zh": "热力学第一定律 $\\Delta U=W+Q$ 符号铁律（压缩 $W>0$、膨胀 $W<0$；吸热 $Q>0$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t02.s3",
+        "h_phys.u05.t01.s1",
+        "j_phys.u09.t02.s2",
+        "j_phys.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_phys.u12.t08.s1",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u09.t02.s2",
+          "legacy_v1_hint": "j_phys.m2.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "分子动理论与内能改变方式"
+        },
+        {
+          "source_kc_id": "h_phys.u12.t08.s1",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u09.t04.s1",
+          "legacy_v1_hint": "j_phys.m2.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "比热容概念与 $Q=cm\\Delta t$ 计算"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k4"
+      ],
+      "misconception_codes": [
+        "hp_thermo_first_law_sign",
+        "hp_brownian_thermal_motion_err",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"carnot","t_k":360,"v_ratio":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t08.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t08",
+      "name_zh": "结合 $p$-$V$ 图像面积求气体膨胀/压缩做功 $W$ 与循环净吸放热 $\\Delta U_{\\text{循环}}=0$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t08.s1",
+        "h_phys.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k4"
+      ],
+      "misconception_codes": [
+        "hp_thermo_first_law_sign",
+        "hp_xt_vt_slope_area_mix",
+        "hp_work_angle_cos_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"carnot","t_k":390,"v_ratio":1.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u12.t08.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u12",
+      "topic_id": "h_phys.u12.t08",
+      "name_zh": "热力学第二定律（克劳修斯/开尔文表述、熵增原理与第二类永动机不可能）辨析",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u12.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k4"
+      ],
+      "misconception_codes": [
+        "hp_thermo_second_law_rev_err",
+        "hp_thermo_first_law_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermo_first_law"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_thermo_pv_ideal_gas_v1",
+        "default_params": {"process":"carnot","t_k":420,"v_ratio":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,1780 @@
+{
+  "unit_id": "u_calc.u12",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_calc.u12.t01.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t01",
+      "name_zh": "常数项级数收敛定义（部分和极限 $\\lim S_n=S$）与几何级数 $\\lvert q\\rvert<1$ 求和",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u01.t02.s1",
+        "h_math.u12.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_calc.u12.t01.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u12.t06.s3",
+          "legacy_v1_hint": "h_math.m6.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "等比数列前 n 项和公式"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k1"
+      ],
+      "misconception_codes": [
+        "uc_series_nth_test_rev",
+        "uc_series_tail_ops_err",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_divergence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":10,"p":1.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t01.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t01",
+      "name_zh": "裂项相消法求部分和 $S_n$ 与级数精确和",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k1"
+      ],
+      "misconception_codes": [
+        "uc_series_tail_ops_err",
+        "uc_partial_frac_deg_err",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":2,"p":1.9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t01.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t01",
+      "name_zh": "级数线性运算、有限项增删不变性及加括号收敛逆命题反例",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k1"
+      ],
+      "misconception_codes": [
+        "uc_series_tail_ops_err",
+        "uc_seq_subseq_conv_err",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_divergence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":14,"p":1.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t02.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t02",
+      "name_zh": "必要条件 $\\lim u_n=0$ 逆否判发散与调和级数 $\\sum 1/n$ 经典反例",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k2"
+      ],
+      "misconception_codes": [
+        "uc_series_nth_test_rev",
+        "uc_series_tail_ops_err",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_divergence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":2,"p":1.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t02.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t02",
+      "name_zh": "通项检验法秒杀发散级数（含幂指/三角非零极限或振荡通项）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t02.s1",
+        "u_calc.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k2"
+      ],
+      "misconception_codes": [
+        "uc_series_nth_test_rev",
+        "uc_important_lim_form",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_divergence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":10,"p":2.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t02.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t02",
+      "name_zh": "由收敛级数 $\\sum u_n$ 反推极限 $\\lim u_n=0$ 与级数余项趋零估计",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k2"
+      ],
+      "misconception_codes": [
+        "uc_series_nth_test_rev",
+        "uc_limit_arith_exist_req",
+        "uc_equiv_inf_in_sum"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_divergence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":18,"p":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t03.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t03",
+      "name_zh": "正项级数收敛充要条件（部分和有上界）与 $p$-级数标尺（$p>1$ 收）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t02.s1",
+        "u_calc.u01.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_pos_series_comp_dir_err",
+        "uc_improper_p_test_swap",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":10,"p":0.9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t03.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t03",
+      "name_zh": "比较审敛法放缩方向纪律（“大收推小收，小散推大散”防反向失效）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k3"
+      ],
+      "misconception_codes": [
+        "uc_pos_series_comp_dir_err",
+        "uc_series_nth_test_rev",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":10,"p":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t03.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t03",
+      "name_zh": "比较审敛法极限形式联用等价无穷小/泰勒展开快速定阶判敛",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t03.s2",
+        "u_calc.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_pos_series_comp_dir_err",
+        "uc_equiv_inf_in_sum",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":4,"p":1.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t03.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t03",
+      "name_zh": "抽象正项级数已知 $\\sum a_n$ 收敛判定 $\\sum a_n^2, \\sum\\ln(1+a_n)$ 等敛散性",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_pos_series_comp_dir_err",
+        "uc_series_nth_test_rev",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":2,"p":1.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t04.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t04",
+      "name_zh": "达朗贝尔比值法（含阶乘 $n!$ / 连乘积）与柯西根值法（含 $n$ 次幂）选型",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_pos_series_ratio_eq1",
+        "uc_important_lim_form",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":10,"p":2.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t04.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t04",
+      "name_zh": "识破 $\\rho=1$ 判别法失效陷阱并切换比较法或积分审敛法",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k3"
+      ],
+      "misconception_codes": [
+        "uc_pos_series_ratio_eq1",
+        "uc_pos_series_comp_dir_err",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":3,"p":1.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t04.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t04",
+      "name_zh": "柯西积分审敛法判别 $\\sum \\frac{1}{n(\\ln n)^p}$ 含对数因子级数敛散性",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t04.s2",
+        "u_calc.u05.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k3"
+      ],
+      "misconception_codes": [
+        "uc_pos_series_ratio_eq1",
+        "uc_improper_p_test_swap",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":2,"p":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t04.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t04",
+      "name_zh": "利用级数收敛必要条件反推复杂极限（如 $\\lim\\frac{a^n}{n!}=0$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t04.s1",
+        "u_calc.u12.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_series_nth_test_rev",
+        "uc_pos_series_ratio_eq1",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_limit_exact"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":12,"p":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t05.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t05",
+      "name_zh": "莱布尼茨双条件（$u_n\\ge u_{n+1}$ 单调减且 $\\lim u_n=0$）与漏验单调发散反例",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_alt_series_abs_cond",
+        "uc_series_nth_test_rev",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"alternating","n":10,"p":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t05.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t05",
+      "name_zh": "典型交错级数收敛判定与截断余项上界 $\\lvert R_n\\rvert\\le u_{n+1}$ 误差估算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k4"
+      ],
+      "misconception_codes": [
+        "uc_alt_series_abs_cond",
+        "uc_taylor_remainder_order",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"alternating","n":10,"p":1.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t05.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t05",
+      "name_zh": "泰勒拆分为交错主项+绝对收敛/发散次项判别广义交错级数",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t05.s2",
+        "u_calc.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_alt_series_abs_cond",
+        "uc_equiv_inf_in_sum",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"alternating","n":6,"p":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t06.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t06",
+      "name_zh": "绝对收敛 $\\implies$ 收敛决策树（先测 $\\sum\\lvert u_n\\rvert$，发散再测原级数）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t04.s1",
+        "u_calc.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_alt_series_abs_cond",
+        "uc_pos_series_comp_dir_err",
+        "uc_series_nth_test_rev"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"alternating","n":2,"p":1.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t06.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t06",
+      "name_zh": "含参任意项级数（如 $\\sum\\frac{(-1)^n}{n^p}$）绝对收敛/条件收敛/发散参数分区",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k4"
+      ],
+      "misconception_codes": [
+        "uc_alt_series_abs_cond",
+        "uc_pos_series_ratio_eq1",
+        "uc_series_nth_test_rev"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"alternating","n":18,"p":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t06.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t06",
+      "name_zh": "绝对收敛与条件收敛四则运算规律及条件收敛重排改变和直觉",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_alt_series_abs_cond",
+        "uc_series_tail_ops_err",
+        "uc_series_nth_test_rev"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_series_conv"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"alternating","n":14,"p":1.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t07.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t07",
+      "name_zh": "阿贝尔定理（由已知一点收敛/发散反推收敛半径界与另一点敛散）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_power_series_endpt",
+        "uc_power_series_radius_gap",
+        "uc_pos_series_ratio_eq1"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":10,"x":1.04}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t07.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t07",
+      "name_zh": "标准幂级数与非零中心 $(x-x_0)^n$ 收敛半径 $R$ 计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t07.s1",
+        "u_calc.u12.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k5"
+      ],
+      "misconception_codes": [
+        "uc_power_series_radius_gap",
+        "uc_pos_series_ratio_eq1",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":10,"x":0.78}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t07.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t07",
+      "name_zh": "含端点完整收敛域求解（必逐一代入 $x=x_0\\pm R$ 判开闭区间）与缺项幂级数开方求 $R$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t07.s2",
+        "u_calc.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k5"
+      ],
+      "misconception_codes": [
+        "uc_power_series_endpt",
+        "uc_power_series_radius_gap",
+        "uc_alt_series_abs_cond"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":10,"x":0.52}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t07.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t07",
+      "name_zh": "广义幂级数 $\\sum a_n[\\varphi(x)]^n$ 换元求收敛域与阿贝尔第二定理端点连续",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_power_series_endpt",
+        "uc_power_series_radius_gap",
+        "uc_pos_series_ratio_eq1"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":18,"x":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t08.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t08",
+      "name_zh": "幂级数和函数连续性、逐项可导/可积（半径 $R$ 不变，端点可能收窄/扩大）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_power_series_endpt",
+        "uc_power_series_sum_const",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":10,"x":-0.26}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t08.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t08",
+      "name_zh": "“先逐项求导再积分”与“先逐项积分再求导”化归几何级数求幂级数和函数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t08.s1",
+        "u_calc.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k5"
+      ],
+      "misconception_codes": [
+        "uc_power_series_sum_const",
+        "uc_power_series_endpt",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":10,"x":0.26}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t08.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t08",
+      "name_zh": "含系数因子 $n^2, \\frac{1}{n(n+1)}$ 拆项错位与补 $x=0$ 处单独定义值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_power_series_sum_const",
+        "uc_partial_frac_deg_err",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":3,"p":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t08.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t08",
+      "name_zh": "列和函数满足的一阶/二阶常微分方程反求复杂幂级数和函数",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t08.s3",
+        "u_calc.u07.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_power_series_sum_const",
+        "uc_ode_homog_only",
+        "uc_indef_const_c_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_taylor_approx_v1",
+        "default_params": {"fn":"sin","order":1,"x0":0.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t09.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t09",
+      "name_zh": "五大标准初等函数麦克劳林级数及其精确含端点收敛域速记表",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t08.s1",
+        "u_calc.u03.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_taylor_series_interval_err",
+        "uc_power_series_endpt",
+        "uc_taylor_remainder_order"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_taylor_approx_v1",
+        "default_params": {"fn":"sin","order":2,"x0":0.88}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t09.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t09",
+      "name_zh": "间接展开法（有理分式拆项、恒等变形、求导/积分）展成 $x$ 与 $(x-x_0)$ 幂级数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t09.s1",
+        "u_calc.u04.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m10.k5"
+      ],
+      "misconception_codes": [
+        "uc_taylor_series_interval_err",
+        "uc_taylor_center_shift_err",
+        "uc_taylor_remainder_order"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_taylor_approx_v1",
+        "default_params": {"fn":"sin","order":3,"x0":-2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t09.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t09",
+      "name_zh": "对数/反三角函数先求导展几何级数再积分还原并标定收敛域",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t09.s2",
+        "u_calc.u12.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_taylor_series_interval_err",
+        "uc_power_series_sum_const",
+        "uc_taylor_remainder_order"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_taylor_approx_v1",
+        "default_params": {"fn":"ln1p","order":5,"x0":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t09.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t09",
+      "name_zh": "借唯一性定理从幂级数展开反求 $f^{(n)}(x_0)$ 高阶导数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t09.s2",
+        "u_calc.u03.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_taylor_series_interval_err",
+        "uc_taylor_remainder_order",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_taylor_approx_v1",
+        "default_params": {"fn":"sin","order":5,"x0":-2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t10.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t10",
+      "name_zh": "构造幂级数和函数并代入特值 $x=x_0$（含阿贝尔端点代入）求常数项级数和",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t08.s2",
+        "u_calc.u12.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_power_series_sum_const",
+        "uc_power_series_endpt",
+        "uc_taylor_remainder_order"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_taylor_approx_v1",
+        "default_params": {"fn":"sin","order":5,"x0":-2.13}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t10.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t10",
+      "name_zh": "幂级数逐项积分近似计算无初等原函数的定积分（如 $\\int_0^1 e^{-x^2}dx$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t09.s2",
+        "u_calc.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_taylor_series_interval_err",
+        "uc_alt_series_abs_cond",
+        "uc_taylor_remainder_order"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_taylor_approx_v1",
+        "default_params": {"fn":"sin","order":4,"x0":-2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t10.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t10",
+      "name_zh": "待定幂级数系数法求二阶变系数线性 ODE 的前若干项展开解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t08.s2",
+        "u_calc.u07.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_power_series_sum_const",
+        "uc_ode_homog_only",
+        "uc_taylor_remainder_order"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_power_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_taylor_approx_v1",
+        "default_params": {"fn":"sin","order":2,"x0":0.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t11.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t11",
+      "name_zh": "三角函数系 $\\{1,\\cos nx,\\sin nx\\}$ 在 $[-\\pi,\\pi]$ 上的正交性与欧拉-傅里叶系数推导",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_fourier_dirichlet_jump",
+        "uc_defint_sym_wallis_err",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_fourier_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":14,"x":0.9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t11.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t11",
+      "name_zh": "周期 $2\\pi$ 函数傅里叶系数 $a_0, a_n, b_n$ 计算（奇函数仅 $b_n$、偶函数仅 $a_n$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t11.s1",
+        "u_calc.u05.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_fourier_even_odd_ext_err",
+        "uc_ibp_sign_or_uv_swap",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_fourier_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":2,"x":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t11.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t11",
+      "name_zh": "狄利克雷收敛定理：连续点收敛于 $f(x)$、间断点与周期端点收敛于左右极限均值",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t11.s2",
+        "u_calc.u01.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_fourier_dirichlet_jump",
+        "uc_one_sided_lim_sign",
+        "uc_fourier_even_odd_ext_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_fourier_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":3,"p":1.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t11.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t11",
+      "name_zh": "利用傅里叶级数定点求值反算特殊数项级数和（如 $\\sum \\frac{1}{n^2}=\\frac{\\pi^2}{6}$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t11.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_fourier_dirichlet_jump",
+        "uc_series_tail_ops_err",
+        "uc_fourier_even_odd_ext_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_fourier_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":12,"x":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t12.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t12",
+      "name_zh": "$[0,\\pi]$ 上奇延拓展开为正弦级数与偶延拓展开为余弦级数（端点收敛差异）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t11.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_fourier_even_odd_ext_err",
+        "uc_fourier_dirichlet_jump",
+        "uc_defint_sym_wallis_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_fourier_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"p_series","n":4,"p":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t12.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t12",
+      "name_zh": "一般周期 $2l$ 函数在 $[-l,l]$ 与 $[0,l]$ 的傅里叶展开（角频率 $\\frac{n\\pi x}{l}$ 缩放）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_fourier_even_odd_ext_err",
+        "coefficient_dropped",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_fourier_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":3,"x":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u12.t12.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u12",
+      "topic_id": "u_calc.u12.t12",
+      "name_zh": "周期延拓后求任意区间外定点 $S(x_0)$ 的傅里叶级数和值（还原回主周期）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u12.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_fourier_dirichlet_jump",
+        "uc_fourier_even_odd_ext_err",
+        "uc_one_sided_lim_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_fourier_series"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_series_convergence_radius_v1",
+        "default_params": {"mode":"power","n":4,"x":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

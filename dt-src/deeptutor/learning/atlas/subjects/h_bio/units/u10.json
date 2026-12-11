@@ -1,0 +1,1506 @@
+{
+  "unit_id": "h_bio.u10",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_bio.u10.t01.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t01",
+      "name_zh": "种群密度（最基本特征）、出生/死亡率与迁入/迁出率（直接决定）、年龄结构（预测）与性别比例（性引诱剂）关系",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k1"
+      ],
+      "misconception_codes": [
+        "hb_quadrat_sampling_edge_err",
+        "hb_pop_lambda_vs_growth_rate"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.2,"k_cap":300,"eff_pct":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t01.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t01",
+      "name_zh": "样方法适用对象（植物/弱活动动物）、随机取样（五点/等距）与压线“计上不计下、计左不计右”计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k1"
+      ],
+      "misconception_codes": [
+        "hb_quadrat_sampling_edge_err",
+        "hb_control_var_multi_change"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.4,"k_cap":400,"eff_pct":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t01.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t01",
+      "name_zh": "标记重捕法 $N = \\frac{M\\cdot n}{m}$ 计算及标记脱落/更易被捕/更难重捕/标记个体死亡对 $N$ 偏差方向推导",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k1"
+      ],
+      "misconception_codes": [
+        "hb_mark_recapture_bias",
+        "hb_quadrat_sampling_edge_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_mark_recapture"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.5,"k_cap":500,"eff_pct":14}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t01.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t01",
+      "name_zh": "红外触发相机、粪便 DNA 微卫星与黑光灯诱捕等现代非损伤种群密度调查方案选择",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k1"
+      ],
+      "misconception_codes": [
+        "hb_mark_recapture_bias",
+        "hb_quadrat_sampling_edge_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.6,"k_cap":600,"eff_pct":16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t02.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t02",
+      "name_zh": "J 型曲线 $N_t=N_0\\lambda^t$（理想条件、增长率恒定）vs S 型曲线（资源有限、环境容纳量 $K$ 可随环境变）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k2"
+      ],
+      "misconception_codes": [
+        "hb_s_curve_k_half_rate",
+        "hb_pop_lambda_vs_growth_rate"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.7,"k_cap":700,"eff_pct":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t02.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t02",
+      "name_zh": "S 型增长速率 $dN/dt$ 在 $N=K/2$ 达峰值、$N=K$ 降为 0：渔业捕捞留存 $K/2$ vs 害虫防治严控于 $K/2$ 之前",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t02.s1",
+        "j_math.u11.t11.s2"
+      ],
+      "soft_reference_ids": [
+        "h_math.u13.t01.s1",
+        "h_math.u13.t06.s1"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u10.t02.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u11.t11.s2",
+          "legacy_v1_hint": "j_math.m4.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "二次函数配方求顶点与最值"
+        },
+        {
+          "source_kc_id": "h_bio.u10.t02.s2",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u13.t01.s1",
+          "legacy_v1_hint": "h_math.m9.k1, h_math.m9.k3",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "瞬时变化率（导数）与驻点极值判定"
+        },
+        {
+          "source_kc_id": "h_bio.u10.t02.s2",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u13.t06.s1",
+          "legacy_v1_hint": "h_math.m9.k1, h_math.m9.k3",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "瞬时变化率（导数）与驻点极值判定"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k2"
+      ],
+      "misconception_codes": [
+        "hb_s_curve_k_half_rate",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_logistic_k_half"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.8,"k_cap":800,"eff_pct":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t02.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t02",
+      "name_zh": "$\\lambda$（当年/上年倍数）曲线判读陷阱：$\\lambda>1$ 种群始终增长（即使 $\\lambda$ 下降！），$\\lambda=1$ 达峰，$\\lambda<1$ 下降",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k2"
+      ],
+      "misconception_codes": [
+        "hb_pop_lambda_vs_growth_rate",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_logistic_k_half"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.9,"k_cap":900,"eff_pct":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t02.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t02",
+      "name_zh": "密度制约因素（食物/天敌/传染病）vs 非密度制约因素（寒潮/火灾/干旱）对种群数量波动影响区分",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t02.s2"
+      ],
+      "soft_reference_ids": [
+        "h_bio.u10.t02.s3"
+      ],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k2"
+      ],
+      "misconception_codes": [
+        "hb_s_curve_k_half_rate",
+        "hb_pop_lambda_vs_growth_rate"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.3,"k_cap":300,"eff_pct":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t03.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t03",
+      "name_zh": "抽样检测法自身时间对照、取样前振荡摇匀及血细胞计数板“先盖盖玻片再边缘滴液”规范操作",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t02.s1",
+        "h_bio.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k2"
+      ],
+      "misconception_codes": [
+        "hb_microbe_culture_dilution_err",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.4,"k_cap":400,"eff_pct":14}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t03.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t03",
+      "name_zh": "$16\\times 25$（4 角中格 / 100 小格）与 $25\\times 16$（5 中格 / 80 小格）血细胞计数板 1 mL 培养液酵母菌总数精确换算（含稀释倍数）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k2"
+      ],
+      "misconception_codes": [
+        "hb_microbe_culture_dilution_err",
+        "hb_quadrat_sampling_edge_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_microbe_dilution_count"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.5,"k_cap":500,"eff_pct":16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t03.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t03",
+      "name_zh": "先滴液后盖片（偏大）、未摇匀取底层（偏大）与未用台盼蓝排除死菌（偏大）误差方向综合分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k2"
+      ],
+      "misconception_codes": [
+        "hb_microbe_culture_dilution_err",
+        "hb_mark_recapture_bias"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"growth_js","r_rate":0.6,"k_cap":600,"eff_pct":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t04.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t04",
+      "name_zh": "原始合作、互利共生（同生共死）、种间竞争（你死我活/分化）、捕食（先增先减为猎物）与寄生曲线辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k3"
+      ],
+      "misconception_codes": [
+        "hb_community_niche_succession",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"predator_prey","r_rate":0.7,"k_cap":700,"eff_pct":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t04.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t04",
+      "name_zh": "群落垂直结构（植物光照主导→动物食物栖息地主导，区别于单种群高低！）与水平镶嵌结构",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k3"
+      ],
+      "misconception_codes": [
+        "hb_community_niche_succession",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"predator_prey","r_rate":0.8,"k_cap":800,"eff_pct":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t04.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t04",
+      "name_zh": "生态位概念（栖息地、食物、天敌及种间关系）与生态位分化降低竞争促进协同进化意义",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t04.s2",
+        "h_bio.u07.t13.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k3"
+      ],
+      "misconception_codes": [
+        "hb_community_niche_succession",
+        "hb_speciation_isolation_order_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"predator_prey","r_rate":0.9,"k_cap":900,"eff_pct":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t04.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t04",
+      "name_zh": "必做调查：取样器取样法研究土壤中小动物丰富度（诱虫器避光趋湿避高温、70%酒精保存、记名/目测法）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t04.s1",
+        "h_bio.u10.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k3"
+      ],
+      "misconception_codes": [
+        "hb_quadrat_sampling_edge_err",
+        "hb_community_niche_succession"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"predator_prey","r_rate":0.3,"k_cap":300,"eff_pct":14}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t05.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t05",
+      "name_zh": "初生演替（沙丘/火山岩/冰川泥，无土壤与繁殖体）vs 次生演替（火烧林/弃耕农田，保留土壤与种子）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k3"
+      ],
+      "misconception_codes": [
+        "hb_community_niche_succession",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"predator_prey","r_rate":0.4,"k_cap":400,"eff_pct":16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t05.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t05",
+      "name_zh": "演替实质是优势种取代（非原有物种全部灭绝），顶级群落受气候水分决定（未必全演替为森林）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k3"
+      ],
+      "misconception_codes": [
+        "hb_community_niche_succession",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"predator_prey","r_rate":0.5,"k_cap":500,"eff_pct":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t05.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t05",
+      "name_zh": "人类活动（退耕还林/过度放牧）往往改变群落演替的速度和方向及荒漠/草原/森林适应特征",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k3"
+      ],
+      "misconception_codes": [
+        "hb_community_niche_succession",
+        "hb_eco_engineering_principle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"predator_prey","r_rate":0.6,"k_cap":600,"eff_pct":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t06.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t06",
+      "name_zh": "四大成分辨析陷阱：生产者含硝化细菌（化能自养）、动物含蚯蚓蜣螂（分解者）、菟丝子为消费者",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t04.s1",
+        "h_bio.u03.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k4"
+      ],
+      "misconception_codes": [
+        "hb_assimilation_vs_ingestion_err",
+        "hb_community_niche_succession"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"predator_prey","r_rate":0.7,"k_cap":700,"eff_pct":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t06.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t06",
+      "name_zh": "捕食食物链起于生产者、不含分解者与非生物成分，同一生物在食物网中可占多营养级及双重种间关系",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k4"
+      ],
+      "misconception_codes": [
+        "hb_energy_flow_10_20_pct",
+        "hb_community_niche_succession"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"predator_prey","r_rate":0.8,"k_cap":800,"eff_pct":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t06.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t06",
+      "name_zh": "食物网中某中间环节生物突减时，其余各营养级种群数量的短期与长期变动链条推演",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k4"
+      ],
+      "misconception_codes": [
+        "hb_energy_flow_10_20_pct",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"predator_prey","r_rate":0.9,"k_cap":900,"eff_pct":14}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t07.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t07",
+      "name_zh": "黄金公式：同化量 $=$ 摄入量 $-$ 粪便量（粪便能量属上一营养级同化量流向分解者，非本级同化！）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t06.s2",
+        "h_bio.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k5"
+      ],
+      "misconception_codes": [
+        "hb_assimilation_vs_ingestion_err",
+        "hb_energy_flow_10_20_pct"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"energy_pyramid","r_rate":0.3,"k_cap":300,"eff_pct":16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t07.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t07",
+      "name_zh": "同化量二去向（呼吸散失热能 + 生长发育繁殖）及生长发育繁殖再分流（下一营养级、分解者、未利用）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 10,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k5"
+      ],
+      "misconception_codes": [
+        "hb_assimilation_vs_ingestion_err",
+        "hb_net_vs_gross_photo"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_trophic_energy_bounds"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"energy_pyramid","r_rate":0.4,"k_cap":400,"eff_pct":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t07.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t07",
+      "name_zh": "能量流动单向流动、逐级递减原因与能量/生物量/数量三类生态金字塔（仅能量永不倒置）辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k5"
+      ],
+      "misconception_codes": [
+        "hb_energy_flow_10_20_pct",
+        "hb_assimilation_vs_ingestion_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"energy_pyramid","r_rate":0.5,"k_cap":500,"eff_pct":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t08.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t08",
+      "name_zh": "传递效率定义（相邻两营养级同化量之比，非两生物个体之比！）及单链最多/最少能量极值速算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t07.s2",
+        "j_math.u07.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u10.t08.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t01.s2",
+          "legacy_v1_hint": "j_math.m1.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "百分比连乘、乘方与不等式极值区间比较"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k5"
+      ],
+      "misconception_codes": [
+        "hb_energy_flow_10_20_pct",
+        "hb_assimilation_vs_ingestion_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_trophic_energy_bounds"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"energy_pyramid","r_rate":0.6,"k_cap":600,"eff_pct":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t08.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t08",
+      "name_zh": "复杂食物网中“消耗生产者最少（最短链+20%）/最多（最长链+10%）”及多分支定比例分配精准计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t08.s1",
+        "h_bio.u10.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k5"
+      ],
+      "misconception_codes": [
+        "hb_energy_flow_10_20_pct",
+        "hb_assimilation_vs_ingestion_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_trophic_energy_bounds"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"energy_pyramid","r_rate":0.7,"k_cap":700,"eff_pct":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t08.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t08",
+      "name_zh": "人工鱼塘生态系统总输入能量 $=$ 生产者固定太阳能 $+$ 人工投放饵料化学能的陷阱修正",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k5"
+      ],
+      "misconception_codes": [
+        "hb_assimilation_vs_ingestion_err",
+        "hb_energy_flow_10_20_pct"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_trophic_energy_bounds"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"energy_pyramid","r_rate":0.8,"k_cap":800,"eff_pct":14}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t08.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t08",
+      "name_zh": "桑基鱼塘/稻鸭共作“调整能量持续高效流向对人类最有益部分”（提高利用率而非传递效率！）应用",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k5"
+      ],
+      "misconception_codes": [
+        "hb_energy_flow_10_20_pct",
+        "hb_eco_engineering_principle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"energy_pyramid","r_rate":0.9,"k_cap":900,"eff_pct":16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t09.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t09",
+      "name_zh": "碳在群落与大气间以 $\\text{CO}_2$ 全球循环、群落内部以含碳有机物单向传递，碳循环框图双箭头定大气/生产者及探究土壤微生物分解作用（60℃ 恒温灭菌控土壤理化性质不变）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t07.s3",
+        "h_bio.u03.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k6"
+      ],
+      "misconception_codes": [
+        "hb_energy_flow_10_20_pct",
+        "hb_assimilation_vs_ingestion_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"carbon_cycle","r_rate":0.3,"k_cap":300,"eff_pct":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t09.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t09",
+      "name_zh": "生物富集（重金属/DDT 沿食物链逐级浓缩，具全球性）与温室效应碳中和减排增汇双策",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k6"
+      ],
+      "misconception_codes": [
+        "hb_energy_flow_10_20_pct",
+        "hb_eco_engineering_principle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"carbon_cycle","r_rate":0.4,"k_cap":400,"eff_pct":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t09.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t09",
+      "name_zh": "物理/化学/行为三类信息识别、双向传递调节种间关系及生物防治（性外激素诱杀雄虫降出生率）应用",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t09.s1",
+        "h_bio.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k6"
+      ],
+      "misconception_codes": [
+        "hb_energy_flow_10_20_pct",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"carbon_cycle","r_rate":0.5,"k_cap":500,"eff_pct":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t10.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t10",
+      "name_zh": "负反馈调节是生态系统自我调节能力基础，组分多、营养结构复杂→抵抗力高、恢复力通常低",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t09.s3",
+        "h_bio.u08.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k6"
+      ],
+      "misconception_codes": [
+        "hb_eco_stability_resist_resil",
+        "hb_hormone_feedback_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"carbon_cycle","r_rate":0.6,"k_cap":600,"eff_pct":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t10.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t10",
+      "name_zh": "极地苔原与荒漠抵抗力和恢复力均低的特例辨析，及提高稳定性应控制干扰与适度物质能量投入",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k6"
+      ],
+      "misconception_codes": [
+        "hb_eco_stability_resist_resil",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"carbon_cycle","r_rate":0.7,"k_cap":700,"eff_pct":14}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t10.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t10",
+      "name_zh": "探究·实践：设计制作生态缸并观察其稳定性（透明密封放散射光、组分比例适宜、严禁频繁打开或人为喂食）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t10.s2",
+        "h_bio.u10.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k6"
+      ],
+      "misconception_codes": [
+        "hb_eco_stability_resist_resil",
+        "hb_control_var_multi_change",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"carbon_cycle","r_rate":0.8,"k_cap":800,"eff_pct":16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t11.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t11",
+      "name_zh": "生物多样性三层次与三价值（间接生态功能价值远大于直接价值）及就地保护（自然保护区最有效）vs 易地保护",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t10.s1",
+        "h_bio.u07.t13.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k6"
+      ],
+      "misconception_codes": [
+        "hb_eco_engineering_principle_err",
+        "hb_eco_stability_resist_resil"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"carbon_cycle","r_rate":0.9,"k_cap":900,"eff_pct":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t11.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t11",
+      "name_zh": "生态足迹概念（肉食比素食生态足迹大，因多一级能量损耗）与外来物种入侵危害机理",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t11.s1",
+        "h_bio.u10.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k6"
+      ],
+      "misconception_codes": [
+        "hb_energy_flow_10_20_pct",
+        "hb_eco_engineering_principle_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"carbon_cycle","r_rate":0.3,"k_cap":300,"eff_pct":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u10.t11.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u10",
+      "topic_id": "h_bio.u10.t11",
+      "name_zh": "生态工程四大基本原理（自生、循环、协调、整体）在无废弃物农业/湿地修复/西北防护林中的精准对号",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u10.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_bio.m8.k6"
+      ],
+      "misconception_codes": [
+        "hb_eco_engineering_principle_err",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_population_ecosystem_flow_v1",
+        "default_params": {"mode":"carbon_cycle","r_rate":0.4,"k_cap":400,"eff_pct":10}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

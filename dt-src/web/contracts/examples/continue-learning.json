@@ -1,0 +1,98 @@
+{
+  "video_saved": {
+    "resume": {
+      "material": {
+        "material_id": "aaaaaaaa",
+        "title": "MIT Conditional Probability",
+        "render_mode": "video",
+        "page": 3,
+        "page_offset": 0,
+        "total_pages": 33,
+        "percentage": 0.08552479484071675,
+        "last_opened_at": 0
+      },
+      "workspace_id": "sample-workspace",
+      "saved_at": 1700000064,
+      "progress": {
+        "kind": "time",
+        "seconds": 64,
+        "duration_seconds": null,
+        "source": "saved_playback"
+      }
+    },
+    "session": null,
+    "server_time": 1700000080
+  },
+  "pdf_saved": {
+    "resume": {
+      "material": {
+        "material_id": "bbbbbbbb",
+        "title": "概率论与数理统计",
+        "render_mode": "pdf",
+        "page": 3,
+        "page_offset": 0,
+        "total_pages": 424,
+        "percentage": 0.007075471698113208,
+        "last_opened_at": 0
+      },
+      "workspace_id": "sample-workspace",
+      "saved_at": 1700000064,
+      "progress": {
+        "kind": "page",
+        "page": 3,
+        "total_pages": 424,
+        "source": "saved_reader"
+      }
+    },
+    "session": null,
+    "server_time": 1700000080
+  },
+  "video_in_library": {
+    "resume": {
+      "material": {
+        "material_id": "aaaaaaaa",
+        "title": "MIT Conditional Probability",
+        "render_mode": "video",
+        "page": 1,
+        "page_offset": 0,
+        "total_pages": 33,
+        "percentage": 0,
+        "last_opened_at": 0
+      },
+      "workspace_id": "sample-workspace",
+      "saved_at": null,
+      "progress": null
+    },
+    "session": null,
+    "server_time": 1700000080
+  },
+  "video_saved_at_zero": {
+    "resume": {
+      "material": {
+        "material_id": "aaaaaaaa",
+        "title": "MIT Conditional Probability",
+        "render_mode": "video",
+        "page": 1,
+        "page_offset": 0,
+        "total_pages": 33,
+        "percentage": 0,
+        "last_opened_at": 0
+      },
+      "workspace_id": "sample-workspace",
+      "saved_at": 1700000064,
+      "progress": {
+        "kind": "time",
+        "seconds": 0,
+        "duration_seconds": 748.321,
+        "source": "saved_playback"
+      }
+    },
+    "session": null,
+    "server_time": 1700000080
+  },
+  "no_material": {
+    "resume": null,
+    "session": null,
+    "server_time": 1700000080
+  }
+}

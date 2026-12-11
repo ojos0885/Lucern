@@ -1,0 +1,22 @@
+{
+  "taskFlow.add": "Add a learning task",
+  "taskFlow.addHint": "Write the next concrete action. The task keeps this page link, including a page or task ID where supported. Adding a task makes no model call.",
+  "taskFlow.example": "For example: Complete three normal-distribution questions",
+  "taskFlow.source": "Return to learning source",
+  "taskFlow.links": "Related learning",
+  "taskFlow.saved": "Task saved. Return to this learning content from the board.",
+  "taskFlow.unconfirmed": "The save is not confirmed. To avoid duplicates, check the result or open the board before adding again.",
+  "taskFlow.checkSave": "Check save result",
+  "taskFlow.loadFailed": "The task board could not be loaded. No task was added; try again.",
+  "taskFlow.linkPartial": "Some conversation links were not completed. Saved tasks and links remain; inspect them before retrying the link.",
+  "taskFlow.linkChat": "Link a conversation",
+  "taskFlow.start": "Start from learning content",
+  "taskFlow.startHint": "Use Add to board on a learning page to keep a return link.",
+  "taskFlow.empty.todo": "Add a task from a textbook or practice page, or type one above.",
+  "taskFlow.empty.doing": "Move a task here when you start working on it.",
+  "taskFlow.empty.done": "Move completed work here so you can revisit it.",
+  "taskFlow.taskMissing": "The task is missing or archived. Check the board; no calendar event was created.",
+  "taskFlow.books": "Choose a textbook",
+  "taskFlow.practice": "Open practice",
+  "taskFlow.questions": "Open saved questions"
+}

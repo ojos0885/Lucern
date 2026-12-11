@@ -1,0 +1,852 @@
+{
+  "unit_id": "j_chem.u01",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_chem.u01.t01.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t01",
+      "name_zh": "物理变化与化学变化的本质判据（是否生成新物质）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u01.t01.s1",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u03.t02.s1",
+          "legacy_v1_hint": "j_phys.m2.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "物态变化与熔沸点"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_phys_vs_chem_change",
+        "jc_change_phenom_as_proof",
+        "jc_reversible_means_phys"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":2,"reagent":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t01.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t01",
+      "name_zh": "日常与古诗词情境中物理/化学变化的快速判别",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_phys_vs_chem_change",
+        "jc_change_phenom_as_proof",
+        "jc_reversible_means_phys"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":2,"reagent":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t01.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t01",
+      "name_zh": "发光发热、变色、气体与爆炸现象的化学/物理反例辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_change_phenom_as_proof",
+        "jc_phys_vs_chem_change",
+        "jc_reversible_means_phys"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":4,"reagent":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t02.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t02",
+      "name_zh": "物理性质与化学性质的界定及“性质”与“变化”语言区分",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_prop_vs_change_mix",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":2,"reagent":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t02.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t02",
+      "name_zh": "由常见物质性质推用途及由用途反推核心性质",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_prop_vs_change_mix",
+        "jc_phys_vs_chem_change",
+        "jc_change_phenom_as_proof"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":1,"reagent":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t02.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t02",
+      "name_zh": "复合用途中区分主要利用物理性质还是化学性质",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_prop_vs_change_mix",
+        "jc_phys_vs_chem_change",
+        "jc_change_phenom_as_proof"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":4,"reagent":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t03.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t03",
+      "name_zh": "蜡烛火焰三层温度对比与石蜡密度/溶解性探究",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_obs_conclusion_as_phenom",
+        "jc_exp_control_var_missing",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":3,"reagent":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t03.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t03",
+      "name_zh": "干冷烧杯与澄清石灰水检验蜡烛燃烧产物的现象与结论分离",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_obs_conclusion_as_phenom",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"infer","step":4,"reagent":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t03.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t03",
+      "name_zh": "熄灭蜡烛瞬间“白烟”成分（石蜡固体小颗粒）的验证方案设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_obs_conclusion_as_phenom",
+        "jc_exp_control_var_missing",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":3,"reagent":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t04.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t04",
+      "name_zh": "初中常见反应、加热、计量与夹持仪器的名称与书写规范",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_lab_apparatus_safety_err",
+        "jc_reagent_take_contaminate"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":1,"reagent":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t04.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t04",
+      "name_zh": "可直接加热、垫陶土网（旧称石棉网）加热与不可加热仪器的分类及安全规则",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_heating_tube_angle_err",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":3,"reagent":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t04.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t04",
+      "name_zh": "实验室试剂取用“三不”原则、废液处理与酒精灯失火应急处置",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_lab_apparatus_safety_err",
+        "jc_heating_tube_angle_err",
+        "jc_reagent_take_contaminate"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":4,"reagent":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t05.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t05",
+      "name_zh": "块状与粉末状固体药品取用操作（一横二放三慢竖 / 一斜二送三直立）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_lab_apparatus_safety_err",
+        "jc_reagent_take_contaminate"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"O2","ub_in":"long_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t05.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t05",
+      "name_zh": "倾倒液体（瓶塞倒放/标签向手心）与胶头滴管悬空竖直滴加规范",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_reagent_take_contaminate",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"CO2","ub_in":"short_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t05.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t05",
+      "name_zh": "量筒选型与俯视/仰视读数偏差及实际量取液体体积偏差反向辨析",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_cylinder_read_inverted",
+        "jc_quant_ratio_unit_err",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"H2","ub_in":"water_short_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t05.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t05",
+      "name_zh": "先仰视后俯视双次读数量筒倒出液体实际体积的定量核算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 5,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_cylinder_read_inverted",
+        "jc_quant_ratio_unit_err",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"NH3","ub_in":"long_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t06.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t06",
+      "name_zh": "托盘天平“左物右码”、游码读数与腐蚀/潮解药品称量容器选择",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t04.s1",
+        "j_phys.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u01.t06.s1",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u05.t02.s2",
+          "legacy_v1_hint": "j_phys.m3.k1",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "质量与天平称量规范"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_balance_left_right_swap",
+        "jc_lab_apparatus_safety_err",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"O2","ub_in":"short_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t06.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t06",
+      "name_zh": "托盘天平“左码右物”放反且使用游码时的物体实际质量计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_balance_left_right_swap",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"CO2","ub_in":"water_short_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t06.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t06",
+      "name_zh": "定量称取指定质量固体（指针偏左/偏右加减药品）与天平平衡动态调节",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_balance_left_right_swap",
+        "jc_quant_ratio_unit_err",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"H2","ub_in":"long_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t07.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t07",
+      "name_zh": "酒精灯外焰加热规范与给液体/固体加热的试管口朝向及容积限制",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_heating_tube_angle_err",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"NH3","ub_in":"short_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t07.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t07",
+      "name_zh": "装置气密性检验（手握微热气泡水柱法与长颈漏斗液封注水法）",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_airtight_check_no_seal",
+        "jc_lab_apparatus_safety_err",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"O2","ub_in":"water_short_in"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u01.t07.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u01",
+      "topic_id": "j_chem.u01.t07",
+      "name_zh": "复杂连体装置（双孔塞/注射器推拉法）气密性检验方案设计与玻璃仪器洗净判据",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_airtight_check_no_seal",
+        "jc_lab_apparatus_safety_err",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {"target_gas":"CO2","ub_in":"long_in"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

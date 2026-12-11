@@ -1,0 +1,1585 @@
+{
+  "unit_id": "u_calc.u10",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_calc.u10.t01.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t01",
+      "name_zh": "二重积分曲顶柱体代数体积几何意义与 $\\iint_D 1\\,d\\sigma = S_D$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t01.s1",
+        "u_calc.u09.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_signed_area_mix",
+        "uc_double_int_sym_region_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_calc.u10.double_int_prism_vol"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t01.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t01",
+      "name_zh": "二重积分比较定理、估值不等式与积分中值定理（用于比较大小与求极限）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t01.s1",
+        "u_calc.u05.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_mvt_cont_miss",
+        "uc_double_int_sym_region_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"title_zh":"二重积分比较定理、估值不等式与积分中值定理（用于比较大小与求极限）"},
+        "scene_id": "u_calc.u10.double_int_prism_vol"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t01.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t01",
+      "name_zh": "分块区域可加性及绝对值/$\\max(x,y)$ 分界线拆分区域",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_order_bounds",
+        "uc_defint_signed_area_mix",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"title_zh":"分块区域可加性及绝对值/(x,y) 分界线拆分区域"},
+        "scene_id": "u_calc.u10.double_int_prism_vol"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t02.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t02",
+      "name_zh": "判别 $X$-型与 $Y$-型区域（射线穿入下限、穿出上限，外层必常数）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t01.s1",
+        "u_calc.u06.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_order_bounds",
+        "integral_bounds_not_updated",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"x_type","region":"ecc_circle","pos":0.7},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t02.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t02",
+      "name_zh": "直角坐标累次积分标准计算（由内到外锁定另一变量为常数）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t02.s1",
+        "u_calc.u05.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m9.k1"
+      ],
+      "misconception_codes": [
+        "uc_double_int_order_bounds",
+        "uc_partial_var_not_fixed",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"x_type","region":"ecc_circle","pos":1.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t02.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t02",
+      "name_zh": "根据区域几何边界与被积函数可积性优选积分次序（避开分块与不可积项）",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_order_bounds",
+        "uc_double_int_sym_region_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"x_type","region":"ecc_circle","pos":0.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t02.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t02",
+      "name_zh": "含抽象函数累次积分用分部/换序转化为一元积分",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t02.s3",
+        "u_calc.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_order_bounds",
+        "uc_ibp_sign_or_uv_swap",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"x_type","region":"ecc_circle","pos":0.6},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t03.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t03",
+      "name_zh": "由给定累次积分限精确反画平面区域 $D$ 的边界不等式组",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_order_bounds",
+        "integral_bounds_not_updated",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"x_type","region":"ecc_circle","pos":0.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t03.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t03",
+      "name_zh": "交换积分次序求解原次序不可积积分（如 $\\int_0^1 dy\\int_y^1 e^{x^2}dx$、$\\frac{\\sin x}{x}$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m9.k1"
+      ],
+      "misconception_codes": [
+        "uc_double_int_order_bounds",
+        "integral_bounds_not_updated",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"x_type","region":"ecc_circle","pos":0.05},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t03.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t03",
+      "name_zh": "单区域换序分裂为两块累次和、或两块累次合并为单块",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_order_bounds",
+        "uc_double_int_sym_region_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"x_type","region":"ecc_circle","pos":0.1},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t03.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t03",
+      "name_zh": "直角坐标累次积分与极坐标累次积分的双向等价改写",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_order_bounds",
+        "uc_double_int_polar_r",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"polar","region":"ecc_circle","pos":0.3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t04.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t04",
+      "name_zh": "普通奇偶对称（区域关于 $x$ 轴或 $y$ 轴对称 + 被积函数关于对应变量奇偶）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t02.s2",
+        "u_calc.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_sym_region_err",
+        "uc_defint_sym_wallis_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"x_type","region":"ecc_circle","pos":0.3},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t04.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t04",
+      "name_zh": "轮换对称性（区域关于 $y=x$ 对称 $\\implies \\iint_D f(x,y)d\\sigma=\\iint_D f(y,x)d\\sigma$）秒化简",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m9.k1"
+      ],
+      "misconception_codes": [
+        "uc_double_int_sym_region_err",
+        "coefficient_dropped",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"x_type","region":"ecc_circle","pos":0.15},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t04.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t04",
+      "name_zh": "平移坐标中心恢复轴对称（针对偏心圆/矩形区域快速消项）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_sym_region_err",
+        "uc_double_int_order_bounds",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"x_type","region":"ecc_circle","pos":0.2},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t05.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t05",
+      "name_zh": "极坐标适用识别（$x^2+y^2, y/x$ 与圆/扇环域）与面积微元 $dxdy=r\\,dr\\,d\\theta$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t02.s2",
+        "h_math.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_calc.u10.t05.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u10.t05.s2",
+          "legacy_v1_hint": "h_math.m8.k3",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "圆的标准与一般方程"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_polar_r",
+        "uc_double_int_polar_theta_lim",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"polar","region":"ecc_circle","pos":0.5},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t05.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t05",
+      "name_zh": "原点在内部/边界/外部三类区域极坐标射线定限标准计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t05.s1",
+        "u_calc.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m9.k2"
+      ],
+      "misconception_codes": [
+        "uc_double_int_polar_r",
+        "uc_double_int_polar_theta_lim",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"polar","region":"ecc_circle","pos":0.6},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t05.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t05",
+      "name_zh": "偏心圆 $x^2+y^2\\le 2ax$ ($r=2a\\cos\\theta, \\theta\\in[-\\frac{\\pi}{2},\\frac{\\pi}{2}]$) 与平移极坐标对比",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m9.k2"
+      ],
+      "misconception_codes": [
+        "uc_double_int_polar_theta_lim",
+        "uc_double_int_polar_r",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"polar","region":"ecc_circle","pos":0.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t05.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t05",
+      "name_zh": "直线截圆/双纽线复合边界分段极坐标积分与华里士联用",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t05.s3",
+        "u_calc.u05.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_polar_theta_lim",
+        "uc_defint_sym_wallis_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_double_int_polar_v1",
+        "default_params": {"scan":"polar","region":"ecc_circle","pos":0.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u10.double_int_polar_region"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t06.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t06",
+      "name_zh": "一般变量替换 $dxdy=\\lvert\\frac{\\partial(x,y)}{\\partial(u,v)}\\rvert dudv$（广义极坐标 $x=ar\\cos\\theta, y=br\\sin\\theta$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_polar_r",
+        "uc_implicit_sys_jacobian_sign",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_calc.u10.jacobian_ellipse_map"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t06.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t06",
+      "name_zh": "线性换元（$u=x+y, v=x-y$）拉直斜边区域（防忘取雅可比绝对值）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m9.k2"
+      ],
+      "misconception_codes": [
+        "uc_double_int_polar_r",
+        "integral_bounds_not_updated",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a_s":1.0},
+        "scene_id": "u_calc.u10.jacobian_ellipse_map"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t06.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t06",
+      "name_zh": "无界区域广义二重积分（含泊松积分 $\\int_0^\\infty e^{-x^2}dx=\\frac{\\sqrt{\\pi}}{2}$ 极坐标推导）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t05.s2",
+        "u_calc.u05.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_polar_r",
+        "uc_improper_p_test_swap",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"a_s":1.2},
+        "scene_id": "u_calc.u10.jacobian_ellipse_map"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t07.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t07",
+      "name_zh": "三重积分物理质量意义、三重奇偶对称与三维轮换对称性",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t04.s2",
+        "u_calc.u08.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_double_int_sym_region_err",
+        "uc_triple_int_proj_slice_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_calc.u10.triple_int_slice_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t07.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t07",
+      "name_zh": "“先一后二”（投影法）：穿入下曲面 $z_1$、穿出上曲面 $z_2$ 与投影域 $D_{xy}$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t07.s1",
+        "u_calc.u08.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m9.k3"
+      ],
+      "misconception_codes": [
+        "uc_triple_int_proj_slice_err",
+        "uc_quadric_proj_cylinder_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"z0":0.3},
+        "scene_id": "u_calc.u10.triple_int_slice_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t07.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t07",
+      "name_zh": "“先二后一”（截面法）：被积函数仅含 $z$ 时秒算 $\\int_a^b f(z)S(z)dz$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t07.s2",
+        "u_calc.u06.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_triple_int_proj_slice_err",
+        "coefficient_dropped",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"z0":0.5},
+        "scene_id": "u_calc.u10.triple_int_slice_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t07.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t07",
+      "name_zh": "三重积分投影法与截面法最优路由选择（椭球体/锥体/四面体）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_triple_int_proj_slice_err",
+        "uc_double_int_sym_region_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"z0":0.7},
+        "scene_id": "u_calc.u10.triple_int_slice_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t08.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t08",
+      "name_zh": "柱面坐标适用特征（圆柱/圆锥/旋转抛物面与 $x^2+y^2$）与微元 $r\\,dr\\,d\\theta\\,dz$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t07.s2",
+        "u_calc.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_triple_cyl_sph_jacobian",
+        "uc_double_int_polar_r",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_calc.u10.cylindrical_paraboloid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t08.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t08",
+      "name_zh": "柱面坐标标准计算（先 $z$ 后 $r$ 再 $\\theta$ 或先 $r$ 后 $z$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m9.k3"
+      ],
+      "misconception_codes": [
+        "uc_triple_cyl_sph_jacobian",
+        "uc_triple_int_proj_slice_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"r0":1.0},
+        "scene_id": "u_calc.u10.cylindrical_paraboloid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t08.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t08",
+      "name_zh": "偏心圆柱面 $x^2+y^2\\le 2ax$ 截抛物面/球面的柱坐标定限计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t08.s2",
+        "u_calc.u10.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_triple_cyl_sph_jacobian",
+        "uc_double_int_polar_theta_lim",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"r0":1.2},
+        "scene_id": "u_calc.u10.cylindrical_paraboloid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t09.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t09",
+      "name_zh": "球面坐标 $(\\rho,\\varphi,\\theta)$ 几何含义、角度范围（$\\varphi\\in[0,\\pi], \\theta\\in[0,2\\pi]$）与雅可比 $\\rho^2\\sin\\varphi$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_triple_cyl_sph_jacobian",
+        "uc_double_int_polar_r",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_calc.u10.spherical_cone_cap"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t09.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t09",
+      "name_zh": "球体、球壳及圆锥 $z=\\sqrt{x^2+y^2}$ 截球体的球坐标标准计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m9.k3"
+      ],
+      "misconception_codes": [
+        "uc_triple_cyl_sph_jacobian",
+        "uc_triple_int_proj_slice_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"rho":1.5},
+        "scene_id": "u_calc.u10.spherical_cone_cap"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t09.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t09",
+      "name_zh": "偏心球 $x^2+y^2+z^2\\le 2az$（$\\rho=2a\\cos\\varphi,\\ \\varphi\\in[0,\\pi/2]$）球坐标计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_triple_cyl_sph_jacobian",
+        "uc_double_int_polar_theta_lim",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"rho":1.75},
+        "scene_id": "u_calc.u10.spherical_cone_cap"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t09.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t09",
+      "name_zh": "球体截平面（柱坐标 vs 球坐标/截面法）三重积分坐标系优选",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t09.s2",
+        "u_calc.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_triple_cyl_sph_jacobian",
+        "uc_triple_int_proj_slice_err",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"rho":2.0},
+        "scene_id": "u_calc.u10.spherical_cone_cap"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t10.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t10",
+      "name_zh": "显式曲面 $z=f(x,y)$ 面积 $S=\\iint_{D_{xy}}\\sqrt{1+z_x^2+z_y^2}dxdy$ 计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t05.s2",
+        "u_calc.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_arc_len_ds_missing_one",
+        "uc_double_int_polar_r",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {},
+        "scene_id": "u_calc.u10.surface_area_inertia"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t10.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t10",
+      "name_zh": "非均匀平面薄片的质量 $M$ 与质心 $(\\bar{x},\\bar{y})$ 二重积分计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t05.s2",
+        "u_calc.u06.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_mult_int_centroid_denom",
+        "uc_double_int_sym_region_err",
+        "uc_double_int_polar_r"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"title_zh":"非均匀平面薄片的质量 M 与质心 (x,y) 二重积分计算"},
+        "scene_id": "u_calc.u10.surface_area_inertia"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t10.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t10",
+      "name_zh": "非均匀三维立体的质量 $M$ 与质心 $(\\bar{x},\\bar{y},\\bar{z})$ 三重积分计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t07.s2",
+        "u_calc.u10.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_mult_int_centroid_denom",
+        "uc_triple_int_proj_slice_err",
+        "uc_triple_cyl_sph_jacobian"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"title_zh":"非均匀三维立体的质量 M 与质心 (x,y,z) 三重积分计算"},
+        "scene_id": "u_calc.u10.surface_area_inertia"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u10.t10.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u10",
+      "topic_id": "u_calc.u10.t10",
+      "name_zh": "立体对坐标轴的转动惯量（$I_z=\\iiint(x^2+y^2)\\rho\\,dV$）与三维引力分量",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u10.t09.s2",
+        "u_calc.u10.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_mult_int_centroid_denom",
+        "uc_triple_cyl_sph_jacobian",
+        "uc_triple_int_proj_slice_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_multiple_integral"
+      },
+      "visualizer_binding": {
+        "engine": "lucern_geom_v1",
+        "template_id": null,
+        "default_params": {"title_zh":"立体对坐标轴的转动惯量（Iz = ∭(x²+y²)dV）与三维引力分量"},
+        "scene_id": "u_calc.u10.surface_area_inertia"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

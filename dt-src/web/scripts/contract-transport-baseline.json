@@ -1,0 +1,238 @@
+{
+  "legacyClients": [
+    "lib/admin-api.ts",
+    "lib/chapter-study-api.ts",
+    "lib/closed-loop-api.ts",
+    "lib/courses-api.ts",
+    "lib/creations-api.ts",
+    "lib/growth-api.ts",
+    "lib/guardian-api.ts",
+    "lib/imports-api.ts",
+    "lib/learning-api.ts",
+    "lib/learning-journal-api.ts",
+    "lib/learning-outcomes-api.ts",
+    "lib/learning-records-api.ts",
+    "lib/memory-hub-api.ts",
+    "lib/notebook-api.ts",
+    "lib/onboarding-api.ts",
+    "lib/page-repair-api.ts",
+    "lib/personas-api.ts",
+    "lib/practice-api.ts",
+    "lib/practice-export-api.ts",
+    "lib/profile-api.ts",
+    "lib/r82-batch1-api.ts",
+    "lib/r83-batch4-api.ts",
+    "lib/reading-api.ts",
+    "lib/reading-vision-ocr-api.ts",
+    "lib/reading-workspace-api.ts",
+    "lib/session-api.ts",
+    "lib/session-handoff-api.ts",
+    "lib/skills-api.ts",
+    "lib/task-board-api.ts",
+    "lib/video-keyframes-api.ts",
+    "lib/video-learning-api.ts",
+    "lib/video-transcription-api.ts",
+    "lib/visualizers-api.ts",
+    "lib/workspaces-api.ts",
+    "lib/youtube-iframe-api.ts"
+  ],
+  "bareCalls": {
+    "components/chat/home/CitationPeekDrawer.tsx": {
+      "2ec5c160e5d2e3e0099d": 1,
+      "1a19d14f841f4e5e42ed": 1
+    },
+    "components/chat/home/CitationSources.tsx": {
+      "aff72fe2313ffe40a5f2": 1,
+      "ed0700676d1f66e6a18a": 1
+    },
+    "components/chat/home/onboarding/ManualLocalConnection.tsx": {
+      "a3cb3b972904468bcd8d": 1
+    },
+    "components/chat/home/StandaloneComposer.tsx": {
+      "c565a0ab7b6053cc2fe2": 1
+    },
+    "components/chat/home/StarterSuggestions.tsx": {
+      "de8185eb9557e38db9d6": 1,
+      "5faa9223e1588f1d4766": 1
+    },
+    "components/chat/preview/FilePreviewDrawer.tsx": {
+      "a5cb75745c9dc5fb5c42": 1
+    },
+    "components/chat/preview/previewers/OfficePdfPreview.tsx": {
+      "e1a2d2b8cc2ce9bff967": 1,
+      "ef21e44cc4d5e42a6922": 1,
+      "9461c5199b878124a33a": 1
+    },
+    "components/files/OutputFileActions.tsx": {
+      "87162e715c04418225b3": 1
+    },
+    "components/knowledge/KbIndexingRun.tsx": {
+      "0fd98ad1e8fc553f7adf": 1,
+      "c7635e7d71c9409a60fc": 1
+    },
+    "components/knowledge/KbQualityReview.tsx": {
+      "995869a792c5200fd543": 1
+    },
+    "components/knowledge/KbVisualCoverage.tsx": {
+      "233b0c318d8b14f17344": 1
+    },
+    "components/knowledge/KnowledgePage.tsx": {
+      "c5ea4a25502f4bc7dd45": 1
+    },
+    "components/learning/TodayReviewCard.tsx": {
+      "4b0b4ae6a168489ced38": 1,
+      "0374a32f2216bd948e85": 1,
+      "7fdd4e37c31602df175e": 1,
+      "991f4f05f1b5a04ed858": 1
+    },
+    "components/memory/MemoryBlindspotsCard.tsx": {
+      "fcd445a94ea9955e8e86": 1,
+      "ed8ef683d54ff9dc088b": 1
+    },
+    "components/notebook/SaveToNotebookModal.tsx": {
+      "4576361be6fd889bad77": 1
+    },
+    "components/reading/EpubDocumentView.tsx": {
+      "93d390ee8c391b363c59": 1
+    },
+    "components/reading/library/BrowserStudySidecar.tsx": {
+      "a57e9c9a06010bff2c00": 1
+    },
+    "components/reading/library/MaterialLibrary.tsx": {
+      "c565a0ab7b6053cc2fe2": 1,
+      "9384f323a6ad53757a22": 1
+    },
+    "components/reading/ParseComparePanel.tsx": {
+      "eb5c8f1b4fe8d21523a5": 1
+    },
+    "components/reading/workspace/VideoLearningTools.tsx": {
+      "03f09028efc88f8d9d0a": 1,
+      "47444bf2e787c859b0ca": 1
+    },
+    "components/reading/workspace/VideoSlideFilmstrip.tsx": {
+      "19fcffc23095b347d14f": 1
+    },
+    "components/settings/BillingPolicyEditor.tsx": {
+      "93ce19d718817f7b42d9": 1
+    },
+    "components/settings/ChatResponseTimeoutSection.tsx": {
+      "c565a0ab7b6053cc2fe2": 1,
+      "5725877f8d19c7188e88": 1
+    },
+    "components/settings/MemoryUsageItem.tsx": {
+      "ef7a52e2132d4fe19b4d": 1
+    },
+    "components/settings/MinerUEngineSettings.tsx": {
+      "9d32fc6383155e20cb99": 1,
+      "31ce9582cef09a53945e": 1,
+      "7aff3c2692d01f8bf2a7": 1,
+      "3acc976782f3a7e2b6ff": 1,
+      "258cbb46c328159ff84f": 1
+    },
+    "components/settings/ModelCapabilityFields.tsx": {
+      "eaa9ce31926df2467590": 1
+    },
+    "components/settings/ModelNetworkEditor.tsx": {
+      "94dab804dbf039b7abc8": 1
+    },
+    "components/settings/NetworkGatewaySettings.tsx": {
+      "783110fa76091a785e61": 1,
+      "1cf174012e9acac52d49": 1,
+      "df77ef99704a3e604d03": 1
+    },
+    "components/settings/NetworkWelcome.tsx": {
+      "99ee00b6a14e33974ee0": 1,
+      "069863043e9709701a06": 1
+    },
+    "components/settings/ProviderModelDiscovery.tsx": {
+      "f96319b17dcf421cc1e3": 1
+    },
+    "components/settings/RegistryControls.tsx": {
+      "66d64f18ce2b0b067e3d": 1
+    },
+    "components/settings/ServicePreviewPanel.tsx": {
+      "e99f2e579ee03d028eff": 1
+    },
+    "components/settings/SettingsOverview.tsx": {
+      "c565a0ab7b6053cc2fe2": 1,
+      "9384f323a6ad53757a22": 1
+    },
+    "components/settings/VoiceDiscoveryField.tsx": {
+      "6cfb795017945aa5f972": 1
+    },
+    "components/settings/VoicePreviewPanel.tsx": {
+      "a7e9220269a02acbd97a": 1
+    },
+    "components/sidebar/CommandPalette.tsx": {
+      "74c793b19ccc0265772d": 1
+    },
+    "components/voice/SpeechButton.tsx": {
+      "4816ec243d39c52ff51e": 1
+    },
+    "features/chat/components/ChatWorkspace.tsx": {
+      "c565a0ab7b6053cc2fe2": 1
+    },
+    "features/chat/messages/ChatMessageList.tsx": {
+      "d19dbfc186c1aa4e2c59": 2,
+      "7e02dee4d7e28bdd8360": 1,
+      "052ec096ced4dae173f1": 1,
+      "8ea88ef9485cd5de3c1c": 1
+    },
+    "features/settings/sections/AttachmentsSettingsSection.tsx": {
+      "685faaf257286866ba42": 1,
+      "0fc55d930fcdfc354aa2": 1
+    },
+    "features/settings/sections/CapabilitiesSettingsSection.tsx": {
+      "2790e849c034f563de31": 1,
+      "0070f9c582c7efa00a64": 1
+    },
+    "features/settings/sections/DataMigrationSettingsSection.tsx": {
+      "89b7b6c7ac5938c7e742": 1
+    },
+    "features/settings/sections/DocumentParsingSettingsSection.tsx": {
+      "7deffa7c02a866ef59b1": 1,
+      "5af205dc7b4958b51b94": 1
+    },
+    "features/settings/sections/LearningBackupSection.tsx": {
+      "13e1e9e4826943d808ea": 1,
+      "bf527db977e1fe54d342": 2
+    },
+    "features/settings/sections/MemorySettingsSection.tsx": {
+      "a4cdaeb279d40660a760": 1,
+      "8f402df53ce8e97b8673": 1
+    },
+    "features/settings/sections/mobile-sync/WebDavSettings.tsx": {
+      "5d2025d04d03c5a8de3d": 1,
+      "d39ceebbe85565ff027c": 1,
+      "eae4acefa2cd769ba562": 1,
+      "b9fc8e06bf6dfb16f708": 1,
+      "219dadf49bf5e3e988d2": 1
+    },
+    "features/settings/sections/models/MultimodalSettingsSection.tsx": {
+      "7deffa7c02a866ef59b1": 1,
+      "3e6b6decd352ff3ab9c1": 1
+    },
+    "features/settings/sections/NetworkSettingsSection.tsx": {
+      "8808f265a4ac5b79855c": 1,
+      "b911401a4ef74d1d7bea": 1
+    },
+    "features/settings/sections/parsing/DoclingPanel.tsx": {
+      "cf6109dbae59797ca82e": 1
+    },
+    "features/settings/sections/parsing/LightweightEnginePanels.tsx": {
+      "7c267ff5d170b4a44354": 1
+    },
+    "features/settings/sections/parsing/ParsingJobs.tsx": {
+      "eec8bd8a0b88e443a4df": 1,
+      "e6fea877d3aef3abd7eb": 1,
+      "d7d83ec0372eb4f56634": 1
+    },
+    "features/settings/sections/StartersSettingsSection.tsx": {
+      "60b4348c0ab703f68bcc": 1,
+      "118c1dc5151835b85db1": 1
+    },
+    "features/settings/sections/ToolsSettingsSection.tsx": {
+      "4905f04cb706b48d7c23": 1
+    }
+  }
+}

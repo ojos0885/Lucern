@@ -1,0 +1,1446 @@
+{
+  "unit_id": "h_phys.u09",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_phys.u09.t01.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t01",
+      "name_zh": "简谐运动回复力 $F=-kx$（按效果命名的合力）与平衡位置加速度零判定",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t03.s3",
+        "h_phys.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k1"
+      ],
+      "misconception_codes": [
+        "hp_shm_phase_quarter_t_err",
+        "hp_fbd_missing_force",
+        "hp_accel_dir_vel_dir_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.25,"inc_deg":33}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t01.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t01",
+      "name_zh": "振动方程 $x=A\\sin(\\omega t+\\varphi_0)$ 与 $x$-$t$ 图像读振幅、周期、初相与速度方向",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t01.s1",
+        "h_phys.u01.t09.s1",
+        "h_math.u04.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_phys.u09.t01.s2",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u04.t09.s2",
+          "legacy_v1_hint": "h_math.m4.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "正弦型函数相位平移提 ω"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k1"
+      ],
+      "misconception_codes": [
+        "hp_shm_phase_quarter_t_err",
+        "hp_xt_vt_slope_area_mix",
+        "hp_accel_dir_vel_dir_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.5,"n_idx":1.76}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t01.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t01",
+      "name_zh": "竖直弹簧振子对称性求最高点/最低点加速度与弹力",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t01.s2",
+        "h_phys.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k1"
+      ],
+      "misconception_codes": [
+        "hp_shm_phase_quarter_t_err",
+        "hp_hooke_x_len_swap",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.5,"n_idx":1.84}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t02.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t02",
+      "name_zh": "简谐运动任意 $T/2$ 路程必为 $2A$，而 $T/4$ 路程仅在平衡/端点才等于 $A$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k1"
+      ],
+      "misconception_codes": [
+        "hp_shm_phase_quarter_t_err",
+        "hp_disp_vs_dist_scalar_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.25,"n_idx":1.52}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t02.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t02",
+      "name_zh": "简谐运动动能势能交替周期 $T/2$ 及参考圆法求任意位移间用时",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t02.s1",
+        "h_phys.u05.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k1"
+      ],
+      "misconception_codes": [
+        "hp_shm_phase_quarter_t_err",
+        "hp_energy_conserv_noncons"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.5,"n_idx":1.36}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t02.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t02",
+      "name_zh": "受迫振动频率等于驱动力频率及共振条件（$f_{\\text{驱}}=f_{\\text{固}}$）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k1"
+      ],
+      "misconception_codes": [
+        "hp_shm_phase_quarter_t_err",
+        "hp_energy_conserv_noncons"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.25,"n_idx":1.28}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t03.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t03",
+      "name_zh": "单摆小角度（$\\theta\\le 5^\\circ$）回复力来源及周期 $T=2\\pi\\sqrt{l/g}$（与质量振幅无关）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_pendulum_len_bob_radius",
+        "hp_incline_sin_cos_swap",
+        "hp_shm_phase_quarter_t_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.25,"inc_deg":53}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t03.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t03",
+      "name_zh": "【实验#14】摆长 $L=l_{\\text{线}}+d/2$、平衡位置计时与 $T=t/n$ 计数误差诊断",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t03.s1",
+        "h_phys.u07.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_pendulum_len_bob_radius",
+        "hp_vernier_est_read_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.5,"inc_deg":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t03.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t03",
+      "name_zh": "【实验#14】$T^2$-$L$ 图像斜率 $k=4\\pi^2/g$ 消除球半径系统误差",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_pendulum_len_bob_radius",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.75,"inc_deg":22}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t03.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t03",
+      "name_zh": "等效重力加速度单摆（加速升降机/光滑斜面/电场等效场与钉子阻挡摆）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t03.s1",
+        "h_phys.u06.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_pendulum_len_bob_radius",
+        "hp_equiv_gravity_lowest_pt",
+        "hp_incline_sin_cos_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":60,"dt":0.75,"dir":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t04.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t04",
+      "name_zh": "机械波传播能量与振动形式（质点只在平衡位置振动不随波迁移）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k2"
+      ],
+      "misconception_codes": [
+        "hp_wave_particle_drift_err",
+        "hp_disp_vs_dist_scalar_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.25,"n_idx":1.36}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t04.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t04",
+      "name_zh": "波长、周期与波速 $v=\\lambda/T=\\lambda f$（波速由介质定、频率由波源定）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k2"
+      ],
+      "misconception_codes": [
+        "hp_wave_particle_drift_err",
+        "hp_dim_homogeneity_exp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.5,"n_idx":1.92}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t04.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t04",
+      "name_zh": "波形图“同侧法 / 上下坡法 / 波形平移法”互判波向与质点振动方向",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k2"
+      ],
+      "misconception_codes": [
+        "hp_wave_multi_sol_dir_err",
+        "hp_wave_particle_drift_err",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.5,"n_idx":1.68}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t05.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t05",
+      "name_zh": "振动图（$y$-$t$ 单质点全过程）与波动图（$y$-$x$ 全质点一瞬间）辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t04.s3",
+        "h_phys.u09.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k2"
+      ],
+      "misconception_codes": [
+        "hp_wave_multi_sol_dir_err",
+        "hp_xt_vt_slope_area_mix",
+        "hp_wave_particle_drift_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.25,"inc_deg":52}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t05.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t05",
+      "name_zh": "振动图与波动图配对定波向（读 $t_0$ 时刻该质点振动方向反推波向）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k2"
+      ],
+      "misconception_codes": [
+        "hp_wave_multi_sol_dir_err",
+        "hp_wave_particle_drift_err",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.0,"n_idx":1.68}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t05.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t05",
+      "name_zh": "双向传播与时间周期性多解通式（$\\Delta x=(n+\\alpha)\\lambda$，$v=\\Delta x/\\Delta t$）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k2"
+      ],
+      "misconception_codes": [
+        "hp_wave_multi_sol_dir_err",
+        "hp_wave_particle_drift_err",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.0,"n_idx":1.84}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t05.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t05",
+      "name_zh": "已知两质点振动图像反求最大波长与可能波速序列综合",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k2"
+      ],
+      "misconception_codes": [
+        "hp_wave_multi_sol_dir_err",
+        "hp_wave_particle_drift_err",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.75,"n_idx":1.92}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t06.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t06",
+      "name_zh": "明显衍射条件（障碍物/孔径 $\\le \\lambda$）与相干波源条件（同频恒相位差）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_wave_interf_path_diff_err",
+        "hp_wave_particle_drift_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":40,"n_idx":1.84}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t06.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t06",
+      "name_zh": "同相/反相双波源波程差 $\\Delta r$ 判定加强点（$A_1+A_2$）与减弱点（$\\lvert A_1-A_2 \\rvert$）及数目",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_wave_interf_path_diff_err",
+        "hp_wave_multi_sol_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.0,"n_idx":1.36}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t06.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t06",
+      "name_zh": "多普勒效应（波源频率不变，观察者接收频率靠近升高、远离降低）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_wave_particle_drift_err",
+        "hp_wave_multi_sol_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.25,"inc_deg":47}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t07.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t07",
+      "name_zh": "折射定律 $n=\\frac{\\sin i}{\\sin r}=\\frac{c}{v}$（角必与法线夹角、$n>1$ 随色光频率增而增）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t04.s2",
+        "j_phys.u04.t05.s1",
+        "j_phys.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_phys.u09.t07.s1",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u04.t05.s1",
+          "legacy_v1_hint": "j_phys.m1.k6",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "光的折射规律与凸透镜成像"
+        },
+        {
+          "source_kc_id": "h_phys.u09.t07.s1",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u04.t08.s2",
+          "legacy_v1_hint": "j_phys.m1.k6",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "光的折射规律与凸透镜成像"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_refract_angle_interface_mix",
+        "hp_optics_medium_ray_geom_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":40,"n_idx":1.84,"dt":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t07.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t07",
+      "name_zh": "平行玻璃砖光路不偏折仅侧移及视深公式计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_refract_angle_interface_mix",
+        "hp_optics_medium_ray_geom_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":40,"dt":0.5,"n_idx":1.84}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t07.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t07",
+      "name_zh": "【实验#15】插针法测玻璃折射率单位圆法处理与梯形砖/平移误差诊断",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_refract_angle_interface_mix",
+        "hp_optics_medium_ray_geom_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":55,"dt":0.5,"n_idx":1.28}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t07.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t07",
+      "name_zh": "半圆柱/球形介质折射光路几何三角形正弦定理定量计算",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_refract_angle_interface_mix",
+        "hp_optics_medium_ray_geom_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":60,"dt":0.75,"n_idx":1.36}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t08.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t08",
+      "name_zh": "全反射两必要条件（光密→光疏 且 $i\\ge C$）与临界角 $\\sin C=1/n$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_tir_dense_to_rare_invert",
+        "hp_refract_angle_interface_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":40,"dt":1.05}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t08.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t08",
+      "name_zh": "光导纤维最小折射率/最大入射角、水下点光源照亮圆形面积与色散排序",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_tir_dense_to_rare_invert",
+        "hp_refract_angle_interface_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":40,"dt":0.5,"dir":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t08.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t08",
+      "name_zh": "三棱镜全反射与复合透明体光程传播时间 $t=s/(c/n)$ 综合",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t08.s2",
+        "h_phys.u09.t07.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_tir_dense_to_rare_invert",
+        "hp_refract_angle_interface_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":60,"dt":0.0,"dir":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t09.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t09",
+      "name_zh": "杨氏双缝干涉相干原理与明暗条纹波程差条件（$k\\lambda$ vs $(k+\\frac{1}{2})\\lambda$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_wave_interf_path_diff_err",
+        "hp_optics_medium_ray_geom_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":40,"n_idx":1.36}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t09.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t09",
+      "name_zh": "条纹间距 $\\Delta x=\\frac{l}{d}\\lambda$ 变量影响及白光双缝干涉彩色条纹特征",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_double_slit_dx_count_err",
+        "hp_wave_interf_path_diff_err",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":40,"dt":0.0,"dir":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t09.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t09",
+      "name_zh": "介质浸没双缝（$\\lambda_{\\text{介}}=\\lambda_0/n$）与加薄片产生光程差条纹平移",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t09.s2",
+        "h_phys.u09.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_double_slit_dx_count_err",
+        "hp_wave_interf_path_diff_err",
+        "hp_refract_angle_interface_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":55,"dt":0.5,"dir":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t10.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t10",
+      "name_zh": "【实验#16】光具座元件顺序（光源→滤光片→单缝→双缝→屏）与共轴调节",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_double_slit_dx_count_err",
+        "hp_wave_interf_path_diff_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":45,"dt":0.45,"dir":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t10.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t10",
+      "name_zh": "【实验#16】测量头螺旋测微器读数及 $n$ 条亮纹间距 $\\Delta x=\\frac{x_n-x_1}{n-1}$（防错除 $n$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t10.s1",
+        "h_phys.u07.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_double_slit_dx_count_err",
+        "hp_micrometer_half_mm_miss",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"wave","dir":"right","dt":0.5,"inc_deg":62}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t10.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t10",
+      "name_zh": "【实验#16】单缝双缝不平行条纹模糊、滤光片换色对间距影响误差分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m9.k3"
+      ],
+      "misconception_codes": [
+        "hp_double_slit_dx_count_err",
+        "hp_wave_interf_path_diff_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":55,"dt":0.75,"dir":"right"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t11.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t11",
+      "name_zh": "薄膜干涉（前后表面反射光叠加、增透膜最小厚度 $\\lambda_{\\text{膜}}/4$、劈尖检验凹凸）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_wave_interf_path_diff_err",
+        "hp_optics_medium_ray_geom_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_mechanical_wave"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":45,"dt":0.45,"n_idx":1.44}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t11.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t11",
+      "name_zh": "单缝衍射（中央宽亮两侧递减）vs 双缝等间距条纹及泊松亮斑辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t09.s2",
+        "h_phys.u09.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_double_slit_dx_count_err",
+        "hp_wave_interf_path_diff_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":45,"dt":0.0,"dir":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u09.t11.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u09",
+      "topic_id": "h_phys.u09.t11",
+      "name_zh": "光的偏振证明光是横波、偏振片透射规律与激光三大特性",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u09.t04.s1",
+        "h_phys.u09.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_optics_medium_ray_geom_err",
+        "hp_refract_angle_interface_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_wave_optics_shift_v1",
+        "default_params": {"tab":"optics","inc_deg":45,"dt":0.4,"dir":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+# Voice-over for video lessons uses Lucern's configured TTS provider or offline local TTS (see requirements/voice-local.txt).

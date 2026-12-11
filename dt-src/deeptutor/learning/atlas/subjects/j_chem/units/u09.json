@@ -1,0 +1,1277 @@
+{
+  "unit_id": "j_chem.u09",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_chem.u09.t01.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t01",
+      "name_zh": "紫色石蕊（酸红碱蓝中紫）与无色酚酞（酸中无色碱红）变色规律及“溶液使指示剂变色”规范主语",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u06.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_indicator_acid_alkali_swap",
+        "jc_co2_water_acid_direct",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t01.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t01",
+      "name_zh": "浓盐酸挥发性（瓶口白雾，敞口质量减/$w\\%$ 减）与浓硫酸吸水性/脱水性/强腐蚀性（敞口质量增/$w\\%$ 减）对比",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t01.s1",
+        "j_chem.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_conc_h2so4_dilute_order",
+        "jc_o2_burn_smoke_vs_fog",
+        "jc_dilute_solvent_not_solution"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"FeCl3+NaOH","drop_vol_ml":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t01.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t01",
+      "name_zh": "浓硫酸稀释“酸入水、沿器壁、慢倾倒、不断搅拌”安全规范及皮肤沾酸碱应急冲洗处置",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_conc_h2so4_dilute_order",
+        "jc_dissolve_heat_sign_swap",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"BaCl2+H2SO4","drop_vol_ml":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t02.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t02",
+      "name_zh": "pH 标度（0–14，pH<7 酸、=7 中、>7 碱；越靠两端酸碱性越强）及广泛 pH 试纸只读整数规则",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ph_paper_prewet",
+        "jc_indicator_acid_alkali_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t02.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t02",
+      "name_zh": "pH 试纸标准操作（干燥玻璃棒蘸液滴试纸）及预先润湿对酸性（偏大）、碱性（偏小）、中性（不变）溶液的影响",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ph_paper_prewet",
+        "jc_indicator_acid_alkali_swap",
+        "jc_lab_apparatus_safety_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t02.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t02",
+      "name_zh": "酸液/碱液加水无限稀释时 pH 趋近 7 但永不越过 7 的变化曲线及土壤改良、胃酸/蚊虫叮咬 pH 应用",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ph_paper_prewet",
+        "jc_dilute_solvent_not_solution"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t03.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t03",
+      "name_zh": "稀盐酸与稀硫酸具有相似化学性质的微观本质（溶液中均解离出 $\\text{H}^+$）与个性差异（$\\text{Cl}^-$ vs $\\text{SO}_4^{2-}$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t01.s2",
+        "j_chem.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_indicator_acid_alkali_swap",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"BaCl2+H2SO4","drop_vol_ml":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t03.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t03",
+      "name_zh": "稀酸五条通性（指示剂/氢前金属/金属氧化物/碱/碳酸盐等）典型方程式与现象（氧化铁除锈得黄色 $\\text{Fe}^{3+}$ 液）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t03.s1",
+        "j_chem.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_fe_fe3_in_acid",
+        "jc_sol_uniform_colorless_err",
+        "jc_eq_atom_unbalanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t03.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t03",
+      "name_zh": "稀盐酸浸泡生锈铁钉的阶段现象（先铁锈溶解液变黄 $\\text{FeCl}_3$，酸过量后铁与酸反应冒气泡）解释",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_metal_fe_fe3_in_acid",
+        "jc_eq_missing_cond_arrow",
+        "jc_iron_rust_single_factor"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t03.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t03",
+      "name_zh": "利用 $\\text{BaCl}_2$/$\\text{AgNO}_3$ 鉴别稀盐酸与稀硫酸（注意加稀硝酸排除干扰及避免用 $\\text{AgNO}_3$ 遇微溶 $\\text{Ag}_2\\text{SO}_4$ 误判）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_obs_conclusion_as_phenom",
+        "jc_eq_missing_cond_arrow"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"FeCl3+NaOH","drop_vol_ml":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t04.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t04",
+      "name_zh": "$\\text{NaOH}$（烧碱/火碱/苛性钠，易潮解）与 $\\text{Ca(OH)}_2$（熟石灰/消石灰，微溶）俗名、制法（$\\text{CaO}+\\text{H}_2\\text{O}$）与用途",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u08.t04.s3",
+        "j_chem.u09.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_caoh2_cooling_precipitate",
+        "jc_dissolve_heat_sign_swap",
+        "jc_sat_vs_concentrated_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"BaCl2+H2SO4","drop_vol_ml":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t04.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t04",
+      "name_zh": "可溶性碱四条通性（微观本质均含 $\\text{OH}^-$：指示剂/非金属氧化物/酸/部分可溶盐）与典型方程式书写",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t04.s1",
+        "j_chem.u06.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_eq_missing_cond_arrow",
+        "jc_eq_atom_unbalanced",
+        "jc_formula_subscript_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t04.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t04",
+      "name_zh": "验证 $\\text{CO}_2$ 与 $\\text{NaOH}$ 无明显现象反应的“等体积水空白对照”压强实验（软塑料瓶/气球/喷泉/传感器）",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_co2_alkali_pressure_proof",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t04.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t04",
+      "name_zh": "验证 $\\text{CO}_2$ 与 $\\text{NaOH}$ 发生反应的另一条路径：检验新物质 $\\text{Na}_2\\text{CO}_3$ 生成（加足量稀酸冒泡或加 $\\text{CaCl}_2$ 产白沉）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_co2_alkali_pressure_proof",
+        "jc_eq_missing_cond_arrow",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"FeCl3+NaOH","drop_vol_ml":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t05.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t05",
+      "name_zh": "中和反应严格定义（酸+碱→盐+水，必放热，排除 $\\text{CO}_2+\\text{NaOH}$、$\\text{CuO}+\\text{HCl}$）与微观实质（$\\text{H}^++\\text{OH}^-=\\text{H}_2\\text{O}$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t03.s1",
+        "j_chem.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_neutralization_heat_vs_ph",
+        "jc_dissolve_heat_sign_swap",
+        "jc_eq_atom_unbalanced"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t05.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t05",
+      "name_zh": "借助酚酞指示剂（红变无色）证明稀盐酸与 $\\text{NaOH}$ 恰好/完全中和及反应后酸是否过量的验证",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_neutralization_heat_vs_ph",
+        "jc_indicator_acid_alkali_swap",
+        "jc_exp_control_var_missing"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t05.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t05",
+      "name_zh": "酸碱中和 pH 变化曲线读图：由起点 pH 判滴加方向（酸入碱 vs 碱入酸）、等当点（$\\text{pH}=7$）及各点溶质成分",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t05.s2",
+        "j_chem.u09.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ph_curve_add_order_swap",
+        "jc_neutralization_heat_vs_ph",
+        "jc_ph_paper_prewet"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t05.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t05",
+      "name_zh": "中和反应温度曲线（最高点即恰好完全反应）与电导率变化曲线（$\\text{Ba(OH)}_2+\\text{H}_2\\text{SO}_4$ 降至近零后回升）联读",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t05.s3"
+      ],
+      "soft_reference_ids": [
+        "j_phys.u10.t01.s2"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u09.t05.s4",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u10.t01.s2",
+          "legacy_v1_hint": "j_phys.m6.k1",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "离子导电与电荷定向移动"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ph_curve_add_order_swap",
+        "jc_neutralization_heat_vs_ph"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t06.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t06",
+      "name_zh": "常见盐（$\\text{NaCl}$ 食盐、$\\text{Na}_2\\text{CO}_3$ 纯碱/苏打、$\\text{NaHCO}_3$ 小苏打、$\\text{CaCO}_3$ 石灰石）俗名、用途与“纯碱是盐非碱”辨析",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_carbonate_bicarbonate_mix",
+        "jc_indicator_acid_alkali_swap",
+        "jc_formula_subscript_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"BaCl2+H2SO4","drop_vol_ml":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t06.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t06",
+      "name_zh": "碳酸盐与碳酸氢盐的共性检验（加稀盐酸产生能使澄清石灰水变浑浊的气体）与 $\\text{Na}_2\\text{CO}_3$ 的四类典型反应",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t06.s1",
+        "j_chem.u06.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_carbonate_bicarbonate_mix",
+        "jc_eq_missing_cond_arrow"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_equation"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t06.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t06",
+      "name_zh": "$\\text{Na}_2\\text{CO}_3$ 与 $\\text{NaHCO}_3$ 鉴别（热稳定性加热产 $\\text{CO}_2$、与 $\\text{CaCl}_2$ 沉淀对比、等质与酸产气速率）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_carbonate_bicarbonate_mix",
+        "jc_eq_atom_unbalanced",
+        "jc_eq_missing_cond_arrow"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"CuSO4+NaOH","drop_vol_ml":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t07.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t07",
+      "name_zh": "初中酸碱盐溶解性口诀（钾钠铵硝全溶、盐酸不溶银、硫酸不溶钡、碱溶钾钠钡钙微、碳酸只溶钾钠铵）与八大沉淀色/溶酸性",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t06.s2",
+        "j_chem.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_salt_precipitate_color_err",
+        "jc_double_disp_no_driving",
+        "jc_sol_uniform_colorless_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"BaCl2+H2SO4","drop_vol_ml":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t07.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t07",
+      "name_zh": "复分解反应定义（双交换价不变）、三驱动条件（生成沉淀/气体/水）及“碱+盐、盐+盐须反应物均可溶”硬前提",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_double_disp_no_driving",
+        "jc_salt_precipitate_color_err",
+        "jc_eq_missing_cond_arrow"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t07.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t07",
+      "name_zh": "判断任意两种酸碱盐能否发生复分解并完整写出带 `↑/↓` 的配平方程式（含 $\\text{Cu(OH)}_2+\\text{H}_2\\text{SO}_4$ 难溶碱溶酸特例）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t07.s2",
+        "j_chem.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_double_disp_no_driving",
+        "jc_eq_missing_cond_arrow",
+        "jc_eq_atom_unbalanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t08.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t08",
+      "name_zh": "初中水溶液中离子大量共存判定（识别能生成沉淀、气体、水的 12 对互斥离子对）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ion_coexist_hidden_jchem",
+        "jc_salt_precipitate_color_err",
+        "jc_sol_uniform_colorless_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t08.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t08",
+      "name_zh": "含隐含条件（无色透明、$\\text{pH}=1$ 强酸性、$\\text{pH}=13$ 强碱性、加石蕊变蓝）的离子共存筛选",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t08.s1",
+        "j_chem.u09.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ion_coexist_hidden_jchem",
+        "jc_sol_uniform_colorless_err",
+        "jc_indicator_acid_alkali_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":13}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t08.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t08",
+      "name_zh": "混合溶液中复分解反应先后顺序（酸碱中和优先于酸与盐/碱与盐沉淀，如向 $\\text{HCl}+\\text{CaCl}_2$ 滴 $\\text{Na}_2\\text{CO}_3$ 先气后沉）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t08.s2",
+        "j_chem.u09.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ion_coexist_hidden_jchem",
+        "jc_neutralization_heat_vs_ph",
+        "jc_ph_curve_add_order_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {"pair":"KNO3+NaCl","drop_vol_ml":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t09.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t09",
+      "name_zh": "$\\text{NaOH}$ 敞口吸收 $\\text{CO}_2$ 变质原理及检验是否变质三类试剂（足量稀酸、$\\text{Ca(OH)}_2$、$\\text{CaCl}_2$）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t04.s2",
+        "j_chem.u09.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_alkali_deterioration_test",
+        "jc_carbonate_bicarbonate_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"infer","step":1,"reagent":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t09.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t09",
+      "name_zh": "检验 $\\text{NaOH}$ 部分变质还是完全变质规范两步法（先加过量中性 $\\text{CaCl}_2/\\text{BaCl}_2$ 除尽 $\\text{CO}_3^{2-}$，静置取上清液滴酚酞；严禁加 $\\text{Ca(OH)}_2$）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_alkali_deterioration_test",
+        "jc_neutralization_heat_vs_ph",
+        "jc_indicator_acid_alkali_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_impurity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"infer","step":4,"reagent":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t09.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t09",
+      "name_zh": "生石灰（$\\text{CaO}$）干燥剂变质（$\\text{CaO}\\to\\text{Ca(OH)}_2\\to\\text{CaCO}_3$）遇水放热+酚酞+稀盐酸组合探究",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t09.s2",
+        "j_chem.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_alkali_deterioration_test",
+        "jc_dissolve_heat_sign_swap",
+        "jc_carbonate_bicarbonate_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":4,"reagent":3,"title_zh":"生石灰（CaO）干燥剂变质（CaO→Ca(OH)₂→CaCO₃）遇水放热+酚酞+稀盐酸组合探究"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t10.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t10",
+      "name_zh": "氮肥、磷肥、钾肥、复合肥的化学式快速识别（看 N/P/K 元素）与典型缺素农作物症状",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_fertilizer_nh4_alkali_mix",
+        "jc_formula_subscript_mix",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"filter","step":3,"reagent":2,"title_zh":"氮肥、磷肥、钾肥、复合肥的化学式快速识别（看 N/P/K 元素）与典型缺素农作物症状"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t10.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t10",
+      "name_zh": "铵态氮肥（$\\text{NH}_4^+$）与熟石灰研磨闻刺激性氨味检验法及严禁与碱性肥料混用的原因",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t10.s1",
+        "j_chem.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_fertilizer_nh4_alkali_mix",
+        "jc_eq_missing_cond_arrow"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_double_disp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"infer","step":2,"reagent":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u09.t10.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u09",
+      "topic_id": "j_chem.u09.t10",
+      "name_zh": "常见化肥（尿素、碳铵、磷矿粉、氯化钾、硝酸铵）一步物理外观+加熟石灰鉴别与含氮纯度对比",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 6,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u09.t10.s2",
+        "j_chem.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_fertilizer_nh4_alkali_mix",
+        "jc_formula_mass_frac_100"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_mass"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_separation_inference_flow_v1",
+        "default_params": {"mode":"infer","step":1,"reagent":2}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,1447 @@
+{
+  "unit_id": "u_linalg.u01",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_linalg.u01.t01.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t01",
+      "name_zh": "二、三阶行列式记号与有向面积/体积意义",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "h_math.u05.t01.s2",
+        "h_math.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_linalg.u01.t01.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u05.t01.s2",
+          "legacy_v1_hint": "h_math.m5.k1, h_math.m5.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "平面向量线性运算、共线定理与面积公式"
+        },
+        {
+          "source_kc_id": "u_linalg.u01.t01.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u05.t08.s2",
+          "legacy_v1_hint": "h_math.m5.k1, h_math.m5.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "平面向量线性运算、共线定理与面积公式"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k1"
+      ],
+      "misconception_codes": [
+        "ul_det_sarrus_4x4_overuse",
+        "ul_det_perm_inv_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":1.2,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t01.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t01",
+      "name_zh": "二、三阶行列式对角线法则标准计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k1"
+      ],
+      "misconception_codes": [
+        "ul_det_perm_inv_sign",
+        "ul_det_sarrus_4x4_overuse"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":1.2,"c":1.64,"row":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t01.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t01",
+      "name_zh": "四阶行列式禁用沙路法则反例辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k1"
+      ],
+      "misconception_codes": [
+        "ul_det_sarrus_4x4_overuse",
+        "ul_det_perm_inv_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":1.5,"c":1.2,"row":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t02.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t02",
+      "name_zh": "排列逆序数定义与奇偶排列识别",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k1"
+      ],
+      "misconception_codes": [
+        "ul_det_perm_inv_sign",
+        "ul_perm_inv_nonadj_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":1.0,"row":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t02.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t02",
+      "name_zh": "$n$ 阶排列逆序数与对换改变奇偶性计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k1"
+      ],
+      "misconception_codes": [
+        "ul_det_perm_inv_sign",
+        "ul_perm_inv_nonadj_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":-2.0,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t02.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t02",
+      "name_zh": "含未知元排列逆序数定符号与奇偶反推",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k1"
+      ],
+      "misconception_codes": [
+        "ul_det_perm_inv_sign",
+        "ul_perm_inv_nonadj_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":-1.5,"c":0.8,"row":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t03.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t03",
+      "name_zh": "$n$ 阶行列式展开式不同行不同列取值本质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_det_perm_inv_sign",
+        "ul_perm_inv_nonadj_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":1.2,"row":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t03.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t03",
+      "name_zh": "上下三角行列式与副对角线 $(-1)^{n(n-1)/2}$ 计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_det_perm_inv_sign",
+        "ul_perm_inv_nonadj_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":-1.0,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t03.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t03",
+      "name_zh": "由定义提取高阶多项式行列式指定幂次项系数",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "ul_det_perm_inv_sign",
+        "ul_perm_inv_nonadj_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":-2.0,"c":0.8,"row":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t04.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t04",
+      "name_zh": "转置不变、换行变号、两行成比例为零概念边界",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k2"
+      ],
+      "misconception_codes": [
+        "ul_det_perm_inv_sign",
+        "ul_det_row_add_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":1.2,"row":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t04.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t04",
+      "name_zh": "倍加不变性质与化上三角形求三、四阶行列式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k2"
+      ],
+      "misconception_codes": [
+        "ul_det_row_add_scale_err",
+        "ul_det_perm_inv_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"shear","k":1.2,"c":1.46,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t04.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t04",
+      "name_zh": "单行线性可拆性与 $\\det(A+B)\\neq\\det(A)+\\det(B)$ 辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k2"
+      ],
+      "misconception_codes": [
+        "ul_det_sum_linear_split",
+        "ul_det_row_add_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":1.5,"c":1.2,"row":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t04.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t04",
+      "name_zh": "连续多步初等行/列变换追踪行列式综合缩放系数",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k2"
+      ],
+      "misconception_codes": [
+        "ul_det_row_add_scale_err",
+        "ul_det_perm_inv_sign",
+        "ul_det_sum_linear_split"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":-1.93,"c":0.8,"row":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t05.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t05",
+      "name_zh": "余子式 $M_{ij}$ 与代数余子式 $A_{ij}=(-1)^{i+j}M_{ij}$ 区分",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k3"
+      ],
+      "misconception_codes": [
+        "ul_det_cofactor_sign",
+        "ul_det_perm_inv_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":1.0,"row":1,"c":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t05.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t05",
+      "name_zh": "选零最多行/列展开降阶计算四阶行列式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t05.s1",
+        "u_linalg.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k3"
+      ],
+      "misconception_codes": [
+        "ul_det_cofactor_sign",
+        "ul_det_row_add_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":1.2,"c":1.46,"row":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t05.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t05",
+      "name_zh": "含参行列式先消零再展开求因式分解零点",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k3"
+      ],
+      "misconception_codes": [
+        "ul_det_cofactor_sign",
+        "ul_det_row_add_scale_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":-1.5,"c":0.8,"row":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t05.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t05",
+      "name_zh": "多步性质化简与展开协同求解高阶结构行列式",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k3"
+      ],
+      "misconception_codes": [
+        "ul_det_cofactor_sign",
+        "ul_det_sum_linear_split"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":2.0,"c":0.8,"row":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t06.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t06",
+      "name_zh": "异行元素与代数余子式乘积之和恒为零定理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k3"
+      ],
+      "misconception_codes": [
+        "ul_det_other_row_cofactor_nonzero",
+        "ul_det_cofactor_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":1.2,"c":0.74}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t06.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t06",
+      "name_zh": "替换行构造新行列式求代数余子式线性组合值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t06.s1",
+        "u_linalg.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k3"
+      ],
+      "misconception_codes": [
+        "ul_det_other_row_cofactor_nonzero",
+        "ul_det_cofactor_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":-1.5,"c":0.8,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t06.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t06",
+      "name_zh": "余子式 $M_{ij}$ 线性组合转代数余子式符号还原",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k3"
+      ],
+      "misconception_codes": [
+        "ul_det_cofactor_sign",
+        "ul_det_other_row_cofactor_nonzero"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":-2.0,"c":0.8,"row":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t07.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t07",
+      "name_zh": "多线性视角理解 $\\det(kA)=k^n\\det(A)$ 阶数幂来源与行列式转置不变 $D^T=D$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k4"
+      ],
+      "misconception_codes": [
+        "ul_det_scalar_power_drop",
+        "ul_det_sum_linear_split"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_scalar_pow"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":1.2,"c":1.1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t07.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t07",
+      "name_zh": "含数乘 $kA$、转置 $D^T$ 与行/列换位倍加复合行列式精确求值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k4"
+      ],
+      "misconception_codes": [
+        "ul_det_scalar_power_drop",
+        "ul_det_perm_inv_sign",
+        "ul_det_sum_linear_split"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_scalar_pow"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"shear","k":1.2,"row":2,"c":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t07.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t07",
+      "name_zh": "按行/列线性分拆组合行列式（含 $\\det(\\alpha_1+\\alpha_2,\\dots)$ 与公因子提取混合）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t07.s2",
+        "u_linalg.u01.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k4"
+      ],
+      "misconception_codes": [
+        "ul_det_sum_linear_split",
+        "ul_det_scalar_power_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":-1.5,"c":0.8,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t08.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t08",
+      "name_zh": "行（列）和相等型行列式统一加至首列提公因式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k5"
+      ],
+      "misconception_codes": [
+        "ul_det_row_add_scale_err",
+        "ul_det_scalar_power_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":-1.5,"c":0.8,"row":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t08.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t08",
+      "name_zh": "爪形（箭形）行列式消去边臂化三角形计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k5"
+      ],
+      "misconception_codes": [
+        "ul_det_row_add_scale_err",
+        "ul_det_cofactor_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":-2.0,"c":0.8,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t08.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t08",
+      "name_zh": "三对角与加边法建立二阶递推关系求 $D_n$",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k5"
+      ],
+      "misconception_codes": [
+        "ul_det_cofactor_sign",
+        "ul_det_perm_inv_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":2.0,"c":0.8,"row":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t09.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t09",
+      "name_zh": "范德蒙德行列式结构识别与乘积顺序 $x_j-x_i\\;(j>i)$",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k5"
+      ],
+      "misconception_codes": [
+        "ul_det_vandermonde_order_sign",
+        "ul_det_perm_inv_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":1.5,"c":1.2,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t09.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t09",
+      "name_zh": "分块上/下三角与副对角 $(-1)^{mn}\\lvert A\\rvert\\lvert B\\rvert$ 展开",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t03.s2",
+        "u_linalg.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k5"
+      ],
+      "misconception_codes": [
+        "ul_det_block_antidiag_sign",
+        "ul_det_cofactor_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":-2.0,"c":0.8,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t09.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t09",
+      "name_zh": "缺次幂变式补行构造范德蒙德与分块降阶综合",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t09.s1",
+        "u_linalg.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k5"
+      ],
+      "misconception_codes": [
+        "ul_det_vandermonde_order_sign",
+        "ul_det_block_antidiag_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":2.0,"c":0.8,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t10.s1",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t10",
+      "name_zh": "克拉默法则适用条件（方阵且 $\\lvert A\\rvert\\neq 0$）与 $\\lvert A\\rvert=0$ 退化边界",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t04.s2",
+        "u_linalg.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k6"
+      ],
+      "misconception_codes": [
+        "ul_cramer_det_zero_case",
+        "ul_cramer_col_replace_or_nonsq"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":1.2,"c":0.38}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t10.s2",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t10",
+      "name_zh": "克拉默法则求单分量 $x_j=D_j/D$ 与含参齐次非零解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k6"
+      ],
+      "misconception_codes": [
+        "ul_cramer_det_zero_case",
+        "ul_det_perm_inv_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":-1.93,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t10.s3",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t10",
+      "name_zh": "含参 $n$ 元方阵方程组在 $D=0$ 时可能无解或无穷多解（不可直接判无解）边界警告",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k6"
+      ],
+      "misconception_codes": [
+        "ul_cramer_det_zero_case",
+        "ul_cramer_col_replace_or_nonsq"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"volume","k":-1.93,"c":0.8,"row":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_linalg.u01.t10.s4",
+      "subject_id": "u_linalg",
+      "unit_id": "u_linalg.u01",
+      "topic_id": "u_linalg.u01.t10",
+      "name_zh": "多项式插值唯一性与范德蒙德克拉默法则跨题建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_linalg.u01.t10.s2",
+        "u_linalg.u01.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_linalg.m1.k6"
+      ],
+      "misconception_codes": [
+        "ul_cramer_det_zero_case",
+        "ul_det_vandermonde_order_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_linalg",
+        "checker": "check_det_exact_symbolic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "linalg_det_cofactor_volume_v1",
+        "default_params": {"mode":"cofactor","k":2.0,"c":0.8,"row":2}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

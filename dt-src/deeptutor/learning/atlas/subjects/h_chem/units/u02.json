@@ -1,0 +1,1349 @@
+{
+  "unit_id": "h_chem.u02",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_chem.u02.t01.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t01",
+      "name_zh": "金属钠物理性质、煤油保存与取用安全规范",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_oxide_class_cross_err",
+        "hc_oxidant_reductant_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"neutral","n_mol":1.0,"temp_cond":"stp","title_zh":"金属钠物理性质、煤油保存与取用安全规范"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t01.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t01",
+      "name_zh": "钠与水“浮熔游响红”现象本质及离子方程式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t01.s1",
+        "h_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_charge_not_balanced",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_charge_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2Na + 2H2O = 2NaOH + H2","bridge":"single","medium":"base","title_zh":"钠与水“浮熔游响红”现象本质及离子方程式"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t01.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t01",
+      "name_zh": "钠与盐溶液（如 $\\text{CuSO}_4/\\text{FeCl}_3$）先水后盐反应规律",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_weak_electrolyte_split",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_charge_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2Na + CuSO4 + 2H2O = Cu(OH)2 + Na2SO4 + H2","bridge":"double","medium":"base","title_zh":"钠与盐溶液（如 CuSO₄/FeCl₃）先水后盐反应规律"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t02.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t02",
+      "name_zh": "$\\text{Na}_2\\text{O}$ 与 $\\text{Na}_2\\text{O}_2$ 组成、颜色及氧元素价态对比",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t01.s1",
+        "h_chem.u01.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k1"
+      ],
+      "misconception_codes": [
+        "hc_ox_state_assign_err",
+        "hc_oxide_class_cross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2Na + O2 = Na2O2","bridge":"double","medium":"neutral","title_zh":"Na₂O 与 Na₂O₂ 组成、颜色及氧元素价态对比"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t02.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t02",
+      "name_zh": "$\\text{Na}_2\\text{O}_2$ 与 $\\text{H}_2\\text{O}/\\text{CO}_2$ 自身歧化方程式与电子转移计量",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t02.s1",
+        "h_chem.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k1"
+      ],
+      "misconception_codes": [
+        "hc_na2o2_fe_al_stoich",
+        "hc_disprop_e_count_err",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2Na2O2 + 2H2O = 4NaOH + O2","bridge":"disprop","medium":"base","title_zh":"Na₂O₂ 与 H₂O/CO₂ 自身歧化方程式与电子转移计量"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t02.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t02",
+      "name_zh": "$\\text{Na}_2\\text{O}_2$ 与 $\\text{CO}_2/\\text{H}_2\\text{O}$ 反应先后顺序及气体体积减半规律",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k1"
+      ],
+      "misconception_codes": [
+        "hc_na2o2_fe_al_stoich",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2Na2O2 + 2CO2 = 2Na2CO3 + O2","bridge":"disprop","medium":"neutral","title_zh":"Na₂O₂ 与 CO₂/H₂O 反应先后顺序及气体体积减半规律"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t02.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t02",
+      "name_zh": "$\\text{H}_2/\\text{CO}$ 燃烧后通入足量 $\\text{Na}_2\\text{O}_2$ 固体增重守恒模型",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k1"
+      ],
+      "misconception_codes": [
+        "hc_na2o2_fe_al_stoich",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"Na2O2 + CO = Na2CO3","bridge":"double","medium":"neutral","title_zh":"H₂/CO 燃烧后通入足量 Na₂O₂ 固体增重守恒模型"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t03.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t03",
+      "name_zh": "$\\text{Na}_2\\text{CO}_3$ 与 $\\text{NaHCO}_3$ 溶解度、热稳定性及焰色试验",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 4,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_na2co3_nahco3_drop_err",
+        "hc_oxide_class_cross_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_substance_classification"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":0.56,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t03.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t03",
+      "name_zh": "$\\text{Na}_2\\text{CO}_3$ 与 $\\text{NaHCO}_3$ 鉴别除杂方案与侯氏制碱法原理",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_na2co3_nahco3_drop_err",
+        "hc_weak_electrolyte_split"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":0.5,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t03.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t03",
+      "name_zh": "碳酸钠与盐酸正滴/反滴反应分步过程与气体体积比判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t03.s2",
+        "h_chem.u01.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_na2co3_nahco3_drop_err",
+        "hc_acid_salt_ratio_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"neutral","n_mol":0.56,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t03.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t03",
+      "name_zh": "碳酸钠/碳酸氢钠/氢氧化钠混合液滴酸图像分段定量解析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_na2co3_nahco3_drop_err",
+        "hc_acid_salt_ratio_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":0.5,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t04.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t04",
+      "name_zh": "氯气物理性质及与变价金属（$\\text{Fe}/\\text{Cu}$）、$\\text{H}_2$ 燃烧产物特征",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u01.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k4"
+      ],
+      "misconception_codes": [
+        "hc_cl2_water_bleach_err",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_atom_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"2Fe + 3Cl2 = 2FeCl3","bridge":"double","medium":"neutral","title_zh":"氯气物理性质及与变价金属（Fe/Cu）、H₂ 燃烧产物特征"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t04.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t04",
+      "name_zh": "氯气与水反应、新制与久置氯水微粒差异及 $\\text{HClO}$ 漂白机理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t04.s1",
+        "h_chem.u01.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k4"
+      ],
+      "misconception_codes": [
+        "hc_cl2_water_bleach_err",
+        "hc_weak_electrolyte_split"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_ionic_splitting"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"Cl2 + H2O = HCl + HClO","bridge":"disprop","medium":"acid","title_zh":"氯气与水反应、新制与久置氯水微粒差异及 HClO 漂白机理"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t04.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t04",
+      "name_zh": "84 消毒液（$\\text{NaClO}$）与漂白粉制备、漂白及失效方程式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t04.s2",
+        "h_chem.u01.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k4"
+      ],
+      "misconception_codes": [
+        "hc_cl2_water_bleach_err",
+        "hc_disprop_e_count_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_atom_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"Cl2 + 2NaOH = NaCl + NaClO + H2O","bridge":"disprop","medium":"base","title_zh":"84 消毒液（NaClO）与漂白粉制备、漂白及失效方程式"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t04.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t04",
+      "name_zh": "新型含氯消毒剂（$\\text{ClO}_2$）氧化效率换算与混用洁厕灵安全分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m7.k4"
+      ],
+      "misconception_codes": [
+        "hc_cl2_water_bleach_err",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"NaClO + 2HCl = NaCl + Cl2 + H2O","bridge":"disprop","medium":"acid","title_zh":"新型含氯消毒剂（ClO₂）氧化效率换算与混用洁厕灵安全分析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t05.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t05",
+      "name_zh": "$\\text{MnO}_2/\\text{KMnO}_4$ 与浓盐酸制 $\\text{Cl}_2$ 原理及浓稀盐酸反应限度",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t04.s1",
+        "h_chem.u01.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_cl2_water_bleach_err",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_redox_electrons"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {"equation":"MnO2 + 4HCl = MnCl2 + Cl2 + 2H2O","bridge":"double","medium":"acid","title_zh":"MnO₂/KMnO₄ 与浓盐酸制 Cl₂ 原理及浓稀盐酸反应限度"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t05.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t05",
+      "name_zh": "氯气净化装置链（饱和食盐水除 $\\text{HCl}$ → 浓硫酸干燥 → $\\text{NaOH}$ 吸收）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_exp_gas_purify_order",
+        "hc_cl2_water_bleach_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_gas_apparatus_chain_v1",
+        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","tube":"long_in","dryer":"soda_lime"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t05.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t05",
+      "name_zh": "氯离子（$\\text{Cl}^-$）的 $\\text{AgNO}_3$/稀 $\\text{HNO}_3$ 检验及防 $\\text{CO}_3^{2-}$ 干扰",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_ion_test_order_interfere",
+        "hc_weak_electrolyte_split"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_gas_apparatus_chain_v1",
+        "default_params": {"gas":"NO","order":"purify_first","tail":"direct","tube":"long_in","dryer":"CaCl2"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t06.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t06",
+      "name_zh": "物质的量 $n$、摩尔质量 $M$（$\\text{g/mol}$）与 $N=nN_A$ 基本换算",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u02.t06.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u04.t08.s1",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "原子分子离子微粒观、相对原子质量与化学式组成比例"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k1"
+      ],
+      "misconception_codes": [
+        "hc_molar_mass_na_unit",
+        "hc_mole_micro_scope_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_stp_224_trap"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"alkali","n_mol":2.5,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t06.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t06",
+      "name_zh": "分子内原子/质子/中子/电子数与最简式相同混合物的 $N_A$ 计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k1"
+      ],
+      "misconception_codes": [
+        "hc_molar_mass_na_unit",
+        "hc_mole_micro_scope_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_stp_224_trap"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"fe3_oxid","n_mol":3.0,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t06.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t06",
+      "name_zh": "阿伏伽德罗常数 $N_A$ 综合高频陷阱（可逆/水解/歧化/氧化转移电子）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t06.s2",
+        "h_chem.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k1"
+      ],
+      "misconception_codes": [
+        "hc_molar_mass_na_unit",
+        "hc_disprop_e_count_err",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_stp_224_trap"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"acid","n_mol":3.5,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t07.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t07",
+      "name_zh": "标况 $22.4\\text{ L/mol}$ 双前提（$0^\\circ\\text{C},101\\text{ kPa}$ + 气态黑名单）核验",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k3"
+      ],
+      "misconception_codes": [
+        "hc_stp_224_non_gas",
+        "hc_molar_mass_na_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_stp_224_trap"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"neutral","n_mol":0.5,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t07.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t07",
+      "name_zh": "气体摩尔体积计算混合气平均摩尔质量 $\\bar{M}=m_{\\text{总}}/n_{\\text{总}}$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k3"
+      ],
+      "misconception_codes": [
+        "hc_stp_224_non_gas",
+        "hc_molar_mass_na_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_stp_224_trap"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"alkali","n_mol":1.0,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t07.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t07",
+      "name_zh": "阿伏伽德罗定律及其同温同压/同温同容推论（$V\\propto n, \\rho\\propto M, p\\propto n$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k4"
+      ],
+      "misconception_codes": [
+        "hc_avogadro_tp_cond_miss",
+        "hc_stp_224_non_gas"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_stp_224_trap"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"fe3_oxid","n_mol":1.5,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t08.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t08",
+      "name_zh": "物质的量浓度 $c=n/V$、稀释守恒 $c_1V_1=c_2V_2$ 与 $c=\\frac{1000\\rho w}{M}$ 换算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t06.s1",
+        "j_chem.u08.t05.s1",
+        "j_math.u07.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u02.t08.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u08.t05.s1",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "溶质质量分数 w 与溶液稀释前后溶质质量守恒"
+        },
+        {
+          "source_kc_id": "h_chem.u02.t08.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t09.s2",
+          "legacy_v1_hint": "j_math.m2.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "异分母分式通分、比例运算与代数式变形"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k2"
+      ],
+      "misconception_codes": [
+        "hc_conc_dilute_vol_mix",
+        "hc_molar_mass_na_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_molarity_solution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"acid","n_mol":2.0,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t08.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t08",
+      "name_zh": "必修必做实验 #1：配制一定物质的量浓度溶液规范步骤与容量瓶选型",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k2"
+      ],
+      "misconception_codes": [
+        "hc_volumetric_flask_err",
+        "hc_conc_dilute_vol_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_molarity_solution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_gas_apparatus_chain_v1",
+        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","tube":"long_in","dryer":"H2SO4"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t08.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t08",
+      "name_zh": "必修必做实验 #1：溶液配制误差分析（未洗涤/未冷却/俯仰视/摇匀补水）及等质量/等体积混合密度效应",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k2"
+      ],
+      "misconception_codes": [
+        "hc_volumetric_flask_err",
+        "hc_conc_dilute_vol_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_molarity_solution"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_gas_apparatus_chain_v1",
+        "default_params": {"gas":"Cl2","order":"purify_first","tail":"direct","tube":"short_in","dryer":"soda_lime"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t09.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t09",
+      "name_zh": "化学方程式最简互质整数配平与系数比 $=$ 物质的量比",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t06.s1",
+        "j_chem.u05.t04.s1",
+        "j_math.u01.t11.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u02.t09.s1",
+          "target_subject": "j_chem",
+          "target_kc_id": "j_chem.u05.t04.s1",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "质量守恒定律与初中化学方程式规范书写配平"
+        },
+        {
+          "source_kc_id": "h_chem.u02.t09.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u01.t11.s2",
+          "legacy_v1_hint": "j_math.m3.k2",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "一元一次方程标准求解与最简整数比约分"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k5"
+      ],
+      "misconception_codes": [
+        "hc_atom_not_balanced",
+        "hc_molar_mass_na_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_atom_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"fe3_oxid","n_mol":3.5,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t09.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t09",
+      "name_zh": "过量计算先比较 $n/\\nu$ 判定限量反应物并求产物与剩余量",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t09.s1",
+        "j_math.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u02.t09.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u05.t02.s2",
+          "legacy_v1_hint": "j_math.m3.k3",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "二元一次方程组消元法与不等式大小比较"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k6"
+      ],
+      "misconception_codes": [
+        "hc_limiting_reagent_miss",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"acid","n_mol":0.5,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t09.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t09",
+      "name_zh": "气体体积、溶液浓度与质量跨维度联立化学方程式定量计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t09.s2",
+        "h_chem.u02.t07.s1",
+        "h_chem.u02.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k6"
+      ],
+      "misconception_codes": [
+        "hc_limiting_reagent_miss",
+        "hc_stp_224_non_gas",
+        "hc_conc_dilute_vol_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"na_stp","ph_env":"neutral","n_mol":1.0,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t10.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t10",
+      "name_zh": "元素守恒与电荷守恒在混合溶液离子浓度推算中的应用",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t09.s2",
+        "h_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k7"
+      ],
+      "misconception_codes": [
+        "hc_charge_not_balanced",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"alkali","n_mol":1.5,"temp_cond":"stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t10.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t10",
+      "name_zh": "质量差量法与气体体积差量法快速求解混合体系组成",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k7"
+      ],
+      "misconception_codes": [
+        "hc_limiting_reagent_miss",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"fe3_oxid","n_mol":2.0,"temp_cond":"non_stp"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u02.t10.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u02",
+      "topic_id": "h_chem.u02.t10",
+      "name_zh": "多步连续反应关系式法与极值法（平均值法）判定混合物成分",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u02.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m1.k7"
+      ],
+      "misconception_codes": [
+        "hc_limiting_reagent_miss",
+        "hc_molar_mass_na_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_ionic_coexist_mole_v1",
+        "default_params": {"mode":"coexist","ph_env":"acid","n_mol":2.5,"temp_cond":"liquid"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

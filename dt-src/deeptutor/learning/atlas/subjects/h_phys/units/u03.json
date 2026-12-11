@@ -1,0 +1,1470 @@
+{
+  "unit_id": "h_phys.u03",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_phys.u03.t01.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t01",
+      "name_zh": "惯性仅由质量决定与“力是改变而非维持运动原因”辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u01.t02.s2",
+        "h_phys.u02.t08.s1",
+        "j_phys.u06.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_phys.u03.t01.s1",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u06.t07.s2",
+          "legacy_v1_hint": "j_phys.m3.k7",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "牛顿第一定律惯性与二力平衡"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k1"
+      ],
+      "misconception_codes": [
+        "hp_inertia_vel_depend_err",
+        "hp_fbd_missing_force",
+        "hp_newton_action_pair"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_fbd_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":2.0,"m2":4.0,"mu":0.1,"theta":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t01.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t01",
+      "name_zh": "伽利略理想斜面实验“可靠事实+逻辑推论”区分",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k1"
+      ],
+      "misconception_codes": [
+        "hp_inertia_vel_depend_err",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_fbd_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":3.0,"m2":6.0,"mu":0.15,"theta":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t01.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t01",
+      "name_zh": "利用惯性与参考系解释车厢内摆球/气泡/水杯倾角现象",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k1"
+      ],
+      "misconception_codes": [
+        "hp_inertia_vel_depend_err",
+        "hp_accel_dir_vel_dir_mix",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_fbd_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"stacked","m1":4.0,"m2":8.0,"mu":0.2,"theta":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t02.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t02",
+      "name_zh": "【实验#4】补偿阻力（平衡摩擦力）实质、操作与不过度补偿判据",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u02.t08.s3",
+        "h_phys.u01.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_exp_newton2_balance_tilt",
+        "hp_incline_sin_cos_swap",
+        "hp_static_vs_kinetic_fric"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instant_accel"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":5.0,"m2":5.0,"mu":0.25,"theta":35}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t02.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t02",
+      "name_zh": "【实验#4】控制变量作 $a$-$F$ 与化曲为直 $a$-$1/M$ 图像数据处理",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_exp_newton2_balance_tilt",
+        "hp_diff_method_odd_drop",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instant_accel"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":6.0,"m2":7.0,"mu":0.3,"theta":40}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t02.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t02",
+      "name_zh": "【实验#4】未补偿或过度补偿阻力引发的 $a$-$F$ 横/纵轴截距诊断",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_exp_newton2_balance_tilt",
+        "hp_static_vs_kinetic_fric",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instant_accel"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"stacked","m1":2.0,"m2":4.0,"mu":0.35,"theta":45}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t02.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t02",
+      "name_zh": "【实验#4】$m\\ll M$ 系统误差定量推导（$T=\\frac{M}{M+m}mg$）与力传感器改进",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_exp_newton2_mass_cond",
+        "hp_vector_sign_unassigned",
+        "hp_exp_newton2_balance_tilt"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instant_accel"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":3.0,"m2":6.0,"mu":0.1,"theta":50}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t03.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t03",
+      "name_zh": "牛顿第二定律同向性、瞬时性、独立性与因果性（非 $m=F/a$）辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t01.s1",
+        "h_phys.u03.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k1"
+      ],
+      "misconception_codes": [
+        "hp_inertia_vel_depend_err",
+        "hp_accel_dir_vel_dir_mix",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_fbd_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":4.0,"m2":8.0,"mu":0.15,"theta":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t03.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t03",
+      "name_zh": "平面多力正交分解列 $F_x=ma_x, F_y=ma_y$ 求瞬时加速度",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t03.s1",
+        "h_phys.u02.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k1"
+      ],
+      "misconception_codes": [
+        "hp_vector_sign_unassigned",
+        "hp_incline_sin_cos_swap",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_fbd_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"stacked","m1":5.0,"m2":5.0,"mu":0.2,"theta":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t03.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t03",
+      "name_zh": "变力（弹簧/空气阻力）作用下的 $a$-$t$ 与最大速度位置动态分析",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t03.s2",
+        "h_phys.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k1"
+      ],
+      "misconception_codes": [
+        "hp_accel_dir_vel_dir_mix",
+        "hp_hooke_x_len_swap",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instant_accel"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":6.0,"m2":7.0,"mu":0.25,"theta":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t04.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t04",
+      "name_zh": "国际单位制（SI）7 个基本单位及力学 3 基本量（$\\text{kg, m, s}$）识记",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k2"
+      ],
+      "misconception_codes": [
+        "hp_si_base_unit_mix",
+        "hp_derived_unit_decomp_err",
+        "hp_dim_homogeneity_exp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_si_dimensions"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {"mode":"incline","theta":30,"mu":0.25,"alpha":37}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t04.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t04",
+      "name_zh": "导出单位（$\\text{N, J, W, Pa, T, Wb}$）拆解为 SI 基本单位组合",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k2"
+      ],
+      "misconception_codes": [
+        "hp_derived_unit_decomp_err",
+        "hp_si_base_unit_mix",
+        "hp_dim_homogeneity_exp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_si_dimensions"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {"mode":"incline","theta":12,"mu":0.25,"alpha":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t04.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t04",
+      "name_zh": "量纲分析法检验陌生公式合理性及反推比例常数单位",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k2"
+      ],
+      "misconception_codes": [
+        "hp_dim_homogeneity_exp_err",
+        "hp_derived_unit_decomp_err",
+        "hp_si_base_unit_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_si_dimensions"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {"mode":"incline","theta":53,"mu":0.25,"alpha":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t05.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t05",
+      "name_zh": "动力学两类基本问题“加速度 $a$ 桥梁”建模流程图",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t03.s2",
+        "h_phys.u01.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_fbd_missing_force",
+        "hp_vector_sign_unassigned",
+        "hp_accel_dir_vel_dir_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_fbd_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_accel","v0":8.0,"a":2.0,"d0":40.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t05.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t05",
+      "name_zh": "粗糙斜面上滑减速与下滑加速往返两过程加速度与时间比",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t05.s1",
+        "h_phys.u02.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_fric_dir_vs_motion_dir",
+        "hp_incline_sin_cos_swap",
+        "hp_static_vs_kinetic_fric"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_incline_decomp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"brake_trap","v0":10.0,"a":2.5,"d0":45.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t05.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t05",
+      "name_zh": "等时圆模型与斜拉最省力/最大加速度倾角极值（辅助角法）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t05.s2"
+      ],
+      "soft_reference_ids": [
+        "h_math.u04.t08.s2"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_phys.u03.t05.s3",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u04.t08.s2",
+          "legacy_v1_hint": "h_math.m4.k6",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "辅助角公式化一与三角最值"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_incline_sin_cos_swap",
+        "hp_static_vs_kinetic_fric",
+        "hp_fric_dir_vs_motion_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_incline_decomp"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_accel","v0":12.0,"a":3.0,"d0":50.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t05.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t05",
+      "name_zh": "外力周期变化或阶段撤去后的分段动力学与 $v$-$t$ 图像耦合",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t05.s2",
+        "h_phys.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_xt_vt_slope_area_mix",
+        "hp_brake_stop_overshoot",
+        "hp_accel_dir_vel_dir_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_kinematic_multi_stage"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_kinematics_chase_vt_v1",
+        "default_params": {"mode":"chase_const","v0":14.0,"a":3.5,"d0":15.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t06.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t06",
+      "name_zh": "超重（$a$ 向上）与失重（$a$ 向下）本质：看加速度不看速度、实重不变",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t03.s2",
+        "h_phys.u02.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k3"
+      ],
+      "misconception_codes": [
+        "hp_over_under_weight_v_a",
+        "hp_newton_action_pair",
+        "hp_accel_dir_vel_dir_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_fbd_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"stacked","m1":4.0,"m2":8.0,"mu":0.35,"theta":35}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t06.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t06",
+      "name_zh": "电梯台秤/弹簧秤示数定量计算与完全失重（$a=g$）临界特征",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k3"
+      ],
+      "misconception_codes": [
+        "hp_over_under_weight_v_a",
+        "hp_fbd_missing_force",
+        "hp_newton_action_pair"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_fbd_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":5.0,"m2":5.0,"mu":0.1,"theta":40}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t06.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t06",
+      "name_zh": "人在力传感器上起立/下蹲或蹦极 $F$-$t$ 图像与超失重状态反推",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t06.s2",
+        "h_phys.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k3"
+      ],
+      "misconception_codes": [
+        "hp_over_under_weight_v_a",
+        "hp_accel_dir_vel_dir_mix",
+        "hp_xt_vt_slope_area_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_fbd_balance"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":6.0,"m2":7.0,"mu":0.15,"theta":45}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t07.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t07",
+      "name_zh": "同加速度连接体整体法与隔离法选对象判据",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t03.s2",
+        "h_phys.u02.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k4"
+      ],
+      "misconception_codes": [
+        "hp_fbd_missing_force",
+        "hp_newton_action_pair",
+        "hp_static_vs_kinetic_fric"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_newton_third"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":2.0,"m2":4.0,"mu":0.2,"theta":50}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t07.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t07",
+      "name_zh": "接触推拉/轻绳/光滑与同 $\\mu$ 粗糙斜面连接体内力分配律 $F_{\\text{内}}=\\frac{m_2}{m_1+m_2}F$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k4"
+      ],
+      "misconception_codes": [
+        "hp_fbd_missing_force",
+        "hp_vector_sign_unassigned",
+        "hp_newton_action_pair"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_newton_third"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":3.0,"m2":6.0,"mu":0.25,"theta":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t07.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t07",
+      "name_zh": "跨定滑轮（阿特伍德机）与异加速度斜劈连接体系统牛顿第二定律",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k4"
+      ],
+      "misconception_codes": [
+        "hp_over_under_weight_v_a",
+        "hp_exp_newton2_mass_cond",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_apparent_weight"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":1.0,"m2":8.0,"mu":0.3,"theta":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t07.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t07",
+      "name_zh": "双体分离临界条件（接触弹力 $N=0$ 且加速度相等）建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k4"
+      ],
+      "misconception_codes": [
+        "hp_fbd_missing_force",
+        "hp_newton_action_pair",
+        "hp_accel_dir_vel_dir_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_newton_third"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"atwood","m1":5.0,"m2":5.0,"mu":0.35,"theta":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t08.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t08",
+      "name_zh": "弹簧/橡皮筋（弹力不能突变）vs 轻绳/轻杆/接触面（弹力可瞬间突变）本质",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t03.s1",
+        "h_phys.u02.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k5"
+      ],
+      "misconception_codes": [
+        "hp_spring_vs_rope_cut",
+        "hp_hooke_x_len_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instant_accel"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"stacked","m1":6.0,"m2":7.0,"mu":0.1,"theta":35}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t08.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t08",
+      "name_zh": "竖直串联“绳-球-弹簧-球”剪断绳或弹簧瞬时加速度求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k5"
+      ],
+      "misconception_codes": [
+        "hp_spring_vs_rope_cut",
+        "hp_fbd_missing_force",
+        "hp_newton_action_pair"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instant_accel"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"stacked","m1":2.0,"m2":4.0,"mu":0.15,"theta":40}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t08.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t08",
+      "name_zh": "倾斜绳-弹簧复合悬吊与光滑斜面撤去挡板瞬时加速度分解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t08.s2",
+        "h_phys.u02.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k5"
+      ],
+      "misconception_codes": [
+        "hp_spring_vs_rope_cut",
+        "hp_incline_sin_cos_swap",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instant_accel"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"incline_pulley","m1":3.0,"m2":6.0,"mu":0.2,"theta":45}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t08.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t08",
+      "name_zh": "叠放物块压弹簧突然撤力或加外力瞬间的整体/分离双重判定",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t08.s3",
+        "h_phys.u03.t07.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k5"
+      ],
+      "misconception_codes": [
+        "hp_spring_vs_rope_cut",
+        "hp_hooke_x_len_swap",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instant_accel"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_connected_pulley_sys_v1",
+        "default_params": {"mode":"stacked","m1":4.0,"m2":8.0,"mu":0.25,"theta":50}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t09.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t09",
+      "name_zh": "传送带共速时刻作为摩擦力方向/性质拐点的动力学判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t05.s2",
+        "h_phys.u02.t04.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k6"
+      ],
+      "misconception_codes": [
+        "hp_conveyor_crit_fric_err",
+        "hp_fric_dir_vs_motion_dir",
+        "hp_incline_sin_cos_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_conveyor_block"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":0.34,"vb":7.0,"mu":0.25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t09.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t09",
+      "name_zh": "水平传送带同向滑入滑块（含静止/初速 $0\\le v_0<v_{\\text{带}}$）共速时间、对地位移与皮带划痕长度",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k6"
+      ],
+      "misconception_codes": [
+        "hp_conveyor_scratch_vs_disp",
+        "hp_conveyor_crit_fric_err",
+        "hp_fric_dir_vs_motion_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_conveyor_block"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":3.0,"vb":2.0,"mu":0.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t09.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t09",
+      "name_zh": "水平传送带逆向冲入滑块（减速归零再反向加速）全过程时间与划痕",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t09.s2",
+        "h_phys.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k6"
+      ],
+      "misconception_codes": [
+        "hp_conveyor_scratch_vs_disp",
+        "hp_conveyor_crit_fric_err",
+        "hp_vector_sign_unassigned"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_conveyor_block"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":6.0,"vb":2.0,"mu":0.25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t09.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t09",
+      "name_zh": "倾斜传送带（$\\mu\\ge\\tan\\theta$ vs $\\mu<\\tan\\theta$ 分类）共速后加速度突变求解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t09.s2",
+        "h_phys.u02.t08.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k6"
+      ],
+      "misconception_codes": [
+        "hp_conveyor_crit_fric_err",
+        "hp_fric_dir_vs_motion_dir",
+        "hp_incline_sin_cos_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_conveyor_block"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":0.0,"vb":9.0,"mu":0.25,"L":13.7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t10.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t10",
+      "name_zh": "板块模型“相对静止假设→隔离求静摩擦→对比 $f_{\\max}$”三步临界法",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t07.s2",
+        "h_phys.u02.t04.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k7"
+      ],
+      "misconception_codes": [
+        "hp_plank_block_rel_slip_crit",
+        "hp_static_vs_kinetic_fric",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_conveyor_block"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":0.0,"vb":2.0,"mu":0.25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t10.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t10",
+      "name_zh": "光滑地面板块受外力（拉上块 vs 拉下板）恰好相对滑动的临界力 $F_c$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k7"
+      ],
+      "misconception_codes": [
+        "hp_plank_block_rel_slip_crit",
+        "hp_fbd_missing_force",
+        "hp_fric_dir_vs_motion_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_conveyor_block"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":10.0,"vb":2.0,"mu":0.25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t10.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t10",
+      "name_zh": "滑块以初速 $v_0$ 滑上静止木板（光滑地面）共速时间与不滑落最小板长",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t10.s2",
+        "h_phys.u03.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k7"
+      ],
+      "misconception_codes": [
+        "hp_conveyor_scratch_vs_disp",
+        "hp_conveyor_crit_fric_err",
+        "hp_fric_dir_vs_motion_dir"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_conveyor_block"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":10.0,"vb":2.0,"mu":0.25,"L":11.3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u03.t10.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u03",
+      "topic_id": "h_phys.u03.t10",
+      "name_zh": "粗糙地面双面摩擦板块（$\\mu_1$ 与 $\\mu_2$ 关系）共速后同减/分减及 $v$-$t$ 图像耦合",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": 1,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u03.t10.s3",
+        "h_phys.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m3.k7"
+      ],
+      "misconception_codes": [
+        "hp_fbd_missing_force",
+        "hp_conveyor_crit_fric_err",
+        "hp_conveyor_scratch_vs_disp"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_conveyor_block"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_conveyor_plank_v1",
+        "default_params": {"v0":6.0,"vb":10.0,"mu":0.25}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

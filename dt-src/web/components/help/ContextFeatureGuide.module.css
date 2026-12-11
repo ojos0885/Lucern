@@ -1,0 +1,44 @@
+.backdrop {
+  background: rgba(30, 27, 24, 0.22);
+  animation: dtGuideBackdropIn var(--dt-duration-short) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:global(.dark) .backdrop {
+  background: rgba(0, 0, 0, 0.56);
+}
+
+.sheet {
+  box-shadow: -8px 0 36px -12px rgba(30, 27, 24, 0.16);
+  animation: dtGuideSheetIn var(--dt-duration-medium) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:global(.dark) .sheet {
+  box-shadow: -12px 0 42px -12px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes dtGuideBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dtGuideSheetIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .sheet {
+    animation: none;
+  }
+}

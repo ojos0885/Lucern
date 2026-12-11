@@ -1,0 +1,582 @@
+"""16GB three-tier ResourceGuard hysteresis state machine & cross-platform memory telemetry (ADR-A2 §2)."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+import ctypes
+from dataclasses import dataclass
+import logging
+import os
+from pathlib import Path
+import sys
+import threading
+import time
+from typing import Any
+
+from deeptutor.runtime.memory_reclaim import active_turn_count, release_unused_memory
+
+logger = logging.getLogger(__name__)
+
+GB = 1024 ** 3
+MB = 1024 ** 2
+
+NORMAL = "NORMAL"
+PRESSURE = "PRESSURE"
+CRITICAL = "CRITICAL"
+SUSPENDED = "SUSPENDED"
+
+_LEVEL_RANK = {NORMAL: 0, PRESSURE: 1, CRITICAL: 2, SUSPENDED: 3}
+
+
+class MemoryCriticalError(RuntimeError):
+    """Raised when a new background heavy task is rejected under CRITICAL memory pressure."""
+
+    status_code = 503
+    retry_after = 15
+    code = "memory_critical"
+
+    def __init__(self, message: str = "System memory is critically low; retry background work shortly.") -> None:
+        super().__init__(message)
+
+
+@dataclass(frozen=True, slots=True)
+class HostMemorySample:
+    total_phys_bytes: int | None
+    avail_phys_bytes: int | None
+    avail_commit_bytes: int | None
+    macos_vm_pressure: int | None
+    python_rss_bytes: int
+    tree_private_bytes: int | None
+    cgroup_utilization: float | None
+
+
+def _read_windows_memory() -> tuple[int | None, int | None, int | None]:
+    if os.name != "nt":
+        return None, None, None
+    try:
+        class _MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+
+        stat = _MEMORYSTATUSEX()
+        stat.dwLength = ctypes.sizeof(_MEMORYSTATUSEX)
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        global_mem_status = kernel32.GlobalMemoryStatusEx
+        global_mem_status.argtypes = [ctypes.POINTER(_MEMORYSTATUSEX)]
+        global_mem_status.restype = ctypes.c_int
+        if global_mem_status(ctypes.byref(stat)):
+            return int(stat.ullTotalPhys), int(stat.ullAvailPhys), int(stat.ullAvailPageFile)
+    except Exception:
+        pass
+    return None, None, None
+
+
+def _read_macos_vm_pressure() -> int | None:
+    if sys.platform != "darwin":
+        return None
+    try:
+        libc = ctypes.CDLL("libc.dylib")
+        sysctlbyname = libc.sysctlbyname
+        sysctlbyname.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.c_size_t),
+            ctypes.c_void_p,
+            ctypes.c_size_t,
+        ]
+        sysctlbyname.restype = ctypes.c_int
+        level = ctypes.c_int(0)
+        size = ctypes.c_size_t(ctypes.sizeof(level))
+        res = sysctlbyname(
+            b"kern.memorystatus_vm_pressure_level",
+            ctypes.byref(level),
+            ctypes.byref(size),
+            None,
+            0,
+        )
+        if res == 0:
+            return int(level.value)
+    except Exception:
+        pass
+    return None
+
+
+def _read_linux_meminfo() -> tuple[int | None, int | None]:
+    if not sys.platform.startswith("linux"):
+        return None, None
+    total = avail = None
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemTotal:"):
+                total = int(line.split()[1]) * 1024
+            elif line.startswith("MemAvailable:"):
+                avail = int(line.split()[1]) * 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return total, avail
+
+
+def _read_cgroup_limits() -> tuple[int | None, float | None]:
+    if not sys.platform.startswith("linux"):
+        return None, None
+    try:
+        from deeptutor.runtime.memory_probe import _cgroup_limit
+
+        cg = _cgroup_limit()
+        if cg is not None:
+            limit, current = cg
+            if limit > 0:
+                return max(0, limit - current), min(1.0, max(0.0, current / limit))
+    except Exception:
+        pass
+    return None, None
+
+
+def _read_python_rss() -> int:
+    try:
+        import psutil
+
+        return int(psutil.Process().memory_info().rss)
+    except Exception:
+        return 0
+
+
+def sample_host_memory(tree_private_bytes: int | None = None) -> HostMemorySample:
+    total_phys: int | None = None
+    avail_phys: int | None = None
+    avail_commit: int | None = None
+    mac_pressure: int | None = None
+    cg_ratio: float | None = None
+
+    if os.name == "nt":
+        total_phys, avail_phys, avail_commit = _read_windows_memory()
+    elif sys.platform == "darwin":
+        mac_pressure = _read_macos_vm_pressure()
+    elif sys.platform.startswith("linux"):
+        total_phys, avail_phys = _read_linux_meminfo()
+        cg_avail, cg_ratio = _read_cgroup_limits()
+        if cg_avail is not None and (avail_phys is None or cg_avail < avail_phys):
+            avail_phys = cg_avail
+
+    if total_phys is None or avail_phys is None:
+        try:
+            import psutil
+
+            vm = psutil.virtual_memory()
+            if total_phys is None:
+                total_phys = int(vm.total)
+            if avail_phys is None:
+                avail_phys = int(vm.available)
+        except Exception:
+            pass
+
+    return HostMemorySample(
+        total_phys_bytes=total_phys,
+        avail_phys_bytes=avail_phys,
+        avail_commit_bytes=avail_commit,
+        macos_vm_pressure=mac_pressure,
+        python_rss_bytes=_read_python_rss(),
+        tree_private_bytes=tree_private_bytes,
+        cgroup_utilization=cg_ratio,
+    )
+
+
+class ResourceGuard:
+    """Three-tier hysteresis memory guard (`NORMAL` / `PRESSURE` / `CRITICAL` / `SUSPENDED`)."""
+
+    def __init__(
+        self,
+        *,
+        clock: Callable[[], float] = time.monotonic,
+        sampler: Callable[[int | None], HostMemorySample] = sample_host_memory,
+        enter_hold_s: float = 3.0,
+        exit_hold_s: float = 25.0,
+    ) -> None:
+        self._clock = clock
+        self._sampler = sampler
+        self.enter_hold_s = float(enter_hold_s)
+        self.exit_hold_s = float(exit_hold_s)
+        self._lock = threading.RLock()
+        self._cond = threading.Condition(self._lock)
+        self._level: str = NORMAL
+        self._pending_level: str | None = None
+        self._pending_since: float | None = None
+        self._last_sample: HostMemorySample | None = None
+        self._host_tree_private_bytes: int | None = None
+        self._host_metrics_at: float = 0.0
+        self._transitions = 0
+        self._stop_event = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._critical_callbacks: list[Callable[[str], None]] = []
+
+    @property
+    def level(self) -> str:
+        with self._lock:
+            return self._level
+
+    @property
+    def last_sample(self) -> HostMemorySample | None:
+        with self._lock:
+            return self._last_sample
+
+    def is_background_paused(self) -> bool:
+        return self.level != NORMAL
+
+    def add_transition_callback(self, callback: Callable[[str], None]) -> None:
+        with self._lock:
+            self._critical_callbacks.append(callback)
+
+    def record_host_metrics(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Ingest deduplicated Electron app.getAppMetrics() totals pushed every 10s."""
+        private_bytes = payload.get("total_private_bytes")
+        if private_bytes is None:
+            private_bytes = payload.get("total_working_set_bytes")
+        with self._lock:
+            if isinstance(private_bytes, (int, float)) and private_bytes >= 0:
+                self._host_tree_private_bytes = int(private_bytes)
+                self._host_metrics_at = self._clock()
+        return self.status_snapshot()
+
+    def _fresh_host_tree_bytes(self, now: float) -> int | None:
+        if self._host_tree_private_bytes is not None and (now - self._host_metrics_at) <= 30.0:
+            return self._host_tree_private_bytes
+        return None
+
+    def _classify_instant(self, sample: HostMemorySample) -> str:
+        total = sample.total_phys_bytes or (16 * GB)
+        low_ram_machine = total < 12 * GB
+        avail = sample.avail_phys_bytes
+        commit = sample.avail_commit_bytes
+        mac = sample.macos_vm_pressure
+        rss = sample.python_rss_bytes
+        tree = sample.tree_private_bytes
+        cg = sample.cgroup_utilization
+
+        # CRITICAL checks
+        crit_phys = (900 * MB) if low_ram_machine else max(int(1.2 * GB), int(0.08 * total))
+        crit_rss = int(1.3 * GB) if low_ram_machine else int(2.0 * GB)
+        if (
+            (avail is not None and avail < crit_phys)
+            or (commit is not None and commit < 1 * GB)
+            or (mac is not None and mac >= 4)
+            or rss >= crit_rss
+            or (cg is not None and cg >= 0.90)
+        ):
+            return CRITICAL
+
+        # PRESSURE checks
+        pres_phys = int(1.8 * GB) if low_ram_machine else max(int(2.5 * GB), int(0.16 * total))
+        pres_rss = int(850 * MB) if low_ram_machine else int(1.2 * GB)
+        if (
+            (avail is not None and avail < pres_phys)
+            or (commit is not None and commit < 2 * GB)
+            or (mac is not None and mac >= 2)
+            or rss >= pres_rss
+            or (tree is not None and tree >= int(2.5 * GB))
+        ):
+            return PRESSURE
+        return NORMAL
+
+    def _can_exit_critical(self, sample: HostMemorySample) -> bool:
+        total = sample.total_phys_bytes or (16 * GB)
+        exit_phys = max(int(2.0 * GB), int(0.13 * total)) if total >= 12 * GB else int(1.3 * GB)
+        exit_rss = int(1.5 * GB) if total >= 12 * GB else int(1.0 * GB)
+        if sample.avail_phys_bytes is not None and sample.avail_phys_bytes < exit_phys:
+            return False
+        if sample.avail_commit_bytes is not None and sample.avail_commit_bytes < int(1.8 * GB):
+            return False
+        if sample.macos_vm_pressure is not None and sample.macos_vm_pressure > 2:
+            return False
+        if sample.python_rss_bytes >= exit_rss:
+            return False
+        if sample.cgroup_utilization is not None and sample.cgroup_utilization >= 0.85:
+            return False
+        return True
+
+    def _can_exit_pressure(self, sample: HostMemorySample) -> bool:
+        total = sample.total_phys_bytes or (16 * GB)
+        exit_phys = max(int(3.5 * GB), int(0.22 * total)) if total >= 12 * GB else int(2.2 * GB)
+        exit_rss = int(1.0 * GB) if total >= 12 * GB else int(700 * MB)
+        if sample.avail_phys_bytes is not None and sample.avail_phys_bytes < exit_phys:
+            return False
+        if sample.avail_commit_bytes is not None and sample.avail_commit_bytes < 3 * GB:
+            return False
+        if sample.macos_vm_pressure is not None and sample.macos_vm_pressure > 1:
+            return False
+        if sample.python_rss_bytes >= exit_rss:
+            return False
+        if sample.tree_private_bytes is not None and sample.tree_private_bytes >= int(2.2 * GB):
+            return False
+        return True
+
+    def evaluate(
+        self,
+        sample: HostMemorySample | None = None,
+        *,
+        now: float | None = None,
+    ) -> str:
+        """Evaluate one memory telemetry sample with 3s enter / 25s exit hysteresis."""
+        ts = self._clock() if now is None else float(now)
+        with self._lock:
+            if sample is None:
+                sample = self._sampler(self._fresh_host_tree_bytes(ts))
+            self._last_sample = sample
+            if self._level == SUSPENDED:
+                return SUSPENDED
+
+            instant = self._classify_instant(sample)
+            current = self._level
+
+            # Escalation path: NORMAL -> PRESSURE, NORMAL -> CRITICAL, PRESSURE -> CRITICAL
+            if _LEVEL_RANK[instant] > _LEVEL_RANK[current]:
+                target = instant
+                if self._pending_level != target:
+                    self._pending_level = target
+                    self._pending_since = ts
+                elif self._pending_since is not None and (ts - self._pending_since) >= self.enter_hold_s:
+                    self._set_level_locked(target)
+                return self._level
+
+            # De-escalation path (strict step-wise hysteresis >= 25s)
+            if current == CRITICAL:
+                if self._can_exit_critical(sample):
+                    if self._pending_level != PRESSURE:
+                        self._pending_level = PRESSURE
+                        self._pending_since = ts
+                    elif self._pending_since is not None and (ts - self._pending_since) >= self.exit_hold_s:
+                        self._set_level_locked(PRESSURE)
+                else:
+                    self._pending_level = None
+                    self._pending_since = None
+                return self._level
+
+            if current == PRESSURE:
+                if self._can_exit_pressure(sample):
+                    if self._pending_level != NORMAL:
+                        self._pending_level = NORMAL
+                        self._pending_since = ts
+                    elif self._pending_since is not None and (ts - self._pending_since) >= self.exit_hold_s:
+                        self._set_level_locked(NORMAL)
+                else:
+                    self._pending_level = None
+                    self._pending_since = None
+                return self._level
+
+            self._pending_level = None
+            self._pending_since = None
+            return self._level
+
+    def _set_level_locked(self, next_level: str) -> None:
+        prev = self._level
+        if prev == next_level:
+            return
+        self._level = next_level
+        self._pending_level = None
+        self._pending_since = None
+        self._transitions += 1
+        self._cond.notify_all()
+        callbacks = tuple(self._critical_callbacks)
+        # Execute side effects outside lock? We trigger lightweight sweeps safely.
+        logger.info("ResourceGuard level transition: %s -> %s", prev, next_level)
+        self._apply_transition_actions(next_level, callbacks)
+
+    def _apply_transition_actions(
+        self,
+        level: str,
+        callbacks: tuple[Callable[[str], None], ...],
+    ) -> None:
+        if level == PRESSURE:
+            try:
+                from deeptutor.services.rag.memory_governor import governor
+
+                governor.sweep(mode="half")
+            except Exception:
+                logger.debug("PRESSURE governor half sweep failed", exc_info=True)
+            release_unused_memory(aggressive=False)
+        elif level == CRITICAL:
+            try:
+                from deeptutor.services.rag.memory_governor import governor
+
+                governor.sweep(mode="clear")
+            except Exception:
+                logger.debug("CRITICAL governor clear sweep failed", exc_info=True)
+            try:
+                from deeptutor.services.rag.pipelines.native import rerank as rerank_mod
+
+                clear_cache = getattr(rerank_mod, "clear_reranker_cache", None)
+                if callable(clear_cache):
+                    clear_cache()
+            except Exception:
+                pass
+            release_unused_memory(aggressive=True)
+        for cb in callbacks:
+            try:
+                cb(level)
+            except Exception:
+                logger.debug("ResourceGuard callback failed", exc_info=True)
+
+    def trigger_external_pressure(self, level: str) -> str:
+        """Immediate pressure escalation triggered by Electron (e.g., renderer OOM)."""
+        normalized = str(level or "").upper()
+        if normalized not in {NORMAL, PRESSURE, CRITICAL}:
+            raise ValueError(f"Unsupported pressure level: {level}")
+        with self._lock:
+            if self._level != SUSPENDED:
+                self._set_level_locked(normalized)
+            return self._level
+
+    def on_power_suspend(self) -> str:
+        with self._lock:
+            self._set_level_locked(SUSPENDED)
+            return self._level
+
+    def on_power_resume(self, sample: HostMemorySample | None = None) -> str:
+        with self._lock:
+            if self._level == SUSPENDED:
+                self._level = NORMAL
+                self._pending_level = None
+                self._pending_since = None
+                self._cond.notify_all()
+        return self.evaluate(sample)
+
+    def reject_if_critical(self) -> None:
+        if self.level == CRITICAL:
+            raise MemoryCriticalError()
+
+    def wait_background_slot_sync(self, *, timeout: float | None = None, poll_interval: float = 0.25) -> bool:
+        """Block a background worker thread cleanly while level != NORMAL."""
+        deadline = None if timeout is None else (self._clock() + max(0.0, timeout))
+        with self._cond:
+            while self._level != NORMAL:
+                if deadline is not None:
+                    remaining = deadline - self._clock()
+                    if remaining <= 0:
+                        return False
+                    self._cond.wait(timeout=min(poll_interval, remaining))
+                else:
+                    self._cond.wait(timeout=poll_interval)
+            return True
+
+    async def wait_background_slot(self, *, timeout: float | None = None, poll_interval: float = 0.25) -> bool:
+        """Suspend an async background task at a safe document/page boundary until NORMAL returns."""
+        if self.level == NORMAL:
+            return True
+        deadline = None if timeout is None else (self._clock() + max(0.0, timeout))
+        while self.level != NORMAL:
+            if deadline is not None:
+                remaining = deadline - self._clock()
+                if remaining <= 0:
+                    return False
+                await asyncio.sleep(min(poll_interval, remaining))
+            else:
+                await asyncio.sleep(poll_interval)
+        return True
+
+    def effective_ollama_num_ctx(self, requested: int | None = None, *, default: int = 16384) -> int:
+        if requested is not None and requested > 0:
+            return int(requested)
+        if self.level == CRITICAL:
+            return min(int(default), 8192)
+        return int(default)
+
+    def vector_scan_concurrency(self, cpu_count: int | None = None) -> int:
+        lvl = self.level
+        if lvl == CRITICAL:
+            return 1
+        if lvl in {PRESSURE, SUSPENDED}:
+            return 2
+        cores = cpu_count if cpu_count is not None else (os.cpu_count() or 4)
+        return max(1, min(int(cores), 8))
+
+    def start(self) -> None:
+        with self._lock:
+            if self._thread is not None and self._thread.is_alive():
+                return
+            self._stop_event.clear()
+            self._thread = threading.Thread(
+                target=self._monitor_loop,
+                daemon=True,
+                name="lucern-resource-guard",
+            )
+            self._thread.start()
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        with self._cond:
+            self._cond.notify_all()
+        thread = self._thread
+        if thread is not None and thread.is_alive() and thread is not threading.current_thread():
+            thread.join(timeout=2.0)
+        self._thread = None
+
+    def _monitor_loop(self) -> None:
+        while not self._stop_event.is_set():
+            try:
+                self.evaluate()
+            except Exception:
+                logger.debug("ResourceGuard poll failed", exc_info=True)
+            interval = 10.0 if active_turn_count() > 0 else 5.0
+            self._stop_event.wait(interval)
+
+    def status_snapshot(self) -> dict[str, Any]:
+        with self._lock:
+            sample = self._last_sample
+            return {
+                "level": self._level,
+                "transitions": self._transitions,
+                "avail_phys_bytes": sample.avail_phys_bytes if sample else None,
+                "avail_commit_bytes": sample.avail_commit_bytes if sample else None,
+                "python_rss_bytes": sample.python_rss_bytes if sample else 0,
+                "tree_private_bytes": self._host_tree_private_bytes,
+                "vector_scan_concurrency": self.vector_scan_concurrency(),
+                "effective_ollama_num_ctx": self.effective_ollama_num_ctx(),
+            }
+
+    def diagnostics_summary(self) -> dict[str, Any]:
+        """Strict zero-PII summary matching A1 DiagnosticsBundleBuilder._summary() enum contract."""
+        with self._lock:
+            sample = self._last_sample
+            return {
+                "status": self._level.lower(),
+                "transitions": self._transitions,
+                "avail_phys_mb": round(sample.avail_phys_bytes / MB, 1) if sample and sample.avail_phys_bytes is not None else -1,
+                "avail_commit_mb": round(sample.avail_commit_bytes / MB, 1) if sample and sample.avail_commit_bytes is not None else -1,
+                "python_rss_mb": round(sample.python_rss_bytes / MB, 1) if sample else 0,
+                "background_paused": self._level != NORMAL,
+            }
+
+
+_GUARD: ResourceGuard | None = None
+_GUARD_LOCK = threading.Lock()
+
+
+def get_resource_guard() -> ResourceGuard:
+    global _GUARD
+    with _GUARD_LOCK:
+        if _GUARD is None:
+            _GUARD = ResourceGuard()
+            try:
+                from deeptutor.services.diagnostics.bundle import register_diagnostics_provider
+
+                register_diagnostics_provider("resource_guard_stats", _GUARD.diagnostics_summary)
+            except Exception:
+                pass
+        return _GUARD
+
+
+def reset_resource_guard() -> None:
+    global _GUARD
+    with _GUARD_LOCK:
+        if _GUARD is not None:
+            _GUARD.stop()
+        _GUARD = None

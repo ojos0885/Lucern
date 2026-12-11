@@ -1,0 +1,212 @@
+name: Build win-iconv lxml Windows Wheel (U4 Path A)
+
+on:
+  workflow_dispatch:
+    inputs:
+      lxml_version:
+        description: "lxml version to build against win-iconv"
+        required: false
+        default: "6.2.0"
+        type: string
+  push:
+    branches: [dev, main]
+    paths:
+      - .github/workflows/build-win-iconv-lxml.yml
+      - dt-src/requirements/windows-py312-desktop-constraints.txt
+  pull_request:
+    paths:
+      - .github/workflows/build-win-iconv-lxml.yml
+      - dt-src/requirements/windows-py312-desktop-constraints.txt
+
+permissions:
+  contents: read
+
+jobs:
+  build-lxml-win-iconv:
+    name: Build cp312-win_amd64 lxml with win-iconv
+    runs-on: windows-2025
+    env:
+      PYTHON_VERSION: "3.12.13"
+      WIN_ICONV_REF: "v0.0.10"
+      LIBXML2_VERSION: "2.13.5"
+      LIBXSLT_VERSION: "1.1.42"
+      ZLIB_VERSION: "1.3.1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: x64
+
+      - name: Resolve pinned lxml version
+        id: resolve
+        shell: pwsh
+        run: |
+          $requested = "${{ inputs.lxml_version }}".Trim()
+          if (-not $requested) {
+            $line = Get-Content dt-src/requirements/windows-py312-desktop-constraints.txt |
+              Where-Object { $_ -match '^lxml==(.+)$' } | Select-Object -First 1
+            if ($line -match '^lxml==(.+)$') { $requested = $Matches[1].Trim() }
+          }
+          if (-not $requested) { throw "Could not resolve lxml version" }
+          "lxml_version=$requested" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Building lxml==$requested against win-iconv (U4 Path A)"
+
+      - name: Setup MSVC x64 developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build static win-iconv (MIT / Public Domain)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prefix = "$env:RUNNER_TEMP\winlibs"
+          New-Item -ItemType Directory -Force -Path "$prefix\include", "$prefix\lib" | Out-Null
+
+          git clone --depth 1 --branch $env:WIN_ICONV_REF https://github.com/win-iconv/win-iconv.git "$env:RUNNER_TEMP\win-iconv"
+          cmake -S "$env:RUNNER_TEMP\win-iconv" -B "$env:RUNNER_TEMP\win-iconv-build" `
+            -G "Ninja" `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded" `
+            -DWIN_ICONV_BUILD_SHARED=OFF `
+            -DWIN_ICONV_BUILD_STATIC=ON `
+            -DWIN_ICONV_BUILD_TEST=OFF `
+            -DCMAKE_INSTALL_PREFIX="$prefix"
+          cmake --build "$env:RUNNER_TEMP\win-iconv-build"
+          cmake --install "$env:RUNNER_TEMP\win-iconv-build"
+          if (Test-Path "$prefix\lib\iconv.lib") {
+            Copy-Item "$prefix\lib\iconv.lib" "$prefix\lib\libiconv.lib" -Force
+          }
+
+      - name: Build static zlib, libxml2, and libxslt linked to win-iconv
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prefix = "$env:RUNNER_TEMP\winlibs"
+          $srcRoot = "$env:RUNNER_TEMP\deps-src"
+          New-Item -ItemType Directory -Force -Path $srcRoot | Out-Null
+
+          # zlib
+          $zlibTag = "v$env:ZLIB_VERSION"
+          git clone --depth 1 --branch $zlibTag https://github.com/madler/zlib.git "$srcRoot\zlib"
+          cmake -S "$srcRoot\zlib" -B "$srcRoot\zlib-build" -G "Ninja" `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded" `
+            -DZLIB_BUILD_EXAMPLES=OFF `
+            -DCMAKE_INSTALL_PREFIX="$prefix"
+          cmake --build "$srcRoot\zlib-build"
+          cmake --install "$srcRoot\zlib-build"
+          if (Test-Path "$prefix\lib\zs.lib") {
+            Copy-Item "$prefix\lib\zs.lib" "$prefix\lib\zlib.lib" -Force
+          }
+
+          # libxml2 (linked against win-iconv, zero GNU libiconv)
+          $xmlTag = "v$env:LIBXML2_VERSION"
+          git clone --depth 1 --branch $xmlTag https://gitlab.gnome.org/GNOME/libxml2.git "$srcRoot\libxml2"
+          cmake -S "$srcRoot\libxml2" -B "$srcRoot\libxml2-build" -G "Ninja" `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded" `
+            -DBUILD_SHARED_LIBS=OFF `
+            -DLIBXML2_WITH_ICONV=ON `
+            -DLIBXML2_WITH_ZLIB=ON `
+            -DLIBXML2_WITH_PYTHON=OFF `
+            -DLIBXML2_WITH_TESTS=OFF `
+            -DLIBXML2_WITH_PROGRAMS=OFF `
+            -DLIBXML2_WITH_LZMA=OFF `
+            -DCMAKE_PREFIX_PATH="$prefix" `
+            -DCMAKE_INSTALL_PREFIX="$prefix"
+          cmake --build "$srcRoot\libxml2-build"
+          cmake --install "$srcRoot\libxml2-build"
+
+          # libxslt
+          $xsltTag = "v$env:LIBXSLT_VERSION"
+          git clone --depth 1 --branch $xsltTag https://gitlab.gnome.org/GNOME/libxslt.git "$srcRoot\libxslt"
+          cmake -S "$srcRoot\libxslt" -B "$srcRoot\libxslt-build" -G "Ninja" `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY="MultiThreaded" `
+            -DBUILD_SHARED_LIBS=OFF `
+            -DLIBXSLT_WITH_PYTHON=OFF `
+            -DLIBXSLT_WITH_TESTS=OFF `
+            -DLIBXSLT_WITH_PROGRAMS=OFF `
+            -DLIBXSLT_WITH_CRYPTO=OFF `
+            -DCMAKE_PREFIX_PATH="$prefix" `
+            -DCMAKE_INSTALL_PREFIX="$prefix"
+          cmake --build "$srcRoot\libxslt-build"
+          cmake --install "$srcRoot\libxslt-build"
+
+      - name: Build lxml cp312-win_amd64 wheel
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prefix = "$env:RUNNER_TEMP\winlibs"
+          $wheelDir = "$env:RUNNER_TEMP\wheelhouse"
+          New-Item -ItemType Directory -Force -Path $wheelDir | Out-Null
+
+          python -m pip install --upgrade pip build wheel setuptools cython packaging
+          python -m pip download --no-binary lxml --no-deps "lxml==${{ steps.resolve.outputs.lxml_version }}" -d "$env:RUNNER_TEMP\lxml-sdist"
+          $sdist = Get-ChildItem "$env:RUNNER_TEMP\lxml-sdist" | Select-Object -First 1
+          tar -xf $sdist.FullName -C "$env:RUNNER_TEMP\lxml-sdist"
+          $lxmlSrc = Get-ChildItem "$env:RUNNER_TEMP\lxml-sdist" -Directory | Select-Object -First 1
+
+          $env:INCLUDE = "$prefix\include;$prefix\include\libxml2;$env:INCLUDE"
+          $env:LIB = "$prefix\lib;$env:LIB"
+          Push-Location $lxmlSrc.FullName
+          try {
+            python setup.py build_ext -I "$prefix\include;$prefix\include\libxml2" -L "$prefix\lib" --static --without-threading
+            python -m pip wheel . --no-build-isolation --no-deps -w $wheelDir
+          } finally {
+            Pop-Location
+          }
+
+      - name: Verify zero GNU libiconv symbols and compute etree SHA-256
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wheelDir = "$env:RUNNER_TEMP\wheelhouse"
+          $wheel = Get-ChildItem "$wheelDir\lxml-*.whl" | Select-Object -First 1
+          if (-not $wheel) { throw "Missing built lxml wheel in $wheelDir" }
+
+          $unpack = "$env:RUNNER_TEMP\lxml-verify"
+          Expand-Archive -Path $wheel.FullName -DestinationPath $unpack -Force
+          $etree = Get-ChildItem -Path "$unpack\lxml" -Filter "etree*.pyd" | Select-Object -First 1
+          if (-not $etree) { throw "Missing etree*.pyd inside $($wheel.Name)" }
+
+          Write-Host "=== dumpbin /imports check ==="
+          $imports = & dumpbin /imports $etree.FullName
+          if ($imports -match 'libiconv|iconv\.dll') {
+            throw "Unexpected dynamic GNU libiconv import in $($etree.Name)"
+          }
+
+          Write-Host "=== check_licenses.py GNU libiconv table scan ==="
+          $env:PYTHONPATH = "dt-src"
+          python -c @"
+          import hashlib, pathlib, sys
+          from scripts import check_licenses as cl
+          p = pathlib.Path(r'$($etree.FullName)')
+          data = p.read_bytes()
+          tables = cl.iconv_tables(data)
+          sha = hashlib.sha256(data).hexdigest()
+          print(f'wheel=$($wheel.Name)')
+          print(f'etree_file={p.name}')
+          print(f'etree_sha256={sha}')
+          print(f'matched_gnu_iconv_tables={tables}')
+          assert not tables, f'GNU libiconv tables detected: {tables}'
+          "@
+
+          $shaLine = "$((Get-FileHash -Algorithm SHA256 -LiteralPath $etree.FullName).Hash.ToLowerInvariant())  $($etree.Name)"
+          $whlShaLine = "$((Get-FileHash -Algorithm SHA256 -LiteralPath $wheel.FullName).Hash.ToLowerInvariant())  $($wheel.Name)"
+          Set-Content -Path "$wheelDir\SHA256SUMS.txt" -Value @($whlShaLine, $shaLine) -Encoding ASCII
+          Get-Content "$wheelDir\SHA256SUMS.txt"
+
+      - name: Upload win-iconv lxml wheelhouse artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lxml-win-iconv-cp312-win_amd64
+          path: ${{ runner.temp }}/wheelhouse/*
+          retention-days: 30

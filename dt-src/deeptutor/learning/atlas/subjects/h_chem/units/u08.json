@@ -1,0 +1,1219 @@
+{
+  "unit_id": "h_chem.u08",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_chem.u08.t01.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t01",
+      "name_zh": "双液原电池减少自发副反应优势及盐桥离子迁移“阳向正、阴向负”",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u05.t02.s2"
+      ],
+      "soft_reference_ids": [
+        "h_phys.u06.t05.s1",
+        "h_phys.u07.t01.s1"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u08.t01.s1",
+          "target_subject": "h_phys",
+          "target_kc_id": "h_phys.u06.t05.s1",
+          "legacy_v1_hint": "h_phys.m7.k2",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "静电场电势差、电动势与外电路电流/电子流向直觉"
+        },
+        {
+          "source_kc_id": "h_chem.u08.t01.s1",
+          "target_subject": "h_phys",
+          "target_kc_id": "h_phys.u07.t01.s1",
+          "legacy_v1_hint": "h_phys.m7.k2",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "静电场电势差、电动势与外电路电流/电子流向直觉"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_salt_bridge_dir_err",
+        "hc_electron_in_solution_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"salt_bridge","medium":"acid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t01.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t01",
+      "name_zh": "陌生氧化还原总反应拆写为双液原电池正负极半反应（含介质补项）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t01.s1",
+        "h_chem.u01.t10.s2",
+        "h_chem.u01.t05.s2"
+      ],
+      "soft_reference_ids": [
+        "h_chem.u01.t10.s4"
+      ],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_electrochem_pole_swap",
+        "hc_redox_medium_pad_err",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"fuel_cell","medium":"acid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t01.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t01",
+      "name_zh": "非活泼电极体系（如 $\\text{Al-Mg-NaOH}$、$\\text{Fe-Cu-浓HNO}_3$）反常正负极判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t01.s2",
+        "h_chem.u03.t03.s1",
+        "h_chem.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_electrochem_pole_swap",
+        "hc_n_s_cl_redox_prod"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"chlor_alkali","medium":"acid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t01.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t01",
+      "name_zh": "结合外电路电子数计算正负极电极质量增减与半电池溶液质量变化",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_salt_bridge_dir_err",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"bipolar"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t02.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t02",
+      "name_zh": "碱性锌锰干电池与锌银纽扣电池放电电极式与工作特点",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_electrochem_pole_swap",
+        "hc_redox_medium_pad_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"salt_bridge","medium":"base"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t02.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t02",
+      "name_zh": "二次电池（铅酸蓄电池/镍氢/锂离子电池）充放电接线“负接负、正接正”互逆规则",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 10,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_recharge_pole_connect_err",
+        "hc_electrochem_pole_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"fuel_cell","medium":"base"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t02.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t02",
+      "name_zh": "新型钠离子/全钒液流/锂硫二次电池充放电嵌入脱嵌离子迁移与极板质量核算",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_recharge_pole_connect_err",
+        "hc_salt_bridge_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"chlor_alkali","medium":"base"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t03.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t03",
+      "name_zh": "燃料电池氧化剂（$\\text{O}_2$）在正极、燃料在负极的工作模型",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_fuel_cell_medium_err",
+        "hc_electrochem_pole_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"fuel_cell","medium":"base","title_zh":"燃料电池氧化剂（O₂）在正极、燃料在负极的工作模型"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t03.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t03",
+      "name_zh": "选必必做实验 #14：制作氢氧燃料电池及酸性/碱性介质半反应配平",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_fuel_cell_medium_err",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"fuel_cell","medium":"acid","title_zh":"选必必做实验 #14：制作氢氧燃料电池及酸性/碱性介质半反应配平"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t03.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t03",
+      "name_zh": "选必必做实验 #14：甲烷/甲醇/$\\text{CO}$ 燃料电池在熔融碳酸盐（$\\text{CO}_3^{2-}$）与固体氧化物（$\\text{O}^{2-}$）介质配平，及碱性肼燃料电池配平",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_fuel_cell_medium_err",
+        "hc_redox_medium_pad_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"chlor_alkali","title_zh":"选必必做实验 #14：甲烷/甲醇/CO 燃料电池在熔融碳酸盐（CO₃²⁻）与固体氧化物（O²⁻）介质配平，及碱性肼燃料电池配平"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t04.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t04",
+      "name_zh": "电解池阴阳极与电源正负极连接关系（阳氧阴还、外电路电子流向）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t01.s1"
+      ],
+      "soft_reference_ids": [
+        "h_phys.u07.t08.s2"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_chem.u08.t04.s1",
+          "target_subject": "h_phys",
+          "target_kc_id": "h_phys.u07.t08.s2",
+          "legacy_v1_hint": "h_phys.m7.k5",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "直流电源正负极与闭合电路电功电能量转化直觉"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_electrochem_pole_swap",
+        "hc_electron_in_solution_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"chlor_alkali","title_zh":"电解池阴阳极与电源正负极连接关系（阳氧阴还、外电路电子流向）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t04.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t04",
+      "name_zh": "活性阳极（$\\text{Cu/Fe/Ag}$ 优先失电子）vs 惰性阳极阴离子与阳离子放电顺序",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_active_anode_discharge_err",
+        "hc_electrochem_pole_swap",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"salt_bridge","title_zh":"活性阳极（Cu/Fe/Ag 优先失电子）vs 惰性阳极阴离子与阳离子放电顺序"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t04.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t04",
+      "name_zh": "分阶段电解（如电解 $\\text{NaCl}/\\text{CuCl}_2$ 后期转电解水）阴/阳极产物切换",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_active_anode_discharge_err",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"fuel_cell","title_zh":"分阶段电解（如电解 NaCl/CuCl₂ 后期转电解水）阴/阳极产物切换"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t04.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t04",
+      "name_zh": "电解前后两极局部与整体溶液 pH 变化判定（结合 $n(\\text{H}^+)/n(\\text{OH}^-)$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t04.s2",
+        "h_chem.u07.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_ph_mix_no_neutralize",
+        "hc_electrochem_pole_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"bipolar","medium":"acid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t05.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t05",
+      "name_zh": "惰性电极电解四大类溶液（电解水/电解自身/放氢生碱/放氧生酸）归类",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_active_anode_discharge_err",
+        "hc_atom_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"chlor_alkali","title_zh":"惰性电极电解四大类溶液（电解水/电解自身/放氢生碱/放氧生酸）归类"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t05.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t05",
+      "name_zh": "“析出什么补什么”确定电解后溶液复原试剂（如 $\\text{CuSO}_4$ 补 $\\text{CuO}/\\text{CuCO}_3$ 而非 $\\text{Cu(OH)}_2$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_atom_not_balanced",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"fuel_cell","title_zh":"“析出什么补什么”确定电解后溶液复原试剂（如 CuSO₄ 补 CuO/CuCO₃ 而非 Cu(OH)₂）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t05.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t05",
+      "name_zh": "过量电解后混合析出产物复原试剂的定量配比计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t05.s2",
+        "h_chem.u08.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_limiting_reagent_miss",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"bipolar","medium":"base"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t06.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t06",
+      "name_zh": "氯碱工业（阳离子交换膜防 $\\text{Cl}_2$ 与 $\\text{NaOH}$ 反应及 $\\text{H}_2/\\text{Cl}_2$ 爆炸）原理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t04.s2",
+        "h_chem.u02.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_ion_membrane_migrate_err",
+        "hc_cl2_water_bleach_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"chlor_alkali","title_zh":"氯碱工业（阳离子交换膜防 Cl₂ 与 NaOH 反应及 H₂/Cl₂ 爆炸）原理"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t06.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t06",
+      "name_zh": "选必必做实验 #13：简单电镀实验三要素（镀层阳极、镀件阴极、浓度恒定）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 10,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_active_anode_discharge_err",
+        "hc_electrochem_pole_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"fuel_cell","title_zh":"选必必做实验 #13：简单电镀实验三要素（镀层阳极、镀件阴极、浓度恒定）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t06.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t06",
+      "name_zh": "选必必做实验 #13 拓展：电解精炼铜（阳极泥与 $c(\\text{Cu}^{2+})$ 微降）及电解熔融 $\\text{Al}_2\\text{O}_3$（冰晶石助熔）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k5"
+      ],
+      "misconception_codes": [
+        "hc_active_anode_discharge_err",
+        "hc_redox_e_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"bipolar","title_zh":"选必必做实验 #13 拓展：电解精炼铜（阳极泥与 c(Cu²⁺) 微降）及电解熔融 Al₂O₃（冰晶石助熔）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t07.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t07",
+      "name_zh": "串联电化学装置识别唯一电源（原电池）与各级电解池极性推导",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t01.s2",
+        "h_chem.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k6"
+      ],
+      "misconception_codes": [
+        "hc_electrochem_pole_swap",
+        "hc_recharge_pole_connect_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"chlor_alkali","title_zh":"串联电化学装置识别唯一电源（原电池）与各级电解池极性推导"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t07.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t07",
+      "name_zh": "阳离子交换膜、阴离子交换膜与质子交换膜选型及穿膜离子物质的量守恒",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t07.s1",
+        "h_chem.u08.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k6"
+      ],
+      "misconception_codes": [
+        "hc_ion_membrane_migrate_err",
+        "hc_charge_not_balanced"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"salt_bridge","title_zh":"阳离子交换膜、阴离子交换膜与质子交换膜选型及穿膜离子物质的量守恒"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t07.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t07",
+      "name_zh": "双极膜（解离水产 $\\text{H}^+/\\text{OH}^-$）与多室电渗析制备酸碱工艺定量核算",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k6"
+      ],
+      "misconception_codes": [
+        "hc_ion_membrane_migrate_err",
+        "hc_water_ion_suppress_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"bipolar","title_zh":"双极膜（解离水产 H⁺/OH⁻）与多室电渗析制备酸碱工艺定量核算"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t07.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t07",
+      "name_zh": "串联多池等电子守恒关系式（$4e^-\\sim\\text{O}_2\\sim 2\\text{H}_2\\sim 2\\text{Cu}\\sim 4\\text{Ag}$）与库仑效率计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k6"
+      ],
+      "misconception_codes": [
+        "hc_redox_e_not_balanced",
+        "hc_ion_membrane_migrate_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"fuel_cell","title_zh":"串联多池等电子守恒关系式（4e⁻ ~ 2H₂ ~ 2Cu ~ 4Ag）与库仑效率计算"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t08.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t08",
+      "name_zh": "化学腐蚀 vs 电化学腐蚀区分，及钢铁析氢（强酸）与吸氧（中性/弱酸/碱性）腐蚀条件",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k7"
+      ],
+      "misconception_codes": [
+        "hc_metal_corrode_cathode",
+        "hc_electrochem_pole_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"salt_bridge","title_zh":"化学腐蚀 vs 电化学腐蚀区分，及钢铁析氢（强酸）与吸氧（中性/弱酸/碱性）腐蚀条件"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t08.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t08",
+      "name_zh": "钢铁析氢腐蚀与吸氧腐蚀正负极半反应及铁锈（$\\text{Fe}_2\\text{O}_3\\cdot x\\text{H}_2\\text{O}$）形成过程",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t08.s1",
+        "h_chem.u03.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k7"
+      ],
+      "misconception_codes": [
+        "hc_metal_corrode_cathode",
+        "hc_feoh2_prep_ox_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"fuel_cell","title_zh":"钢铁析氢腐蚀与吸氧腐蚀正负极半反应及铁锈（Fe₂O₃· xH₂O）形成过程"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t08.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t08",
+      "name_zh": "铁碳液滴腐蚀现象（边缘生锈、加 $\\text{K}_3[\\text{Fe(CN)}_6]$ 显蓝与酚酞变红分区）及速率排序",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t08.s2",
+        "h_chem.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k7"
+      ],
+      "misconception_codes": [
+        "hc_metal_corrode_cathode",
+        "hc_fe2_fe3_test_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"chlor_alkali","title_zh":"铁碳液滴腐蚀现象（边缘生锈、加 K₃[Fe(CN)₆] 显蓝与酚酞变红分区）及速率排序"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t09.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t09",
+      "name_zh": "牺牲阳极的阴极保护法（原电池原理：较活泼金属 $\\text{Zn/Mg}$ 作负极被腐蚀）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k7"
+      ],
+      "misconception_codes": [
+        "hc_metal_corrode_cathode",
+        "hc_electrochem_pole_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"salt_bridge","title_zh":"牺牲阳极的阴极保护法（原电池原理：较活泼金属 Zn/Mg 作负极被腐蚀）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t09.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t09",
+      "name_zh": "外加电流阴极保护法（电解池原理：被保护钢铁接外电源负极作阴极）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t09.s1",
+        "h_chem.u08.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k7"
+      ],
+      "misconception_codes": [
+        "hc_metal_corrode_cathode",
+        "hc_recharge_pole_connect_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"chlor_alkali","title_zh":"外加电流阴极保护法（电解池原理：被保护钢铁接外电源负极作阴极）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u08.t09.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u08",
+      "topic_id": "h_chem.u08.t09",
+      "name_zh": "镀锌铁皮（白铁破损护铁）vs 镀锡铁皮（马口铁破损加速蚀铁）腐蚀对比与工程选型",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u08.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m6.k7"
+      ],
+      "misconception_codes": [
+        "hc_metal_corrode_cathode",
+        "hc_electrochem_pole_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_electrochem_poles"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {"mode":"fuel_cell","title_zh":"镀锌铁皮（白铁破损护铁）vs 镀锡铁皮（马口铁破损加速蚀铁）腐蚀对比与工程选型"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

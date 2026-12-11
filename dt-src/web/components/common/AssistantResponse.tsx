@@ -1,0 +1,186 @@
+"use client";
+
+import { Fragment, memo, useMemo } from "react";
+
+import MarkdownRenderer from "@/components/common/MarkdownRenderer";
+import ModelThinkingCard from "@/components/common/ModelThinkingCard";
+import { useReading } from "@/context/ReadingContext";
+import type { StreamEvent } from "@/features/chat/model/protocol";
+import {
+  hasVisibleMarkdownContent,
+  repairChineseEmphasis,
+  repairCompletedEmphasis,
+  repairMalformedStrongEmphasis,
+  stabilizeStreamingMarkdown,
+  stripArtifactAnnotations,
+} from "@/lib/markdown-display";
+import {
+  linkifyLocatorCitations,
+  verifiedReadingLocators,
+} from "@/lib/reading-citations";
+import { linkifyMediaTimestamps, videoEvidenceLinks } from "@/lib/reading-media-citations";
+import { parseModelThinkingSegments } from "@/lib/think-segments";
+import { healStreamingTailMarkdown } from "@/lib/stream-markdown-healer";
+import { useSmoothStreamText } from "@/hooks/useSmoothStreamText";
+
+interface AssistantResponseProps {
+  content: string;
+  className?: string;
+  density?: "prose" | "compact";
+  learningTextSize?: number;
+  /** Batch incoming deltas; completed answers display immediately. */
+  isStreaming?: boolean;
+  readingMaterialId?: string;
+  readingMaterialRevision?: number;
+  events?: StreamEvent[];
+  language?: string;
+  /** Final prose only; intermediate tool commentary must not be a scroll target. */
+  answerAnchor?: boolean;
+}
+
+function AssistantResponseImpl({
+  content,
+  className = "",
+  density = "prose",
+  learningTextSize,
+  isStreaming = false,
+  readingMaterialId,
+  readingMaterialRevision,
+  events,
+  answerAnchor = false,
+}: AssistantResponseProps) {
+  const displayContent = useSmoothStreamText(content, isStreaming);
+  const boundary = isStreaming ? displayContent.lastIndexOf("\n") + 1 : 0;
+  const completedLines = displayContent.slice(0, boundary);
+  const settledLines = useMemo(() => repairCompletedEmphasis(completedLines), [completedLines]);
+  const visibleText = settledLines + displayContent.slice(boundary);
+  // A locator becomes interactive only when this turn's persisted reading-tool
+  // events prove it belongs to the material that was open for the turn. The
+  // currently open material is used only for an extra range check; it never
+  // supplies identity for a historical answer.
+  const { material } = useReading();
+  const verifiedLocators = useMemo(
+    () =>
+      verifiedReadingLocators(
+        events,
+        readingMaterialId,
+        readingMaterialRevision,
+      ),
+    [events, readingMaterialId, readingMaterialRevision],
+  );
+  const evidenceLinks = useMemo(() => videoEvidenceLinks(events, readingMaterialId), [events, readingMaterialId]);
+  const citedContent = useMemo(() => {
+    if (evidenceLinks.size) return linkifyMediaTimestamps(visibleText, seconds => evidenceLinks.get(seconds) ?? null);
+    if (
+      material?.unit === "segment" &&
+      readingMaterialId && material.material_id === readingMaterialId &&
+      (!readingMaterialRevision ||
+        material.revision === readingMaterialRevision)
+    ) {
+      return linkifyMediaTimestamps(visibleText, seconds => {
+        const refs = material.unit_refs ?? [];
+        const exact = refs.find(item => Math.floor(Number(item.source_href?.replace(/^#t=/, ""))) === seconds);
+        const ref =
+          exact ??
+          refs.find(item => {
+            const ts = Math.floor(Number(item.source_href?.replace(/^#t=/, "")));
+            return Number.isFinite(ts) && Math.abs(ts - seconds) <= 2;
+          });
+        return ref && verifiedLocators.has(ref.locator) ? "#dt-media-time-" + seconds : null;
+      });
+    }
+    return readingMaterialId && verifiedLocators.size > 0
+      ? linkifyLocatorCitations(visibleText, {
+          materialId: readingMaterialId,
+          materialRevision: readingMaterialRevision,
+          allowedLocators: verifiedLocators,
+          ...(material?.material_id === readingMaterialId &&
+          (!readingMaterialRevision ||
+            material.revision === readingMaterialRevision)
+            ? { maxLocator: material.unit_count }
+            : {}),
+        })
+      : visibleText;
+  }, [
+    visibleText,
+    evidenceLinks,
+    material,
+    readingMaterialId,
+    readingMaterialRevision,
+    verifiedLocators,
+  ]);
+  const segments = useMemo(
+    () => parseModelThinkingSegments(stripArtifactAnnotations(citedContent)),
+    [citedContent],
+  );
+
+  // Decide whether the message has anything worth rendering. We consider both
+  // ordinary markdown segments and model-thinking blocks: a turn that only
+  // ever produced a <think> scratchpad should still render the collapsed card
+  // instead of dropping the assistant bubble entirely.
+  const hasRenderableSegment = useMemo(() => {
+    return segments.some((segment) => {
+      if (segment.kind === "think") return segment.content.trim().length > 0;
+      return hasVisibleMarkdownContent(segment.content);
+    });
+  }, [segments]);
+
+  if (!hasRenderableSegment) return null;
+
+  // role="article" lets screen-reader users locate each assistant turn as a
+  // structured landmark. aria-live="polite" + aria-atomic="false" announces
+  // streamed-in content as the user pauses, without re-reading the whole
+  // bubble each token. Together this is the minimal pattern that turns a
+  // silent stream into an audible one.
+  return (
+    <div
+      role="article"
+      aria-live="polite"
+      aria-atomic="false"
+      data-chat-final-answer={answerAnchor || undefined}
+      className={`dt-assistant-response dt-chat-surface ${className}`}
+    >
+      {segments.map((segment, index) => {
+        if (segment.kind === "think") {
+          return (
+            <ModelThinkingCard
+              key={`think-${index}`}
+              content={segment.content}
+              closed={segment.closed}
+            />
+          );
+        }
+        const streamingSafe = isStreaming
+          ? healStreamingTailMarkdown(stabilizeStreamingMarkdown(segment.content))
+          : segment.content;
+        const repairedContent = isStreaming
+          ? repairMalformedStrongEmphasis(streamingSafe)
+          : repairChineseEmphasis(repairMalformedStrongEmphasis(streamingSafe));
+
+        if (!hasVisibleMarkdownContent(repairedContent)) {
+          return <Fragment key={`text-${index}`} />;
+        }
+
+        return (
+          <div key={`text-${index}`} data-chat-answer-text={answerAnchor || undefined}>
+            <MarkdownRenderer
+              content={repairedContent}
+              variant={density}
+              learningTextSize={learningTextSize}
+              isStreaming={isStreaming}
+              className="learning-text text-[var(--foreground)]"
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Memoize so completed messages don't re-parse markdown when an
+// unrelated streaming sibling updates the parent — the streaming
+// message gets a fresh ``msg.content`` per delta and re-renders
+// naturally, but every other bubble keeps its previous render output.
+const AssistantResponse = memo(AssistantResponseImpl);
+AssistantResponse.displayName = "AssistantResponse";
+export default AssistantResponse;

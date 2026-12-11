@@ -1,0 +1,202 @@
+{
+  "round": "R61",
+  "status": "RESEARCH_COMPLETE_DESIGN_READY",
+  "date_local": "2026-11-12",
+  "user_decisions": [
+    "明确表达的偏好自动保存；推断习惯必须确认；所有记忆可查看、修改、删除。",
+    "性格增强按实际效果验收，不预设禁止增加模型调用；新增调用、token、等待和费用需要透明。",
+    "每轮测试清空全部学习记录，教材、模型、配置、真实账单保留；测试偏好记忆一并清理。",
+    "先完成 R60 验收发布，再在独立候选中开发 R61。"
+  ],
+  "decision": "复用 DeepTutor 原有三层记忆、伙伴关系作用域和账单管线；先实现可追溯偏好登记、确认状态、有限上下文及性格适配。按需借鉴开源机制，不把多个服务同时装入桌面客户端。",
+  "projects": [
+    {
+      "repo": "langchain-ai/langmem",
+      "commit": "8620b986af5b0c7593e6b7fbece2998690d22d15",
+      "license": "MIT",
+      "adopt": "后台防抖、同一会话合并任务、用户与伙伴命名空间；回复不等待非必要整理。",
+      "path": "docs/docs/guides/delayed_processing.md",
+      "decision": "机制复用；DeepTutor 已有持久任务，不新增 LangGraph/Postgres 依赖。"
+    },
+    {
+      "repo": "letta-ai/letta-code",
+      "commit": "1f9b1fac8dc5b138164c936229fb4cc7e734cd62",
+      "license": "Apache-2.0",
+      "adopt": "persona 与 human 分离；角色更换保留用户记忆；核心记忆容量约束；角色变更回归测试。",
+      "path": "src/agent/personality-memory.test.ts",
+      "decision": "活跃源码已迁移，使用当前仓库。角色模板原创；不把 agent 对文件系统的任意编辑权限带入伙伴。"
+    },
+    {
+      "repo": "mem0ai/mem0",
+      "commit": "f1791daa86d469249c9b002f62644d58a1eb96a0",
+      "license": "Apache-2.0",
+      "adopt": "独立 user/agent/run 归属、阻止元数据覆盖归属；批量提取/嵌入、哈希去重、实际持久化后才返回保存成功。",
+      "path": "mem0/memory/main.py",
+      "decision": "先实现适配接口和本地对照；云端成绩不能当成本机证据。ADD-only 与本产品纠错删除需求不同，不照搬；中文能力另测。"
+    },
+    {
+      "repo": "getzep/graphiti",
+      "commit": "ebef986a0b2360211b65751c111cacb4a7d790eb",
+      "license": "Apache-2.0",
+      "adopt": "记忆来源、记录时间与生效区间分开；偏好被替代后不再作为当前事实；保留可解释的冲突状态。",
+      "path": "graphiti_core/utils/maintenance/temporal_edge_utils.py",
+      "decision": "首批采用时间与来源结构，不加入图数据库。源码英文时间规则不能直接当中文解析器。"
+    },
+    {
+      "repo": "vectorize-io/hindsight",
+      "commit": "9a730fa95a6453785341adaa436a9453ed5ebf7e",
+      "license": "MIT",
+      "adopt": "事实、经历、推断观察分级；记忆检索和进一步反思分开；检索数量/token预算、来源回溯；性格影响表达的可选增强路径。",
+      "path": "hindsight-docs/docs/developer/api/recall.mdx",
+      "decision": "重点研究；如效果确有收益再启用重型反思/独立服务。项目默认可能返回一个超预算完整条目，本产品采用明确截断/省略诊断，保证硬上限。"
+    },
+    {
+      "repo": "modelcontextprotocol/servers",
+      "commit": "e1dc4b18dbb948921da37f3d4224a628730b43b0",
+      "license": "当前许可证过渡：Apache-2.0/MIT；文档 CC-BY-4.0，逐文件核验",
+      "adopt": "原子记忆条目、修改删除后通知、导出与迁移失败明确报错，数据文件放在持久用户目录。",
+      "path": "src/memory/index.ts",
+      "decision": "作为操作契约与故障用例参考，不额外启动 MCP 记忆服务；读取其数据不等于获得授权。"
+    }
+  ],
+  "local_findings": [
+    {
+      "id": "R61-M01",
+      "priority": "P1",
+      "status": "SOURCE_CONFIRMED_POLICY_GAP",
+      "path": "deeptutor/tools/partner_memory.py:PartnerMemorizeTool.execute",
+      "finding": "现有写入直接生成 preference_stated 并落长期 preferences；没有 explicit/inferred/pending 分类，也没有验证原始用户证据。",
+      "action": "写入经过服务端策略，模型提供的类别只当候选；明确偏好须绑定当前用户原文与归属；推断先进入待确认。"
+    },
+    {
+      "id": "R61-M02",
+      "priority": "P2",
+      "status": "SOURCE_CONFIRMED",
+      "path": "deeptutor/tools/partner_memory.py:PartnerReadTool",
+      "finding": "一次拼接双方全部 L3 文档，缺少上下文容量预算。",
+      "action": "按当前任务相关性、确认状态、时间及优先级选取，返回使用条目与省略诊断。"
+    },
+    {
+      "id": "R61-M03",
+      "priority": "P2",
+      "status": "SOURCE_CONFIRMED",
+      "path": "deeptutor/tools/partner_memory.py:PartnerMemorizeTool",
+      "finding": "工具描述不超过240字，执行层未强制长度；长文本可放大后续提示词。",
+      "action": "服务端限制长度和条目数；拒绝超限并保留真实错误状态。"
+    },
+    {
+      "id": "R61-M04",
+      "priority": "P1",
+      "status": "RISK_REQUIRES_TEST",
+      "path": "deeptutor/services/partners/interaction.py + tools/partner_memory.py",
+      "finding": "用户关系作用域已存在，但 admin/未绑定 IM 的兼容路径共享旧目录；不能把新增私人偏好跨身份自动共享。",
+      "action": "以已认证主体+伙伴限定读写，未绑定外部身份不写个人长期偏好；并发与切换身份验收。"
+    },
+    {
+      "id": "R61-M05",
+      "priority": "P1",
+      "status": "RISK_REQUIRES_TEST",
+      "path": "deeptutor/services/memory/store.py:delete_entry",
+      "finding": "当前删除仅移除条目；新增后台总结若读取旧来源可能再次生成已删除偏好。",
+      "action": "用户删除/拒绝设置版本与抑制记录；旧任务提交前校验代次；避免后台复活。"
+    },
+    {
+      "id": "R61-M06",
+      "priority": "P2",
+      "status": "DESIGN_GAP",
+      "path": "web/components/partners + memory workbench",
+      "finding": "现有工作台偏向 L2/L3 文档操作，缺少伙伴内简洁的记忆来源、确认状态和消耗说明。",
+      "action": "伙伴页按需展开记忆面板，待确认显示数量，保存/修改/删除明确反馈。"
+    }
+  ],
+  "architecture": {
+    "layers": [
+      {
+        "level": "本轮",
+        "meaning": "当次问题、临时语气、当前页与练习状态；默认不长期保存。"
+      },
+      {
+        "level": "已确认",
+        "meaning": "明确偏好或用户批准的习惯；带来源、时间、适用伙伴，可修改删除。"
+      },
+      {
+        "level": "待确认",
+        "meaning": "重复观察形成的候选习惯；未确认不注入为事实。"
+      },
+      {
+        "level": "角色",
+        "meaning": "独立的性格和教学方式配置；换角色不改用户偏好，学科事实以教材证据为准。"
+      }
+    ],
+    "ownership": "服务端解析已认证用户、伙伴、当前任务；客户端和模型不能通过元数据改归属。默认仅当前伙伴适用。",
+    "persistence": "优先在原有用户目录下增补结构化偏好登记簿；正式实现前确定单一权威存储与原子事务。旧 Markdown 先只读兼容，不双向隐式覆盖。",
+    "precedence": "当前用户指令 > 已确认的适用偏好 > 角色默认表达；未确认推断不参与。",
+    "memory_removal": "删除立即从检索/缓存失效；旧后台任务不得重新写回；学习数据清理包括测试记忆和候选，保留配置与真实账单。",
+    "cost": "保存、查看、修改、删除、确认本身不触发模型；提取/反思/性格增强如触发额外调用均记录归属、token、耗时、模型和价格状态。",
+    "speed": "已确认小型偏好本地读取；不阻塞首屏；后台整理持久排队、合并、取消、版本校验；不跨用户共享内容缓存。"
+  },
+  "tasks": [
+    {
+      "id": "R61-01",
+      "name": "记忆政策与归属",
+      "status": "READY",
+      "deliverables": [
+        "明确/推断/临时分类、原文来源与状态流转",
+        "查看、编辑、删除、拒绝与防复活",
+        "并发隔离与迁移恢复"
+      ],
+      "gate": "身份串读、未确认推断注入、删除复活、假保存均为 P1 阻断。"
+    },
+    {
+      "id": "R61-02",
+      "name": "七角色性格与记忆适配",
+      "status": "READY",
+      "deliverables": [
+        "原创性格设定、示例与边界",
+        "用户偏好对表达生效，角色切换不覆写记忆",
+        "必要时允许额外增强调用"
+      ],
+      "gate": "相同题目比较角色区分度和事实准确性；不靠口头禅或冗长包装凑区分。"
+    },
+    {
+      "id": "R61-03",
+      "name": "简洁记忆面板与开支",
+      "status": "READY",
+      "deliverables": [
+        "伙伴内按需记忆面板",
+        "自动保存可撤销、推断确认",
+        "额外调用/价格缺失提示和真实账单归属"
+      ],
+      "gate": "无需打开高级文档即可理解和控制；首次进入不新增远程模型调用。"
+    },
+    {
+      "id": "R61-04",
+      "name": "同条件效果/性能对照",
+      "status": "READY",
+      "deliverables": [
+        "同教材同问题比较角色提示、角色+记忆、必要的增强路径",
+        "原始答案/页码/公式核查、等待与token记录",
+        "重启恢复、取消、身份切换、全部学习数据清理"
+      ],
+      "gate": "P0/P1 清零；P2/P3 登记；独立新模型先核价并确认预算。"
+    }
+  ],
+  "acceptance_cases": [
+    "明确偏好自动保存且来源正确",
+    "仅本轮/否定/他人引述不误存",
+    "推断只进入待确认",
+    "改偏好后旧值失效",
+    "删除、后台并发、重启后不复活",
+    "两用户两伙伴并行无串读",
+    "同一原文重复发送不重复记忆",
+    "缺失价格不伪造金额",
+    "角色切换保留已确认偏好",
+    "概率统计教材讲解与引用准确性不回退",
+    "性格差异盲评样本与额外消耗同表披露"
+  ],
+  "excluded_claims": [
+    "未安装第三方记忆服务或上传学习数据",
+    "研究结论不是运行性能证明",
+    "未将 R61 功能计入 R60 交付"
+  ]
+}

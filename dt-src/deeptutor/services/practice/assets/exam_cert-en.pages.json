@@ -1,0 +1,18 @@
+{
+  "sha256": "a0d28b99ccc95d0f215db9386fc52bc0dc228d6cae09f17ba5d27c83212330d0",
+  "units": [
+    "Guided Sample · Marginal Decisions & Commercial Logic · Page 1 of 3\nWhy Airlines Sell $800-Average Seats for $199 Before\nTakeoﬀ\nA 200-seat commercial ﬂight costs $160,000 to operate in fuel, crew, landing fees, and aircraft\ndepreciation — an average cost of $800 per seat.\nOne hour before boarding, 12 seats remain empty. A standby channel oﬀers to ﬁll all 12 seats at\n$199 each. Carrying one additional passenger adds only $50 in catering, handling, and marginal\nfuel burn.\nEveryday intuition says selling below $800 loses $601 per ticket — yet airlines routinely accept the\noﬀer.\nPause for 5 seconds before turning the page\nIf those 12 seats depart empty, does the $160,000 operating bill shrink by a single dollar?\nDoes selling the 12 tickets raise or lower the ﬂight's total net proﬁt?\nHold your judgment and turn to Page 2 →\nLucern Guided Sample · Marginal Decisions & Commercial Logic · Page 1\n",
+    "Guided Sample · Marginal Decisions & Commercial Logic · Page 2 of 3\nFrom Empty Seats to the Incremental Proﬁt Equation\nBefore takeoﬀ, the $160,000 ﬂight cost is already committed whether those seats are occupied or\nnot. Accepting $199 against $50 of extra cost adds +$149 net proﬁt per seat — $1,788 more\ncash on the bottom line.\nIn microeconomics and managerial accounting, incremental go/no-go decisions follow the formal\ncondition below:\nEq. (1) Incremental Proﬁt Condition (ΔΠ: net proﬁt change, MR: marginal revenue, MC: marginal cost, ΔFC: ﬁxed\ncost change)\nCompact economics notation? Unpack it right on the page\nTextbooks often compress simple commercial intuition into dense integrals and shorthand.\nTry it now: click Snip in the top bar, drag over the equation above, and click Ask AI — Lucern links\nΔΠ, MR, MC, and ΔFC directly back to the ﬂight numbers on Page 1.\nAfter trying the formula snip, turn to Page 3 →\nLucern Guided Sample · Marginal Decisions & Commercial Logic · Page 2\n\n[图片 1: image-01.png]",
+    "Guided Sample · Marginal Decisions & Commercial Logic · Page 3 of 3\nFramework: Sunk-Cost Irrelevance & Real-World Limits\nSound decisions look strictly at incremental change: committed ﬁxed costs are sunk (ΔFC = 0)\nand should not block proﬁtable spare-capacity sales whenever marginal revenue exceeds marginal\ncost.\nTwo commercial boundaries to keep in mind\n•  Fence against cannibalization: Airlines restrict discounts to last-minute or opaque channels\nso full-fare business travelers do not wait for ﬁre-sale prices.\n•  Long-run cost recovery: Marginal pricing maximizes spare capacity, while core demand must\nstill cover total ﬁxed operating costs over time.\nUse the 3 paired drills below to lock in the distinction between average, ﬁxed, and marginal cost.\nLucern Guided Sample · Marginal Decisions & Commercial Logic · Page 3 of 3\n"
+  ],
+  "title": "",
+  "extractor": "pdfbackend",
+  "outline": [],
+  "unit_refs": [],
+  "scan_empty_pages": [],
+  "garbled_text_pages": [],
+  "formula_review_pages": [
+    1,
+    2
+  ]
+}

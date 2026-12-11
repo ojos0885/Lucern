@@ -1,0 +1,96 @@
+# ============================================
+# Sdeeptutor Monorepo .gitignore
+# ============================================
+
+# Secrets & Environment
+.env
+.env.*
+*.env
+*.env.local
+!.env.example
+*.key
+*.p12
+.lucern-vault/
+deeptutor-home/keys/
+
+# Runtime data & heavy local desktop directories (deeptutor-home & dt-src)
+/data/
+/dt-src/data/
+/deeptutor-home/data/
+deeptutor-home/.venv/
+deeptutor-home/.cache/
+deeptutor-home/node/
+deeptutor-home/backup/
+deeptutor-home/backups/
+deeptutor-home/data-gym-cache/
+deeptutor-home/desktop-profile/
+deeptutor-home/preview/
+deeptutor-home/torchinductor_gao/
+deeptutor-home/dt-backup-*/
+deeptutor-home/dt-restore-*/
+deeptutor-home/tmp*/
+deeptutor-home/*.exe
+deeptutor-home/..*
+
+# Desktop shell runtime caches & temp backups
+deeptutor-home/desktop/.electron-cache/
+deeptutor-home/desktop/.npm-cache/
+deeptutor-home/desktop/.tmp/
+deeptutor-home/desktop/code-backups/
+deeptutor-home/desktop/code-staging/
+deeptutor-home/desktop/smoke/
+deeptutor-home/desktop/torchinductor_gao/
+deeptutor-home/desktop/_t*
+deeptutor-home/desktop/_capture-shots.ps1
+deeptutor-home/local-embed/torchinductor_gao/
+
+# Temp test/runtime directories in dt-src
+dt-src/rd-ensure-*/
+dt-src/rd-time-*/
+dt-src/web/.vitest-tmp/
+dt-src/npm-*.log
+
+# Frontend & Python build/cache artifacts
+node_modules/
+.next/
+dt-src/web/.next-*/
+dt-src/web/dist/
+dt-src/web/public/pdfjs/
+dt-src/web/public/mathlive/
+dt-src/web/public/katex/
+dt-src/web/playwright-report/
+dt-src/web/test-results/
+dt-src/web/tmp/
+dt-src/web/tsconfig.deeptutor-*.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.tsbuildinfo
+
+# Tier-3 local model weights & prebaked audio binaries
+*.gguf
+*.opus
+*.bin
+*.safetensors
+model_cache/
+
+# Logs, DBs, Backups, OS junk
+*.log
+*.bak
+*.bak-*
+*.backup
+*.tmp
+*.temp
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+.DS_Store
+Thumbs.db
+
+# Static Playground build & export artifacts
+dt-src/apps/playground/dist/
+dt-src/apps/playground/vendor/
+dt-src/apps/playground/bundle/

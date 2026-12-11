@@ -1,0 +1,1208 @@
+{
+  "unit_id": "u_prob.u11",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_prob.u11.t01.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t01",
+      "name_zh": "多组均值比较禁用两两 $t$ 检验的家族错误率膨胀 $1-(1-\\alpha)^{\\binom{r}{2}}$ 直觉",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u10.t07.s2",
+        "u_prob.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_type1_alpha_type2_beta",
+        "up_anova_f_two_sided_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":1.2,"outlier_y":-2.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t01.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t01",
+      "name_zh": "单因素 ANOVA 统计模型 $X_{ij}=\\mu+\\alpha_i+\\varepsilon_{ij}$ 与三前提（独立、正态、等方差）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t01.s1",
+        "u_prob.u07.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_ss_decomp_err",
+        "up_ci_pooled_var_sw_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":1.2,"intercept":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t01.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t01",
+      "name_zh": "单因素 ANOVA 原假设 $H_0:\\mu_1=\\dots=\\mu_r$ vs $H_1:$ “至少有两组均值不全相等”",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t01.s2",
+        "u_prob.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_h0_h1_claim_placement",
+        "up_anova_f_two_sided_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":0.3,"intercept":-1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t02.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t02",
+      "name_zh": "组间离差 $S_A$（因子效应+误差）与组内离差 $S_E$（纯随机误差）几何与统计直觉",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_ss_decomp_err",
+        "up_anova_f_ms_vs_ss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":1.2,"preset":"noisy"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t02.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t02",
+      "name_zh": "精确计算 $S_T=S_A+S_E$ 离差分解、自由度 $(r-1, n-r)$ 与均方 $MS_A, MS_E$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t02.s1",
+        "u_prob.u07.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_ss_decomp_err",
+        "up_anova_f_ms_vs_ss",
+        "up_sample_var_n_vs_n1"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":1.2,"slope":-1.6,"alpha_pct":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t02.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t02",
+      "name_zh": "$H_0$ 下 $E(MS_A)=E(MS_E)=\\sigma^2$ 与 $H_1$ 下 $E(MS_A)>\\sigma^2$ 推导（解释为何仅右尾拒绝）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t02.s2",
+        "u_prob.u07.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_f_two_sided_trap",
+        "up_anova_f_ms_vs_ss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":1.6,"slope":1.0,"alpha_pct":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t02.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t02",
+      "name_zh": "非平衡样本（各水平样本量 $n_i$ 不等）下的单因素离差分解精确计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_ss_decomp_err",
+        "up_anova_f_ms_vs_ss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"noise":1.62}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t03.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t03",
+      "name_zh": "构造 $F=MS_A/MS_E\\sim F(r-1,n-r)$ 并按严格右尾 $F>F_\\alpha(r-1,n-r)$ 做出决策",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t02.s2",
+        "u_prob.u07.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_f_two_sided_trap",
+        "up_anova_f_ms_vs_ss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":1.2,"outlier_y":1.2,"intercept":-1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t03.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t03",
+      "name_zh": "补全缺失单元格的残缺 ANOVA 方差分析表（给定部分 $SS/df/MS/F$ 反推全表）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_ss_decomp_err",
+        "up_anova_f_ms_vs_ss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":-2.0,"noise":1.62}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t03.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t03",
+      "name_zh": "$r=2$ 水平时单因素 ANOVA $F=t^2$ 与等方差双样本 $t$ 检验的精确等价验证",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t03.s1",
+        "u_prob.u10.t07.s2",
+        "u_prob.u07.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_f_two_sided_trap",
+        "up_chi2_t_f_dof_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"noise":1.43}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t04.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t04",
+      "name_zh": "无重复双因素方差分析 $S_T=S_A+S_B+S_E$ 离差分解与自由度 $(r-1)(s-1)$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_ss_decomp_err",
+        "up_anova_f_ms_vs_ss"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","preset":"anova_equal_means","group_gap":0.3,"noise":1.62}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t04.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t04",
+      "name_zh": "识别两因素交互效应（等重复双因素均值折线不平行直觉与 $S_{A\\times B}$）",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_ss_decomp_err",
+        "up_anova_f_two_sided_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"preset":"noisy"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t04.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t04",
+      "name_zh": "工艺配方多水平对比试验方案设计（区组控制误差与因子选择）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t04.s1",
+        "u_prob.u11.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_anova_ss_decomp_err",
+        "up_type1_alpha_type2_beta"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_anova_oneway"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":2.4,"slope":0.6,"noise":1.05}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t05.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t05",
+      "name_zh": "一元线性回归模型 $Y=\\beta_0+\\beta_1 x+\\varepsilon$（$\\varepsilon\\sim N(0,\\sigma^2)$ 独立同分布）假设辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u05.t09.s3",
+        "u_prob.u02.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_reg_r2_causation_trap",
+        "up_ols_reg_slope_denom"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"ols_residuals","intercept":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t05.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t05",
+      "name_zh": "最小二乘准则最小化 $\\sum(y_i-\\beta_0-\\beta_1 x_i)^2$ 求偏导导出正规方程组",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k5"
+      ],
+      "misconception_codes": [
+        "up_ols_reg_slope_denom",
+        "up_expect_var_e_x2_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"ols_residuals","intercept":-0.4,"alpha_pct":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t05.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t05",
+      "name_zh": "散点图线性趋势预判与强非线性/异常杠杆点预警",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t05.s1",
+        "u_prob.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_reg_r2_causation_trap",
+        "up_boxplot_iqr_outlier"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"leverage","preset":"outlier_leverage","outlier_y":2.0,"noise":1.05}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t06.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t06",
+      "name_zh": "精确计算 $S_{xx}, S_{xy}, S_{yy}$ 与斜率 $\\hat{\\beta}_1=S_{xy}/S_{xx}$（严防分母错用 $S_{yy}$！）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k5"
+      ],
+      "misconception_codes": [
+        "up_ols_reg_slope_denom",
+        "up_var_sum_drop_cov"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"ols_residuals","alpha_pct":9,"group_gap":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t06.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t06",
+      "name_zh": "利用回归线恒过样本重心 $(\\bar{x},\\bar{y})$ 算截距 $\\hat{\\beta}_0=\\bar{y}-\\hat{\\beta}_1\\bar{x}$ 与点预测",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k5"
+      ],
+      "misconception_codes": [
+        "up_ols_reg_slope_denom",
+        "up_reg_pred_vs_conf_band"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"ols_residuals","intercept":1.6,"alpha_pct":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t06.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t06",
+      "name_zh": "区分 $y$ 对 $x$ 回归与 $x$ 对 $y$ 回归斜率关系（$\\hat{\\beta}_{1,y\\mid x}\\cdot\\hat{\\beta}_{1,x\\mid y}=r^2\\le 1$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t06.s1",
+        "u_prob.u05.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k5"
+      ],
+      "misconception_codes": [
+        "up_ols_reg_slope_denom",
+        "up_reg_r2_causation_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"r2_decomp","slope":0.6,"noise":0.29,"alpha_pct":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t06.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t06",
+      "name_zh": "可线性化非线性回归（指数 $y=ae^{bx}$、幂函数 $y=ax^b$ 对数变换 OLS 拟合）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ols_reg_slope_denom",
+        "up_lotus_nonlinear_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"ols_residuals","preset":"nonlinear_trap","slope":0.6,"outlier_y":0.6,"intercept":-1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t07.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t07",
+      "name_zh": "回归平方和正交分解 $\\mathrm{SST}=\\mathrm{SSR}+\\mathrm{SSE}$ 与自由度 $(n-1)=1+(n-2)$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t06.s2",
+        "u_prob.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_reg_resid_dof_n2",
+        "up_anova_ss_decomp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":1.2,"intercept":1.2,"alpha_pct":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t07.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t07",
+      "name_zh": "决定系数 $R^2=\\mathrm{SSR}/\\mathrm{SST}=1-\\mathrm{SSE}/\\mathrm{SST}=r^2$ 计算与解释变异比例含义",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k6"
+      ],
+      "misconception_codes": [
+        "up_reg_r2_causation_trap",
+        "up_ols_reg_slope_denom",
+        "up_reg_resid_dof_n2"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"r2_decomp","alpha_pct":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t07.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t07",
+      "name_zh": "误差方差无偏估计 $\\hat{\\sigma}^2=\\mathrm{SSE}/(n-2)$（截距与斜率共占 2 个自由度）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t07.s1",
+        "u_prob.u07.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_reg_resid_dof_n2",
+        "up_sample_var_n_vs_n1"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"ols_residuals","group_gap":0.9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t07.s4",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t07",
+      "name_zh": "残差恒等式 $\\sum e_i=0$ 与 $\\sum x_i e_i=0$ 自检与快速排错",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t06.s2",
+        "u_prob.u11.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_ols_reg_slope_denom",
+        "up_reg_resid_dof_n2"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"r2_decomp","slope":0.6,"preset":"nonlinear_trap","intercept":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t08.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t08",
+      "name_zh": "回归方程显著性 $F=\\frac{\\mathrm{SSR}/1}{\\mathrm{SSE}/(n-2)}\\sim F(1,n-2)$ 与斜率 $t(n-2)$ 检验（$F=t^2$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t07.s3",
+        "u_prob.u11.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_reg_resid_dof_n2",
+        "up_anova_f_two_sided_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"anova_1way","group_gap":2.0,"slope":0.6,"alpha_pct":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t08.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t08",
+      "name_zh": "残差图诊断（异方差喇叭形、二次曲线残差模式识别）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t07.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k6"
+      ],
+      "misconception_codes": [
+        "up_reg_r2_causation_trap",
+        "up_reg_resid_dof_n2"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"r2_decomp","slope":0.6,"intercept":0.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t08.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t08",
+      "name_zh": "高 $R^2$ 强相关不等于因果关系（混杂变量/伪回归）与样本区间外推风险辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_reg_r2_causation_trap",
+        "up_accept_h0_proves_true"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"leverage","slope":1.0,"noise":1.81}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t09.s1",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t09",
+      "name_zh": "斜率 $\\beta_1$ 置信区间与条件均值 $E(Y\\mid x_0)$ 的 $t(n-2)$ 置信区间计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t07.s3",
+        "u_prob.u09.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_reg_pred_vs_conf_band",
+        "up_reg_resid_dof_n2"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"leverage","slope":0.6,"noise":0.29,"intercept":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t09.s2",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t09",
+      "name_zh": "新观测值 $Y_0$ 预测区间（根号内多出 $+1$ 项、恒宽于均值置信区间）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_prob.m9.k6"
+      ],
+      "misconception_codes": [
+        "up_reg_pred_vs_conf_band",
+        "up_ci_known_vs_unknown_s"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"leverage","slope":0.6,"alpha_pct":9,"intercept":-1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_prob.u11.t09.s3",
+      "subject_id": "u_prob",
+      "unit_id": "u_prob.u11",
+      "topic_id": "u_prob.u11.t09",
+      "name_zh": "预测区间在 $x_0=\\bar{x}$ 处最窄、远离 $\\bar{x}$ 呈双曲线扩张的实验设计启示",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 3,
+      "course_phase": 2,
+      "kaoyan_tracks": [
+        "UG"
+      ],
+      "prerequisite_ids": [
+        "u_prob.u11.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "up_reg_pred_vs_conf_band",
+        "up_reg_r2_causation_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_prob",
+        "checker": "check_ols_regression"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "prob_anova_regression_ols_v1",
+        "default_params": {"mode":"leverage","slope":0.6,"preset":"nonlinear_trap"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

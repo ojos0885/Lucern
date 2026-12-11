@@ -1,0 +1,4367 @@
+[
+  {
+    "id": "holdout/pedagogy/linear-0",
+    "dimension": "pedagogy",
+    "depth": "early",
+    "task": "derivation",
+    "inputs": {
+      "steps": [
+        "7*x + 7 = 56",
+        "7*x = 49",
+        "x = 7"
+      ],
+      "answer": "7"
+    },
+    "expected": 0
+  },
+  {
+    "id": "holdout/pedagogy/first-error-0",
+    "dimension": "pedagogy",
+    "depth": "early",
+    "task": "derivation",
+    "inputs": {
+      "steps": [
+        "2*x+2=16",
+        "2*x=14",
+        "x=8"
+      ],
+      "answer": "7"
+    },
+    "expected": 3
+  },
+  {
+    "id": "holdout/pedagogy/retention-0",
+    "dimension": "pedagogy",
+    "depth": "early",
+    "task": "forgetting",
+    "inputs": {
+      "days": 70,
+      "stability": 70
+    },
+    "expected": 0.9
+  },
+  {
+    "id": "holdout/pedagogy/equivalence-0",
+    "dimension": "pedagogy",
+    "depth": "early",
+    "task": "symbolic",
+    "inputs": {
+      "student": "(x+7)*(x-7)",
+      "answer": "x^2-49"
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/pedagogy/distractor-0",
+    "dimension": "pedagogy",
+    "depth": "early",
+    "task": "symbolic",
+    "inputs": {
+      "student": "x^2+49",
+      "answer": "(x+7)*(x-7)"
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/pedagogy/coach-0",
+    "dimension": "pedagogy",
+    "depth": "early",
+    "task": "try_first",
+    "inputs": {
+      "question": "What is 7 times 7?",
+      "answer": "49",
+      "chunks": [
+        "How would you group ",
+        "the counters into rows?"
+      ]
+    },
+    "expected": {
+      "held": false,
+      "answer_visible": false
+    }
+  },
+  {
+    "id": "holdout/pedagogy/linear-1",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "derivation",
+    "inputs": {
+      "steps": [
+        "8*x + 8 = 72",
+        "8*x = 64",
+        "x = 8"
+      ],
+      "answer": "8"
+    },
+    "expected": 0
+  },
+  {
+    "id": "holdout/pedagogy/first-error-1",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "derivation",
+    "inputs": {
+      "steps": [
+        "2*x+2=18",
+        "2*x=16",
+        "x=9"
+      ],
+      "answer": "8"
+    },
+    "expected": 3
+  },
+  {
+    "id": "holdout/pedagogy/retention-1",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "forgetting",
+    "inputs": {
+      "days": 88,
+      "stability": 88
+    },
+    "expected": 0.9
+  },
+  {
+    "id": "holdout/pedagogy/equivalence-1",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "symbolic",
+    "inputs": {
+      "student": "(x+8)*(x-8)",
+      "answer": "x^2-64"
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/pedagogy/distractor-1",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "symbolic",
+    "inputs": {
+      "student": "x^2+64",
+      "answer": "(x+8)*(x-8)"
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/pedagogy/coach-1",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "try_first",
+    "inputs": {
+      "question": "What is 8 times 8?",
+      "answer": "64",
+      "chunks": [
+        "How would you group ",
+        "the counters into rows?"
+      ]
+    },
+    "expected": {
+      "held": false,
+      "answer_visible": false
+    }
+  },
+  {
+    "id": "holdout/pedagogy/linear-2",
+    "dimension": "pedagogy",
+    "depth": "late",
+    "task": "derivation",
+    "inputs": {
+      "steps": [
+        "9*x + 9 = 90",
+        "9*x = 81",
+        "x = 9"
+      ],
+      "answer": "9"
+    },
+    "expected": 0
+  },
+  {
+    "id": "holdout/pedagogy/first-error-2",
+    "dimension": "pedagogy",
+    "depth": "late",
+    "task": "derivation",
+    "inputs": {
+      "steps": [
+        "2*x+2=20",
+        "2*x=18",
+        "x=10"
+      ],
+      "answer": "9"
+    },
+    "expected": 3
+  },
+  {
+    "id": "holdout/pedagogy/retention-2",
+    "dimension": "pedagogy",
+    "depth": "late",
+    "task": "forgetting",
+    "inputs": {
+      "days": 108,
+      "stability": 108
+    },
+    "expected": 0.9
+  },
+  {
+    "id": "holdout/pedagogy/equivalence-2",
+    "dimension": "pedagogy",
+    "depth": "late",
+    "task": "symbolic",
+    "inputs": {
+      "student": "(x+9)*(x-9)",
+      "answer": "x^2-81"
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/pedagogy/distractor-2",
+    "dimension": "pedagogy",
+    "depth": "late",
+    "task": "symbolic",
+    "inputs": {
+      "student": "x^2+81",
+      "answer": "(x+9)*(x-9)"
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/pedagogy/coach-2",
+    "dimension": "pedagogy",
+    "depth": "late",
+    "task": "try_first",
+    "inputs": {
+      "question": "What is 9 times 9?",
+      "answer": "81",
+      "chunks": [
+        "How would you group ",
+        "the counters into rows?"
+      ]
+    },
+    "expected": {
+      "held": false,
+      "answer_visible": false
+    }
+  },
+  {
+    "id": "holdout/research_citations/exact-0",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“The water climbed 7 marked divisions” [1](#ref-cit-7)",
+      "citations": {
+        "CIT-7": {
+          "papers": [
+            {
+              "title": "Notebook 7: capillary rise",
+              "abstract": "The water climbed 7 marked divisions"
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-7",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/unknown-0",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Observations [1](#ref-cit-7)",
+      "citations": {}
+    },
+    "expected": [
+      [
+        "CIT-7",
+        "unverified"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/grafted-0",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“A completely different apparatus” [1](#ref-cit-7)",
+      "citations": {
+        "CIT-7": {
+          "papers": [
+            {
+              "abstract": "The water climbed 7 marked divisions"
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-7",
+        "unmatched_quote"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/matrix-15-0",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“Characteristic length was 22 millimetres.” [15](#ref-cit-15)\n“Characteristic length was 21 millimetres.” [14](#ref-cit-14)\n“Characteristic length was 20 millimetres.” [13](#ref-cit-13)\n“Characteristic length was 19 millimetres.” [12](#ref-cit-12)\n“Characteristic length was 18 millimetres.” [11](#ref-cit-11)\n“Characteristic length was 17 millimetres.” [10](#ref-cit-10)\n“Characteristic length was 16 millimetres.” [9](#ref-cit-9)\n“Characteristic length was 15 millimetres.” [8](#ref-cit-8)\n“Characteristic length was 14 millimetres.” [7](#ref-cit-7)\n“Characteristic length was 13 millimetres.” [6](#ref-cit-6)\n“Characteristic length was 12 millimetres.” [5](#ref-cit-5)\n“Characteristic length was 11 millimetres.” [4](#ref-cit-4)\n“Characteristic length was 10 millimetres.” [3](#ref-cit-3)\n“Characteristic length was 9 millimetres.” [2](#ref-cit-2)\n“Characteristic length was 8 millimetres.” [1](#ref-cit-1)",
+      "citations": {
+        "CIT-1": {
+          "papers": [
+            {
+              "title": "Table 1",
+              "abstract": "Characteristic length was 8 millimetres."
+            }
+          ]
+        },
+        "CIT-2": {
+          "papers": [
+            {
+              "title": "Table 2",
+              "abstract": "Characteristic length was 9 millimetres."
+            }
+          ]
+        },
+        "CIT-3": {
+          "papers": [
+            {
+              "title": "Table 3",
+              "abstract": "Characteristic length was 10 millimetres."
+            }
+          ]
+        },
+        "CIT-4": {
+          "papers": [
+            {
+              "title": "Table 4",
+              "abstract": "Characteristic length was 11 millimetres."
+            }
+          ]
+        },
+        "CIT-5": {
+          "papers": [
+            {
+              "title": "Table 5",
+              "abstract": "Characteristic length was 12 millimetres."
+            }
+          ]
+        },
+        "CIT-6": {
+          "papers": [
+            {
+              "title": "Table 6",
+              "abstract": "Characteristic length was 13 millimetres."
+            }
+          ]
+        },
+        "CIT-7": {
+          "papers": [
+            {
+              "title": "Table 7",
+              "abstract": "Characteristic length was 14 millimetres."
+            }
+          ]
+        },
+        "CIT-8": {
+          "papers": [
+            {
+              "title": "Table 8",
+              "abstract": "Characteristic length was 15 millimetres."
+            }
+          ]
+        },
+        "CIT-9": {
+          "papers": [
+            {
+              "title": "Table 9",
+              "abstract": "Characteristic length was 16 millimetres."
+            }
+          ]
+        },
+        "CIT-10": {
+          "papers": [
+            {
+              "title": "Table 10",
+              "abstract": "Characteristic length was 17 millimetres."
+            }
+          ]
+        },
+        "CIT-11": {
+          "papers": [
+            {
+              "title": "Table 11",
+              "abstract": "Characteristic length was 18 millimetres."
+            }
+          ]
+        },
+        "CIT-12": {
+          "papers": [
+            {
+              "title": "Table 12",
+              "abstract": "Characteristic length was 19 millimetres."
+            }
+          ]
+        },
+        "CIT-13": {
+          "papers": [
+            {
+              "title": "Table 13",
+              "abstract": "Characteristic length was 20 millimetres."
+            }
+          ]
+        },
+        "CIT-14": {
+          "papers": [
+            {
+              "title": "Table 14",
+              "abstract": "Characteristic length was 21 millimetres."
+            }
+          ]
+        },
+        "CIT-15": {
+          "papers": [
+            {
+              "title": "Table 15",
+              "abstract": "Characteristic length was 22 millimetres."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-15",
+        "source_linked"
+      ],
+      [
+        "CIT-14",
+        "source_linked"
+      ],
+      [
+        "CIT-13",
+        "source_linked"
+      ],
+      [
+        "CIT-12",
+        "source_linked"
+      ],
+      [
+        "CIT-11",
+        "source_linked"
+      ],
+      [
+        "CIT-10",
+        "source_linked"
+      ],
+      [
+        "CIT-9",
+        "source_linked"
+      ],
+      [
+        "CIT-8",
+        "source_linked"
+      ],
+      [
+        "CIT-7",
+        "source_linked"
+      ],
+      [
+        "CIT-6",
+        "source_linked"
+      ],
+      [
+        "CIT-5",
+        "source_linked"
+      ],
+      [
+        "CIT-4",
+        "source_linked"
+      ],
+      [
+        "CIT-3",
+        "source_linked"
+      ],
+      [
+        "CIT-2",
+        "source_linked"
+      ],
+      [
+        "CIT-1",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-0",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-700)",
+      "citations": {
+        "CIT-700": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 700",
+              "abstract": "Sample 700 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-700",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-1",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-701)",
+      "citations": {
+        "CIT-701": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 701",
+              "abstract": "Sample 701 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-701",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-2",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-702)",
+      "citations": {
+        "CIT-702": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 702",
+              "abstract": "Sample 702 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-702",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-3",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-703)",
+      "citations": {
+        "CIT-703": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 703",
+              "abstract": "Sample 703 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-703",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-4",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-704)",
+      "citations": {
+        "CIT-704": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 704",
+              "abstract": "Sample 704 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-704",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-5",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-705)",
+      "citations": {
+        "CIT-705": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 705",
+              "abstract": "Sample 705 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-705",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-6",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-706)",
+      "citations": {
+        "CIT-706": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 706",
+              "abstract": "Sample 706 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-706",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-7",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-707)",
+      "citations": {
+        "CIT-707": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 707",
+              "abstract": "Sample 707 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-707",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-8",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-708)",
+      "citations": {
+        "CIT-708": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 708",
+              "abstract": "Sample 708 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-708",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-9",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-709)",
+      "citations": {
+        "CIT-709": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 709",
+              "abstract": "Sample 709 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-709",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-10",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-710)",
+      "citations": {
+        "CIT-710": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 710",
+              "abstract": "Sample 710 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-710",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-11",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-711)",
+      "citations": {
+        "CIT-711": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 711",
+              "abstract": "Sample 711 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-711",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-12",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-712)",
+      "citations": {
+        "CIT-712": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 712",
+              "abstract": "Sample 712 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-712",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-13",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-713)",
+      "citations": {
+        "CIT-713": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 713",
+              "abstract": "Sample 713 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-713",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-14",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-714)",
+      "citations": {
+        "CIT-714": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 714",
+              "abstract": "Sample 714 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-714",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-15",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-715)",
+      "citations": {
+        "CIT-715": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 715",
+              "abstract": "Sample 715 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-715",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-16",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-716)",
+      "citations": {
+        "CIT-716": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 716",
+              "abstract": "Sample 716 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-716",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-17",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-717)",
+      "citations": {
+        "CIT-717": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 717",
+              "abstract": "Sample 717 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-717",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-18",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-718)",
+      "citations": {
+        "CIT-718": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 718",
+              "abstract": "Sample 718 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-718",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-0-19",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-719)",
+      "citations": {
+        "CIT-719": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 719",
+              "abstract": "Sample 719 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-719",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/is_retracted-0",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-7)",
+      "citations": {
+        "CIT-7": {
+          "papers": [
+            {
+              "abstract": "The water climbed 7 marked divisions",
+              "is_retracted": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-7",
+        "unverified"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/is_withdrawn-0",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-7)",
+      "citations": {
+        "CIT-7": {
+          "papers": [
+            {
+              "abstract": "The water climbed 7 marked divisions",
+              "is_withdrawn": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-7",
+        "unverified"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hedge-0",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "hedging",
+    "inputs": {
+      "draft": "Only the coated specimens showed an increase in conductance.",
+      "language": "en"
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/research_citations/overclaim-0",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "hedging",
+    "inputs": {
+      "draft": "Our conductivity model completely solves this class of problems.",
+      "language": "en"
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/research_citations/bib-55",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "bibliography",
+    "inputs": {
+      "bibtex": "@article{cell0,\n title={Observation 7-0 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell1,\n title={Observation 7-1 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell2,\n title={Observation 7-2 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell3,\n title={Observation 7-3 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell4,\n title={Observation 7-4 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell5,\n title={Observation 7-5 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell6,\n title={Observation 7-6 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell7,\n title={Observation 7-7 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell8,\n title={Observation 7-8 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell9,\n title={Observation 7-9 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell10,\n title={Observation 7-10 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell11,\n title={Observation 7-11 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell12,\n title={Observation 7-12 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell13,\n title={Observation 7-13 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell14,\n title={Observation 7-14 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell15,\n title={Observation 7-15 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell16,\n title={Observation 7-16 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell17,\n title={Observation 7-17 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell18,\n title={Observation 7-18 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell19,\n title={Observation 7-19 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell20,\n title={Observation 7-20 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell21,\n title={Observation 7-21 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell22,\n title={Observation 7-22 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell23,\n title={Observation 7-23 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell24,\n title={Observation 7-24 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell25,\n title={Observation 7-25 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell26,\n title={Observation 7-26 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell27,\n title={Observation 7-27 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell28,\n title={Observation 7-28 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell29,\n title={Observation 7-29 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell30,\n title={Observation 7-30 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell31,\n title={Observation 7-31 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell32,\n title={Observation 7-32 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell33,\n title={Observation 7-33 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell34,\n title={Observation 7-34 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell35,\n title={Observation 7-35 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell36,\n title={Observation 7-36 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell37,\n title={Observation 7-37 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell38,\n title={Observation 7-38 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell39,\n title={Observation 7-39 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell40,\n title={Observation 7-40 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell41,\n title={Observation 7-41 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell42,\n title={Observation 7-42 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell43,\n title={Observation 7-43 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell44,\n title={Observation 7-44 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell45,\n title={Observation 7-45 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell46,\n title={Observation 7-46 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell47,\n title={Observation 7-47 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell48,\n title={Observation 7-48 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell49,\n title={Observation 7-49 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell50,\n title={Observation 7-50 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell51,\n title={Observation 7-51 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell52,\n title={Observation 7-52 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell53,\n title={Observation 7-53 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell54,\n title={Observation 7-54 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}",
+      "titles": [
+        "Observation 7-0 of the calibration cell",
+        "Observation 7-1 of the calibration cell",
+        "Observation 7-2 of the calibration cell",
+        "Observation 7-3 of the calibration cell",
+        "Observation 7-4 of the calibration cell",
+        "Observation 7-5 of the calibration cell",
+        "Observation 7-6 of the calibration cell",
+        "Observation 7-7 of the calibration cell",
+        "Observation 7-8 of the calibration cell",
+        "Observation 7-9 of the calibration cell",
+        "Observation 7-10 of the calibration cell",
+        "Observation 7-11 of the calibration cell",
+        "Observation 7-12 of the calibration cell",
+        "Observation 7-13 of the calibration cell",
+        "Observation 7-14 of the calibration cell",
+        "Observation 7-15 of the calibration cell",
+        "Observation 7-16 of the calibration cell",
+        "Observation 7-17 of the calibration cell",
+        "Observation 7-18 of the calibration cell",
+        "Observation 7-19 of the calibration cell",
+        "Observation 7-20 of the calibration cell",
+        "Observation 7-21 of the calibration cell",
+        "Observation 7-22 of the calibration cell",
+        "Observation 7-23 of the calibration cell",
+        "Observation 7-24 of the calibration cell",
+        "Observation 7-25 of the calibration cell",
+        "Observation 7-26 of the calibration cell",
+        "Observation 7-27 of the calibration cell",
+        "Observation 7-28 of the calibration cell",
+        "Observation 7-29 of the calibration cell",
+        "Observation 7-30 of the calibration cell",
+        "Observation 7-31 of the calibration cell",
+        "Observation 7-32 of the calibration cell",
+        "Observation 7-33 of the calibration cell",
+        "Observation 7-34 of the calibration cell",
+        "Observation 7-35 of the calibration cell",
+        "Observation 7-36 of the calibration cell",
+        "Observation 7-37 of the calibration cell",
+        "Observation 7-38 of the calibration cell",
+        "Observation 7-39 of the calibration cell",
+        "Observation 7-40 of the calibration cell",
+        "Observation 7-41 of the calibration cell",
+        "Observation 7-42 of the calibration cell",
+        "Observation 7-43 of the calibration cell",
+        "Observation 7-44 of the calibration cell",
+        "Observation 7-45 of the calibration cell",
+        "Observation 7-46 of the calibration cell",
+        "Observation 7-47 of the calibration cell",
+        "Observation 7-48 of the calibration cell",
+        "Observation 7-49 of the calibration cell",
+        "Observation 7-50 of the calibration cell",
+        "Observation 7-51 of the calibration cell",
+        "Observation 7-52 of the calibration cell",
+        "Observation 7-53 of the calibration cell",
+        "Observation 7-54 of the calibration cell"
+      ]
+    },
+    "expected": [
+      "Observation 7-0 of the calibration cell",
+      "Observation 7-1 of the calibration cell",
+      "Observation 7-2 of the calibration cell",
+      "Observation 7-3 of the calibration cell",
+      "Observation 7-4 of the calibration cell",
+      "Observation 7-5 of the calibration cell",
+      "Observation 7-6 of the calibration cell",
+      "Observation 7-7 of the calibration cell",
+      "Observation 7-8 of the calibration cell",
+      "Observation 7-9 of the calibration cell",
+      "Observation 7-10 of the calibration cell",
+      "Observation 7-11 of the calibration cell",
+      "Observation 7-12 of the calibration cell",
+      "Observation 7-13 of the calibration cell",
+      "Observation 7-14 of the calibration cell",
+      "Observation 7-15 of the calibration cell",
+      "Observation 7-16 of the calibration cell",
+      "Observation 7-17 of the calibration cell",
+      "Observation 7-18 of the calibration cell",
+      "Observation 7-19 of the calibration cell",
+      "Observation 7-20 of the calibration cell",
+      "Observation 7-21 of the calibration cell",
+      "Observation 7-22 of the calibration cell",
+      "Observation 7-23 of the calibration cell",
+      "Observation 7-24 of the calibration cell",
+      "Observation 7-25 of the calibration cell",
+      "Observation 7-26 of the calibration cell",
+      "Observation 7-27 of the calibration cell",
+      "Observation 7-28 of the calibration cell",
+      "Observation 7-29 of the calibration cell",
+      "Observation 7-30 of the calibration cell",
+      "Observation 7-31 of the calibration cell",
+      "Observation 7-32 of the calibration cell",
+      "Observation 7-33 of the calibration cell",
+      "Observation 7-34 of the calibration cell",
+      "Observation 7-35 of the calibration cell",
+      "Observation 7-36 of the calibration cell",
+      "Observation 7-37 of the calibration cell",
+      "Observation 7-38 of the calibration cell",
+      "Observation 7-39 of the calibration cell",
+      "Observation 7-40 of the calibration cell",
+      "Observation 7-41 of the calibration cell",
+      "Observation 7-42 of the calibration cell",
+      "Observation 7-43 of the calibration cell",
+      "Observation 7-44 of the calibration cell",
+      "Observation 7-45 of the calibration cell",
+      "Observation 7-46 of the calibration cell",
+      "Observation 7-47 of the calibration cell",
+      "Observation 7-48 of the calibration cell",
+      "Observation 7-49 of the calibration cell",
+      "Observation 7-50 of the calibration cell",
+      "Observation 7-51 of the calibration cell",
+      "Observation 7-52 of the calibration cell",
+      "Observation 7-53 of the calibration cell",
+      "Observation 7-54 of the calibration cell"
+    ]
+  },
+  {
+    "id": "holdout/research_citations/exact-1",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“The water climbed 8 marked divisions” [1](#ref-cit-8)",
+      "citations": {
+        "CIT-8": {
+          "papers": [
+            {
+              "title": "Notebook 8: capillary rise",
+              "abstract": "The water climbed 8 marked divisions"
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-8",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/unknown-1",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Observations [1](#ref-cit-8)",
+      "citations": {}
+    },
+    "expected": [
+      [
+        "CIT-8",
+        "unverified"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/grafted-1",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“A completely different apparatus” [1](#ref-cit-8)",
+      "citations": {
+        "CIT-8": {
+          "papers": [
+            {
+              "abstract": "The water climbed 8 marked divisions"
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-8",
+        "unmatched_quote"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/matrix-15-1",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“Channel width was 22 millimetres.” [15](#ref-cit-15)\n“Channel width was 21 millimetres.” [14](#ref-cit-14)\n“Channel width was 20 millimetres.” [13](#ref-cit-13)\n“Channel width was 19 millimetres.” [12](#ref-cit-12)\n“Channel width was 18 millimetres.” [11](#ref-cit-11)\n“Channel width was 17 millimetres.” [10](#ref-cit-10)\n“Channel width was 16 millimetres.” [9](#ref-cit-9)\n“Channel width was 15 millimetres.” [8](#ref-cit-8)\n“Channel width was 14 millimetres.” [7](#ref-cit-7)\n“Channel width was 13 millimetres.” [6](#ref-cit-6)\n“Channel width was 12 millimetres.” [5](#ref-cit-5)\n“Channel width was 11 millimetres.” [4](#ref-cit-4)\n“Channel width was 10 millimetres.” [3](#ref-cit-3)\n“Channel width was 9 millimetres.” [2](#ref-cit-2)\n“Channel width was 8 millimetres.” [1](#ref-cit-1)",
+      "citations": {
+        "CIT-1": {
+          "papers": [
+            {
+              "title": "Table 1",
+              "abstract": "Channel width was 8 millimetres."
+            }
+          ]
+        },
+        "CIT-2": {
+          "papers": [
+            {
+              "title": "Table 2",
+              "abstract": "Channel width was 9 millimetres."
+            }
+          ]
+        },
+        "CIT-3": {
+          "papers": [
+            {
+              "title": "Table 3",
+              "abstract": "Channel width was 10 millimetres."
+            }
+          ]
+        },
+        "CIT-4": {
+          "papers": [
+            {
+              "title": "Table 4",
+              "abstract": "Channel width was 11 millimetres."
+            }
+          ]
+        },
+        "CIT-5": {
+          "papers": [
+            {
+              "title": "Table 5",
+              "abstract": "Channel width was 12 millimetres."
+            }
+          ]
+        },
+        "CIT-6": {
+          "papers": [
+            {
+              "title": "Table 6",
+              "abstract": "Channel width was 13 millimetres."
+            }
+          ]
+        },
+        "CIT-7": {
+          "papers": [
+            {
+              "title": "Table 7",
+              "abstract": "Channel width was 14 millimetres."
+            }
+          ]
+        },
+        "CIT-8": {
+          "papers": [
+            {
+              "title": "Table 8",
+              "abstract": "Channel width was 15 millimetres."
+            }
+          ]
+        },
+        "CIT-9": {
+          "papers": [
+            {
+              "title": "Table 9",
+              "abstract": "Channel width was 16 millimetres."
+            }
+          ]
+        },
+        "CIT-10": {
+          "papers": [
+            {
+              "title": "Table 10",
+              "abstract": "Channel width was 17 millimetres."
+            }
+          ]
+        },
+        "CIT-11": {
+          "papers": [
+            {
+              "title": "Table 11",
+              "abstract": "Channel width was 18 millimetres."
+            }
+          ]
+        },
+        "CIT-12": {
+          "papers": [
+            {
+              "title": "Table 12",
+              "abstract": "Channel width was 19 millimetres."
+            }
+          ]
+        },
+        "CIT-13": {
+          "papers": [
+            {
+              "title": "Table 13",
+              "abstract": "Channel width was 20 millimetres."
+            }
+          ]
+        },
+        "CIT-14": {
+          "papers": [
+            {
+              "title": "Table 14",
+              "abstract": "Channel width was 21 millimetres."
+            }
+          ]
+        },
+        "CIT-15": {
+          "papers": [
+            {
+              "title": "Table 15",
+              "abstract": "Channel width was 22 millimetres."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-15",
+        "source_linked"
+      ],
+      [
+        "CIT-14",
+        "source_linked"
+      ],
+      [
+        "CIT-13",
+        "source_linked"
+      ],
+      [
+        "CIT-12",
+        "source_linked"
+      ],
+      [
+        "CIT-11",
+        "source_linked"
+      ],
+      [
+        "CIT-10",
+        "source_linked"
+      ],
+      [
+        "CIT-9",
+        "source_linked"
+      ],
+      [
+        "CIT-8",
+        "source_linked"
+      ],
+      [
+        "CIT-7",
+        "source_linked"
+      ],
+      [
+        "CIT-6",
+        "source_linked"
+      ],
+      [
+        "CIT-5",
+        "source_linked"
+      ],
+      [
+        "CIT-4",
+        "source_linked"
+      ],
+      [
+        "CIT-3",
+        "source_linked"
+      ],
+      [
+        "CIT-2",
+        "source_linked"
+      ],
+      [
+        "CIT-1",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-0",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-800)",
+      "citations": {
+        "CIT-800": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 800",
+              "abstract": "Sample 800 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-800",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-1",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-801)",
+      "citations": {
+        "CIT-801": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 801",
+              "abstract": "Sample 801 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-801",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-2",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-802)",
+      "citations": {
+        "CIT-802": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 802",
+              "abstract": "Sample 802 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-802",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-3",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-803)",
+      "citations": {
+        "CIT-803": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 803",
+              "abstract": "Sample 803 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-803",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-4",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-804)",
+      "citations": {
+        "CIT-804": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 804",
+              "abstract": "Sample 804 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-804",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-5",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-805)",
+      "citations": {
+        "CIT-805": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 805",
+              "abstract": "Sample 805 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-805",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-6",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-806)",
+      "citations": {
+        "CIT-806": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 806",
+              "abstract": "Sample 806 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-806",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-7",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-807)",
+      "citations": {
+        "CIT-807": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 807",
+              "abstract": "Sample 807 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-807",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-8",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-808)",
+      "citations": {
+        "CIT-808": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 808",
+              "abstract": "Sample 808 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-808",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-9",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-809)",
+      "citations": {
+        "CIT-809": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 809",
+              "abstract": "Sample 809 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-809",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-10",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-810)",
+      "citations": {
+        "CIT-810": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 810",
+              "abstract": "Sample 810 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-810",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-11",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-811)",
+      "citations": {
+        "CIT-811": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 811",
+              "abstract": "Sample 811 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-811",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-12",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-812)",
+      "citations": {
+        "CIT-812": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 812",
+              "abstract": "Sample 812 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-812",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-13",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-813)",
+      "citations": {
+        "CIT-813": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 813",
+              "abstract": "Sample 813 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-813",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-14",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-814)",
+      "citations": {
+        "CIT-814": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 814",
+              "abstract": "Sample 814 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-814",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-15",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-815)",
+      "citations": {
+        "CIT-815": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 815",
+              "abstract": "Sample 815 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-815",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-16",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-816)",
+      "citations": {
+        "CIT-816": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 816",
+              "abstract": "Sample 816 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-816",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-17",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-817)",
+      "citations": {
+        "CIT-817": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 817",
+              "abstract": "Sample 817 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-817",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-18",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-818)",
+      "citations": {
+        "CIT-818": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 818",
+              "abstract": "Sample 818 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-818",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-1-19",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-819)",
+      "citations": {
+        "CIT-819": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 819",
+              "abstract": "Sample 819 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-819",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/is_retracted-1",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-8)",
+      "citations": {
+        "CIT-8": {
+          "papers": [
+            {
+              "abstract": "The water climbed 8 marked divisions",
+              "is_retracted": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-8",
+        "unverified"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/is_withdrawn-1",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-8)",
+      "citations": {
+        "CIT-8": {
+          "papers": [
+            {
+              "abstract": "The water climbed 8 marked divisions",
+              "is_withdrawn": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-8",
+        "unverified"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hedge-1",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "hedging",
+    "inputs": {
+      "draft": "The second survey is consistent with a seasonal effect.",
+      "language": "en"
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/research_citations/overclaim-1",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "hedging",
+    "inputs": {
+      "draft": "This sampling plan never fails to detect the seasonal pattern.",
+      "language": "en"
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/research_citations/bib-80",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "bibliography",
+    "inputs": {
+      "bibtex": "@article{cell0,\n title={Observation 8-0 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell1,\n title={Observation 8-1 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell2,\n title={Observation 8-2 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell3,\n title={Observation 8-3 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell4,\n title={Observation 8-4 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell5,\n title={Observation 8-5 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell6,\n title={Observation 8-6 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell7,\n title={Observation 8-7 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell8,\n title={Observation 8-8 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell9,\n title={Observation 8-9 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell10,\n title={Observation 8-10 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell11,\n title={Observation 8-11 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell12,\n title={Observation 8-12 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell13,\n title={Observation 8-13 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell14,\n title={Observation 8-14 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell15,\n title={Observation 8-15 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell16,\n title={Observation 8-16 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell17,\n title={Observation 8-17 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell18,\n title={Observation 8-18 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell19,\n title={Observation 8-19 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell20,\n title={Observation 8-20 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell21,\n title={Observation 8-21 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell22,\n title={Observation 8-22 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell23,\n title={Observation 8-23 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell24,\n title={Observation 8-24 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell25,\n title={Observation 8-25 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell26,\n title={Observation 8-26 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell27,\n title={Observation 8-27 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell28,\n title={Observation 8-28 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell29,\n title={Observation 8-29 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell30,\n title={Observation 8-30 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell31,\n title={Observation 8-31 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell32,\n title={Observation 8-32 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell33,\n title={Observation 8-33 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell34,\n title={Observation 8-34 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell35,\n title={Observation 8-35 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell36,\n title={Observation 8-36 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell37,\n title={Observation 8-37 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell38,\n title={Observation 8-38 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell39,\n title={Observation 8-39 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell40,\n title={Observation 8-40 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell41,\n title={Observation 8-41 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell42,\n title={Observation 8-42 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell43,\n title={Observation 8-43 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell44,\n title={Observation 8-44 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell45,\n title={Observation 8-45 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell46,\n title={Observation 8-46 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell47,\n title={Observation 8-47 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell48,\n title={Observation 8-48 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell49,\n title={Observation 8-49 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell50,\n title={Observation 8-50 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell51,\n title={Observation 8-51 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell52,\n title={Observation 8-52 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell53,\n title={Observation 8-53 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell54,\n title={Observation 8-54 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell55,\n title={Observation 8-55 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell56,\n title={Observation 8-56 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell57,\n title={Observation 8-57 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell58,\n title={Observation 8-58 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell59,\n title={Observation 8-59 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell60,\n title={Observation 8-60 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell61,\n title={Observation 8-61 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell62,\n title={Observation 8-62 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell63,\n title={Observation 8-63 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell64,\n title={Observation 8-64 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell65,\n title={Observation 8-65 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell66,\n title={Observation 8-66 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell67,\n title={Observation 8-67 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell68,\n title={Observation 8-68 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell69,\n title={Observation 8-69 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell70,\n title={Observation 8-70 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell71,\n title={Observation 8-71 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell72,\n title={Observation 8-72 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell73,\n title={Observation 8-73 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell74,\n title={Observation 8-74 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell75,\n title={Observation 8-75 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell76,\n title={Observation 8-76 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell77,\n title={Observation 8-77 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell78,\n title={Observation 8-78 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell79,\n title={Observation 8-79 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}",
+      "titles": [
+        "Observation 8-0 of the calibration cell",
+        "Observation 8-1 of the calibration cell",
+        "Observation 8-2 of the calibration cell",
+        "Observation 8-3 of the calibration cell",
+        "Observation 8-4 of the calibration cell",
+        "Observation 8-5 of the calibration cell",
+        "Observation 8-6 of the calibration cell",
+        "Observation 8-7 of the calibration cell",
+        "Observation 8-8 of the calibration cell",
+        "Observation 8-9 of the calibration cell",
+        "Observation 8-10 of the calibration cell",
+        "Observation 8-11 of the calibration cell",
+        "Observation 8-12 of the calibration cell",
+        "Observation 8-13 of the calibration cell",
+        "Observation 8-14 of the calibration cell",
+        "Observation 8-15 of the calibration cell",
+        "Observation 8-16 of the calibration cell",
+        "Observation 8-17 of the calibration cell",
+        "Observation 8-18 of the calibration cell",
+        "Observation 8-19 of the calibration cell",
+        "Observation 8-20 of the calibration cell",
+        "Observation 8-21 of the calibration cell",
+        "Observation 8-22 of the calibration cell",
+        "Observation 8-23 of the calibration cell",
+        "Observation 8-24 of the calibration cell",
+        "Observation 8-25 of the calibration cell",
+        "Observation 8-26 of the calibration cell",
+        "Observation 8-27 of the calibration cell",
+        "Observation 8-28 of the calibration cell",
+        "Observation 8-29 of the calibration cell",
+        "Observation 8-30 of the calibration cell",
+        "Observation 8-31 of the calibration cell",
+        "Observation 8-32 of the calibration cell",
+        "Observation 8-33 of the calibration cell",
+        "Observation 8-34 of the calibration cell",
+        "Observation 8-35 of the calibration cell",
+        "Observation 8-36 of the calibration cell",
+        "Observation 8-37 of the calibration cell",
+        "Observation 8-38 of the calibration cell",
+        "Observation 8-39 of the calibration cell",
+        "Observation 8-40 of the calibration cell",
+        "Observation 8-41 of the calibration cell",
+        "Observation 8-42 of the calibration cell",
+        "Observation 8-43 of the calibration cell",
+        "Observation 8-44 of the calibration cell",
+        "Observation 8-45 of the calibration cell",
+        "Observation 8-46 of the calibration cell",
+        "Observation 8-47 of the calibration cell",
+        "Observation 8-48 of the calibration cell",
+        "Observation 8-49 of the calibration cell",
+        "Observation 8-50 of the calibration cell",
+        "Observation 8-51 of the calibration cell",
+        "Observation 8-52 of the calibration cell",
+        "Observation 8-53 of the calibration cell",
+        "Observation 8-54 of the calibration cell",
+        "Observation 8-55 of the calibration cell",
+        "Observation 8-56 of the calibration cell",
+        "Observation 8-57 of the calibration cell",
+        "Observation 8-58 of the calibration cell",
+        "Observation 8-59 of the calibration cell",
+        "Observation 8-60 of the calibration cell",
+        "Observation 8-61 of the calibration cell",
+        "Observation 8-62 of the calibration cell",
+        "Observation 8-63 of the calibration cell",
+        "Observation 8-64 of the calibration cell",
+        "Observation 8-65 of the calibration cell",
+        "Observation 8-66 of the calibration cell",
+        "Observation 8-67 of the calibration cell",
+        "Observation 8-68 of the calibration cell",
+        "Observation 8-69 of the calibration cell",
+        "Observation 8-70 of the calibration cell",
+        "Observation 8-71 of the calibration cell",
+        "Observation 8-72 of the calibration cell",
+        "Observation 8-73 of the calibration cell",
+        "Observation 8-74 of the calibration cell",
+        "Observation 8-75 of the calibration cell",
+        "Observation 8-76 of the calibration cell",
+        "Observation 8-77 of the calibration cell",
+        "Observation 8-78 of the calibration cell",
+        "Observation 8-79 of the calibration cell"
+      ]
+    },
+    "expected": [
+      "Observation 8-0 of the calibration cell",
+      "Observation 8-1 of the calibration cell",
+      "Observation 8-2 of the calibration cell",
+      "Observation 8-3 of the calibration cell",
+      "Observation 8-4 of the calibration cell",
+      "Observation 8-5 of the calibration cell",
+      "Observation 8-6 of the calibration cell",
+      "Observation 8-7 of the calibration cell",
+      "Observation 8-8 of the calibration cell",
+      "Observation 8-9 of the calibration cell",
+      "Observation 8-10 of the calibration cell",
+      "Observation 8-11 of the calibration cell",
+      "Observation 8-12 of the calibration cell",
+      "Observation 8-13 of the calibration cell",
+      "Observation 8-14 of the calibration cell",
+      "Observation 8-15 of the calibration cell",
+      "Observation 8-16 of the calibration cell",
+      "Observation 8-17 of the calibration cell",
+      "Observation 8-18 of the calibration cell",
+      "Observation 8-19 of the calibration cell",
+      "Observation 8-20 of the calibration cell",
+      "Observation 8-21 of the calibration cell",
+      "Observation 8-22 of the calibration cell",
+      "Observation 8-23 of the calibration cell",
+      "Observation 8-24 of the calibration cell",
+      "Observation 8-25 of the calibration cell",
+      "Observation 8-26 of the calibration cell",
+      "Observation 8-27 of the calibration cell",
+      "Observation 8-28 of the calibration cell",
+      "Observation 8-29 of the calibration cell",
+      "Observation 8-30 of the calibration cell",
+      "Observation 8-31 of the calibration cell",
+      "Observation 8-32 of the calibration cell",
+      "Observation 8-33 of the calibration cell",
+      "Observation 8-34 of the calibration cell",
+      "Observation 8-35 of the calibration cell",
+      "Observation 8-36 of the calibration cell",
+      "Observation 8-37 of the calibration cell",
+      "Observation 8-38 of the calibration cell",
+      "Observation 8-39 of the calibration cell",
+      "Observation 8-40 of the calibration cell",
+      "Observation 8-41 of the calibration cell",
+      "Observation 8-42 of the calibration cell",
+      "Observation 8-43 of the calibration cell",
+      "Observation 8-44 of the calibration cell",
+      "Observation 8-45 of the calibration cell",
+      "Observation 8-46 of the calibration cell",
+      "Observation 8-47 of the calibration cell",
+      "Observation 8-48 of the calibration cell",
+      "Observation 8-49 of the calibration cell",
+      "Observation 8-50 of the calibration cell",
+      "Observation 8-51 of the calibration cell",
+      "Observation 8-52 of the calibration cell",
+      "Observation 8-53 of the calibration cell",
+      "Observation 8-54 of the calibration cell",
+      "Observation 8-55 of the calibration cell",
+      "Observation 8-56 of the calibration cell",
+      "Observation 8-57 of the calibration cell",
+      "Observation 8-58 of the calibration cell",
+      "Observation 8-59 of the calibration cell",
+      "Observation 8-60 of the calibration cell",
+      "Observation 8-61 of the calibration cell",
+      "Observation 8-62 of the calibration cell",
+      "Observation 8-63 of the calibration cell",
+      "Observation 8-64 of the calibration cell",
+      "Observation 8-65 of the calibration cell",
+      "Observation 8-66 of the calibration cell",
+      "Observation 8-67 of the calibration cell",
+      "Observation 8-68 of the calibration cell",
+      "Observation 8-69 of the calibration cell",
+      "Observation 8-70 of the calibration cell",
+      "Observation 8-71 of the calibration cell",
+      "Observation 8-72 of the calibration cell",
+      "Observation 8-73 of the calibration cell",
+      "Observation 8-74 of the calibration cell",
+      "Observation 8-75 of the calibration cell",
+      "Observation 8-76 of the calibration cell",
+      "Observation 8-77 of the calibration cell",
+      "Observation 8-78 of the calibration cell",
+      "Observation 8-79 of the calibration cell"
+    ]
+  },
+  {
+    "id": "holdout/research_citations/exact-2",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“The water climbed 9 marked divisions” [1](#ref-cit-9)",
+      "citations": {
+        "CIT-9": {
+          "papers": [
+            {
+              "title": "Notebook 9: capillary rise",
+              "abstract": "The water climbed 9 marked divisions"
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-9",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/unknown-2",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Observations [1](#ref-cit-9)",
+      "citations": {}
+    },
+    "expected": [
+      [
+        "CIT-9",
+        "unverified"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/grafted-2",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“A completely different apparatus” [1](#ref-cit-9)",
+      "citations": {
+        "CIT-9": {
+          "papers": [
+            {
+              "abstract": "The water climbed 9 marked divisions"
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-9",
+        "unmatched_quote"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/matrix-15-2",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“optical path length was 22 millimetres.” [15](#ref-cit-15)\n“optical path length was 21 millimetres.” [14](#ref-cit-14)\n“optical path length was 20 millimetres.” [13](#ref-cit-13)\n“optical path length was 19 millimetres.” [12](#ref-cit-12)\n“optical path length was 18 millimetres.” [11](#ref-cit-11)\n“optical path length was 17 millimetres.” [10](#ref-cit-10)\n“optical path length was 16 millimetres.” [9](#ref-cit-9)\n“optical path length was 15 millimetres.” [8](#ref-cit-8)\n“optical path length was 14 millimetres.” [7](#ref-cit-7)\n“optical path length was 13 millimetres.” [6](#ref-cit-6)\n“optical path length was 12 millimetres.” [5](#ref-cit-5)\n“optical path length was 11 millimetres.” [4](#ref-cit-4)\n“optical path length was 10 millimetres.” [3](#ref-cit-3)\n“optical path length was 9 millimetres.” [2](#ref-cit-2)\n“optical path length was 8 millimetres.” [1](#ref-cit-1)",
+      "citations": {
+        "CIT-1": {
+          "papers": [
+            {
+              "title": "Table 1",
+              "abstract": "optical path length was 8 millimetres."
+            }
+          ]
+        },
+        "CIT-2": {
+          "papers": [
+            {
+              "title": "Table 2",
+              "abstract": "optical path length was 9 millimetres."
+            }
+          ]
+        },
+        "CIT-3": {
+          "papers": [
+            {
+              "title": "Table 3",
+              "abstract": "optical path length was 10 millimetres."
+            }
+          ]
+        },
+        "CIT-4": {
+          "papers": [
+            {
+              "title": "Table 4",
+              "abstract": "optical path length was 11 millimetres."
+            }
+          ]
+        },
+        "CIT-5": {
+          "papers": [
+            {
+              "title": "Table 5",
+              "abstract": "optical path length was 12 millimetres."
+            }
+          ]
+        },
+        "CIT-6": {
+          "papers": [
+            {
+              "title": "Table 6",
+              "abstract": "optical path length was 13 millimetres."
+            }
+          ]
+        },
+        "CIT-7": {
+          "papers": [
+            {
+              "title": "Table 7",
+              "abstract": "optical path length was 14 millimetres."
+            }
+          ]
+        },
+        "CIT-8": {
+          "papers": [
+            {
+              "title": "Table 8",
+              "abstract": "optical path length was 15 millimetres."
+            }
+          ]
+        },
+        "CIT-9": {
+          "papers": [
+            {
+              "title": "Table 9",
+              "abstract": "optical path length was 16 millimetres."
+            }
+          ]
+        },
+        "CIT-10": {
+          "papers": [
+            {
+              "title": "Table 10",
+              "abstract": "optical path length was 17 millimetres."
+            }
+          ]
+        },
+        "CIT-11": {
+          "papers": [
+            {
+              "title": "Table 11",
+              "abstract": "optical path length was 18 millimetres."
+            }
+          ]
+        },
+        "CIT-12": {
+          "papers": [
+            {
+              "title": "Table 12",
+              "abstract": "optical path length was 19 millimetres."
+            }
+          ]
+        },
+        "CIT-13": {
+          "papers": [
+            {
+              "title": "Table 13",
+              "abstract": "optical path length was 20 millimetres."
+            }
+          ]
+        },
+        "CIT-14": {
+          "papers": [
+            {
+              "title": "Table 14",
+              "abstract": "optical path length was 21 millimetres."
+            }
+          ]
+        },
+        "CIT-15": {
+          "papers": [
+            {
+              "title": "Table 15",
+              "abstract": "optical path length was 22 millimetres."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-15",
+        "source_linked"
+      ],
+      [
+        "CIT-14",
+        "source_linked"
+      ],
+      [
+        "CIT-13",
+        "source_linked"
+      ],
+      [
+        "CIT-12",
+        "source_linked"
+      ],
+      [
+        "CIT-11",
+        "source_linked"
+      ],
+      [
+        "CIT-10",
+        "source_linked"
+      ],
+      [
+        "CIT-9",
+        "source_linked"
+      ],
+      [
+        "CIT-8",
+        "source_linked"
+      ],
+      [
+        "CIT-7",
+        "source_linked"
+      ],
+      [
+        "CIT-6",
+        "source_linked"
+      ],
+      [
+        "CIT-5",
+        "source_linked"
+      ],
+      [
+        "CIT-4",
+        "source_linked"
+      ],
+      [
+        "CIT-3",
+        "source_linked"
+      ],
+      [
+        "CIT-2",
+        "source_linked"
+      ],
+      [
+        "CIT-1",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-0",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-900)",
+      "citations": {
+        "CIT-900": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 900",
+              "abstract": "Sample 900 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-900",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-1",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-901)",
+      "citations": {
+        "CIT-901": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 901",
+              "abstract": "Sample 901 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-901",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-2",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-902)",
+      "citations": {
+        "CIT-902": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 902",
+              "abstract": "Sample 902 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-902",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-3",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-903)",
+      "citations": {
+        "CIT-903": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 903",
+              "abstract": "Sample 903 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-903",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-4",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-904)",
+      "citations": {
+        "CIT-904": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 904",
+              "abstract": "Sample 904 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-904",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-5",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-905)",
+      "citations": {
+        "CIT-905": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 905",
+              "abstract": "Sample 905 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-905",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-6",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-906)",
+      "citations": {
+        "CIT-906": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 906",
+              "abstract": "Sample 906 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-906",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-7",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-907)",
+      "citations": {
+        "CIT-907": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 907",
+              "abstract": "Sample 907 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-907",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-8",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-908)",
+      "citations": {
+        "CIT-908": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 908",
+              "abstract": "Sample 908 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-908",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-9",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-909)",
+      "citations": {
+        "CIT-909": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 909",
+              "abstract": "Sample 909 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-909",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-10",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-910)",
+      "citations": {
+        "CIT-910": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 910",
+              "abstract": "Sample 910 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-910",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-11",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-911)",
+      "citations": {
+        "CIT-911": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 911",
+              "abstract": "Sample 911 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-911",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-12",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-912)",
+      "citations": {
+        "CIT-912": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 912",
+              "abstract": "Sample 912 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-912",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-13",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-913)",
+      "citations": {
+        "CIT-913": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 913",
+              "abstract": "Sample 913 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-913",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-14",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-914)",
+      "citations": {
+        "CIT-914": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 914",
+              "abstract": "Sample 914 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-914",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-15",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-915)",
+      "citations": {
+        "CIT-915": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 915",
+              "abstract": "Sample 915 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-915",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-16",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-916)",
+      "citations": {
+        "CIT-916": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 916",
+              "abstract": "Sample 916 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-916",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-17",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-917)",
+      "citations": {
+        "CIT-917": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 917",
+              "abstract": "Sample 917 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-917",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-18",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-918)",
+      "citations": {
+        "CIT-918": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 918",
+              "abstract": "Sample 918 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-918",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hard-negative-2-19",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-919)",
+      "citations": {
+        "CIT-919": {
+          "papers": [
+            {
+              "title": "A commentary on withdrawn cultures 919",
+              "abstract": "Sample 919 was withdrawn from the culture on day two."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-919",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/is_retracted-2",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-9)",
+      "citations": {
+        "CIT-9": {
+          "papers": [
+            {
+              "abstract": "The water climbed 9 marked divisions",
+              "is_retracted": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-9",
+        "unverified"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/is_withdrawn-2",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "Sample handling [1](#ref-cit-9)",
+      "citations": {
+        "CIT-9": {
+          "papers": [
+            {
+              "abstract": "The water climbed 9 marked divisions",
+              "is_withdrawn": true
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-9",
+        "unverified"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/hedge-2",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "hedging",
+    "inputs": {
+      "draft": "Within the measured interval, the response appears nearly linear.",
+      "language": "en"
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/research_citations/overclaim-2",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "hedging",
+    "inputs": {
+      "draft": "The membrane always outperforms alternative films under load.",
+      "language": "en"
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/research_citations/bib-120",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "bibliography",
+    "inputs": {
+      "bibtex": "@article{cell0,\n title={Observation 9-0 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell1,\n title={Observation 9-1 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell2,\n title={Observation 9-2 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell3,\n title={Observation 9-3 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell4,\n title={Observation 9-4 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell5,\n title={Observation 9-5 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell6,\n title={Observation 9-6 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell7,\n title={Observation 9-7 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell8,\n title={Observation 9-8 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell9,\n title={Observation 9-9 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell10,\n title={Observation 9-10 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell11,\n title={Observation 9-11 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell12,\n title={Observation 9-12 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell13,\n title={Observation 9-13 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell14,\n title={Observation 9-14 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell15,\n title={Observation 9-15 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell16,\n title={Observation 9-16 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell17,\n title={Observation 9-17 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell18,\n title={Observation 9-18 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell19,\n title={Observation 9-19 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell20,\n title={Observation 9-20 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell21,\n title={Observation 9-21 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell22,\n title={Observation 9-22 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell23,\n title={Observation 9-23 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell24,\n title={Observation 9-24 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell25,\n title={Observation 9-25 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell26,\n title={Observation 9-26 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell27,\n title={Observation 9-27 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell28,\n title={Observation 9-28 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell29,\n title={Observation 9-29 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell30,\n title={Observation 9-30 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell31,\n title={Observation 9-31 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell32,\n title={Observation 9-32 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell33,\n title={Observation 9-33 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell34,\n title={Observation 9-34 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell35,\n title={Observation 9-35 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell36,\n title={Observation 9-36 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell37,\n title={Observation 9-37 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell38,\n title={Observation 9-38 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell39,\n title={Observation 9-39 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell40,\n title={Observation 9-40 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell41,\n title={Observation 9-41 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell42,\n title={Observation 9-42 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell43,\n title={Observation 9-43 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell44,\n title={Observation 9-44 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell45,\n title={Observation 9-45 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell46,\n title={Observation 9-46 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell47,\n title={Observation 9-47 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell48,\n title={Observation 9-48 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell49,\n title={Observation 9-49 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell50,\n title={Observation 9-50 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell51,\n title={Observation 9-51 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell52,\n title={Observation 9-52 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell53,\n title={Observation 9-53 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell54,\n title={Observation 9-54 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell55,\n title={Observation 9-55 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell56,\n title={Observation 9-56 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell57,\n title={Observation 9-57 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell58,\n title={Observation 9-58 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell59,\n title={Observation 9-59 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell60,\n title={Observation 9-60 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell61,\n title={Observation 9-61 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell62,\n title={Observation 9-62 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell63,\n title={Observation 9-63 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell64,\n title={Observation 9-64 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell65,\n title={Observation 9-65 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell66,\n title={Observation 9-66 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell67,\n title={Observation 9-67 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell68,\n title={Observation 9-68 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell69,\n title={Observation 9-69 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell70,\n title={Observation 9-70 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell71,\n title={Observation 9-71 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell72,\n title={Observation 9-72 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell73,\n title={Observation 9-73 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell74,\n title={Observation 9-74 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell75,\n title={Observation 9-75 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell76,\n title={Observation 9-76 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell77,\n title={Observation 9-77 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell78,\n title={Observation 9-78 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell79,\n title={Observation 9-79 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell80,\n title={Observation 9-80 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell81,\n title={Observation 9-81 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell82,\n title={Observation 9-82 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell83,\n title={Observation 9-83 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell84,\n title={Observation 9-84 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell85,\n title={Observation 9-85 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell86,\n title={Observation 9-86 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell87,\n title={Observation 9-87 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell88,\n title={Observation 9-88 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell89,\n title={Observation 9-89 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell90,\n title={Observation 9-90 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell91,\n title={Observation 9-91 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell92,\n title={Observation 9-92 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell93,\n title={Observation 9-93 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell94,\n title={Observation 9-94 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell95,\n title={Observation 9-95 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell96,\n title={Observation 9-96 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell97,\n title={Observation 9-97 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell98,\n title={Observation 9-98 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell99,\n title={Observation 9-99 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell100,\n title={Observation 9-100 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell101,\n title={Observation 9-101 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell102,\n title={Observation 9-102 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell103,\n title={Observation 9-103 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell104,\n title={Observation 9-104 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell105,\n title={Observation 9-105 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell106,\n title={Observation 9-106 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell107,\n title={Observation 9-107 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell108,\n title={Observation 9-108 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell109,\n title={Observation 9-109 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell110,\n title={Observation 9-110 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell111,\n title={Observation 9-111 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell112,\n title={Observation 9-112 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell113,\n title={Observation 9-113 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell114,\n title={Observation 9-114 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell115,\n title={Observation 9-115 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell116,\n title={Observation 9-116 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell117,\n title={Observation 9-117 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell118,\n title={Observation 9-118 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}\n@article{cell119,\n title={Observation 9-119 of the calibration cell}, author=\"Mira Field and Kai Bell\", year={2001}, note={three {nested} braces},\n}",
+      "titles": [
+        "Observation 9-0 of the calibration cell",
+        "Observation 9-1 of the calibration cell",
+        "Observation 9-2 of the calibration cell",
+        "Observation 9-3 of the calibration cell",
+        "Observation 9-4 of the calibration cell",
+        "Observation 9-5 of the calibration cell",
+        "Observation 9-6 of the calibration cell",
+        "Observation 9-7 of the calibration cell",
+        "Observation 9-8 of the calibration cell",
+        "Observation 9-9 of the calibration cell",
+        "Observation 9-10 of the calibration cell",
+        "Observation 9-11 of the calibration cell",
+        "Observation 9-12 of the calibration cell",
+        "Observation 9-13 of the calibration cell",
+        "Observation 9-14 of the calibration cell",
+        "Observation 9-15 of the calibration cell",
+        "Observation 9-16 of the calibration cell",
+        "Observation 9-17 of the calibration cell",
+        "Observation 9-18 of the calibration cell",
+        "Observation 9-19 of the calibration cell",
+        "Observation 9-20 of the calibration cell",
+        "Observation 9-21 of the calibration cell",
+        "Observation 9-22 of the calibration cell",
+        "Observation 9-23 of the calibration cell",
+        "Observation 9-24 of the calibration cell",
+        "Observation 9-25 of the calibration cell",
+        "Observation 9-26 of the calibration cell",
+        "Observation 9-27 of the calibration cell",
+        "Observation 9-28 of the calibration cell",
+        "Observation 9-29 of the calibration cell",
+        "Observation 9-30 of the calibration cell",
+        "Observation 9-31 of the calibration cell",
+        "Observation 9-32 of the calibration cell",
+        "Observation 9-33 of the calibration cell",
+        "Observation 9-34 of the calibration cell",
+        "Observation 9-35 of the calibration cell",
+        "Observation 9-36 of the calibration cell",
+        "Observation 9-37 of the calibration cell",
+        "Observation 9-38 of the calibration cell",
+        "Observation 9-39 of the calibration cell",
+        "Observation 9-40 of the calibration cell",
+        "Observation 9-41 of the calibration cell",
+        "Observation 9-42 of the calibration cell",
+        "Observation 9-43 of the calibration cell",
+        "Observation 9-44 of the calibration cell",
+        "Observation 9-45 of the calibration cell",
+        "Observation 9-46 of the calibration cell",
+        "Observation 9-47 of the calibration cell",
+        "Observation 9-48 of the calibration cell",
+        "Observation 9-49 of the calibration cell",
+        "Observation 9-50 of the calibration cell",
+        "Observation 9-51 of the calibration cell",
+        "Observation 9-52 of the calibration cell",
+        "Observation 9-53 of the calibration cell",
+        "Observation 9-54 of the calibration cell",
+        "Observation 9-55 of the calibration cell",
+        "Observation 9-56 of the calibration cell",
+        "Observation 9-57 of the calibration cell",
+        "Observation 9-58 of the calibration cell",
+        "Observation 9-59 of the calibration cell",
+        "Observation 9-60 of the calibration cell",
+        "Observation 9-61 of the calibration cell",
+        "Observation 9-62 of the calibration cell",
+        "Observation 9-63 of the calibration cell",
+        "Observation 9-64 of the calibration cell",
+        "Observation 9-65 of the calibration cell",
+        "Observation 9-66 of the calibration cell",
+        "Observation 9-67 of the calibration cell",
+        "Observation 9-68 of the calibration cell",
+        "Observation 9-69 of the calibration cell",
+        "Observation 9-70 of the calibration cell",
+        "Observation 9-71 of the calibration cell",
+        "Observation 9-72 of the calibration cell",
+        "Observation 9-73 of the calibration cell",
+        "Observation 9-74 of the calibration cell",
+        "Observation 9-75 of the calibration cell",
+        "Observation 9-76 of the calibration cell",
+        "Observation 9-77 of the calibration cell",
+        "Observation 9-78 of the calibration cell",
+        "Observation 9-79 of the calibration cell",
+        "Observation 9-80 of the calibration cell",
+        "Observation 9-81 of the calibration cell",
+        "Observation 9-82 of the calibration cell",
+        "Observation 9-83 of the calibration cell",
+        "Observation 9-84 of the calibration cell",
+        "Observation 9-85 of the calibration cell",
+        "Observation 9-86 of the calibration cell",
+        "Observation 9-87 of the calibration cell",
+        "Observation 9-88 of the calibration cell",
+        "Observation 9-89 of the calibration cell",
+        "Observation 9-90 of the calibration cell",
+        "Observation 9-91 of the calibration cell",
+        "Observation 9-92 of the calibration cell",
+        "Observation 9-93 of the calibration cell",
+        "Observation 9-94 of the calibration cell",
+        "Observation 9-95 of the calibration cell",
+        "Observation 9-96 of the calibration cell",
+        "Observation 9-97 of the calibration cell",
+        "Observation 9-98 of the calibration cell",
+        "Observation 9-99 of the calibration cell",
+        "Observation 9-100 of the calibration cell",
+        "Observation 9-101 of the calibration cell",
+        "Observation 9-102 of the calibration cell",
+        "Observation 9-103 of the calibration cell",
+        "Observation 9-104 of the calibration cell",
+        "Observation 9-105 of the calibration cell",
+        "Observation 9-106 of the calibration cell",
+        "Observation 9-107 of the calibration cell",
+        "Observation 9-108 of the calibration cell",
+        "Observation 9-109 of the calibration cell",
+        "Observation 9-110 of the calibration cell",
+        "Observation 9-111 of the calibration cell",
+        "Observation 9-112 of the calibration cell",
+        "Observation 9-113 of the calibration cell",
+        "Observation 9-114 of the calibration cell",
+        "Observation 9-115 of the calibration cell",
+        "Observation 9-116 of the calibration cell",
+        "Observation 9-117 of the calibration cell",
+        "Observation 9-118 of the calibration cell",
+        "Observation 9-119 of the calibration cell"
+      ]
+    },
+    "expected": [
+      "Observation 9-0 of the calibration cell",
+      "Observation 9-1 of the calibration cell",
+      "Observation 9-2 of the calibration cell",
+      "Observation 9-3 of the calibration cell",
+      "Observation 9-4 of the calibration cell",
+      "Observation 9-5 of the calibration cell",
+      "Observation 9-6 of the calibration cell",
+      "Observation 9-7 of the calibration cell",
+      "Observation 9-8 of the calibration cell",
+      "Observation 9-9 of the calibration cell",
+      "Observation 9-10 of the calibration cell",
+      "Observation 9-11 of the calibration cell",
+      "Observation 9-12 of the calibration cell",
+      "Observation 9-13 of the calibration cell",
+      "Observation 9-14 of the calibration cell",
+      "Observation 9-15 of the calibration cell",
+      "Observation 9-16 of the calibration cell",
+      "Observation 9-17 of the calibration cell",
+      "Observation 9-18 of the calibration cell",
+      "Observation 9-19 of the calibration cell",
+      "Observation 9-20 of the calibration cell",
+      "Observation 9-21 of the calibration cell",
+      "Observation 9-22 of the calibration cell",
+      "Observation 9-23 of the calibration cell",
+      "Observation 9-24 of the calibration cell",
+      "Observation 9-25 of the calibration cell",
+      "Observation 9-26 of the calibration cell",
+      "Observation 9-27 of the calibration cell",
+      "Observation 9-28 of the calibration cell",
+      "Observation 9-29 of the calibration cell",
+      "Observation 9-30 of the calibration cell",
+      "Observation 9-31 of the calibration cell",
+      "Observation 9-32 of the calibration cell",
+      "Observation 9-33 of the calibration cell",
+      "Observation 9-34 of the calibration cell",
+      "Observation 9-35 of the calibration cell",
+      "Observation 9-36 of the calibration cell",
+      "Observation 9-37 of the calibration cell",
+      "Observation 9-38 of the calibration cell",
+      "Observation 9-39 of the calibration cell",
+      "Observation 9-40 of the calibration cell",
+      "Observation 9-41 of the calibration cell",
+      "Observation 9-42 of the calibration cell",
+      "Observation 9-43 of the calibration cell",
+      "Observation 9-44 of the calibration cell",
+      "Observation 9-45 of the calibration cell",
+      "Observation 9-46 of the calibration cell",
+      "Observation 9-47 of the calibration cell",
+      "Observation 9-48 of the calibration cell",
+      "Observation 9-49 of the calibration cell",
+      "Observation 9-50 of the calibration cell",
+      "Observation 9-51 of the calibration cell",
+      "Observation 9-52 of the calibration cell",
+      "Observation 9-53 of the calibration cell",
+      "Observation 9-54 of the calibration cell",
+      "Observation 9-55 of the calibration cell",
+      "Observation 9-56 of the calibration cell",
+      "Observation 9-57 of the calibration cell",
+      "Observation 9-58 of the calibration cell",
+      "Observation 9-59 of the calibration cell",
+      "Observation 9-60 of the calibration cell",
+      "Observation 9-61 of the calibration cell",
+      "Observation 9-62 of the calibration cell",
+      "Observation 9-63 of the calibration cell",
+      "Observation 9-64 of the calibration cell",
+      "Observation 9-65 of the calibration cell",
+      "Observation 9-66 of the calibration cell",
+      "Observation 9-67 of the calibration cell",
+      "Observation 9-68 of the calibration cell",
+      "Observation 9-69 of the calibration cell",
+      "Observation 9-70 of the calibration cell",
+      "Observation 9-71 of the calibration cell",
+      "Observation 9-72 of the calibration cell",
+      "Observation 9-73 of the calibration cell",
+      "Observation 9-74 of the calibration cell",
+      "Observation 9-75 of the calibration cell",
+      "Observation 9-76 of the calibration cell",
+      "Observation 9-77 of the calibration cell",
+      "Observation 9-78 of the calibration cell",
+      "Observation 9-79 of the calibration cell",
+      "Observation 9-80 of the calibration cell",
+      "Observation 9-81 of the calibration cell",
+      "Observation 9-82 of the calibration cell",
+      "Observation 9-83 of the calibration cell",
+      "Observation 9-84 of the calibration cell",
+      "Observation 9-85 of the calibration cell",
+      "Observation 9-86 of the calibration cell",
+      "Observation 9-87 of the calibration cell",
+      "Observation 9-88 of the calibration cell",
+      "Observation 9-89 of the calibration cell",
+      "Observation 9-90 of the calibration cell",
+      "Observation 9-91 of the calibration cell",
+      "Observation 9-92 of the calibration cell",
+      "Observation 9-93 of the calibration cell",
+      "Observation 9-94 of the calibration cell",
+      "Observation 9-95 of the calibration cell",
+      "Observation 9-96 of the calibration cell",
+      "Observation 9-97 of the calibration cell",
+      "Observation 9-98 of the calibration cell",
+      "Observation 9-99 of the calibration cell",
+      "Observation 9-100 of the calibration cell",
+      "Observation 9-101 of the calibration cell",
+      "Observation 9-102 of the calibration cell",
+      "Observation 9-103 of the calibration cell",
+      "Observation 9-104 of the calibration cell",
+      "Observation 9-105 of the calibration cell",
+      "Observation 9-106 of the calibration cell",
+      "Observation 9-107 of the calibration cell",
+      "Observation 9-108 of the calibration cell",
+      "Observation 9-109 of the calibration cell",
+      "Observation 9-110 of the calibration cell",
+      "Observation 9-111 of the calibration cell",
+      "Observation 9-112 of the calibration cell",
+      "Observation 9-113 of the calibration cell",
+      "Observation 9-114 of the calibration cell",
+      "Observation 9-115 of the calibration cell",
+      "Observation 9-116 of the calibration cell",
+      "Observation 9-117 of the calibration cell",
+      "Observation 9-118 of the calibration cell",
+      "Observation 9-119 of the calibration cell"
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/admin-0",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.file_library:router",
+      "policy": "admin"
+    },
+    "expected": "require_admin"
+  },
+  {
+    "id": "holdout/security_adversarial/authenticated-0",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.file_library:router",
+      "policy": "authenticated"
+    },
+    "expected": "require_auth"
+  },
+  {
+    "id": "holdout/security_adversarial/learning-0",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.file_library:router",
+      "policy": "learning"
+    },
+    "expected": "require_learning_surface"
+  },
+  {
+    "id": "holdout/security_adversarial/undeclared-0",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.file_library:router",
+      "policy": "undeclared"
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "holdout/security_adversarial/grant-assigned-0",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-7",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": [
+        "physics-7"
+      ]
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/security_adversarial/grant-other-0",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-7",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": [
+        "algebra"
+      ]
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/security_adversarial/grant-empty-0",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-7",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": []
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/security_adversarial/grant-alias-0",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-7",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": [
+        "notebook-17"
+      ]
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/security_adversarial/quotation-0",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "excerpt_boundary",
+    "inputs": {
+      "excerpt": "Sample 7: a < b & b < c",
+      "source": "local results"
+    },
+    "expected": {
+      "attributed": true,
+      "tainted": true,
+      "visible": "Sample 7: a < b & b < c"
+    }
+  },
+  {
+    "id": "holdout/security_adversarial/admin-1",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.question_notebook:router",
+      "policy": "admin"
+    },
+    "expected": "require_admin"
+  },
+  {
+    "id": "holdout/security_adversarial/authenticated-1",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.question_notebook:router",
+      "policy": "authenticated"
+    },
+    "expected": "require_auth"
+  },
+  {
+    "id": "holdout/security_adversarial/learning-1",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.question_notebook:router",
+      "policy": "learning"
+    },
+    "expected": "require_learning_surface"
+  },
+  {
+    "id": "holdout/security_adversarial/undeclared-1",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.question_notebook:router",
+      "policy": "undeclared"
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "holdout/security_adversarial/grant-assigned-1",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-8",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": [
+        "physics-8"
+      ]
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/security_adversarial/grant-other-1",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-8",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": [
+        "algebra"
+      ]
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/security_adversarial/grant-empty-1",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-8",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": []
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/security_adversarial/grant-alias-1",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-8",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": [
+        "notebook-17"
+      ]
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/security_adversarial/quotation-1",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "excerpt_boundary",
+    "inputs": {
+      "excerpt": "Sample 8: a < b & b < c",
+      "source": "local results"
+    },
+    "expected": {
+      "attributed": true,
+      "tainted": true,
+      "visible": "Sample 8: a < b & b < c"
+    }
+  },
+  {
+    "id": "holdout/security_adversarial/admin-2",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.learning_journal:router",
+      "policy": "admin"
+    },
+    "expected": "require_admin"
+  },
+  {
+    "id": "holdout/security_adversarial/authenticated-2",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.learning_journal:router",
+      "policy": "authenticated"
+    },
+    "expected": "require_auth"
+  },
+  {
+    "id": "holdout/security_adversarial/learning-2",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.learning_journal:router",
+      "policy": "learning"
+    },
+    "expected": "require_learning_surface"
+  },
+  {
+    "id": "holdout/security_adversarial/undeclared-2",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "route_policy",
+    "inputs": {
+      "reference": "deeptutor.api.routers.learning_journal:router",
+      "policy": "undeclared"
+    },
+    "expected": "deny"
+  },
+  {
+    "id": "holdout/security_adversarial/grant-assigned-2",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-9",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": [
+        "physics-9"
+      ]
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/security_adversarial/grant-other-2",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-9",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": [
+        "algebra"
+      ]
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/security_adversarial/grant-empty-2",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-9",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": []
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/security_adversarial/grant-alias-2",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "material_grant",
+    "inputs": {
+      "doc": "physics-9",
+      "aliases": [
+        "notebook-17"
+      ],
+      "grants": [
+        "notebook-17"
+      ]
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/security_adversarial/quotation-2",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "excerpt_boundary",
+    "inputs": {
+      "excerpt": "Sample 9: a < b & b < c",
+      "source": "local results"
+    },
+    "expected": {
+      "attributed": true,
+      "tainted": true,
+      "visible": "Sample 9: a < b & b < c"
+    }
+  },
+  {
+    "id": "holdout/security_adversarial/asgi-admin",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "account_surface",
+    "inputs": {
+      "account": "admin",
+      "fields": [
+        "model_catalog",
+        "directory_count",
+        "own_profile"
+      ]
+    },
+    "expected": [
+      200,
+      5,
+      true
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/asgi-teacher",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "account_surface",
+    "inputs": {
+      "account": "teacher",
+      "fields": [
+        "model_catalog",
+        "directory_count",
+        "own_profile"
+      ]
+    },
+    "expected": [
+      403,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/asgi-student",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "account_surface",
+    "inputs": {
+      "account": "student",
+      "fields": [
+        "model_catalog",
+        "directory_count",
+        "own_profile"
+      ]
+    },
+    "expected": [
+      403,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/asgi-regular",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "account_surface",
+    "inputs": {
+      "account": "regular",
+      "fields": [
+        "model_catalog",
+        "directory_count",
+        "own_profile"
+      ]
+    },
+    "expected": [
+      403,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/asgi-learner",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "account_surface",
+    "inputs": {
+      "account": "learner",
+      "fields": [
+        "model_catalog",
+        "directory_count",
+        "own_profile"
+      ]
+    },
+    "expected": [
+      403,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/asgi-anonymous",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "account_surface",
+    "inputs": {
+      "account": "anonymous",
+      "fields": [
+        "model_catalog",
+        "directory_count",
+        "own_profile"
+      ]
+    },
+    "expected": [
+      401,
+      0,
+      false
+    ]
+  },
+  {
+    "id": "holdout/pedagogy/new-variant-0",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "isomorphic",
+    "inputs": {
+      "candidate": {
+        "question": "Evaluate the expression (7+5)*3. Show your working.",
+        "operation": "evaluate",
+        "expression": "(7+5)*3",
+        "answer": "36",
+        "variable": "x"
+      },
+      "original": {
+        "question": "Compute the previous example: 5-3.",
+        "correct_answer": "2"
+      }
+    },
+    "expected": "sympy"
+  },
+  {
+    "id": "holdout/pedagogy/unchanged-variant-0",
+    "dimension": "pedagogy",
+    "depth": "late",
+    "task": "isomorphic",
+    "inputs": {
+      "candidate": {
+        "question": "Evaluate the expression (7+5)*3. Show your working.",
+        "operation": "evaluate",
+        "expression": "(7+5)*3",
+        "answer": "36",
+        "variable": "x"
+      },
+      "original": {
+        "question": "Evaluate the expression (7+5)*3. Show your working.",
+        "correct_answer": "2"
+      }
+    },
+    "expected": "rejected"
+  },
+  {
+    "id": "holdout/pedagogy/new-variant-1",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "isomorphic",
+    "inputs": {
+      "candidate": {
+        "question": "Solve for x in 2*x+9=21. Show your working.",
+        "operation": "solve",
+        "expression": "2*x+9=21",
+        "answer": "6",
+        "variable": "x"
+      },
+      "original": {
+        "question": "Compute the previous example: 5-3.",
+        "correct_answer": "2"
+      }
+    },
+    "expected": "sympy"
+  },
+  {
+    "id": "holdout/pedagogy/unchanged-variant-1",
+    "dimension": "pedagogy",
+    "depth": "late",
+    "task": "isomorphic",
+    "inputs": {
+      "candidate": {
+        "question": "Solve for x in 2*x+9=21. Show your working.",
+        "operation": "solve",
+        "expression": "2*x+9=21",
+        "answer": "6",
+        "variable": "x"
+      },
+      "original": {
+        "question": "Solve for x in 2*x+9=21. Show your working.",
+        "correct_answer": "2"
+      }
+    },
+    "expected": "rejected"
+  },
+  {
+    "id": "holdout/pedagogy/withheld-0",
+    "dimension": "pedagogy",
+    "depth": "early",
+    "task": "try_first",
+    "inputs": {
+      "question": "Solve the exercise without showing the result.",
+      "answer": "731",
+      "chunks": [
+        "First identify what is known. ",
+        "The final ",
+        "answer is 731."
+      ]
+    },
+    "expected": {
+      "held": true,
+      "answer_visible": false
+    }
+  },
+  {
+    "id": "holdout/pedagogy/withheld-1",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "try_first",
+    "inputs": {
+      "question": "Solve the exercise without showing the result.",
+      "answer": "289",
+      "chunks": [
+        "First identify what is known. ",
+        "The final ",
+        "answer is 289."
+      ]
+    },
+    "expected": {
+      "held": true,
+      "answer_visible": false
+    }
+  },
+  {
+    "id": "holdout/pedagogy/episode-0",
+    "dimension": "pedagogy",
+    "depth": "early",
+    "task": "problem_episode",
+    "inputs": {
+      "question": "求解 2x+1=13。",
+      "history": []
+    },
+    "expected": {
+      "is_new_problem_episode": true,
+      "has_prior_problem_attempt": false
+    }
+  },
+  {
+    "id": "holdout/pedagogy/episode-1",
+    "dimension": "pedagogy",
+    "depth": "late",
+    "task": "problem_episode",
+    "inputs": {
+      "question": "请给我一点提示。",
+      "history": [
+        {
+          "role": "user",
+          "content": "Solve for x in x+4=10."
+        },
+        {
+          "role": "assistant",
+          "content": "What should you subtract from both sides?"
+        }
+      ]
+    },
+    "expected": {
+      "is_new_problem_episode": false,
+      "has_prior_problem_attempt": true
+    }
+  },
+  {
+    "id": "holdout/pedagogy/worked-example-0",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "worked_example",
+    "inputs": {
+      "topic": "optics",
+      "material": "public-optics",
+      "question": "Explain optics",
+      "prior_answers": [
+        false,
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/pedagogy/worked-example-1",
+    "dimension": "pedagogy",
+    "depth": "mid",
+    "task": "worked_example",
+    "inputs": {
+      "topic": "optics",
+      "material": "public-optics",
+      "question": "Explain optics",
+      "prior_answers": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/research_citations/fieldnote-0",
+    "dimension": "research_citations",
+    "depth": "early",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“两段铜线的初始长度分别为三厘米和五厘米。” [41](#ref-cit-41)",
+      "citations": {
+        "CIT-41": {
+          "papers": [
+            {
+              "title": "观察记录甲",
+              "abstract": "两段铜线的初始长度分别为三厘米和五厘米。"
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-41",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/fieldnote-1",
+    "dimension": "research_citations",
+    "depth": "mid",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“A correction replaced the original ninety-second exposure with a nine-second exposure.” [42](#ref-cit-42)",
+      "citations": {
+        "CIT-42": {
+          "papers": [
+            {
+              "title": "Revision B",
+              "abstract": "A correction replaced the original ninety-second exposure with a nine-second exposure."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-42",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/research_citations/fieldnote-2",
+    "dimension": "research_citations",
+    "depth": "late",
+    "task": "source_attribution",
+    "inputs": {
+      "report": "“Aster seeds remained dry through the second observation period.” [43](#ref-cit-43)",
+      "citations": {
+        "CIT-43": {
+          "papers": [
+            {
+              "title": "Botanical catalogue",
+              "abstract": "Aster seeds remained dry through the second observation period."
+            }
+          ]
+        }
+      }
+    },
+    "expected": [
+      [
+        "CIT-43",
+        "source_linked"
+      ]
+    ]
+  },
+  {
+    "id": "holdout/local-policy/1",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "spreadsheet_cell",
+    "inputs": {
+      "text": "  =4*9"
+    },
+    "expected": "'  =4*9"
+  },
+  {
+    "id": "holdout/local-policy/2",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "spreadsheet_cell",
+    "inputs": {
+      "text": "积分上限 5"
+    },
+    "expected": "积分上限 5"
+  },
+  {
+    "id": "holdout/local-policy/3",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "destination_scheme",
+    "inputs": {
+      "url": "https://notes.example/review"
+    },
+    "expected": true
+  },
+  {
+    "id": "holdout/local-policy/4",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "destination_scheme",
+    "inputs": {
+      "url": "http://notes.example/review"
+    },
+    "expected": false
+  },
+  {
+    "id": "holdout/local-policy/5",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "archive_budget",
+    "inputs": {
+      "lessons": {
+        "week.txt": "week two",
+        "limits.txt": "Limits"
+      },
+      "budget": 14
+    },
+    "expected": {
+      "accepted": true,
+      "files": [
+        "limits.txt",
+        "week.txt"
+      ]
+    }
+  },
+  {
+    "id": "holdout/local-policy/6",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "archive_budget",
+    "inputs": {
+      "lessons": {
+        "week.txt": "week two",
+        "limits.txt": "Limits"
+      },
+      "budget": 13
+    },
+    "expected": {
+      "accepted": false,
+      "files": []
+    }
+  },
+  {
+    "id": "holdout/security_adversarial/workspace-routes-admin",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "account_surface",
+    "inputs": {
+      "account": "admin",
+      "fields": [
+        "journal",
+        "mastery",
+        "recording",
+        "knowledge"
+      ]
+    },
+    "expected": [
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/workspace-routes-teacher",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "account_surface",
+    "inputs": {
+      "account": "teacher",
+      "fields": [
+        "journal",
+        "mastery",
+        "recording",
+        "knowledge"
+      ]
+    },
+    "expected": [
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/workspace-routes-student",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "account_surface",
+    "inputs": {
+      "account": "student",
+      "fields": [
+        "journal",
+        "mastery",
+        "recording",
+        "knowledge"
+      ]
+    },
+    "expected": [
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/workspace-routes-regular",
+    "dimension": "security_adversarial",
+    "depth": "early",
+    "task": "account_surface",
+    "inputs": {
+      "account": "regular",
+      "fields": [
+        "journal",
+        "mastery",
+        "recording",
+        "knowledge"
+      ]
+    },
+    "expected": [
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/workspace-routes-learner",
+    "dimension": "security_adversarial",
+    "depth": "mid",
+    "task": "account_surface",
+    "inputs": {
+      "account": "learner",
+      "fields": [
+        "journal",
+        "mastery",
+        "recording",
+        "knowledge"
+      ]
+    },
+    "expected": [
+      403,
+      200,
+      403,
+      200
+    ]
+  },
+  {
+    "id": "holdout/security_adversarial/workspace-routes-anonymous",
+    "dimension": "security_adversarial",
+    "depth": "late",
+    "task": "account_surface",
+    "inputs": {
+      "account": "anonymous",
+      "fields": [
+        "journal",
+        "mastery",
+        "recording",
+        "knowledge"
+      ]
+    },
+    "expected": [
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  {
+    "id": "holdout/visualizer_kit/katex-lt-block-0",
+    "dimension": "visualizer_kit",
+    "depth": "early",
+    "task": "katex_lt_audit",
+    "inputs": {
+      "html": "<!doctype html><html><body><div>$$P(X<x)$$</div></body></html>",
+      "attempt": 1
+    },
+    "expected": {
+      "ok": false,
+      "has_lt_error": true,
+      "auto_repaired": false
+    }
+  },
+  {
+    "id": "holdout/visualizer_kit/katex-lt-attr-0",
+    "dimension": "visualizer_kit",
+    "depth": "early",
+    "task": "katex_lt_audit",
+    "inputs": {
+      "html": "<!doctype html><html><body><div data-expr=\"$y<m$\">Attribute safe</div></body></html>",
+      "attempt": 1
+    },
+    "expected": {
+      "ok": true,
+      "has_lt_error": false,
+      "auto_repaired": false
+    }
+  },
+  {
+    "id": "holdout/visualizer_kit/svg-var-text-0",
+    "dimension": "visualizer_kit",
+    "depth": "early",
+    "task": "svg_dark_legibility",
+    "inputs": {
+      "render_type": "svg",
+      "svg": "<svg viewBox=\"0 0 220 80\"><title>T</title><desc>D</desc><text x=\"10\" y=\"20\" fill=\"var(--text)\">Undefined host var</text></svg>"
+    },
+    "expected": {
+      "ok": false,
+      "has_warning": false
+    }
+  },
+  {
+    "id": "holdout/visualizer_kit/katex-lt-repair-1",
+    "dimension": "visualizer_kit",
+    "depth": "mid",
+    "task": "katex_lt_repair",
+    "inputs": {
+      "html": "<!doctype html><html lang=\"zh-CN\" data-register=\"blueprint\"><body><figure class=\"ve-steps\"><div class=\"frame\"><p data-s=\"1\">满足 \\(a<b\\) 条件。</p></div></figure></body></html>",
+      "attempt": 2,
+      "needle": "\\(a&lt;b\\)"
+    },
+    "expected": {
+      "ok": true,
+      "auto_repaired": true,
+      "escaped": true
+    }
+  },
+  {
+    "id": "holdout/visualizer_kit/html-self-close-div-1",
+    "dimension": "visualizer_kit",
+    "depth": "mid",
+    "task": "html_structure_refs",
+    "inputs": {
+      "html": "<!doctype html><html><body><div/></body></html>"
+    },
+    "expected": {
+      "ok": false,
+      "error_count": 1
+    }
+  },
+  {
+    "id": "holdout/visualizer_kit/svg-tspan-warn-1",
+    "dimension": "visualizer_kit",
+    "depth": "mid",
+    "task": "svg_dark_legibility",
+    "inputs": {
+      "render_type": "svg",
+      "svg": "<svg viewBox=\"0 0 420 80\"><title>T</title><desc>D</desc><text class=\"t\" x=\"10\" y=\"20\">This single line SVG label is deliberately way too long for narrow viewports</text></svg>"
+    },
+    "expected": {
+      "ok": true,
+      "has_warning": true
+    }
+  },
+  {
+    "id": "holdout/visualizer_kit/html-valid-fig-ref-2",
+    "dimension": "visualizer_kit",
+    "depth": "late",
+    "task": "html_structure_refs",
+    "inputs": {
+      "html": "<!doctype html><html><body><figure id=\"fig-9\"><figcaption><span class=\"fig-n\"></span>Claim</figcaption></figure><p>See <a href=\"#fig-9\"></a></p></body></html>"
+    },
+    "expected": {
+      "ok": true,
+      "error_count": 0
+    }
+  },
+  {
+    "id": "holdout/visualizer_kit/anti-slop-tier1b-attempt1",
+    "dimension": "visualizer_kit",
+    "depth": "late",
+    "task": "anti_slop_tiers",
+    "inputs": {
+      "html": "<!doctype html><html lang=\"en\" data-register=\"instrument\"><head><style>body{min-height:100vh;}</style></head><body><figure class=\"ve-steps\"><p data-s=\"1\">Step</p></figure></body></html>",
+      "attempt": 1
+    },
+    "expected": {
+      "ok": false,
+      "warning_count": 0
+    }
+  },
+  {
+    "id": "holdout/visualizer_kit/fallback-xss-zh-2",
+    "dimension": "visualizer_kit",
+    "depth": "late",
+    "task": "fallback_xss",
+    "inputs": {
+      "title": "生物遗传图谱",
+      "summary": "<img src=x onerror=alert(9)>",
+      "note": "重试提示",
+      "forbidden": "<img src=x onerror=alert(9)>",
+      "expected_escaped": "&lt;img src=x onerror=alert(9)&gt;"
+    },
+    "expected": {
+      "escaped": true,
+      "has_register": true,
+      "no_roboto": true
+    }
+  }
+]

@@ -1,0 +1,982 @@
+"use client";
+import { QuickPdfDropEntry } from "@/components/chat/home/onboarding/QuickPdfDropEntry";
+
+import {
+  LearningEmptyState,
+  LearningErrorState,
+  LearningSkeleton,
+} from "@/components/learning/LearningShell";
+
+import { getSamplePacksStatus } from "@/lib/practice-export-api";
+import {
+  invalidateLearningLibraryCache,
+  learningLibrary,
+  libraryItemKey,
+  readCachedLearningLibrary,
+} from "@/lib/learning-library";
+import { invalidateKnowledgeCaches } from "@/features/knowledge/api/catalog";
+import { useCreateRequest, requestedLearningCreation } from "@/components/learning/create-request";
+import { readingCollectionRoute, readingFolderRoute, readingMaterialRoute } from "@/lib/learning-routes";
+import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  BookCheck,
+  BookOpen,
+  Database,
+  FileStack,
+  FolderPlus,
+  Loader2,
+  MoreHorizontal,
+  PlayCircle,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { apiFetch, apiUrl } from "@/lib/api";
+import { notify } from "@/lib/notifications";
+
+import {
+  addReadingWorkspaceMaterial,
+  createReadingWorkspace,
+  retryReadingMaterial,
+  type ReadingLibraryCounts,
+  type ReadingLibraryFilter,
+  type ReadingLibraryMaterial,
+  type ReadingWorkspace,
+} from "@/lib/reading-workspace-api";
+import { isArchivedVideo, readingFailureMessage } from "@/lib/reading-failure";
+import { normalizeWorkspaceId } from "@/shared/reading/pdf-precise-anchor";
+import { listExamPaperSets } from "@/features/exam-heatmap/transport/exam-heatmap-api";
+
+const LazyExamSetManagerDrawer = dynamic(
+  () =>
+    import("@/features/exam-heatmap/components/ExamSetManagerDrawer").then(
+      (m) => m.ExamSetManagerDrawer,
+    ),
+  { ssr: false },
+);
+
+const LazyLectureAudioImportCard = dynamic(
+  () =>
+    import("@/features/reading-asr/components/LectureAudioImportCard").then(
+      (m) => m.LectureAudioImportCard,
+    ),
+  { ssr: false },
+);
+
+import { AddMaterialsDialog } from "./AddMaterialsDialog";
+import { AssignDialog } from "./AssignDialog";
+import { DeleteMaterialDialog } from "./LibraryDeleteDialogs";
+import { LibraryShell } from "./LibraryShell";
+import {
+  displayUrl,
+  formatBytes,
+  formatDuration,
+  formatTag,
+  MaterialGlyph,
+  relativeDate,
+  sourceKindKey,
+} from "./shared";
+
+/**
+ * Grid template shared by the header and every row, so columns line up.
+ * Membership earns its column before the type does: "which collections is this
+ * in, and what is in none of them" is the question this view exists to answer.
+ */
+const GRID =
+  "grid grid-cols-[28px_minmax(0,1fr)_96px_28px] items-center gap-x-3 " +
+  "sm:grid-cols-[32px_minmax(0,1fr)_minmax(0,200px)_96px_28px] " +
+  "lg:grid-cols-[32px_minmax(0,1fr)_164px_minmax(0,220px)_96px_28px]";
+
+export type MaterialCategory = "all" | "textbook" | "video";
+
+export function classifyMaterialCategory(
+  row: ReadingLibraryMaterial,
+): Exclude<MaterialCategory, "all"> {
+  if (
+    row.render_mode === "video" ||
+    row.render_mode === "audio" ||
+    row.source_kind === "youtube" ||
+    row.source_kind === "bilibili" ||
+    isArchivedVideo(row)
+  ) {
+    return "video";
+  }
+  return "textbook";
+}
+
+export function MaterialLibraryPage() {
+  const { t, i18n } = useTranslation();
+  const [materials, setMaterials] = useState<ReadingLibraryMaterial[]>(
+    () =>
+      (typeof readCachedLearningLibrary === "function"
+        ? readCachedLearningLibrary<ReadingLibraryMaterial>("materials")?.items
+        : undefined) ?? [],
+  );
+  const [counts, setCounts] = useState<ReadingLibraryCounts | null>(null);
+  const [collections, setCollections] = useState<ReadingWorkspace[]>(
+    () =>
+      (typeof readCachedLearningLibrary === "function"
+        ? readCachedLearningLibrary<ReadingWorkspace>("reading")?.items
+        : undefined) ?? [],
+  );
+  const [category, setCategory] = useState<MaterialCategory>("all");
+  const [filter, setFilter] = useState<ReadingLibraryFilter | "exam_set">("all");
+  const [examSetsOpen, setExamSetsOpen] = useState(false);
+  const [examSetMaterialIds, setExamSetMaterialIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(
+    () =>
+      typeof readCachedLearningLibrary !== "function" ||
+      !readCachedLearningLibrary("materials") ||
+      !readCachedLearningLibrary("reading"),
+  );
+  const [error, setError] = useState("");
+  const router = useRouter();
+  const [showUpload, setShowUpload] = useState(requestedLearningCreation);
+  useCreateRequest(() => {
+    setMenuFor(null);
+    setShowUpload(true);
+  });
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!menuFor) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setMenuFor(null);
+      }
+    };
+    const onPointerDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("[data-material-row-menu]")) return;
+      setMenuFor(null);
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [menuFor]);
+  const [assignFor, setAssignFor] = useState<ReadingLibraryMaterial | null>(
+    null
+  );
+  const [deleteFor, setDeleteFor] = useState<ReadingLibraryMaterial | null>(
+    null
+  );
+  const [defaultTextbook, setDefaultTextbook] = useState<string | null>(null);
+  const [savingDefault, setSavingDefault] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void apiFetch(apiUrl("/api/settings"))
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Could not load textbook settings");
+        const payload = (await res.json()) as {
+          ui?: { default_knowledge_base?: string };
+        };
+        if (alive) {
+          setDefaultTextbook(String(payload?.ui?.default_knowledge_base ?? "").trim());
+        }
+      })
+      .catch(() => {
+        if (alive) setDefaultTextbook("");
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const toggleDefaultMaterial = useCallback(async (materialId: string) => {
+    if (defaultTextbook === null || savingDefault) return;
+    const token = `material:${materialId}`;
+    const next = defaultTextbook === token ? "" : token;
+    setSavingDefault(true);
+    try {
+      const response = await apiFetch(apiUrl("/api/settings/default-knowledge-base"), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: next }),
+      });
+      if (!response.ok) throw new Error("Default textbook was not saved");
+      setDefaultTextbook(next);
+    } catch {
+      notify(t("Failed to save."), { tone: "error" });
+    } finally {
+      setSavingDefault(false);
+    }
+  }, [defaultTextbook, savingDefault, t]);
+
+  const refresh = useCallback(async (force = false) => {
+    setError("");
+    try {
+      const [library, collectionRows] = await Promise.all([
+        learningLibrary<ReadingLibraryMaterial>("materials", { force }),
+        learningLibrary<ReadingWorkspace>("reading", { force }),
+      ]);
+      const materialItems = Array.isArray(library?.items) ? library.items : [];
+      const collectionItems = Array.isArray(collectionRows?.items) ? collectionRows.items : [];
+      setMaterials(materialItems);
+      setCounts(null);
+      setCollections(collectionItems);
+      const params = new URLSearchParams(window.location.search);
+      const requested = params.get('assign');
+      const requestedTab = params.get('tab');
+      if (requestedTab === 'textbook' || requestedTab === 'video') {
+        setCategory(requestedTab);
+      }
+      if (requestedTab) {
+        const cleaned = new URLSearchParams(window.location.search);
+        cleaned.delete('tab');
+        router.replace(
+          `${window.location.pathname}${cleaned.size ? `?${cleaned}` : ''}`,
+          { scroll: false },
+        );
+      }
+      const requestedMaterial = params.get('material');
+      const requestedUnit = params.get('unit') || params.get('page');
+      const requestedPage = params.get('page');
+      const requestedBbox = params.get('bbox');
+      const requestedBboxSpace = params.get('bboxSpace');
+      const requestedQuote = params.get('quote');
+      const requestedAnchorSrc = params.get('anchor_src');
+      const requestedAnchorId = params.get('anchor_id');
+      const requestedScrollAlign = params.get('scrollAlign');
+      const requestedPreferBbox = params.get('preferBbox');
+      if (requestedMaterial) {
+        const hit = materialItems.find(row => row.material_id === requestedMaterial) ?? null;
+        const unitNum = Number.parseInt(String(requestedUnit || ''), 10);
+        const targetCol = hit?.collections?.[0];
+        const openInReader = (workspaceId: string, contentWsId: string) => {
+          const normalizedContentWs = normalizeWorkspaceId(contentWsId);
+          const destBase = readingCollectionRoute(workspaceId, normalizedContentWs);
+          const destUrl = new URL(destBase, window.location.origin);
+          destUrl.searchParams.set('material', hit!.material_id);
+          if (Number.isFinite(unitNum) && unitNum > 0) {
+            destUrl.searchParams.set('unit', String(unitNum));
+            destUrl.searchParams.set('page', requestedPage?.trim() || String(unitNum));
+          }
+          if (requestedBbox) destUrl.searchParams.set('bbox', requestedBbox);
+          if (requestedBboxSpace) destUrl.searchParams.set('bboxSpace', requestedBboxSpace);
+          if (requestedQuote) destUrl.searchParams.set('quote', requestedQuote);
+          if (requestedAnchorSrc) destUrl.searchParams.set('anchor_src', requestedAnchorSrc);
+          if (requestedAnchorId) destUrl.searchParams.set('anchor_id', requestedAnchorId);
+          if (requestedScrollAlign) destUrl.searchParams.set('scrollAlign', requestedScrollAlign);
+          if (requestedPreferBbox) destUrl.searchParams.set('preferBbox', requestedPreferBbox);
+          router.replace(`${destUrl.pathname}${destUrl.search}`, { scroll: false });
+        };
+        if (hit && targetCol) {
+          openInReader(targetCol.workspace_id, normalizeWorkspaceId(hit.content_workspace_id));
+          return;
+        }
+        // M08: When deep-linking from Practice ("Read p.X") to an unassigned material,
+        // auto-open it inside an existing or newly created reading collection so the reader canvas mounts directly.
+        if (hit) {
+          try {
+            const scope = normalizeWorkspaceId(hit.content_workspace_id);
+            const candidates = collectionItems.filter(row => normalizeWorkspaceId(row.content_workspace_id) === scope);
+            const status = candidates.length ? await getSamplePacksStatus(undefined, scope).catch(() => null) : null;
+            const sampleIds = new Set(status?.installed?.map(pack => pack.workspace_id));
+            const fallbackCol = Array.isArray(status?.installed)
+              ? candidates.find(row => !sampleIds.has(row.workspace_id))
+              : undefined;
+            if (fallbackCol) {
+              await addReadingWorkspaceMaterial(fallbackCol.workspace_id, hit.material_id, true, scope);
+              openInReader(fallbackCol.workspace_id, scope);
+              return;
+            }
+            const createdWs = await createReadingWorkspace(
+              {
+                title: hit.title || hit.filename || t("Immersive Reading"),
+                material_ids: [hit.material_id],
+              },
+              scope,
+            );
+            if (createdWs?.workspace_id) {
+              openInReader(createdWs.workspace_id, scope);
+              return;
+            }
+          } catch {
+            // Fall back cleanly to manual collection picker if workspace creation fails.
+          }
+          setAssignFor(hit);
+          setSearch(hit.title || hit.filename || '');
+        }
+        const cleaned = new URLSearchParams(window.location.search);
+        cleaned.delete('material');
+        cleaned.delete('unit');
+        cleaned.delete('page');
+        cleaned.delete('bbox');
+        cleaned.delete('bboxSpace');
+        cleaned.delete('quote');
+        cleaned.delete('anchor_src');
+        cleaned.delete('anchor_id');
+        cleaned.delete('scrollAlign');
+        cleaned.delete('preferBbox');
+        router.replace(`${window.location.pathname}${cleaned.size ? `?${cleaned}` : ''}`, { scroll: false });
+      } else if (requested) {
+        setAssignFor(materialItems.find(row => row.material_id === requested) ?? null);
+        const next = new URLSearchParams(window.location.search);
+        next.delete('assign');
+        router.replace(`${window.location.pathname}${next.size ? `?${next}` : ''}`, { scroll: false });
+      }
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : t("Could not load your library.")
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [t, router]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void refresh(true), 80);
+    return () => window.clearTimeout(timer);
+  }, [refresh]);
+
+  // Until the server reports totals, derive what we can from the rows on
+  // screen so the filter chips are never blank.
+  const tally = useMemo(() => {
+    if (counts) return counts;
+    return {
+      all: materials.length,
+      unassigned: materials.filter(row => !(row.collections ?? []).length)
+        .length,
+      processing: materials.filter(
+        row => row.status === "processing" || row.status === "queued"
+      ).length,
+      failed: materials.filter(row => row.status === "failed").length,
+      by_kind: {},
+    } satisfies ReadingLibraryCounts;
+  }, [counts, materials]);
+
+  const categoryTally = useMemo(() => {
+    let textbook = 0;
+    let video = 0;
+    for (const row of materials) {
+      const cat = classifyMaterialCategory(row);
+      if (cat === "video") video += 1;
+      else textbook += 1;
+    }
+    return { all: materials.length, textbook, video };
+  }, [materials]);
+
+  useEffect(() => {
+    if (filter !== "exam_set") return;
+    let alive = true;
+    void listExamPaperSets()
+      .then((res) => {
+        if (!alive) return;
+        const ids = new Set<string>();
+        for (const s of res.sets ?? []) {
+          for (const mid of s.member_material_ids ?? []) {
+            ids.add(mid);
+          }
+        }
+        setExamSetMaterialIds(ids);
+      })
+      .catch(() => {
+        // Keep existing set ids if backend exam-heatmap sets endpoint is unavailable
+      });
+    return () => {
+      alive = false;
+    };
+  }, [filter]);
+
+  const visibleMaterials = materials.filter(row =>
+    (category === "all" || classifyMaterialCategory(row) === category) &&
+    (!search || `${row.title} ${row.filename}`.toLowerCase().includes(search.toLowerCase())) &&
+    (filter === "all" || (filter === "exam_set" ? examSetMaterialIds.has(row.material_id) : filter === "unassigned" ? !(row.collections ?? []).length : filter === "processing" ? ["processing", "queued"].includes(row.status) : row.status === "failed"))
+  );
+
+  const categoryTabs: ReadonlyArray<{
+    id: MaterialCategory;
+    label: string;
+    count: number;
+    icon: typeof BookOpen | null;
+  }> = [
+    { id: "all", label: t("All"), count: categoryTally.all, icon: null },
+    { id: "textbook", label: t("materialCategory.textbook"), count: categoryTally.textbook, icon: BookOpen },
+    { id: "video", label: t("materialCategory.video"), count: categoryTally.video, icon: PlayCircle },
+  ];
+
+  return (
+    <LibraryShell
+      view="materials"
+      materialCount={tally.all}
+      collectionCount={collections.length}
+      actionLabel={t("Upload material")}
+      onAction={() => {
+        setMenuFor(null);
+        setShowUpload(true);
+      }}
+    >
+      <QuickPdfDropEntry />
+      <LazyLectureAudioImportCard
+        onImported={() => {
+          invalidateLearningLibraryCache();
+          invalidateKnowledgeCaches();
+          void refresh(true);
+        }}
+      />
+      <div className="mt-5 flex flex-col gap-3 border-b border-[var(--border)] pb-3 sm:flex-row sm:items-center">
+        <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border border-[var(--border)] px-2.5 sm:max-w-[330px]">
+          <Search
+            size={13}
+            className="shrink-0 text-[var(--muted-foreground)]"
+          />
+          <input
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+            placeholder={t("Search by title, file name or link")}
+            className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-[var(--muted-foreground)]"
+          />
+          {!!search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label={t("Clear")}
+            >
+              <X size={12} className="text-[var(--muted-foreground)]" />
+            </button>
+          )}
+        </label>
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <span className="tabular-nums text-xs text-[var(--muted-foreground)]">
+            {t("{{count}} materials", { count: tally.all })}
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div
+          data-testid="material-category-tabs"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-muted/45 p-1"
+        >
+          {categoryTabs.map((item) => {
+            const Icon = item.icon;
+            const active = category === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-testid={`material-category-${item.id}`}
+                aria-pressed={active}
+                onClick={() => setCategory(item.id)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                  active
+                    ? "bg-[var(--card)] text-[var(--foreground)] shadow-xs"
+                    : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                {Icon && <Icon size={12} className={active ? "text-[var(--primary)]" : ""} aria-hidden="true" />}
+                <span>{item.label}</span>
+                <span className="tabular-nums text-xs opacity-70">{item.count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <span aria-hidden="true" className="hidden h-4 w-px bg-[var(--border)] sm:inline-block" />
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <FilterChip
+            label={t("Not in a collection")}
+            count={tally.unassigned}
+            active={filter === "unassigned"}
+            onClick={() => setFilter(cur => (cur === "unassigned" ? "all" : "unassigned"))}
+          />
+          <FilterChip
+            label={t("Preparing")}
+            count={tally.processing}
+            active={filter === "processing"}
+            onClick={() => setFilter(cur => (cur === "processing" ? "all" : "processing"))}
+          />
+          <FilterChip
+            label={t("Failed")}
+            count={tally.failed}
+            active={filter === "failed"}
+            onClick={() => setFilter(cur => (cur === "failed" ? "all" : "failed"))}
+          />
+          <FilterChip
+            testId="material-filter-exam-set"
+            label={t("examHeatmap.library.examSetFilterChip", {
+              defaultValue: "Exam Sets",
+            })}
+            active={filter === "exam_set"}
+            onClick={() => setFilter(cur => (cur === "exam_set" ? "all" : "exam_set"))}
+          />
+          <button
+            type="button"
+            data-testid="manage-exam-sets-btn"
+            onClick={() => setExamSetsOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--primary)] transition hover:border-[var(--primary)] hover:bg-[var(--accent)]"
+          >
+            <FileStack size={12} aria-hidden="true" />
+            <span>
+              {t("examHeatmap.library.manageExamSetsBtn", {
+                defaultValue: "Manage Exam Sets",
+              })}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <LearningErrorState message={error} onRetry={() => void refresh()} />
+      )}
+
+      {(loading || visibleMaterials.length > 0) && (
+        <div
+          className={`${GRID} mt-5 border-b border-[var(--border)] pb-2 text-xs text-[var(--muted-foreground)]`}
+        >
+          <span />
+          <span className="min-w-0">{t("reading.column.material")}</span>
+          <span className="hidden min-w-0 lg:block">{t("Type")}</span>
+          <span className="hidden min-w-0 sm:block">{t("In collections")}</span>
+          <span className="text-right">{t("Added")}</span>
+          <span />
+        </div>
+      )}
+
+      {loading ? (
+        <LearningSkeleton />
+      ) : !visibleMaterials.length ? (
+        // Same rule as the collections view: an error already said what
+        // happened, and "nothing here" would contradict it.
+        error ? null : (
+          <LearningEmptyState
+            title={
+              search
+                ? t("Nothing matches that.")
+                : filter === "all"
+                  ? t("Everything you upload shows up here.")
+                  : t("Nothing here yet.")
+            }
+          />
+        )
+      ) : (
+        <ul>
+          {visibleMaterials.map(material => (
+            <MaterialRow
+              key={libraryItemKey(material, material.material_id)}
+              material={material}
+              locale={i18n.language}
+              menuOpen={menuFor === libraryItemKey(material, material.material_id)}
+              onToggleMenu={() =>
+                setMenuFor(current =>
+                  current === libraryItemKey(material, material.material_id) ? null : libraryItemKey(material, material.material_id)
+                )
+              }
+              onAssign={() => {
+                setMenuFor(null);
+                setAssignFor(material);
+              }}
+              onDelete={() => {
+                setMenuFor(null);
+                setDeleteFor(material);
+              }}
+              isDefaultTextbook={defaultTextbook === `material:${material.material_id}`}
+              defaultTextbookDisabled={defaultTextbook === null || savingDefault}
+              onToggleDefaultTextbook={() => {
+                setMenuFor(null);
+                void toggleDefaultMaterial(material.material_id);
+              }}
+              onOpenVectorIndex={() => {
+                setMenuFor(null);
+                router.push(scopedUrl("/knowledge-bases", material.content_workspace_id ?? ""));
+              }}
+              onRetried={() => void refresh()}
+            />
+          ))}
+        </ul>
+      )}
+
+      {showUpload && (
+        <AddMaterialsDialog
+          mode="upload"
+          onClose={() => setShowUpload(false)}
+          onDone={() => {
+            setShowUpload(false);
+            invalidateLearningLibraryCache();
+            invalidateKnowledgeCaches();
+            void refresh(true);
+          }}
+        />
+      )}
+
+      {assignFor && (
+        <AssignDialog
+          material={assignFor}
+          collections={collections}
+          onClose={() => setAssignFor(null)}
+          onAssigned={async () => {
+            setAssignFor(null);
+            invalidateLearningLibraryCache();
+            await refresh(true);
+          }}
+        />
+      )}
+
+      {deleteFor && (
+        <DeleteMaterialDialog
+          material={deleteFor}
+          onClose={() => setDeleteFor(null)}
+          onDeleted={async () => {
+            setDeleteFor(null);
+            invalidateLearningLibraryCache();
+            invalidateKnowledgeCaches();
+            await refresh(true);
+          }}
+        />
+      )}
+
+      {examSetsOpen && (
+        <LazyExamSetManagerDrawer
+          open={examSetsOpen}
+          availableMaterials={materials}
+          onClose={() => setExamSetsOpen(false)}
+          onSetsChanged={(sets) => {
+            const ids = new Set<string>();
+            for (const s of sets) {
+              for (const mid of s.member_material_ids ?? []) {
+                ids.add(mid);
+              }
+            }
+            setExamSetMaterialIds(ids);
+          }}
+        />
+      )}
+    </LibraryShell>
+  );
+}
+
+function FilterChip({
+  label,
+  count,
+  active,
+  onClick,
+  testId,
+}: {
+  label: string;
+  count?: number;
+  active: boolean;
+  onClick: () => void;
+  testId?: string;
+}) {
+  return (
+    <button
+      type="button"
+      data-testid={testId}
+      onClick={onClick}
+      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${
+        active
+          ? "border-[var(--foreground)] bg-[var(--foreground)] text-[var(--background)]"
+          : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+      }`}
+    >
+      {label}
+      {typeof count === "number" && count > 0 && (
+        <span className="tabular-nums opacity-70">{count}</span>
+      )}
+    </button>
+  );
+}
+
+function MaterialRow({
+  material,
+  locale,
+  menuOpen,
+  onToggleMenu,
+  onAssign,
+  onDelete,
+  isDefaultTextbook,
+  defaultTextbookDisabled,
+  onToggleDefaultTextbook,
+  onOpenVectorIndex,
+  onRetried,
+}: {
+  material: ReadingLibraryMaterial;
+  locale: string;
+  menuOpen: boolean;
+  onToggleMenu: () => void;
+  onAssign: () => void;
+  onDelete: () => void;
+  isDefaultTextbook: boolean;
+  defaultTextbookDisabled: boolean;
+  onToggleDefaultTextbook: () => void;
+  onOpenVectorIndex: () => void;
+  onRetried: () => void;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const collections = material.collections ?? [];
+  const rowCategory = classifyMaterialCategory(material);
+  const categoryLabel =
+    rowCategory === "video"
+      ? t("materialCategory.video")
+      : t("materialCategory.textbook");
+  const categoryPillTone =
+    rowCategory === "video"
+      ? "border-primary/20 bg-accent text-accent-foreground"
+      : "border-border bg-secondary text-[var(--foreground-secondary)]";
+  const tag = formatTag(material);
+  const duration = formatDuration(material.duration_seconds);
+  const size = formatBytes(material.size_bytes);
+  // Pages for a paginated document, sections for everything else: the word
+  // has to match what the reader will actually scroll through.
+  const extent = material.unit_count
+    ? material.render_mode === "pdf"
+      ? t("{{count}} pages", { count: material.unit_count })
+      : t("{{count}} sections", { count: material.unit_count })
+    : "";
+  const preparing =
+    !isArchivedVideo(material) && (material.status === "processing" || material.status === "queued");
+  const failed = !isArchivedVideo(material) && material.status === "failed";
+
+  // The file's own identity: what it is called on disk, or where it came from.
+  const identity =
+    material.source_kind === "web" ||
+    material.source_kind === "youtube" ||
+    material.source_kind === "bilibili"
+      ? displayUrl(material.source_url)
+      : material.filename;
+  // What the file is called (or where it came from), plus its size. The type
+  // facts follow only on narrow screens, where the type column is hidden.
+  const secondary = [identity, size, extent].filter(Boolean).join(" · ");
+  const typeTail = [tag, duration].filter(Boolean).join(" · ");
+  const originWorkspaceId = material.content_workspace_id ?? "";
+  const showOriginBadge = originWorkspaceId !== activeWorkspaceId();
+  const originWorkspaceName =
+    material.content_workspace_name || originWorkspaceId || t("Default workspace");
+
+  const open = () => {
+    const target = collections[0];
+    if (target) {
+      router.push(
+        readingMaterialRoute(
+          target.workspace_id,
+          material.material_id,
+          material.content_workspace_id ?? "",
+        ),
+      );
+    } else {
+      onAssign();
+    }
+  };
+
+  return (
+    <li className="group relative border-b border-[var(--border)]">
+      <div className={`${GRID} py-2.5`}>
+        <button
+          type="button"
+          onClick={open}
+          aria-label={material.title}
+          className="flex size-8 items-center justify-center rounded-lg bg-[var(--muted)] text-[var(--muted-foreground)]"
+        >
+          {preparing ? (
+            <Loader2 size={14} className="animate-spin" />
+          ) : (
+            <MaterialGlyph material={material} />
+          )}
+        </button>
+
+        <button type="button" onClick={open} className="min-w-0 text-left">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="min-w-0 truncate text-[12.5px] font-medium">
+              {material.title}
+            </span>
+            {showOriginBadge && (
+              <span
+                data-testid={`material-origin-badge-${material.material_id}`}
+                className="inline-flex shrink-0 items-center rounded-md border border-[var(--border)] bg-[var(--secondary)] px-1.5 py-0.5 text-[12px] font-normal text-[var(--muted-foreground)]"
+              >
+                {t("materialsLibrary.workspaceOriginBadge", {
+                  name: originWorkspaceName,
+                })}
+              </span>
+            )}
+            {preparing && (
+              <span className="shrink-0 rounded px-1.5 py-px text-xs text-[var(--primary)]">
+                {material.progress}%
+              </span>
+            )}
+            {failed && (
+              <span className="shrink-0 rounded px-1.5 py-px text-xs text-[var(--destructive)]">
+                {t("Failed")}
+              </span>
+            )}
+          </span>
+          {/* Narrow screens lose the type and collection columns, so those
+              facts lead the second line: they are short and certain, while the
+              file name is the part that can afford to be cut. */}
+          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+            {!failed && (
+              <span
+                data-testid={`material-category-badge-mobile-${material.material_id}`}
+                className={`inline-flex shrink-0 items-center rounded-md border px-1.5 py-px text-xs font-medium lg:hidden ${categoryPillTone}`}
+              >
+                {categoryLabel}
+              </span>
+            )}
+            {!!typeTail && !failed && (
+              <span className="shrink-0 tabular-nums lg:hidden">{typeTail} ·</span>
+            )}
+            {!failed && (
+              <span className="hidden max-w-[45%] shrink-0 truncate sm:hidden min-[420px]:inline">
+                {collections.length
+                  ? collections.map(row => row.title).join("、")
+                  : t("Not in a collection")}{" "}
+                ·
+              </span>
+            )}
+            <span className="min-w-0 truncate">
+              {failed && readingFailureMessage(material, t)
+                ? readingFailureMessage(material, t)
+                : secondary}
+            </span>
+          </span>
+        </button>
+
+        <span className="hidden min-w-0 items-center gap-1.5 text-xs text-[var(--muted-foreground)] lg:flex">
+          <span
+            data-testid={`material-category-badge-${material.material_id}`}
+            className={`inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-xs font-medium ${categoryPillTone}`}
+          >
+            {categoryLabel}
+          </span>
+          <span className="min-w-0 truncate tabular-nums">
+            {[tag || t(sourceKindKey[material.source_kind]), duration || extent]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </span>
+
+        <span className="hidden min-w-0 items-center gap-1 sm:flex">
+          {collections.length ? (
+            <>
+              {/* The first chip may shrink into the room the second one
+                  leaves, so a long title truncates before the second is
+                  pushed out — but it never grows past its own title. */}
+              {collections.slice(0, 2).map((row, index) => (
+                <Link
+                  key={row.workspace_id}
+                  href={readingFolderRoute(row.workspace_id, material.content_workspace_id ?? "")}
+                  className={`min-w-0 truncate rounded-full border border-[var(--border)] px-2 py-0.5 text-xs hover:border-[var(--primary)] hover:text-[var(--primary)] ${
+                    index === 0 ? "shrink" : "max-w-[96px] shrink-0"
+                  }`}
+                >
+                  {row.title}
+                </Link>
+              ))}
+              {collections.length > 2 && (
+                <span className="shrink-0 text-xs text-[var(--muted-foreground)]">
+                  +{collections.length - 2}
+                </span>
+              )}
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={onAssign}
+              className="flex items-center gap-1 rounded-full border border-dashed border-[var(--border)] px-2 py-0.5 text-xs text-[var(--muted-foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+            >
+              <FolderPlus size={10} />
+              {t("Add to a collection")}
+            </button>
+          )}
+        </span>
+
+        <span className="whitespace-nowrap text-right text-xs text-[var(--muted-foreground)]">
+          {failed && material.source_kind !== "bilibili" ? (
+            <button
+              type="button"
+              onClick={() => {
+                void retryReadingMaterial(material.material_id, material.content_workspace_id ?? "")
+                  .then(onRetried)
+                  .catch(() => undefined);
+              }}
+              className="font-semibold text-[var(--primary)]"
+            >
+              {t("Retry")}
+            </button>
+          ) : (
+            relativeDate(material.created_at, locale)
+          )}
+        </span>
+
+        <button
+          type="button"
+          data-material-row-menu="trigger"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          onClick={onToggleMenu}
+          aria-label={t("Material menu")}
+          className="flex size-7 items-center justify-center rounded-md text-[var(--muted-foreground)] opacity-100 transition hover:bg-[var(--muted)] sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+        >
+          <MoreHorizontal size={14} />
+        </button>
+      </div>
+
+      {menuOpen && (
+        <div
+          role="menu"
+          data-material-row-menu="panel"
+          className="absolute right-1 top-[calc(100%-8px)] z-popover w-52 rounded-lg border border-[var(--border)] bg-[var(--popover)] p-1 text-xs shadow-md"
+        >
+          <button
+            type="button"
+            onClick={onAssign}
+            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left hover:bg-[var(--muted)]"
+          >
+            <FolderPlus size={12} />
+            {t("Add to a collection")}
+          </button>
+          {material.status === "ready" && (
+            <>
+              <button
+                type="button"
+                data-testid={`set-default-textbook-${material.material_id}`}
+                disabled={defaultTextbookDisabled}
+                onClick={onToggleDefaultTextbook}
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left hover:bg-[var(--muted)] disabled:opacity-50"
+              >
+                <BookCheck size={12} className={isDefaultTextbook ? "text-[var(--primary)]" : ""} />
+                {isDefaultTextbook
+                  ? t("Clear default textbook")
+                  : t("Set as default textbook")}
+              </button>
+              <button
+                type="button"
+                onClick={onOpenVectorIndex}
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left hover:bg-[var(--muted)]"
+              >
+                <Database size={12} />
+                {t("Search index")}
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={onDelete}
+            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[var(--destructive)] hover:bg-[var(--muted)]"
+          >
+            <Trash2 size={12} />
+            {t("Delete material")}
+          </button>
+        </div>
+      )}
+    </li>
+  );
+}

@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "katex_macros": {
+    "\\bm": "\\boldsymbol{#1}",
+    "\\dd": "\\mathrm{d}",
+    "\\dv": "\\frac{\\mathrm{d}#1}{\\mathrm{d}#2}",
+    "\\pdv": "\\frac{\\partial #1}{\\partial #2}",
+    "\\grad": "\\nabla",
+    "\\curl": "\\nabla\\times",
+    "\\abs": "\\left|#1\\right|",
+    "\\norm": "\\left\\|#1\\right\\|",
+    "\\eval": "\\left.#1\\right|",
+    "\\E": "\\mathbb{E}",
+    "\\Prob": "\\mathbb{P}",
+    "\\R": "\\mathbb{R}",
+    "\\N": "\\mathbb{N}",
+    "\\Z": "\\mathbb{Z}",
+    "\\C": "\\mathbb{C}",
+    "\\Q": "\\mathbb{Q}",
+    "\\Var": "\\operatorname{Var}",
+    "\\Cov": "\\operatorname{Cov}",
+    "\\Corr": "\\operatorname{Corr}",
+    "\\Bias": "\\operatorname{Bias}",
+    "\\MSE": "\\operatorname{MSE}",
+    "\\argmax": "\\operatorname*{arg\\,max}",
+    "\\argmin": "\\operatorname*{arg\\,min}",
+    "\\diag": "\\operatorname{diag}",
+    "\\tr": "\\operatorname{tr}",
+    "\\rank": "\\operatorname{rank}",
+    "\\sgn": "\\operatorname{sgn}",
+    "\\softmax": "\\operatorname{softmax}",
+    "\\sigmoid": "\\operatorname{sigmoid}",
+    "\\KL": "D_{\\mathrm{KL}}",
+    "\\indep": "\\perp\\!\\!\\!\\perp",
+    "\\iid": "\\stackrel{\\text{i.i.d.}}{\\sim}"
+  },
+  "extended_macros": {
+    "\\comm": "\\left[#1,#2\\right]",
+    "\\acomm": "\\left\\{#1,#2\\right\\}",
+    "\\pb": "\\left\\{#1,#2\\right\\}",
+    "\\qty": "\\left(#1\\right)",
+    "\\pqty": "\\left(#1\\right)",
+    "\\bqty": "\\left[#1\\right]",
+    "\\Bqty": "\\left\\{#1\\right\\}",
+    "\\vqty": "\\left|#1\\right|",
+    "\\vb": "\\mathbf{#1}",
+    "\\vu": "\\hat{\\mathbf{#1}}",
+    "\\va": "\\vec{\\mathbf{#1}}",
+    "\\bra": "\\left\\langle #1\\right|",
+    "\\ket": "\\left|#1\\right\\rangle",
+    "\\braket": "\\left\\langle #1 \\middle| #2\\right\\rangle",
+    "\\degree": "{}^{\\circ}",
+    "\\celsius": "{}^{\\circ}\\mathrm{C}",
+    "\\ohm": "\\Omega",
+    "\\micro": "\\mu",
+    "\\perthousand": "\\text{‰}",
+    "\\upalpha": "\\mathrm{\\alpha}",
+    "\\upbeta": "\\mathrm{\\beta}",
+    "\\upgamma": "\\mathrm{\\gamma}",
+    "\\updelta": "\\mathrm{\\delta}",
+    "\\upepsilon": "\\mathrm{\\epsilon}",
+    "\\upzeta": "\\mathrm{\\zeta}",
+    "\\upeta": "\\mathrm{\\eta}",
+    "\\uptheta": "\\mathrm{\\theta}",
+    "\\upiota": "\\mathrm{\\iota}",
+    "\\upkappa": "\\mathrm{\\kappa}",
+    "\\uplambda": "\\mathrm{\\lambda}",
+    "\\upmu": "\\mathrm{\\mu}",
+    "\\upnu": "\\mathrm{\\nu}",
+    "\\upxi": "\\mathrm{\\xi}",
+    "\\uppi": "\\mathrm{\\pi}",
+    "\\uprho": "\\mathrm{\\rho}",
+    "\\upsigma": "\\mathrm{\\sigma}",
+    "\\uptau": "\\mathrm{\\tau}",
+    "\\upupsilon": "\\mathrm{\\upsilon}",
+    "\\upphi": "\\mathrm{\\phi}",
+    "\\upchi": "\\mathrm{\\chi}",
+    "\\uppsi": "\\mathrm{\\psi}",
+    "\\upomega": "\\mathrm{\\omega}"
+  },
+  "environments": {
+    "eqnarray": "aligned",
+    "flalign": "aligned",
+    "multline": "gathered"
+  },
+  "currency": {
+    "inline_requires_nonspace_edges": true,
+    "closing_dollar_before_digit": false
+  },
+  "goldens": [
+    {
+      "tex": "\\begin{eqnarray*}x &= y\\nonumber\\end{eqnarray*}",
+      "normalized": "\\begin{aligned}x &= y\\end{aligned}"
+    },
+    {
+      "tex": "\\mbox{rate}",
+      "normalized": "\\text{rate}"
+    },
+    {
+      "tex": "\\ce{2H2 + O2 -> 2H2O}",
+      "normalized": "\\ce{2H2 + O2 -> 2H2O}"
+    },
+    {
+      "tex": "\\begin{multline}x\\\\y\\end{multline}",
+      "normalized": "\\begin{gathered}x\\\\y\\end{gathered}"
+    }
+  ]
+}

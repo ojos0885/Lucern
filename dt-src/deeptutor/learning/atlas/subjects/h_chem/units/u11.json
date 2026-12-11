@@ -1,0 +1,1326 @@
+{
+  "unit_id": "h_chem.u11",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_chem.u11.t01.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t01",
+      "name_zh": "键线式、结构简式与分子式互转及每个碳严格四价（双计2、三计3）校验",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u05.t05.s1",
+        "h_chem.u09.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k2"
+      ],
+      "misconception_codes": [
+        "hc_organic_valence_over",
+        "hc_sigma_pi_count_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"func_stoich","preset":"cinnamaldehyde","title_zh":"键线式、结构简式与分子式互转及每个碳严格四价（双计2、三计3）校验"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t01.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t01",
+      "name_zh": "含 $\\text{C,H,O,N,X}$ 有机物不饱和度公式 $\\Omega=C+1-\\frac{H+X-N}{2}$ 计算与环/键推断",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k2"
+      ],
+      "misconception_codes": [
+        "hc_organic_valence_over",
+        "hc_organic_isomer_count"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde","title_zh":"含 C,H,O,N,X 有机物不饱和度公式 =C+1-(H⁺X-N)/(2) 计算与环/键推断"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t01.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t01",
+      "name_zh": "IUPAC 有机物系统命名法（最长含官能团主链、位次最小原则与含苯环/官能团命名）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k2"
+      ],
+      "misconception_codes": [
+        "hc_organic_valence_over",
+        "hc_organic_isomer_count"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"isomer_nmr","preset":"cinnamaldehyde","title_zh":"IUPAC 有机物系统命名法（最长含官能团主链、位次最小原则与含苯环/官能团命名）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t02.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t02",
+      "name_zh": "碳链异构、位置异构与常见官能团类别异构（烯/环烷、醇/醚、醛/酮、羧酸/酯）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t01.s2",
+        "h_chem.u05.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k1"
+      ],
+      "misconception_codes": [
+        "hc_organic_isomer_count",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"func_stoich","preset":"phenol_ester","title_zh":"碳链异构、位置异构与常见官能团类别异构（烯/环烷、醇/醚、醛/酮、羧酸/酯）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t02.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t02",
+      "name_zh": "等效氢对称性法、“基元法（丙基2/丁基4/戊基8）”与“定一移二”系统计数同分异构体",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k1"
+      ],
+      "misconception_codes": [
+        "hc_organic_isomer_count",
+        "hc_chiral_cis_trans_err",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"isomer_nmr","preset":"cinnamaldehyde","title_zh":"等效氢对称性法、“基元法（丙基2/丁基4/戊基8）”与“定一移二”系统计数同分异构体"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t02.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t02",
+      "name_zh": "顺反异构（双键同端不同基）与手性碳判定（连 4 互异基团的 $sp^3$ 碳）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t02.s1",
+        "h_chem.u09.t09.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k1"
+      ],
+      "misconception_codes": [
+        "hc_chiral_cis_trans_err",
+        "hc_organic_isomer_count"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde","title_zh":"顺反异构（双键同端不同基）与手性碳判定（连 4 互异基团的 sp3 碳）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t02.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t02",
+      "name_zh": "新高考芳香限定条件（遇 $\\text{FeCl}_3$ 显色/银镜/核磁峰比/水解）同分异构体无漏计数",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t02.s2",
+        "h_chem.u11.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k1"
+      ],
+      "misconception_codes": [
+        "hc_organic_isomer_count",
+        "hc_chiral_cis_trans_err",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"isomer_nmr","preset":"aspirin","title_zh":"新高考芳香限定条件（遇 FeCl₃ 显色/银镜/核磁峰比/水解）同分异构体无漏计数"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t03.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t03",
+      "name_zh": "有机物重结晶（溶剂选择与趁热过滤）、蒸馏与分液提纯操作规范",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u05.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_extract_distill_op_err",
+        "hc_exp_gas_purify_order"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"func_stoich","preset":"cinnamaldehyde","title_zh":"有机物重结晶（溶剂选择与趁热过滤）、蒸馏与分液提纯操作规范"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t03.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t03",
+      "name_zh": "李比希燃烧法求实验式与质谱（最大质荷比分子离子峰 $M$）定分子式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t01.s2",
+        "h_chem.u02.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_molar_mass_na_unit",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde","title_zh":"李比希燃烧法求实验式与质谱（最大质荷比分子离子峰 M）定分子式"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t03.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t03",
+      "name_zh": "红外光谱（定官能团/化学键）、核磁共振氢谱（峰数与面积比定等效氢）联合推结构",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t03.s2",
+        "h_chem.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_nmr_equiv_h_err",
+        "hc_organic_isomer_count"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"isomer_nmr","preset":"cinnamaldehyde","title_zh":"红外光谱（定官能团/化学键）、核磁共振氢谱（峰数与面积比定等效氢）联合推结构"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t03.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t03",
+      "name_zh": "X 射线衍射测定有机分子键长、键角与三维空间结构（与 MS/IR/$^1\\text{H-NMR}$ 分工联用）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t03.s3",
+        "h_chem.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_nmr_equiv_h_err",
+        "hc_crystal_type_mp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"isomer_nmr","preset":"lipid","title_zh":"X 射线衍射测定有机分子键长、键角与三维空间结构（与 MS/IR/1H-NMR 分工联用）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t04.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t04",
+      "name_zh": "烯烃不对称加成马氏规则（氢多加氢）及烯烃被酸性 $\\text{KMnO}_4$ 氧化断双键产物推断",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u05.t06.s2",
+        "h_chem.u11.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k3"
+      ],
+      "misconception_codes": [
+        "hc_add_vs_sub_mech_err",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"elim_add","step":4,"temp":110}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t04.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t04",
+      "name_zh": "共轭二烯烃（1,3-丁二烯）1,2-加成与 1,4-加成及顺丁橡胶加聚方程式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k3"
+      ],
+      "misconception_codes": [
+        "hc_add_vs_sub_mech_err",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"elim_add","step":1,"temp":130}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t04.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t04",
+      "name_zh": "乙炔实验室制备（饱和食盐水控速、$\\text{CuSO}_4$ 除 $\\text{H}_2\\text{S}/\\text{PH}_3$）与直线形共线加成",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t04.s1",
+        "h_chem.u09.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k3"
+      ],
+      "misconception_codes": [
+        "hc_exp_gas_purify_order",
+        "hc_ch4_planar_isomer_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"elim_add","step":2,"temp":150}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t04.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t04",
+      "name_zh": "烃类完全燃烧耗氧量与体积变化（温度 $>100^\\circ\\text{C}$ vs 常温）定量规律",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t04.s1",
+        "h_chem.u02.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k3"
+      ],
+      "misconception_codes": [
+        "hc_stp_224_non_gas",
+        "hc_limiting_reagent_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_limiting_reagent"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"sn2_sn1","step":3,"temp":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t05.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t05",
+      "name_zh": "苯分子平面正六边形离域大 $\\pi$ 键特征（易取代难加成、不使溴水/$\\text{KMnO}_4$ 褪色）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u09.t06.s1",
+        "h_chem.u11.t04.s1"
+      ],
+      "soft_reference_ids": [
+        "h_chem.u09.t06.s2"
+      ],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k3"
+      ],
+      "misconception_codes": [
+        "hc_add_vs_sub_mech_err",
+        "hc_ch4_planar_isomer_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"elim_add","step":4,"temp":50}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t05.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t05",
+      "name_zh": "苯的溴代（液溴+$\\text{FeBr}_3$，非溴水）、硝化（浓硫酸浓硝酸 $50\\text{–}60^\\circ\\text{C}$ 水浴）与催化加氢",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k3"
+      ],
+      "misconception_codes": [
+        "hc_add_vs_sub_mech_err",
+        "hc_exp_gas_purify_order"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"sn2_sn1","step":1,"temp":70}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t05.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t05",
+      "name_zh": "苯的同系物侧链氧化（直接连苯环碳有 $\\alpha\\text{-H}$ 才氧化为 $-\\text{COOH}$）与邻对位/间位定位初识",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k3"
+      ],
+      "misconception_codes": [
+        "hc_add_vs_sub_mech_err",
+        "hc_oxidant_reductant_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"sn2_sn1","step":2,"temp":90}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t06.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t06",
+      "name_zh": "卤代烃极性 $\\text{C-X}$ 键性质与 $\\text{NaOH}$ 水溶液加热水解（取代得醇） 方程式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_haloalkane_sub_elim_swap",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"sn2_sn1","step":3,"temp":110}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t06.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t06",
+      "name_zh": "卤代烃 $\\text{NaOH}$ 醇溶液加热消去（得烯烃） 条件（必须有邻碳 $\\beta\\text{-H}$）与双条件辨析",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_haloalkane_sub_elim_swap",
+        "hc_add_vs_sub_mech_err",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"elim_add","step":4,"temp":130}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t06.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t06",
+      "name_zh": "卤代烃中卤素原子检验规范（先 $\\text{NaOH}$ 水解→再加过量稀 $\\text{HNO}_3$ 酸化→最后加 $\\text{AgNO}_3$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_organic_func_interfere",
+        "hc_haloalkane_sub_elim_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"sn2_sn1","step":2,"temp":150}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t06.s4",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t06",
+      "name_zh": "卤代烃消去实验除乙醇干扰（先水洗除挥发乙醇再通酸性 $\\text{KMnO}_4$）及多卤代烃合成烯炔",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t06.s2",
+        "h_chem.u11.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_haloalkane_sub_elim_swap",
+        "hc_organic_func_interfere"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"elim_add","step":2,"temp":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t07.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t07",
+      "name_zh": "醇的氢键沸点规律、与 $\\text{Na}$ 置换断 $\\text{O-H}$ 键及与 $\\text{HX}$ 取代规律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u05.t07.s1",
+        "h_chem.u09.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k4"
+      ],
+      "misconception_codes": [
+        "hc_ethanol_ester_bond_err",
+        "hc_intramol_hbond_bp_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"sn2_sn1","step":3,"temp":50}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t07.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t07",
+      "name_zh": "醇催化氧化规律（伯醇 $2\\alpha\\text{-H}\\to$ 醛、仲醇 $1\\alpha\\text{-H}\\to$ 酮、叔醇 $0\\alpha\\text{-H}$ 不氧化）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t07.s1",
+        "h_chem.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k4"
+      ],
+      "misconception_codes": [
+        "hc_alcohol_ox_alpha_h_err",
+        "hc_ethanol_ester_bond_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"sn2_sn1","step":4,"temp":70}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t07.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t07",
+      "name_zh": "乙醇浓硫酸 $170^\\circ\\text{C}$ 消去制乙烯（防 $\\text{SO}_2$ 干扰用 $\\text{NaOH}$ 洗气）vs $140^\\circ\\text{C}$ 成醚",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t07.s2",
+        "h_chem.u11.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_chem.m8.k4"
+      ],
+      "misconception_codes": [
+        "hc_alcohol_ox_alpha_h_err",
+        "hc_exp_gas_purify_order"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {"mode":"elim_add","step":1,"temp":90}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t08.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t08",
+      "name_zh": "苯酚羟基直接连苯环结构、微溶常温浑浊/$>65^\\circ\\text{C}$ 互溶及酒精洗沾肤规范",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t05.s1",
+        "h_chem.u11.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_phenol_co2_product_err",
+        "hc_organic_func_interfere"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"func_stoich","preset":"phenol_ester","title_zh":"苯酚羟基直接连苯环结构、微溶常温浑浊/＞65°C 互溶及酒精洗沾肤规范"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t08.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t08",
+      "name_zh": "苯酚弱酸性排序（$\\text{H}_2\\text{CO}_3>\\text{PhOH}>\\text{HCO}_3^-$）：与 $\\text{NaOH}/\\text{Na}_2\\text{CO}_3$ 反应、不与 $\\text{NaHCO}_3$ 及通 $\\text{CO}_2$ 必得 $\\text{NaHCO}_3$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t08.s1",
+        "h_chem.u07.t01.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_phenol_co2_product_err",
+        "hc_weak_elec_dilute_ka"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"isomer_nmr","preset":"phenol_ester","title_zh":"苯酚弱酸性排序（H₂CO₃＞PhOH＞HCO₃⁻）：与 NaOH/Na₂CO₃ 反应、不与 NaHCO₃ 及通 CO₂ 必得 NaHCO₃"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t08.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t08",
+      "name_zh": "苯酚与浓溴水邻对位三取代生成白色 2,4,6-三溴苯酚沉淀、$\\text{FeCl}_3$ 显紫色与苯环/羟基相互影响",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 11,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_phenol_co2_product_err",
+        "hc_add_vs_sub_mech_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"retrosynth","preset":"phenol_ester","title_zh":"苯酚与浓溴水邻对位三取代生成白色 2,4,6-三溴苯酚沉淀、FeCl₃ 显紫色与苯环/羟基相互影响"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t09.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t09",
+      "name_zh": "多官能团分子最多/一定共面与共线原子数判定（乙烯6平面/苯12平面/乙炔4直线+单键旋转）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t04.s3",
+        "h_chem.u11.t05.s1",
+        "h_chem.u09.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_organic_coplanar_err",
+        "hc_chiral_cis_trans_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"func_stoich","preset":"cinnamaldehyde","title_zh":"多官能团分子最多/一定共面与共线原子数判定（乙烯6平面/苯12平面/乙炔4直线+单键旋转）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t09.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t09",
+      "name_zh": "复杂药物/天然产物分子与足量 $\\text{H}_2$（不含羧基酯基）、$\\text{Br}_2$（加成+酚邻对位取代）定量计量",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t08.s3",
+        "h_chem.u11.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_add_vs_sub_mech_err",
+        "hc_phenol_co2_product_err",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"func_stoich","preset":"phenol_ester","title_zh":"复杂药物/天然产物分子与足量 H₂（不含羧基酯基）、Br₂（加成+酚邻对位取代）定量计量"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t09.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t09",
+      "name_zh": "复杂分子与 $\\text{Na}/\\text{NaOH}/\\text{Na}_2\\text{CO}_3/\\text{NaHCO}_3$ 分级计量对比与性质综合辨析",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_phenol_co2_product_err",
+        "hc_organic_valence_over"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"isomer_nmr","preset":"cinnamaldehyde","title_zh":"复杂分子与 Na/NaOH/Na₂CO₃/NaHCO₃ 分级计量对比与性质综合辨析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t10.s1",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t10",
+      "name_zh": "分子式相同之芳香醇、酚、芳香醚同分异构体分类识别与化学鉴别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t08.s2",
+        "h_chem.u11.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_organic_isomer_count",
+        "hc_phenol_co2_product_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"isomer_nmr","preset":"phenol_ester","title_zh":"分子式相同之芳香醇、酚、芳香醚同分异构体分类识别与化学鉴别"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t10.s2",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t10",
+      "name_zh": "利用“烯烃$\\leftrightarrow$卤代烃$\\leftrightarrow$醇”三角互转完成官能团移位与二卤/二元醇引入",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t06.s2",
+        "h_chem.u11.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_haloalkane_sub_elim_swap",
+        "hc_alcohol_ox_alpha_h_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_organic_stoich_isomer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde","title_zh":"利用“烯烃≤ftrightarrow卤代烃≤ftrightarrow醇”三角互转完成官能团移位与二卤/二元醇引入"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_chem.u11.t10.s3",
+      "subject_id": "h_chem",
+      "unit_id": "h_chem.u11",
+      "topic_id": "h_chem.u11.t10",
+      "name_zh": "含酚羟基与醇羟基共存分子的选择性反应调控与除杂分离方案",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_chem.u11.t10.s2",
+        "h_chem.u11.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hc_phenol_co2_product_err",
+        "hc_organic_func_interfere"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_experiment_process_logic"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {"mode":"retrosynth","preset":"phenol_ester","title_zh":"含酚羟基与醇羟基共存分子的选择性反应调控与除杂分离方案"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+.surface {
+  container: chat-composer / inline-size;
+  /* The folding tray tucks under this edge in both layouts. Its menus
+     render in a portal so they can still open above the input. */
+  z-index: 1;
+}
+
+/* The actions drop below the context only when the two don't fit side by
+   side. A width breakpoint split them on every narrow surface — a side
+   panel's composer showed a mode chip on one row and a lone send button on
+   the next, with room for both. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.context {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  /* The retrieval-scope control answers "how much room do I have?" from the
+     row it sits in, not from the window: this composer also renders inside the
+     reading workspace's narrower column. */
+  container-type: inline-size;
+  container-name: composer-context;
+}
+
+.context > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  flex: 0 0 auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* Keep reference controls in a horizontal row when reasoning controls make
+   the two groups too wide. Never squeeze the reference group into a column. */
+@container chat-composer (max-width: 520px) {
+  .context {
+    flex-basis: 100%;
+  }
+
+  .actions {
+    margin-top: 2px;
+  }
+}
+
+/* Animated selector names must not displace the microphone or send button. */
+.toolbar [data-toolbar-label] {
+  display: none;
+}
+
+@container chat-composer (min-width: 600px) {
+  .toolbar [data-toolbar-label] {
+    display: inline-flex;
+    max-width: 140px;
+  }
+
+  .toolbar [data-toolbar-label] > span {
+    min-width: 0;
+    flex-shrink: 1;
+    white-space: nowrap;
+  }
+
+  .toolbar [data-toolbar-label] > span > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

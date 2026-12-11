@@ -1,0 +1,21 @@
+[
+  {
+    "id": "A03",
+    "section": "2.1",
+    "page": 92,
+    "problem": "10",
+    "session_id": "unified_1793105896229_4359217c",
+    "elapsed_s": 55.2,
+    "attempts": 1,
+    "exit_code": 0,
+    "keyword_ok": true,
+    "keyword_hit": [
+      "2+6x",
+      "6x"
+    ],
+    "page_ok": true,
+    "passed": true,
+    "answer": "已定位：PDF 第 105 页顶部印面标号为 **92**，页面标题即为 2.1 EXERCISES，第 10 题就在这一页。\n\n## 页码\n\n**印刷页码：第 92 页**（§2.1 The Derivative of a Function，2.1 EXERCISES 第 10 题）。\n\n顺带说明定位方式，方便你以后自己翻书：这本书 PDF 页码比印面页码大 13（例如 PDF 第 92 页印着 79，PDF 第 105 页印着 92）。所以 §2.1 从印面 87 起，其习题页印面 92–93 对应 PDF 第 105–106 页。\n\n## 原题复述\n\n原文（第 10 题）：\n\n> **10** Find $\\Delta y/\\Delta x$ and $dy/dx$ for $y(x) = 1 + 2x + 3x^2$.\n\n中文即：对 $y(x)=1+2x+3x^2$，先求差商 $\\Delta y/\\Delta x$，再求导数 $dy/dx$。\n\n（第 9 题是它的铺垫：对 $y=x+x^2$ 做同样的事；第 10 题只是加了一个常数项和一个 $3x^2$ 项，用来检验你是否理解\"常数项不影响斜率\"，以及\"系数会保留下来\"。）\n\n## 解答\n\n**第一步：算出 $\\Delta y$。** 把 $x$ 换成 $x+\\Delta x$：\n\n$$y(x+\\Delta x)=1+2(x+\\Delta x)+3(x+\\Delta x)^2$$\n\n展开平方项：\n\n$$=1+2x+2\\Delta x+3\\bigl(x^2+2x\\Delta x+(\\Delta x)^2\\bigr)$$\n\n$$=1+2x+2\\Delta x+3x^2+6x\\Delta x+3(\\Delta x)^2$$\n\n减去 $y(x)=1+2x+3x^2$，常数项 $1$、一次项 $2x$、二次项 $3x^2$ 全部抵消：\n\n$$\\Delta y = 2\\Delta x+6x\\Delta x+3(\\Delta x)^2$$\n\n**第二步：除以 $\\Delta x$ 得差商。**\n\n$$\\frac{\\Delta y}{\\Delta x}=\\frac{2\\Delta x+6x\\Delta x+3(\\Delta x)^2}{\\Delta x}=2+6x+3\\Delta x$$\n\n注意这一步能约掉，前提是 $\\Delta x\\neq 0$——差商本来就是在两点之间算的割线斜率。\n\n**第三步：取极限得导数。**\n\n$$\\frac{dy}{dx}=\\lim_{\\Delta x\\to 0}\\left(2+6x+3\\Delta x\\right)=2+6x$$\n\n最后一项 $3\\Delta x\\to 0$ 消失，只剩下与 $\\Delta x$ 无关的部分。\n\n**答案**\n\n$$\\boxed{\\ \\frac{\\Delta y}{\\Delta x}=2+6x+3\\Delta x,\\qquad \\frac{dy}{dx}=2+6x\\ }$$\n\n**用求导法则验算**（逐项求导）：$\\dfrac{d}{dx}(1)=0$，$\\dfrac{d}{dx}(2x)=2$，$\\dfrac{d}{dx}(3x^2)=3\\cdot 2x=6x$，相加即 $2+6x$，一致。\n\n**数值抽查**：取 $x=2,\\ \\Delta x=0.01$。差商公式给出 $2+12+0.03=14.03$；直接算 $y(2.01)=1+4.02+3(2.01)^2=17.1403$，$y(2)=17$，故 $\\Delta y/\\Delta x=0.1403/0.01=14.03$，与 $dy/dx=14$ 只差 $0.03$。\n\n## 两点值得留意的地方\n\n1. **$3\\Delta x$ 就是误差项的精确形式。** 对二次函数，差商里 $\\Delta x$ 只以一次方出现，没有 $(\\Delta x)^2$ 之类的残留。所以\"差商减导数\"恰好等于 $3\\Delta x$，且与 $x$ 无关。这类函数（多项式里次数最高的那一项是二次）的割线斜率随 $\\Delta x$ 线性收敛到切线斜率；换成 $1/x$ 或 $\\sqrt{x}$ 就不会这么干净了。\n\n2. **常数项 $1$ 完全消失，系数 $3$ 保留。** 竖直平移图形不改变任何一点的斜率，所以常数项对 $\\Delta y$ 没有贡献；而 $3x^2$ 的\"陡峭程度\"由系数决定，求导后系数 $3$ 与指数 $2$ 相乘变成 $6x$。这正是 §2.2（印面 94 页起，Powers and Polynomials）要系统化的幂法则。",
+    "stderr": ""
+  }
+]

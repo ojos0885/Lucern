@@ -1,0 +1,1654 @@
+{
+  "unit_id": "u_calc.u05",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_calc.u05.t01.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t01",
+      "name_zh": "黎曼和定义（分割/取点/求和/取极限）与代数面积几何意义",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u01.t06.s2",
+        "u_calc.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_riemann_sum_dx_range",
+        "uc_defint_signed_area_mix",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_riemann_mvt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_riemann_rev_3d_v1",
+        "default_params": {"mode":"riemann","n":8,"rule":"mid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t01.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t01",
+      "name_zh": "和式极限 $\\lim_{n\\to\\infty}\\frac{b-a}{n}\\sum f(x_i)$ 精准还原定积分并求值",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t01.s1",
+        "h_math.u12.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_calc.u05.t01.s2",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u12.t08.s2",
+          "legacy_v1_hint": "h_math.m6.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "数列裂项相消与常见幂和公式"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k1"
+      ],
+      "misconception_codes": [
+        "uc_riemann_sum_dx_range",
+        "coefficient_dropped",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_riemann_mvt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_riemann_rev_3d_v1",
+        "default_params": {"mode":"riemann","n":15,"rule":"mid"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t01.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t01",
+      "name_zh": "可积必要条件（有界）与三类充分条件（连续/有限间断/单调）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t01.s1",
+        "u_calc.u01.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_mvt_cont_miss",
+        "uc_discontinuity_type_err",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_riemann_mvt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_riemann_rev_3d_v1",
+        "default_params": {"mode":"riemann","n":12,"rule":"right"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t01.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t01",
+      "name_zh": "含放缩先夹逼后转定积分定义求复杂和式极限",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t01.s2",
+        "u_calc.u01.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_riemann_sum_dx_range",
+        "uc_squeeze_mono_bound_miss",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_riemann_mvt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_riemann_rev_3d_v1",
+        "default_params": {"mode":"riemann","n":6,"rule":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t02.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t02",
+      "name_zh": "定积分上下限反号、线性性、区间可加性与绝对值拆分",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_signed_area_mix",
+        "integral_bounds_not_updated",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_riemann_mvt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_riemann_rev_3d_v1",
+        "default_params": {"mode":"riemann","n":8,"rule":"right"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t02.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t02",
+      "name_zh": "保号性、比较定理与 $\\lvert\\int_a^b f\\rvert\\le\\int_a^b\\lvert f\\rvert$ 估值比较大小",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k1"
+      ],
+      "misconception_codes": [
+        "uc_defint_signed_area_mix",
+        "uc_defint_mvt_cont_miss",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_riemann_mvt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_riemann_rev_3d_v1",
+        "default_params": {"mode":"riemann","n":15,"rule":"right"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t02.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t02",
+      "name_zh": "定积分仅与被积函数和上下限有关（哑变量替换）辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_signed_area_mix",
+        "uc_var_upper_int_chain",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_riemann_mvt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_riemann_rev_3d_v1",
+        "default_params": {"mode":"riemann","n":12,"rule":"left"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t03.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t03",
+      "name_zh": "积分第一中值定理与推广加权中值（$g(x)$ 不变号前提）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t02.s2",
+        "u_calc.u01.t14.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_mvt_cont_miss",
+        "uc_ivt_rolle_endpt_miss",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_riemann_mvt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":2.0,"dx":0.4,"c":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t03.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t03",
+      "name_zh": "运用积分中值定理求含定积分的极限与区间平均值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k1"
+      ],
+      "misconception_codes": [
+        "uc_defint_mvt_cont_miss",
+        "uc_limit_arith_exist_req",
+        "uc_ineq_mono_endpt_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_limit_exact"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.5,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t03.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t03",
+      "name_zh": "柯西-施瓦茨积分不等式与放缩证明积分界",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t03.s1",
+        "u_calc.u03.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_mvt_cont_miss",
+        "uc_ineq_mono_endpt_sign",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_riemann_mvt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":2.5,"dx":0.4,"c":-0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t04.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t04",
+      "name_zh": "原函数存在定理（变上限积分连续性与可导性、间断被积点分析）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t03.s1",
+        "u_calc.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_var_upper_int_chain",
+        "uc_discontinuity_type_err",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_leibniz_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"family","x":1.6,"c":0.0,"dx":0.51}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t04.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t04",
+      "name_zh": "变上下限积分求导 $\\frac{d}{dx}\\int_{h(x)}^{g(x)}f(t)dt=f(g)g'-f(h)h'$ 标准链式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t04.s1",
+        "u_calc.u02.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k3"
+      ],
+      "misconception_codes": [
+        "uc_var_upper_int_chain",
+        "chain_rule_missing_inner",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_leibniz_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.2,"c":0.5,"dx":0.42}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t04.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t04",
+      "name_zh": "变上限积分与洛必达法则联用求 $0/0$ 型定积分极限",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t04.s2",
+        "u_calc.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_var_upper_int_chain",
+        "uc_lhopital_not_indet",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_leibniz_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.5,"dx":0.37}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t04.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t04",
+      "name_zh": "变上限积分确定隐函数的极值/凹凸性与阶数比较",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t04.s2",
+        "u_calc.u03.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_var_upper_int_chain",
+        "uc_inflection_f2_zero_only",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_leibniz_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.55,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t05.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t05",
+      "name_zh": "牛顿-莱布尼茨公式 $\\int_a^b f(x)dx=F(b)-F(a)$ 及连续前提核验",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t04.s1",
+        "u_calc.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_improper_sing_missed",
+        "uc_defint_signed_area_mix",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_bounds"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":1.0,"dx":0.42}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t05.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t05",
+      "name_zh": "被积函数含外变量 $x$（如 $\\int_0^x (x-t)f(t)dt$ 或 $f(x-t)$）先拆提/换元再求导",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k3"
+      ],
+      "misconception_codes": [
+        "uc_var_upper_int_chain",
+        "integral_bounds_not_updated",
+        "chain_rule_missing_inner"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_leibniz_integral"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":0.3,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t05.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t05",
+      "name_zh": "分段/绝对值函数在有限区间上拆分定积分计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t05.s1",
+        "u_calc.u05.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_signed_area_mix",
+        "uc_improper_sing_missed",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_bounds"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.25,"dx":0.4,"c":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t06.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t06",
+      "name_zh": "定积分换元公式及换元同步改限 $u(a)\\to u(b)$（无需回代）原理",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t05.s1",
+        "u_calc.u04.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "integral_bounds_not_updated",
+        "uc_defint_subst_non_mono",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_bounds"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":1.6,"c":0.0,"dx":0.19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t06.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t06",
+      "name_zh": "凑微与三角/根式定积分换元同步更新上下限标准计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t06.s1",
+        "u_calc.u04.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k2"
+      ],
+      "misconception_codes": [
+        "integral_bounds_not_updated",
+        "coefficient_dropped",
+        "uc_subst_sqrt_quad_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_bounds"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":1.6,"c":0.5,"dx":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t06.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t06",
+      "name_zh": "破除非单调换元陷阱（对称区间用 $u=x^2$ 致上下限归零）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_subst_non_mono",
+        "integral_bounds_not_updated",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_bounds"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":2.0,"dx":0.4,"c":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t06.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t06",
+      "name_zh": "抽象定积分恒等式换元证明（如 $\\int_0^{\\pi/2} f(\\sin x)dx=\\int_0^{\\pi/2} f(\\cos x)dx$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "integral_bounds_not_updated",
+        "uc_defint_sym_wallis_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_symmetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":0.35,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t07.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t07",
+      "name_zh": "定积分分部积分 $[uv]_a^b-\\int_a^b v\\,du$ 边界项直接代值计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t05.s1",
+        "u_calc.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ibp_sign_or_uv_swap",
+        "integral_bounds_not_updated",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ibp_identity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":1.6,"c":0.5,"dx":0.28}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t07.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t07",
+      "name_zh": "含抽象导数 $f'(x)/f''(x)$ 的定积分分部降阶化简",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k2"
+      ],
+      "misconception_codes": [
+        "uc_ibp_sign_or_uv_swap",
+        "coefficient_dropped",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ibp_identity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":0.4,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t07.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t07",
+      "name_zh": "由分部积分导出积分型泰勒余项与数列递推式 $I_n$",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t07.s2",
+        "u_calc.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_ibp_sign_or_uv_swap",
+        "uc_taylor_remainder_order",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_ibp_identity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"subst","x":0.2,"dx":0.4,"c":-0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t08.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t08",
+      "name_zh": "对称区间 $[-a,a]$ 奇零偶倍前提核验与拆分偶部奇部",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_sym_wallis_err",
+        "uc_defint_signed_area_mix",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_symmetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.5,"dx":0.19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t08.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t08",
+      "name_zh": "区间再现公式 $\\int_a^b f(x)dx=\\frac{1}{2}\\int_a^b[f(x)+f(a+b-x)]dx$ 消去难题因子",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t08.s1",
+        "u_calc.u05.t06.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k4"
+      ],
+      "misconception_codes": [
+        "uc_defint_sym_wallis_err",
+        "integral_bounds_not_updated",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_symmetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.2,"c":0.5,"dx":0.46}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t08.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t08",
+      "name_zh": "周期函数任意长度 $T$ 区间定积分平移不变性",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_sym_wallis_err",
+        "integral_bounds_not_updated",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_symmetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.6,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t08.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t08",
+      "name_zh": "$\\int_0^\\pi x f(\\sin x)dx = \\frac{\\pi}{2}\\int_0^\\pi f(\\sin x)dx$ 脱去 $x$ 因子技巧",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_sym_wallis_err",
+        "coefficient_dropped",
+        "integral_bounds_not_updated"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_symmetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.3,"dx":0.4,"c":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t09.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t09",
+      "name_zh": "华里士点火公式 $\\int_0^{\\pi/2}\\sin^n x\\,dx$ 奇偶系数规律速记（偶乘 $\\pi/2$）",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_sym_wallis_err",
+        "coefficient_dropped",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_symmetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.2,"dx":0.4,"c":0.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t09.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t09",
+      "name_zh": "扩展区间 $[0,\\pi],[0,2\\pi]$ 及乘积 $\\sin^m x\\cos^n x$ 化归点火公式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t09.s1",
+        "u_calc.u05.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k4"
+      ],
+      "misconception_codes": [
+        "uc_defint_sym_wallis_err",
+        "uc_defint_signed_area_mix",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_symmetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.65,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t09.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t09",
+      "name_zh": "三角代换联用华里士公式秒算圆弧/根式定积分",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t09.s2",
+        "u_calc.u05.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_defint_sym_wallis_err",
+        "integral_bounds_not_updated",
+        "trig_function_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_defint_bounds"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.35,"dx":0.4,"c":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t10.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t10",
+      "name_zh": "无穷限反常积分定义与双侧 $\\int_{-\\infty}^{+\\infty}$ 独立收敛（非柯西主值）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t05.s1",
+        "u_calc.u01.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_improper_cauchy_pv_mix",
+        "uc_improper_sing_missed",
+        "uc_one_sided_lim_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_interior_singularity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.0,"dx":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t10.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t10",
+      "name_zh": "单侧无穷限与端点瑕积分极限求值标准步骤",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_improper_sing_missed",
+        "uc_limit_arith_exist_req",
+        "uc_one_sided_lim_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_interior_singularity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.6,"c":0.5,"dx":0.51}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t10.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t10",
+      "name_zh": "区间内部无界瑕点扫描拆分 $\\int_a^c+\\int_c^b$（彻底杜绝伪有限值）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k5"
+      ],
+      "misconception_codes": [
+        "uc_improper_sing_missed",
+        "uc_improper_cauchy_pv_mix",
+        "uc_one_sided_lim_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_interior_singularity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.2,"c":0.5,"dx":0.33}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t10.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t10",
+      "name_zh": "混合型反常积分（同时含无穷限与瑕点）拆点逐段判敛",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_improper_sing_missed",
+        "uc_improper_p_test_swap",
+        "uc_one_sided_lim_sign"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_interior_singularity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.7,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t11.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t11",
+      "name_zh": "两类 $p$-积分标尺对照（无穷限 $p>1$ 收 vs 瑕积分 $p<1$ 收）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_improper_p_test_swap",
+        "uc_improper_sing_missed",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_interior_singularity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":1.2,"c":0.0,"dx":0.37}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t11.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t11",
+      "name_zh": "比较审敛法与极限等价阶数判别含参反常积分收敛范围",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t11.s1",
+        "u_calc.u01.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "u_calc.m6.k5"
+      ],
+      "misconception_codes": [
+        "uc_improper_p_test_swap",
+        "uc_infinitesimal_order_swap",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_interior_singularity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.75,"dx":0.4,"c":0.5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u05.t11.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u05",
+      "topic_id": "u_calc.u05.t11",
+      "name_zh": "$\\Gamma(\\alpha)=\\int_0^{+\\infty}x^{\\alpha-1}e^{-x}dx$ 递推性质与概率积分应用",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 1,
+      "hs_term": null,
+      "global_semester_order": 1,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u05.t11.s2",
+        "u_calc.u05.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_improper_p_test_swap",
+        "coefficient_dropped",
+        "uc_limit_arith_exist_req"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_interior_singularity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_antideriv_ftc_area_v1",
+        "default_params": {"mode":"ftc","x":0.4,"dx":0.4,"c":0.24}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

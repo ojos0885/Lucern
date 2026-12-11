@@ -1,0 +1,135 @@
+/* Interactive Learning Lab 2.0 warm-paper layout, 44px touch targets & narrow-rail queries (ADR-LAB-2.0). */
+
+.dt-lab-stage {
+  container-type: inline-size;
+  container-name: lab-stage;
+}
+
+/* Override warm-paper.css [data-level="1"] header spacing/divider on the compact Lab workbench */
+.theme-light .dt-lab-page .dt-page-header[data-level="1"],
+.dark .dt-lab-page .dt-page-header[data-level="1"],
+.dt-lab-page .dt-page-header[data-level="1"] {
+  margin-block-end: 0.625rem;
+  padding-block-end: 0;
+  border-block-end: none;
+  gap: 0.25rem;
+}
+
+.dt-lab-plot-box {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  min-height: 260px;
+}
+
+/* Bulletproof numeric input centering across Windows 100%/125%/150%/200% DPI */
+.dt-lab-num-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  height: 34px;
+  padding: 0 10px;
+  line-height: 32px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.dt-lab-num-input::-webkit-outer-spin-button,
+.dt-lab-num-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+@container lab-stage (max-width: 420px) {
+  .dt-lab-plot-box {
+    aspect-ratio: 4 / 3;
+    min-height: 220px;
+  }
+
+  .dt-lab-controls-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 44px accessible touch target with crisp 4px warm-paper visual track */
+.dt-lab-slider-wrap {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  width: 100%;
+}
+
+.dt-lab-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+
+.dt-lab-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--border);
+}
+
+.dt-lab-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 2px solid var(--card);
+}
+
+.dt-lab-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--border);
+}
+
+.dt-lab-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 2px solid var(--card);
+}
+
+.dt-lab-slider:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (pointer: coarse) {
+  .dt-lab-slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+    margin-top: -9px;
+  }
+
+  .dt-lab-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (forced-colors: active) {
+  .dt-lab-slider::-webkit-slider-runnable-track,
+  .dt-lab-slider::-moz-range-track {
+    background: GrayText;
+  }
+
+  .dt-lab-slider::-webkit-slider-thumb,
+  .dt-lab-slider::-moz-range-thumb {
+    background: Highlight;
+    border-color: Canvas;
+  }
+
+  .dt-lab-slider:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

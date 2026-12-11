@@ -1,0 +1,6 @@
+.root { min-inline-size:0; color:var(--foreground-secondary); font-size:var(--dt-text-body-sm); padding-inline:var(--dt-space-sm); }
+.row { display:flex; align-items:center; gap:var(--dt-space-sm); min-block-size:44px; }
+.retry:hover { background:var(--muted); color:var(--foreground); }
+.retry:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+.notice { min-inline-size:0; line-height:1.6; overflow-wrap:anywhere; }
+.retry { min-block-size:44px; flex-shrink:0; padding-inline:var(--dt-space-sm); border-radius:var(--dt-radius-md); text-decoration:underline; text-underline-offset:3px; }

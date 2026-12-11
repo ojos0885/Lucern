@@ -1,0 +1,1180 @@
+{
+  "unit_id": "h_math.u10",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_math.u10.t01.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t01",
+      "name_zh": "倾斜角 $[0,\\pi)$ 范围、$k=\\tan\\alpha$ 对应及 $\\alpha=\\frac{\\pi}{2}$ 斜率不存在本质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u04.t05.s1",
+        "j_math.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u10.t01.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u10.t03.s1",
+          "legacy_v1_hint": "j_math.m3.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "一次函数图像与斜率截距几何意义"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_inclination_slope_mono_break",
+        "hm_tan_asymp_domain_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":15,"d":0.4,"r":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t01.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t01",
+      "name_zh": "两点斜率公式 $k=\\frac{y_2-y_1}{x_2-x_1}\\ (x_1\\neq x_2)$ 与三点共线斜率判定",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m8.k1"
+      ],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_vec_collinear_coord_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":28,"d":0.7,"r":1.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t01.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t01",
+      "name_zh": "过定点直线与线段 $AB$ 相交求斜率/倾斜角范围（防跨 $90^\\circ$ 区间错连）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_inclination_slope_mono_break",
+        "hm_line_slope_undef",
+        "hm_monotone_interval_union"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":41,"d":1.0,"r":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t02.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t02",
+      "name_zh": "平行 ($A_1B_2-A_2B_1=0$ 且不重合) 与垂直 ($A_1A_2+B_1B_2=0$) 全覆盖充要判据",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t01.s1",
+        "h_math.u05.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_vec_collinear_coord_err",
+        "converse_confusion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":54,"d":1.3,"r":1.8},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u10.t02.line_para_perp"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t02.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t02",
+      "name_zh": "含参两直线平行（必代回剔除重合！）与垂直（勿漏 $k=0\\perp\\text{竖直线}$）求参",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m8.k2"
+      ],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_vec_collinear_coord_err",
+        "hm_empty_set_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":67,"d":1.6,"r":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t02.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t02",
+      "name_zh": "用直线方向向量与法向量统一解释平行/垂直条件并解三角形高/中垂线方程",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_vec_collinear_coord_err",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":80,"d":1.9,"r":2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t03.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t03",
+      "name_zh": "点斜式/斜截式/两点式/截距式适用限制对比及一般式唯一普适性",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_line_intercept_zero_miss",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":93,"d":2.2,"r":2.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t03.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t03",
+      "name_zh": "依给定条件规范书写直线方程（强制单独检验斜率不存在 $x=x_0$ 分支）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m8.k1"
+      ],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_line_intercept_zero_miss",
+        "hm_inclination_slope_mono_break"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":106,"d":2.5,"r":2.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t03.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t03",
+      "name_zh": "“横纵截距相等/互为相反数”必分过原点（$a=b=0$）与不过原点两支求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m8.k1"
+      ],
+      "misconception_codes": [
+        "hm_line_intercept_zero_miss",
+        "hm_line_slope_undef",
+        "hm_abs_neg_branch_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":119,"d":2.8,"r":2.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t03.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t03",
+      "name_zh": "含参直线系恒过定点求解及直线与坐标轴围成三角形面积最值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t03.s3",
+        "h_math.u01.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_intercept_zero_miss",
+        "hm_am_gm_eq_unverified",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":132,"d":3.1,"r":3.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u10.t03.line_pencil_fixed"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t04.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t04",
+      "name_zh": "交点方程组解的个数对应位置关系与平行线距离“先统 $A,B$ 系数”铁律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_parallel_lines_dist_coef",
+        "hm_abs_neg_branch_drop",
+        "hm_line_slope_undef"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":145,"d":3.4,"r":3.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t04.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t04",
+      "name_zh": "点到直线距离 $d=\\frac{\\lvert Ax_0+By_0+C\\rvert}{\\sqrt{A^2+B^2}}$ 与两平行线间距离标准计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t04.s1",
+        "h_math.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m8.k2"
+      ],
+      "misconception_codes": [
+        "hm_parallel_lines_dist_coef",
+        "hm_abs_neg_branch_drop",
+        "hm_line_slope_undef"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":158,"d":3.7,"r":3.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u10.t04.point_line_dist"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t04.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t04",
+      "name_zh": "点关于直线对称（垂直+中点在轴上双方程）与直线关于点/直线对称（将军饮马）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_parallel_lines_dist_coef",
+        "hm_vec_collinear_coord_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"slope_angle","alpha":16,"d":4.0,"r":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t05.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t05",
+      "name_zh": "圆标准式与一般式互化及二元二次方程表圆的充要判别 $D^2+E^2-4F>0$",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t04.s2",
+        "j_math.u12.t04.s2",
+        "j_math.u12.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_math.u10.t05.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u12.t04.s2",
+          "legacy_v1_hint": "j_math.m6.k3, j_math.m6.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "垂径定理、圆周角关系与直线和圆相切判定"
+        },
+        {
+          "source_kc_id": "h_math.u10.t05.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u12.t07.s2",
+          "legacy_v1_hint": "j_math.m6.k3, j_math.m6.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "垂径定理、圆周角关系与直线和圆相切判定"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_circle_general_cond_miss",
+        "hm_ineq_endpt_eq_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_conic_geom_props"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":29,"d":4.3,"r":1.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u10.t05.circle_general_cond"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t05.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t05",
+      "name_zh": "几何法（弦中垂线交点定圆心）与待定系数法求过三点或与直线相切圆方程",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m8.k3"
+      ],
+      "misconception_codes": [
+        "hm_circle_general_cond_miss",
+        "hm_line_slope_undef",
+        "hm_abs_neg_branch_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_conic_geom_props"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":42,"d":0.4,"r":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t05.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t05",
+      "name_zh": "点与圆位置判定及阿波罗尼斯圆（$\\lvert PA\\rvert /\\lvert PB\\rvert=\\lambda\\neq 1$）轨迹方程推导",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_circle_general_cond_miss",
+        "domain_boundary_omitted",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_conic_geom_props"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":55,"d":0.7,"r":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t06.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t06",
+      "name_zh": "优先用几何法比较圆心距 $d$ 与半径 $r$（优于繁琐代数 $\\Delta$）及定点在圆内必相交",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t05.s1",
+        "h_math.u10.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_circle_general_cond_miss",
+        "hm_line_slope_undef",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_conic_geom_props"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":68,"d":1.0,"r":2.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u10.t06.line_circle_d_r"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t06.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t06",
+      "name_zh": "已知含参直线与圆相交/相切/相离反求参数范围（含半圆限制范围数形判别）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m8.k3"
+      ],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_ineq_endpt_eq_err",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_interval_union_mono"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":81,"d":1.3,"r":2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t06.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t06",
+      "name_zh": "圆上到定直线距离等于给定值 $h$ 的点的个数分类讨论（$\\lvert r-d\\rvert$ 临界）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_abs_neg_branch_drop",
+        "hm_ineq_endpt_eq_err",
+        "hm_circle_general_cond_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":94,"d":1.6,"r":2.4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t07.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t07",
+      "name_zh": "先判点在圆上（唯一切线）还是圆外（必有两条切线，谨防漏竖直切线 $x=x_0$！）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_circle_tangent_ext_one_line",
+        "hm_line_slope_undef",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":107,"d":1.9,"r":2.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t07.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t07",
+      "name_zh": "垂径定理弦长 $L=2\\sqrt{r^2-d^2}$、过圆外点双切线求解与切线长 $\\sqrt{\\lvert PC\\rvert^2-r^2}$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_math.m8.k3"
+      ],
+      "misconception_codes": [
+        "hm_circle_tangent_ext_one_line",
+        "hm_line_slope_undef",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vertical_line"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":120,"d":2.2,"r":2.8},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u10.t07.circle_two_tangents"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t07.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t07",
+      "name_zh": "过圆外一点双切线的切点弦方程推导与张角最大/四边形面积最小计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_circle_tangent_ext_one_line",
+        "hm_circle_general_cond_miss",
+        "hm_am_gm_eq_unverified"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":133,"d":2.5,"r":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t08.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t08",
+      "name_zh": "圆心距 $d$ 与 $\\lvert r_1-r_2\\rvert, r_1+r_2$ 五态对应及公切线条数（4/3/2/1/0）判别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_circle_general_cond_miss",
+        "hm_abs_neg_branch_drop",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_conic_geom_props"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"circle_circle","alpha":146,"d":2.8,"r":3.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t08.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t08",
+      "name_zh": "两圆相交作差得公共弦所在直线方程（必先统一 $x^2,y^2$ 系数为 1）及公共弦长",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t08.s1",
+        "h_math.u10.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_parallel_lines_dist_coef",
+        "hm_circle_general_cond_miss",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_conic_geom_props"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"circle_circle","alpha":159,"d":3.1,"r":3.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u10.t08.two_circles_chord"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t08.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t08",
+      "name_zh": "已知两圆外切/内切（分两支）或公切线条数反求参数与过两圆交点圆系",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_abs_neg_branch_drop",
+        "hm_circle_general_cond_miss",
+        "hm_ineq_endpt_eq_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_abs_branches"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"circle_circle","alpha":17,"d":3.4,"r":1.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t09.s1",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t09",
+      "name_zh": "斜率型 $\\frac{y-b}{x-a}$、截距型 $ax+by$ 与距离平方型 $(x-a)^2+(y-b)^2$ 的几何转化最值",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t07.s2",
+        "h_math.u10.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_circle_tangent_ext_one_line",
+        "hm_inclination_slope_mono_break"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":30,"d":3.7,"r":1.4},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_math.u10.t09.circle_linear_opt"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t09.s2",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t09",
+      "name_zh": "隐圆识别四模型（定长圆、直径圆 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}=0$、定弦定角、阿氏圆）求最值",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t09.s1",
+        "h_math.u10.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_circle_general_cond_miss",
+        "hm_vector_angle_origin",
+        "domain_boundary_omitted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":43,"d":4.0,"r":1.6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t09.s3",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t09",
+      "name_zh": "数学建模：台风圆形警戒区航线安全判定、光线经轴反射与圆相切综合",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t09.s1",
+        "h_math.u10.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_circle_tangent_ext_one_line",
+        "hm_line_slope_undef",
+        "hm_abs_neg_branch_drop"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_domain_guard"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":56,"d":4.3,"r":1.8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_math.u10.t09.s4",
+      "subject_id": "h_math",
+      "unit_id": "h_math.u10",
+      "topic_id": "h_math.u10.t09",
+      "name_zh": "直线截圆最短弦（垂直圆心连线）与动弦端点向量数量积范围综合",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": 3,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_math.u10.t09.s2",
+        "h_math.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hm_line_slope_undef",
+        "hm_vector_angle_origin",
+        "hm_circle_general_cond_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_vec_dot_sign"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "hmath_line_circle_v1",
+        "default_params": {"mode":"line_circle","alpha":69,"d":0.4,"r":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

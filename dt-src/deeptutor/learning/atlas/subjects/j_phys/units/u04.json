@@ -1,0 +1,1511 @@
+{
+  "unit_id": "j_phys.u04",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_phys.u04.t01.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t01",
+      "name_zh": "光源识别、同种均匀介质直线传播条件与真空光速 $c=3\\times 10^8\\text{ m/s}$",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_light_rectilinear_pinhole_err",
+        "jp_si_area_vol_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t01.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t01",
+      "name_zh": "小孔成像特点（倒立实像、形状由物体非小孔决定）与影长/日食月食",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_pinhole_image_shape_err",
+        "jp_light_rectilinear_pinhole_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t01.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t01",
+      "name_zh": "激光测地月距离计算与“先见闪电后闻雷”声光速差问题",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t01.s1",
+        "j_phys.u01.t03.s2",
+        "j_phys.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_echo_roundtrip_half_miss",
+        "jp_speed_unit_unconverted",
+        "jp_light_rectilinear_pinhole_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_avg_velocity"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":32}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t02.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t02",
+      "name_zh": "法线基准定义入射角与反射角（破除光线与镜面夹角误区）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t01.s1",
+        "j_math.u02.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u04.t02.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u02.t05.s2",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "互余角与垂线"
+        }
+      ],
+      "legacy_v1_kc_ids": [
+        "j_phys.m1.k5"
+      ],
+      "misconception_codes": [
+        "jp_light_angle_surface_err",
+        "jp_reflect_causal_order_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t02.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t02",
+      "name_zh": "探究光的反射定律：粗糙纸板显光路、折转验共面、因果顺序与光路可逆",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_reflect_causal_order_err",
+        "jp_light_angle_surface_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t02.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t02",
+      "name_zh": "镜面反射与漫反射均遵循反射定律及迎/背月光走水坑亮暗辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_reflect_causal_order_err",
+        "jp_light_angle_surface_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t02.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t02",
+      "name_zh": "入射角-反射角实验误差（纸板未垂直镜面、量角器零线偏斜）诊断",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_light_angle_surface_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":11,"u":32}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t03.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t03",
+      "name_zh": "已知入射光线与镜面倾角求反射角及入射/反射光线夹角",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_light_angle_surface_err",
+        "jp_reflect_causal_order_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t03.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t03",
+      "name_zh": "确定镜面放置位置与互相垂直双平面镜角反射器光路作图",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_light_angle_surface_err",
+        "jp_reflect_causal_order_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":11,"u":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t03.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t03",
+      "name_zh": "平面镜绕入射点旋转 $\\alpha$ 角时反射光线偏转 $2\\alpha$ 规律应用",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_light_angle_surface_err",
+        "jp_reflect_causal_order_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t04.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t04",
+      "name_zh": "平面镜成像核心规律：等大、正立、等距、垂直连线、虚像（破除远小近大错觉）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t02.s1",
+        "j_math.u06.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u04.t04.s1",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u06.t08.s1",
+          "legacy_v1_hint": "",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "轴对称性质"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_plane_mirror_size_err",
+        "jp_reflect_causal_order_err",
+        "jp_light_angle_surface_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t04.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t04",
+      "name_zh": "探究平面镜成像特点：薄茶色玻璃板防重影、等大蜡烛等效替代、光屏验虚像",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_plane_mirror_size_err",
+        "jp_reflect_causal_order_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":11,"u":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t04.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t04",
+      "name_zh": "对称法画物像、反射光路反推镜中像位置与水面倒影/车窗防眩倾斜原理",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t04.s1",
+        "j_phys.u04.t03.s1"
+      ],
+      "soft_reference_ids": [
+        "j_math.u13.t07.s1"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u04.t04.s3",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u13.t07.s1",
+          "legacy_v1_hint": "j_math.m5.k5",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "相似三角形比例参考"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_plane_mirror_size_err",
+        "jp_light_angle_surface_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t04.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t04",
+      "name_zh": "玻璃板倾斜/移动或物体平移时像的轨迹与视力表镜面距计算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_plane_mirror_size_err",
+        "jp_light_angle_surface_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t05.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t05",
+      "name_zh": "光的折射定性规律：“空气中角大”、垂直入射方向不变与光路可逆",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m1.k6"
+      ],
+      "misconception_codes": [
+        "jp_refract_air_angle_small",
+        "jp_light_angle_surface_err",
+        "jp_reflect_causal_order_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t05.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t05",
+      "name_zh": "折射虚像浅变规律：岸上看鱼偏浅（叉鱼瞄下方）与水下看鸟偏高作图",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_refract_air_angle_small",
+        "jp_light_angle_surface_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":11}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t05.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t05",
+      "name_zh": "三大光学现象（直传/反射/折射）生活诗词实例综合辨析与玻璃砖双折射",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t05.s2",
+        "j_phys.u04.t04.s1",
+        "j_phys.u04.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_pinhole_image_shape_err",
+        "jp_plane_mirror_size_err",
+        "jp_refract_air_angle_small"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":13}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t06.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t06",
+      "name_zh": "三棱镜色散（红光偏折最小、紫光最大）与色光三原色（红绿蓝）",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_color_ir_uv_mix",
+        "jp_refract_air_angle_small"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":14}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t06.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t06",
+      "name_zh": "透明物体透色与不透明物体反射色判别（单色光照白纸/红花）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_color_ir_uv_mix",
+        "jp_reflect_causal_order_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":11,"u":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t06.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t06",
+      "name_zh": "红外线（热效应/遥控/热成像）与紫外线（荧光验钞/杀菌/促钙）应用区分",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_color_ir_uv_mix",
+        "jp_refract_air_angle_small"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t07.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t07",
+      "name_zh": "凸透镜会聚与凹透镜发散本质辨析（破除“会聚即必相交”）及焦距 $f$ 测定",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_lens_converge_diverge_err",
+        "jp_refract_air_angle_small"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t07.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t07",
+      "name_zh": "凸透镜与凹透镜三条特殊光线规范作图（平行过焦、过心不变、过焦平行）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_lens_converge_diverge_err",
+        "jp_refract_air_angle_small"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":5,"u":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t07.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t07",
+      "name_zh": "由入射与出射光束聚散趋势反填黑箱内透镜类型与焦距大小比较",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_lens_converge_diverge_err",
+        "jp_refract_air_angle_small"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t08.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t08",
+      "name_zh": "光具座三心等高调节、焦距粗测及光屏承接不到像的四大故障排查",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_convex_lens_focal_err",
+        "jp_lens_converge_diverge_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":15,"u":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t08.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t08",
+      "name_zh": "凸透镜五区间成像规律（$u>2f, u=2f, f<u<2f, u=f, u<f$）全参数判别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_convex_lens_focal_err",
+        "jp_lens_converge_diverge_err",
+        "jp_refract_air_angle_small"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t08.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t08",
+      "name_zh": "“一倍焦距分虚实，二倍焦距分大小”与 $u, v$ 大小直接比较秒判像性质",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_convex_lens_focal_err",
+        "jp_lens_converge_diverge_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":15,"u":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t08.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t08",
+      "name_zh": "光路可逆对调蜡烛与光屏位置（$u \\leftrightarrow v$ 互换）成像性质转化分析",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t08.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_convex_lens_focal_err",
+        "jp_reflect_causal_order_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":36}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t09.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t09",
+      "name_zh": "照相机（$u>2f$）、投影仪（$f<u<2f$）、放大镜（$u<f$）成像对应与光屏/目视区别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_convex_lens_focal_err",
+        "jp_lens_converge_diverge_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":21}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t09.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t09",
+      "name_zh": "已知物距 $u$、像距 $v$ 或物像距 $u+v$ 及像的性质列不等式反推焦距 $f$ 范围",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t08.s3",
+        "j_math.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u04.t09.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u05.t07.s2",
+          "legacy_v1_hint": "j_math.m3.k6",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "不等式区间表示"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_convex_lens_focal_err",
+        "jp_lens_converge_diverge_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":22}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t09.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t09",
+      "name_zh": "水滴/圆柱水杯/鱼缸充当放大镜及手机扫码调节物距生活建模",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_convex_lens_focal_err",
+        "jp_lens_converge_diverge_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":23}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t10.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t10",
+      "name_zh": "实像“物近像远像变大”与虚像“物近像近像变小”双向动态调节",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_lens_dynamic_dir_err",
+        "jp_convex_lens_focal_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":24}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t10.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t10",
+      "name_zh": "遮挡凸透镜一半/飞虫落镜面（成完整但变暗像）与蜡烛烧短像上移调正",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_lens_dynamic_dir_err",
+        "jp_lens_converge_diverge_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"cover_half":true,"u":25}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t10.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t10",
+      "name_zh": "固定蜡烛与光屏仅移透镜两次成像及 $u$-$v$ 图像读取焦距 $f$",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t10.s1",
+        "j_phys.u04.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_lens_dynamic_dir_err",
+        "jp_convex_lens_focal_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":5,"u":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t11.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t11",
+      "name_zh": "人眼晶状体变焦成像原理（照相机模型：倒立缩小实像在视网膜）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_myopia_hyperopia_lens_swap",
+        "jp_convex_lens_focal_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":15,"u":30}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t11.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t11",
+      "name_zh": "近视眼（晶状体太厚像在视网膜前→凹透镜）与远视眼（像在膜后→凸透镜）辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t11.s1",
+        "j_phys.u04.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_myopia_hyperopia_lens_swap",
+        "jp_lens_converge_diverge_err",
+        "jp_convex_lens_focal_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":26}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t11.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t11",
+      "name_zh": "光具座前加放近视/远视眼镜片后光屏前后移动补偿方向分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t11.s2",
+        "j_phys.u04.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_myopia_hyperopia_lens_swap",
+        "jp_lens_dynamic_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_optics_ray_lens"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":27}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t12.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t12",
+      "name_zh": "显微镜（物镜投影仪+目镜放大镜）与开普勒望远镜（物镜照相机+目镜放大镜）成像链",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_convex_lens_focal_err",
+        "jp_lens_converge_diverge_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":28}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t12.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t12",
+      "name_zh": "视角大小决定人眼所见大小与望远镜“缩短像距放大视角”原理解析",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t12.s1",
+        "j_phys.u04.t10.s1",
+        "j_phys.u04.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_plane_mirror_size_err",
+        "jp_lens_dynamic_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":29}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u04.t12.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u04",
+      "topic_id": "j_phys.u04.t12",
+      "name_zh": "跨学科实践：选用不同焦距凸透镜制作双筒望远镜与镜筒长度 $L\\approx f_\\text{物}+f_\\text{目}$ 设计",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_lens_dynamic_dir_err",
+        "jp_refract_air_angle_small"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_optics_wave_bench_v1",
+        "default_params": {"f":10,"u":31}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "deeptutor-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeepTutor desktop shell: starts the local service, shows warm-up progress, opens the app.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "38.2.2"
+  }
+}

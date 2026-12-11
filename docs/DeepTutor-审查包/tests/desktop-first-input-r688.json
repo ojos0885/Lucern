@@ -1,0 +1,299 @@
+{
+  "date": "2026-11-17",
+  "platform": "Windows x64",
+  "elapsed_unit": "ms",
+  "sequence": [
+    "A1",
+    "B1",
+    "B2",
+    "A2",
+    "A3",
+    "B3"
+  ],
+  "A": {
+    "source": "4ba76c22694446cdaf87dc34639595ff447d016d",
+    "web_build": "KEyEDl_GA96nVn80yio_s",
+    "web_sha256": "1b153309774133d9f3c4244e1752339fffc71d27c276509318e072b0afc0592e"
+  },
+  "B": {
+    "source": "7bf951ba6baf06d403d0a6efaffbea610377a093",
+    "web_build": "mZRrPBQiCqxUq924J_ifR",
+    "web_sha256": "5cdeaed16a0f4d8cfe35b473220324fd7290774de796a74c4c61a6dfa6e86616"
+  },
+  "runtime": {
+    "files_in_each_backend": 1538,
+    "pyc_in_each_backend": 693,
+    "installed_modules": 22,
+    "enabled_modules": 22,
+    "hashed_web_files": 3868,
+    "web_exclusion": ".next/cache/images"
+  },
+  "input_event": "Visible editable textarea hit-tested and focused. Electron inserted text, the React input contained it, and the Send control was enabled. Auth and saved-session verification followed the timing sample.",
+  "trials": [
+    {
+      "id": "A1",
+      "frontend_ready_ms": 2904,
+      "backend_ready_ms": 6385,
+      "react_input_ms": 8348,
+      "modules_request_ms": 1226,
+      "request_count": {
+        "workspace_registrations": 3,
+        "settings": 2,
+        "chat_rsc": 1,
+        "modules": 1
+      },
+      "auth_enabled": true,
+      "authenticated": true,
+      "account_role": "admin",
+      "saved_text_found": true,
+      "send_enabled": true,
+      "input_cleared": true,
+      "startup_errors": [],
+      "raw_trace_sha256": "6b267958e5ba1f8269090501ada25a5a187b7d9d5bf97f0da9fd3da2b1baf7f3"
+    },
+    {
+      "id": "B1",
+      "frontend_ready_ms": 2903,
+      "backend_ready_ms": 6064,
+      "react_input_ms": 7832,
+      "modules_request_ms": 906,
+      "request_count": {
+        "workspace_registrations": 1,
+        "settings": 1,
+        "chat_rsc": 0,
+        "modules": 1
+      },
+      "auth_enabled": true,
+      "authenticated": true,
+      "account_role": "admin",
+      "saved_text_found": true,
+      "send_enabled": true,
+      "input_cleared": true,
+      "startup_errors": [],
+      "raw_trace_sha256": "efe1c43d7ed1a043f6b35b12e5ab9e9e9591bf8636d998e1712abc13bc1f2c89"
+    },
+    {
+      "id": "A2",
+      "frontend_ready_ms": 2914,
+      "backend_ready_ms": 6366,
+      "react_input_ms": 8348,
+      "modules_request_ms": 1242,
+      "request_count": {
+        "workspace_registrations": 3,
+        "settings": 2,
+        "chat_rsc": 1,
+        "modules": 1
+      },
+      "auth_enabled": true,
+      "authenticated": true,
+      "account_role": "admin",
+      "saved_text_found": true,
+      "send_enabled": true,
+      "input_cleared": true,
+      "startup_errors": [],
+      "raw_trace_sha256": "596f06cecca557b561931bb1033e2731e1827eaa24bd29018643264c59c772bf"
+    },
+    {
+      "id": "B2",
+      "frontend_ready_ms": 2903,
+      "backend_ready_ms": 5966,
+      "react_input_ms": 7497,
+      "modules_request_ms": 776,
+      "request_count": {
+        "workspace_registrations": 1,
+        "settings": 1,
+        "chat_rsc": 0,
+        "modules": 1
+      },
+      "auth_enabled": true,
+      "authenticated": true,
+      "account_role": "admin",
+      "saved_text_found": true,
+      "send_enabled": true,
+      "input_cleared": true,
+      "startup_errors": [],
+      "raw_trace_sha256": "b11c954d1a49877ea81b5894a6188a7d9fb7ac31808a08ceda00d7cbdd705608"
+    },
+    {
+      "id": "A3",
+      "frontend_ready_ms": 3007,
+      "backend_ready_ms": 6727,
+      "react_input_ms": 9078,
+      "modules_request_ms": 1504,
+      "request_count": {
+        "workspace_registrations": 3,
+        "settings": 2,
+        "chat_rsc": 1,
+        "modules": 1
+      },
+      "auth_enabled": true,
+      "authenticated": true,
+      "account_role": "admin",
+      "saved_text_found": true,
+      "send_enabled": true,
+      "input_cleared": true,
+      "startup_errors": [],
+      "raw_trace_sha256": "bf1b579b4d4c48e5f6fe1ad270d7e2b3e1951085f2ae01bcdd28e59d5ed375de"
+    },
+    {
+      "id": "B3",
+      "frontend_ready_ms": 2989,
+      "backend_ready_ms": 6051,
+      "react_input_ms": 7885,
+      "modules_request_ms": 968,
+      "request_count": {
+        "workspace_registrations": 1,
+        "settings": 1,
+        "chat_rsc": 0,
+        "modules": 1
+      },
+      "auth_enabled": true,
+      "authenticated": true,
+      "account_role": "admin",
+      "saved_text_found": true,
+      "send_enabled": true,
+      "input_cleared": true,
+      "startup_errors": [],
+      "raw_trace_sha256": "2e82b6bf6ed1b39dcac681a2968bcd10718ab411a8d4cc3beb261a0e8b79e1ee"
+    }
+  ],
+  "bundled_candidate": {
+    "auth_required_status": 401,
+    "anonymous_route": "/login",
+    "authenticated_input": true,
+    "registered_manifests": 26,
+    "installed": 22,
+    "enabled": 22,
+    "next_history_state": {
+      "scope": "",
+      "nextHistory": true
+    },
+    "saved_answer_rendered": true
+  },
+  "isolated_port_states": {
+    "free": [
+      19677,
+      "free"
+    ],
+    "foreign": [
+      19678,
+      "shifted"
+    ],
+    "bothForeign": [
+      19677,
+      "blocked"
+    ],
+    "existingAtNeighbor": [
+      19678,
+      "ours"
+    ],
+    "existing": [
+      19677,
+      "ours"
+    ]
+  },
+  "mixed_workspace_resume": {
+    "book_sha256": "e09f3477f1ebcf5a1ec0b357820a4dc57c51d1c419111213e41743c0dc5c07fd",
+    "book_physical_pages": 424,
+    "youtube_video_id": "JGeTcRfKgBo",
+    "subtitle_source": "youtube-captions",
+    "source_cues": 33,
+    "workspace": "rw_bf1a92ef26064a3c85faa68b19c0fdf2",
+    "events": [
+      {
+        "entry": "home",
+        "kind": "video",
+        "actualWorkspace": "rw_bf1a92ef26064a3c85faa68b19c0fdf2",
+        "queryMaterial": "cef19f2598a827f1",
+        "workspaceScope": "",
+        "displayedAsTime": true,
+        "displayedAsPage": false,
+        "targetPassed": true,
+        "requested_start_seconds": 64,
+        "decoded_video": {
+          "duration": 748.321,
+          "paused": false,
+          "ready": 4,
+          "time": 64.855127,
+          "width": 854
+        },
+        "advancing": true,
+        "visible_cues": 33,
+        "screenshot_sha256": "d8f9e9e14dba23d91fcf8df20e0bc91d495c3e5f61d94032200000b571c7518f"
+      },
+      {
+        "entry": "cockpit",
+        "kind": "video",
+        "actualWorkspace": "rw_bf1a92ef26064a3c85faa68b19c0fdf2",
+        "queryMaterial": "cef19f2598a827f1",
+        "workspaceScope": "",
+        "displayedAsTime": true,
+        "displayedAsPage": false,
+        "targetPassed": true,
+        "requested_start_seconds": 64,
+        "decoded_video": {
+          "duration": 748.321,
+          "paused": false,
+          "ready": 4,
+          "time": 64.587355,
+          "width": 854
+        },
+        "advancing": true,
+        "visible_cues": 33,
+        "screenshot_sha256": "75771283546a1ea2e9b87533c98a3f5a26cad3c1e911638e8c648f798573a9e0"
+      },
+      {
+        "entry": "home",
+        "kind": "pdf",
+        "actualWorkspace": "rw_bf1a92ef26064a3c85faa68b19c0fdf2",
+        "queryMaterial": "e09f3477f1ebcf5a",
+        "workspaceScope": "",
+        "displayedAsTime": false,
+        "displayedAsPage": true,
+        "targetPassed": true,
+        "rendered_page": {
+          "page": 3,
+          "visibleHeight": 701,
+          "canvasWidth": 801,
+          "canvasHeight": 1152
+        },
+        "screenshot_sha256": "90d5c9fa44438ec17441919cf5476dc78096a2788943c844aaf17e73e5370674"
+      },
+      {
+        "entry": "cockpit",
+        "kind": "pdf",
+        "actualWorkspace": "rw_bf1a92ef26064a3c85faa68b19c0fdf2",
+        "queryMaterial": "e09f3477f1ebcf5a",
+        "workspaceScope": "",
+        "displayedAsTime": false,
+        "displayedAsPage": true,
+        "targetPassed": true,
+        "rendered_page": {
+          "page": 3,
+          "visibleHeight": 701,
+          "canvasWidth": 801,
+          "canvasHeight": 1152
+        },
+        "screenshot_sha256": "b080882c2b2c23c6e3ef0f0645e18ed91cf525dea9f2ff75cd8d2bca2eb6dfd6"
+      }
+    ],
+    "after_full_restart": {
+      "account_role": "admin",
+      "saved_video_anchor": "#t=64",
+      "saved_pdf_page": 3,
+      "rendered": {
+        "page": 3,
+        "visibleHeight": 701,
+        "canvasWidth": 801,
+        "canvasHeight": 1152
+      },
+      "workspace_scope": ""
+    },
+    "released_ports": [
+      19671,
+      19672,
+      19673
+    ],
+    "remaining_private_processes": []
+  }
+}

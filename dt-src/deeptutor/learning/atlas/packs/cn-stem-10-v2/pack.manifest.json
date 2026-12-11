@@ -1,0 +1,137 @@
+{
+  "schema_version": "lucern.curriculum_pack.v1",
+  "pack_id": "cn-stem-10-v2",
+  "pack_version": "2.0.0",
+  "title": "China 10-Subject STEM Mastery Atlas (Split v2)",
+  "description": "Declarative manifest for the built-in 10-subject China K-12 & university STEM curriculum pack (121 modules, 3,992 sub-KCs, 177 cross-subject bridges).",
+  "distribution_tier": "dual_license",
+  "license_spdx": "Apache-2.0 AND LicenseRef-Lucern-CN-Content",
+  "subjects_root": "../../subjects",
+  "banks_root": "../../banks",
+  "subjects": [
+    {
+      "subject_id": "j_math",
+      "title_zh": "初中数学",
+      "title_en": "Junior High Mathematics",
+      "grade_band": "junior_high",
+      "curriculum_plan_path": "../../subjects/j_math/curriculum_plan.json",
+      "units_dir": "../../subjects/j_math/units",
+      "bank_dir": "../../banks/j_math",
+      "module_count": 14,
+      "kc_count": 448
+    },
+    {
+      "subject_id": "j_phys",
+      "title_zh": "初中物理",
+      "title_en": "Junior High Physics",
+      "grade_band": "junior_high",
+      "curriculum_plan_path": "../../subjects/j_phys/curriculum_plan.json",
+      "units_dir": "../../subjects/j_phys/units",
+      "bank_dir": "../../banks/j_phys",
+      "module_count": 12,
+      "kc_count": 380
+    },
+    {
+      "subject_id": "j_chem",
+      "title_zh": "初中化学",
+      "title_en": "Junior High Chemistry",
+      "grade_band": "junior_high",
+      "curriculum_plan_path": "../../subjects/j_chem/curriculum_plan.json",
+      "units_dir": "../../subjects/j_chem/units",
+      "bank_dir": "../../banks/j_chem",
+      "module_count": 10,
+      "kc_count": 272
+    },
+    {
+      "subject_id": "h_math",
+      "title_zh": "高中数学",
+      "title_en": "High School Mathematics",
+      "grade_band": "high_school",
+      "curriculum_plan_path": "../../subjects/h_math/curriculum_plan.json",
+      "units_dir": "../../subjects/h_math/units",
+      "bank_dir": "../../banks/h_math",
+      "module_count": 14,
+      "kc_count": 454
+    },
+    {
+      "subject_id": "h_phys",
+      "title_zh": "高中物理",
+      "title_en": "High School Physics",
+      "grade_band": "high_school",
+      "curriculum_plan_path": "../../subjects/h_phys/curriculum_plan.json",
+      "units_dir": "../../subjects/h_phys/units",
+      "bank_dir": "../../banks/h_phys",
+      "module_count": 13,
+      "kc_count": 435
+    },
+    {
+      "subject_id": "h_chem",
+      "title_zh": "高中化学",
+      "title_en": "High School Chemistry",
+      "grade_band": "high_school",
+      "curriculum_plan_path": "../../subjects/h_chem/curriculum_plan.json",
+      "units_dir": "../../subjects/h_chem/units",
+      "bank_dir": "../../banks/h_chem",
+      "module_count": 13,
+      "kc_count": 424
+    },
+    {
+      "subject_id": "h_bio",
+      "title_zh": "高中生物",
+      "title_en": "High School Biology",
+      "grade_band": "high_school",
+      "curriculum_plan_path": "../../subjects/h_bio/curriculum_plan.json",
+      "units_dir": "../../subjects/h_bio/units",
+      "bank_dir": "../../banks/h_bio",
+      "module_count": 12,
+      "kc_count": 379
+    },
+    {
+      "subject_id": "u_calc",
+      "title_zh": "大学微积分/高等数学",
+      "title_en": "University Calculus",
+      "grade_band": "university",
+      "curriculum_plan_path": "../../subjects/u_calc/curriculum_plan.json",
+      "units_dir": "../../subjects/u_calc/units",
+      "bank_dir": "../../banks/u_calc",
+      "module_count": 12,
+      "kc_count": 469
+    },
+    {
+      "subject_id": "u_linalg",
+      "title_zh": "大学线性代数",
+      "title_en": "University Linear Algebra",
+      "grade_band": "university",
+      "curriculum_plan_path": "../../subjects/u_linalg/curriculum_plan.json",
+      "units_dir": "../../subjects/u_linalg/units",
+      "bank_dir": "../../banks/u_linalg",
+      "module_count": 10,
+      "kc_count": 356
+    },
+    {
+      "subject_id": "u_prob",
+      "title_zh": "大学概率论与数理统计",
+      "title_en": "University Probability & Statistics",
+      "grade_band": "university",
+      "curriculum_plan_path": "../../subjects/u_prob/curriculum_plan.json",
+      "units_dir": "../../subjects/u_prob/units",
+      "bank_dir": "../../banks/u_prob",
+      "module_count": 11,
+      "kc_count": 375
+    }
+  ],
+  "bridges": {
+    "symbol_bridges_path": "../../default_symbol_bridges.json",
+    "edge_count": 177
+  },
+  "offline_assets": {
+    "root": "../../offline_packs",
+    "feynman_dir": "../../offline_packs/feynman",
+    "trees_dir": "../../offline_packs/trees",
+    "boss_dir": "../../offline_packs/boss"
+  },
+  "craft_patterns": [
+    "../../master_craft_patterns/u_calc/u_calc_craft_sample_01.json",
+    "../../master_craft_patterns/j_math/j_math_craft_sample_01.json"
+  ]
+}

@@ -1,0 +1,403 @@
+/* Lucern unified Live Progress Checklist styles.
+ * Zero ms literals (ratchet-safe), zero static will-change, zero transition-all,
+ * zero blanket reduced-motion resets.
+ */
+
+@keyframes dt-checklist-dot {
+  0%, 100% {
+    opacity: 0.26;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+.dt-checklist {
+  container-type: inline-size;
+}
+
+.dt-checklist--inline-quiet {
+  max-width: min(100%, 740px);
+  margin-bottom: 12px;
+}
+
+.dt-checklist__list--inline-quiet {
+  border-inline-start: 1.5px solid color-mix(in srgb, var(--border) 75%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dt-checklist__title {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dt-checklist--card-compact .dt-checklist__title {
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+@container (max-width: 420px) {
+  .dt-checklist__title {
+    font-size: 12.5px;
+  }
+}
+
+.dt-checklist__dot {
+  animation: dt-checklist-dot 1.4s ease-in-out infinite;
+}
+
+.dt-checklist__dot--1 {
+  animation-delay: 0s;
+}
+
+.dt-checklist__dot--2 {
+  animation-delay: 0.22s;
+}
+
+.dt-checklist__dot--4 {
+  animation-delay: 0.44s;
+}
+
+.dt-checklist__dot--3 {
+  animation-delay: 0.66s;
+}
+
+/* Freeze loop animations when a picker/popover is open or tab is hidden */
+body[data-picker-open] .dt-checklist__dot,
+.dt-checklist[data-anim-paused="true"] .dt-checklist__dot {
+  animation-play-state: paused;
+}
+
+.dt-checklist__meta {
+  font-size: var(--dt-text-code);
+  line-height: var(--dt-leading-code);
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-checklist__row--failed {
+  background-color: color-mix(in srgb, var(--danger-text) 10%, var(--card));
+}
+
+.dt-checklist__row--paused {
+  background-color: color-mix(in srgb, var(--warning-surface) 70%, transparent);
+}
+
+.dt-checklist__row--rail-active {
+  background-color: color-mix(in srgb, var(--primary) 7%, var(--background));
+}
+
+.dt-checklist[data-retired-inplace="true"] .dt-checklist__list {
+  opacity: 0.88;
+}
+
+/* Smooth user-initiated fold; paired with inert & aria-hidden in TSX */
+.dt-checklist__fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--dt-duration-medium) var(--dt-ease-standard),
+    opacity var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.dt-checklist__fold[data-open="false"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.dt-checklist__fold-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* R7: Hover backgrounds only on fine hover pointers */
+@media (hover: hover) and (pointer: fine) {
+  .dt-checklist__summary:hover {
+    background-color: color-mix(in srgb, var(--muted) 55%, transparent);
+  }
+}
+
+/* R4: Reduced motion disables pulse loop and grid resize, preserving crisp high-contrast state */
+@media (prefers-reduced-motion: reduce) {
+  .dt-checklist__dot {
+    animation: none;
+    opacity: 0.92;
+  }
+
+  .dt-checklist__fold {
+    transition: opacity var(--dt-duration-short) linear;
+  }
+}
+
+/* Accessible focus outline preserved for Windows Forced Colors */
+.dt-checklist__trigger:focus-visible,
+.dt-checklist__action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .dt-checklist__trigger:focus-visible,
+  .dt-checklist__action:focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  .dt-checklist__dot {
+    fill: Highlight;
+    opacity: 1;
+  }
+}
+
+/* Coarse pointer touch target minimum 44px */
+@media (pointer: coarse) {
+  .dt-checklist__trigger,
+  .dt-checklist__action {
+    min-block-size: 44px;
+  }
+}
+
+/* ==========================================================================
+ * StepChecklist — Quiet Editorial Timeline (Warm Paper / Night Study)
+ * ========================================================================== */
+
+@keyframes dt-step-breathe {
+  0%, 100% {
+    transform: scale(0.88);
+    opacity: 0.62;
+  }
+  50% {
+    transform: scale(1.36);
+    opacity: 0.14;
+  }
+}
+
+@keyframes dt-step-shimmer-sweep {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes dt-step-rail-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dt-step-checklist {
+  background-color: transparent;
+  transition:
+    background-color var(--dt-duration-short) var(--dt-ease-standard),
+    border-color var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.dt-step-checklist--collapsible.dt-step-checklist--collapsed {
+  border: 1px solid transparent;
+  border-radius: var(--dt-radius-lg);
+}
+
+.dt-step-checklist--collapsible.dt-step-checklist--expanded {
+  background-color: color-mix(in srgb, var(--secondary) 38%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 52%, transparent);
+  border-radius: var(--dt-radius-xl);
+}
+
+.dt-step-checklist--static {
+  background-color: color-mix(in srgb, var(--secondary) 36%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  border-radius: var(--dt-radius-lg);
+}
+
+.dt-step-checklist__trigger {
+  transition: background-color var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.dt-step-checklist__trigger:focus-visible,
+.dt-step-checklist__action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.dt-step-checklist__chevron {
+  transition: transform var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.dt-step-checklist__chevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+.dt-step-checklist__list {
+  animation: dt-step-rail-enter var(--dt-duration-short) var(--dt-ease-standard);
+}
+
+.dt-step-checklist__item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 7.5px;
+  top: 19px;
+  bottom: -4px;
+  width: 1px;
+  background-color: color-mix(in srgb, var(--border) 88%, transparent);
+  pointer-events: none;
+}
+
+.dt-step-checklist__row--failed {
+  background-color: color-mix(in srgb, var(--danger-text) 9%, transparent);
+}
+
+/* Terracotta breathing pulse dot for in_progress steps */
+.dt-step-pulse {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+}
+
+.dt-step-pulse__halo {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--primary) 30%, transparent);
+  animation: dt-step-breathe 1.8s ease-in-out infinite;
+}
+
+.dt-step-pulse__core {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--primary);
+}
+
+.dt-step-dot--pending {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--muted-foreground) 50%, transparent);
+}
+
+.dt-step-dot--summary {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--primary) 62%, var(--muted-foreground));
+}
+
+/* Pure CSS active-step text shimmer */
+.dt-step-shimmer {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  color: var(--foreground-secondary);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .dt-step-shimmer::after {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 35%,
+      var(--foreground) 50%,
+      transparent 65%,
+      transparent 100%
+    );
+    background-size: 320% 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: dt-step-shimmer-sweep 2.2s linear infinite;
+  }
+}
+
+body[data-picker-open] .dt-step-pulse__halo,
+body[data-picker-open] .dt-step-shimmer::after {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dt-step-checklist__trigger:hover {
+    background-color: color-mix(in srgb, var(--secondary) 68%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-step-checklist,
+  .dt-step-checklist__trigger,
+  .dt-step-checklist__chevron {
+    transition: none;
+  }
+
+  .dt-step-checklist__list {
+    animation: none;
+  }
+
+  .dt-step-pulse__halo {
+    animation: none;
+    transform: none;
+    opacity: 0.24;
+  }
+
+  .dt-step-shimmer {
+    color: var(--foreground);
+  }
+
+  .dt-step-shimmer::after {
+    animation: none;
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dt-step-checklist__trigger:focus-visible,
+  .dt-step-checklist__action:focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  .dt-step-pulse__core {
+    background-color: Highlight;
+  }
+
+  .dt-step-pulse__halo,
+  .dt-step-shimmer::after {
+    display: none;
+  }
+
+  .dt-step-shimmer {
+    color: CanvasText;
+  }
+}
+
+@media (pointer: coarse) {
+  .dt-step-checklist__trigger,
+  .dt-step-checklist__action {
+    min-block-size: 44px;
+  }
+}

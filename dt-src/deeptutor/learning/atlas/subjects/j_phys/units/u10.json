@@ -1,0 +1,1651 @@
+{
+  "unit_id": "j_phys.u10",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_phys.u10.t01.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t01",
+      "name_zh": "摩擦起电本质（电子转移非创造电荷）、电荷间相互作用与验电器带电性质判别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m6.k1"
+      ],
+      "misconception_codes": [
+        "jp_charge_create_proton_move",
+        "jp_charge_attract_current_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t01.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t01",
+      "name_zh": "电流方向规定（正电荷定向移动，与金属自由电子反向）、电源外部流向与半导体二极管单向导电",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_charge_attract_current_err",
+        "jp_charge_create_proton_move"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t01.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t01",
+      "name_zh": "通路、断路、电源短路与用电器局部短路辨识及规范电路图画法",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_short_open_state_mix",
+        "jp_charge_attract_current_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_circuit_fault_tree"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t02.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t02",
+      "name_zh": "串联（单路径、互影响）与并联（多支路、互不影响）本质辨别与去表法初阶",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m6.k2"
+      ],
+      "misconception_codes": [
+        "jp_series_parallel_id_err",
+        "jp_short_open_state_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t02.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t02",
+      "name_zh": "含交叉导线/电表复杂电路用“去表法+节点标号法”画规范等效电路图",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_series_parallel_id_err",
+        "jp_short_open_state_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t02.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t02",
+      "name_zh": "按实际需求设计开关控制电路（声光控楼道灯、单刀双掷、表决器、局部短路提示灯）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_series_parallel_id_err",
+        "jp_short_open_state_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"short_r0","r_rh":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t03.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t03",
+      "name_zh": "电流单位换算（$\\text{A, mA, }\\mu\\text{A}$）及电流表“串联、正进负出、试触选量程、禁直连电源”规范",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_meter_range_5x_read_err",
+        "jp_reading_parallax_div_err",
+        "jp_si_area_vol_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t03.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t03",
+      "name_zh": "电流表双量程（$0\\text{–}0.6\\text{ A}$ 分度值 $0.02\\text{ A}$；$0\\text{–}3\\text{ A}$ 分度值 $0.1\\text{ A}$）精确读数",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_meter_range_5x_read_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t03.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t03",
+      "name_zh": "电流表反偏、满偏、偏角过小故障诊断与误按另一量程 5 倍错读反算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_meter_range_5x_read_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t03.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t03",
+      "name_zh": "多电流表并联回路识别各电流表所测支路（合并节点判别电流归属）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t03.s2",
+        "j_phys.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_series_parallel_id_err",
+        "jp_meter_range_5x_read_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t04.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t04",
+      "name_zh": "破除“串联电流越流越小”前概念：探究串联 $I=I_1=I_2$ 与并联 $I=I_1+I_2$ 规律",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m6.k3"
+      ],
+      "misconception_codes": [
+        "jp_series_current_attenuate",
+        "jp_series_parallel_id_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t04.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t04",
+      "name_zh": "探究串并联电流实验必须换用不同规格小灯泡多次测量防偶然误差设计",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_series_current_attenuate",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t04.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t04",
+      "name_zh": "结合双电流表指针偏转角度相同但所选量程不同（$5:1$）求并联各支路电流",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t04.s1",
+        "j_phys.u10.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_meter_range_5x_read_err",
+        "jp_series_current_attenuate"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t05.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t05",
+      "name_zh": "电压作用（形成电流原因）、常见电压值与电压表“并联、正进负出、可直测电源”规范",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_meter_range_5x_read_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t05.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t05",
+      "name_zh": "电压表双量程（$0\\text{–}3\\text{ V}$ 分度值 $0.1\\text{ V}$；$0\\text{–}15\\text{ V}$ 分度值 $0.5\\text{ V}$）读数与“去电源滑移法”判测量对象",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t05.s1",
+        "j_phys.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_meter_range_5x_read_err",
+        "jp_reading_parallax_div_err",
+        "jp_series_parallel_id_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t05.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t05",
+      "name_zh": "电压表误串联在电路中（因内阻极大近似断路→灯不亮、电流表无示数、电压表近电源压）分析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t05.s2",
+        "j_phys.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_short_open_state_mix",
+        "jp_series_current_attenuate",
+        "jp_meter_range_5x_read_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_circuit_fault_tree"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":15}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t05.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t05",
+      "name_zh": "电路圆圈内填电流表或电压表保证两灯串联/并联均正常发光推理",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t05.s3",
+        "j_phys.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_series_parallel_id_err",
+        "jp_meter_range_5x_read_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_circuit_fault_tree"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":11}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t06.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t06",
+      "name_zh": "串联分压总和 $U=U_1+U_2$ 与并联各支路等压 $U=U_1=U_2$ 规律探究与异规格灯泡选用",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t05.s2",
+        "j_phys.u10.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_series_parallel_id_err",
+        "jp_meter_range_5x_read_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":13}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t06.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t06",
+      "name_zh": "串联电路不拆线仅改接电压表一端导致正负反偏排错及两电压表同偏角量程差求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t06.s1",
+        "j_phys.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_meter_range_5x_read_err",
+        "jp_reading_parallax_div_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":14}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t06.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t06",
+      "name_zh": "三盏灯串联双电压表跨测各灯两端电压联立方程求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_series_parallel_id_err",
+        "jp_meter_range_5x_read_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":16}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t07.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t07",
+      "name_zh": "电阻是导体本身性质（决定因素：材料、长度、横截面积、温度；与 $U, I$ 无关）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_resistance_depend_ui",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":17}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t07.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t07",
+      "name_zh": "控制变量探究电阻影响因素（串联电流表+灯泡转换法防短路）及拉长/对折电阻倍数变化",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
+        "jp_resistance_depend_ui",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_ohm_correspondence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"short_r0","r_rh":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t07.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t07",
+      "name_zh": "导体、绝缘体相对性（烧红玻璃导电）、半导体（热敏/光敏/二极管）与超导体零电阻应用边界",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_resistance_depend_ui",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":18}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t08.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t08",
+      "name_zh": "滑动变阻器改变接入电阻丝长度原理、“一上一下”接法及同上/同下错接后果",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m6.k6"
+      ],
+      "misconception_codes": [
+        "jp_rheostat_slide_dir_err",
+        "jp_short_open_state_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":19}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t08.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t08",
+      "name_zh": "依据下方接线柱锁定有效电阻段并判断滑片左/右移阻值增减及闭合开关前滑片置最大阻值端",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rheostat_slide_dir_err",
+        "jp_resistance_depend_ui"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"normal","r_rh":20}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t08.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t08",
+      "name_zh": "旋盘式电阻箱四位倍率读数、电位器接线与跨学科实践：制作简易调光台灯（串联保护电阻与调亮方向）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_reading_parallax_div_err",
+        "jp_rheostat_slide_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_instrument_reading"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t09.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t09",
+      "name_zh": "探究 $I$-$U$ 关系（控制 $R$ 不变，滑变改变定值电阻电压并保护电路）与 $I$-$U$ 图像分析",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t08.s2",
+        "j_phys.u10.t04.s1",
+        "j_phys.u10.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m6.k4"
+      ],
+      "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
+        "jp_rheostat_slide_dir_err",
+        "jp_resistance_depend_ui"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"short_r0","r_rh":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t09.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t09",
+      "name_zh": "探究 $I$-$R$ 关系：换大电阻后滑变“换大调大”维持电压表示数恒定与因果结论规范表述",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_exp_rheostat_role",
+        "jp_resistance_depend_ui"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t09.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t09",
+      "name_zh": "探究 $I$-$R$ 实验中滑动变阻器所需最小最大阻值 $R_{\\text{滑}\\min}=\\frac{U-U_0}{U_0}R_{\\max}$ 与控制电压合理区间推算",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_exp_rheostat_role",
+        "jp_rheostat_slide_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"short_r0","r_rh":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t09.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t09",
+      "name_zh": "探究实验中将定值电阻换成小灯泡为何无法得出“电流与电压成正比”归因（灯丝阻值受温度影响）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t09.s1",
+        "j_phys.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_resistance_depend_ui",
+        "jp_ctrl_var_uncontrolled"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t10.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t10",
+      "name_zh": "欧姆定律 $I=U/R$ “同一性、同时性”严守角标法及 $R=U/I$ 比值量测式辨析",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m6.k5"
+      ],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_resistance_depend_ui",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_ohm_correspondence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"short_r0","r_rh":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t10.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t10",
+      "name_zh": "串联总电阻 $R=R_1+R_2$ 与并联倒数和 $\\frac{1}{R}=\\frac{1}{R_1}+\\frac{1}{R_2}$（总阻小于任一支路）精确计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t10.s1",
+        "j_phys.u10.t04.s1",
+        "j_phys.u10.t06.s1",
+        "j_math.u07.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_phys.u10.t10.s2",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t09.s2",
+          "legacy_v1_hint": "j_math.m2.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "并联倒数通分计算"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_parallel_r_sum_trap",
+        "jp_ohm_local_mismatch",
+        "jp_series_current_attenuate"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_series_parallel_r"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t10.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t10",
+      "name_zh": "串联分压正比（$U_1:U_2=R_1:R_2$）、并联分流反比（$I_1:I_2=R_2:R_1$）与 $I$-$U$ 图像串并联合成求总电流/电压",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_parallel_r_sum_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"short_r0","r_rh":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t11.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t11",
+      "name_zh": "伏安法测电阻原理、实物图纠错连线与闭合前滑变复位规范",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t10.s1",
+        "j_phys.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m6.k7"
+      ],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_ohm_exp_rheostat_role"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_ohm_correspondence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t11.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t11",
+      "name_zh": "定值电阻多次测量求平均值降误差 vs 小灯泡测电阻因温度改变禁止求平均对比",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t11.s1",
+        "j_phys.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_resistance_depend_ui",
+        "jp_ohm_local_mismatch",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"short_r0","r_rh":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t11.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t11",
+      "name_zh": "伏安法实验故障（电压表误并滑变两端导致示数变化反向等）精准排查",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t11.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_ohm_exp_rheostat_role"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_circuit_fault_tree"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t11.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t11",
+      "name_zh": "特殊缺表测电阻：安阻法（单电流表+$R_0$）、伏阻法（单电压表+$R_0$）与等效替代法（电阻箱）推导",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t11.s2",
+        "j_phys.u10.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_parallel_r_sum_trap",
+        "jp_ohm_exp_rheostat_role"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"short_r0","r_rh":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t12.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t12",
+      "name_zh": "串联与并联含滑动变阻器动态电路：电表示数增减与比值（$U/I$、$\\Delta U/\\Delta I$）变化分析",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t10.s2",
+        "j_phys.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rheostat_slide_dir_err",
+        "jp_ohm_local_mismatch",
+        "jp_parallel_r_sum_trap"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t12.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t12",
+      "name_zh": "开关通断转换结构与敏电阻传感器（气敏/热敏/压敏/电子秤/油量表）动态电路分析",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t12.s1",
+        "j_phys.u10.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rheostat_slide_dir_err",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"short_r0","r_rh":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t12.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t12",
+      "name_zh": "动态电路安全极值范围（同时满足电流表量程、电压表量程、滑变允许最大电流、灯额定值求 $R_\\text{滑}$ 范围）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t12.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_rheostat_slide_dir_err",
+        "jp_ohm_exp_rheostat_role"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t13.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t13",
+      "name_zh": "串联电路断路（电流表 0，电压表跨断处近 $U$、跨完好处 0）与局部短路（电流表变大，电压表跨短处 0）特征树",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t05.s3",
+        "j_phys.u10.t10.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_circuit_fault_open_short",
+        "jp_ohm_local_mismatch",
+        "jp_short_open_state_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_circuit_fault_tree"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t13.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t13",
+      "name_zh": "并联电路支路断路与短路特征分析及用导线/电流表/检测灯排查故障步骤",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t13.s1",
+        "j_phys.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_circuit_fault_open_short",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_circuit_fault_tree"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"open_r0","r_rh":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u10.t13.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u10",
+      "topic_id": "j_phys.u10.t13",
+      "name_zh": "双元件串联多现象组合（含灯灭/亮 + 电流/电压表示数突变）故障逆向唯一推理",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u10.t13.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_circuit_fault_open_short",
+        "jp_short_open_state_mix",
+        "jp_ohm_local_mismatch"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_circuit_fault_tree"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_junior_circuit_em_v1",
+        "default_params": {"fault":"short_r0","r_rh":8}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

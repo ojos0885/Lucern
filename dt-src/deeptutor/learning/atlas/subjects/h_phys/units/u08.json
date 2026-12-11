@@ -1,0 +1,1093 @@
+{
+  "unit_id": "h_phys.u08",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_phys.u08.t01.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t01",
+      "name_zh": "动量矢量性与动能标量性对比（$p^2=2mE_k$；匀速圆周动量变而动能不变）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u05.t04.s1",
+        "h_phys.u01.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k1"
+      ],
+      "misconception_codes": [
+        "hp_momentum_scalar_add",
+        "hp_vector_sign_unassigned",
+        "hp_kinetic_thm_frame_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":2.0,"v1":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t01.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t01",
+      "name_zh": "一维反弹动量变化量 $\\Delta p=m(v_2-v_1)$ 与二维矢量作图求 $\\Delta\\vec{p}$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k1"
+      ],
+      "misconception_codes": [
+        "hp_momentum_scalar_add",
+        "hp_vector_sign_unassigned",
+        "hp_force_parallelogram_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":2.0,"m2":1.0,"v1":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t01.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t01",
+      "name_zh": "恒力冲量 $I=Ft$ 与变力 $F$-$t$ 图像有向面积求总冲量",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t01.s2",
+        "h_phys.u01.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k1"
+      ],
+      "misconception_codes": [
+        "hp_xt_vt_slope_area_mix",
+        "hp_momentum_scalar_add",
+        "hp_vector_sign_unassigned"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":0.9,"m1":2.0,"m2":1.0,"v1":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t02.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t02",
+      "name_zh": "动量定理 $I_{\\text{合}}=\\Delta p$ 中合外力总冲量（严防竖直碰撞漏算重力冲量）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t01.s2",
+        "h_phys.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k1"
+      ],
+      "misconception_codes": [
+        "hp_impulse_thm_net_force",
+        "hp_fbd_missing_force",
+        "hp_momentum_scalar_add"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":2.0,"v2":0.0,"v1":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t02.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t02",
+      "name_zh": "动量定理求缓冲/下落着地平均冲击力（全程法与分段法对比）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k1"
+      ],
+      "misconception_codes": [
+        "hp_impulse_thm_net_force",
+        "hp_momentum_scalar_add",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":3.0,"v1":7.0,"v2":-4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t02.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t02",
+      "name_zh": "连续流体/微粒流（水流/风力/光子流）冲击平面 $\\Delta m=\\rho S v\\Delta t$ 建模",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k1"
+      ],
+      "misconception_codes": [
+        "hp_fluid_impact_mass_rate",
+        "hp_impulse_thm_net_force",
+        "hp_momentum_scalar_add"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":2.0,"m2":1.0,"v1":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t02.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t02",
+      "name_zh": "多物体系统动量定理 $\\sum \\vec{I}_{\\text{外}}=\\Delta\\vec{p}_1+\\Delta\\vec{p}_2$ 求变加速总时间",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t02.s2",
+        "h_phys.u03.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k1"
+      ],
+      "misconception_codes": [
+        "hp_impulse_thm_net_force",
+        "hp_momentum_scalar_add",
+        "hp_fbd_missing_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":2.0,"m2":1.0,"v2":1.0,"v1":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t03.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t03",
+      "name_zh": "动量守恒三类条件（合外力零 / 内力远大于外力 / 某方向合外力零）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t02.s1",
+        "h_phys.u02.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k2"
+      ],
+      "misconception_codes": [
+        "hp_sys_mom_dir_component_miss",
+        "hp_newton_action_pair",
+        "hp_impulse_thm_net_force"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":4.0,"v2":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t03.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t03",
+      "name_zh": "光滑斜面劈下滑/弧形槽单方向水平动量守恒而竖直不守恒辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t03.s1",
+        "h_phys.u05.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k2"
+      ],
+      "misconception_codes": [
+        "hp_sys_mom_dir_component_miss",
+        "hp_energy_conserv_noncons",
+        "hp_newton_action_pair"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":5.0,"m2":3.0,"v2":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t03.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t03",
+      "name_zh": "系统动量守恒与系统机械能守恒四象限组合辨析（互不蕴含）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k2"
+      ],
+      "misconception_codes": [
+        "hp_sys_mom_dir_component_miss",
+        "hp_energy_conserv_noncons",
+        "hp_newton_action_pair"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":0.9,"m1":5.0,"m2":3.0,"v2":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t04.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t04",
+      "name_zh": "一维碰撞先声明正方向、写带符号方程与动量守恒参考系同一性",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k3"
+      ],
+      "misconception_codes": [
+        "hp_momentum_scalar_add",
+        "hp_vector_sign_unassigned",
+        "hp_sys_mom_dir_component_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":4.0,"m2":8.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t04.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t04",
+      "name_zh": "一维对心正碰（含相向/追尾/反弹）末速度标准求解",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k3"
+      ],
+      "misconception_codes": [
+        "hp_momentum_scalar_add",
+        "hp_vector_sign_unassigned",
+        "hp_sys_mom_dir_component_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":3.0,"m2":8.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t04.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t04",
+      "name_zh": "碰撞三原则合理性检验（动量守恒、总动能不增、碰后位置不穿越）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k3"
+      ],
+      "misconception_codes": [
+        "hp_momentum_scalar_add",
+        "hp_energy_conserv_noncons",
+        "hp_sys_mom_dir_component_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":1.0,"m2":1.0,"v2":-1.0,"v1":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t05.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t05",
+      "name_zh": "【实验#13】斜槽平抛方案（$m_1>m_2$ 防反弹、末端水平、同一高度释放）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t04.s2",
+        "h_phys.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_exp_mom_drop_height_err",
+        "hp_momentum_scalar_add",
+        "hp_projectile_vx_vy_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":4.0,"v1":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t05.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t05",
+      "name_zh": "【实验#13】射程替代速度验证 $m_1\\overline{OP}=m_1\\overline{OM}+m_2\\overline{ON}$ 及弹性碰撞检验",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_exp_mom_drop_height_err",
+        "hp_momentum_scalar_add",
+        "hp_vector_sign_unassigned"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":1.0,"v1":8.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t05.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t05",
+      "name_zh": "【实验#13】气垫导轨配光电门与单摆碰撞测速方案迁移设计",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t05.s2",
+        "h_phys.u01.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hp_exp_mom_drop_height_err",
+        "hp_momentum_scalar_add"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":6.0,"m2":1.0,"v1":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t06.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t06",
+      "name_zh": "弹性碰撞双守恒联立及“相对接近速度=相对分离速度”等价推论",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t04.s2",
+        "h_phys.u05.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k4"
+      ],
+      "misconception_codes": [
+        "hp_elastic_mass_ratio_rebound",
+        "hp_momentum_scalar_add",
+        "hp_energy_conserv_noncons"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":5.0,"m2":3.0,"v2":-5.0,"v1":8.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t06.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t06",
+      "name_zh": "一动碰一静弹性碰撞通式 $v_1'=\\frac{m_1-m_2}{m_1+m_2}v_0, v_2'=\\frac{2m_1}{m_1+m_2}v_0$ 计算",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k4"
+      ],
+      "misconception_codes": [
+        "hp_elastic_mass_ratio_rebound",
+        "hp_momentum_scalar_add",
+        "hp_vector_sign_unassigned"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":3.0,"m2":4.0,"v2":-1.0,"v1":8.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t06.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t06",
+      "name_zh": "质量比四类情形（$m_1=m_2$ 交换、$m_1\\gg m_2$、$m_1\\ll m_2$ 反弹、多球连续碰）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k4"
+      ],
+      "misconception_codes": [
+        "hp_elastic_mass_ratio_rebound",
+        "hp_momentum_scalar_add",
+        "hp_vector_sign_unassigned"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":3.0,"m2":3.0,"v2":-1.0,"v1":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t06.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t06",
+      "name_zh": "带初速双动球弹性碰撞（质心系/相对速度巧解）与碰后二次碰撞次数判定",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k4"
+      ],
+      "misconception_codes": [
+        "hp_elastic_mass_ratio_rebound",
+        "hp_momentum_scalar_add",
+        "hp_vector_sign_unassigned"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":3.0,"m2":1.0,"v2":0.0,"v1":8.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t07.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t07",
+      "name_zh": "完全非弹性碰撞共速条件、最大动能损失机理与能量转化去向辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 5,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t04.s2",
+        "h_phys.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k5"
+      ],
+      "misconception_codes": [
+        "hp_inelastic_loss_err",
+        "hp_energy_conserv_noncons",
+        "hp_momentum_scalar_add"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_inelastic_collision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":0.0,"m1":3.0,"m2":3.0,"v2":-4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t07.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t07",
+      "name_zh": "子弹打木块模型（动量守恒求共速 + 功能关系 $fd=\\Delta E_k$ 求打入深度）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t07.s1",
+        "h_phys.u05.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k5"
+      ],
+      "misconception_codes": [
+        "hp_friction_heat_abs_vs_rel",
+        "hp_inelastic_loss_err",
+        "hp_energy_conserv_noncons"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_inelastic_collision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":0.0,"m1":3.0,"m2":1.0,"v1":7.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t07.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t07",
+      "name_zh": "弹簧双体碰撞/弧形槽滑块（共速时刻弹性势能/重力势能最大类完全非弹性）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t07.s1",
+        "h_phys.u05.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k5"
+      ],
+      "misconception_codes": [
+        "hp_elastic_pe_work_err",
+        "hp_inelastic_loss_err",
+        "hp_energy_conserv_noncons"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_inelastic_collision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":0.0,"m1":1.0,"m2":1.0,"v1":2.0,"v2":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t07.s4",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t07",
+      "name_zh": "“板块/弧槽 + 碰撞 + 弹簧”多过程动量与能量双守恒压轴拆解",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t07.s3",
+        "h_phys.u03.t10.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k5"
+      ],
+      "misconception_codes": [
+        "hp_sys_mom_dir_component_miss",
+        "hp_inelastic_loss_err",
+        "hp_elastic_pe_work_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_momentum_vector"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"m1":3.0,"m2":1.0,"v2":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t08.s1",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t08",
+      "name_zh": "爆炸/反冲瞬间动量守恒而总动能必然增加的能量分配比（$E_{k1}:E_{k2}=m_2:m_1$）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t04.s2",
+        "h_phys.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k6"
+      ],
+      "misconception_codes": [
+        "hp_inelastic_loss_err",
+        "hp_momentum_scalar_add",
+        "hp_vector_sign_unassigned"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_inelastic_collision"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"v2":-2.0,"m1":5.0,"m2":6.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t08.s2",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t08",
+      "name_zh": "人船模型平均动量守恒 $m_1 x_1=m_2 x_2$（对地位移与相对位移 $x_1+x_2=L$ 严分）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k6"
+      ],
+      "misconception_codes": [
+        "hp_boat_person_ground_rel_mix",
+        "hp_kinetic_thm_frame_err",
+        "hp_sys_mom_dir_component_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_impulse_momentum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"v2":-2.0,"m1":6.0,"m2":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_phys.u08.t08.s3",
+      "subject_id": "h_phys",
+      "unit_id": "h_phys.u08",
+      "topic_id": "h_phys.u08.t08",
+      "name_zh": "斜面劈滑块/圆弧槽滑块组合中类人船水平位移反推与火箭喷气速度变化",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": 4,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_phys.u08.t08.s2",
+        "h_phys.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "h_phys.m6.k6"
+      ],
+      "misconception_codes": [
+        "hp_boat_person_ground_rel_mix",
+        "hp_fluid_impact_mass_rate",
+        "hp_sys_mom_dir_component_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_impulse_momentum"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {"e":1.0,"v2":-2.0,"m1":3.0,"v1":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

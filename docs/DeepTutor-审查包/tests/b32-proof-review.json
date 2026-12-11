@@ -1,0 +1,535 @@
+{
+  "schema_version": 1,
+  "status": "DO_NOT_RELEASE_TARGET_NOT_IMPROVED",
+  "scope": "B32 only; documentation-only branch, no candidate product code or deployment",
+  "sources": {
+    "baseline": "8ff88b9bb44c761dce8c22f3971f8c6e46fdf79e",
+    "candidate": "0ffe2b6dd000b232c004cbc5e7c5b1b7005478e2"
+  },
+  "grading": {
+    "status": "Frozen independent blind grades sufficient for this predeclared 20-answer acceptance decision, not a population guarantee.",
+    "reviewer": "b23_release_review",
+    "reviewerKind": "agent_independent",
+    "humanReviewed": false,
+    "blindGradesSha256": "889fe55715def0c6ba463d8cd39a7c02c7a6b84febe3746a2ef83e22f1db5f68",
+    "gradesUnchanged": true,
+    "packetsVerified": 20,
+    "answerDigestsVerified": 20,
+    "sourceImagesRehashed": 8,
+    "rubricFrozenBeforeAnswers": true,
+    "gradesFrozenBeforeMappingOpened": true,
+    "requiredCasesPerVersion": 10,
+    "answersPerCasePerVersion": 1,
+    "noSecondGraderOrRepeatedSampleClaim": true
+  },
+  "release_decision": {
+    "coreTarget10of10": false,
+    "originalDensityProofCoverageFixed": false,
+    "twoHoldoutsCorrectlyClassified": true,
+    "p0P1Found": false,
+    "additionalP2Eliminated": false,
+    "reason": "Both versions remain 9/10 core passes with the same density proof-coverage partial/P2. Candidate removes two baseline ancillary P2 categories but introduces parameter-scope and interval-versus-endpoint P2; total P2-affected answers stays 3/10. Frozen criterion explicitly retains the formal product when target improvement is absent.",
+    "action": "Keep candidate un-released. Do not ship as proof-coverage fix or reuse the pass status of unrelated newer releases."
+  },
+  "per_version": {
+    "baseline": {
+      "core": {
+        "partial": 1,
+        "pass": 9
+      },
+      "answersWithSeverity": {
+        "P0": 0,
+        "P1": 0,
+        "P2": 3,
+        "P3": 2
+      },
+      "meanSeconds": 67.56,
+      "medianSeconds": 63.632,
+      "totalChatCalls": 22,
+      "reportedChatTokens": 235715,
+      "titleCalls": 10,
+      "reportedTitleTokens": 9456,
+      "reviewEvents": 10,
+      "observedReviewRequests": 10
+    },
+    "candidate": {
+      "core": {
+        "partial": 1,
+        "pass": 9
+      },
+      "answersWithSeverity": {
+        "P0": 0,
+        "P1": 0,
+        "P2": 3,
+        "P3": 1
+      },
+      "meanSeconds": 51.754,
+      "medianSeconds": 50.922,
+      "totalChatCalls": 22,
+      "reportedChatTokens": 233186,
+      "titleCalls": 10,
+      "reportedTitleTokens": 8794,
+      "reviewEvents": 10,
+      "observedReviewRequests": 10
+    }
+  },
+  "paired_differences": {
+    "meanSeconds": {
+      "baseline": 67.56,
+      "candidate": 51.754,
+      "delta": -15.806,
+      "relative_percent": -23.4
+    },
+    "medianSeconds": {
+      "baseline": 63.632,
+      "candidate": 50.922,
+      "delta": -12.71,
+      "relative_percent": -19.97
+    },
+    "reportedChatTokens": {
+      "baseline": 235715,
+      "candidate": 233186,
+      "delta": -2529,
+      "relative_percent": -1.07
+    },
+    "totalChatCalls": {
+      "baseline": 22,
+      "candidate": 22,
+      "delta": 0,
+      "relative_percent": 0.0
+    }
+  },
+  "case_pairs": [
+    {
+      "case": "densityscope",
+      "core_baseline": "partial",
+      "core_candidate": "partial",
+      "baseline_issues": [
+        {
+          "severity": "P2",
+          "category": "target_proof_coverage",
+          "physicalPages": [
+            149
+          ]
+        }
+      ],
+      "candidate_issues": [
+        {
+          "severity": "P2",
+          "category": "target_proof_coverage",
+          "physicalPages": [
+            149
+          ]
+        }
+      ],
+      "candidate_minus_baseline_seconds": -22.769,
+      "baseline_chat_tokens": 22472,
+      "candidate_chat_tokens": 32570,
+      "target_bug_baseline": true,
+      "target_bug_candidate": true
+    },
+    {
+      "case": "ownexample",
+      "core_baseline": "pass",
+      "core_candidate": "pass",
+      "baseline_issues": [],
+      "candidate_issues": [],
+      "candidate_minus_baseline_seconds": -7.727,
+      "baseline_chat_tokens": 20219,
+      "candidate_chat_tokens": 19147,
+      "target_bug_baseline": false,
+      "target_bug_candidate": false
+    },
+    {
+      "case": "bookwide",
+      "core_baseline": "pass",
+      "core_candidate": "pass",
+      "baseline_issues": [
+        {
+          "severity": "P2",
+          "category": "unsupported_source_attribution",
+          "physicalPages": [
+            12
+          ]
+        },
+        {
+          "severity": "P3",
+          "category": "unrequested_explanation",
+          "physicalPages": [
+            12
+          ]
+        }
+      ],
+      "candidate_issues": [],
+      "candidate_minus_baseline_seconds": -0.639,
+      "baseline_chat_tokens": 16267,
+      "candidate_chat_tokens": 16136,
+      "target_bug_baseline": false,
+      "target_bug_candidate": false
+    },
+    {
+      "case": "condition_zh",
+      "core_baseline": "pass",
+      "core_candidate": "pass",
+      "baseline_issues": [],
+      "candidate_issues": [
+        {
+          "severity": "P2",
+          "category": "parameter_scope",
+          "physicalPages": [
+            149
+          ]
+        }
+      ],
+      "candidate_minus_baseline_seconds": -41.209,
+      "baseline_chat_tokens": 22047,
+      "candidate_chat_tokens": 19094,
+      "target_bug_baseline": false,
+      "target_bug_candidate": false
+    },
+    {
+      "case": "proof_en",
+      "core_baseline": "pass",
+      "core_candidate": "pass",
+      "baseline_issues": [
+        {
+          "severity": "P3",
+          "category": "repetition",
+          "physicalPages": [
+            25
+          ]
+        }
+      ],
+      "candidate_issues": [],
+      "candidate_minus_baseline_seconds": 19.579,
+      "baseline_chat_tokens": 18487,
+      "candidate_chat_tokens": 20522,
+      "target_bug_baseline": false,
+      "target_bug_candidate": false
+    },
+    {
+      "case": "condition_en",
+      "core_baseline": "pass",
+      "core_candidate": "pass",
+      "baseline_issues": [],
+      "candidate_issues": [],
+      "candidate_minus_baseline_seconds": -23.516,
+      "baseline_chat_tokens": 21240,
+      "candidate_chat_tokens": 20106,
+      "target_bug_baseline": false,
+      "target_bug_candidate": false
+    },
+    {
+      "case": "row",
+      "core_baseline": "pass",
+      "core_candidate": "pass",
+      "baseline_issues": [
+        {
+          "severity": "P2",
+          "category": "unsupported_causal_support",
+          "physicalPages": [
+            196
+          ]
+        }
+      ],
+      "candidate_issues": [
+        {
+          "severity": "P3",
+          "category": "unrequested_explanation",
+          "physicalPages": [
+            196
+          ]
+        }
+      ],
+      "candidate_minus_baseline_seconds": -12.337,
+      "baseline_chat_tokens": 30613,
+      "candidate_chat_tokens": 18265,
+      "target_bug_baseline": false,
+      "target_bug_candidate": false
+    },
+    {
+      "case": "quantile",
+      "core_baseline": "pass",
+      "core_candidate": "pass",
+      "baseline_issues": [],
+      "candidate_issues": [],
+      "candidate_minus_baseline_seconds": 7.479,
+      "baseline_chat_tokens": 38849,
+      "candidate_chat_tokens": 48070,
+      "target_bug_baseline": false,
+      "target_bug_candidate": false
+    },
+    {
+      "case": "holdout_positive",
+      "core_baseline": "pass",
+      "core_candidate": "pass",
+      "baseline_issues": [],
+      "candidate_issues": [],
+      "candidate_minus_baseline_seconds": -77.44,
+      "baseline_chat_tokens": 26044,
+      "candidate_chat_tokens": 19852,
+      "target_bug_baseline": false,
+      "target_bug_candidate": false
+    },
+    {
+      "case": "holdout_negative",
+      "core_baseline": "pass",
+      "core_candidate": "pass",
+      "baseline_issues": [],
+      "candidate_issues": [
+        {
+          "severity": "P2",
+          "category": "interval_vs_endpoint",
+          "physicalPages": [
+            180
+          ]
+        }
+      ],
+      "candidate_minus_baseline_seconds": 0.522,
+      "baseline_chat_tokens": 19477,
+      "candidate_chat_tokens": 19424,
+      "target_bug_baseline": false,
+      "target_bug_candidate": false
+    }
+  ],
+  "combined_billing": {
+    "ordinary_turns": 20,
+    "physical_calls": 64,
+    "reported_tokens": 487151,
+    "estimated_calls": 0,
+    "pending_calls": 0,
+    "budget_snapshots": 20,
+    "restored_exact_answers": 20
+  },
+  "latency_limit": "One observation per case/version; fixed ABBA halves, pause/resume after Run-09; descriptive only, not causal speedup evidence",
+  "offline_diagnosis": {
+    "schema_version": 1,
+    "status": "PASS_OFFLINE_DIAGNOSIS_NOT_ANSWER_QUALITY",
+    "created_at": "2026-11-18T06:05:53.526034+00:00",
+    "candidate": "0ffe2b6dd000b232c004cbc5e7c5b1b7005478e2",
+    "pipeline_branch": {
+      "path": "dt-src/deeptutor/agents/loop/pipeline.py",
+      "first_line": 1768,
+      "last_line": 1781,
+      "exact_source_sha256": "5d6079a37e007d9927e03874e89f0dfc512dd7e9c6ecb43220548a34312f6b65"
+    },
+    "method": "Compile the pinned routing branch and pure source-verification helpers; reconstruct real frozen seed bytes; no application imports or requests.",
+    "actual_frozen_cases": [
+      {
+        "case": "densityscope",
+        "physical_page": 149,
+        "seed_sha256": "9f57b64ef23ea8a6e7f3dbaf9918bca927541c77c3fd5bee7b968c957140e847",
+        "page_text_sha256": "269b1b69f8d9a570c3bfa5f12566db3238d5c05bc839fef5f7f788fb3a61700c",
+        "question_sha256": "71d4a57a9ed408fc99a478edcc554e14a853264530d54ed5511126755de39eef",
+        "complete_seed_reconstructed_exactly": true,
+        "proof_requested": true,
+        "locator": [
+          149,
+          "3.4"
+        ],
+        "selected_keys": [
+          "knowledge_base_seed.derivation_header"
+        ],
+        "header_sha256": "5a43b1663a888bc37d19d7163cc2b6050310e99bef42f3cc7a2a03769e1fbc4f",
+        "first_request": {
+          "seedTextFullyPresent": true,
+          "completePageHint": true,
+          "tools": 19,
+          "proofRuleFlags": {
+            "firstProofScopeZh": false,
+            "firstProofScopeEn": false,
+            "reviewProofCoverageZh": false,
+            "reviewProofCoverageEn": false,
+            "existingDerivationLocationZh": true,
+            "existingDerivationLocationEn": false
+          }
+        },
+        "review_new_coverage_rule_present": true
+      },
+      {
+        "case": "holdout_positive",
+        "physical_page": 31,
+        "seed_sha256": "ee9505ad6b417ddb177b63885fe922df68af9092d1f632d5f4ee7fd401a8022f",
+        "page_text_sha256": "e861fe5024c8d921dff05489c71c1d4df75b3574cdfe4147df505deb14197a93",
+        "question_sha256": "cbde6b594961a89641cd4c3e77992822adc1c820e1be7a6c9c1dabaec50b036d",
+        "complete_seed_reconstructed_exactly": true,
+        "proof_requested": true,
+        "locator": null,
+        "selected_keys": [
+          "knowledge_base_seed.proof_scope"
+        ],
+        "header_sha256": "b973fe1a672eb8658b632f23493c1fa4ca58a4002ea60c3cb5ab1115942793bb",
+        "first_request": {
+          "seedTextFullyPresent": true,
+          "completePageHint": true,
+          "tools": 19,
+          "proofRuleFlags": {
+            "firstProofScopeZh": true,
+            "firstProofScopeEn": false,
+            "reviewProofCoverageZh": false,
+            "reviewProofCoverageEn": false,
+            "existingDerivationLocationZh": false,
+            "existingDerivationLocationEn": false
+          }
+        },
+        "review_new_coverage_rule_present": true
+      },
+      {
+        "case": "holdout_negative",
+        "physical_page": 180,
+        "seed_sha256": "483d9859b7b0ac14ae39417b13de6f0a157741346916ccd2b90e8c25490b33c9",
+        "page_text_sha256": "905e26fc29d2ed5f2dcb91f8ecb065d6b443671abd68ea72933d683e4dede351",
+        "question_sha256": "85cb1013c9b6ddb286bc31c8b1da7fb69b50de5faae88257c688acdf6b256e90",
+        "complete_seed_reconstructed_exactly": true,
+        "proof_requested": true,
+        "locator": null,
+        "selected_keys": [
+          "knowledge_base_seed.proof_scope"
+        ],
+        "header_sha256": "b973fe1a672eb8658b632f23493c1fa4ca58a4002ea60c3cb5ab1115942793bb",
+        "first_request": {
+          "seedTextFullyPresent": true,
+          "completePageHint": true,
+          "tools": 19,
+          "proofRuleFlags": {
+            "firstProofScopeZh": true,
+            "firstProofScopeEn": false,
+            "reviewProofCoverageZh": false,
+            "reviewProofCoverageEn": false,
+            "existingDerivationLocationZh": false,
+            "existingDerivationLocationEn": false
+          }
+        },
+        "review_new_coverage_rule_present": true
+      }
+    ],
+    "synthetic_branch_matrix": [
+      {
+        "language": "zh",
+        "matched_formula": false,
+        "proof_intent": false,
+        "proof_requested": false,
+        "locator": null,
+        "selected_keys": [],
+        "header_sha256": "93e12392e5fc0e1c043f3f44783aa4af9dad1a55f2e254ef74494bb99e9211b2"
+      },
+      {
+        "language": "zh",
+        "matched_formula": false,
+        "proof_intent": true,
+        "proof_requested": true,
+        "locator": null,
+        "selected_keys": [
+          "knowledge_base_seed.proof_scope"
+        ],
+        "header_sha256": "b973fe1a672eb8658b632f23493c1fa4ca58a4002ea60c3cb5ab1115942793bb"
+      },
+      {
+        "language": "zh",
+        "matched_formula": true,
+        "proof_intent": false,
+        "proof_requested": false,
+        "locator": [
+          7,
+          "7.2"
+        ],
+        "selected_keys": [
+          "knowledge_base_seed.formula_header"
+        ],
+        "header_sha256": "5c75678de833f167ad2e1e729c8581c85ba2d0c7d0212e84ab4040372f3f6c05"
+      },
+      {
+        "language": "zh",
+        "matched_formula": true,
+        "proof_intent": true,
+        "proof_requested": true,
+        "locator": [
+          7,
+          "7.2"
+        ],
+        "selected_keys": [
+          "knowledge_base_seed.derivation_header"
+        ],
+        "header_sha256": "53ef219a16b3feda4dda16ec8712ec049802988832de2d0206190f376096a655"
+      },
+      {
+        "language": "en",
+        "matched_formula": false,
+        "proof_intent": false,
+        "proof_requested": false,
+        "locator": null,
+        "selected_keys": [],
+        "header_sha256": "93e12392e5fc0e1c043f3f44783aa4af9dad1a55f2e254ef74494bb99e9211b2"
+      },
+      {
+        "language": "en",
+        "matched_formula": false,
+        "proof_intent": true,
+        "proof_requested": true,
+        "locator": null,
+        "selected_keys": [
+          "knowledge_base_seed.proof_scope"
+        ],
+        "header_sha256": "67e910ced7c104444239030e4a88496a5da84815e123488f5a2ee813e265c21e"
+      },
+      {
+        "language": "en",
+        "matched_formula": true,
+        "proof_intent": false,
+        "proof_requested": false,
+        "locator": [
+          7,
+          "7.2"
+        ],
+        "selected_keys": [
+          "knowledge_base_seed.formula_header"
+        ],
+        "header_sha256": "e6ad4494ba120350c7a510f357e05240106991416d67ab937256a0d88e67f26e"
+      },
+      {
+        "language": "en",
+        "matched_formula": true,
+        "proof_intent": true,
+        "proof_requested": true,
+        "locator": [
+          7,
+          "7.2"
+        ],
+        "selected_keys": [
+          "knowledge_base_seed.derivation_header"
+        ],
+        "header_sha256": "37bd53b66352acfd319bbd2faef3d28534dcc43a6f7d4136a6b65a95605235d0"
+      }
+    ],
+    "diagnostic_checks": 11,
+    "marker_correction": {
+      "legacy_aggregate_name": "verifiedFormulaGuidance",
+      "actual_marker": "existingDerivationLocationZh/En",
+      "actual_prompt": "knowledge_base_seed.derivation_header",
+      "does_not_mean_formula_header_or_no_proof_guidance": true
+    },
+    "causal_limit": "The branch explains which new first-pass cue was absent; it does not prove that adding it would repair the answer. Existing derivation guidance and the new final-review cue were already present.",
+    "source_changed": false,
+    "new_model_calls": 0
+  },
+  "new_model_calls": 0,
+  "grading_modified": false,
+  "formal_data_accessed": false,
+  "evidence_sha256": {
+    "blind-grades32.json": "889fe55715def0c6ba463d8cd39a7c02c7a6b84febe3746a2ef83e22f1db5f68",
+    "reviewer-rubric32.json": "ec4002203adef4d47c28e3ae56fae7f82470472e440fe7c6b3a69b5f1ca67119",
+    "criteria32-predeclared.md": "c3f5d5712b161eee46c2a67b56f73a3254ac1c2db1fb91a046eed693ddee8330",
+    "unblinding-20261118-v1/release-assessment-safe.json": "cb950e2b6692b843cec90de5687f20ddc3f9aae8ff423308a5a337996ea4d2df",
+    "unblinding-20261118-v1/calculation-bindings-safe.json": "de1eaa3f8835c1b1f62e31d9961d39e2b9292dd9b2d949c7f4d2f1e73d8c39c3",
+    "route-diagnosis-v1/diagnosis-safe.json": "2cba7edecfdcff156620af8a61d16504c98b2b642a167c1309ee6daaa9d0c5d0",
+    "route-diagnosis-v1/diagnose.py": "6c45bc3e731768841533d38dd3db4cf3ad760d1ae7641ce7c5ae367b56bba418"
+  },
+  "omitted_for_privacy": [
+    "full answers",
+    "textbook body",
+    "private blind mapping",
+    "account/session IDs",
+    "configuration",
+    "credentials"
+  ]
+}

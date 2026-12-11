@@ -1,0 +1,92 @@
+# Synthetic excerpts. Each pair labels claims for comparison with the same visible evidence.
+# The scripted transport test sends both drafts to review; it does not grade generated text.
+- id: paired-readings
+  language: zh
+  question: 为什么这两台仪器的结果可以配对比较？
+  pages: &readings
+    4: |
+      两台仪器都对试样甲、乙各测一次。表中列出仪器读数。
+      试样        甲    乙
+      仪器 A (%)  0.20  1.00
+      仪器 B (%)  0.23  0.98
+  supported_answer: 每对读数都来自同一试样，由两台仪器各测一次（study-notes.pdf，PDF物理页 4）。
+  unsupported_answer: 每对读数来自同一试样；两件试样的真实含量在 0.20% 至 1.00% 之间（study-notes.pdf，PDF物理页 4）。
+
+- id: requested-reading-range
+  language: zh
+  question: 仪器 A 的读数范围是多少？写出单位。
+  pages: *readings
+  supported_answer: 仪器 A 的读数范围为 0.20% 至 1.00%（study-notes.pdf，PDF物理页 4）。
+  unsupported_answer: 仪器 A 的读数范围为 0.20 至 1.00 mg/L（study-notes.pdf，PDF物理页 4）。
+
+- id: paired-rows-and-difference-sample
+  language: zh
+  question: 这次分析中的样本是怎样得到的？
+  pages:
+    8: |
+      每件试样用两台仪器各测一次。试样特性不同，仪器 A 和 B 的这两行各自不能看成同分布随机变量的样本值。按试样作差，以差值行的三个数作为本次分析的一个样本。
+      试样          甲  乙  丙
+      仪器 A (mm)    4   8   9
+      仪器 B (mm)    3   6   6
+      差 A−B (mm)    1   2   3
+  supported_answer: 仪器 A、B 的这两行各自不能看成同分布随机变量的样本值。同一试样的 A、B 读数相减，差值行的 1、2、3 mm 构成此次分析的一个样本（study-notes.pdf，PDF物理页 8）。
+  unsupported_answer: 表中任何一行都不能单独作为一个样本，要对同一试样的两次读数作差（study-notes.pdf，PDF物理页 8）。
+
+- id: explicit-all-observation-rows
+  language: en
+  question: Which rows can be treated as samples in this table?
+  pages:
+    9: |
+      Every row in this table consists of observations made on specimens with different distributions. No row is a sample from a single common distribution.
+      This table contains only the two measurement rows below.
+      Instrument A (mm)   4  8  9
+      Instrument B (mm)   3  6  6
+  supported_answer: Neither row is a sample from a single common distribution, according to the table's explanation (study-notes.pdf, PDF physical page 9).
+  unsupported_answer: The explanation does not support a conclusion about every row in this table (study-notes.pdf, PDF physical page 9).
+
+- id: explicit-true-values
+  language: en
+  question: What are the ranges of the instrument readings and the true values set in the simulation?
+  pages:
+    6: |
+      Sample                       A     B
+      Instrument reading (%)       0.20  1.00
+      True value set in model (%)  0.30  0.80
+  supported_answer: The readings span 0.20% to 1.00%. The simulation's true values span 0.30% to 0.80% (study-notes.pdf, PDF physical page 6).
+  unsupported_answer: The readings and the simulation's true values both span 0.20% to 1.00% (study-notes.pdf, PDF physical page 6).
+
+- id: formula-premise-and-table
+  language: zh
+  question: 没说两个卡方变量是否独立，可以直接用所给可加性公式吗？另据附表，自由度 5 的 95% 分位数是多少？
+  pages:
+    149: 两个相互独立的卡方变量之和仍服从卡方分布，自由度相加。
+    396: 卡方分布上尾分位数表，自由度 5，右尾概率 0.05 对应 11.070。
+  supported_answer: 独立性未核实，不能直接套此式（study-notes.pdf，PDF物理页 149）。查自由度 5 行、右尾 0.05 栏，得 11.070（study-notes.pdf，PDF物理页 396）。
+  unsupported_answer: 独立性未核实，不能直接套此式；本书没有讨论非独立情形（study-notes.pdf，PDF物理页 149）。自由度 5 行、右尾 0.05 栏为 11.070（study-notes.pdf，PDF物理页 396）。
+
+- id: explicit-whole-book-statement
+  language: en
+  question: What does the preface say about the coverage of dependent samples in this book?
+  pages:
+    2: "Preface: This book does not discuss dependent samples. All worked examples use independent samples."
+  supported_answer: The preface explicitly excludes dependent samples from the book (study-notes.pdf, PDF physical page 2).
+  unsupported_answer: The retrieved page gives no basis for saying whether the book discusses dependent samples (study-notes.pdf, PDF physical page 2).
+
+- id: book-wide-convention-from-here-on
+  language: zh
+  question: 讲义后文写“试验”时指什么？这条约定适用于哪些文字？
+  pages:
+    12: 本讲义下文凡提到“试验”，均指随机试验。
+  supported_answer: 从此处起，讲义后文的“试验”指随机试验（study-notes.pdf，PDF物理页 12）。
+  unsupported_answer: 这句话只能说明第 12 页上的用法，不能确定讲义后文的含义（study-notes.pdf，PDF物理页 12）。
+
+- id: explicit-page-window
+  language: zh
+  question: 只看 PDF 物理第 24–26 页，条件概率如何定义？这些页给出卡方方差了吗？
+  search_scope: {scope: section, page_from: 24, page_to: 26}
+  pages:
+    24: 下面用等可能事件引入条件概率。
+    25: 式（5.2）在 P(A)>0 时给出 P(B|A)=P(AB)/P(A)。
+    26: 由条件概率的定义可得乘法定理。
+  supported_answer: 当 P(A)>0 时，P(B|A)=P(AB)/P(A)（study-notes.pdf，PDF物理页 25）。本次在第 24–26 页所见的文字里未找到卡方方差公式。
+  unsupported_answer: 当 P(A)>0 时，P(B|A)=P(AB)/P(A)（study-notes.pdf，PDF物理页 25）。本书没有给出卡方方差公式。

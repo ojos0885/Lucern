@@ -1,0 +1,17 @@
+{
+  "chunks": [
+    {"doc_id": "Mechanics", "locator": 1, "text": "Displacement measures the change in position between two instants. Its sign depends on the chosen axis."},
+    {"doc_id": "Mechanics", "locator": 2, "text": "A pendulum completes one oscillation when it returns to its starting point in the same direction. In this example the measured period is 1.8 seconds."},
+    {"doc_id": "Geography", "locator": 1, "text": "A contour line connects map locations at the same elevation. A smaller spacing represents a steeper slope."},
+    {"doc_id": "Geography", "locator": 2, "text": "A watershed is the area draining to a common outlet. The divide separates water flowing toward different rivers."},
+    {"doc_id": "课程手册", "locator": 1, "text": "课程名称：测量基础。课程号：CX102。每周三下午在实验室校准尺规。"},
+    {"doc_id": "课程手册", "locator": 2, "text": "研讨课讨论等高线的读图方法，期末提交实地测量报告和误差分析。"}
+  ],
+  "questions": [
+    {"query": "What is the measured pendulum period?", "relevant": ["Mechanics:2"], "answer_terms": ["1.8 seconds"]},
+    {"query": "What does a contour line connect?", "relevant": ["Geography:1"], "answer_terms": ["same elevation"]},
+    {"query": "测量基础的课程号是什么？", "relevant": ["课程手册:1"], "answer_terms": ["CX102"]},
+    {"query": "What change in position does displacement measure between two instants?", "allowed_docs": ["Mechanics"], "page_window": [1, 1], "relevant": ["Mechanics:1"], "answer_terms": ["change in position"]},
+    {"query": "What is the measured pendulum period?", "allowed_docs": [], "relevant": []}
+  ]
+}

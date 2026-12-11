@@ -1,0 +1,1504 @@
+{
+  "unit_id": "u_calc.u08",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "u_calc.u08.t01.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t01",
+      "name_zh": "三维空间直角坐标系、两点距离、向量坐标线性运算与单位化",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "h_math.u05.t02.s2",
+        "h_math.u09.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_calc.u08.t01.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u05.t02.s2",
+          "legacy_v1_hint": "h_math.m5.k3, h_math.m7.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "空间直角坐标系、平面/空间向量与数量积"
+        },
+        {
+          "source_kc_id": "u_calc.u08.t01.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u09.t04.s2",
+          "legacy_v1_hint": "h_math.m5.k3, h_math.m7.k5",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "空间直角坐标系、平面/空间向量与数量积"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_vec_unit_dir_cos_err",
+        "uc_vec_dot_vs_cross_mix",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":55,"beta":30,"z0":-0.48},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.vec3_dir_cosines"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t01.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t01",
+      "name_zh": "方向角、方向余弦 $\\cos^2\\alpha+\\cos^2\\beta+\\cos^2\\gamma=1$ 与向量投影",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_vec_unit_dir_cos_err",
+        "uc_vec_dot_vs_cross_mix",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":43,"beta":30,"z0":-0.48},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.vec3_dir_cosines"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t01.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t01",
+      "name_zh": "向量平行的坐标成比例判据（含零分量特例解读）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_vec_dot_vs_cross_mix",
+        "uc_vec_unit_dir_cos_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":45,"beta":29,"z0":-0.72},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.vec3_dir_cosines"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t02.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t02",
+      "name_zh": "数量积坐标式与几何式（标量结果、正交充要 $\\vec{a}\\cdot\\vec{b}=0$）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_vec_dot_vs_cross_mix",
+        "uc_vec_unit_dir_cos_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":35,"z0":-0.96},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.dot_cross_product"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t02.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t02",
+      "name_zh": "两空间向量夹角余弦与 $\\vec{a}$ 在 $\\vec{b}$ 上的带符号投影计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_vec_dot_vs_cross_mix",
+        "uc_vec_unit_dir_cos_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":35,"z0":0.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.dot_cross_product"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t02.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t02",
+      "name_zh": "点积分配律计算向量模长 $\\lvert\\lambda\\vec{a}+\\mu\\vec{b}\\rvert$ 与物理恒力做功",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_vec_dot_vs_cross_mix",
+        "coefficient_dropped",
+        "uc_cross_prod_sign_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":55,"beta":30,"z0":-0.72},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.dot_cross_product"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t03.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t03",
+      "name_zh": "向量积右手定则、反交换律 $\\vec{a}\\times\\vec{b}=-\\vec{b}\\times\\vec{a}$ 与平行判据",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_vec_dot_vs_cross_mix",
+        "uc_cross_prod_sign_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":10,"z0":0.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.dot_cross_product"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t03.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t03",
+      "name_zh": "三阶行列式计算 $\\vec{a}\\times\\vec{b}$（严守 $j$ 分量负号）求公垂向量",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_cross_prod_sign_err",
+        "uc_vec_dot_vs_cross_mix",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":35,"beta":34,"z0":1.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.dot_cross_product"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t03.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t03",
+      "name_zh": "利用 $\\lvert\\vec{a}\\times\\vec{b}\\rvert$ 求空间平行四边形/三角形面积与力矩",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_cross_prod_sign_err",
+        "coefficient_dropped",
+        "uc_mixed_prod_vol_orient"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":43,"z0":0.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.dot_cross_product"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t03.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t03",
+      "name_zh": "拉格朗日恒等式 $\\lvert\\vec{a}\\times\\vec{b}\\rvert^2+(\\vec{a}\\cdot\\vec{b})^2=\\lvert\\vec{a}\\rvert^2\\lvert\\vec{b}\\rvert^2$ 联用",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t03.s3",
+        "u_calc.u08.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_vec_dot_vs_cross_mix",
+        "uc_cross_prod_sign_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":55,"beta":30,"z0":0.48},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.dot_cross_product"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t04.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t04",
+      "name_zh": "混合积 $[\\vec{a}\\vec{b}\\vec{c}]=(\\vec{a}\\times\\vec{b})\\cdot\\vec{c}$ 三阶行列式计算与轮换不变性",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_mixed_prod_vol_orient",
+        "uc_cross_prod_sign_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":55,"beta":30,"z0":-0.24},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.mixed_prod_parallelepiped"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t04.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t04",
+      "name_zh": "平行六面体与四面体体积（$\\frac{1}{6}\\lvert[\\vec{a}\\vec{b}\\vec{c}]\\rvert$，必取绝对值）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_mixed_prod_vol_orient",
+        "coefficient_dropped",
+        "uc_cross_prod_sign_err"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":55,"beta":30,"z0":0.72},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.mixed_prod_parallelepiped"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t04.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t04",
+      "name_zh": "三向量共面与空间四点共面充要条件 $[\\vec{a}\\vec{b}\\vec{c}]=0$ 含参求解",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_mixed_prod_vol_orient",
+        "uc_vec_dot_vs_cross_mix",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":55,"beta":30,"z0":0.24},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.mixed_prod_parallelepiped"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t05.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t05",
+      "name_zh": "平面点法式方程与一般式法向量 $\\vec{n}=(A,B,C)$ 特殊位置识别",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_plane_line_normal_dir",
+        "uc_vec_dot_vs_cross_mix",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":35,"z0":0.72},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.plane_line_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t05.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t05",
+      "name_zh": "过三不共线点/过一点且平行两向量求法向量并写平面方程",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t05.s1",
+        "u_calc.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_cross_prod_sign_err",
+        "uc_plane_line_normal_dir",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":35,"beta":55},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.plane_line_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t05.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t05",
+      "name_zh": "平面截距式与过已知交线的平面束方程 $\\Pi_1+\\lambda\\Pi_2=0$ 应用",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_plane_line_normal_dir",
+        "uc_line_general_dir_vec_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":55,"beta":30,"z0":0.96},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.plane_line_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t05.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t05",
+      "name_zh": "平面束遗漏 $\\Pi_2=0$ 退化特例的完备性检验",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_plane_line_normal_dir",
+        "uc_line_general_dir_vec_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":43,"beta":30,"z0":0.96},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.plane_line_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t06.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t06",
+      "name_zh": "空间直线对称式（点向式，含分母为 0 的约定解读）与参数式互化",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_line_general_dir_vec_err",
+        "uc_plane_line_normal_dir",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":35,"beta":32},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.plane_line_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t06.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t06",
+      "name_zh": "一般式（两平面交线）化对称式：叉积求 $\\vec{s}=\\vec{n}_1\\times\\vec{n}_2$ + 找定点",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t06.s1",
+        "u_calc.u08.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_line_general_dir_vec_err",
+        "uc_cross_prod_sign_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":35,"z0":1.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.plane_line_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t06.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t06",
+      "name_zh": "利用参数式求直线与平面交点及点关于平面/直线的对称点",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_line_general_dir_vec_err",
+        "uc_point_line_plane_dist_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":55,"beta":30,"z0":0.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.plane_line_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t06.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t06",
+      "name_zh": "求直线在已知平面上的投影直线方程（平面束垂直法）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t06.s2",
+        "u_calc.u08.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_plane_line_normal_dir",
+        "uc_line_general_dir_vec_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":65,"beta":30,"z0":-0.96},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.plane_line_3d"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t07.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t07",
+      "name_zh": "两平面夹角、两直线夹角（$\\cos$）与线面夹角（$\\sin\\theta=\\frac{\\lvert\\vec{s}\\cdot\\vec{n}\\rvert}{\\lvert\\vec{s}\\rvert\\lvert\\vec{n}\\rvert}$）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t06.s1",
+        "u_calc.u08.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_plane_line_normal_dir",
+        "uc_vec_dot_vs_cross_mix",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":10,"z0":0.72},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.skew_dist_angles"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t07.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t07",
+      "name_zh": "点到平面距离、两平行平面距离与点到空间直线距离（叉积公式）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t07.s1",
+        "u_calc.u08.t03.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_point_line_plane_dist_err",
+        "uc_cross_prod_sign_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":10,"z0":1.0},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.skew_dist_angles"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t07.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t07",
+      "name_zh": "空间两直线位置关系判别（相交/平行/异面）与异面直线公垂距",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t07.s2",
+        "u_calc.u08.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_mixed_prod_vol_orient",
+        "uc_point_line_plane_dist_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":10,"beta":30,"z0":-0.72},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.skew_dist_angles"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t07.s4",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t07",
+      "name_zh": "求异面直线公垂线方程及与两已知直线相交且过定点的直线",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t07.s3",
+        "u_calc.u08.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_line_general_dir_vec_err",
+        "uc_point_line_plane_dist_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_vector_geom"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":65,"beta":30,"z0":0.24},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.skew_dist_angles"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t08.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t08",
+      "name_zh": "缺变量方程即柱面（母线平行于缺失坐标轴）与球面标准方程",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_quadric_proj_cylinder_err",
+        "uc_rev_surface_axis_sub_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_surface_proj"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"ellipsoid","alpha":35,"beta":56},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.quadric_paraboloid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t08.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t08",
+      "name_zh": "坐标面曲线绕坐标轴旋转曲面方程（“绕谁谁不变，另元换 $\\pm\\sqrt{\\dots}$”）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_rev_surface_axis_sub_err",
+        "uc_quadric_proj_cylinder_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_surface_proj"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":10,"z0":-0.96},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.quadric_paraboloid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t08.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t08",
+      "name_zh": "空间一般直线绕坐标轴旋转生成的单叶双曲面/圆锥面方程推导",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t08.s2",
+        "u_calc.u08.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_rev_surface_axis_sub_err",
+        "uc_line_general_dir_vec_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_surface_proj"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"hyper1","alpha":55,"beta":30,"z0":0.96},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.quadric_paraboloid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t09.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t09",
+      "name_zh": "九类常见二次曲面（椭球、单/双叶双曲、椭圆/双曲抛物面、锥面）图谱速记",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t08.s2",
+        "h_math.u10.t05.s2",
+        "h_math.u11.t01.s2",
+        "h_math.u11.t03.s2",
+        "h_math.u11.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "u_calc.u08.t09.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u10.t05.s2",
+          "legacy_v1_hint": "h_math.m8.k3, h_math.m8.k4, h_math.m8.k5, h_math.m8.k6",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "圆、椭圆、双曲线与抛物线标准方程"
+        },
+        {
+          "source_kc_id": "u_calc.u08.t09.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u11.t01.s2",
+          "legacy_v1_hint": "h_math.m8.k3, h_math.m8.k4, h_math.m8.k5, h_math.m8.k6",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "圆、椭圆、双曲线与抛物线标准方程"
+        },
+        {
+          "source_kc_id": "u_calc.u08.t09.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u11.t03.s2",
+          "legacy_v1_hint": "h_math.m8.k3, h_math.m8.k4, h_math.m8.k5, h_math.m8.k6",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "圆、椭圆、双曲线与抛物线标准方程"
+        },
+        {
+          "source_kc_id": "u_calc.u08.t09.s1",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u11.t05.s2",
+          "legacy_v1_hint": "h_math.m8.k3, h_math.m8.k4, h_math.m8.k5, h_math.m8.k6",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "圆、椭圆、双曲线与抛物线标准方程"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_quadric_proj_cylinder_err",
+        "uc_rev_surface_axis_sub_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_surface_proj"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"ellipsoid","alpha":45,"beta":29,"z0":-0.48},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.quadric_paraboloid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t09.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t09",
+      "name_zh": "截痕法用 $z=c, x=c, y=c$ 截面判定二次曲面形状与对称轴",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_quadric_proj_cylinder_err",
+        "uc_rev_surface_axis_sub_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_surface_proj"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":10,"beta":30,"z0":-0.24},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.quadric_paraboloid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t09.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t09",
+      "name_zh": "配方法识别平移二次曲面中心/顶点及开口方向（为重积分画图铺垫）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_quadric_proj_cylinder_err",
+        "uc_rev_surface_axis_sub_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_surface_proj"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":43,"beta":30,"z0":-0.24},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.quadric_paraboloid"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t10.s1",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t10",
+      "name_zh": "空间曲线一般式（两曲面交线）与参数式（螺旋线/维维安尼曲线）互化",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_quadric_proj_cylinder_err",
+        "uc_line_general_dir_vec_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_surface_proj"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":11,"beta":30,"z0":-0.72},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.space_curve_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t10.s2",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t10",
+      "name_zh": "消元求投影柱面并配坐标面方程（如 $z=0$）写出投影曲线（防漏 $z=0$）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t10.s1",
+        "u_calc.u08.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_quadric_proj_cylinder_err",
+        "uc_rev_surface_axis_sub_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_surface_proj"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":11,"beta":30,"z0":-0.24},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.space_curve_proj"
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "u_calc.u08.t10.s3",
+      "subject_id": "u_calc",
+      "unit_id": "u_calc.u08",
+      "topic_id": "u_calc.u08.t10",
+      "name_zh": "由两曲面相交边界求立体在 $xOy$ 面上的精确投影区域 $D_{xy}$",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 9,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 2,
+      "hs_term": null,
+      "global_semester_order": 2,
+      "course_phase": null,
+      "kaoyan_tracks": [
+        "M1"
+      ],
+      "prerequisite_ids": [
+        "u_calc.u08.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "uc_quadric_proj_cylinder_err",
+        "uc_rev_surface_axis_sub_err",
+        "coefficient_dropped"
+      ],
+      "verifier_binding": {
+        "plugin": "u_calc",
+        "checker": "check_surface_proj"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "ucalc_space_surface_quadric_v1",
+        "default_params": {"surface":"saddle","alpha":12,"beta":30,"z0":-0.24},
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "u_calc.u08.space_curve_proj"
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

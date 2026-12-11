@@ -1,0 +1,888 @@
+{
+  "unit_id": "j_phys.u12",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_phys.u12.t01.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t01",
+      "name_zh": "磁体性质（吸铁钴镍、指向性、磁极间同斥异吸）、磁化与由排斥现象唯一判磁性",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u06.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m8.k1"
+      ],
+      "misconception_codes": [
+        "jp_magnet_pole_field_err",
+        "jp_action_reaction_vs_balance"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":45,"r_ohm":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t01.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t01",
+      "name_zh": "磁场真实存在性、小磁针静止 N 极定磁场方向及磁感线假想闭合曲线（外 N→S，内 S→N）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_magnet_pole_field_err",
+        "jp_mag_field_line_geomag_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":45,"r_ohm":12}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t01.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t01",
+      "name_zh": "地磁场（地磁北极在地理南极附近）与磁偏角现象（沈括发现）判别",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_magnet_pole_field_err",
+        "jp_mag_field_line_geomag_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":2,"rev":1,"r_ohm":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t02.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t02",
+      "name_zh": "奥斯特实验（通电直导线周围存在磁场、方向与电流方向有关）与通电螺线管外部磁场分布",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t01.s2",
+        "j_phys.u10.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m8.k2"
+      ],
+      "misconception_codes": [
+        "jp_mag_field_line_geomag_err",
+        "jp_magnet_pole_field_err",
+        "jp_charge_attract_current_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":45,"rev":0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t02.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t02",
+      "name_zh": "右手安培定则正向应用：由电源正负极与线圈绕向判定螺线管 N/S 极及外部/内部小磁针转向",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ampere_right_hand_err",
+        "jp_charge_attract_current_err",
+        "jp_mag_field_line_geomag_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electromagnetism_rules"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":0,"rev":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t02.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t02",
+      "name_zh": "安培定则逆向作图：由已知小磁针指向或排斥/吸引磁极反推电源正负极或绕线方式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ampere_right_hand_err",
+        "jp_magnet_pole_field_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electromagnetism_rules"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":11}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t02.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t02",
+      "name_zh": "通电螺线管与滑动变阻器串联动态改变磁场强弱及弹簧挂磁铁示数变化分析",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t02.s2",
+        "j_phys.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_rheostat_slide_dir_err",
+        "jp_ampere_right_hand_err",
+        "jp_magnet_pole_field_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electromagnetism_rules"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":1,"rev":1,"r_ohm":11}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t03.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t03",
+      "name_zh": "探究电磁铁磁性强弱三因素（电流大小、线圈匝数、铁芯有无；串联控电流、吸引大头针转换法）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m8.k3"
+      ],
+      "misconception_codes": [
+        "jp_ctrl_var_uncontrolled",
+        "jp_magnet_pole_field_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":2,"rev":1,"r_ohm":11}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t03.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t03",
+      "name_zh": "电磁继电器实质（低电压弱电流控制高电压强电流开关）及动静触点、控制/工作双回路识别",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t03.s1",
+        "j_phys.u10.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_short_open_state_mix",
+        "jp_magnet_pole_field_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t03.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t03",
+      "name_zh": "含热敏/光敏/压敏电阻电磁继电器自动控温/报警/水位监测电路设计与临界动作阈值计算",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t03.s2",
+        "j_phys.u10.t12.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_ohm_local_mismatch",
+        "jp_rheostat_slide_dir_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_dynamic_circuit_rheostat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":135,"rev":1,"r_ohm":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t04.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t04",
+      "name_zh": "通电导体在磁场中受力（方向与电流方向、磁场方向有关；二者同反则受力方向不变）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t01.s2",
+        "j_phys.u10.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m8.k4"
+      ],
+      "misconception_codes": [
+        "jp_motor_commutator_force_err",
+        "jp_charge_attract_current_err",
+        "jp_ctrl_var_uncontrolled"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electromagnetism_rules"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":45,"r_ohm":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t04.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t04",
+      "name_zh": "直流电动机工作原理（电能→机械能、原理图含电源）及换向器过平衡位置改变线圈电流方向作用",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_motor_commutator_force_err",
+        "jp_charge_attract_current_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":45,"r_ohm":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t04.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t04",
+      "name_zh": "跨学科实践：制作简易直流电动机（单侧刮漆漆包线换向原理）及扬声器、电流表表头原理辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_motor_commutator_force_err",
+        "jp_mag_field_line_geomag_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":1,"rev":1,"r_ohm":5}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t05.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t05",
+      "name_zh": "探究产生感应电流三必要条件：闭合电路 + 部分导体 + 切割磁感线（顺磁感线运动无电流）",
+      "kp_type": "design",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t01.s2",
+        "j_phys.u10.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m8.k5"
+      ],
+      "misconception_codes": [
+        "jp_em_induction_parallel_cut",
+        "jp_mag_field_line_geomag_err",
+        "jp_ctrl_var_uncontrolled"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electromagnetism_rules"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"generator","theta":135,"rev":1,"r_ohm":6}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t05.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t05",
+      "name_zh": "发电机（电磁感应、机械能→电能、无电源仅电流计）与电动机（通电受力、有电源）对比双辨",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t05.s1",
+        "j_phys.u12.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_motor_vs_gen_principle",
+        "jp_em_induction_parallel_cut",
+        "jp_motor_commutator_force_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electromagnetism_rules"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"generator","theta":45,"r_ohm":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t05.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t05",
+      "name_zh": "感应电流方向影响因素（磁场方向与切割方向，同反不变）及交流电周期性方向改变特性（50 Hz）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_em_induction_parallel_cut",
+        "jp_motor_vs_gen_principle",
+        "jp_ctrl_var_uncontrolled"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electromagnetism_rules"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"generator","theta":90,"rev":1,"r_ohm":10}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t05.s4",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t05",
+      "name_zh": "动圈式话筒、手摇手电筒、刷卡机与无线充电应用识别（区别于扬声器）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t05.s2",
+        "j_phys.u12.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_motor_vs_gen_principle",
+        "jp_em_induction_parallel_cut"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t06.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t06",
+      "name_zh": "电磁波由迅速变化电流产生、可在真空中传播（与声波对比）及真空波速恒等于光速 $c=3\\times 10^8\\text{ m/s}$",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u04.t01.s1",
+        "j_phys.u02.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_phys.m8.k6"
+      ],
+      "misconception_codes": [
+        "jp_em_wave_medium_comm_err",
+        "jp_sound_vacuum_propagate"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":7}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t06.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t06",
+      "name_zh": "波速公式 $c=\\lambda f$ 计算（$\\text{kHz/MHz/GHz}$ 换算，同介质波速定值下频率越大波长越短）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_em_wave_medium_comm_err",
+        "jp_si_area_vol_unit_err",
+        "jp_formula_causal_reverse"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_electromagnetism_rules"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":1,"rev":1,"r_ohm":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t06.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t06",
+      "name_zh": "微波通信、卫星中继、光纤全反射通信及 5G 移动通信信息传递方式辨析",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t06.s1",
+        "j_phys.u04.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_em_wave_medium_comm_err",
+        "jp_sound_vacuum_propagate"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":8}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t07.s1",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t07",
+      "name_zh": "能源多维分类：一次能源（煤/油/气/太阳/核）vs 二次能源（电能）；可再生 vs 不可再生（化石/核能）",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u09.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_energy_primary_sec_err",
+        "jp_energy_renew_nuclear_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":90,"rev":1,"r_ohm":9}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t07.s2",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t07",
+      "name_zh": "核能获取两途径：核裂变（可控链式反应→核电站；不可控→原子弹）vs 核聚变（太阳内部/氢弹）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_energy_renew_nuclear_mix",
+        "jp_energy_primary_sec_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_closed_choice"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":3,"rev":1,"r_ohm":11}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_phys.u12.t07.s3",
+      "subject_id": "j_phys",
+      "unit_id": "j_phys.u12",
+      "topic_id": "j_phys.u12.t07",
+      "name_zh": "太阳能光热/光电转化计算、能量转化转移方向性（为何守恒仍需节能）与跨学科实践：为节约能源设计方案",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 3,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_phys.u12.t07.s2",
+        "j_phys.u09.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jp_energy_renew_nuclear_mix",
+        "jp_energy_primary_sec_err",
+        "jp_mech_efficiency_err"
+      ],
+      "verifier_binding": {
+        "plugin": "physics",
+        "checker": "check_thermal_calorimetry"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "phys_j_em_motor_generator_v1",
+        "default_params": {"mode":"motor","theta":0,"rev":1,"r_ohm":4}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

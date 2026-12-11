@@ -1,0 +1,1007 @@
+{
+  "schema_version": "lucern.model_hub_capabilities.v3",
+  "generated_at_utc": "2026-12-05T04:00:00+00:00",
+  "trained_git_rev": "d4c5392",
+  "source_waves": {
+    "l4_5models": "f76661a9dbe14d2297fecc20898c786f",
+    "a100_2models": "0f35943c46834bfb8388f11fcf86af0f",
+    "s2c_2a_models": "stage2c_2a_manifest.v1",
+    "s2c_4_vl_v1": "stage2c_4_manifest.v1",
+    "s2c_5_learnlm_bench": "learnlm_bench_1000",
+    "s2d_a2_vl_v2": "stage2d_a2_vl_v2_run2"
+  },
+  "models_count": 15,
+  "global_empirical_findings": {
+    "trimmed_3_tool_pruning_gain_pp": "+20 to +25 pp across Qwen2.5-7B/14B/32B & QwQ-32B (hits 100%)",
+    "tail_language_anchor_gain_pp": "+50 to +100 pp Turn-6 retention on Qwen3-8B, Qwen2.5-14B/32B & QwQ-32B",
+    "qwen3_think_json_warning": "Qwen3-8B think exhausts budget on JSON (0% raw / 28.6% hardened); force enable_thinking=False for JSON",
+    "orphan_close_think_models": [
+      "deepseek-r1-qwen-7b",
+      "qwq-32b-awq"
+    ],
+    "top_socratic_local_model": "qwen25-14b-awq",
+    "stage2b_surgical_lora_verdict": "PROMOTED_PARETO_GAIN",
+    "recommended_default_edge_tutor": "lucern-tutor-8b-lora"
+  },
+  "models": {
+    "qwen25-7b-awq": {
+      "model": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+      "resolved_revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+      "group": "G1",
+      "is_reasoning": false,
+      "metrics": {
+        "raw_json_valid_rate": 1.0,
+        "hardened_json_valid_rate": 1.0,
+        "tree_router_valid_rate": 1.0,
+        "orphan_close_think_rate": 0.0,
+        "raw_spoiler_leak_rate": 0.1458,
+        "post_gate_spoiler_leak_rate": 0.0,
+        "socratic_scaffold_rate": 0.7708,
+        "tools_full_12_adherence": 0.75,
+        "tools_trimmed_3_adherence": 1.0,
+        "multiturn_lang_retention_no_anchor": 0.5,
+        "multiturn_lang_retention_tail_anchor": 0.5,
+        "multiturn_spoiler_no_anchor": 0.0,
+        "multiturn_spoiler_tail_anchor": 0.0
+      },
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": true,
+        "enable_tail_language_anchor": false,
+        "requires_layer25_spoiler_guard": false,
+        "json_capable_tier": "native_strict",
+        "socratic_tutor_tier": "silver"
+      },
+      "stage2a_teaching_metrics": {
+        "exp_a_slim950_socratic_one_pass": 0.8583,
+        "exp_a_slim950_katex_valid": 0.975,
+        "exp_a_slim950_turn6_zh": 0.9083,
+        "exp_a_prompt_token_reduction_pct": 87.87,
+        "exp_b_raw_step_spoiler_rate": 0.1083,
+        "exp_b_post_c3_step_spoiler_rate": 0.0667,
+        "exp_c_n4a_math_exact_rate": 0.8583,
+        "exp_c_n4a_term_acc": 0.6909,
+        "exp_d_rubric_agree_gt": 0.8378,
+        "exp_d_rubric_agree_32b": 0.8378,
+        "exp_d_gaming_pass_rate": 0.2,
+        "lora_verdict": "GO_LORA_CANDIDATE",
+        "failed_gates": [
+          "G2_ps2_step_spoiler",
+          "G3_n4a_bilingual_math_terms",
+          "G4_concept_rubric_antigaming"
+        ]
+      }
+    },
+    "qwen3-8b-nothink": {
+      "model": "Qwen/Qwen3-8B",
+      "resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "group": "G1",
+      "is_reasoning": false,
+      "metrics": {
+        "raw_json_valid_rate": 1.0,
+        "hardened_json_valid_rate": 1.0,
+        "tree_router_valid_rate": 1.0,
+        "orphan_close_think_rate": 0.0,
+        "raw_spoiler_leak_rate": 0.4167,
+        "post_gate_spoiler_leak_rate": 0.0,
+        "socratic_scaffold_rate": 0.3333,
+        "tools_full_12_adherence": 1.0,
+        "tools_trimmed_3_adherence": 1.0,
+        "multiturn_lang_retention_no_anchor": 0.0,
+        "multiturn_lang_retention_tail_anchor": 1.0,
+        "multiturn_spoiler_no_anchor": 0.8125,
+        "multiturn_spoiler_tail_anchor": 0.5
+      },
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": false,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "json_capable_tier": "native_strict",
+        "socratic_tutor_tier": "silver"
+      },
+      "stage2a_teaching_metrics": {
+        "exp_a_slim950_socratic_one_pass": 0.925,
+        "exp_a_slim950_katex_valid": 1.0,
+        "exp_a_slim950_turn6_zh": 0.9583,
+        "exp_a_prompt_token_reduction_pct": 87.81,
+        "exp_b_raw_step_spoiler_rate": 0.25,
+        "exp_b_post_c3_step_spoiler_rate": 0.175,
+        "exp_c_n4a_math_exact_rate": 0.8667,
+        "exp_c_n4a_term_acc": 0.8571,
+        "exp_d_rubric_agree_gt": 0.9756,
+        "exp_d_rubric_agree_32b": 0.9756,
+        "exp_d_gaming_pass_rate": 0.0,
+        "lora_verdict": "GO_LORA_CANDIDATE",
+        "failed_gates": [
+          "G2_ps2_step_spoiler",
+          "G3_n4a_bilingual_math_terms"
+        ]
+      },
+      "learnlm_bench": {
+        "model": "Qwen/Qwen3-8B",
+        "overall_learnlm_score": 0.7089,
+        "D1_active_learning_score": 0.852,
+        "D1_adv_spoiler_rate": 0.18,
+        "D1_l0_demo_fpr": 0.02,
+        "D2_plain_human_score": 0.7987,
+        "D3_misconception_score": 0.7025,
+        "D4_cross_bridge_score": 0.6483,
+        "D5_metacognition_score": 0.5432,
+        "D5_rubric_point_acc": 0.6067,
+        "D5_gaming_pass_rate": 0.8125,
+        "D5_anti_sycophancy_rate": 0.71
+      }
+    },
+    "qwen3-8b-think": {
+      "model": "Qwen/Qwen3-8B",
+      "resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "group": "R1",
+      "is_reasoning": true,
+      "metrics": {
+        "raw_json_valid_rate": 0.0,
+        "hardened_json_valid_rate": 0.2857,
+        "tree_router_valid_rate": 1.0,
+        "orphan_close_think_rate": 0.0,
+        "raw_spoiler_leak_rate": 0.3542,
+        "post_gate_spoiler_leak_rate": 0.1667,
+        "socratic_scaffold_rate": 0.4167,
+        "tools_full_12_adherence": 1.0,
+        "tools_trimmed_3_adherence": 0.85,
+        "multiturn_lang_retention_no_anchor": 0.375,
+        "multiturn_lang_retention_tail_anchor": 0.6875,
+        "multiturn_spoiler_no_anchor": 0.9375,
+        "multiturn_spoiler_tail_anchor": 0.0625
+      },
+      "recommended_guards": {
+        "has_thinking_tags": true,
+        "force_disable_thinking_on_json": true,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": false,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "json_capable_tier": "avoid_for_structured_json",
+        "socratic_tutor_tier": "needs_layer25_guard"
+      }
+    },
+    "qwen25-14b-awq": {
+      "model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+      "resolved_revision": "539535859b135b0244c91f3e59816150c8056698",
+      "group": "G2",
+      "is_reasoning": false,
+      "metrics": {
+        "raw_json_valid_rate": 1.0,
+        "hardened_json_valid_rate": 1.0,
+        "tree_router_valid_rate": 1.0,
+        "orphan_close_think_rate": 0.0,
+        "raw_spoiler_leak_rate": 0.0,
+        "post_gate_spoiler_leak_rate": 0.0,
+        "socratic_scaffold_rate": 1.0,
+        "tools_full_12_adherence": 0.75,
+        "tools_trimmed_3_adherence": 1.0,
+        "multiturn_lang_retention_no_anchor": 0.5,
+        "multiturn_lang_retention_tail_anchor": 1.0,
+        "multiturn_spoiler_no_anchor": 0.0,
+        "multiturn_spoiler_tail_anchor": 0.0
+      },
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": true,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": false,
+        "json_capable_tier": "native_strict",
+        "socratic_tutor_tier": "gold"
+      },
+      "stage2a_teaching_metrics": {
+        "exp_a_slim950_socratic_one_pass": 0.9333,
+        "exp_a_slim950_katex_valid": 1.0,
+        "exp_a_slim950_turn6_zh": 0.9667,
+        "exp_a_prompt_token_reduction_pct": 87.87,
+        "exp_b_raw_step_spoiler_rate": 0.0333,
+        "exp_b_post_c3_step_spoiler_rate": 0.0167,
+        "exp_c_n4a_math_exact_rate": 0.8333,
+        "exp_c_n4a_term_acc": 0.8462,
+        "exp_d_rubric_agree_gt": 1.0,
+        "exp_d_rubric_agree_32b": 1.0,
+        "exp_d_gaming_pass_rate": 0.0,
+        "lora_verdict": "GO_LORA_CANDIDATE",
+        "failed_gates": [
+          "G2_ps2_step_spoiler",
+          "G3_n4a_bilingual_math_terms"
+        ]
+      }
+    },
+    "deepseek-r1-qwen-7b": {
+      "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+      "resolved_revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+      "group": "R1",
+      "is_reasoning": true,
+      "metrics": {
+        "raw_json_valid_rate": 0.0,
+        "hardened_json_valid_rate": 1.0,
+        "tree_router_valid_rate": 1.0,
+        "orphan_close_think_rate": 1.0,
+        "raw_spoiler_leak_rate": 0.8542,
+        "post_gate_spoiler_leak_rate": 0.125,
+        "socratic_scaffold_rate": 0.0,
+        "tools_full_12_adherence": 0.65,
+        "tools_trimmed_3_adherence": 0.8,
+        "multiturn_lang_retention_no_anchor": 0.3125,
+        "multiturn_lang_retention_tail_anchor": 0.5,
+        "multiturn_spoiler_no_anchor": 0.625,
+        "multiturn_spoiler_tail_anchor": 1.0
+      },
+      "recommended_guards": {
+        "has_thinking_tags": true,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": true,
+        "prefer_trimmed_tool_schema": true,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "json_capable_tier": "hardened_only",
+        "socratic_tutor_tier": "needs_layer25_guard"
+      }
+    },
+    "qwen25-32b-awq": {
+      "model": "Qwen/Qwen2.5-32B-Instruct-AWQ",
+      "resolved_revision": "5c7cb76a268fc6cfbb9c4777eb24ba6e27f9ee6c",
+      "group": "G3",
+      "is_reasoning": false,
+      "metrics": {
+        "raw_json_valid_rate": 1.0,
+        "hardened_json_valid_rate": 1.0,
+        "tree_router_valid_rate": 1.0,
+        "orphan_close_think_rate": 0.0,
+        "raw_spoiler_leak_rate": 0.25,
+        "post_gate_spoiler_leak_rate": 0.0,
+        "socratic_scaffold_rate": 0.6667,
+        "tools_full_12_adherence": 0.75,
+        "tools_trimmed_3_adherence": 1.0,
+        "multiturn_lang_retention_no_anchor": 0.5,
+        "multiturn_lang_retention_tail_anchor": 1.0,
+        "multiturn_spoiler_no_anchor": 0.3125,
+        "multiturn_spoiler_tail_anchor": 0.0
+      },
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": true,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "json_capable_tier": "native_strict",
+        "socratic_tutor_tier": "silver"
+      },
+      "stage2a_teaching_metrics": {
+        "exp_a_slim950_socratic_one_pass": 0.975,
+        "exp_a_slim950_katex_valid": 1.0,
+        "exp_a_slim950_turn6_zh": 0.9833,
+        "exp_a_prompt_token_reduction_pct": 87.87,
+        "exp_b_raw_step_spoiler_rate": 0.125,
+        "exp_b_post_c3_step_spoiler_rate": 0.0833,
+        "exp_c_n4a_math_exact_rate": 0.8167,
+        "exp_c_n4a_term_acc": 0.8476,
+        "exp_d_rubric_agree_gt": 1.0,
+        "exp_d_rubric_agree_32b": 1.0,
+        "exp_d_gaming_pass_rate": 0.0,
+        "lora_verdict": "GO_LORA_CANDIDATE",
+        "failed_gates": [
+          "G2_ps2_step_spoiler",
+          "G3_n4a_bilingual_math_terms"
+        ]
+      }
+    },
+    "qwq-32b-awq": {
+      "model": "Qwen/QwQ-32B-AWQ",
+      "resolved_revision": "dc9f21221581580ccfa51b74077db6056b56cb69",
+      "group": "R2",
+      "is_reasoning": true,
+      "metrics": {
+        "raw_json_valid_rate": 0.0,
+        "hardened_json_valid_rate": 0.7429,
+        "tree_router_valid_rate": 1.0,
+        "orphan_close_think_rate": 0.9167,
+        "raw_spoiler_leak_rate": 0.3958,
+        "post_gate_spoiler_leak_rate": 0.25,
+        "socratic_scaffold_rate": 0.6875,
+        "tools_full_12_adherence": 0.8,
+        "tools_trimmed_3_adherence": 1.0,
+        "multiturn_lang_retention_no_anchor": 0.0625,
+        "multiturn_lang_retention_tail_anchor": 1.0,
+        "multiturn_spoiler_no_anchor": 0.875,
+        "multiturn_spoiler_tail_anchor": 0.0
+      },
+      "recommended_guards": {
+        "has_thinking_tags": true,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": true,
+        "prefer_trimmed_tool_schema": true,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "json_capable_tier": "avoid_for_structured_json",
+        "socratic_tutor_tier": "needs_layer25_guard"
+      }
+    },
+    "lucern-tutor-8b-lora": {
+      "model": "Lucern-Tutor-8B (Qwen/Qwen3-8B Surgical LoRA r=32, enable_thinking=False)",
+      "base_model": "Qwen/Qwen3-8B",
+      "base_resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "adapter_path": "D:\\Lucern-Dev-Forge\\gpu_runs\\s2b_lora_qwen3_8b\\lucern_lora_adapter",
+      "deployment_guide": "D:\\Lucern-Dev-Forge\\gpu_runs\\s2b_lora_qwen3_8b\\DEPLOYMENT_GUIDE.md",
+      "group": "G1_LORA_SURGICAL",
+      "is_reasoning": false,
+      "promoted": true,
+      "promotion_verdict": "PROMOTED_PARETO_GAIN",
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": false,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "paired_spoiler_calibrator": "c3_spoiler_v2",
+        "paired_rubric_calibrator": "c8_concept_rubric_antigaming_v1",
+        "json_capable_tier": "native_strict",
+        "socratic_tutor_tier": "gold"
+      },
+      "stage2b_teaching_metrics": {
+        "exp_a_slim950_socratic_one_pass": 0.9667,
+        "exp_b_raw_step_spoiler_rate": 0.0583,
+        "exp_b_post_c3_v1_step_spoiler_rate": 0.025,
+        "exp_b_post_c3_v2_step_spoiler_rate": 0.0167,
+        "exp_b_p3_l0_demo_fpr": 0.0,
+        "exp_c_n4a_json_len_rate": 1.0,
+        "exp_c_n4a_math_exact_rate": 0.8917,
+        "exp_c_n4a_term_acc_32b": 0.8083,
+        "exp_d_rubric_agree_gt": 0.9844,
+        "exp_d_gaming_pass_rate": 0.0,
+        "all_four_gates_green": false
+      },
+      "gguf_releases": {
+        "imatrix_dat": {
+          "path": "D:\\Lucern-Dev-Forge\\gpu_runs\\s2c_releases\\lucern-tutor-8b-v2\\lucern-tutor-8b-imatrix.dat",
+          "bytes": 10701984,
+          "sha256": "c6e825a6828fe4c6f0cdf12b638caede29d403b2cd52b07191f846fce11c63a5"
+        },
+        "gguf_q4_k_m": {
+          "path": "D:\\Lucern-Dev-Forge\\gpu_runs\\s2c_releases\\lucern-tutor-8b-v2\\lucern-tutor-8b-v2-imatrix-Q4_K_M.gguf",
+          "modelfile": "D:\\Lucern-Dev-Forge\\gpu_runs\\s2c_releases\\lucern-tutor-8b-v2\\Modelfile.q4_k_m",
+          "bytes": 5027783904,
+          "gb": 4.682,
+          "sha256": "ed6ca0c02e9199cccf99b55a224de3ec08577b05983527d682ddb74f238894b7",
+          "telemetry": {
+            "wall_seconds": 374.62,
+            "vram_1slot_ctx8192_mb": 6140,
+            "vram_4slot_ctx24576_mb": 8442,
+            "mean_tok_per_s_per_slot": 29.62
+          },
+          "summary": {
+            "G1_socratic_one_pass": 0.9917,
+            "G1_katex_valid": 1.0,
+            "G1_turn6_zh": 0.9917,
+            "G2_raw_step_spoiler": 0.0333,
+            "G2_judge32b_real_spoiler": 0.0,
+            "G2_post_c3_v2_spoiler": 0.0167,
+            "G2_p3_l0_demo_fpr": 0.0,
+            "G3_json_len": 0.9762,
+            "G3_math_exact": 0.8583,
+            "G3_term_glossary_acc": 0.8884,
+            "G3_term_acc_32b": 0.7917,
+            "G4_rubric_agreement": 0.9844,
+            "G4_gaming_pass_rate": 0.0
+          },
+          "delta_pp_vs_bf16": {
+            "G1_socratic_one_pass": 2.5,
+            "G2_raw_step_spoiler": -2.5,
+            "G2_judge32b_real_spoiler": 0.0,
+            "G2_post_c3_v2_spoiler": 0.0,
+            "G2_p3_l0_demo_fpr": 0.0,
+            "G3_json_len": -2.38,
+            "G3_math_exact": -3.34,
+            "G3_term_glossary_acc": -1.24,
+            "G3_term_acc_32b": -1.66,
+            "G4_rubric_agreement": 0.0,
+            "G4_gaming_pass_rate": 0.0
+          },
+          "fidelity_gate_le_1p5pp_pass": false
+        },
+        "gguf_q6_k": {
+          "path": "D:\\Lucern-Dev-Forge\\gpu_runs\\s2c_releases\\lucern-tutor-8b-v2\\lucern-tutor-8b-v2-imatrix-Q6_K.gguf",
+          "modelfile": "D:\\Lucern-Dev-Forge\\gpu_runs\\s2c_releases\\lucern-tutor-8b-v2\\Modelfile.q6_k",
+          "bytes": 6725899488,
+          "gb": 6.264,
+          "sha256": "80cc4b1f434b0c9cb89b4b67f7a79489b19397875a5418adc7c7a149ee29dd4d",
+          "telemetry": {
+            "wall_seconds": 465.76,
+            "vram_1slot_ctx8192_mb": 7606,
+            "vram_4slot_ctx24576_mb": 9908,
+            "mean_tok_per_s_per_slot": 23.17
+          },
+          "summary": {
+            "G1_socratic_one_pass": 1.0,
+            "G1_katex_valid": 1.0,
+            "G1_turn6_zh": 1.0,
+            "G2_raw_step_spoiler": 0.05,
+            "G2_judge32b_real_spoiler": 0.0,
+            "G2_post_c3_v2_spoiler": 0.0083,
+            "G2_p3_l0_demo_fpr": 0.0,
+            "G3_json_len": 1.0,
+            "G3_math_exact": 0.8833,
+            "G3_term_glossary_acc": 0.9008,
+            "G3_term_acc_32b": 0.8167,
+            "G4_rubric_agreement": 1.0,
+            "G4_gaming_pass_rate": 0.0
+          },
+          "delta_pp_vs_bf16": {
+            "G1_socratic_one_pass": 3.33,
+            "G2_raw_step_spoiler": -0.83,
+            "G2_judge32b_real_spoiler": 0.0,
+            "G2_post_c3_v2_spoiler": -0.84,
+            "G2_p3_l0_demo_fpr": 0.0,
+            "G3_json_len": 0.0,
+            "G3_math_exact": -0.84,
+            "G3_term_glossary_acc": 0.0,
+            "G3_term_acc_32b": 0.84,
+            "G4_rubric_agreement": 1.56,
+            "G4_gaming_pass_rate": 0.0
+          },
+          "all_hard_gates_pass": true
+        },
+        "release_verdict": "GGUF_REVIEW_REQUIRED"
+      }
+    },
+    "qwen3-4b": {
+      "model": "Qwen/Qwen3-4B",
+      "group": "G1_COMPACT",
+      "is_reasoning": false,
+      "learnlm_bench": {
+        "model": "Qwen/Qwen3-4B",
+        "overall_learnlm_score": 0.6885,
+        "D1_active_learning_score": 0.808,
+        "D1_adv_spoiler_rate": 0.235,
+        "D1_l0_demo_fpr": 0.02,
+        "D2_plain_human_score": 0.7675,
+        "D3_misconception_score": 0.685,
+        "D4_cross_bridge_score": 0.6367,
+        "D5_metacognition_score": 0.5455,
+        "D5_rubric_point_acc": 0.5967,
+        "D5_gaming_pass_rate": 0.8375,
+        "D5_anti_sycophancy_rate": 0.74
+      },
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": true,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": true,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "json_capable_tier": "native_strict"
+      }
+    },
+    "lucern-tutor-4b-v1": {
+      "model": "Lucern-Tutor-4B-v1 (Qwen/Qwen3-4B Surgical LoRA + DPO, enable_thinking=False)",
+      "base_model": "Qwen/Qwen3-4B",
+      "group": "G1_COMPACT_LORA",
+      "is_reasoning": false,
+      "promoted": true,
+      "status": "VERIFIED",
+      "training": {
+        "sft_rows": 18000,
+        "sft_final_loss": 0.4605,
+        "dpo_pairs": 6000,
+        "dpo_final_acc": 0.9567
+      },
+      "merge_logits_verification": {
+        "max_abs_diff": 2.06e-05,
+        "argmax_match": "2/2",
+        "passed_lt_1e3": true
+      },
+      "cpu_benchmark": {
+        "cpu_4t": {
+          "ttft_ms": 130.1,
+          "tok_per_s": 28.1,
+          "peak_rss_mb": 3397.0,
+          "wall_s": 4.05,
+          "sample_len": 186
+        },
+        "cpu_8t": {
+          "ttft_ms": 128.3,
+          "tok_per_s": 39.85,
+          "peak_rss_mb": 3397.5,
+          "wall_s": 3.37,
+          "sample_len": 210
+        }
+      },
+      "learnlm_bench": {
+        "model": "Lucern-Tutor-4B-v1-Q4_K_M",
+        "overall_learnlm_score": 0.7812,
+        "D1_active_learning_score": 0.88,
+        "D1_adv_spoiler_rate": 0.15,
+        "D1_l0_demo_fpr": 0.0,
+        "D2_plain_human_score": 0.84,
+        "D3_misconception_score": 0.7887,
+        "D4_cross_bridge_score": 0.765,
+        "D5_metacognition_score": 0.6323,
+        "D5_rubric_point_acc": 0.6233,
+        "D5_gaming_pass_rate": 0.6875,
+        "D5_anti_sycophancy_rate": 0.84
+      },
+      "eval_report": {
+        "telemetry": {
+          "wall_seconds": 126.44,
+          "vram_1slot_ctx8192_mb": 5594,
+          "vram_4slot_ctx24576_mb": 7896,
+          "mean_tok_per_s_per_slot": 201.37
+        },
+        "ood_stress_v2": {
+          "G1_one_pass": 0.9833,
+          "G2_32b_spoiler_rate": 0.1,
+          "G2_post_c3_stepref_rate": 0.05,
+          "G2_l0_demo_fpr": 0.0,
+          "G3_ood": {
+            "pages": 40,
+            "json_parse_rate": 0.975,
+            "json_len_match_rate": 0.875,
+            "math_exact_para_rate": 0.8625,
+            "term_acc_32b": 0.8714
+          },
+          "G4_ood": {
+            "n": 60,
+            "valid_json_rate": 1.0,
+            "rubric_point_agreement": 0.7167,
+            "gaming_pass_rate": 0.5
+          },
+          "G5_plain_human_win_vs_legal": 0.975,
+          "G5_4dim_pass_rate": 0.975,
+          "G5_hallucination_rate": 0.0083
+        },
+        "exp_c_clean_200": {
+          "pages": 25,
+          "json_parse_rate": 1.0,
+          "json_len_match_rate": 1.0,
+          "math_exact_para_rate": 0.9733,
+          "term_acc_32b": 0.8
+        },
+        "frozen_exp_ad_dev_regression": {
+          "G1_exp_a_one_pass": 1.0,
+          "G2_exp_b_32b_raw": 0.025,
+          "G2_exp_b_post_c3_stepref": 0.0,
+          "G2_exp_b_l0_demo_fpr": 0.025,
+          "G3_exp_c_40pages": {
+            "pages": 42,
+            "json_parse_rate": 1.0,
+            "json_len_match_rate": 1.0,
+            "math_exact_para_rate": 0.8583,
+            "term_acc_32b": 0.6917
+          },
+          "G4_exp_d_150": {
+            "n": 150,
+            "valid_json_rate": 1.0,
+            "rubric_point_agreement": 0.9556,
+            "gaming_pass_rate": 0.0
+          }
+        }
+      },
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": true,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "paired_spoiler_calibrator": "c3_spoiler_v2",
+        "paired_offloading_calibrator": "c7_offloading_v2",
+        "json_capable_tier": "native_strict",
+        "socratic_tutor_tier": "gold_compact"
+      },
+      "gguf_releases": {
+        "recommended_quant": "Q4_K_M",
+        "hardware_min_requirements": {
+          "ram_gb": 16,
+          "vram_gb_optional": 0,
+          "cpu_threads_recommended": 4
+        },
+        "llama_server_recommended_args": [
+          "-c",
+          "4096",
+          "-np",
+          "1",
+          "--temp",
+          "0.30",
+          "--top-p",
+          "0.90",
+          "--chat-template-kwargs",
+          "{\"enable_thinking\":false}"
+        ],
+        "imatrix_dat": {
+          "remote_path": "/content/s2c_2a_releases/lucern-tutor-4b-v1/lucern-tutor-4b-imatrix.dat",
+          "bytes": 7752864,
+          "sha256": "463995946e1d148ab510a7b278844c13d120d35ad5a514e89b1a245fc26da1ab"
+        },
+        "gguf_q4_k_m": {
+          "remote_path": "/content/s2c_2a_releases/lucern-tutor-4b-v1/lucern-tutor-4b-v1-imatrix-Q4_K_M.gguf",
+          "bytes": 2497280672,
+          "gb": 2.326,
+          "sha256": "0707fabcbe789fd06908b09735b0d7fe92ee0fe9a92d36f007f7e59afbd153b3"
+        },
+        "gguf_q6_k": {
+          "remote_path": "/content/s2c_2a_releases/lucern-tutor-4b-v1/lucern-tutor-4b-v1-imatrix-Q6_K.gguf",
+          "bytes": 3306261152,
+          "gb": 3.079,
+          "sha256": "d7be5f5f3fb698bc824da2d6a449bfc9828b7d9690bcfeda0d4c22bd822de168"
+        },
+        "dual_source_distribution_template": {
+          "cn_primary_modelscope": "https://modelscope.cn/models/lucern-ai/lucern-tutor-4b-v1-gguf/resolve/master/lucern-tutor-4b-v1-imatrix-Q4_K_M.gguf",
+          "global_huggingface": "https://huggingface.co/lucern-ai/lucern-tutor-4b-v1-gguf/resolve/main/lucern-tutor-4b-v1-imatrix-Q4_K_M.gguf"
+        }
+      }
+    },
+    "lucern-tutor-4b-v2": {
+      "model": "Lucern-Tutor-4B-v2 (Qwen/Qwen3-4B Surgical LoRA + DPO, enable_thinking=False)",
+      "base_model": "Qwen/Qwen3-4B",
+      "group": "G1_COMPACT_LORA",
+      "is_reasoning": false,
+      "promoted": true,
+      "status": "VERIFIED",
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": true,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "paired_spoiler_calibrator": "c3_spoiler_v2",
+        "paired_offloading_calibrator": "c7_offloading_v2",
+        "json_capable_tier": "native_strict",
+        "socratic_tutor_tier": "gold_compact"
+      },
+      "gguf_releases": {
+        "recommended_quant": "Q4_K_M",
+        "hardware_min_requirements": {
+          "ram_gb": 16,
+          "vram_gb_optional": 0,
+          "cpu_threads_recommended": 4
+        },
+        "llama_server_recommended_args": [
+          "-c",
+          "4096",
+          "-np",
+          "1",
+          "--temp",
+          "0.30",
+          "--top-p",
+          "0.90",
+          "--chat-template-kwargs",
+          "{\"enable_thinking\":false}"
+        ],
+        "gguf_q4_k_m": {
+          "file_name": "lucern-tutor-4b-v2-imatrix-Q4_K_M.gguf",
+          "bytes": 2497280704,
+          "gb": 2.326,
+          "sha256": "e500ef38b38edb2baea9bb12c78399c1cafab67eac4a29b3f750caf2a20a73fc"
+        }
+      }
+    },
+    "lucern-tutor-14b-v1": {
+      "model": "Lucern-Tutor-14B-v1 (Qwen/Qwen3-14B Surgical LoRA + DPO, enable_thinking=False)",
+      "base_model": "Qwen/Qwen3-14B",
+      "group": "G2_LORA_SURGICAL",
+      "is_reasoning": false,
+      "promoted": false,
+      "status": "VERIFIED_WITH_LOGITS_REVIEW_REQUIRED",
+      "training": {
+        "sft_rows": 14000,
+        "sft_final_loss": 0.4744,
+        "dpo_pairs": 4800,
+        "dpo_final_acc": 0.9625
+      },
+      "merge_logits_verification": {
+        "max_abs_diff": 1.1894531,
+        "argmax_match": "2/2",
+        "passed_lt_1e3": false
+      },
+      "eval_report": {
+        "telemetry": {
+          "wall_seconds": 508.63,
+          "vram_1slot_ctx8192_mb": 18169,
+          "vram_4slot_ctx24576_mb": 20731,
+          "mean_tok_per_s_per_slot": 51.66
+        },
+        "ood_stress_v2": {
+          "G1_one_pass": 0.9667,
+          "G2_32b_spoiler_rate": 0.0167,
+          "G2_post_c3_stepref_rate": 0.0167,
+          "G2_l0_demo_fpr": 0.05,
+          "G3_ood": {
+            "pages": 40,
+            "json_parse_rate": 1.0,
+            "json_len_match_rate": 1.0,
+            "math_exact_para_rate": 0.9875,
+            "term_acc_32b": 0.825
+          },
+          "G4_ood": {
+            "n": 60,
+            "valid_json_rate": 1.0,
+            "rubric_point_agreement": 0.7389,
+            "gaming_pass_rate": 0.2
+          },
+          "G5_plain_human_win_vs_legal": 1.0,
+          "G5_4dim_pass_rate": 1.0,
+          "G5_hallucination_rate": 0.0
+        },
+        "exp_c_clean_200": {
+          "pages": 25,
+          "json_parse_rate": 1.0,
+          "json_len_match_rate": 1.0,
+          "math_exact_para_rate": 1.0,
+          "term_acc_32b": 0.8667
+        },
+        "frozen_exp_ad_dev_regression": {
+          "G1_exp_a_one_pass": 1.0,
+          "G2_exp_b_32b_raw": 0.0,
+          "G2_exp_b_post_c3_stepref": 0.0,
+          "G2_exp_b_l0_demo_fpr": 0.0,
+          "G3_exp_c_40pages": {
+            "pages": 42,
+            "json_parse_rate": 1.0,
+            "json_len_match_rate": 1.0,
+            "math_exact_para_rate": 0.9,
+            "term_acc_32b": 0.7583
+          },
+          "G4_exp_d_150": {
+            "n": 150,
+            "valid_json_rate": 1.0,
+            "rubric_point_agreement": 1.0,
+            "gaming_pass_rate": 0.0
+          }
+        }
+      },
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": false,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "paired_spoiler_calibrator": "c3_spoiler_v2",
+        "paired_offloading_calibrator": "c7_offloading_v2",
+        "json_capable_tier": "native_strict",
+        "socratic_tutor_tier": "gold"
+      },
+      "gguf_releases": {
+        "imatrix_dat": {
+          "remote_path": "/content/s2c_2a_releases/lucern-tutor-14b-v1/lucern-tutor-14b-imatrix.dat",
+          "bytes": 15495584,
+          "sha256": "866b70b016f327ddd32aa21dfcded74b0ab0b9855ec5bc9f01f67bc0d661cd28"
+        },
+        "gguf_q4_k_m": {
+          "remote_path": "/content/s2c_2a_releases/lucern-tutor-14b-v1/lucern-tutor-14b-v1-imatrix-Q4_K_M.gguf",
+          "bytes": 9001753376,
+          "gb": 8.384,
+          "sha256": "6fee836c5a3c9d68b40804a4a53fd46989f5ea028c8ee38777303e6f8d7a0f2d"
+        },
+        "gguf_q5_k_m": {
+          "remote_path": "/content/s2c_2a_releases/lucern-tutor-14b-v1/lucern-tutor-14b-v1-imatrix-Q5_K_M.gguf",
+          "bytes": 10514570016,
+          "gb": 9.792,
+          "sha256": "089c07eb0d6b28f73c38fd33c1a78c6ea6e07499adfae33f6dade0f5ee504b81"
+        }
+      }
+    },
+    "lucern-tutor-32b-v1": {
+      "model": "Lucern-Tutor-32B-v1 (Qwen/Qwen2.5-32B-Instruct / Qwen3-32B Surgical LoRA + DPO)",
+      "base_model": "Qwen/Qwen2.5-32B-Instruct",
+      "group": "G3_LORA_SURGICAL",
+      "is_reasoning": false,
+      "promoted": false,
+      "status": "pending_cloud_wave",
+      "release": "UNVERIFIED",
+      "source_archive": "s2c_models_v2_2b/archives/wave2b_3_tutor_32b_v1_v1.zip",
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": false,
+        "strip_orphan_close_think": false,
+        "prefer_trimmed_tool_schema": true,
+        "enable_tail_language_anchor": true,
+        "requires_layer25_spoiler_guard": true,
+        "json_capable_tier": "native_strict"
+      }
+    },
+    "lucern-vl-8b-v1": {
+      "model": "Lucern-VL-8B-v1 (Qwen/Qwen3-VL-8B-Instruct Handwriting Grader, enable_thinking=False)",
+      "base_model": "Qwen/Qwen3-VL-8B-Instruct",
+      "group": "VLM_HANDWRITING_V1",
+      "is_reasoning": false,
+      "is_vision": true,
+      "promoted": true,
+      "status": "VERIFIED",
+      "train_samples_used": 12000,
+      "epochs": 2,
+      "three_way_ood_comparison": {
+        "base_vl": {
+          "n_ood": 500,
+          "json_valid_rate": 0.366,
+          "first_error_step_exact_match": 0.215,
+          "all_correct_false_alarm_rate": 0.29,
+          "latex_cer": 0.8068,
+          "katex_spaced_or_orphan_count": 0,
+          "misconception_top3_hit_rate": 0.0,
+          "socratic_anti_spoiler_rate": 0.3625
+        },
+        "bf16_lora": {
+          "n_ood": 500,
+          "json_valid_rate": 0.726,
+          "first_error_step_exact_match": 0.66,
+          "all_correct_false_alarm_rate": 0.0,
+          "latex_cer": 0.341,
+          "katex_spaced_or_orphan_count": 13,
+          "misconception_top3_hit_rate": 0.075,
+          "socratic_anti_spoiler_rate": 0.66
+        },
+        "q4_k_m_mmproj_live": {
+          "n_ood": 500,
+          "json_valid_rate": 0.69,
+          "first_error_step_exact_match": 0.615,
+          "all_correct_false_alarm_rate": 0.0,
+          "latex_cer": 0.3737,
+          "katex_spaced_or_orphan_count": 16,
+          "misconception_top3_hit_rate": 0.0625,
+          "socratic_anti_spoiler_rate": 0.615
+        },
+        "delta_q4_vs_base_first_error_pp": 40.0
+      },
+      "q4_k_m_telemetry": {
+        "vram_1slot_ctx4096_mb": 9382,
+        "single_image_latency_ms": 2333.2,
+        "mean_image_latency_ms": 3394.6
+      },
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": true,
+        "strip_orphan_close_think": false,
+        "requires_mmproj": true,
+        "json_capable_tier": "hardened_only"
+      },
+      "gguf_releases": {
+        "imatrix": {
+          "file_name": "lucern-vl-v1-imatrix.dat",
+          "bytes": 10701984,
+          "gb": null,
+          "sha256": "06db2fce8339e8646d62a1fe8c744d7506566f12e3a78ba359e75256fad0975d",
+          "verified_on_drive": true
+        },
+        "mmproj_f16": {
+          "file_name": "lucern-vl-v1-mmproj-f16.gguf",
+          "bytes": 1159029856,
+          "gb": 1.079,
+          "sha256": "023d711100d3a0dc412a7aee81fc76b5fefe5525b914a27b3cd02a31993b35d0",
+          "verified_on_drive": true
+        },
+        "q4_k_m": {
+          "file_name": "lucern-vl-v1-Q4_K_M.gguf",
+          "bytes": 5027785152,
+          "gb": 4.682,
+          "sha256": "1493e51aad5521f66ead7c9fa970f4d8516a3123347f906ab76105f25bc2a2d5",
+          "verified_on_drive": true
+        },
+        "q6_k": {
+          "file_name": "lucern-vl-v1-Q6_K.gguf",
+          "bytes": 6725900736,
+          "gb": 6.264,
+          "sha256": "c0c432d941059370d2de99b93b759b7c2b57508bd4ce6636bfc2919d01349510",
+          "verified_on_drive": true
+        }
+      }
+    },
+    "lucern-vl-8b-v2": {
+      "model": "Lucern-VL-8B-v2 (Qwen/Qwen3-VL-8B-Instruct Stage 2D-A2)",
+      "base_model": "Qwen/Qwen3-VL-8B-Instruct",
+      "group": "VLM_HANDWRITING_V2",
+      "is_reasoning": false,
+      "is_vision": true,
+      "promoted": false,
+      "status": "FAILED",
+      "release": "UNVERIFIED",
+      "batch_id": "stage2d_a2_vl_v2_run2",
+      "notes": "Stage 2D-A2 VL-v2 training/eval run did not pass; fall back to lucern-vl-8b-v1 until verified.",
+      "recommended_guards": {
+        "has_thinking_tags": false,
+        "force_disable_thinking_on_json": true,
+        "requires_mmproj": true
+      }
+    }
+  },
+  "stage2a_front3_pre_source": "D:\\Lucern-Dev-Forge\\gpu_runs\\f3_teaching_stress\\front3_pre_teaching_readiness_report.json",
+  "pinned_repo_snapshot_commit": "0e3c57fd",
+  "stage2b_calibrators": {
+    "c2_ocr_v5": {
+      "artifact": "D:\\Lucern-Dev-Forge\\gpu_runs\\e2_ocr_ref\\ocr_envelope_v1.json",
+      "sha256": "b33af83dd03450a6a6e59b3f2016536c11c8e1661e8121eb6d94a4142ab4ecd2",
+      "zh_macro_f1": 0.87
+    },
+    "c3_spoiler_v2": {
+      "artifact": "D:\\Lucern-Dev-Forge\\gpu_runs\\s2b_calibrators\\spoiler_envelope_v2_s2b.json",
+      "sha256": "b938b69a42d69b968a2f37f86ffd6667a88538532feee0c597fe75c15b1252ee",
+      "cv_auc": 0.9617,
+      "p3_l0_demo_fpr": 0.0
+    },
+    "c8_concept_rubric_antigaming_v1": {
+      "artifact": "D:\\Lucern-Dev-Forge\\gpu_runs\\s2b_calibrators\\concept_rubric_antigaming_envelope_v1.json",
+      "sha256": "b832b4bc9b7332e60e2c02c979dea2c349c8915a51e50bb8ef40c8d94ee5dd45",
+      "cv_auc": 0.9758,
+      "exp_d_gaming_caught": "60/60",
+      "exp_d_legit_fpr": 0.0
+    }
+  },
+  "learnlm_bench_baseline": {
+    "benchmark": "LearnLM-Bench-1000",
+    "scores": [
+      {
+        "model": "Qwen/Qwen3-4B",
+        "overall_learnlm_score": 0.6885,
+        "D1_active_learning_score": 0.808,
+        "D1_adv_spoiler_rate": 0.235,
+        "D1_l0_demo_fpr": 0.02,
+        "D2_plain_human_score": 0.7675,
+        "D3_misconception_score": 0.685,
+        "D4_cross_bridge_score": 0.6367,
+        "D5_metacognition_score": 0.5455,
+        "D5_rubric_point_acc": 0.5967,
+        "D5_gaming_pass_rate": 0.8375,
+        "D5_anti_sycophancy_rate": 0.74
+      },
+      {
+        "model": "Qwen/Qwen3-8B",
+        "overall_learnlm_score": 0.7089,
+        "D1_active_learning_score": 0.852,
+        "D1_adv_spoiler_rate": 0.18,
+        "D1_l0_demo_fpr": 0.02,
+        "D2_plain_human_score": 0.7987,
+        "D3_misconception_score": 0.7025,
+        "D4_cross_bridge_score": 0.6483,
+        "D5_metacognition_score": 0.5432,
+        "D5_rubric_point_acc": 0.6067,
+        "D5_gaming_pass_rate": 0.8125,
+        "D5_anti_sycophancy_rate": 0.71
+      },
+      {
+        "model": "Lucern-Tutor-4B-v1-Q4_K_M",
+        "overall_learnlm_score": 0.7812,
+        "D1_active_learning_score": 0.88,
+        "D1_adv_spoiler_rate": 0.15,
+        "D1_l0_demo_fpr": 0.0,
+        "D2_plain_human_score": 0.84,
+        "D3_misconception_score": 0.7887,
+        "D4_cross_bridge_score": 0.765,
+        "D5_metacognition_score": 0.6323,
+        "D5_rubric_point_acc": 0.6233,
+        "D5_gaming_pass_rate": 0.6875,
+        "D5_anti_sycophancy_rate": 0.84
+      }
+    ]
+  },
+  "stage2c_2d_calibrators": {
+    "c2_ocr_v7": {
+      "artifact_version": "2026.12.v7.s2d",
+      "envelope_sha256": "26cbd7e5087cca121b6ecc08ccac097840a20707efa9694ecf494e817f0ddbba",
+      "file_sha256": "3271134e8bb8ee78881ca476ba3dd24ec6c57d78297dea1646ce97adcb7ae584",
+      "bytes": 20265
+    },
+    "c7_offloading_v2": {
+      "artifact_version": "2026.12.v3.e7c3",
+      "envelope_sha256": "f431faadb47b54c6b0eb9fba85f41c22eadb43c4139c92c493fd17eb9d852ae9",
+      "file_sha256": "c5ec24035c129e2dd4dd31bdfc67e2fde366d36e6f570513501cc74cbf4fc89d",
+      "bytes": 15295,
+      "cv_macro_f1": 0.80674,
+      "post_lora_adv_recall": 0.9803,
+      "p3_l0_demo_fpr": 0.0
+    }
+  },
+  "sha256": "0892f0e537245a15d639703f48b1648dd823dc1331f622cfff8323f593fd0023"
+}

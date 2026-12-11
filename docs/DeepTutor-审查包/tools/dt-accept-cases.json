@@ -1,0 +1,308 @@
+{
+  "schema": 1,
+  "textbook": {
+    "title": "Calculus, Third Edition",
+    "author": "Gilbert Strang",
+    "publisher": "Wellesley-Cambridge Press",
+    "file": "MIT微积分.pdf",
+    "pages": 706,
+    "kb": "MIT微积分-Strang",
+    "page_rule": "页号差 13：PDF 页号 − 13 = 印刷页号（PDF 索引差 = 12，0-based）",
+    "page_offset": 13
+  },
+  "note": "P0-4 的 20 个固定验收案例。题面按教材原文重写为 LaTeX（原文 PDF 抽取会把 = 变成 D、+ 变成 C、丢掉负号，不能直接照抄）。expected 是人工验算过的答案要点，keywords 是判分时必须在答案里出现的片段，page 是必须命中的教材页。",
+  "cases": [
+    {
+      "id": "A01",
+      "section": "1.1",
+      "page": 57,
+      "problem": "9",
+      "condition": "一辆车以 v = 20 ft/sec 撞上距离 f = 4 ft 的砖墙。分别写出撞墙前、撞墙后 v(t) 与 f(t) 的分段公式。",
+      "expected": "t ≤ 0.2 s 时 v(t) = 20、f(t) = 20t；t > 0.2 s 时 v(t) = 0、f(t) = 4（撞上就停在 4 ft 处）。",
+      "keywords": [
+        "20t",
+        "0.2",
+        "4"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A02",
+      "section": "2.1",
+      "page": 92,
+      "problem": "7",
+      "condition": "对曲线 y(x) = 1 − x²，求 x = 3 处的斜率。",
+      "expected": "dy/dx = −2x，在 x = 3 处斜率为 −6。",
+      "keywords": [
+        "-2x",
+        "−2x",
+        "-6",
+        "−6"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A03",
+      "section": "2.1",
+      "page": 92,
+      "problem": "10",
+      "condition": "对 y(x) = 1 + 2x + 3x²，先求 Δy/Δx，再求 dy/dx。",
+      "expected": "Δy/Δx = 2 + 3(2x + h)，取 h→0 得 dy/dx = 2 + 6x。",
+      "keywords": [
+        "2+6x",
+        "6x"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A04",
+      "section": "2.2",
+      "page": 99,
+      "problem": "2",
+      "condition": "找一个函数，使它的导数等于 x⁶。",
+      "expected": "f(x) = x⁷/7（加任意常数 C）。",
+      "keywords": [
+        "x7/7",
+        "x^7/7",
+        "\\frac{x^{7}}{7}",
+        "x⁷/7"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A05",
+      "section": "2.2",
+      "page": 100,
+      "problem": "13",
+      "condition": "求 3x^{1/3}、−3x^{−1/3}、(3x^{1/3})^{−1} 三个函数的导数。",
+      "expected": "分别得 x^{−2/3}、x^{−4/3}、−(1/9)x^{−4/3}。",
+      "keywords": [
+        "x−2/3",
+        "x^{-2/3}",
+        "x−4/3",
+        "x^{-4/3}",
+        "1/9"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A06",
+      "section": "2.2",
+      "page": 100,
+      "problem": "21",
+      "condition": "用代数方法（先算 Δy/h 再令 h→0）求 y = √x 的斜率。",
+      "expected": "Δy/h = 1/(√(x+h)+√x)，取极限得 dy/dx = 1/(2√x)。",
+      "keywords": [
+        "1/(2\\sqrt{x})",
+        "1/(2√x)",
+        "2√x",
+        "2\\sqrt{x}"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A07",
+      "section": "2.5",
+      "page": 122,
+      "problem": "7",
+      "condition": "求 x² cos x + 2x sin x 的导数。",
+      "expected": "−x² sin x + 4x cos x + 2 sin x。",
+      "keywords": [
+        "4x\\cos x",
+        "4xcos x",
+        "-x2 sin x",
+        "−x²sin x"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A08",
+      "section": "2.6",
+      "page": 130,
+      "problem": "37",
+      "condition": "已知 aₙ = 1 + r + r² + … + r^{n−1} = (1 − rⁿ)/(1 − r)，求 n→∞ 时的极限，并说明对哪些 r 极限存在。",
+      "expected": "当 |r| < 1 时 aₙ → 1/(1 − r)；|r| ≥ 1 时极限不存在（r = 1 时发散到无穷）。",
+      "keywords": [
+        "1/(1-r)",
+        "1/(1−r)",
+        "|r|<1",
+        "|r| < 1"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A09",
+      "section": "3.2",
+      "page": 150,
+      "problem": "10",
+      "condition": "在 0 ≤ x ≤ 2π 上求 f(x) = x + sin x 的最大值与最小值。",
+      "expected": "f′(x) = 1 + cos x ≥ 0，函数单调不减；最小值 f(0) = 0，最大值 f(2π) = 2π。",
+      "keywords": [
+        "2\\pi",
+        "2π",
+        "1+\\cos x",
+        "1+cos x"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A10",
+      "section": "4.1",
+      "page": 209,
+      "problem": "9",
+      "condition": "用链式法则求 z = cos(x² + x + 1) 的导数。",
+      "expected": "dz/dx = −(2x + 1) sin(x² + x + 1)。",
+      "keywords": [
+        "-(2x+1)",
+        "−(2x + 1)",
+        "2x+1",
+        "\\sin(x^{2}"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A11",
+      "section": "4.1",
+      "page": 209,
+      "problem": "11",
+      "condition": "求 z = sin 17x 的导数。",
+      "expected": "dz/dx = 17 cos 17x。",
+      "keywords": [
+        "17\\cos 17x",
+        "17cos17x",
+        "17 cos 17x",
+        "17\\cos(17x)"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A12",
+      "section": "4.1",
+      "page": 209,
+      "problem": "15",
+      "condition": "求 z = x² sin x 的导数。",
+      "expected": "用乘积法则得 dz/dx = 2x sin x + x² cos x。",
+      "keywords": [
+        "2x\\sin x",
+        "2x sin x",
+        "x^{2}\\cos x",
+        "x2 cos x"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A13",
+      "section": "5.2",
+      "page": 239,
+      "problem": "1",
+      "condition": "求 5x⁴ + 4x⁵ 的原函数。",
+      "expected": "x⁵ + (2/3)x⁶ + C。",
+      "keywords": [
+        "2/3",
+        "x5",
+        "x⁵",
+        "x6",
+        "x⁶"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A14",
+      "section": "6.4",
+      "page": 316,
+      "problem": "51",
+      "condition": "计算 lim(x→0) ln(1 + x)/x。",
+      "expected": "极限为 1（这也是 ln 在 x = 1 处的斜率，即 ln 的导数在 1 处取值）。",
+      "keywords": [
+        "1"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A15",
+      "section": "6.4",
+      "page": 316,
+      "problem": "52",
+      "condition": "计算 lim(x→0) (eˣ − 1)/x。",
+      "expected": "极限为 1（eˣ 在 x = 0 处的斜率）。",
+      "keywords": [
+        "1"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A16",
+      "section": "10.1",
+      "page": 438,
+      "problem": "13",
+      "condition": "把循环小数 0.878787… 和 0.123123… 写成分数，并写成几何级数。",
+      "expected": "0.878787… = 87/99 = 29/33 = 0.87(1 + 0.01 + 0.01² + …)；0.123123… = 123/999 = 41/333。",
+      "keywords": [
+        "29/33",
+        "41/333",
+        "87/99",
+        "123/999"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A17",
+      "section": "10.1",
+      "page": 438,
+      "problem": "2",
+      "condition": "一个篮球从 10 英尺高处落下，每次弹回上一次高度的 3/5（第一次弹起 6 英尺）。问它永远弹下去总共走过多远？",
+      "expected": "总路程 = 10 + 2(6 + 3.6 + 2.16 + …) = 10 + 2·6/(1 − 3/5) = 10 + 30 = 40 英尺。",
+      "keywords": [
+        "40"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A18",
+      "section": "11.1",
+      "page": 473,
+      "problem": "1",
+      "condition": "求 V = (1, 1, 1) 与 W = (−1, −1, −1) 的点积，并说明这两个向量的夹角。",
+      "expected": "V·W = −1−1−1 = −3，夹角为 π（180°），方向相反。",
+      "keywords": [
+        "-3",
+        "−3",
+        "π",
+        "pi"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A19",
+      "section": "13.2",
+      "page": 552,
+      "problem": "5",
+      "condition": "求 f(x, y) = (x + y)/(x − y) 的两个偏导数。",
+      "expected": "f_x = −2y/(x − y)²，f_y = 2x/(x − y)²。",
+      "keywords": [
+        "-2y",
+        "−2y",
+        "2x",
+        "(x-y)^{2}",
+        "(x − y)2"
+      ],
+      "page_must_hit": true
+    },
+    {
+      "id": "A20",
+      "section": "13.2",
+      "page": 552,
+      "problem": "11",
+      "condition": "求 f(x, y) = arctan(y/x) 的两个偏导数。",
+      "expected": "f_x = −y/(x² + y²)，f_y = x/(x² + y²)。",
+      "keywords": [
+        "x^{2}+y^{2}",
+        "x2 + y2",
+        "x²+y²",
+        "-y",
+        "−y"
+      ],
+      "page_must_hit": true
+    }
+  ]
+}

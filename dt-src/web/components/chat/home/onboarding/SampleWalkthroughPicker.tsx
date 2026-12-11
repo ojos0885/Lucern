@@ -1,0 +1,262 @@
+'use client'
+
+import { useEffect, useId, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { recordBetaEvent } from '@/lib/beta-telemetry'
+import { readingCollectionRoute } from '@/lib/learning-routes'
+import { installSamplePack } from '@/lib/practice-export-api'
+import workbooks from '@/lib/sample-workbooks.json'
+import { activeWorkspaceId, scopedUrl } from '@/lib/workspace-scope'
+import { Button } from '@/shared/ui/Button'
+import type { CognitiveBand } from '@/features/pedagogy/model/types'
+
+type WalkthroughPackId = keyof typeof workbooks
+const ids = Object.keys(workbooks) as WalkthroughPackId[]
+const BAND_PACK_ORDER: Record<CognitiveBand, readonly WalkthroughPackId[]> = {
+  foundational: ['stem_math', 'humanities_reading', 'exam_cert'],
+  undergrad_exam: ['exam_cert', 'stem_math', 'humanities_reading'],
+  research_pro: ['humanities_reading', 'stem_math', 'exam_cert'],
+}
+
+function orderSamplePacks(
+  cognitiveBand?: CognitiveBand | null,
+  samplePacksOrder?: readonly string[] | null
+): WalkthroughPackId[] {
+  const valid = new Set<WalkthroughPackId>(ids)
+  if (samplePacksOrder && samplePacksOrder.length > 0) {
+    const seen = new Set<WalkthroughPackId>()
+    const ordered: WalkthroughPackId[] = []
+    for (const raw of samplePacksOrder) {
+      if (valid.has(raw as WalkthroughPackId) && !seen.has(raw as WalkthroughPackId)) {
+        const packId = raw as WalkthroughPackId
+        seen.add(packId)
+        ordered.push(packId)
+      }
+    }
+    for (const fallback of ids) {
+      if (!seen.has(fallback)) ordered.push(fallback)
+    }
+    return ordered
+  }
+  if (cognitiveBand && BAND_PACK_ORDER[cognitiveBand]) {
+    return [...BAND_PACK_ORDER[cognitiveBand]]
+  }
+  return [...BAND_PACK_ORDER.undergrad_exam]
+}
+const testIds: Record<WalkthroughPackId, string> = {
+  stem_math: 'stem',
+  humanities_reading: 'humanities',
+  exam_cert: 'exam-cert',
+}
+type Locale = 'en' | 'zh'
+type Selection = {
+  id: WalkthroughPackId
+  language: Locale
+  workspace: string
+  href?: string
+  practiceHref?: string
+  failed?: boolean
+}
+
+interface Props {
+  language: string
+  onOpen: (readHref: string) => void
+  testIdPrefix?: 'wizard-sample' | 'sample-pack'
+  cognitiveBand?: CognitiveBand | null
+  samplePacksOrder?: readonly string[] | null
+}
+
+export function SampleWalkthroughPicker({
+  language,
+  onOpen,
+  testIdPrefix = 'wizard-sample',
+  cognitiveBand,
+  samplePacksOrder,
+}: Props) {
+  const orderedIds = orderSamplePacks(cognitiveBand, samplePacksOrder)
+  const { t } = useTranslation()
+  const lang: Locale = language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
+  const [selection, setSelection] = useState<Selection | null>(null)
+  const pending = useRef<symbol | null>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const headingId = useId()
+  const chosen =
+    selection?.language === lang && selection.workspace === activeWorkspaceId() ? selection : null
+  const id = chosen?.id
+  const page = id ? workbooks[id][lang] : undefined
+
+  useEffect(() => {
+    if (id) heading.current?.focus({ preventScroll: true })
+  }, [id])
+
+  function select(pack: WalkthroughPackId) {
+    const workspace = activeWorkspaceId()
+    const current: Selection = { id: pack, language: lang, workspace }
+    const token = Symbol()
+    pending.current = token
+    setSelection(current)
+    if (testIdPrefix === 'wizard-sample') {
+      void recordBetaEvent('onboarding_mode_selected', {
+        statusCode: 'sample',
+        meta: { mode: 'sample', pack_id: pack, ui_language: lang },
+      })
+    }
+    void installSamplePack(pack, lang, workspace)
+      .then(result => {
+        if (pending.current !== token || workspace !== activeWorkspaceId()) return
+        let href = result.read_href
+        if (!href && result.workspace_id && result.material_id) {
+          const query = new URLSearchParams({ material: result.material_id, unit: '1' })
+          href = readingCollectionRoute(result.workspace_id, '') + '?' + query
+        }
+        setSelection({
+          ...current,
+          href,
+          practiceHref: result.practice_href,
+          failed: !href && !result.practice_href,
+        })
+        void recordBetaEvent('sample_pack_installed', {
+          statusCode: 'sample',
+          meta: { mode: 'sample', pack_id: pack, ui_language: lang },
+        })
+      })
+      .catch(() => {
+        if (pending.current === token) setSelection({ ...current, failed: true })
+      })
+  }
+
+  if (!chosen || !page) {
+    return (
+      <div data-testid={`${testIdPrefix}-panel`} className="grid gap-2 sm:grid-cols-3">
+        {orderedIds.map(pack => (
+          <Button
+            key={pack}
+            type="button"
+            variant="secondary"
+            data-testid={`${testIdPrefix}-install-${testIds[pack]}`}
+            className="h-auto min-w-0 justify-start whitespace-normal p-3 text-left"
+            onClick={() => select(pack)}
+          >
+            <BookOpen size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
+            <span className="text-sm font-medium text-foreground">
+              {workbooks[pack][lang].title}
+            </span>
+          </Button>
+        ))}
+      </div>
+    )
+  }
+  return (
+    <div className="space-y-3" data-testid="sample-workbook-preview">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            pending.current = null
+            setSelection(null)
+          }}
+        >
+          <ArrowLeft size={15} aria-hidden="true" />
+          {t('samplePreview.back')}
+        </Button>
+        <a
+          href={`/sample-workbooks/${chosen.id}-${lang}.pdf`}
+          download
+          className="text-sm text-primary underline"
+        >
+          {t('samplePreview.download')}
+        </a>
+      </div>
+      <article
+        lang={lang}
+        aria-labelledby={headingId}
+        className="prose max-h-[52vh] max-w-none overflow-y-auto rounded-lg border border-border bg-card px-5 py-5 text-foreground sm:px-8"
+      >
+        <p className="mb-2 text-xs text-muted-foreground">
+          {page.title} · {t('samplePreview.firstPage')}
+        </p>
+        <h3
+          ref={heading}
+          id={headingId}
+          tabIndex={-1}
+          {...{ elementtiming: 'workbook-title' }}
+          className="border-b border-border pb-3 text-xl font-semibold leading-tight"
+        >
+          {page.heading}
+        </h3>
+        {page.paragraphs.map((paragraph, i) => {
+          const at = paragraph.indexOf(page.highlight)
+          return (
+            <p key={i} className="mt-3 text-sm leading-relaxed">
+              {at < 0 ? (
+                paragraph
+              ) : (
+                <>
+                  {paragraph.slice(0, at)}
+                  <mark {...{ elementtiming: 'workbook-highlight' }}>{page.highlight}</mark>
+                  {paragraph.slice(at + page.highlight.length)}
+                </>
+              )}
+            </p>
+          )
+        })}
+        <p className="mt-4 border-l-2 border-primary pl-3 text-sm leading-relaxed">
+          {page.reflection}
+        </p>
+      </article>
+      <div
+        aria-live="polite"
+        data-testid={chosen.href || chosen.practiceHref ? `${testIdPrefix}-ready-bar` : undefined}
+        className="flex items-center justify-end gap-2"
+      >
+        {chosen.failed ? (
+          <>
+            <span className="text-sm text-muted-foreground">{t('samplePreview.saveFailed')}</span>
+            <Button type="button" size="sm" variant="ghost" onClick={() => select(chosen.id)}>
+              {t('samplePreview.retry')}
+            </Button>
+          </>
+        ) : chosen.href || chosen.practiceHref ? (
+          <>
+            {chosen.practiceHref && (
+              <a
+                data-testid={`${testIdPrefix}-open-practice`}
+                href={scopedUrl(chosen.practiceHref, chosen.workspace)}
+                className="text-sm text-primary underline"
+              >
+                {t('sample_pack_open_drills')}
+              </a>
+            )}
+            {chosen.href && (
+              <a
+                data-testid={`${testIdPrefix}-open-reader`}
+                href={scopedUrl(chosen.href, chosen.workspace)}
+                onClick={event => {
+                  if (
+                    !event.metaKey &&
+                    !event.ctrlKey &&
+                    !event.shiftKey &&
+                    !event.altKey &&
+                    chosen.href
+                  ) {
+                    event.preventDefault()
+                    onOpen(chosen.href)
+                  }
+                }}
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
+              >
+                {t('samplePreview.continue')}
+                <ArrowRight size={14} aria-hidden="true" />
+              </a>
+            )}
+          </>
+        ) : (
+          <span className="text-sm text-muted-foreground">{t('samplePreview.saving')}</span>
+        )}
+      </div>
+    </div>
+  )
+}

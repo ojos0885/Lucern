@@ -1,0 +1,997 @@
+{
+  "unit_id": "j_chem.u03",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_chem.u03.t01.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t01",
+      "name_zh": "构成物质的三大微观粒子（分子、原子、离子）及常见物质对应微粒识别",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_vs_molecule_div",
+        "jc_pure_mix_elem_comp_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"ion","z":11,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t01.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t01",
+      "name_zh": "用分子质量体积小、不断运动（温度越高越快）、存在间隔解释常见宏观现象",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t01.s1"
+      ],
+      "soft_reference_ids": [
+        "j_phys.u09.t01.s1"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "j_chem.u03.t01.s2",
+          "target_subject": "j_phys",
+          "target_kc_id": "j_phys.u09.t01.s1",
+          "legacy_v1_hint": "j_phys.m2.k4",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "分子热运动与扩散现象"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_molecule_expand_heat",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":11,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t01.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t01",
+      "name_zh": "浓氨水与酚酞分子运动对比实验设计（对比空气作用与冷热水温差对照）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t01.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_exp_control_var_missing",
+        "jc_molecule_expand_heat",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "exp_design_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":11,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t02.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t02",
+      "name_zh": "由分子构成的物质发生物理变化（分子不变间隔变）与化学变化（分子破、原子重组）的微观实质",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t01.s2",
+        "j_chem.u01.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_vs_molecule_div",
+        "jc_molecule_expand_heat",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":2,"c2":1,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t02.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t02",
+      "name_zh": "分子与原子的本质区别（在化学变化中分子可分、原子不可再分）与大小比较反例",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_vs_molecule_div",
+        "jc_molecule_expand_heat",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":3,"c2":1,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t02.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t02",
+      "name_zh": "根据微观球棍模型图判别纯净物/混合物与物理变化/化学变化",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t02.s2",
+        "j_chem.u02.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_pure_mix_elem_comp_mix",
+        "jc_phys_vs_chem_change"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {"reaction_id":"h2_o2","c1":1,"c2":1,"c3":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t03.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t03",
+      "name_zh": "原子的构成（原子核：质子+中子；核外电子）及各微粒带电情况与氢原子无中子特例",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_struct_proton_id",
+        "jc_atom_vs_molecule_div"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":1,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t03.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t03",
+      "name_zh": "原子电中性恒等式（核电荷数 $=$ 质子数 $=$ 核外电子数 $=$ 原子序数）及其推算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_struct_proton_id",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":6,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t03.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t03",
+      "name_zh": "$\\alpha$ 粒子散射实验现象与原子核体积小、质量集中、带正电结论的证据推理",
+      "kp_type": "concept",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_struct_proton_id",
+        "jc_obs_conclusion_as_phenom"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":1,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t04.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t04",
+      "name_zh": "核外电子分层排布初步规律（1–20 号元素各层最多电子数 2, 8, 8, 2）与原子结构示意图各部分含义",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_electron_shell_rule_err",
+        "jc_ion_diagram_neutral_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":2,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t04.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t04",
+      "name_zh": "1–20 号元素原子结构示意图的规范绘制与由示意图确定元素类别（金属/非金属/稀有气体）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_electron_shell_rule_err",
+        "jc_ion_diagram_neutral_mix",
+        "jc_atom_struct_proton_id"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":8,"pair":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t04.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t04",
+      "name_zh": "最外层电子数与元素化学性质关系及 $\\text{He}$ (2) vs $\\text{Mg}$ (2,8,2) 稳定结构反例辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_electron_shell_rule_err",
+        "jc_ion_diagram_neutral_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":2,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t04.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t04",
+      "name_zh": "根据含未知数 $x$ 的结构示意图分类讨论该微粒为原子、阳离子或阴离子时的 $x$ 取值",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t04.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ion_diagram_neutral_mix",
+        "jc_electron_shell_rule_err",
+        "jc_atom_struct_proton_id"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"ion","z":12,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t05.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t05",
+      "name_zh": "原子得失电子形成阳离子（$Z>e$）与阴离子（$Z<e$）的过程及氯化钠形成的微观解释",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ion_diagram_neutral_mix",
+        "jc_ion_charge_sign_pos",
+        "jc_electron_shell_rule_err"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"ion","z":16,"pair":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t05.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t05",
+      "name_zh": "常见简单离子与五大原子团离子（$\\text{OH}^-/\\text{NO}_3^-/\\text{SO}_4^{2-}/\\text{CO}_3^{2-}/\\text{NH}_4^+$）符号规范书写",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ion_charge_sign_pos",
+        "jc_electron_shell_rule_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_formula_valence"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"ion","z":1,"pair":1}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t05.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t05",
+      "name_zh": "离子结构示意图与原子结构示意图的互判（比较圆圈内质子数与弧线电子总数）",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ion_diagram_neutral_mix",
+        "jc_ion_charge_sign_pos",
+        "jc_atom_struct_proton_id"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"ion","z":11,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t05.s4",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t05",
+      "name_zh": "等电子微粒（10 电子系 $\\text{Ne}/\\text{Na}^+/\\text{Mg}^{2+}/\\text{O}^{2-}/\\text{F}^-$）的结构对比与综合推断",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t05.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_ion_diagram_neutral_mix",
+        "jc_ion_charge_sign_pos",
+        "jc_electron_shell_rule_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":3,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t06.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t06",
+      "name_zh": "相对原子质量定义（以 $\\text{C-12}$ 原子质量的 $1/12$ 为标准，单位为“1”省略不写）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_mass_unit_gram",
+        "jc_atom_struct_proton_id"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":3,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t06.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t06",
+      "name_zh": "相对原子质量 $\\approx$ 质子数 $+$ 中子数及已知真实质量比求相对原子质量计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t06.s1",
+        "j_chem.u03.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_mass_unit_gram",
+        "jc_atom_struct_proton_id",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":4,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t06.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t06",
+      "name_zh": "等质量不同金属单质所含原子个数多少的相对原子质量反比比较",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_mass_unit_gram",
+        "jc_quant_ratio_unit_err"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":11,"pair":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t07.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t07",
+      "name_zh": "元素的定义（质子数/核电荷数相同的一类原子的总称）与宏-微语言严格隔离规范",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_element_vs_atom_macro_micro",
+        "jc_atom_struct_proton_id",
+        "jc_atom_vs_molecule_div"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":1,"pair":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t07.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t07",
+      "name_zh": "前 20 号及常见金属元素符号（一大二小规范）与元素符号的双重/三重宏观微观含义",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_element_vs_atom_macro_micro",
+        "jc_atom_vs_molecule_div"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":5,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t07.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t07",
+      "name_zh": "地壳（O Si Al Fe Ca）、生物细胞与空气中元素含量排序及含同元素不同微粒（$\\text{Fe}/\\text{Fe}^{2+}/\\text{Fe}^{3+}$）归属判定",
+      "kp_type": "memory",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t07.s2",
+        "j_chem.u03.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_element_vs_atom_macro_micro",
+        "jc_ion_charge_sign_pos"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":4,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t08.s1",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t08",
+      "name_zh": "元素周期表单元格 4 项信息（原子序数、元素符号、名称、相对原子质量）精准提取与金属/非金属偏旁判别",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t07.s2",
+        "j_chem.u03.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_mass_unit_gram",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "chemistry",
+        "checker": "check_jchem_numeric_ratio"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":7,"pair":3}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t08.s2",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t08",
+      "name_zh": "元素周期表同周期（电子层数同）与同族（最外层电子数同）排布规律的初中初步读取",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t08.s1",
+        "j_chem.u03.t04.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_electron_shell_rule_err",
+        "jc_ion_diagram_neutral_mix",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":5,"pair":2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_chem.u03.t08.s3",
+      "subject_id": "j_chem",
+      "unit_id": "j_chem.u03",
+      "topic_id": "j_chem.u03.t08",
+      "name_zh": "结合周期表单元格与结构示意图的陌生元素（如镓、锂、硅）综合信息判断",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_chem.u03.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jc_atom_mass_unit_gram",
+        "jc_electron_shell_rule_err",
+        "jc_element_vs_atom_macro_micro"
+      ],
+      "verifier_binding": {
+        "plugin": "rubric",
+        "checker": "concept_3pt"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "jchem_atom_ion_valence_v1",
+        "default_params": {"mode":"atom","z":2,"pair":4}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

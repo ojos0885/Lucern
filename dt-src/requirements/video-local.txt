@@ -1,0 +1,11 @@
+# Local transcription worker only; install in deeptutor_video_vendor, never over server dependencies.
+faster-whisper==1.2.1
+yt-dlp==2026.10.26
+av==19.0.2
+ctranslate2==4.9.0
+onnxruntime==1.32.0
+numpy==2.5.4
+tokenizers==0.23.3
+huggingface-hub==2.4.0
+httpx==0.28.1
+httpcore==1.0.9

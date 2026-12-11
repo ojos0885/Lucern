@@ -1,0 +1,17 @@
+{
+  "preset_reading": "三栏精读",
+  "preset_discussion": "双栏研习",
+  "preset_focus": "纯纸专注 (F)",
+  "exit_focus": "退出专注 (F)",
+  "outline_short": "目录",
+  "companion_short": "助教",
+  "locked_highlight_on": "连续高亮锁定中（划词即高光，点击解锁）",
+  "locked_highlight_off": "开启连续高亮锁定",
+  "pdf_theme_auto": "纸墨模式：跟随主题",
+  "pdf_theme_sepia": "纸墨模式：护眼暖纸",
+  "pdf_theme_night": "纸墨模式：夜间暗墨",
+  "freeze_ask": "定格当前秒提问",
+  "clip_note": "时间码摘录入笔记",
+  "captions_native": "原生 / 缓存中文轨",
+  "captions_machine": "模型实时翻译"
+}

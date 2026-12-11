@@ -1,0 +1,50 @@
+Mon Oct 26 10:58:37 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.62                 KMD Version: 610.62        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4060 ...  WDDM  |   00000000:01:00.0  On |                  N/A |
+| N/A   62C    P0             17W /  130W |    3546MiB /   8188MiB |     15%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            3544    C+G   ...pp-4.0.827\RazerAppEngine.exe      N/A      |
+|    0   N/A  N/A            7924    C+G   ...4__w2gh52qy24etm\Nahimic3.exe      N/A      |
+|    0   N/A  N/A            9804    C+G   ...\codex-computer-use-swift.exe      N/A      |
+|    0   N/A  N/A           12012    C+G   ...ffice6\promecefpluginhost.exe      N/A      |
+|    0   N/A  N/A           13844    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A           16012    C+G   ...x86)\Lenovo\LeFile\LeFile.exe      N/A      |
+|    0   N/A  N/A           20928    C+G   ....0.4283.62\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           24308    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A           24604    C+G   ...Chrome\Application\chrome.exe      N/A      |
+|    0   N/A  N/A           26052    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A           27492    C+G   ...ns\RadiumWMPF\WeChatAppEx.exe      N/A      |
+|    0   N/A  N/A           28408    C+G   ....0.4283.62\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           29760    C+G   ...__8wekyb3d8bbwe\XboxPcApp.exe      N/A      |
+|    0   N/A  N/A           29964    C+G   ...em32\ApplicationFrameHost.exe      N/A      |
+|    0   N/A  N/A           30040    C+G   ...IA app\CEF\NVIDIA Overlay.exe      N/A      |
+|    0   N/A  N/A           30664    C+G   ...2p2nqsd0c76g0\app\ChatGPT.exe      N/A      |
+|    0   N/A  N/A           31148    C+G   D:\????????\weixin\Weixin.exe         N/A      |
+|    0   N/A  N/A           31728    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A           34884    C+G   ...Chrome\Application\chrome.exe      N/A      |
+|    0   N/A  N/A           35468    C+G   D:\deep\DeepSeek Harness.exe          N/A      |
+|    0   N/A  N/A           36988    C+G   ..._8wekyb3d8bbwe\XboxPcTray.exe      N/A      |
+|    0   N/A  N/A           38680    C+G   ...ows\System32\NahimicSvc64.exe      N/A      |
+|    0   N/A  N/A           40780    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A           41376    C+G   ...App_cw5n1h2txyewy\LockApp.exe      N/A      |
+|    0   N/A  N/A           41872    C+G   ...mba6cd70vzyy\ArmouryCrate.exe      N/A      |
+|    0   N/A  N/A           44384    C+G   ...IA app\CEF\NVIDIA Overlay.exe      N/A      |
+|    0   N/A  N/A           44408    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           44812    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A           49968    C+G   ...\cef.win64\steamwebhelper.exe      N/A      |
+|    0   N/A  N/A           50864    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           52344      C   ...\Python\Python313\pythonw.exe      N/A      |
++-----------------------------------------------------------------------------------------+

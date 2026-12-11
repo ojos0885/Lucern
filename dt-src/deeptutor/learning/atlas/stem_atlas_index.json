@@ -1,0 +1,206 @@
+{
+  "schema_version": "stem_atlas_v2_index",
+  "overlay_mode": "full_v2_10_subjects",
+  "subjects": {
+    "j_math": {
+      "subject_id": "j_math",
+      "name_zh": "初中数学",
+      "name_en": "Junior High Mathematics",
+      "grade_band": "junior_high",
+      "discipline_family": "math",
+      "curriculum_plan": "subjects/j_math/curriculum_plan.json",
+      "units_dir": "subjects/j_math/units",
+      "unit_count": 14,
+      "topic_count": 141,
+      "sub_kc_count": 448,
+      "recommended_hours": 51.28,
+      "tier_counts": {
+        "A": 194,
+        "B": 172,
+        "C": 82
+      },
+      "anchor_count": 34,
+      "legacy_v1_kc_count": 52
+    },
+    "j_phys": {
+      "subject_id": "j_phys",
+      "name_zh": "初中物理",
+      "name_en": "Junior High Physics",
+      "grade_band": "junior_high",
+      "discipline_family": "physics",
+      "curriculum_plan": "subjects/j_phys/curriculum_plan.json",
+      "units_dir": "subjects/j_phys/units",
+      "unit_count": 12,
+      "topic_count": 116,
+      "sub_kc_count": 380,
+      "recommended_hours": 45.0,
+      "tier_counts": {
+        "A": 168,
+        "B": 143,
+        "C": 69
+      },
+      "anchor_count": 32,
+      "legacy_v1_kc_count": 52
+    },
+    "j_chem": {
+      "subject_id": "j_chem",
+      "name_zh": "初中化学",
+      "name_en": "Junior High Chemistry",
+      "grade_band": "junior_high",
+      "discipline_family": "chemistry",
+      "curriculum_plan": "subjects/j_chem/curriculum_plan.json",
+      "units_dir": "subjects/j_chem/units",
+      "unit_count": 10,
+      "topic_count": 84,
+      "sub_kc_count": 272,
+      "recommended_hours": 32.0,
+      "tier_counts": {
+        "A": 121,
+        "B": 97,
+        "C": 54
+      },
+      "anchor_count": 28,
+      "legacy_v1_kc_count": 0
+    },
+    "h_math": {
+      "subject_id": "h_math",
+      "name_zh": "高中数学",
+      "name_en": "High School Mathematics",
+      "grade_band": "high_school",
+      "discipline_family": "math",
+      "curriculum_plan": "subjects/h_math/curriculum_plan.json",
+      "units_dir": "subjects/h_math/units",
+      "unit_count": 14,
+      "topic_count": 143,
+      "sub_kc_count": 454,
+      "recommended_hours": 58.42,
+      "tier_counts": {
+        "A": 200,
+        "B": 178,
+        "C": 76
+      },
+      "anchor_count": 34,
+      "legacy_v1_kc_count": 64
+    },
+    "h_phys": {
+      "subject_id": "h_phys",
+      "name_zh": "高中物理",
+      "name_en": "High School Physics",
+      "grade_band": "high_school",
+      "discipline_family": "physics",
+      "curriculum_plan": "subjects/h_phys/curriculum_plan.json",
+      "units_dir": "subjects/h_phys/units",
+      "unit_count": 13,
+      "topic_count": 128,
+      "sub_kc_count": 435,
+      "recommended_hours": 54.28,
+      "tier_counts": {
+        "A": 189,
+        "B": 167,
+        "C": 79
+      },
+      "anchor_count": 34,
+      "legacy_v1_kc_count": 60
+    },
+    "h_chem": {
+      "subject_id": "h_chem",
+      "name_zh": "高中化学",
+      "name_en": "High School Chemistry",
+      "grade_band": "high_school",
+      "discipline_family": "chemistry",
+      "curriculum_plan": "subjects/h_chem/curriculum_plan.json",
+      "units_dir": "subjects/h_chem/units",
+      "unit_count": 13,
+      "topic_count": 127,
+      "sub_kc_count": 424,
+      "recommended_hours": 53.33,
+      "tier_counts": {
+        "A": 183,
+        "B": 162,
+        "C": 79
+      },
+      "anchor_count": 35,
+      "legacy_v1_kc_count": 58
+    },
+    "h_bio": {
+      "subject_id": "h_bio",
+      "name_zh": "高中生物",
+      "name_en": "High School Biology",
+      "grade_band": "high_school",
+      "discipline_family": "biology",
+      "curriculum_plan": "subjects/h_bio/curriculum_plan.json",
+      "units_dir": "subjects/h_bio/units",
+      "unit_count": 12,
+      "topic_count": 115,
+      "sub_kc_count": 379,
+      "recommended_hours": 46.9,
+      "tier_counts": {
+        "A": 164,
+        "B": 147,
+        "C": 68
+      },
+      "anchor_count": 32,
+      "legacy_v1_kc_count": 53
+    },
+    "u_calc": {
+      "subject_id": "u_calc",
+      "name_zh": "大学微积分/高等数学",
+      "name_en": "University Calculus",
+      "grade_band": "university",
+      "discipline_family": "math",
+      "curriculum_plan": "subjects/u_calc/curriculum_plan.json",
+      "units_dir": "subjects/u_calc/units",
+      "unit_count": 12,
+      "topic_count": 136,
+      "sub_kc_count": 469,
+      "recommended_hours": 58.75,
+      "tier_counts": {
+        "A": 201,
+        "B": 185,
+        "C": 83
+      },
+      "anchor_count": 34,
+      "legacy_v1_kc_count": 61
+    },
+    "u_linalg": {
+      "subject_id": "u_linalg",
+      "name_zh": "大学线性代数",
+      "name_en": "University Linear Algebra",
+      "grade_band": "university",
+      "discipline_family": "math",
+      "curriculum_plan": "subjects/u_linalg/curriculum_plan.json",
+      "units_dir": "subjects/u_linalg/units",
+      "unit_count": 10,
+      "topic_count": 110,
+      "sub_kc_count": 356,
+      "recommended_hours": 44.2,
+      "tier_counts": {
+        "A": 157,
+        "B": 134,
+        "C": 65
+      },
+      "anchor_count": 29,
+      "legacy_v1_kc_count": 57
+    },
+    "u_prob": {
+      "subject_id": "u_prob",
+      "name_zh": "大学概率论与数理统计",
+      "name_en": "University Probability & Statistics",
+      "grade_band": "university",
+      "discipline_family": "math",
+      "curriculum_plan": "subjects/u_prob/curriculum_plan.json",
+      "units_dir": "subjects/u_prob/units",
+      "unit_count": 11,
+      "topic_count": 112,
+      "sub_kc_count": 375,
+      "recommended_hours": 45.7,
+      "tier_counts": {
+        "A": 168,
+        "B": 137,
+        "C": 70
+      },
+      "anchor_count": 32,
+      "legacy_v1_kc_count": 56
+    }
+  }
+}

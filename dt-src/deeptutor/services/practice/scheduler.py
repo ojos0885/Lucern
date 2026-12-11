@@ -1,0 +1,1239 @@
+"""Unified FSRS-6 21-parameter spaced repetition with exam-deadline & CBM calibration guards.
+
+Unifies Practice spaced repetition onto the calibrated 21-weight FSRS-6 DSR model
+in :mod:`deeptutor.learning.scheduler` (with full backward compatibility for legacy
+19-weight FSRS-5 saved vectors and SQLite columns):
+- Trainable power-law retrievability: R(t, S) = (1 + F * t / S)^(-w20), R(S, S) = 0.90.
+- 21-parameter FSRS-6 stability, short-term saturation (w19), and damped difficulty mean-reversion.
+- Exam-deadline aware desired retention scaling & pre-exam interval capping (CMRR / Exam Plan).
+- Certainty-Based Marking (CBM) lucky-guess intercept & hypercorrection reset.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from datetime import date, datetime, time, timedelta
+import json
+import logging
+from pathlib import Path
+from typing import Any, Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from deeptutor.learning.scheduler import (
+    DEFAULT_FSRS_WEIGHTS,
+    fsrs_decay_for_weights,
+    fsrs_factor_for_decay,
+    fsrs_next_interval,
+    fsrs_power_forgetting_curve,
+    fsrs_stability_from_interval,
+    fsrs_step_dsr,
+)
+
+logger = logging.getLogger(__name__)
+
+DAY = 86400
+FSRS_DECAY = fsrs_decay_for_weights(DEFAULT_FSRS_WEIGHTS)
+FSRS_FACTOR = fsrs_factor_for_decay(FSRS_DECAY)
+Rating = Literal["again", "hard", "good", "easy"]
+ConfidenceLevel = Literal["guess", "unsure", "certain"]
+CardState = Literal["new", "learning", "review", "relearning"]
+
+CONFIDENCE_PROB: dict[str, float] = {
+    "guess": 0.35,
+    "unsure": 0.70,
+    "certain": 0.95,
+}
+_RATING_TO_GRADE: dict[str, int] = {"again": 1, "hard": 2, "good": 3, "easy": 4}
+_STUDY_TARGET_FILENAME = "practice_study_target.json"
+DEFAULT_DAILY_BUDGET = 20
+DEFAULT_NEW_CARDS_PER_DAY = 15
+DEFAULT_DESIRED_RETENTION = 0.90
+
+
+def day_bounds(timezone: str, now: float) -> tuple[float, float]:
+    try:
+        zone = ZoneInfo(timezone)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        raise ValueError("Unknown timezone") from exc
+    today = datetime.fromtimestamp(now, zone).date()
+    # Construct both midnights: a local day is not necessarily 24 hours (DST).
+    return (
+        datetime.combine(today, time.min, zone).timestamp(),
+        datetime.combine(today + timedelta(days=1), time.min, zone).timestamp(),
+    )
+
+
+def compute_retrievability(
+    elapsed_days: float,
+    stability_days: float,
+    *,
+    decay: float | None = None,
+    weights: Sequence[float] | None = None,
+) -> float:
+    """FSRS-6 power-law forgetting curve: R(t, S) = (1 + F * t / S)^(-w20), R(S, S) == 0.90."""
+    if elapsed_days <= 0.0:
+        return 1.0
+    stability = max(0.1, float(stability_days))
+    resolved_decay = decay if decay is not None else (
+        fsrs_decay_for_weights(weights) if weights is not None else None
+    )
+    value = fsrs_power_forgetting_curve(float(elapsed_days), stability, decay=resolved_decay)
+    return max(0.0, min(1.0, round(value, 4)))
+
+
+def _resolve_stability(
+    state: dict | None,
+    base_retention: float = DEFAULT_DESIRED_RETENTION,
+    *,
+    decay: float | None = None,
+) -> float:
+    """Resolve true FSRS stability S (days), lazily recovering legacy rows without overwriting S with capped intervals."""
+    if not state:
+        return DEFAULT_FSRS_WEIGHTS[2]
+    raw_s = state.get("stability")
+    if raw_s is not None:
+        try:
+            s_val = float(raw_s)
+            if s_val > 0.0:
+                return max(0.1, s_val)
+        except (TypeError, ValueError) as exc:
+            logger.debug("Invalid stored stability %r; recovering from interval: %s", raw_s, exc)
+    ivl = max(0.1, float(state.get("interval_days") or 1.0))
+    return max(0.1, fsrs_stability_from_interval(ivl, base_retention, decay=decay))
+
+
+def _resolve_difficulty_norm(state: dict | None) -> float:
+    """Resolve normalized difficulty in [0, 1] from native FSRS difficulty [1, 10] or legacy ease."""
+    if not state:
+        return _ease_to_difficulty_norm(2.5)
+    raw_d = state.get("difficulty")
+    if raw_d is not None:
+        try:
+            d10 = min(10.0, max(1.0, float(raw_d)))
+            return (d10 - 1.0) / 9.0
+        except (TypeError, ValueError) as exc:
+            logger.debug("Invalid stored difficulty %r; falling back to ease: %s", raw_d, exc)
+    return _ease_to_difficulty_norm(float(state.get("ease", 2.5)))
+
+
+def _norm_to_d10(d_norm: float) -> float:
+    return 1.0 + 9.0 * min(1.0, max(0.0, float(d_norm)))
+
+
+def _effective_anchor(last_review_at: Any, effective_anchor_at: Any) -> float | None:
+    if last_review_at is not None and effective_anchor_at is not None:
+        return max(float(last_review_at), float(effective_anchor_at))
+    if effective_anchor_at is not None:
+        return float(effective_anchor_at)
+    if last_review_at is not None:
+        return float(last_review_at)
+    return None
+
+
+def compute_card_retrievability(
+    state: dict | None,
+    now: float,
+    *,
+    weights: Sequence[float] | None = None,
+) -> float:
+    """Compute current memory retrievability in [0, 1] for a practice review state using true FSRS-6 stability & decay."""
+    if not state:
+        return 1.0
+    review_count = int(state.get("review_count") or 0)
+    anchor = _effective_anchor(state.get("last_review_at"), state.get("effective_anchor_at"))
+    if review_count <= 0 or anchor is None:
+        return 1.0
+    elapsed_days = max(0.0, (float(now) - float(anchor)) / DAY)
+    decay = fsrs_decay_for_weights(weights) if weights is not None else None
+    stability = _resolve_stability(state, decay=decay)
+    return compute_retrievability(elapsed_days, stability, decay=decay)
+
+
+def classify_schedule_reason(
+    state: dict | None,
+    retrievability: float,
+    *,
+    interleaved: bool = False,
+) -> str:
+    """Return a concise, honest scheduling reason badge key for UI transparency."""
+    if interleaved:
+        return "interleaved_mix"
+    if not state or int(state.get("review_count") or 0) <= 0:
+        return "fresh_mistake" if (state and state.get("is_mistake")) else "new_card"
+    if retrievability >= 0.60:
+        return "rescue_cliff"
+    return "deep_backlog"
+
+
+def enrich_state_with_fsrs(
+    state: dict,
+    now: float,
+    *,
+    interleaved: bool = False,
+) -> dict:
+    """Attach live FSRS retrievability telemetry without mutating DB state snapshots."""
+    retrievability = compute_card_retrievability(state, now)
+    return {
+        **state,
+        "retrievability": retrievability,
+        "schedule_reason": classify_schedule_reason(state, retrievability, interleaved=interleaved),
+    }
+
+
+def _ease_to_difficulty_norm(ease: float) -> float:
+    """Map legacy practice ease [1.3, 3.0] onto FSRS normalized difficulty [0.05, 0.95]."""
+    clamped = min(3.0, max(1.3, float(ease)))
+    # Higher ease == lower difficulty
+    ratio = (3.0 - clamped) / 1.7
+    return min(0.95, max(0.05, 0.05 + ratio * 0.90))
+
+
+def _difficulty_norm_to_ease(d_norm: float) -> float:
+    """Map FSRS normalized difficulty [0.05, 0.95] back onto practice ease [1.3, 3.0]."""
+    clamped = min(0.95, max(0.05, float(d_norm)))
+    ratio = (clamped - 0.05) / 0.90
+    return round(min(3.0, max(1.3, 3.0 - ratio * 1.7)), 4)
+
+
+def compute_exam_aware_retention(
+    days_to_exam: int | None,
+    base_retention: float = DEFAULT_DESIRED_RETENTION,
+) -> float:
+    """Raise FSRS desired retention smoothly as an active exam deadline nears,
+    while enforcing the workload-safe [0.80, 0.90] circuit breaker within 21 days."""
+    base = min(0.97, max(0.75, float(base_retention or DEFAULT_DESIRED_RETENTION)))
+    if days_to_exam is None or days_to_exam < 0 or days_to_exam > 180:
+        return round(base, 3)
+    if days_to_exam <= 21:
+        return round(min(0.90, max(0.80, base)), 3)
+    if days_to_exam <= 45:
+        return round(max(base, 0.92), 3)
+    return round(base, 3)
+
+
+def _study_target_path() -> Path | None:
+    try:
+        from deeptutor.services.path_service import get_path_service
+
+        ps = get_path_service()
+        ws_getter = getattr(ps, "get_workspace_dir", None)
+        if callable(ws_getter):
+            return Path(ws_getter()) / _STUDY_TARGET_FILENAME
+        return Path(ps.get_settings_dir()) / _STUDY_TARGET_FILENAME
+    except Exception:
+        return None
+
+
+def _resolve_progress_subject_id(prog: Any) -> str:
+    subj = str(getattr(prog, "atlas_subject_id", "") or "").strip()
+    if subj:
+        return subj
+    for mod in getattr(prog, "modules", None) or []:
+        mid = str(getattr(mod, "id", "") or "")
+        if mid == "M0" or mid.endswith(".m0") or getattr(mod, "order", 0) == 0:
+            continue
+        kps = getattr(mod, "knowledge_points", None) or []
+        if kps:
+            kp_subj = str(getattr(kps[0], "subject_id", "") or "").strip()
+            if kp_subj:
+                return kp_subj
+    return ""
+
+
+def _discover_nearest_exam_date(today_date: date) -> tuple[str | None, str]:
+    """Auto-discover the nearest unexpired target_exam_date across Mastery Paths read-only."""
+    try:
+        from deeptutor.learning.storage import LearningStore
+
+        lstore = LearningStore()
+        nearest_delta: int | None = None
+        nearest_iso: str | None = None
+        for pid in lstore.list_all():
+            if not pid:
+                continue
+            prog = lstore.load(pid)
+            if prog is None:
+                continue
+            profile = getattr(prog, "learner_profile", None)
+            raw_date = str(getattr(profile, "target_exam_date", None) or "").strip()
+            if not raw_date:
+                continue
+            try:
+                parsed = date.fromisoformat(raw_date[:10])
+            except ValueError:
+                continue
+            delta = (parsed - today_date).days
+            if delta < 0:
+                continue
+            if nearest_delta is None or delta < nearest_delta:
+                nearest_delta = delta
+                nearest_iso = parsed.isoformat()
+        if nearest_iso is not None:
+            return nearest_iso, "mastery_path"
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("Mastery path exam date discovery skipped: %s", exc)
+    return None, "none"
+
+
+def get_vacation_mode_state(
+    timezone: str = "UTC",
+    now: float | None = None,
+    *,
+    saved: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Read honest-R vacation/buffer state from `practice_study_target` without mutating cards."""
+    moment = float(now) if now is not None else datetime.now().timestamp()
+    try:
+        zone = ZoneInfo(timezone)
+    except (ZoneInfoNotFoundError, ValueError):
+        zone = ZoneInfo("UTC")
+    today_date = datetime.fromtimestamp(moment, zone).date()
+
+    if saved is None:
+        from deeptutor.services.cognition.preferences import read_preference
+
+        saved = read_preference("practice_study_target", _study_target_path())
+
+    vac = saved.get("vacation") if isinstance(saved, dict) and isinstance(saved.get("vacation"), dict) else {}
+    raw_active = bool(vac.get("active", False))
+    start_str = str(vac.get("start_date") or "").strip() or None
+    until_str = str(vac.get("until") or "").strip() or None
+    try:
+        daily_cap = max(0, min(20, int(vac.get("daily_cap") or 0)))
+    except (TypeError, ValueError):
+        daily_cap = 0
+    note = str(vac.get("note") or "")[:80]
+    vac_tz = str(vac.get("timezone") or timezone or "UTC")
+    needs_ramp = bool(vac.get("needs_post_vacation_ramp", False))
+
+    start_d: date | None = None
+    until_d: date | None = None
+    if start_str:
+        try:
+            start_d = date.fromisoformat(start_str[:10])
+        except ValueError:
+            start_d = None
+    if until_str:
+        try:
+            until_d = date.fromisoformat(until_str[:10])
+        except ValueError:
+            until_d = None
+
+    raw_days = vac.get("days")
+    vacation_days: int | None = None
+    if raw_days is not None:
+        try:
+            vacation_days = max(1, min(60, int(raw_days)))
+        except (TypeError, ValueError):
+            vacation_days = None
+    elif start_d is not None and until_d is not None and until_d >= start_d:
+        vacation_days = (until_d - start_d).days + 1
+
+    vacation_active = False
+    needs_post_vacation_ramp = needs_ramp
+    if raw_active and until_d is not None:
+        if today_date > until_d:
+            # Expired without explicit resume -> auto-transition to post-vacation ramp prompt.
+            vacation_active = False
+            needs_post_vacation_ramp = True
+        elif start_d is not None and today_date < start_d:
+            vacation_active = False
+        else:
+            vacation_active = True
+            needs_post_vacation_ramp = False
+
+    return {
+        "vacation_active": vacation_active,
+        "vacation_start_date": start_d.isoformat() if start_d else None,
+        "vacation_until": until_d.isoformat() if until_d else None,
+        "vacation_days": vacation_days,
+        "vacation_daily_cap": daily_cap,
+        "vacation_note": note,
+        "needs_post_vacation_ramp": needs_post_vacation_ramp,
+        "timezone": vac_tz,
+    }
+
+
+def save_vacation_mode(
+    *,
+    days: int | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
+    daily_cap: int = 0,
+    note: str = "",
+    timezone: str = "UTC",
+    now: float | None = None,
+    active: bool = True,
+) -> dict[str, Any]:
+    """Activate or clear honest-R vacation protection mode in `practice_study_target` preference.
+
+    Zero card `stability`, `due_at`, or `last_review_at` columns are modified.
+    """
+    try:
+        zone = ZoneInfo(timezone)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        raise ValueError("Unknown timezone") from exc
+
+    moment = float(now) if now is not None else datetime.now().timestamp()
+    today_date = datetime.fromtimestamp(moment, zone).date()
+
+    try:
+        cap_val = int(daily_cap)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("daily_cap must be an integer between 0 and 20") from exc
+    if cap_val < 0 or cap_val > 20:
+        raise ValueError("daily_cap must be between 0 and 20")
+
+    clean_note = str(note or "").strip()
+    if len(clean_note) > 80:
+        raise ValueError("note must be at most 80 characters")
+
+    from deeptutor.services.cognition.preferences import edit_preference
+
+    if not active:
+        with edit_preference("practice_study_target", _study_target_path()) as existing:
+            existing["vacation"] = {
+                "active": False,
+                "start_date": None,
+                "until": None,
+                "days": None,
+                "daily_cap": 0,
+                "note": "",
+                "needs_post_vacation_ramp": False,
+                "timezone": timezone,
+                "updated_at": moment,
+            }
+        return get_vacation_mode_state(timezone=timezone, now=moment)
+
+    start_d = today_date
+    if start_date is not None and str(start_date).strip():
+        try:
+            start_d = date.fromisoformat(str(start_date).strip()[:10])
+        except ValueError as exc:
+            raise ValueError("start_date must be YYYY-MM-DD") from exc
+
+    until_d: date
+    eff_days: int
+    if end_date is not None and str(end_date).strip():
+        try:
+            until_d = date.fromisoformat(str(end_date).strip()[:10])
+        except ValueError as exc:
+            raise ValueError("end_date must be YYYY-MM-DD") from exc
+        if until_d < start_d:
+            raise ValueError("end_date must not be earlier than start_date")
+        eff_days = (until_d - start_d).days + 1
+    else:
+        if days is None:
+            raise ValueError("Either days or end_date is required")
+        try:
+            eff_days = int(days)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("days must be an integer between 1 and 60") from exc
+        if eff_days < 1 or eff_days > 60:
+            raise ValueError("days must be between 1 and 60")
+        until_d = start_d + timedelta(days=eff_days - 1)
+
+    if eff_days < 1 or eff_days > 60:
+        raise ValueError("Vacation window must be between 1 and 60 days")
+
+    with edit_preference("practice_study_target", _study_target_path()) as existing:
+        existing["vacation"] = {
+            "active": True,
+            "start_date": start_d.isoformat(),
+            "until": until_d.isoformat(),
+            "days": eff_days,
+            "daily_cap": cap_val,
+            "note": clean_note,
+            "needs_post_vacation_ramp": False,
+            "timezone": timezone,
+            "updated_at": moment,
+        }
+
+    return get_vacation_mode_state(timezone=timezone, now=moment)
+
+
+def end_vacation_and_smooth_ramp(
+    db_path: Path | str,
+    spread_days: int = 3,
+    keep_today: int = 15,
+    timezone: str = "Asia/Shanghai",
+    *,
+    now: float | None = None,
+    allowed_material_ids: set[str] | None = None,
+) -> dict[str, Any]:
+    """Exit vacation protection mode and gently spread overdue backlog via `smooth_overdue_backlog`."""
+    from deeptutor.services.cognition.preferences import edit_preference
+
+    from .retention_engine import smooth_overdue_backlog
+
+    moment = float(now) if now is not None else datetime.now().timestamp()
+    with edit_preference("practice_study_target", _study_target_path()) as existing:
+        vac = existing.get("vacation")
+        if not isinstance(vac, dict):
+            vac = {}
+        vac["active"] = False
+        vac["needs_post_vacation_ramp"] = False
+        vac["resumed_at"] = moment
+        existing["vacation"] = vac
+
+    smooth_res = smooth_overdue_backlog(
+        Path(db_path),
+        spread_days=spread_days,
+        keep_today=keep_today,
+        timezone_name=timezone,
+        now=now,
+        allowed_material_ids=allowed_material_ids,
+    )
+    return {
+        "ok": bool(smooth_res.get("ok", True)),
+        "vacation_active": False,
+        "needs_post_vacation_ramp": False,
+        "rescheduled_count": int(smooth_res.get("rescheduled_count") or 0),
+        "kept_today": int(smooth_res.get("kept_today") or 0),
+        "spread_days": int(smooth_res.get("spread_days") or spread_days),
+        "per_day_counts": dict(smooth_res.get("per_day_counts") or {}),
+    }
+
+
+def load_study_target(
+    timezone: str = "UTC",
+    now: float | None = None,
+    *,
+    material_id: str | None = None,
+    subject_id: str | None = None,
+) -> dict[str, Any]:
+    """Return active exam deadline, daily budget, and effective FSRS desired retention."""
+    moment = float(now) if now is not None else datetime.now().timestamp()
+    try:
+        zone = ZoneInfo(timezone)
+    except (ZoneInfoNotFoundError, ValueError):
+        zone = ZoneInfo("UTC")
+    today_date = datetime.fromtimestamp(moment, zone).date()
+
+    from deeptutor.services.cognition.preferences import read_preference
+
+    saved = read_preference("practice_study_target", _study_target_path())
+
+    exam_date_str = str(saved.get("exam_date") or "").strip() or None
+    source = "manual" if exam_date_str else "none"
+    if exam_date_str is None:
+        exam_date_str, source = _discover_nearest_exam_date(today_date)
+
+    days_to_exam: int | None = None
+    if exam_date_str:
+        try:
+            parsed = date.fromisoformat(exam_date_str[:10])
+            delta = (parsed - today_date).days
+            if delta >= 0:
+                days_to_exam = delta
+                exam_date_str = parsed.isoformat()
+            else:
+                exam_date_str = None
+                source = "none"
+        except ValueError:
+            exam_date_str = None
+            source = "none"
+
+    raw_budget = saved.get("daily_budget")
+    try:
+        daily_budget = max(5, min(120, int(raw_budget))) if raw_budget is not None else DEFAULT_DAILY_BUDGET
+    except (TypeError, ValueError):
+        daily_budget = DEFAULT_DAILY_BUDGET
+
+    raw_new = saved.get("new_cards_per_day")
+    try:
+        new_cards_per_day = (
+            max(0, min(100, int(raw_new)))
+            if raw_new is not None
+            else DEFAULT_NEW_CARDS_PER_DAY
+        )
+    except (TypeError, ValueError):
+        new_cards_per_day = DEFAULT_NEW_CARDS_PER_DAY
+
+    extra_new_today = 0
+    if str(saved.get("extra_new_date") or "") == today_date.isoformat():
+        try:
+            extra_new_today = max(0, min(200, int(saved.get("extra_new_count") or 0)))
+        except (TypeError, ValueError):
+            extra_new_today = 0
+
+    raw_ret = saved.get("desired_retention")
+    try:
+        base_ret = (
+            min(0.97, max(0.75, float(raw_ret)))
+            if raw_ret is not None
+            else DEFAULT_DESIRED_RETENTION
+        )
+    except (TypeError, ValueError):
+        base_ret = DEFAULT_DESIRED_RETENTION
+
+    triage_dr_lock = bool(saved.get("triage_dr_lock", False))
+    active_goal_plan_id = str(saved.get("active_goal_plan_id") or "").strip() or None
+    active_goal_tier = str(saved.get("active_goal_tier") or "").strip() or None
+    active_verification_gate = str(saved.get("active_verification_gate") or "").strip() or None
+    raw_mat_tiers = saved.get("material_tiers")
+    material_tiers: dict[str, dict[str, Any]] = (
+        {str(k): dict(v) for k, v in raw_mat_tiers.items() if isinstance(v, dict)}
+        if isinstance(raw_mat_tiers, dict)
+        else {}
+    )
+    overview_only_material_ids = sorted(
+        mid for mid, info in material_tiers.items() if bool(info.get("overview_only_no_debt"))
+    )
+    active_exam_material_ids = sorted(
+        mid for mid, info in material_tiers.items() if not bool(info.get("overview_only_no_debt"))
+    )
+    raw_subj_targets = saved.get("subject_targets")
+    subject_targets: dict[str, dict[str, Any]] = (
+        {str(k): dict(v) for k, v in raw_subj_targets.items() if isinstance(v, dict)}
+        if isinstance(raw_subj_targets, dict)
+        else {}
+    )
+    clean_query_mid = str(material_id or "").strip()
+    clean_query_subj = str(subject_id or "").strip()
+    if clean_query_mid and clean_query_mid in material_tiers:
+        mat_info = material_tiers[clean_query_mid]
+        try:
+            if mat_info.get("desired_retention") is not None:
+                base_ret = min(0.97, max(0.75, float(mat_info["desired_retention"])))
+            if "exam_date" in mat_info:
+                exam_date_str = mat_info["exam_date"]
+                days_to_exam = (
+                    max(0, (date.fromisoformat(exam_date_str) - today_date).days)
+                    if exam_date_str
+                    else None
+                )
+        except (TypeError, ValueError):
+            pass
+        overview_only_no_debt = bool(mat_info.get("overview_only_no_debt", False))
+        active_goal_tier = str(mat_info.get("tier") or active_goal_tier or "").strip() or None
+        active_goal_plan_id = str(mat_info.get("plan_id") or active_goal_plan_id or "").strip() or None
+    elif clean_query_subj and clean_query_subj in subject_targets:
+        subj_info = subject_targets[clean_query_subj]
+        try:
+            if subj_info.get("desired_retention") is not None:
+                base_ret = min(0.97, max(0.75, float(subj_info["desired_retention"])))
+            if subj_info.get("daily_budget") is not None:
+                daily_budget = max(5, min(120, int(subj_info["daily_budget"])))
+            if subj_info.get("new_cards_per_day") is not None:
+                new_cards_per_day = max(0, min(100, int(subj_info["new_cards_per_day"])))
+            if "exam_date" in subj_info:
+                exam_date_str = subj_info["exam_date"]
+                days_to_exam = (
+                    max(0, (date.fromisoformat(exam_date_str) - today_date).days)
+                    if exam_date_str
+                    else None
+                )
+        except (TypeError, ValueError):
+            pass
+        if "triage_dr_lock" in subj_info:
+            triage_dr_lock = bool(subj_info.get("triage_dr_lock"))
+        overview_only_no_debt = bool(subj_info.get("overview_only_no_debt", False))
+        active_goal_tier = str(subj_info.get("tier") or active_goal_tier or "").strip() or None
+        active_goal_plan_id = str(subj_info.get("plan_id") or active_goal_plan_id or "").strip() or None
+    else:
+        overview_only_no_debt = bool(saved.get("overview_only_no_debt", False))
+    tier_governed_retention = active_goal_tier in {
+        "L0_overview",
+        "L1_pass60",
+        "L2_solid80",
+        "L3_high90",
+        "L4_mastery95",
+    }
+    in_sprint_window = days_to_exam is not None and 0 <= days_to_exam <= 21
+    safe_dr_clamped = False
+    if triage_dr_lock or in_sprint_window:
+        clamped = round(min(0.90, max(0.80, base_ret)), 3)
+        safe_dr_clamped = abs(clamped - round(base_ret, 3)) > 1e-6
+        effective_retention = clamped
+    elif overview_only_no_debt or tier_governed_retention:
+        # Respect the 5-tier goal planner's CMRR-safe desired retention without silently
+        # escalating L1_pass60 (0.85) into L4 mastery volume (0.95) near an exam.
+        effective_retention = round(base_ret, 3)
+    else:
+        effective_retention = compute_exam_aware_retention(days_to_exam, base_ret)
+    vac_state = get_vacation_mode_state(timezone=timezone, now=moment, saved=saved)
+    return {
+        "exam_date": exam_date_str,
+        "exam_source": source,
+        "days_to_exam": days_to_exam,
+        "daily_budget": daily_budget,
+        "new_cards_per_day": new_cards_per_day,
+        "extra_new_today": extra_new_today,
+        "desired_retention": effective_retention,
+        "base_retention": round(base_ret, 3),
+        "safe_dr_clamped": safe_dr_clamped,
+        "triage_dr_lock": triage_dr_lock,
+        "active_goal_plan_id": active_goal_plan_id,
+        "active_goal_tier": active_goal_tier,
+        "active_verification_gate": active_verification_gate,
+        "overview_only_no_debt": overview_only_no_debt,
+        "overview_only_material_ids": overview_only_material_ids,
+        "active_exam_material_ids": active_exam_material_ids,
+        "material_tiers": material_tiers,
+        "subject_targets": subject_targets,
+        "tier_governed_retention": tier_governed_retention,
+        "require_closed_book_verification": active_goal_tier
+        in {"L2_solid80", "L3_high90", "L4_mastery95"},
+        "require_step_audit": active_goal_tier in {"L3_high90", "L4_mastery95"},
+        "vacation_active": vac_state["vacation_active"],
+        "vacation_start_date": vac_state["vacation_start_date"],
+        "vacation_until": vac_state["vacation_until"],
+        "vacation_days": vac_state["vacation_days"],
+        "vacation_daily_cap": vac_state["vacation_daily_cap"],
+        "vacation_note": vac_state["vacation_note"],
+        "vacation_suppressed_due_count": 0,
+        "needs_post_vacation_ramp": vac_state["needs_post_vacation_ramp"],
+    }
+
+
+def _write_through_exam_date_to_learning_paths(
+    *,
+    exam_date_value: str,
+    subject_id: str | None = None,
+) -> None:
+    """Best-effort write-through of exam_date to matching or active LearningStore paths."""
+    try:
+        import inspect
+
+        from deeptutor.learning.pacing import update_pacing_preferences_for_path
+        from deeptutor.learning.storage import LearningStore
+
+        lstore = LearningStore()
+        sig = inspect.signature(update_pacing_preferences_for_path)
+        supports_sync_flag = "_sync_from_scheduler" in sig.parameters
+        clean_subj = str(subject_id or "").strip()
+
+        for pid in lstore.list_all():
+            if not pid:
+                continue
+            prog = lstore.load(pid)
+            if prog is None:
+                continue
+            if clean_subj:
+                if _resolve_progress_subject_id(prog) != clean_subj:
+                    continue
+            else:
+                try:
+                    topic = lstore.get_topic(pid, progress=prog)
+                    if str(getattr(topic, "status", "active") or "active") != "active":
+                        continue
+                except Exception:  # noqa: BLE001
+                    pass
+            kwargs: dict[str, Any] = {"learning_store": lstore}
+            if supports_sync_flag:
+                kwargs["_sync_from_scheduler"] = True
+            try:
+                update_pacing_preferences_for_path(
+                    pid,
+                    {"target_exam_date": exam_date_value},
+                    **kwargs,
+                )
+            except (TypeError, Exception) as exc:  # noqa: BLE001
+                logger.debug("Write-through exam_date skipped for path %s: %s", pid, exc)
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("Write-through exam_date to LearningStore skipped: %s", exc)
+
+
+def save_study_target(
+    *,
+    exam_date: str | None = None,
+    daily_budget: int | None = None,
+    new_cards_per_day: int | None = None,
+    add_extra_new_today: int | None = None,
+    desired_retention: float | None = None,
+    triage_dr_lock: bool | None = None,
+    active_goal_plan_id: str | None = None,
+    active_goal_tier: str | None = None,
+    active_verification_gate: str | None = None,
+    overview_only_no_debt: bool | None = None,
+    material_id: str | None = None,
+    subject_id: str | None = None,
+    timezone: str = "UTC",
+    now: float | None = None,
+    _sync_from_pacing: bool = False,
+) -> dict[str, Any]:
+    """Persist practice exam deadline, daily workload budget, Anki V3 new-card quota & active 5-tier goal policy."""
+    moment = float(now) if now is not None else datetime.now().timestamp()
+    try:
+        zone = ZoneInfo(timezone)
+    except (ZoneInfoNotFoundError, ValueError):
+        zone = ZoneInfo("UTC")
+    today_iso = datetime.fromtimestamp(moment, zone).date().isoformat()
+
+    clean_date: str | None = None
+    if exam_date is not None:
+        trimmed = str(exam_date).strip()
+        if trimmed:
+            try:
+                clean_date = date.fromisoformat(trimmed[:10]).isoformat()
+            except ValueError as exc:
+                raise ValueError("exam_date must be YYYY-MM-DD") from exc
+
+    from deeptutor.services.cognition.preferences import edit_preference
+
+    with edit_preference("practice_study_target", _study_target_path()) as existing:
+        clean_mid = str(material_id or "").strip()
+        clean_subj = str(subject_id or "").strip()
+        scoped_values = {
+            "plan_id": active_goal_plan_id,
+            "tier": active_goal_tier,
+            "desired_retention": None
+            if desired_retention is None
+            else round(min(0.97, max(0.75, float(desired_retention))), 3),
+            "overview_only_no_debt": overview_only_no_debt,
+        }
+        if clean_mid:
+            material_tiers = existing.get("material_tiers")
+            if not isinstance(material_tiers, dict):
+                material_tiers = {}
+            target = dict(material_tiers.get(clean_mid) or {})
+            target.update({key: value for key, value in scoped_values.items() if value is not None})
+            if exam_date is not None:
+                target["exam_date"] = clean_date
+            material_tiers[clean_mid] = target
+            existing["material_tiers"] = material_tiers
+        if clean_subj and not clean_mid:
+            subj_targets = existing.get("subject_targets")
+            if not isinstance(subj_targets, dict):
+                subj_targets = {}
+            starget = dict(subj_targets.get(clean_subj) or {})
+            starget.update({key: value for key, value in scoped_values.items() if value is not None})
+            if exam_date is not None:
+                starget["exam_date"] = clean_date
+            if daily_budget is not None:
+                starget["daily_budget"] = max(5, min(120, int(daily_budget)))
+            if new_cards_per_day is not None:
+                starget["new_cards_per_day"] = max(0, min(100, int(new_cards_per_day)))
+            if triage_dr_lock is not None:
+                starget["triage_dr_lock"] = bool(triage_dr_lock)
+            subj_targets[clean_subj] = starget
+            existing["subject_targets"] = subj_targets
+
+        scoped_write = bool(clean_mid or clean_subj)
+        if exam_date is not None and not scoped_write:
+            if clean_date != existing.get("exam_date") and triage_dr_lock is None:
+                existing["triage_dr_lock"] = False
+            existing["exam_date"] = clean_date
+        if daily_budget is not None and not clean_subj:
+            existing["daily_budget"] = max(5, min(120, int(daily_budget)))
+        if new_cards_per_day is not None and not clean_subj:
+            existing["new_cards_per_day"] = max(0, min(100, int(new_cards_per_day)))
+        if add_extra_new_today is not None and int(add_extra_new_today) > 0:
+            cur_extra = (
+                int(existing.get("extra_new_count") or 0)
+                if str(existing.get("extra_new_date") or "") == today_iso
+                else 0
+            )
+            existing["extra_new_date"] = today_iso
+            existing["extra_new_count"] = max(0, min(200, cur_extra + int(add_extra_new_today)))
+        if desired_retention is not None and not scoped_write:
+            existing["desired_retention"] = round(min(0.97, max(0.75, float(desired_retention))), 3)
+        if triage_dr_lock is not None and not clean_subj:
+            existing["triage_dr_lock"] = bool(triage_dr_lock)
+        if active_goal_plan_id is not None and not scoped_write:
+            existing["active_goal_plan_id"] = str(active_goal_plan_id).strip() or None
+        if active_goal_tier is not None and not scoped_write:
+            existing["active_goal_tier"] = str(active_goal_tier).strip() or None
+        if active_verification_gate is not None:
+            existing["active_verification_gate"] = str(active_verification_gate).strip() or None
+        if overview_only_no_debt is not None and not scoped_write:
+            existing["overview_only_no_debt"] = bool(overview_only_no_debt)
+    if exam_date is not None and not _sync_from_pacing and not clean_mid:
+        _write_through_exam_date_to_learning_paths(
+            exam_date_value=clean_date if clean_date is not None else "",
+            subject_id=clean_subj or None,
+        )
+    return load_study_target(
+        timezone=timezone,
+        now=moment,
+        material_id=material_id,
+        subject_id=subject_id,
+    )
+
+
+def apply_fsrs_fuzz_load_balance(
+    conn: Any,
+    *,
+    entry_id: int,
+    base_interval_days: float,
+    now: float,
+    days_to_exam: int | None = None,
+) -> tuple[float, float]:
+    """Round 69 P0.1: Anki/FSRS-Helper load balancer across `[0.92*I, 1.08*I]` fuzz window.
+
+    Preserves exact deterministic intervals when the target day has zero competing due cards,
+    and smoothly shifts into lighter neighboring days within `[0.92*I, 1.08*I]` when batches cluster.
+    """
+    ivl = float(base_interval_days)
+    if ivl < 4.0:
+        return (ivl, now + ivl * DAY)
+
+    low_d = max(3, int(round(ivl * 0.92)))
+    high_d = max(low_d, int(round(ivl * 1.08)))
+    if days_to_exam is not None and 2 <= days_to_exam <= 180:
+        pre_cap = max(1, int(days_to_exam) - 1)
+        high_d = min(high_d, pre_cap)
+        low_d = min(low_d, high_d)
+    if high_d <= low_d:
+        return (ivl, now + ivl * DAY)
+
+    win_start = now + (low_d - 0.5) * DAY
+    win_end = now + (high_d + 0.5) * DAY
+    rows = conn.execute(
+        """
+        SELECT due_at FROM practice_review_state
+        WHERE entry_id != ? AND COALESCE(suspended, 0) = 0
+          AND due_at IS NOT NULL AND due_at >= ? AND due_at <= ?
+        """,
+        (int(entry_id), win_start, win_end),
+    ).fetchall()
+    if not rows:
+        return (ivl, now + ivl * DAY)
+
+    counts = {d: 0 for d in range(low_d, high_d + 1)}
+    for r in rows:
+        d_val = int(round((float(r[0]) - now) / DAY))
+        if low_d <= d_val <= high_d:
+            counts[d_val] += 1
+
+    target_d = min(max(low_d, int(round(ivl))), high_d)
+    if counts.get(target_d, 0) == 0:
+        return (ivl, now + ivl * DAY)
+
+    best_d = min(
+        range(low_d, high_d + 1),
+        key=lambda d: (counts[d], abs(d - ivl), d),
+    )
+    if best_d == target_d and abs(ivl - target_d) < 1e-6:
+        return (ivl, now + ivl * DAY)
+    balanced_ivl = round(float(best_d), 3)
+    return (balanced_ivl, now + balanced_ivl * DAY)
+
+
+def compute_target_pace_ms(entry: dict[str, Any] | None) -> int:
+    """Round 69 P1 (Q6): Length- and question-type-adaptive target retrieval pace (in ms).
+
+    Used to detect labored `slow_correct` retrieval (`response_time_ms > 2.0 * target_pace_ms`)
+    on objectively auto-graded cards without penalizing long reading passages or multi-step stems.
+    """
+    if not isinstance(entry, dict):
+        return 45_000
+    qtype = str(entry.get("question_type") or "").strip().lower()
+    q_text = str(entry.get("question") or "")
+    opts = entry.get("options")
+    if isinstance(opts, str) and opts.strip().startswith("{"):
+        try:
+            opts = json.loads(opts)
+        except ValueError:
+            opts = {}
+    if not isinstance(opts, dict):
+        raw_opts_json = entry.get("options_json")
+        if isinstance(raw_opts_json, str) and raw_opts_json.strip().startswith("{"):
+            try:
+                opts = json.loads(raw_opts_json)
+            except ValueError:
+                opts = {}
+    opt_chars = sum(len(str(v or "")) for v in opts.values()) if isinstance(opts, dict) else 0
+    total_chars = len(q_text) + opt_chars
+
+    if qtype == "true_false":
+        base_ms = 25_000
+    elif qtype in {"choice", "single_choice", "fill_in_blank", "fill_blank"}:
+        base_ms = 35_000
+    elif qtype in {"multi_choice", "multiple_choice", "multiple_select", "short_answer"}:
+        base_ms = 50_000
+    elif qtype in {"open", "essay", "derivation", "code", "calculation"}:
+        base_ms = 75_000
+    else:
+        base_ms = 45_000
+
+    length_allowance_ms = min(45_000, max(0, total_chars - 80) * 140)
+    return max(25_000, min(120_000, int(base_ms + length_allowance_ms)))
+
+
+def schedule(
+    state: dict,
+    rating: Rating,
+    now: float,
+    *,
+    desired_retention: float = DEFAULT_DESIRED_RETENTION,
+    days_to_exam: int | None = None,
+    skip_exam_retention_escalation: bool = False,
+    confidence: ConfidenceLevel | None = None,
+    self_report: bool = False,
+    weights: Sequence[float] | None = None,
+) -> dict:
+    """Compute next FSRS-5 review state (true DSR state machine aligned with py-fsrs)
+    with exam-deadline capping & CBM guards.
+
+    Round 72 Batch 1 (D4):
+    - Persists true `stability` (days, independent of `desired_retention` and `pre_exam_cap`),
+      true `difficulty` (1..10), and `card_state` (`new | learning | review | relearning`).
+    - On `again` for a mature `review` card, computes & preserves FSRS-5 post-lapse stability
+      `S'_f(D, S, R)` while setting `card_state='relearning'` and 10m display due step, so
+      in-session graduation recovers cleanly to `S'_f` instead of wiping history back to `w[2]`.
+    - Exam-deadline `pre_exam_cap` and `desired_retention` scale ONLY display `interval_days`/`due_at`
+      and NEVER amputate underlying `stability`.
+    """
+    if rating not in _RATING_TO_GRADE:
+        raise ValueError("Unknown review rating")
+    w = (
+        tuple(float(x) for x in weights)
+        if weights is not None and len(weights) in (19, 21)
+        else DEFAULT_FSRS_WEIGHTS
+    )
+    decay = fsrs_decay_for_weights(w)
+    import math
+
+    interval = float(state.get("interval_days", 1.0))
+    ease = float(state.get("ease", 2.5))
+    streak = int(state.get("streak", 0))
+    lapses = int(state.get("lapses", 0))
+    review_count = int(state.get("review_count", 0))
+    last_review_at = state.get("last_review_at")
+    is_mistake = bool(state.get("is_mistake"))
+    raw_card_state = str(state.get("card_state") or "").strip().lower()
+    if raw_card_state in {"new", "learning", "review", "relearning"}:
+        prev_card_state: CardState = raw_card_state  # type: ignore[assignment]
+    else:
+        prev_card_state = "new" if review_count <= 0 else "review"
+
+    has_prior_stability = state.get("stability") is not None or review_count > 0
+    s_prev = _resolve_stability(state, DEFAULT_DESIRED_RETENTION) if has_prior_stability else float(w[2])
+    d_norm = _resolve_difficulty_norm(state)
+    d10_prev = _norm_to_d10(d_norm)
+
+    # R22-HIGH-03: Tier-governed plans (`L1..L4`) lock `effective_retention` to the tier's
+    # explicit retention target without escalating to 0.95, while STILL honoring `days_to_exam`
+    # for the pre-exam hard interval cutoff below so cards are never pushed past the exam date.
+    if skip_exam_retention_escalation:
+        effective_retention = round(max(0.70, min(0.97, float(desired_retention))), 4)
+    else:
+        effective_retention = compute_exam_aware_retention(days_to_exam, desired_retention)
+
+    # Round 65 P0.1: Pre-answer "skip & mark familiar" (`self_report=True`) is NOT verified mastery.
+    # Schedule a bounded spot-check (`hard`: 1–2d, `good`/`easy`: 3–4d) without inflating streak or FSRS stability.
+    if self_report and rating in {"hard", "good", "easy"}:
+        exam_capped = False
+        if rating == "hard":
+            spot_ivl = min(2.0, max(1.0, interval))
+        else:
+            spot_ivl = min(4.0, max(3.0, interval))
+        if days_to_exam is not None and 2 <= days_to_exam <= 180:
+            pre_exam_cap = float(max(1, days_to_exam - 1))
+            if spot_ivl > pre_exam_cap:
+                spot_ivl = pre_exam_cap
+                exam_capped = True
+        spot_ivl = round(spot_ivl, 3)
+        prior_stability = state.get("stability")
+        prior_difficulty = state.get("difficulty")
+        return {
+            "interval_days": spot_ivl,
+            "ease": ease,
+            "stability": round(float(prior_stability), 4) if prior_stability is not None else None,
+            "difficulty": round(float(prior_difficulty), 4) if prior_difficulty is not None else None,
+            "card_state": prev_card_state,
+            "streak": streak,
+            "lapses": lapses,
+            "due_at": now + spot_ivl * DAY,
+            "last_review_at": now,
+            "review_count": review_count + 1,
+            "version": int(state.get("version", 0)) + 1,
+            "effective_retention": effective_retention,
+            "exam_capped": exam_capped,
+            "lucky_guess_clamped": False,
+            "familiar_skip": True,
+            # Preserve FIRe state on self_report (never reset implicit counter)
+            "effective_anchor_at": state.get("effective_anchor_at"),
+            "last_explicit_stability": state.get("last_explicit_stability"),
+            "consecutive_implicit_count": int(state.get("consecutive_implicit_count") or 0),
+        }
+
+    # Dual-interval isolation:
+    # - explicit_elapsed governs `again` forgetting formula and same-day >= 1.0d threshold
+    # - memory_elapsed governs `hard/good/easy` stability growth (clamped >= 1.0 when explicit_elapsed >= 1.0)
+    explicit_elapsed = (
+        max(0.0, (float(now) - float(last_review_at)) / DAY)
+        if last_review_at is not None
+        else None
+    )
+    eff_anchor = _effective_anchor(last_review_at, state.get("effective_anchor_at"))
+    memory_elapsed = (
+        max(0.0, (float(now) - float(eff_anchor)) / DAY)
+        if eff_anchor is not None
+        else None
+    )
+    if memory_elapsed is not None and explicit_elapsed is not None and explicit_elapsed >= 1.0:
+        memory_elapsed_recall = max(1.0, memory_elapsed)
+    else:
+        memory_elapsed_recall = memory_elapsed
+
+    # Certainty-Based Marking (CBM) Guard:
+    # A lucky guess ("guess" + "good"/"easy") must NOT jump into long-term spacing.
+    effective_rating: Rating = rating
+    lucky_guess_clamped = False
+    if confidence == "guess" and rating in {"good", "easy"}:
+        effective_rating = "hard"
+        lucky_guess_clamped = True
+
+    grade = _RATING_TO_GRADE[effective_rating]
+    s_next = s_prev
+    d_norm_next = d_norm
+    next_card_state: CardState = prev_card_state
+
+    if effective_rating == "again":
+        interval = 10 / 1440
+        streak = 0
+        lapses += 1
+        if review_count <= 0 or prev_card_state == "new":
+            # First-contact miss on a brand-new card: initialize S0(1), D0(1), enter `learning`
+            s_next = max(0.1, float(w[0]))
+            d0 = min(10.0, max(1.0, float(w[4])))
+            if confidence == "certain":
+                d0 = min(10.0, d0 + 0.35)
+            d_norm_next = (d0 - 1.0) / 9.0
+            next_card_state = "learning"
+        elif prev_card_state in {"learning", "relearning"}:
+            # Missed again inside an intra-session learning/relearning loop: gentle FSRS-6 short-term decay
+            elapsed = explicit_elapsed if explicit_elapsed is not None else s_prev
+            s_next, d10, _ = fsrs_step_dsr(
+                stability_days=s_prev,
+                difficulty_d10=d10_prev,
+                elapsed_days=elapsed,
+                grade=grade,
+                weights=w,
+            )
+            d_norm_next = (min(10.0, d10 + (0.35 if confidence == "certain" else 0.0)) - 1.0) / 9.0
+            next_card_state = prev_card_state
+        else:
+            # Mature `review` card forgotten: compute & preserve FSRS-5 post-lapse stability S'_f(D, S, R)!
+            elapsed = explicit_elapsed if explicit_elapsed is not None else max(0.5, s_prev)
+            s_forget, d10_next, _ = fsrs_step_dsr(
+                stability_days=max(0.5, s_prev),
+                difficulty_d10=d10_prev,
+                elapsed_days=elapsed,
+                grade=1,
+                weights=w,
+            )
+            d_norm_next = (d10_next - 1.0) / 9.0
+            s_next = max(0.2, min(s_prev, float(s_forget)))
+            if confidence == "certain":
+                d10_h = min(10.0, _norm_to_d10(d_norm_next) + 0.35)
+                d_norm_next = (d10_h - 1.0) / 9.0
+            next_card_state = "relearning"
+        penalty = 0.25 if confidence == "certain" else 0.20
+        ease = max(1.3, round(min(ease - penalty, _difficulty_norm_to_ease(d_norm_next)), 4))
+    elif prev_card_state in {"relearning", "learning"}:
+        elapsed = memory_elapsed_recall if memory_elapsed_recall is not None else s_prev
+        s_next, d10, _ = fsrs_step_dsr(
+            stability_days=s_prev,
+            difficulty_d10=d10_prev,
+            elapsed_days=elapsed,
+            grade=grade,
+            weights=w,
+        )
+        d_norm_next = (d10 - 1.0) / 9.0
+        next_card_state = "review"
+        if prev_card_state == "learning" and grade != 4:
+            interval = 1.0
+        else:
+            interval = max(
+                2.0 if grade == 4 else 1.0,
+                fsrs_next_interval(s_next, effective_retention, decay=decay),
+            )
+        streak = 0 if grade == 2 else streak + 1
+        if lucky_guess_clamped:
+            interval = min(interval, 1.0)
+    elif effective_rating == "hard":
+        next_card_state = "review"
+        if review_count <= 0 or prev_card_state == "new":
+            s_next = max(0.1, float(w[1]))
+            d0 = min(10.0, max(1.0, w[4] - math.exp(w[5] * (2.0 - 1.0)) + 1.0))
+            d_norm_next = (d0 - 1.0) / 9.0
+            interval = max(1.0, min(1.5, fsrs_next_interval(s_next, effective_retention, decay=decay)))
+            ease = max(1.3, round(ease - 0.12, 4))
+        else:
+            elapsed = memory_elapsed_recall if memory_elapsed_recall is not None else max(0.5, s_prev)
+            s_next, d10_next, _ = fsrs_step_dsr(
+                stability_days=max(0.5, s_prev),
+                difficulty_d10=d10_prev,
+                elapsed_days=elapsed,
+                grade=2,
+                weights=w,
+            )
+            d_norm_next = (d10_next - 1.0) / 9.0
+            fsrs_ivl = fsrs_next_interval(s_next, effective_retention, decay=decay)
+            # Keep hard strictly conservative relative to prior stability & good.
+            interval = max(1.0, min(max(interval, s_prev) * 1.25, fsrs_ivl))
+            ease = max(1.3, round(min(ease - 0.08, _difficulty_norm_to_ease(d_norm_next)), 4))
+        if lucky_guess_clamped:
+            s_next = min(s_next, max(1.0, s_prev if review_count > 0 else float(w[1])))
+            interval = min(interval, 1.0)
+        streak = 0
+    else:
+        # FSRS-6 calibrated stability growth for `good` (grade=3) and `easy` (grade=4).
+        next_card_state = "review"
+        if review_count <= 0 or prev_card_state == "new":
+            s_next = max(0.1, float(w[2] if grade == 3 else w[3]))
+            d0 = min(10.0, max(1.0, w[4] - math.exp(w[5] * (grade - 1.0)) + 1.0))
+            d_norm_next = (d0 - 1.0) / 9.0
+            interval = max(2.0 if grade == 3 else 3.5, fsrs_next_interval(s_next, effective_retention, decay=decay))
+            if grade == 4:
+                interval = max(interval, fsrs_next_interval(w[2], effective_retention, decay=decay) * 1.35)
+                ease = min(3.0, round(ease + 0.15, 4))
+            else:
+                ease = min(3.0, round(ease + 0.05 * (2.5 - ease), 4))
+        else:
+            elapsed = memory_elapsed_recall if memory_elapsed_recall is not None else s_prev
+            s_next, d10_next, _ = fsrs_step_dsr(
+                stability_days=max(0.5, s_prev),
+                difficulty_d10=d10_prev,
+                elapsed_days=elapsed,
+                grade=grade,
+                weights=w,
+            )
+            d_norm_next = (d10_next - 1.0) / 9.0
+            # WP-10: Keep online stability transition 100% mathematically identical to
+            # `fsrs_step_specimen_memory` and the local FSRS-6 optimizer (no ad-hoc
+            # un-fitted multipliers). `desired_retention` and `pre_exam_cap` scale
+            # ONLY display `interval`/`due_at` while preserving pure `s_next`.
+            fsrs_ivl = fsrs_next_interval(s_next, effective_retention, decay=decay)
+            interval = max(1.0, fsrs_ivl)
+            # Mean reversion toward 2.5 escapes SM-2 Ease Hell
+            target_ease = _difficulty_norm_to_ease(d_norm_next)
+            ease = min(3.0, round(max(ease + 0.04 * (2.5 - ease), target_ease * 0.35 + ease * 0.65), 4))
+            if grade == 4:
+                ease = min(3.0, round(ease + 0.12, 4))
+        streak += 1
+
+    # Exam-Deadline Hard Cutoff: caps ONLY display `interval`/`due_at` — NEVER amputates `stability`!
+    exam_capped = False
+    if days_to_exam is not None and 2 <= days_to_exam <= 180 and effective_rating != "again":
+        pre_exam_cap = float(max(1, days_to_exam - 1))
+        if (is_mistake or effective_rating != "easy") and interval > pre_exam_cap:
+            interval = pre_exam_cap
+            exam_capped = True
+
+    interval = min(365.0, round(interval, 3))
+    stability_out = round(max(0.1, min(3650.0, float(s_next))), 4)
+    difficulty_out = _norm_to_d10(d_norm_next)
+    return {
+        "interval_days": interval,
+        "ease": ease,
+        "stability": stability_out,
+        "difficulty": difficulty_out,
+        "card_state": next_card_state,
+        "streak": streak,
+        "lapses": lapses,
+        "due_at": now + interval * DAY,
+        "last_review_at": now,
+        "review_count": review_count + 1,
+        "version": int(state.get("version", 0)) + 1,
+        "effective_retention": effective_retention,
+        "exam_capped": exam_capped,
+        "lucky_guess_clamped": lucky_guess_clamped,
+        "effective_anchor_at": None,
+        "last_explicit_stability": stability_out,
+        "consecutive_implicit_count": 0,
+    }

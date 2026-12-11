@@ -1,0 +1,1158 @@
+{
+  "unit_id": "h_bio.u12",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "h_bio.u12.t01.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t01",
+      "name_zh": "限制酶识别回文核苷酸序列并切磷酸二酯键（黏性末端 vs 平末端），与解旋酶/DNA 聚合酶作用键辨析",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u07.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_restrict_enzyme_rev_cut",
+        "hb_strand_dir_unreversed"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+BamHI"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t01.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t01",
+      "name_zh": "*E. coli* DNA 连接酶（仅连黏性末端）vs T4 DNA 连接酶（双连，平末端效率低）连接磷酸二酯键机制",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_restrict_enzyme_rev_cut",
+        "hb_dna_base_pair_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+HindIII"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t01.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t01",
+      "name_zh": "质粒作为载体的必备条件（复制原点、多个限制酶切位点、标记基因）及天然质粒需人工改造原因",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t01.s2",
+        "h_bio.u07.t02.s1",
+        "h_bio.u01.t02.s1"
+      ],
+      "soft_reference_ids": [
+        "h_bio.u07.t04.s3"
+      ],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_antibiotic_screen_invert",
+        "hb_restrict_enzyme_rev_cut"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"BamHI+SmaI"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t02.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t02",
+      "name_zh": "单酶切产生相同黏性末端导致质粒自身环化、目的基因自连及目的基因反向插入（启动子方向错配）弊端",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t01.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_restrict_enzyme_rev_cut",
+        "hb_strand_dir_unreversed"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI_single"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t02.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t02",
+      "name_zh": "选用两种产生不同黏性末端的限制酶双酶切（不破坏目的基因、复制原点与全部标记基因）精准选酶算法",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 10,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_restrict_enzyme_rev_cut",
+        "hb_antibiotic_screen_invert"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_double_digest_electrophoresis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+BamHI","title_zh":"选用两种产生不同黏性末端的限制酶双酶切（不破坏目的基因、复制原点与全部标记基因）精准选酶算法"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t02.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t02",
+      "name_zh": "同尾酶（识别序列不同但黏性末端相同，连接后两酶均不再识别）特殊酶切拼接推理",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 10,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_restrict_enzyme_rev_cut",
+        "hb_dna_base_pair_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_double_digest_electrophoresis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+HindIII","title_zh":"同尾酶（识别序列不同但黏性末端相同，连接后两酶均不再识别）特殊酶切拼接推理"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t03.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t03",
+      "name_zh": "表达载体四大元件辨析：启动子（DNA 上 RNA 聚合酶结合位点，区别于起始密码子 AUG！）/终止子/目的基因/标记基因",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 5,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t02.s2",
+        "h_bio.u07.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_transcription_codon_mix",
+        "hb_antibiotic_screen_invert"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+BamHI","title_zh":"表达载体四大元件辨析：启动子（DNA 上 RNA 聚合酶结合位点，区别于起始密码子 AUG！）/终止子/目的基因/标记基因"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t03.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t03",
+      "name_zh": "双抗性基因质粒（如 $\\text{Amp}^r$ 保留 + $\\text{Tet}^r$ 插入失活）影印平板法筛选重组子正反菌落逻辑真值表",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_antibiotic_screen_invert",
+        "hb_restrict_enzyme_rev_cut"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_double_digest_electrophoresis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+HindIII","title_zh":"双抗性基因质粒（如 Ampr 保留 + Tetr 插入失活）影印平板法筛选重组子正反菌落逻辑真值表"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t03.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t03",
+      "name_zh": "蓝白斑筛选（lacZ 插入失活呈白色重组菌落、空质粒呈蓝色）与荧光报告基因（GFP）筛选对比",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_antibiotic_screen_invert",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_double_digest_electrophoresis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"BamHI+SmaI","title_zh":"蓝白斑筛选（lacZ 插入失活呈白色重组菌落、空质粒呈蓝色）与荧光报告基因（GFP）筛选对比"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t03.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t03",
+      "name_zh": "结合转录方向、启动子位置与酶切图谱确定目的基因正向插入的唯一双酶组合与筛选平板配方",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t03.s2",
+        "h_bio.u12.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_restrict_enzyme_rev_cut",
+        "hb_antibiotic_screen_invert",
+        "hb_strand_dir_unreversed"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_double_digest_electrophoresis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI_single","title_zh":"结合转录方向、启动子位置与酶切图谱确定目的基因正向插入的唯一双酶组合与筛选平板配方"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t04.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t04",
+      "name_zh": "三类受体导入法：植物（农杆菌 Ti 质粒 T-DNA 整合至染色体 DNA / 花粉管通道）、动物（显微注射受精卵）、微生物（$\\text{Ca}^{2+}$ 感受态）",
+      "kp_type": "memory",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 1,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t03.s1",
+        "h_bio.u11.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_antibiotic_screen_invert",
+        "hb_prokaryote_virus_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+BamHI","title_zh":"三类受体导入法：植物（农杆菌 Ti 质粒 T-DNA 整合至染色体 DNA / 花粉管通道）、动物（显微注射受精卵）、微生物（Ca2+ 感受态）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t04.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t04",
+      "name_zh": "分子水平三检测（PCR 检测 DNA 插入→PCR/RT-PCR 检 mRNA 转录→抗原-抗体杂交检蛋白翻译）与个体生物学抗性鉴定",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t04.s1",
+        "h_bio.u09.t02.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_immune_humoral_cell",
+        "hb_exp_conclusion_overreach"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+HindIII","title_zh":"分子水平三检测（PCR 检测 DNA 插入→PCR/RT-PCR 检 mRNA 转录→抗原-抗体杂交检蛋白翻译）与个体生物学抗性鉴定"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t04.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t04",
+      "name_zh": "真核目的基因直接导入原核大肠杆菌无法正常表达（内含子剪接与内质网/高尔基体加工缺失）需用 cDNA 归因",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t04.s2",
+        "h_bio.u07.t05.s3",
+        "h_bio.u02.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_organelle_membrane_err",
+        "hb_prokaryote_virus_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"BamHI+SmaI","title_zh":"真核目的基因直接导入原核大肠杆菌无法正常表达（内含子剪接与内质网/高尔基体加工缺失）需用 cDNA 归因"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t05.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t05",
+      "name_zh": "DNA 溶解度原理（溶于 $2\\text{ mol/L NaCl}$、不溶于 95% 预冷酒精而蛋白可溶）及选材（洋葱/菜花/鸡血，忌哺乳成熟红细胞）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u01.t08.s1",
+        "h_bio.u07.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_nucleic_hydrolysis_products",
+        "hb_protein_denat_peptide_break"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+BamHI","title_zh":"DNA 溶解度原理（溶于 2 mol/L NaCl、不溶于 95% 预冷酒精而蛋白可溶）及选材（洋葱/菜花/鸡血，忌哺乳成熟红细胞）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t05.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t05",
+      "name_zh": "研磨过滤（洗涤剂瓦解细胞膜、食盐溶 DNA）、预冷酒精析出白色丝状物及二苯胺试剂沸水浴变蓝对照鉴定",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t05.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_reagent_fehling_biuret_mix",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+HindIII","title_zh":"研磨过滤（洗涤剂瓦解细胞膜、食盐溶 DNA）、预冷酒精析出白色丝状物及二苯胺试剂沸水浴变蓝对照鉴定"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t05.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t05",
+      "name_zh": "提取物二苯胺显色浅或混入大量蛋白质杂质的操作排错（忘加冷却酒精、搅拌过猛断 DNA、漏设空白管）",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 8,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_control_var_multi_change",
+        "hb_blank_vs_mutual_control_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"BamHI+SmaI","title_zh":"提取物二苯胺显色浅或混入大量蛋白质杂质的操作排错（忘加冷却酒精、搅拌过猛断 DNA、漏设空白管）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t06.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t06",
+      "name_zh": "PCR 反应体系组分（模板、两种引物、4种 dNTP、耐高温 Taq 酶、$\\text{Mg}^{2+}$ 缓冲液，无需解旋酶与 ATP！）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u07.t03.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_primer_dir_err",
+        "hb_pcr_cycle_count_electro_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {"mode":"pcr","cycles":3,"base_m":234}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t06.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t06",
+      "name_zh": "变性（>90℃断氢键）→复性（~50℃引物结合模板 $3'$ 端）→延伸（~72℃沿子链 $5'\\to 3'$ 合成）三步温控机制",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t06.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_primer_dir_err",
+        "hb_strand_dir_unreversed"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {"mode":"pcr","cycles":3,"base_m":196}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t06.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t06",
+      "name_zh": "PCR 指数定量公式：第 $n$ 轮总 DNA $=2^n$、等长目标片段 $=2^n-2n$（第 3 轮首现 2 条）、累计耗引物 $=2^{n+1}-2$",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t06.s2",
+        "h_bio.u07.t04.s1",
+        "j_math.u07.t01.s2"
+      ],
+      "soft_reference_ids": [
+        "h_math.u12.t06.s3"
+      ],
+      "cross_subject_bridges": [
+        {
+          "source_kc_id": "h_bio.u12.t06.s3",
+          "target_subject": "j_math",
+          "target_kc_id": "j_math.u07.t01.s2",
+          "legacy_v1_hint": "j_math.m1.k4",
+          "relation": "hard_prereq",
+          "status": "resolved_v2",
+          "concept_zh": "同底数幂运算与等比指数规律"
+        },
+        {
+          "source_kc_id": "h_bio.u12.t06.s3",
+          "target_subject": "h_math",
+          "target_kc_id": "h_math.u12.t06.s3",
+          "legacy_v1_hint": "h_math.m6.k4",
+          "relation": "soft_reference",
+          "status": "resolved_v2",
+          "concept_zh": "等比数列前 n 项求和"
+        }
+      ],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_cycle_count_electro_err",
+        "hb_free_dntp_formula"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_pcr_cycles_and_primer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {"mode":"pcr","cycles":4,"base_m":231}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t06.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t06",
+      "name_zh": "PCR 第 $n$ 轮单独消耗引物数 $2^n$ 及给定初始拷贝数 $N_0$ 推算总引物与特定 dNTP 消耗变式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_cycle_count_electro_err",
+        "hb_free_dntp_formula"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_pcr_cycles_and_primer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_dna_pcr_sim_v1",
+        "default_params": {"mode":"pcr","cycles":5,"base_m":102}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t07.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t07",
+      "name_zh": "由双链 DNA 目的片段两端精准选配上游/下游引物序列（必与各自模板 $3'$ 端互补、引物自 $5'\\to 3'$ 延伸）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t06.s2",
+        "h_bio.u07.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_primer_dir_err",
+        "hb_strand_dir_unreversed"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_pcr_cycles_and_primer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+BamHI","title_zh":"由双链 DNA 目的片段两端精准选配上游/下游引物序列（必与各自模板 3' 端互补、引物自 5'→ 3' 延伸）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t07.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t07",
+      "name_zh": "为 PCR 引物添加限制酶识别序列与保护碱基必须加在引物 $5'$ 端（绝不可加在 $3'$ 端阻断 Taq 延伸！）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t07.s1",
+        "h_bio.u12.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_primer_dir_err",
+        "hb_restrict_enzyme_rev_cut"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_pcr_cycles_and_primer"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+HindIII","title_zh":"为 PCR 引物添加限制酶识别序列与保护碱基必须加在引物 5' 端（绝不可加在 3' 端阻断 Taq 延伸！）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t07.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t07",
+      "name_zh": "引物长度、GC 含量与防引物自身发夹/二聚体配对原则，及退火温度过高/过低对特异性的影响",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_primer_dir_err",
+        "hb_dna_double_helix_ratio_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"BamHI+SmaI","title_zh":"引物长度、GC 含量与防引物自身发夹/二聚体配对原则，及退火温度过高/过低对特异性的影响"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t07.s4",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t07",
+      "name_zh": "重叠延伸 PCR（融合基因拼接）与定点突变 PCR 桥接引物设计及扩增产物结构推理",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t07.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_primer_dir_err",
+        "hb_pcr_cycle_count_electro_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI_single","title_zh":"重叠延伸 PCR（融合基因拼接）与定点突变 PCR 桥接引物设计及扩增产物结构推理"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t08.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t08",
+      "name_zh": "琼脂糖凝胶电泳原理：DNA 磷酸基团带负电由负极向正极迁移，分子越小（短片段）迁移越快距加样孔越远",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t06.s3"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_cycle_count_electro_err",
+        "hb_graph_axis_unit_misread"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+BamHI","title_zh":"琼脂糖凝胶电泳原理：DNA 磷酸基团带负电由负极向正极迁移，分子越小（短片段）迁移越快距加样孔越远"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t08.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t08",
+      "name_zh": "结合 DNA Marker 标尺泳道判读环状质粒单酶切（1条带）、双酶切（2条带）与重组质粒（含目的基因条带）长度",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 9,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t08.s1",
+        "h_bio.u12.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_cycle_count_electro_err",
+        "hb_restrict_enzyme_rev_cut"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_double_digest_electrophoresis"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI_single","title_zh":"结合 DNA Marker 标尺泳道判读环状质粒单酶切（1条带）、双酶切（2条带）与重组质粒（含目的基因条带）长度"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t08.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t08",
+      "name_zh": "PCR 菌落电泳出现空白泳道、非特异杂带或反向插入酶切异常条带的分子故障诊断",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 9,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t08.s2",
+        "h_bio.u12.t03.s4"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_pcr_cycle_count_electro_err",
+        "hb_pcr_primer_dir_err",
+        "hb_restrict_enzyme_rev_cut"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"BamHI+SmaI","title_zh":"PCR 菌落电泳出现空白泳道、非特异杂带或反向插入酶切异常条带的分子故障诊断"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t09.s1",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t09",
+      "name_zh": "蛋白质工程基本思路（预期功能→三维结构→氨基酸序列→逆推脱氧核苷酸序列→基因改造，生产自然界不存在的蛋白）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t04.s3",
+        "h_bio.u07.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_transcription_codon_mix",
+        "hb_protein_denat_peptide_break"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI_single","title_zh":"蛋白质工程基本思路（预期功能→三维结构→氨基酸序列→逆推脱氧核苷酸序列→基因改造，生产自然界不存在的蛋白）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t09.s2",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t09",
+      "name_zh": "乳腺生物反应器（乳腺蛋白基因启动子+显微注射受精卵，泌乳期表达）与抗虫棉/抗病毒工程农作物应用",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u12.t09.s1",
+        "h_bio.u12.t04.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_antibiotic_screen_invert",
+        "hb_concept_wording_causal_gap"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+BamHI","title_zh":"乳腺生物反应器（乳腺蛋白基因启动子+显微注射受精卵，泌乳期表达）与抗虫棉/抗病毒工程农作物应用"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "h_bio.u12.t09.s3",
+      "subject_id": "h_bio",
+      "unit_id": "h_bio.u12",
+      "topic_id": "h_bio.u12.t09",
+      "name_zh": "转基因安全理性评估、我国“不赞成/不允许/不支持/不接受任何生殖性克隆人，不反对治疗性克隆”与禁止生物武器",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 5,
+      "hs_term": 5,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "h_bio.u11.t07.s2",
+        "h_bio.u12.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "hb_exp_conclusion_overreach",
+        "hb_animal_cell_mab_screen_err"
+      ],
+      "verifier_binding": {
+        "plugin": "biology",
+        "checker": "check_concept_rubric"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "bio_plasmid_digest_gel_v1",
+        "default_params": {"enzymes":"EcoRI+HindIII","title_zh":"转基因安全理性评估、我国“不赞成/不允许/不支持/不接受任何生殖性克隆人，不反对治疗性克隆”与禁止生物武器"}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

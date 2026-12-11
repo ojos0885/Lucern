@@ -1,0 +1,1211 @@
+{
+  "unit_id": "j_math.u10",
+  "sub_kcs": [
+    {
+      "sub_kc_id": "j_math.u10.t01.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t01",
+      "name_zh": "函数“唯一对应”概念与图像竖线检验（一对多辨伪）",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u04.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_func_def_one_to_many",
+        "jm_prop_converse_false_assump"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t01.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t01",
+      "name_zh": "综合分母非零与偶次根号非负求自变量取值范围",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t01.s1",
+        "j_math.u08.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_radical_domain_neg_miss",
+        "jm_frac_zero_cond_miss",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_ineq_system"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":-3.48}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t01.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t01",
+      "name_zh": "从 $s$-$t$ 折线图/容器注水高度图读取速度与拐点信息",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_func_def_one_to_many",
+        "jm_word_rate_work_unit"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":-3.35}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t02.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t02",
+      "name_zh": "正比例函数 $y=kx\\ (k\\neq 0)$ 过原点图像与象限增减性",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t01.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_linear_k_nonzero_miss",
+        "jm_linear_slope_int_swap",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":2.0,"b":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t02.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t02",
+      "name_zh": "已知一点求正比例解析式与由 $k$ 正负比较两点纵坐标",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 6,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t02.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_linear_slope_int_swap",
+        "jm_linear_k_nonzero_miss",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":4.0,"b":5.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t02.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t02",
+      "name_zh": "含参 $y=(m-a)x^{m^2-b}$ 为正比例函数的双条件联立",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t02.s2",
+        "j_math.u04.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_linear_k_nonzero_miss",
+        "jm_sqrt_vs_arith_sqrt_sign",
+        "jm_linear_slope_int_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":-4.0,"b":2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t03.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t03",
+      "name_zh": "一次函数定义（$k\\neq 0$）与 $k$ 定增减、$b$ 定 $y$ 轴截距",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k4"
+      ],
+      "misconception_codes": [
+        "jm_linear_k_nonzero_miss",
+        "jm_linear_slope_int_swap",
+        "jm_coord_sym_stat_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":2.0,"b":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t03.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t03",
+      "name_zh": "求一次函数与两坐标轴交点坐标、围成三角形面积及过象限",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t03.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k4"
+      ],
+      "misconception_codes": [
+        "jm_linear_slope_int_swap",
+        "jm_coord_axis_dist_swap",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":2.0,"b":3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t03.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t03",
+      "name_zh": "由一次函数经过/不经过象限反求参数 $k,b$ 取值范围",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t03.s2",
+        "j_math.u05.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m3.k4"
+      ],
+      "misconception_codes": [
+        "jm_linear_slope_int_swap",
+        "jm_ineq_endpt_open_closed",
+        "jm_linear_k_nonzero_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_ineq_system"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":2.0,"b":6.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t04.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t04",
+      "name_zh": "一次函数图像上下左右平移法则（与点平移符号对比）",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 8,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t03.s2",
+        "j_math.u04.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_translate_sign_flip",
+        "jm_linear_slope_int_swap",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":-4.0,"b":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t04.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t04",
+      "name_zh": "待定系数法由两点或平行条件列方程组求一次函数解析式",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t04.s1",
+        "j_math.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_linear_sys_elim_err",
+        "jm_linear_slope_int_swap",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":2.0,"b":4.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t04.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t04",
+      "name_zh": "直线关于坐标轴对称解析式及两直线垂直 $k_1k_2=-1$ 拓展",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t04.s2",
+        "j_math.u06.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_sym_stat_err",
+        "jm_linear_slope_int_swap",
+        "sign_inversion"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":-4.0,"b":2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t05.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t05",
+      "name_zh": "一次函数零点与一元一次方程、双直线交点与二元方程组对应",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t04.s2",
+        "j_math.u05.t02.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_linear_ineq_graph_region",
+        "jm_linear_slope_int_swap",
+        "jm_linear_sys_elim_err"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":-4.0,"b":1.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t05.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t05",
+      "name_zh": "看图像直接读出一元一次不等式 $k_1x+b_1 > k_2x+b_2$ 解集",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t05.s1",
+        "j_math.u05.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_linear_ineq_graph_region",
+        "jm_ineq_neg_no_flip",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_ineq_flip"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":2.0,"b":-3.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t05.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t05",
+      "name_zh": "含参直线过定点（$y=k(x-x_0)+y_0$）与射线/线段有交点范围",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_linear_slope_int_swap",
+        "jm_linear_ineq_graph_region",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_ineq_system"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":1.0,"b":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t06.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t06",
+      "name_zh": "建立实际场景的分段一次函数解析式并标明每段定义域",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t04.s2",
+        "j_math.u01.t15.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_ineq_endpt_open_closed",
+        "jm_linear_slope_int_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":-3.87,"b":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t06.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t06",
+      "name_zh": "结合自变量约束区间利用一次函数单调性求最省钱/最大利润",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t06.s1",
+        "j_math.u05.t09.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_linear_slope_int_swap",
+        "jm_word_rate_work_unit",
+        "jm_ineq_endpt_open_closed"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":-3.87,"b":2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t06.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t06",
+      "name_zh": "两方案费用直线交点分区决策（含参优惠方案对比）",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t06.s2",
+        "j_math.u10.t05.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_linear_ineq_graph_region",
+        "jm_word_rate_work_unit",
+        "jm_linear_k_nonzero_miss"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":2.0,"b":-0.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t06.s4",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t06",
+      "name_zh": "课题实践：两地向两村调运物资线性规划最值建模",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_word_rate_work_unit",
+        "jm_ineq_set_union_swap",
+        "jm_linear_slope_int_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"coord","k":-3.22}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t07.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t07",
+      "name_zh": "算术平均数、加权平均数（权重之和作分母）计算",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 8,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u05.t10.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m8.k3"
+      ],
+      "misconception_codes": [
+        "jm_weighted_mean_denom_err",
+        "jm_fraction_add_denom"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":true,"n":4}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t07.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t07",
+      "name_zh": "先排序求中位数（奇中间/偶两中均）与众数（可不唯一）",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": true,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m8.k3"
+      ],
+      "misconception_codes": [
+        "jm_stat_median_unsorted",
+        "jm_weighted_mean_denom_err",
+        "jm_neg_num_order"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":5,"title_zh":"先排序求中位数（奇中间/偶两中均）与众数（可不唯一）"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t07.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t07",
+      "name_zh": "极端值对平均数/中位数/众数影响及统计量组合特征辨析",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m8.k3"
+      ],
+      "misconception_codes": [
+        "jm_stat_median_unsorted",
+        "jm_weighted_mean_denom_err",
+        "jm_stat_sample_bias_size"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":6,"title_zh":"极端值对平均数/中位数/众数影响及统计量组合特征辨析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t08.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t08",
+      "name_zh": "极差与方差定义公式 $s^2=\\frac{1}{n}\\sum (x_i-\\bar{x})^2$ 及其物理意义",
+      "kp_type": "concept",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t07.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m8.k3"
+      ],
+      "misconception_codes": [
+        "jm_variance_stability_invert",
+        "jm_weighted_mean_denom_err",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":3,"title_zh":"极差与方差定义公式 s² = (1/n)∑(xᵢ - x̄)² 及其物理意义"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t08.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t08",
+      "name_zh": "计算数据集方差并依“先均值后方差小者稳”作选拔决策",
+      "kp_type": "procedure",
+      "tier": "A",
+      "est_minutes": 7,
+      "difficulty_tier": 2,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t08.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [
+        "j_math.m8.k3"
+      ],
+      "misconception_codes": [
+        "jm_variance_stability_invert",
+        "jm_weighted_mean_denom_err",
+        "jm_pow_neg_base_paren"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":5,"title_zh":"计算数据集方差并依“先均值后方差小者稳”作选拔决策"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t08.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t08",
+      "name_zh": "数据线性变换 $ax_i+b$ 后均值与方差 $a^2s^2$ 规律及体质分析",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_variance_stability_invert",
+        "formula_misapplied"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":6,"title_zh":"数据线性变换 axᵢ+b 后均值与方差 a²s² 规律及体质分析"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t09.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t09",
+      "name_zh": "下四分位数 $Q_1$、中位数 $Q_2$、上四分位数 $Q_3$ 与四分位距概念",
+      "kp_type": "concept",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 3,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_stat_quartile_box_err",
+        "jm_stat_median_unsorted"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":5,"title_zh":"下四分位数 Q₁、中位数 Q₂、上四分位数 Q₃ 与四分位距概念"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t09.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t09",
+      "name_zh": "有序数据集计算四分位数与五数概括并绘制箱线图",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_stat_quartile_box_err",
+        "jm_stat_median_unsorted",
+        "jm_neg_num_order"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":6,"title_zh":"有序数据集计算四分位数与五数概括并绘制箱线图"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t09.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t09",
+      "name_zh": "利用并列箱线图直观对比两组数据中心位置、离散度与偏态",
+      "kp_type": "design",
+      "tier": "B",
+      "est_minutes": 6,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t09.s2",
+        "j_math.u10.t08.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_stat_quartile_box_err",
+        "jm_variance_stability_invert",
+        "jm_stat_sample_bias_size"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_coord_stat"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_stat_prob_tree_v1",
+        "default_params": {"with_replacement":false,"n":3,"title_zh":"利用并列箱线图直观对比两组数据中心位置、离散度与偏态"}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t10.s1",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t10",
+      "name_zh": "直线与坐标轴/双直线围成图形面积求解与已知面积反求解析式",
+      "kp_type": "procedure",
+      "tier": "B",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t05.s1",
+        "j_math.u04.t07.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_coord_axis_dist_swap",
+        "jm_abs_neg_sign_drop",
+        "jm_linear_slope_int_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":-3.74,"b":-2.0}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t10.s2",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t10",
+      "name_zh": "一次函数背景下的等腰三角形/直角三角形动点存在性（勾股+一线三垂直）",
+      "kp_type": "procedure",
+      "tier": "C",
+      "est_minutes": 7,
+      "difficulty_tier": 4,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t10.s1",
+        "j_math.u08.t08.s2",
+        "j_math.u06.t06.s2"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_isosceles_case_split_miss",
+        "jm_pythagoras_hyp_swap",
+        "jm_coord_dist_midpoint_mix"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_pythagoras"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":-3.74,"b":2.2}
+      },
+      "template_quality": "dedicated_verified"
+    },
+    {
+      "sub_kc_id": "j_math.u10.t10.s3",
+      "subject_id": "j_math",
+      "unit_id": "j_math.u10",
+      "topic_id": "j_math.u10.t10",
+      "name_zh": "一次函数与将军饮马最短折线联立求坐标轴上最优动点",
+      "kp_type": "design",
+      "tier": "C",
+      "est_minutes": 6,
+      "difficulty_tier": 5,
+      "is_placement_anchor": false,
+      "semester_order": 4,
+      "hs_term": null,
+      "global_semester_order": null,
+      "course_phase": null,
+      "kaoyan_tracks": [],
+      "prerequisite_ids": [
+        "j_math.u10.t04.s2",
+        "j_math.u06.t12.s3",
+        "j_math.u06.t09.s1"
+      ],
+      "soft_reference_ids": [],
+      "cross_subject_bridges": [],
+      "legacy_v1_kc_ids": [],
+      "misconception_codes": [
+        "jm_shortest_path_same_side",
+        "jm_coord_sym_stat_err",
+        "jm_linear_slope_int_swap"
+      ],
+      "verifier_binding": {
+        "plugin": "math_school",
+        "checker": "check_line_params"
+      },
+      "visualizer_binding": {
+        "engine": "html_kit_v2",
+        "template_id": "math_func_linear_quad_inv_v1",
+        "default_params": {"fn_type":"linear","k":2.0,"b":0.2}
+      },
+      "template_quality": "dedicated_verified"
+    }
+  ]
+}

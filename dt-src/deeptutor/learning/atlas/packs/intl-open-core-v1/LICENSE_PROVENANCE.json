@@ -1,0 +1,81 @@
+{
+  "schema_version": "lucern.license_provenance.v1",
+  "pack_id": "intl-open-core-v1",
+  "license": "Apache-2.0",
+  "cleanroom_declaration": [
+    {
+      "id": "independent_authoring",
+      "statement": "All problem stems, step ladders, misconception traps, and diagrams are independently authored for open-core distribution.",
+      "attested": true
+    },
+    {
+      "id": "no_proprietary_textbook_verbatim",
+      "statement": "Zero verbatim proprietary textbook passages, copyrighted solutions manuals, or publisher figures are included.",
+      "attested": true
+    },
+    {
+      "id": "no_scraped_commercial_banks",
+      "statement": "Zero scraped commercial question banks or restricted exam-prep datasets are included.",
+      "attested": true
+    },
+    {
+      "id": "public_syllabus_objectives",
+      "statement": "Topic organization is derived exclusively from public AP and MIT OpenCourseWare syllabus objectives.",
+      "attested": true
+    },
+    {
+      "id": "deterministic_cleanroom_verification",
+      "statement": "Every quantitative problem and craft pattern is verified deterministically via symbolic/numeric checks and XSS sanitization.",
+      "attested": true
+    },
+    {
+      "id": "no_copyleft_or_oem_contamination",
+      "statement": "Zero GPL/AGPL/LGPL dependencies and zero China OEM proprietary curriculum or bank references are present.",
+      "attested": true
+    }
+  ],
+  "items": [
+    {
+      "path": "../../offline_packs/international_bilingual/intl_ap_calc_bc.jsonl.gz",
+      "license": "Apache-2.0",
+      "upstream_source": "Lucern cleanroom AP Calculus BC syllabus authoring",
+      "notes": "Primary KC rows explicitly tagged Apache-2.0; companion whiteboard rows inherit Apache-2.0."
+    },
+    {
+      "path": "../../offline_packs/international_bilingual/intl_ap_phys_c.jsonl.gz",
+      "license": "Apache-2.0",
+      "upstream_source": "Lucern cleanroom AP Physics C syllabus authoring",
+      "notes": "Primary KC rows explicitly tagged Apache-2.0; companion whiteboard rows inherit Apache-2.0."
+    },
+    {
+      "path": "../../offline_packs/international_bilingual/intl_mit_linalg.jsonl.gz",
+      "license": "Apache-2.0",
+      "upstream_source": "Lucern cleanroom MIT Linear Algebra syllabus authoring",
+      "notes": "Primary KC rows explicitly tagged Apache-2.0; companion whiteboard rows inherit Apache-2.0."
+    },
+    {
+      "path": "../../offline_packs/international_bilingual/intl_mit_prob.jsonl.gz",
+      "license": "Apache-2.0",
+      "upstream_source": "Lucern cleanroom MIT Probability syllabus authoring",
+      "notes": "Primary KC rows explicitly tagged Apache-2.0; companion whiteboard rows inherit Apache-2.0."
+    },
+    {
+      "path": "../../master_craft_patterns/README.md",
+      "license": "Apache-2.0",
+      "upstream_source": "Lucern open-core documentation",
+      "notes": "Authoring specification for lucern.master_craft_pattern.v1."
+    },
+    {
+      "path": "../../master_craft_patterns/u_calc/u_calc_craft_sample_01.json",
+      "license": "Apache-2.0",
+      "upstream_source": "Lucern cleanroom calculus exemplar",
+      "notes": "Original Socratic ladder and Kit v2 binding."
+    },
+    {
+      "path": "../../master_craft_patterns/j_math/j_math_craft_sample_01.json",
+      "license": "Apache-2.0",
+      "upstream_source": "Lucern cleanroom junior math exemplar",
+      "notes": "Original Socratic ladder and Kit v2 binding."
+    }
+  ]
+}
