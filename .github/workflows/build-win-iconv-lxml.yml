@@ -117,10 +117,10 @@ jobs:
             -DCMAKE_INSTALL_PREFIX="$prefix"
           cmake --build "$srcRoot\zlib-build"
           cmake --install "$srcRoot\zlib-build"
-          $zlibStatic = Get-ChildItem "$prefix\lib" -Filter '*z*.lib' | Where-Object { $_.Name -match '^(zlibstatic|zs|zlib)\.lib$' } | Select-Object -First 1
-          if (-not $zlibStatic) { throw "zlib static library not found in $prefix\lib" }
-          $zlibDst = Join-Path "$prefix\lib" 'zlib.lib'
-          if ($zlibStatic.FullName -ine $zlibDst) { Copy-Item $zlibStatic.FullName $zlibDst -Force }
+          Remove-Item -Force -ErrorAction SilentlyContinue "$prefix\bin\zlib*.dll"
+          $zlibStatic = Get-ChildItem "$prefix\lib" -Filter '*.lib' | Where-Object { $_.Name -match '^(zlibstatic|zs)\.lib$' } | Select-Object -First 1
+          if (-not $zlibStatic) { throw "zlib static library (zlibstatic.lib/zs.lib) not found in $prefix\lib" }
+          Copy-Item $zlibStatic.FullName "$prefix\lib\zlib.lib" -Force
 
           # libxml2 (linked against win-iconv, zero GNU libiconv)
           $xmlTag = "v$env:LIBXML2_VERSION"
@@ -216,8 +216,8 @@ jobs:
           Write-Host "=== dumpbin /imports check ==="
           $imports = & dumpbin /imports $etree.FullName
           $imports | Select-String -Pattern '\.dll$'
-          if ($imports -match 'libiconv|iconv\.dll') {
-            throw "Unexpected dynamic GNU libiconv import in $($etree.Name)"
+          if ($imports -match 'libiconv|iconv\.dll|zlib\.dll') {
+            throw "Unexpected dynamic libiconv or zlib import in $($etree.Name)"
           }
 
           Write-Host "=== check_licenses.py GNU libiconv table scan ==="
