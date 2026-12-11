@@ -159,7 +159,7 @@ test('desktop private log directory and file can be created and hardened before 
     ].join(';');
     for (const [entry, flags] of [[dir,'3'],[file,'0']]) {
       await execute(path.join(system, 'WindowsPowerShell/v1.0/powershell.exe'), ['-NoProfile','-NonInteractive','-InputFormat','None','-Command',check], {
-        windowsHide: true, env: { SystemRoot: process.env.SystemRoot, LUCERN_ACL_TEST: entry, LUCERN_ACL_FLAGS: flags },
+        windowsHide: true, env: { ...process.env, LUCERN_ACL_TEST: entry, LUCERN_ACL_FLAGS: flags },
       });
     }
   }

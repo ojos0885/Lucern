@@ -1,7 +1,19 @@
 import { execFile } from 'node:child_process';
-import { lstat, mkdir, open, realpath, chmod } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { lstat, mkdir, open, readFile, realpath, unlink, chmod } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+
+// Standard Microsoft SDDL two-letter trustee aliases -> numeric SIDs for `icacls /remove`.
+const SDDL_WELL_KNOWN_SIDS = Object.freeze({
+  WD: 'S-1-1-0', CO: 'S-1-3-0', CG: 'S-1-3-1', OW: 'S-1-3-4', NU: 'S-1-5-2', IU: 'S-1-5-4',
+  SU: 'S-1-5-6', AN: 'S-1-5-7', ED: 'S-1-5-9', PS: 'S-1-5-10', AU: 'S-1-5-11', RC: 'S-1-5-12',
+  SY: 'S-1-5-18', LS: 'S-1-5-19', NS: 'S-1-5-20', WR: 'S-1-5-33', AC: 'S-1-15-2-1',
+  BA: 'S-1-5-32-544', BU: 'S-1-5-32-545', BG: 'S-1-5-32-546', PU: 'S-1-5-32-547',
+  AO: 'S-1-5-32-548', SO: 'S-1-5-32-549', PO: 'S-1-5-32-550', BO: 'S-1-5-32-551',
+  RU: 'S-1-5-32-554', RD: 'S-1-5-32-555', NO: 'S-1-5-32-556', MU: 'S-1-5-32-558',
+  LU: 'S-1-5-32-559', ER: 'S-1-5-32-573', RM: 'S-1-5-32-580',
+});
 
 function execute(file, args, options) {
   return new Promise((resolve, reject) => {
@@ -19,8 +31,12 @@ async function aclTools() {
     const directory = path.join(process.env.SystemRoot, 'System32');
     const baseEnv = { SystemRoot: process.env.SystemRoot };
     if (process.env.WINDIR) baseEnv.WINDIR = process.env.WINDIR;
+    const psEnv = { ...baseEnv };
+    for (const key of ['SystemDrive', 'TEMP', 'TMP', 'LOCALAPPDATA', 'USERPROFILE', 'APPDATA', 'ProgramData']) {
+      if (process.env[key]) psEnv[key] = process.env[key];
+    }
     const options = { windowsHide: true, timeout: 15000, env: baseEnv };
-    const psOptions = { windowsHide: true, timeout: 30000, env: baseEnv };
+    const psOptions = { windowsHide: true, timeout: 30000, env: psEnv };
     const { stdout } = await execute(path.join(directory, 'whoami.exe'), ['/user', '/fo', 'csv', '/nh'], options);
     const sid = stdout.match(/\bS-1-(?:\d+-)*\d+\b/)?.[0];
     if (!sid) throw new Error('Cannot resolve the Windows account.');
@@ -35,6 +51,38 @@ async function aclTools() {
   return tools;
 }
 
+async function hardenWithIcacls(icacls, file, directory, sid, options) {
+  const saveFile = path.join(os.tmpdir(), `lucern-acl-${randomUUID()}.txt`);
+  try {
+    await execute(icacls, [file, '/save', saveFile, '/q'], options);
+    const raw = (await readFile(saveFile)).toString('utf16le');
+    const daclMatch = /D:[^\r\n]*/.exec(raw);
+    if (!daclMatch) return false;
+    const foreignSids = new Set();
+    for (const match of daclMatch[0].matchAll(/\(([^()]+)\)/g)) {
+      const parts = match[1].split(';');
+      if (parts.length < 6) return false;
+      const [aceType, aceFlags, , , , trustee] = parts;
+      if (aceFlags.includes('ID')) continue; // Inherited ACE removed by /inheritance:r
+      const resolved = /^S-1-(?:\d+-)*\d+$/i.test(trustee)
+        ? trustee
+        : SDDL_WELL_KNOWN_SIDS[trustee.toUpperCase()];
+      if (!resolved) return false;
+      if (resolved.toUpperCase() === sid.toUpperCase()) {
+        if (aceType !== 'A') return false; // Exotic DENY/audit ACE on current user -> PowerShell fallback
+        continue;
+      }
+      foreignSids.add(resolved);
+    }
+    const args = [file, '/inheritance:r', '/grant:r', '*' + sid + (directory ? ':(OI)(CI)(F)' : ':(F)')];
+    for (const other of foreignSids) args.push('/remove', '*' + other);
+    await execute(icacls, args, options);
+    return true;
+  } finally {
+    await unlink(saveFile).catch(error => { if (error.code !== 'ENOENT') throw error; });
+  }
+}
+
 async function harden(file, directory, fresh = false) {
   if (process.platform !== 'win32') return chmod(file, directory ? 0o700 : 0o600);
   const { icacls, powershell, sid, options, psOptions } = await aclTools();
@@ -44,9 +92,14 @@ async function harden(file, directory, fresh = false) {
     await execute(icacls, [file, '/inheritance:r', '/grant:r', '*' + sid + (directory ? ':(OI)(CI)(F)' : ':(F)')], options);
     return;
   }
-  // /grant:r retains existing explicit grants to other SIDs. Persist only the
-  // DACL on an existing object: replacing an owner or SACL would need privileges
-  // that an ordinary desktop account does not hold.
+  // Fast native Win32 path: inspect explicit ACEs via `icacls /save` SDDL and strip
+  // inheritance + all foreign explicit SIDs in one `icacls` call without spawning CLR/PowerShell.
+  try {
+    if (await hardenWithIcacls(icacls, file, directory, sid, options)) return;
+  } catch {
+    // Fall through to PowerShell DACL replacement for any unusual ACE shape.
+  }
+  // Fallback: persist only the DACL on an existing object via .NET SetAccessControl.
   const script = [
     "$ErrorActionPreference='Stop'",
     "$folder=$env:LUCERN_ACL_KIND -eq 'directory'",
