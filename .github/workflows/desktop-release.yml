@@ -65,6 +65,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'release' || (!github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v'))
     permissions:
       contents: write
       attestations: write
@@ -335,7 +336,7 @@ jobs:
   verify-release:
     name: Verify all desktop downloads are published
     needs: build
-    if: always() && (github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish))
+    if: always() && ((github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v')) || (github.event_name == 'workflow_dispatch' && inputs.publish))
     runs-on: ubuntu-latest
     permissions:
       contents: read

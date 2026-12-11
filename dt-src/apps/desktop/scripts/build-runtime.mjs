@@ -29,6 +29,9 @@ const nodeArchive = path.join(target.local, target.node.file);
 const run = (command, args, options = {}) => execFileSync(command, args, { stdio: 'inherit', ...options });
 const npm = (args, cwd) => run(target.nodeBin, [target.npmCli, ...args], { cwd, env: {
   ...process.env, PATH: [path.dirname(target.nodeBin), process.env.PATH].join(path.delimiter),
+  NODE_OPTIONS: process.env.NODE_OPTIONS?.includes('--max-old-space-size')
+    ? process.env.NODE_OPTIONS
+    : [process.env.NODE_OPTIONS, '--max-old-space-size=4096'].filter(Boolean).join(' '),
   // Browser requests use the current origin. The proxy reads the actual backend
   // origin and auth policy from the launcher's private runtime environment.
   NEXT_PUBLIC_API_BASE_EXTERNAL: '', NEXT_PUBLIC_API_BASE: '', NEXT_PUBLIC_AUTH_ENABLED: 'false',
@@ -80,10 +83,96 @@ async function stripNumpyPrivateCrt(runtimeDir) {
   }
 }
 
+async function extractPinnedVcRedistCrt() {
+  const spec = target.vcRedist;
+  if (!WINDOWS || !spec) return null;
+  const cacheDir = path.join(target.local, 'vc-redist-crt');
+  const expectedEntries = Object.entries(spec.dlls);
+  let cachedOk = true;
+  for (const [name, expectedSha] of expectedEntries) {
+    try {
+      if (await sha256(path.join(cacheDir, name)) !== expectedSha) { cachedOk = false; break; }
+    } catch {
+      cachedOk = false;
+      break;
+    }
+  }
+  if (cachedOk) return cacheDir;
+
+  const installerPath = path.join(target.local, spec.file);
+  let needDownload = true;
+  try {
+    if (await sha256(installerPath) === spec.sha256) needDownload = false;
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  if (needDownload) {
+    console.log(`[build-runtime] Downloading official Microsoft VC++ ${spec.version} Redistributable...`);
+    const response = await fetch(spec.url);
+    if (!response.ok) throw new Error(`Microsoft VC_redist download failed: ${response.status}`);
+    await pipeline(Readable.fromWeb(response.body), createWriteStream(installerPath));
+  }
+  if (await sha256(installerPath) !== spec.sha256) {
+    throw new Error('Microsoft VC_redist checksum mismatch');
+  }
+
+  const extractRoot = path.join(target.local, 'vc-redist-extract');
+  const expandedDir = path.join(extractRoot, 'expanded');
+  await clear(extractRoot);
+  await mkdir(expandedDir, { recursive: true });
+  await mkdir(cacheDir, { recursive: true });
+  const expandExe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'expand.exe');
+  const burnBytes = await readFile(installerPath);
+  const magic = Buffer.from([0x4d, 0x53, 0x43, 0x46, 0x00, 0x00, 0x00, 0x00]); // MSCF\0\0\0\0
+  let pos = 0;
+  let cabIndex = 0;
+  while (true) {
+    const idx = burnBytes.indexOf(magic, pos);
+    if (idx < 0) break;
+    const size = burnBytes.readUInt32LE(idx + 8);
+    if (size > 1024 && idx + size <= burnBytes.length) {
+      const outerCab = path.join(extractRoot, `burn_${cabIndex}.cab`);
+      const outerDir = path.join(extractRoot, `burn_${cabIndex}`);
+      await writeFile(outerCab, burnBytes.subarray(idx, idx + size));
+      await mkdir(outerDir, { recursive: true });
+      execFileSync(expandExe, [outerCab, '-F:*', outerDir], { stdio: 'ignore', windowsHide: true });
+      for (const entry of await readdir(outerDir, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const innerPath = path.join(outerDir, entry.name);
+        const head = (await readFile(innerPath)).subarray(0, 4);
+        if (head.toString('ascii') === 'MSCF') {
+          execFileSync(expandExe, [innerPath, '-F:*', expandedDir], { stdio: 'ignore', windowsHide: true });
+        }
+      }
+      cabIndex += 1;
+    }
+    pos = idx + 4;
+  }
+
+  const expandedFiles = new Map(
+    (await readdir(expandedDir, { withFileTypes: true }))
+      .filter(e => e.isFile())
+      .map(e => [e.name.toLowerCase(), path.join(expandedDir, e.name)]),
+  );
+  for (const [dllName, expectedSha] of expectedEntries) {
+    const src = expandedFiles.get(`${dllName.toLowerCase()}_amd64`) ?? expandedFiles.get(dllName.toLowerCase());
+    if (!src) throw new Error(`Missing ${dllName}_amd64 in official Microsoft VC_redist ${spec.version}`);
+    const actualSha = await sha256(src);
+    if (actualSha !== expectedSha) {
+      throw new Error(`Checksum mismatch for extracted ${dllName}: expected ${expectedSha}, got ${actualSha}`);
+    }
+    await copyFile(src, path.join(cacheDir, dllName));
+  }
+  await clear(extractRoot);
+  console.log(`[build-runtime] Verified & cached ${expectedEntries.length} official Microsoft VC++ ${spec.version} App-Local CRT DLL(s).`);
+  return cacheDir;
+}
+
 async function copyAppLocalVsRedistCrt(runtimeDir) {
-  const crtDir = (process.env.LUCERN_VS_REDIST_CRT_DIR ?? '').trim();
-  if (!WINDOWS || !crtDir) return;
-  const resolved = path.resolve(crtDir);
+  if (!WINDOWS) return;
+  const customDir = (process.env.LUCERN_VS_REDIST_CRT_DIR ?? '').trim();
+  const resolved = customDir ? path.resolve(customDir) : await extractPinnedVcRedistCrt();
+  if (!resolved) return;
   const pyDir = path.join(runtimeDir, 'python');
   let copied = 0;
   for (const entry of await readdir(resolved, { withFileTypes: true })) {
@@ -92,7 +181,7 @@ async function copyAppLocalVsRedistCrt(runtimeDir) {
     copied += 1;
   }
   if (copied === 0) {
-    throw new Error(`LUCERN_VS_REDIST_CRT_DIR (${resolved}) contains no .dll files`);
+    throw new Error(`App-Local CRT directory (${resolved}) contains no .dll files`);
   }
   console.log(`[build-runtime] Copied ${copied} official App-Local CRT DLL(s) into runtime/python.`);
 }
@@ -125,6 +214,43 @@ if (!assembleOnly) {
     ? ['-c', path.join(build, 'requirements/windows-py312-desktop-constraints.txt')]
     : [];
   run('uv', ['pip', 'install', '--break-system-packages', '--python', python, ...(target.pip ?? []), ...pipConstraintArgs, '-r', path.join(build, bundleProfile.requirementsFile)]);
+  const wheelhouseDir = (process.env.LUCERN_WHEELHOUSE ?? '').trim();
+  if (WINDOWS) {
+    let overrideWheels = [];
+    if (wheelhouseDir) {
+      overrideWheels = (await readdir(wheelhouseDir))
+        .filter(name => name.endsWith('.whl'))
+        .sort()
+        .map(name => path.join(wheelhouseDir, name));
+    } else if (Array.isArray(target.cleanWheels) && target.cleanWheels.length > 0) {
+      const cleanDir = path.join(target.local, 'clean-wheels');
+      await mkdir(cleanDir, { recursive: true });
+      for (const spec of target.cleanWheels) {
+        const dest = path.join(cleanDir, spec.name);
+        let ready = false;
+        try {
+          if (await sha256(dest) === spec.sha256) ready = true;
+        } catch (error) {
+          if (error.code !== 'ENOENT') throw error;
+        }
+        if (!ready) {
+          console.log(`[build-runtime] Downloading verified clean Windows wheel ${spec.name}...`);
+          const response = await fetch(spec.url);
+          if (!response.ok) throw new Error(`Clean wheel download failed (${spec.name}): ${response.status}`);
+          await pipeline(Readable.fromWeb(response.body), createWriteStream(dest));
+        }
+        const actual = await sha256(dest);
+        if (actual !== spec.sha256) {
+          throw new Error(`Clean wheel checksum mismatch for ${spec.name}: expected ${spec.sha256}, got ${actual}`);
+        }
+        overrideWheels.push(dest);
+      }
+    }
+    if (overrideWheels.length > 0) {
+      console.log(`[build-runtime] Installing ${overrideWheels.length} verified clean Windows wheel override(s)...`);
+      run('uv', ['pip', 'install', '--break-system-packages', '--python', python, '--no-deps', '--reinstall', ...overrideWheels]);
+    }
+  }
   // WP-09: Default `lean` bundle keeps heavy local ASR/AV stacks (faster-whisper, ctranslate2,
   // onnxruntime, av, yt-dlp) out of the installer for opt-in on-demand install.
   if (bundleProfile.includeLocalAsr) {

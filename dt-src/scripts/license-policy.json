@@ -127,11 +127,21 @@
     "filename": "msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
     "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde",
     "approvedAppLocalCrtSha256": {
-      "msvcp140.dll": [],
-      "msvcp140_1.dll": [],
-      "vcruntime140.dll": [],
-      "vcruntime140_1.dll": [],
-      "concrt140.dll": []
+      "msvcp140.dll": [
+        "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9"
+      ],
+      "msvcp140_1.dll": [
+        "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d"
+      ],
+      "vcruntime140.dll": [
+        "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+      ],
+      "vcruntime140_1.dll": [
+        "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+      ],
+      "concrt140.dll": [
+        "2405355f0a58067b258f8df33c327e3a3d716eaac5a3a5aebb757842d85bd376"
+      ]
     }
   },
   "u4Blocker": {
@@ -143,7 +153,9 @@
     "source": "https://github.com/lxml/libxml2-win-binaries/blob/master/build.ps1",
     "referenceArtifact": "lxml-6.2.0-cp312-cp312-win_amd64.whl",
     "referenceEtreeSha256": "7167fff1b4fdcc6d0ab4ddc1932f4879641b771df09edb3bc5d5dea5caa28103",
-    "approvedWindowsEtreeSha256": [],
+    "approvedWindowsEtreeSha256": [
+      "2e61725f4a7204a62f61fb1e00e39894ff551a523bdc0aeadf125cabd18aa604"
+    ],
     "tableSources": "https://github.com/winlibs/libiconv/tree/accac417318a3eef7402685a268cab8037e62ba1/source/lib",
     "tables": [
       {
