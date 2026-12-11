@@ -59,7 +59,8 @@ export function useCloudApplication(
       return
     if (providerManualOverride && !modelName.trim()) return
     const issuer = detectPresetFromApiKey(trimmedKey)
-    if (providerManualOverride && presetId !== 'custom' && issuer && issuer !== presetId) {
+    const issuerCompatible = !issuer || issuer === presetId || (issuer === 'siliconflow' && presetId === 'siliconflow-global')
+    if (providerManualOverride && presetId !== 'custom' && !issuerCompatible) {
       setError(t('wizard.autoDetectUnmatchedError'))
       setAdvancedOpen(true)
       return

@@ -60,6 +60,17 @@ def test_catalog_prices_and_provider_destinations():
         detect_smart_paste("https://api.siliconflow.com/v1")["provider_id"] == "siliconflow-global"
     )
     assert detect_smart_paste("https://my-relay.example/v1")["requires_confirmation"]
+    assert detect_smart_paste("MODELSCOPE_API_TOKEN=ms-1234567890abcdef1234")["provider_id"] == "modelscope"
+    assert detect_smart_paste("MOONSHOT_API_KEY=sk-moonshot1234567890abcdef")["provider_id"] == "moonshot"
+    assert detect_smart_paste("ARK_API_KEY=12345678-1234-4234-9234-1234567890ab")["provider_id"] == "volcengine"
+    assert detect_smart_paste("GOOGLE_API_KEY=AIzaSyDummyKey1234567890abcd")["provider_id"] == "gemini"
+    assert detect_smart_paste("DASHSCOPE_API_KEY=sk-0123456789abcdef0123456789abcdef")["provider_id"] == "dashscope"
+    assert (
+        detect_smart_paste("Bearer sk-" + "g" * 48)["provider_id"] == "siliconflow"
+    )
+    assert (
+        detect_smart_paste("Bearer 12345678-1234-4234-9234-1234567890ab")["provider_id"] == "volcengine"
+    )
 
 
 @pytest.mark.asyncio
@@ -83,13 +94,36 @@ async def test_key_discovery_contacts_the_selected_provider_only(monkeypatch):
 
     assert (await detect(key))["needs_provider_choice"] and not calls
     assert (await detect(key, "custom"))["needs_provider_choice"] and not calls
+    assert (await detect("sk-0123456789abcdef0123456789abcdef"))["needs_provider_choice"] and not calls
     assert (await detect(key, "siliconflow-global"))["verified"]
+    assert (await detect("sk-" + "g" * 48))["provider_id"] == "siliconflow"
+    assert (await detect("sk-" + "g" * 48, "siliconflow-global"))["provider_id"] == "siliconflow-global"
+    assert (await detect("AIzaSyDummyKey1234567890abcdefghij"))["provider_id"] == "gemini"
     assert (await detect("gsk_example123456789012345678"))["verified"]
     assert (await detect("ms-example123456789012345678"))["verified"]
+    assert (await detect("sk-ant-api03-example123456789012345"))["provider_id"] == "anthropic"
+    assert (await detect("sk-or-v1-example12345678901234567890"))["provider_id"] == "openrouter"
+    assert (await detect("sk-proj-example12345678901234567890"))["provider_id"] == "openai"
+    assert (await detect("0123456789abcdef0123456789abcdef.AbCd_Ef-012345"))["provider_id"] == "zhipu"
+    assert (await detect("12345678-1234-4234-9234-1234567890ab"))["provider_id"] == "volcengine"
+    assert (await detect("sk-0123456789abcdef0123456789abcdef", "deepseek"))["provider_id"] == "deepseek"
+    assert (await detect("sk-0123456789abcdef0123456789abcdef", "dashscope"))["provider_id"] == "dashscope"
+    assert (await detect("sk-AbCdEfGhIjKlMnOpQrStUvWxYz01234567890123456789", "moonshot"))["provider_id"] == "moonshot"
     assert [row[1] for row in calls] == [
         "https://api.siliconflow.com/v1",
+        "https://api.siliconflow.cn/v1",
+        "https://api.siliconflow.com/v1",
+        "https://generativelanguage.googleapis.com/v1beta/openai",
         "https://api.groq.com/openai/v1",
         "https://api-inference.modelscope.cn/v1",
+        "https://api.anthropic.com/v1",
+        "https://openrouter.ai/api/v1",
+        "https://api.openai.com/v1",
+        "https://open.bigmodel.cn/api/paas/v4",
+        "https://ark.cn-beijing.volces.com/api/v3",
+        "https://api.deepseek.com",
+        "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "https://api.moonshot.cn/v1",
     ]
 
 

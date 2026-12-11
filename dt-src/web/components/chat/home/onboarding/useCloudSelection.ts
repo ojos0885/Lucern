@@ -208,7 +208,15 @@ export function useCloudSelection(admin: boolean, lang: 'zh' | 'en') {
     const found = resolvedPresets.find(p => p.id === nextId) ?? resolvedPresets[0]
     if (opts?.manual) {
       ++smartPasteVersion.current
-      if (nextId !== presetId && (providerManualOverride || autoDetectState === 'matched')) {
+      const sameSiliconFlowFamily =
+        !autoDetectVerified &&
+        ((presetId === 'siliconflow' && nextId === 'siliconflow-global') ||
+          (presetId === 'siliconflow-global' && nextId === 'siliconflow'))
+      if (
+        nextId !== presetId &&
+        !sameSiliconFlowFamily &&
+        (providerManualOverride || autoDetectState === 'matched')
+      ) {
         setApiKey('')
         setSmartPasteNote('')
       }
@@ -244,7 +252,8 @@ export function useCloudSelection(admin: boolean, lang: 'zh' | 'en') {
   async function handleFetchProviderModels() {
     if (!providerManualOverride && autoDetectState !== 'matched') return
     const issuer = detectPresetFromApiKey(apiKey)
-    if (presetId !== 'custom' && issuer && issuer !== presetId) {
+    const issuerCompatible = !issuer || issuer === presetId || (issuer === 'siliconflow' && presetId === 'siliconflow-global')
+    if (presetId !== 'custom' && !issuerCompatible) {
       setError(t('wizard.autoDetectUnmatchedError'))
       return
     }

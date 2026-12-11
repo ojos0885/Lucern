@@ -662,6 +662,11 @@ if (!app.requestSingleInstanceLock()) {
       webPreferences: { backgroundThrottling: false, contextIsolation: true, nodeIntegration: false, sandbox: true, preload: fileURLToPath(new URL('./learning-browser-preload.cjs', import.meta.url)) },
     });
     setupHandoff.attachWebContents(window.webContents);
+    window.on('focus', () => {
+      if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
+        window.webContents.send('desktop:window-focus');
+      }
+    });
     attachWindowBoundsPersistence(window, boundsFile, { shouldPersist: () => handoffDone });
     const desktopSession = session.defaultSession;
     const learningBrowserControl = attachLearningBrowser(window,()=>window.webContents);

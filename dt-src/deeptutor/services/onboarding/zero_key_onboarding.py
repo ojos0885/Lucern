@@ -122,13 +122,14 @@ def detect_smart_paste(raw_text: str) -> dict[str, Any]:
         r"(?:Authorization\s*:\s*Bearer|Bearer)\s+([A-Za-z0-9_.-]{16,180})",
         r"(?:API_KEY|TOKEN)\s*=\s*['\"]?([A-Za-z0-9_.-]{16,180})['\"]?",
         r"\b(AIza[0-9A-Za-z_-]{20,80})\b",
-        r"\b(sk-or-v1-[0-9A-Za-z]{20,120})\b",
+        r"\b(sk-or-v1-[0-9A-Za-z_-]{20,120})\b",
         r"\b(ms-[0-9A-Za-z_-]{16,160})\b",
-        r"\b(gsk_[0-9A-Za-z]{20,120})\b",
+        r"\b(gsk_[0-9A-Za-z_-]{16,120})\b",
         r"\b(sk-ant-[0-9A-Za-z_-]{20,150})\b",
         r"\b(sk-(?:proj|svcacct|admin)-[0-9A-Za-z_-]{20,180})\b",
-        r"\b([0-9a-f]{24,48}\.[0-9A-Za-z]{8,32})\b",
-        r"\b(sk-[0-9A-Za-z_-]{18,160})\b",
+        r"\b([0-9a-fA-F]{24,48}\.[0-9A-Za-z_-]{8,64})\b",
+        r"\b([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})\b",
+        r"\b(sk-[0-9A-Za-z_-]{16,160})\b",
     ):
         m = re.search(pat, text)
         if m:
@@ -168,6 +169,8 @@ def detect_smart_paste(raw_text: str) -> dict[str, Any]:
             "api.openai.com": "openai",
             "api.anthropic.com": "anthropic",
             "api.moonshot.cn": "moonshot",
+            "api.moonshot.ai": "moonshot",
+            "ark.cn-beijing.volces.com": "volcengine",
         }
     )
     if host:
@@ -178,13 +181,23 @@ def detect_smart_paste(raw_text: str) -> dict[str, Any]:
             "SILICONFLOW_GLOBAL_API_KEY": "siliconflow-global",
             "SILICONFLOW_API_KEY": "siliconflow",
             "ZHIPU_API_KEY": "zhipu",
+            "ZHIPUAI_API_KEY": "zhipu",
+            "BIGMODEL_API_KEY": "zhipu",
             "DASHSCOPE_API_KEY": "dashscope",
+            "QWEN_API_KEY": "dashscope",
             "DEEPSEEK_API_KEY": "deepseek",
             "GROQ_API_KEY": "groq",
             "MODELSCOPE_API_TOKEN": "modelscope",
+            "MODELSCOPE_API_KEY": "modelscope",
             "GEMINI_API_KEY": "gemini",
+            "GOOGLE_API_KEY": "gemini",
             "OPENROUTER_API_KEY": "openrouter",
             "ANTHROPIC_API_KEY": "anthropic",
+            "CLAUDE_API_KEY": "anthropic",
+            "MOONSHOT_API_KEY": "moonshot",
+            "KIMI_API_KEY": "moonshot",
+            "ARK_API_KEY": "volcengine",
+            "VOLCENGINE_API_KEY": "volcengine",
         }
         env = re.search(r"(?im)^\s*(?:export\s+)?([A-Z][A-Z0-9_]+)\s*=", text)
         provider_id = env_providers.get(env.group(1).upper(), "") if env else ""
@@ -200,18 +213,29 @@ def detect_smart_paste(raw_text: str) -> dict[str, Any]:
                 ("sk-admin-", "openai"),
             )
             provider_id = next((p for prefix, p in prefixes if extracted.startswith(prefix)), "")
-        if not provider_id and re.fullmatch(r"[0-9a-fA-F]{24,48}\.[0-9A-Za-z]{8,32}", extracted):
+        if not provider_id and re.fullmatch(r"sk-(?=[a-z]*[g-z])[a-z]{48}", extracted):
+            provider_id = "siliconflow"
+        if not provider_id and re.fullmatch(r"[0-9a-fA-F]{24,48}\.[0-9A-Za-z_-]{8,64}", extracted):
             provider_id = "zhipu"
+        if not provider_id and re.fullmatch(
+            r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", extracted
+        ):
+            provider_id = "volcengine"
         confidence = "high" if provider_id else "low"
 
+    _extra_provider_defaults = {
+        "openai": ("https://api.openai.com/v1", "gpt-6.2-sol"),
+        "anthropic": ("https://api.anthropic.com/v1", "claude-sonnet-5-5"),
+        "moonshot": ("https://api.moonshot.cn/v1", "kimi-k3.1-pro-highspeed"),
+        "volcengine": ("https://ark.cn-beijing.volces.com/api/v3", "doubao-seed-evolving"),
+    }
     provider_meta = next((p for p in BEGINNER_CLOUD_PROVIDERS if p["id"] == provider_id), None)
+    extra_base, extra_model = _extra_provider_defaults.get(provider_id, ("", ""))
     base_url = cleaned_pasted_url or (
-        provider_meta["base_url"] if provider_meta else ("https://api.openai.com/v1" if provider_id == "openai" else "")
+        provider_meta["base_url"] if provider_meta else extra_base
     )
     rec_model = (
-        provider_meta["recommended_model"]
-        if provider_meta
-        else ("gpt-4o-mini" if provider_id == "openai" else "")
+        provider_meta["recommended_model"] if provider_meta else extra_model
     )
 
     if not extracted:

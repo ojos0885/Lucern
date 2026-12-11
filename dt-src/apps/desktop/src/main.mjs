@@ -1139,6 +1139,12 @@ if (singleInstanceAction === 'exit-immediately') {
   });
   window.webContents.on('will-navigate', event => event.preventDefault());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  window.on('focus', () => {
+    const content = view?.webContents;
+    if (content && !content.isDestroyed()) {
+      content.send('desktop:window-focus');
+    }
+  });
   window.on('app-command', (event, command) => {
     if (command !== 'browser-backward' && command !== 'browser-forward') return;
     const content = view?.webContents;

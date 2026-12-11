@@ -21,9 +21,10 @@ export function detectPresetFromApiKey(rawKey: string): ProviderQuickPreset['id'
   if (/^ms-[A-Za-z0-9_-]{16,}$/.test(key)) return 'modelscope'
   if (/^AIza[0-9A-Za-z_-]{20,}$/.test(key)) return 'gemini'
   if (/^sk-ant-[0-9A-Za-z_-]{20,}$/.test(key)) return 'anthropic'
-  if (/^sk-or-v1-[0-9A-Za-z]{20,}$/.test(key)) return 'openrouter'
+  if (/^sk-or-v1-[0-9A-Za-z_-]{20,}$/.test(key)) return 'openrouter'
   if (/^sk-(?:proj|svcacct|admin)-[0-9A-Za-z_-]{20,}$/.test(key)) return 'openai'
-  if (/^[0-9a-fA-F]{24,48}\.[0-9A-Za-z]{8,32}$/.test(key)) return 'zhipu'
+  if (/^sk-(?=[a-z]*[g-z])[a-z]{48}$/.test(key)) return 'siliconflow'
+  if (/^[0-9a-fA-F]{24,48}\.[0-9A-Za-z_-]{8,64}$/.test(key)) return 'zhipu'
   if (/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(key)) {
     return 'volcengine'
   }

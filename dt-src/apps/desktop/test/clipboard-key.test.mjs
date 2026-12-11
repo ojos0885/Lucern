@@ -11,10 +11,17 @@ test('extractClipboardApiKeyCandidate accepts known cloud API key formats', () =
     ['sk-or-v1-1234567890abcdefghijklmnop', 'sk-or-v1-1234567890abcdefghijklmnop'],
     ['sk-proj-1234567890abcdefghijklmnop', 'sk-proj-1234567890abcdefghijklmnop'],
     ['sk-siliconflow1234567890abcdef', 'sk-siliconflow1234567890abcdef'],
-    ['0123456789abcdef0123456789abcdef.AbCdEf0123456789', '0123456789abcdef0123456789abcdef.AbCdEf0123456789'],
+    ['"sk-siliconflow1234567890abcdef"', 'sk-siliconflow1234567890abcdef'],
+    ['Bearer sk-siliconflow1234567890abcdef', 'sk-siliconflow1234567890abcdef'],
+    ['"Bearer sk-siliconflow1234567890abcdef"', 'sk-siliconflow1234567890abcdef'],
+    ['0123456789abcdef0123456789abcdef.AbCdEf_0123-456789', '0123456789abcdef0123456789abcdef.AbCdEf_0123-456789'],
     ['12345678-1234-4234-9234-1234567890ab', '12345678-1234-4234-9234-1234567890ab'],
     ['SILICONFLOW_API_KEY="sk-siliconflow1234567890abcdef"', 'SILICONFLOW_API_KEY="sk-siliconflow1234567890abcdef"'],
+    ['MODELSCOPE_API_TOKEN=ms-12345678-1234-1234-1234-1234567890ab', 'MODELSCOPE_API_TOKEN=ms-12345678-1234-1234-1234-1234567890ab'],
     ['export DEEPSEEK_API_KEY=sk-deepseek1234567890abcdef', 'export DEEPSEEK_API_KEY=sk-deepseek1234567890abcdef'],
+    ['DASHSCOPE_API_KEY=sk-0123456789abcdef0123456789abcdef', 'DASHSCOPE_API_KEY=sk-0123456789abcdef0123456789abcdef'],
+    ['MOONSHOT_API_KEY=sk-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789', 'MOONSHOT_API_KEY=sk-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789'],
+    ['ARK_API_KEY=12345678-1234-4234-9234-1234567890ab', 'ARK_API_KEY=12345678-1234-4234-9234-1234567890ab'],
   ];
   for (const [input, expected] of cases) {
     assert.equal(extractClipboardApiKeyCandidate(input), expected);

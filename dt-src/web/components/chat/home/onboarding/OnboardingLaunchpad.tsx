@@ -12,7 +12,10 @@ import { fetchZeroKeyReadiness, activateHostedTrial, type ZeroKeyReadinessRespon
 import { getSamplePacksStatus } from "@/lib/practice-export-api";
 import { listReadingLibraryMaterials } from "@/lib/reading-workspace-api";
 import { invalidateLLMOptionsCache } from "@/lib/llm-options";
-import { readClipboardApiKeyCandidate } from "@/lib/desktop-bridge";
+import {
+  onDesktopWindowFocus,
+  readClipboardApiKeyCandidate,
+} from "@/lib/desktop-bridge";
 import { recordBetaEvent } from "@/lib/beta-telemetry";
 import { scopedUrl } from "@/lib/workspace-scope";
 import { useCognitiveProfile } from "@/features/pedagogy/store/cognitive-profile-store";
@@ -116,14 +119,21 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
   useEffect(() => {
     if (embedded || !admin || tab !== "sample" || typeof window === "undefined") return;
     let active = true;
+    let inFlight = false;
     const checkClipboard = async () => {
-      const candidate = await readClipboardApiKeyCandidate();
-      if (!active || !candidate || lastClipboardSwitchRef.current === candidate) return;
-      lastClipboardSwitchRef.current = candidate;
-      setChoice("apikey");
-      setError("");
+      if (!active || inFlight) return;
+      inFlight = true;
+      try {
+        const candidate = await readClipboardApiKeyCandidate();
+        if (!active || !candidate || lastClipboardSwitchRef.current === candidate) return;
+        lastClipboardSwitchRef.current = candidate;
+        setChoice("apikey");
+        setError("");
+      } finally {
+        inFlight = false;
+      }
     };
-    const onFocus = () => {
+    const onTrigger = () => {
       void checkClipboard();
     };
     const onVisibility = () => {
@@ -132,11 +142,21 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
       }
     };
     void checkClipboard();
-    window.addEventListener("focus", onFocus);
+    const unsubDesktopFocus = onDesktopWindowFocus(onTrigger);
+    const pollTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void checkClipboard();
+      }
+    }, 1000);
+    window.addEventListener("focus", onTrigger);
+    window.addEventListener("pointerdown", onTrigger);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
-      window.removeEventListener("focus", onFocus);
+      unsubDesktopFocus();
+      window.clearInterval(pollTimer);
+      window.removeEventListener("focus", onTrigger);
+      window.removeEventListener("pointerdown", onTrigger);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [admin, embedded, tab]);

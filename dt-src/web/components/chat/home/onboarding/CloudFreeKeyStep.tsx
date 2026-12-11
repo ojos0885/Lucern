@@ -7,7 +7,10 @@ import { Cpu, ShieldCheck, Sparkles } from 'lucide-react'
 import { useModelSetupAccess } from '@/hooks/useModelSetupAccess'
 import { isImeComposing } from '@/lib/ime'
 import { invalidateLLMOptionsCache } from '@/lib/llm-options'
-import { readClipboardApiKeyCandidate } from '@/lib/desktop-bridge'
+import {
+  onDesktopWindowFocus,
+  readClipboardApiKeyCandidate,
+} from '@/lib/desktop-bridge'
 import { Button } from '@/shared/ui/Button'
 import { Field } from '@/shared/ui/Field'
 import { InlineAlert } from '@/shared/ui/InlineAlert'
@@ -102,27 +105,34 @@ export function CloudFreeKeyStep({ onReady, onSelectLocal, onSelectSample, embed
     }
   }, [admin, stopOauthPoll])
 
-  // Zero-friction clipboard auto-fill: when the user copies an API key from
-  // a provider console and returns to onboarding, populate the field automatically.
+  // Zero-friction clipboard auto-fill: watch mount, Electron BrowserWindow focus,
+  // DOM focus/visibility/pointer events, and a lightweight 1s onboarding-only poll
+  // while the input is still empty (even works side-by-side without switching windows).
   useEffect(() => {
     if (!admin || embedded || typeof window === 'undefined') return
     let active = true
+    let inFlight = false
     const tryReadClipboard = async () => {
-      if (!active || !mountedRef.current) return
+      if (!active || !mountedRef.current || inFlight) return
       if (busyRef.current || apiKeyRef.current.trim()) return
-      const candidate = await readClipboardApiKeyCandidate()
-      if (!active || !mountedRef.current || !candidate) return
-      if (busyRef.current || apiKeyRef.current.trim()) return
-      if (lastAutoClipboardRef.current === candidate) return
-      lastAutoClipboardRef.current = candidate
-      setClipboardFilledNote(
-        t('wizard.clipboardAutofilledHint', {
-          defaultValue: '已从剪贴板自动读取 API 密钥，正在识别并验证…',
-        })
-      )
-      await handleSmartPasteRef.current(candidate)
+      inFlight = true
+      try {
+        const candidate = await readClipboardApiKeyCandidate()
+        if (!active || !mountedRef.current || !candidate) return
+        if (busyRef.current || apiKeyRef.current.trim()) return
+        if (lastAutoClipboardRef.current === candidate) return
+        lastAutoClipboardRef.current = candidate
+        setClipboardFilledNote(
+          t('wizard.clipboardAutofilledHint', {
+            defaultValue: '已从剪贴板自动读取 API 密钥，正在识别并验证…',
+          })
+        )
+        await handleSmartPasteRef.current(candidate)
+      } finally {
+        inFlight = false
+      }
     }
-    const onFocus = () => {
+    const onTrigger = () => {
       void tryReadClipboard()
     }
     const onVisibility = () => {
@@ -131,11 +141,21 @@ export function CloudFreeKeyStep({ onReady, onSelectLocal, onSelectSample, embed
       }
     }
     void tryReadClipboard()
-    window.addEventListener('focus', onFocus)
+    const unsubDesktopFocus = onDesktopWindowFocus(onTrigger)
+    const pollTimer = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && !apiKeyRef.current.trim() && !busyRef.current) {
+        void tryReadClipboard()
+      }
+    }, 1000)
+    window.addEventListener('focus', onTrigger)
+    window.addEventListener('pointerdown', onTrigger)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       active = false
-      window.removeEventListener('focus', onFocus)
+      unsubDesktopFocus()
+      window.clearInterval(pollTimer)
+      window.removeEventListener('focus', onTrigger)
+      window.removeEventListener('pointerdown', onTrigger)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [admin, embedded, t])
@@ -386,11 +406,18 @@ export function CloudFreeKeyStep({ onReady, onSelectLocal, onSelectSample, embed
             }}
           />
         </Field>
-        {clipboardFilledNote && !s.smartPasteNote && !s.error && (
-          <p role="status" data-testid="wizard-clipboard-autofill-note" className="text-xs text-[var(--muted-foreground)]">
-            {clipboardFilledNote}
-          </p>
-        )}
+        {clipboardFilledNote &&
+          !s.smartPasteNote &&
+          !s.error &&
+          (s.autoDetectState === 'idle' || s.autoDetectState === 'detecting') && (
+            <p
+              role="status"
+              data-testid="wizard-clipboard-autofill-note"
+              className="text-xs text-[var(--muted-foreground)]"
+            >
+              {clipboardFilledNote}
+            </p>
+          )}
         {s.smartPasteNote && (
           <p role="status" data-testid="wizard-smart-paste-note">
             {s.smartPasteNote}

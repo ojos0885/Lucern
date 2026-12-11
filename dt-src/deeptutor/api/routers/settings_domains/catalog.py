@@ -706,7 +706,8 @@ _KEY_PREFIXES = (
     (r"sk-ant-[0-9A-Za-z_-]{20,}", "anthropic"),
     (r"sk-or-v1-[0-9A-Za-z_-]{20,}", "openrouter"),
     (r"sk-(?:proj|svcacct|admin)-[0-9A-Za-z_-]{20,}", "openai"),
-    (r"[0-9a-fA-F]{24,48}\.[0-9A-Za-z]{8,32}", "zhipu"),
+    (r"sk-(?=[a-z]*[g-z])[a-z]{48}", "siliconflow"),
+    (r"[0-9a-fA-F]{24,48}\.[0-9A-Za-z_-]{8,64}", "zhipu"),
     (r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", "volcengine"),
 )
 
@@ -752,8 +753,9 @@ async def auto_detect_provider_for_key(payload: AutoDetectKeyPayload):
         (provider for pattern, provider in _KEY_PREFIXES if re.fullmatch(pattern, key)), None
     )
     hint = (payload.hint_provider_id or "").strip().lower()
+    same_family = prefix == "siliconflow" and hint == "siliconflow-global"
     provider_id = hint or prefix
-    if not provider_id or (prefix and hint and prefix != hint):
+    if not provider_id or (prefix and hint and prefix != hint and not same_family):
         return {**empty, "probe_status": "choose_provider", "needs_provider_choice": True}
     if provider_id in BY_ID:
         provider = BY_ID[provider_id]
