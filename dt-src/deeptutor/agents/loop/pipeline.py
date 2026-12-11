@@ -111,8 +111,11 @@ LOOP_OPTIONAL_TOOLS = default_optional_tools(excluded=LOOP_EXCLUDED_TOOLS)
 KB_SEED_MAX_KBS = 3
 _DEFAULT_KB_SEED_CHARS_PER_KB = 4000
 KB_SEED_CHARS_PER_KB = _DEFAULT_KB_SEED_CHARS_PER_KB
-_RAG_TURN_CACHE_JACCARD_THRESHOLD = 0.85
-_RAG_TOKEN_RE = re.compile(r"[a-z0-9]+|[\u4e00-\u9fff]", re.IGNORECASE)
+_RAG_PLAIN_WORDS = re.compile(r"[A-Za-z]+(?:\s+[A-Za-z]+)+")
+_RAG_SENSITIVE_WORDS = frozenset(
+    "no not never without except exclude excluding neither nor only unless before after from to "
+    "between versus vs minus plus less greater than over under pages page figure table section".split()
+)
 _SNIP_TEMPLATE_RE = re.compile(
     r"(?:请结合第\s*\d+\s*页的?框选截图|"
     r"请对第\s*\d+\s*页的?框选区域进行学术翻译|"
@@ -171,32 +174,40 @@ IMAGE_TOKEN_GUARD_RESERVE = 4096
 _DispatchOutcome = DispatchOutcome
 
 
-def _rag_query_tokens(query: str) -> frozenset[str]:
-    return frozenset(_RAG_TOKEN_RE.findall(str(query or "").lower()))
-
-
-def _rag_jaccard_similarity(a: frozenset[str], b: frozenset[str]) -> float:
-    if not a and not b:
-        return 1.0
-    if not a or not b:
-        return 0.0
-    return len(a & b) / len(a | b)
+def _rag_query_tokens(query: str) -> tuple[str, ...]:
+    # Only reorder plain words. Numbers, formulae, quoted phrases and CJK text
+    # all keep their exact ordering, as do direction and negation terms.
+    if not _RAG_PLAIN_WORDS.fullmatch(query):
+        return ()
+    words = query.lower().split()
+    if len(words) < 3 or _RAG_SENSITIVE_WORDS.intersection(words):
+        return ()
+    return tuple(sorted(words))
 
 
 def _rag_cache_bucket_key(kwargs: dict[str, Any]) -> tuple[Any, ...]:
-    doc_keys = kwargs.get("doc_keys") or kwargs.get("document_ids") or ()
-    if isinstance(doc_keys, (list, tuple, set)):
-        norm_docs: tuple[str, ...] = tuple(sorted(str(x) for x in doc_keys))
-    else:
-        norm_docs = (str(doc_keys),) if doc_keys else ()
-    return (
-        str(kwargs.get("kb_name") or ""),
-        str(kwargs.get("mode") or "hybrid"),
-        str(kwargs.get("scope") or ""),
-        kwargs.get("page_from"),
-        kwargs.get("page_to"),
-        norm_docs,
-    )
+    """Include every selector by default, including future tool arguments."""
+    def freeze(value):
+        if isinstance(value, dict):
+            return ("dict", tuple(sorted((k, freeze(v)) for k, v in value.items())))
+        if isinstance(value, (list, tuple)):
+            return ("sequence", tuple(map(freeze, value)))
+        if isinstance(value, (set, frozenset)):
+            return ("set", frozenset(map(freeze, value)))
+        return (type(value).__name__, repr(value))
+
+    return tuple(sorted((k, freeze(v)) for k, v in kwargs.items() if k != "query"))
+
+
+def _rag_reorder_key(query, kwargs):
+    if kwargs.get("mode", "hybrid") not in ("hybrid", "semantic", "auto"):
+        return ()
+    if kwargs.get("scope") not in (None, "", "book", "all") or kwargs.get("_turn_page_window"):
+        return ()
+    if any(k not in {"query", "mode", "scope", "kb_name"} and not k.startswith("_")
+           for k, value in kwargs.items() if value is not None):
+        return ()
+    return _rag_query_tokens(query)
 
 
 def _lookup_rag_turn_cache(
@@ -214,16 +225,11 @@ def _lookup_rag_turn_cache(
     entries = buckets.get(_rag_cache_bucket_key(kwargs))
     if not isinstance(entries, list):
         return None
-    tokens = _rag_query_tokens(query)
+    tokens = _rag_reorder_key(query, kwargs)
     for prev_query, prev_tokens, prev_result in entries:
-        if query == prev_query or (
-            tokens
-            and prev_tokens
-            and _rag_jaccard_similarity(tokens, prev_tokens)
-            >= _RAG_TURN_CACHE_JACCARD_THRESHOLD
-        ):
+        if query == prev_query or (tokens and tokens == prev_tokens):
             cache["hits"] = int(cache.get("hits", 0)) + 1
-            return prev_result
+            return deepcopy(prev_result)
     return None
 
 
@@ -239,11 +245,11 @@ def _store_rag_turn_cache(
     buckets = cache.setdefault("buckets", {})
     key = _rag_cache_bucket_key(kwargs)
     entries = buckets.setdefault(key, [])
-    entries.append((query, _rag_query_tokens(query), result))
+    entries.append((query, _rag_reorder_key(query, kwargs), deepcopy(result)))
 
 
 class _TurnRagCachedRegistry:
-    """Thin ToolLookup wrapper deduplicating same-turn RAG calls (Jaccard >= 0.85)."""
+    """Thin ToolLookup wrapper deduplicating same-turn RAG calls within an identical selection."""
 
     def __init__(self, inner: ToolLookup, context: UnifiedContext) -> None:
         self._inner = inner
@@ -260,7 +266,13 @@ class _TurnRagCachedRegistry:
         result = await self._inner.execute(tool_name, **kwargs)
         if tool_name == "rag" and getattr(result, "success", False):
             meta = getattr(result, "metadata", None) or {}
-            if not meta.get("error_type") and not meta.get("needs_reindex"):
+            rejected = any(meta.get(k) for k in (
+                "error_type", "needs_reindex", "abstained", "abstain_hint", "refused",
+                "short_circuited", "scan_pending", "scanned_redirect", "fallback_reason",
+            ))
+            status = meta.get("evidence_status")
+            evidence = meta.get("sources") if "sources" in meta else str(meta.get("content") or "").strip()
+            if evidence and not rejected and status in (None, "matched", "grounded", "supported", "verified"):
                 _store_rag_turn_cache(self._context, kwargs, result)
         return result
 
@@ -2204,6 +2216,31 @@ class AgenticLoopPipeline:
             return None
         if metadata.get("error_type") or metadata.get("needs_reindex"):
             return None
+        redirect = metadata.get("scanned_redirect") or (
+            metadata.get("empty_shell_short_circuit") or {}
+        ).get("scanned_redirect")
+        if redirect or metadata.get("evidence_status") == "scanned_redirect":
+            import json
+
+            redirect = redirect if isinstance(redirect, dict) else {}
+            zh = self.language.lower().startswith("zh")
+            state = {
+                "matched": ("目录已命中", "A TOC section matched"),
+                "unmatched": ("已有目录但未命中", "The TOC contains no matching section"),
+                "absent": ("暂无可用目录", "No indexed TOC is available"),
+            }.get(redirect.get("toc_status"), ("目录状态未知", "TOC status is unknown"))
+            notice = (
+                f"扫描教材文字稀少，{state[0]}。未核实正文，请勿重复文本检索。"
+                if zh else f"Scanned book. {state[1]}. No passage verified. Do NOT retry text search."
+            )
+            call = redirect.get("next_tool_call")
+            if call and call.get("kb_name") == kb_name:
+                notice += ("可按范围读取原页 " if zh else " Inspect the selected pages with ") + json.dumps(
+                    call, ensure_ascii=False
+                )
+            else:
+                notice += ("请确认选定范围内的文档和页码。" if zh else " Confirm an in-scope document and page.")
+            return notice, []
         if metadata.get("evidence_status") == "no_match":
             message = self._t(
                 "knowledge_base_seed.no_match",

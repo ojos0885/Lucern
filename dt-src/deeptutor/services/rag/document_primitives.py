@@ -69,6 +69,9 @@ class RetrievalBundle:
             payload["fallback_reason"] = self.fallback_reason
         if self.empty_shell_short_circuit is not None:
             payload["empty_shell_short_circuit"] = self.empty_shell_short_circuit
+            if redirect := self.empty_shell_short_circuit.get("scanned_redirect"):
+                payload["scanned_redirect"] = redirect
+                payload["evidence_status"] = "scanned_redirect"
             payload["short_circuited"] = bool(
                 self.empty_shell_short_circuit.get("short_circuited", True)
             )

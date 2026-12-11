@@ -274,6 +274,11 @@ def test_vector_slab_patch19_readonly_zero_ddl_and_write_inode_invalidation(
         assert slab_ro.present_members(kb_id="kb1", allowed_doc_ids=["doc1", "doc_missing"]) == {"doc1"}
 
     # Deleting and recreating the DB file on disk MUST invalidate the write-path inode cache.
+    # NTFS cannot unlink a database held by an idle pooled reader. Retire only
+    # this fixture's handles, leaving the slab's inode cache untouched.
+    from deeptutor.services.storage.sqlite_conn import close_thread_local_connections
+
+    close_thread_local_connections(path_prefix=slab_w.db)
     slab_w.db.unlink()
     slab_rebuilt = VectorSlab(
         db_path, dim=2, embed_sig_hash="sig1", chunk_policy_hash="pol1", read_only=False

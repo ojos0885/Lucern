@@ -931,7 +931,7 @@ class RAGTool(_PromptHintsMixin, BaseTool):
                     success=True,
                     metadata={
                         **result,
-                        "evidence_status": "no_match",
+                        "evidence_status": "scanned_redirect" if result.get("scanned_redirect") else "no_match",
                         "abstained": True,
                         "abstain_hint": hint_text,
                         "source_scope": source_path,

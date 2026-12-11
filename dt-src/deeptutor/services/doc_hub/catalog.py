@@ -511,6 +511,31 @@ class DocumentHub:
                         ],
                     )
                     conn.execute("UPDATE documents SET active_rev=? WHERE doc_id=?", (rev, doc))
+                    # Revisions are sparse: count the last visible text of each locator.
+                    visible = conn.execute(
+                        """SELECT u.canonical_text FROM ir_units u
+                           WHERE u.doc_id=? AND u.locator BETWEEN 1 AND ?
+                           AND u.rev=(SELECT MAX(v.rev) FROM ir_units v
+                                      WHERE v.doc_id=u.doc_id AND v.locator=u.locator AND v.rev<=?)""",
+                        (doc, self._page_count(conn, doc, rev), rev),
+                    )
+                    ratio = compute_searchable_text_ratio(r[0] for r in visible)
+                    meta = json.loads(conn.execute(
+                        "SELECT metadata_json FROM ir_source_meta WHERE doc_id=?", (doc,)
+                    ).fetchone()[0])
+                    has_outline = any(
+                        str(e.get("title") or "").strip() and not e.get("synthesised")
+                        for e in meta.get("outline") or () if isinstance(e, dict)
+                    )
+                    meta["searchable_text_ratio"] = ratio
+                    meta["readiness_state"] = (
+                        "full_text_ready" if ratio >= 0.05
+                        else "smart_toc_ready" if has_outline else "scan_unindexed"
+                    )
+                    conn.execute(
+                        "UPDATE ir_source_meta SET metadata_json=? WHERE doc_id=?",
+                        (json.dumps(meta, ensure_ascii=False), doc),
+                    )
                     conn.execute(
                         "INSERT OR IGNORE INTO pending_page_indexes VALUES(?,?)", (doc, locator)
                     )

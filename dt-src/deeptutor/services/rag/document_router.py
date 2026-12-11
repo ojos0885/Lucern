@@ -521,7 +521,7 @@ class DocumentRetrievalRouter:
         return out[: scope.top_k]
 
     def _check_empty_shell_short_circuit(
-        self, scope: RetrievalScope, docs: dict, query: str
+        self, scope: RetrievalScope, docs: dict, query: str, requested_pages=None
     ) -> dict | None:
         """Detect empty-shell documents (searchable_text_ratio < 0.05) in < 10ms.
 
@@ -534,9 +534,14 @@ class DocumentRetrievalRouter:
         meta_by_doc: dict[str, dict] = {}
         with self.hub.connect(read_only=True) as con:
             meta_rows = con.execute(
-                "SELECT doc_id, metadata_json FROM ir_source_meta WHERE doc_id IN (SELECT value FROM json_each(?))",
+                """SELECT m.doc_id, m.metadata_json,
+                          (SELECT e.page_count FROM ir_extent e WHERE e.doc_id=m.doc_id
+                           AND e.rev<=d.active_rev ORDER BY e.rev DESC LIMIT 1) AS page_count
+                   FROM ir_source_meta m JOIN documents d ON d.doc_id=m.doc_id
+                   WHERE m.doc_id IN (SELECT value FROM json_each(?))""",
                 (json.dumps(doc_ids),),
             ).fetchall()
+            page_counts = {r["doc_id"]: r["page_count"] for r in meta_rows}
             for r in meta_rows:
                 try:
                     meta_by_doc[r["doc_id"]] = json.loads(r["metadata_json"])
@@ -604,6 +609,8 @@ class DocumentRetrievalRouter:
         raw_nodes = doc_outline(self.hub, scope, limit=150)
         genuine_nodes: list[dict] = []
         for node in raw_nodes:
+            if node["doc_id"] not in docs:
+                continue
             title = str(node.get("title") or "").strip()
             if not title or _SYNTH_RANGE_RE.fullmatch(title):
                 continue
@@ -660,16 +667,18 @@ class DocumentRetrievalRouter:
 
             for _, _, node in scored[:5]:
                 title = str(node["title"]).strip()
-                start_page = int(node["start_page"])
-                end_page = int(node["end_page"])
                 doc_id_str = str(node["doc_id"])
-                detail = meta_details.get((doc_id_str, start_page, title))
+                low, high = scope.page_window or (1, 2**31 - 1)
+                start_page = max(low, int(node["start_page"]))
+                end_page = min(high, int(node["end_page"]))
+                detail = meta_details.get((doc_id_str, int(node["start_page"]), title))
                 level = detail[0] if detail else (2 if node.get("parent_id") else 1)
                 printed_page = detail[1] if detail else None
                 source_name = str((docs.get(doc_id_str) or {}).get("filename") or "").strip()
                 matched_outline_nodes.append(
                     {
                         "node_id": str(node["node_id"]),
+                        "doc_id": doc_id_str,
                         "parent_id": node.get("parent_id"),
                         "level": level,
                         "title": title,
@@ -693,36 +702,50 @@ class DocumentRetrievalRouter:
                 "include_page_images": True,
             }
 
-        if readiness_state == "smart_toc_ready" and recommended_tool_call is not None:
+        # Preserve the historical chapter range above. Only the bounded,
+        # fully scoped projection below is an executable read_pages request.
+        toc_status = "matched" if matched_outline_nodes else "unmatched" if genuine_nodes else "absent"
+        target = None
+        if requested_pages is not None:
+            if len(docs) == 1:
+                target = (doc_ids[0], *requested_pages)
+        elif matched_outline_nodes:
             top = matched_outline_nodes[0]
-            read_end = max(
-                int(top["start_page"]),
-                min(int(top["end_page"]), int(top["start_page"]) + 3),
-            )
-            src_arg = (
-                f", source_path={top['source_path']!r}"
-                if top.get("source_path")
-                else ""
-            )
-            abstain_hint = (
-                "This PDF is a scanned/image-only document (searchable text < 5%) with an indexed table of contents. "
-                f"Matched TOC section: {top['title']!r} (pages {top['start_page']}–{top['end_page']}). "
-                "Do NOT retry `rag` text search or call `kb_files(action='outline')` again. "
-                f"Directly call `kb_files(action='read_pages'{src_arg}, start_page={top['start_page']}, "
-                f"end_page={read_end}, include_page_images=True)` on the matched section instead."
-            )
-        else:
-            abstain_hint = (
-                "This PDF is a scanned/image-only document (searchable text < 5%, scan_pending) with no extractable text layer or outline. "
-                "Do NOT retry `rag` text search or `outline` keyword filters. "
-                "Report the limitation honestly or call `kb_files(action='read_pages')` only if specific page numbers are known."
-            )
+            target = (top["doc_id"], top["start_page"], top["end_page"])
+
+        next_call = None
+        if target and len(scope.kb_ids) == 1 and scope.collection_kind == "kb":
+            doc, start, end = target
+            filename = docs[doc]["filename"]
+            end = min(end, start + 3, page_counts.get(doc) or 0)
+            if (1 <= start <= end and filename.lower().endswith(".pdf")
+                    and meta_by_doc[doc].get("unit", "page") == "page"
+                    and sum(d["filename"] == filename for d in docs.values()) == 1):
+                next_call = {
+                    "tool": "kb_files", "action": "read_pages",
+                    "kb_name": next(iter(scope.kb_ids)), "source_path": filename,
+                    "start_page": start, "end_page": end, "include_page_images": True,
+                }
+
+        redirect = {"toc_status": toc_status, "next_tool_call": next_call,
+                    "explicit_pages": requested_pages is not None}
+        status = {
+            "absent": "No indexed outline is available.",
+            "unmatched": "An outline exists but no section matched.",
+            "matched": "A table of contents section matched.",
+        }[toc_status]
+        abstain_hint = (
+            f"This scanned PDF has sparse text. {status} Do NOT retry `rag` text search. "
+            + (f"Use {json.dumps(next_call, ensure_ascii=False)} to inspect the specified pages."
+               if next_call else "Ask for a valid document and page within the selected scope.")
+        )
 
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
         return {
             "short_circuited": True,
             "latency_ms": latency_ms,
             "readiness_state": readiness_state,
+            "scanned_redirect": redirect,
             "scan_pending": True,
             "abstain_hint": abstain_hint,
             "matched_outline_nodes": matched_outline_nodes,
@@ -756,12 +779,25 @@ class DocumentRetrievalRouter:
             docs = precomputed_docs if precomputed_docs is not None else scoped_documents(self.hub, scope)
             if not docs or not query.strip():
                 return RetrievalBundle(0)
-            short_circuit = self._check_empty_shell_short_circuit(scope, docs, query)
+            requested_pages = None
+            if m := _PAGE.search(query):
+                lo = int(m[1] or m[3])
+                hi = int(m[2] or m[4] or lo)
+                low, high = scope.page_window or (1, 2**31 - 1)
+                requested_pages = (max(low, lo), min(high, hi))
+            short_circuit = self._check_empty_shell_short_circuit(scope, docs, query, requested_pages)
             if short_circuit is not None:
                 if self._try_parse_cache_upgrade(docs):
                     docs = scoped_documents(self.hub, scope)
-                    short_circuit = self._check_empty_shell_short_circuit(scope, docs, query)
+                    if not docs:
+                        return RetrievalBundle(0)
+                    short_circuit = self._check_empty_shell_short_circuit(scope, docs, query, requested_pages)
             if short_circuit is not None:
+                # A sparse book may already have verified text on the requested page.
+                if requested_pages and len(docs) == 1:
+                    direct = self._structured(scope, docs, query)
+                    if direct:
+                        return RetrievalBundle(0, direct[:scope.top_k])
                 return RetrievalBundle(
                     0,
                     sources=[],
