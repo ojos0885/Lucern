@@ -706,7 +706,7 @@ _KEY_PREFIXES = (
     (r"sk-ant-[0-9A-Za-z_-]{20,}", "anthropic"),
     (r"sk-or-v1-[0-9A-Za-z_-]{20,}", "openrouter"),
     (r"sk-(?:proj|svcacct|admin)-[0-9A-Za-z_-]{20,}", "openai"),
-    (r"sk-(?=[a-z]*[g-z])[a-z]{48}", "siliconflow"),
+    (r"(?:sk|pk)-(?=[a-z]*[g-z])[a-z]{48}", "siliconflow"),
     (r"[0-9a-fA-F]{24,48}\.[0-9A-Za-z_-]{8,64}", "zhipu"),
     (r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", "volcengine"),
 )

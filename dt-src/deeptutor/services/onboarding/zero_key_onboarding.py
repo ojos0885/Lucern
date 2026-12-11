@@ -129,7 +129,7 @@ def detect_smart_paste(raw_text: str) -> dict[str, Any]:
         r"\b(sk-(?:proj|svcacct|admin)-[0-9A-Za-z_-]{20,180})\b",
         r"\b([0-9a-fA-F]{24,48}\.[0-9A-Za-z_-]{8,64})\b",
         r"\b([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})\b",
-        r"\b(sk-[0-9A-Za-z_-]{16,160})\b",
+        r"\b((?:sk|pk)-[0-9A-Za-z_-]{16,160})\b",
     ):
         m = re.search(pat, text)
         if m:
@@ -213,7 +213,7 @@ def detect_smart_paste(raw_text: str) -> dict[str, Any]:
                 ("sk-admin-", "openai"),
             )
             provider_id = next((p for prefix, p in prefixes if extracted.startswith(prefix)), "")
-        if not provider_id and re.fullmatch(r"sk-(?=[a-z]*[g-z])[a-z]{48}", extracted):
+        if not provider_id and re.fullmatch(r"(?:sk|pk)-(?=[a-z]*[g-z])[a-z]{48}", extracted):
             provider_id = "siliconflow"
         if not provider_id and re.fullmatch(r"[0-9a-fA-F]{24,48}\.[0-9A-Za-z_-]{8,64}", extracted):
             provider_id = "zhipu"

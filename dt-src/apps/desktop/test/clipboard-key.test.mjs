@@ -11,6 +11,7 @@ test('extractClipboardApiKeyCandidate accepts known cloud API key formats', () =
     ['sk-or-v1-1234567890abcdefghijklmnop', 'sk-or-v1-1234567890abcdefghijklmnop'],
     ['sk-proj-1234567890abcdefghijklmnop', 'sk-proj-1234567890abcdefghijklmnop'],
     ['sk-siliconflow1234567890abcdef', 'sk-siliconflow1234567890abcdef'],
+    ['pk-' + 'g'.repeat(48), 'pk-' + 'g'.repeat(48)],
     ['"sk-siliconflow1234567890abcdef"', 'sk-siliconflow1234567890abcdef'],
     ['Bearer sk-siliconflow1234567890abcdef', 'sk-siliconflow1234567890abcdef'],
     ['"Bearer sk-siliconflow1234567890abcdef"', 'sk-siliconflow1234567890abcdef'],

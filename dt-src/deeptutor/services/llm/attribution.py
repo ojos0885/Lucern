@@ -66,7 +66,7 @@ def safe_identifier(value: Any) -> str | None:
     value = value.strip()
     if not _IDENTIFIER.fullmatch(value) or "://" in value or re.match(r"^[A-Za-z]:[/\\]", value):
         return None
-    if value.casefold().startswith(("sk-", "bearer:", "bearer-")):
+    if value.casefold().startswith(("sk-", "pk-", "bearer:", "bearer-")):
         return None
     return value
 

@@ -69,6 +69,9 @@ def test_catalog_prices_and_provider_destinations():
         detect_smart_paste("Bearer sk-" + "g" * 48)["provider_id"] == "siliconflow"
     )
     assert (
+        detect_smart_paste("Bearer pk-" + "g" * 48)["provider_id"] == "siliconflow"
+    )
+    assert (
         detect_smart_paste("Bearer 12345678-1234-4234-9234-1234567890ab")["provider_id"] == "volcengine"
     )
 
@@ -98,6 +101,8 @@ async def test_key_discovery_contacts_the_selected_provider_only(monkeypatch):
     assert (await detect(key, "siliconflow-global"))["verified"]
     assert (await detect("sk-" + "g" * 48))["provider_id"] == "siliconflow"
     assert (await detect("sk-" + "g" * 48, "siliconflow-global"))["provider_id"] == "siliconflow-global"
+    assert (await detect("pk-" + "g" * 48))["provider_id"] == "siliconflow"
+    assert (await detect("pk-" + "g" * 48, "siliconflow-global"))["provider_id"] == "siliconflow-global"
     assert (await detect("AIzaSyDummyKey1234567890abcdefghij"))["provider_id"] == "gemini"
     assert (await detect("gsk_example123456789012345678"))["verified"]
     assert (await detect("ms-example123456789012345678"))["verified"]
@@ -110,6 +115,8 @@ async def test_key_discovery_contacts_the_selected_provider_only(monkeypatch):
     assert (await detect("sk-0123456789abcdef0123456789abcdef", "dashscope"))["provider_id"] == "dashscope"
     assert (await detect("sk-AbCdEfGhIjKlMnOpQrStUvWxYz01234567890123456789", "moonshot"))["provider_id"] == "moonshot"
     assert [row[1] for row in calls] == [
+        "https://api.siliconflow.com/v1",
+        "https://api.siliconflow.cn/v1",
         "https://api.siliconflow.com/v1",
         "https://api.siliconflow.cn/v1",
         "https://api.siliconflow.com/v1",
