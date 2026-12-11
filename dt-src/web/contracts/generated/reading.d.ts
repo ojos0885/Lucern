@@ -2072,6 +2072,216 @@ export interface Paths {
       };
     };
   };
+  readonly "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/expand-branch": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly deck_id: string;
+          readonly material_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["ExpandBranchRequest"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["ExpandKnowledgeSheetBranchResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/overrides": {
+    readonly patch: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly deck_id: string;
+          readonly material_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["PatchOverridesRequest"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["PatchKnowledgeSheetOverridesResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/save-outcome": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly deck_id: string;
+          readonly material_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["SaveSheetOutcomeRequest"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["SaveKnowledgeSheetOutcomeResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/snapshots/rollback": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly deck_id: string;
+          readonly material_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["RollbackSnapshotRequest"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["RollbackKnowledgeSheetSnapshotResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/stage-cards": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly deck_id: string;
+          readonly material_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["StageSheetCardsRequest"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["StageKnowledgeSheetCardsResponse"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
   readonly "/api/reading/materials/{material_id}/knowledge-sheets/stream": {
     readonly post: {
       readonly parameters: {

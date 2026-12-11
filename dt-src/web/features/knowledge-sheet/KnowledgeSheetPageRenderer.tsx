@@ -7,10 +7,14 @@ import { BraceTaxonomyView } from "./BraceTaxonomyView";
 import { ContrastMatrixView } from "./ContrastMatrixView";
 import { useBraceSettlementCoordinator } from "./ElasticBrace";
 import type { SheetInteractionContext } from "./sheet-shared";
+import type { ProtectedAiSuggestion } from "./useSheetOverrides";
 import type {
   ClozeMode,
+  FigureCropRef,
   KnowledgeSheetDeck,
   KnowledgeSheetPage,
+  NodePatch,
+  SheetNode,
   ZoomLevel,
 } from "./types";
 
@@ -27,6 +31,18 @@ export interface KnowledgeSheetPageRendererProps {
   getScale?: () => number;
   onSettled?: () => void;
   isPrintMode?: boolean;
+  materialId?: string;
+  cramActive?: boolean;
+  expandedMasteredIds?: ReadonlySet<string>;
+  onToggleMasteredNode?: (nodeId: string) => void;
+  onInlineEdit?: (nodeId: string, patch: Partial<NodePatch>) => void;
+  onOpenBranchExpand?: (pageId: string, node: SheetNode) => void;
+  onSelectFigure?: (nodeId: string, fig: FigureCropRef) => void;
+  onOpenManualCrop?: (nodeId: string, locator: number) => void;
+  onPinMistake?: (nodeId: string, pinnedIds: number[]) => void;
+  protectedSuggestions?: Record<string, ProtectedAiSuggestion>;
+  onAdoptAiSuggestion?: (nodeId: string) => void;
+  onDismissAiSuggestion?: (nodeId: string) => void;
 }
 
 export function KnowledgeSheetPageRenderer({
@@ -42,21 +58,55 @@ export function KnowledgeSheetPageRenderer({
   getScale,
   onSettled,
   isPrintMode = false,
+  materialId,
+  cramActive = false,
+  expandedMasteredIds,
+  onToggleMasteredNode,
+  onInlineEdit,
+  onOpenBranchExpand,
+  onSelectFigure,
+  onOpenManualCrop,
+  onPinMistake,
+  protectedSuggestions,
+  onAdoptAiSuggestion,
+  onDismissAiSuggestion,
 }: KnowledgeSheetPageRendererProps) {
   const { t } = useTranslation();
   const innerRef = useRef<HTMLDivElement>(null);
 
   useBraceSettlementCoordinator(
     innerRef,
-    [page, zoomLevel, clozeMode, revealedClozeIds.size, isPrintMode],
+    [
+      page,
+      zoomLevel,
+      clozeMode,
+      revealedClozeIds.size,
+      isPrintMode,
+      cramActive,
+      expandedMasteredIds?.size ?? 0,
+    ],
     { getScale, onSettled },
   );
 
   const ctx: SheetInteractionContext = {
+    materialId: materialId || deck.sources?.[0]?.materialId,
+    isPrintMode,
     clozeMode,
     revealedClozeIds,
     onToggleCloze,
     onJumpToLocator,
+    userOverrides: deck.userOverrides,
+    cramActive,
+    expandedMasteredIds,
+    onToggleMasteredNode,
+    onInlineEdit,
+    onOpenBranchExpand,
+    onSelectFigure,
+    onOpenManualCrop,
+    onPinMistake,
+    protectedSuggestions,
+    onAdoptAiSuggestion,
+    onDismissAiSuggestion,
   };
 
   const archetypeLabel =

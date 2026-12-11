@@ -3,14 +3,20 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { BraceSlot } from "./ElasticBrace";
+import { FigurePickerPopover } from "./FigurePickerPopover";
 import { InlineMathFormula } from "./InlineMathFormula";
 import { FigureCropRenderer } from "./Schematics";
 import {
   ClozeTarget,
+  CramCollapsedPill,
   FooterModuleBox,
   FormulaFlow,
   FsrsHeatChip,
+  InlineEditableText,
   MicroExampleCard,
+  NodeCoCreationActions,
+  NodeCustomNoteRow,
+  ProtectedAiSuggestionPill,
   RedlinePill,
   SmallMultiplesRows,
   SourceAnchorChips,
@@ -58,7 +64,19 @@ function NestedLawItem({
         data-node-id={node.id}
       >
         <div className="ks-brace-label-col">
-          <span className="ks-slot-head">{node.title}</span>
+          <InlineEditableText
+            value={node.title}
+            editable={Boolean(ctx.onInlineEdit)}
+            testId={`ks-edit-title-${node.id}`}
+            ariaLabel={t("knowledgeSheet.editTitleAria", {
+              defaultValue: "双击编辑节点标题",
+            })}
+            onCommit={(nextVal) =>
+              ctx.onInlineEdit?.(node.id, { titleOverride: nextVal })
+            }
+          >
+            <span className="ks-slot-head">{node.title}</span>
+          </InlineEditableText>
         </div>
         <BraceSlot level={3} />
         <div className="ks-brace-children ks-children-l4" data-brace-children="">
@@ -121,10 +139,12 @@ function NestedLeafRow({
 }
 
 function ConceptBranch({
+  pageId,
   concept,
   childrenMap,
   ctx,
 }: {
+  pageId: string;
   concept: SheetNode;
   childrenMap: Map<string, SheetNode[]>;
   ctx: SheetInteractionContext;
@@ -135,6 +155,44 @@ function ConceptBranch({
   const anchorsOnFeatures = hasFeatures ? concept.sourceAnchors : undefined;
   const anchorsOnFallback = !hasFeatures ? concept.sourceAnchors : undefined;
   const heat = concept.fsrsMetrics?.heatTier;
+  const defaultLocator =
+    concept.sourceAnchors?.find(
+      (a) => typeof a.locator === "number" && a.locator >= 1,
+    )?.locator ?? null;
+
+  if (ctx.userOverrides?.nodes?.[concept.id]?.hidden) {
+    return null;
+  }
+
+  if (
+    ctx.cramActive &&
+    heat === "mastered" &&
+    !ctx.expandedMasteredIds?.has(concept.id)
+  ) {
+    return (
+      <div
+        className="ks-l2-branch ks-is-cram-collapsed"
+        data-min-zoom={concept.zoomLevel}
+        data-heat="mastered"
+        data-node-id={concept.id}
+      >
+        <CramCollapsedPill
+          nodeId={concept.id}
+          title={concept.title}
+          metrics={concept.fsrsMetrics}
+          onExpand={(id) => ctx.onToggleMasteredNode?.(id)}
+        />
+      </div>
+    );
+  }
+
+  const isCramCritical = Boolean(ctx.cramActive && heat === "critical");
+  const isInteractiveFigure = Boolean(
+    ctx.materialId && ctx.onSelectFigure && ctx.onOpenManualCrop,
+  );
+  const showFigCol =
+    Boolean(concept.figureCrop) ||
+    (isInteractiveFigure && typeof defaultLocator === "number" && defaultLocator >= 1);
 
   const condLines = concept.conditionBadge?.lines?.length
     ? concept.conditionBadge.lines
@@ -144,15 +202,28 @@ function ConceptBranch({
 
   return (
     <div
-      className="ks-l2-branch"
+      className={`ks-l2-branch ${isCramCritical ? "is-cram-critical" : ""}`}
       data-min-zoom={concept.zoomLevel}
       data-heat={heat ?? "unreviewed"}
+      data-cram-critical={isCramCritical ? "true" : undefined}
       data-node-id={concept.id}
     >
       <div className="ks-brace-node ks-depth-2" data-brace-group="" data-brace-level="2">
         <div className="ks-brace-label-col">
           <div className="ks-concept-title">
-            {concept.title}
+            <InlineEditableText
+              value={concept.title}
+              editable={Boolean(ctx.onInlineEdit)}
+              testId={`ks-edit-title-${concept.id}`}
+              ariaLabel={t("knowledgeSheet.editTitleAria", {
+                defaultValue: "双击编辑节点标题",
+              })}
+              onCommit={(nextVal) =>
+                ctx.onInlineEdit?.(concept.id, { titleOverride: nextVal })
+              }
+            >
+              <span>{concept.title}</span>
+            </InlineEditableText>
             {anchorsOnFallback && !concept.formulas?.length ? (
               <SourceAnchorChips
                 anchors={anchorsOnFallback}
@@ -190,11 +261,23 @@ function ConceptBranch({
             </div>
           ) : null}
           <FsrsHeatChip metrics={concept.fsrsMetrics} />
+          <NodeCoCreationActions pageId={pageId} node={concept} ctx={ctx} />
+          {ctx.cramActive && heat === "mastered" && ctx.onToggleMasteredNode ? (
+            <button
+              type="button"
+              className="ks-mini-action"
+              data-testid={`ks-cram-collapse-${concept.id}`}
+              onClick={() => ctx.onToggleMasteredNode?.(concept.id)}
+            >
+              {t("knowledgeSheet.cramCollapseBtn", { defaultValue: "收起" })}
+            </button>
+          ) : null}
         </div>
 
         <BraceSlot level={2} />
 
         <div className="ks-brace-children ks-children-l3" data-brace-children="">
+          <ProtectedAiSuggestionPill nodeId={concept.id} ctx={ctx} />
           <div className="ks-branch-body-grid">
             <div className="ks-branch-text-col">
               {/* Features slot */}
@@ -252,13 +335,34 @@ function ConceptBranch({
 
               {/* Optional inline micro example */}
               {concept.microExample ? (
-                <MicroExampleCard example={concept.microExample} />
+                <MicroExampleCard
+                  example={concept.microExample}
+                  materialId={ctx.materialId}
+                  eager={Boolean(ctx.isPrintMode)}
+                />
               ) : null}
+
+              <NodeCustomNoteRow nodeId={concept.id} ctx={ctx} />
             </div>
 
-            {concept.figureCrop ? (
+            {showFigCol ? (
               <div className="ks-branch-fig-col" data-min-zoom="L3">
-                <FigureCropRenderer figureCrop={concept.figureCrop} />
+                {isInteractiveFigure && ctx.materialId ? (
+                  <FigurePickerPopover
+                    materialId={ctx.materialId}
+                    nodeId={concept.id}
+                    figureCrop={concept.figureCrop}
+                    defaultLocator={defaultLocator}
+                    onSelectFigure={(fig) => ctx.onSelectFigure?.(concept.id, fig)}
+                    onOpenManualCrop={(loc) => ctx.onOpenManualCrop?.(concept.id, loc)}
+                  />
+                ) : (
+                  <FigureCropRenderer
+                    figureCrop={concept.figureCrop}
+                    materialId={ctx.materialId}
+                    eager={Boolean(ctx.isPrintMode)}
+                  />
+                )}
               </div>
             ) : null}
           </div>
@@ -314,7 +418,22 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
               >
                 <div className="ks-brace-node ks-depth-1" data-brace-group="" data-brace-level="1">
                   <div className="ks-brace-label-col">
-                    <div className="ks-pillar-title">{pillar.title}</div>
+                    <div className="ks-pillar-title">
+                      <InlineEditableText
+                        value={pillar.title}
+                        editable={Boolean(ctx.onInlineEdit)}
+                        testId={`ks-edit-title-${pillar.id}`}
+                        ariaLabel={t("knowledgeSheet.editTitleAria", {
+                          defaultValue: "双击编辑节点标题",
+                        })}
+                        onCommit={(nextVal) =>
+                          ctx.onInlineEdit?.(pillar.id, { titleOverride: nextVal })
+                        }
+                      >
+                        <span>{pillar.title}</span>
+                      </InlineEditableText>
+                    </div>
+                    <NodeCoCreationActions pageId={page.pageId} node={pillar} ctx={ctx} />
                   </div>
                   <BraceSlot level={1} />
                   <div className="ks-brace-children ks-children-l2" data-brace-children="">
@@ -322,6 +441,7 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
                       concepts.map((concept) => (
                         <ConceptBranch
                           key={concept.id}
+                          pageId={page.pageId}
                           concept={concept}
                           childrenMap={childrenMap}
                           ctx={ctx}

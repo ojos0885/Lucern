@@ -5,9 +5,19 @@ import type {
   DeleteKnowledgeSheetResponse,
   DesktopSheetPdfExportOptions,
   DesktopSheetPdfExportResult,
+  DetachedOverrideAction,
+  ExpandBranchRequest,
+  FigureCandidateAlternative,
+  FigureCropRef,
   GetKnowledgeSheetResponse,
   KnowledgeSheetDeck,
   ListKnowledgeSheetsResponse,
+  PatchOverridesRequest,
+  PatchOverridesResponse,
+  RollbackSnapshotResponse,
+  SaveSheetOutcomeRequest,
+  SaveSheetOutcomeResponse,
+  SheetPatchEnvelope,
   SseBranchDeltaEvent,
   SseBudgetPlanEvent,
   SseDoneEvent,
@@ -15,6 +25,8 @@ import type {
   SseFigureCandidatesEvent,
   SseSkeletonEvent,
   SseVerificationReportEvent,
+  StageSheetCardsRequest,
+  StageSheetCardsResponse,
   StreamKnowledgeSheetRequest,
 } from "../types";
 
@@ -48,6 +60,59 @@ function toKnowledgeSheetResponse(
     ...raw,
     deck: raw.deck as unknown as KnowledgeSheetDeck,
   };
+}
+
+export function buildFigureCropUrl(
+  materialId: string,
+  fig: Pick<FigureCropRef, "track" | "assetId" | "materialId" | "locator" | "bboxNorm"> | FigureCandidateAlternative,
+  workspaceId?: string,
+  dpi = 240,
+): string {
+  const matId = ("materialId" in fig && fig.materialId ? fig.materialId : materialId).trim();
+  if (!matId) return "";
+  if ("track" in fig && fig.track === "inline_svg_schematic") return "";
+
+  const wsId = workspaceId ?? activeWorkspaceId();
+  const basePath = `/api/reading/materials/${encodeURIComponent(matId)}/knowledge-sheets/figure-crop`;
+  const params = new URLSearchParams();
+
+  if ("assetId" in fig && typeof fig.assetId === "string" && /^[0-9a-f]{64}$/i.test(fig.assetId)) {
+    params.set("asset_id", fig.assetId.toLowerCase());
+    return scopedUrl(`${basePath}?${params.toString()}`, wsId);
+  }
+
+  if (
+    typeof fig.locator === "number" &&
+    Number.isFinite(fig.locator) &&
+    fig.locator >= 1 &&
+    Array.isArray(fig.bboxNorm) &&
+    fig.bboxNorm.length === 4
+  ) {
+    params.set("locator", String(Math.floor(fig.locator)));
+    params.set(
+      "bbox",
+      fig.bboxNorm.map((v) => Math.max(0, Math.min(1, Number(v))).toFixed(4)).join(","),
+    );
+    params.set("dpi", String(dpi));
+    return scopedUrl(`${basePath}?${params.toString()}`, wsId);
+  }
+
+  return "";
+}
+
+export function buildUnitPageRenderUrl(
+  materialId: string,
+  locator: number,
+  workspaceId?: string,
+  dpi = 150,
+): string {
+  if (!materialId || !Number.isFinite(locator) || locator < 1) return "";
+  const wsId = workspaceId ?? activeWorkspaceId();
+  const safeLoc = Math.floor(locator);
+  return scopedUrl(
+    `/api/reading/materials/${encodeURIComponent(materialId)}/units/${safeLoc}/render?format=png&dpi=${dpi}`,
+    wsId,
+  );
 }
 
 export async function listMaterialKnowledgeSheets(
@@ -124,6 +189,141 @@ export async function deleteMaterialKnowledgeSheet(
       timeoutMs: options?.timeoutMs,
     },
   );
+}
+
+type PatchOverridesBody = Parameters<
+  typeof apiRequest<"patch", "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/overrides">
+>[2]["body"];
+type ExpandBranchBody = Parameters<
+  typeof apiRequest<"post", "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/expand-branch">
+>[2]["body"];
+type StageCardsBody = Parameters<
+  typeof apiRequest<"post", "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/stage-cards">
+>[2]["body"];
+type SaveOutcomeBody = Parameters<
+  typeof apiRequest<"post", "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/save-outcome">
+>[2]["body"];
+
+export async function patchKnowledgeSheetOverrides(
+  materialId: string,
+  deckId: string,
+  payload: PatchOverridesRequest,
+  options?: KnowledgeSheetRequestOptions,
+): Promise<PatchOverridesResponse> {
+  const workspaceId = options?.workspaceId ?? activeWorkspaceId();
+  const res = await apiRequest(
+    "patch",
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/overrides",
+    {
+      path: { material_id: materialId, deck_id: deckId },
+      body: payload as unknown as PatchOverridesBody,
+      signal: options?.signal,
+      workspaceId,
+      timeoutMs: options?.timeoutMs,
+    },
+  );
+  return res as unknown as PatchOverridesResponse;
+}
+
+export async function resolveDetachedOverrides(
+  materialId: string,
+  deckId: string,
+  action: DetachedOverrideAction,
+  options?: KnowledgeSheetRequestOptions & { label?: string },
+): Promise<PatchOverridesResponse> {
+  return patchKnowledgeSheetOverrides(
+    materialId,
+    deckId,
+    {
+      detached_action: action,
+      label: options?.label ?? `detached_${action.action}`,
+    },
+    options,
+  );
+}
+
+export async function rollbackKnowledgeSheetSnapshot(
+  materialId: string,
+  deckId: string,
+  snapshotId: string,
+  options?: KnowledgeSheetRequestOptions,
+): Promise<RollbackSnapshotResponse> {
+  const workspaceId = options?.workspaceId ?? activeWorkspaceId();
+  const res = await apiRequest(
+    "post",
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/snapshots/rollback",
+    {
+      path: { material_id: materialId, deck_id: deckId },
+      body: { snapshot_id: snapshotId },
+      signal: options?.signal,
+      workspaceId,
+      timeoutMs: options?.timeoutMs,
+    },
+  );
+  return res as unknown as RollbackSnapshotResponse;
+}
+
+export async function expandKnowledgeSheetBranch(
+  materialId: string,
+  deckId: string,
+  payload: ExpandBranchRequest,
+  options?: KnowledgeSheetRequestOptions,
+): Promise<SheetPatchEnvelope> {
+  const workspaceId = options?.workspaceId ?? activeWorkspaceId();
+  const res = await apiRequest(
+    "post",
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/expand-branch",
+    {
+      path: { material_id: materialId, deck_id: deckId },
+      body: payload as unknown as ExpandBranchBody,
+      signal: options?.signal,
+      workspaceId,
+      timeoutMs: options?.timeoutMs ?? 60_000,
+    },
+  );
+  return res as unknown as SheetPatchEnvelope;
+}
+
+export async function stageKnowledgeSheetCards(
+  materialId: string,
+  deckId: string,
+  payload: StageSheetCardsRequest,
+  options?: KnowledgeSheetRequestOptions,
+): Promise<StageSheetCardsResponse> {
+  const workspaceId = options?.workspaceId ?? activeWorkspaceId();
+  const res = await apiRequest(
+    "post",
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/stage-cards",
+    {
+      path: { material_id: materialId, deck_id: deckId },
+      body: payload as unknown as StageCardsBody,
+      signal: options?.signal,
+      workspaceId,
+      timeoutMs: options?.timeoutMs,
+    },
+  );
+  return res as unknown as StageSheetCardsResponse;
+}
+
+export async function saveKnowledgeSheetOutcome(
+  materialId: string,
+  deckId: string,
+  payload: SaveSheetOutcomeRequest,
+  options?: KnowledgeSheetRequestOptions,
+): Promise<SaveSheetOutcomeResponse> {
+  const workspaceId = options?.workspaceId ?? activeWorkspaceId();
+  const res = await apiRequest(
+    "post",
+    "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/save-outcome",
+    {
+      path: { material_id: materialId, deck_id: deckId },
+      body: payload as unknown as SaveOutcomeBody,
+      signal: options?.signal,
+      workspaceId,
+      timeoutMs: options?.timeoutMs,
+    },
+  );
+  return res as unknown as SaveSheetOutcomeResponse;
 }
 
 export interface StreamKnowledgeSheetCallbacks {

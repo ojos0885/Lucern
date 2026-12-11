@@ -9,14 +9,15 @@ import hashlib
 import json
 import logging
 from pathlib import Path
+import re
 import time
 from typing import Any, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from deeptutor.api.contracts.media import media_response
+from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import reading as reading_responses
 from deeptutor.multi_user.learning_access import (
     assigned_reading_material_ids,
@@ -26,12 +27,17 @@ from deeptutor.multi_user.learning_access import (
 )
 from deeptutor.reading.concept_map import _parse_exam_target
 from deeptutor.reading.knowledge_sheet import (
+    KnowledgeSheetConflict,
+    apply_overrides_patch,
     delete_deck,
+    expand_branch_with_occ,
     find_reusable_deck,
     get_deck_index,
     list_material_decks,
+    list_snapshots,
     load_hydrated_deck,
     resolve_workspace_id,
+    rollback_overrides_snapshot,
     save_deck,
     validate_deck_id,
 )
@@ -71,6 +77,69 @@ class StreamKnowledgeSheetRequest(BaseModel):
     exam_date: str | None = Field(default=None, max_length=32)
     enable_figures: bool = True
     force_rebuild: bool = False
+    rebuild_deck_id: str | None = Field(default=None, max_length=64)
+
+
+class NodePatchInput(BaseModel):
+    titleOverride: str | None = Field(default=None, max_length=140)
+    subtitleOverride: str | None = Field(default=None, max_length=140)
+    collapsed: bool | None = None
+    hidden: bool | None = None
+    orderIndex: int | None = Field(default=None, ge=0)
+    editedSlots: dict[str, list[str]] | None = None
+    redlineOverride: str | None = Field(default=None, max_length=280)
+    customNote: str | None = Field(default=None, max_length=600)
+    figureOverride: dict[str, Any] | None = None
+    pinnedMistakeIds: list[int] | None = Field(default=None, max_length=10)
+
+
+class DetachedOverrideAction(BaseModel):
+    action: Literal["restore", "clear", "clear_all"]
+    original_node_id: str = Field(default="", max_length=64)
+    target_node_id: str = Field(default="", max_length=64)
+
+
+class PatchOverridesRequest(BaseModel):
+    nodes: dict[str, NodePatchInput | None] = Field(default_factory=dict)
+    page_order: list[str] | None = None
+    detached_action: DetachedOverrideAction | None = None
+    label: str = Field(default="manual_edit", max_length=64)
+
+
+class RollbackSnapshotRequest(BaseModel):
+    snapshot_id: str = Field(pattern=r"^snap_(?:00[1-9]|010)$")
+
+
+class ExpandBranchRequest(BaseModel):
+    page_id: str = Field(min_length=2, max_length=48)
+    target_node_id: str = Field(min_length=2, max_length=64)
+    instruction: str = Field(min_length=1, max_length=1000)
+    extra_source_ids: list[str] = Field(default_factory=list, max_length=8)
+    depth_delta: int = Field(default=1, ge=1, le=2)
+    include_examples: bool = True
+    include_figures: bool = True
+    client_ai_rev: int = Field(ge=1)
+
+
+class StageSheetCardItem(BaseModel):
+    node_id: str = Field(min_length=1, max_length=64)
+    item_kind: Literal["formula", "redline", "cloze", "node"] = "node"
+    question: str = Field(min_length=1, max_length=2000)
+    correct_answer: str = Field(min_length=1, max_length=1000)
+    explanation: str = Field(default="", max_length=3000)
+    source_excerpt: str = Field(default="", max_length=2000)
+    locator: int = Field(default=0, ge=0)
+
+
+class StageSheetCardsRequest(BaseModel):
+    items: list[StageSheetCardItem] = Field(min_length=1, max_length=30)
+    language: str = Field(default="zh", max_length=16)
+
+
+class SaveSheetOutcomeRequest(BaseModel):
+    title: str = Field(default="", max_length=240)
+    page_ids: list[str] = Field(default_factory=list, max_length=24)
+    include_clozes: bool = True
 
 
 def _reading():
@@ -92,6 +161,17 @@ def _db_path() -> Path:
 def _map_error(exc: Exception) -> HTTPException:
     if isinstance(exc, HTTPException):
         return exc
+    if isinstance(exc, KnowledgeSheetConflict):
+        return HTTPException(
+            status_code=409,
+            detail={
+                "code": "ai_rev_conflict",
+                "message": str(exc),
+                "client_ai_rev": exc.client_ai_rev,
+                "current_ai_rev": exc.current_ai_rev,
+                "meta": exc.meta,
+            },
+        )
     if isinstance(exc, ValueError) and not isinstance(exc, ReadingError):
         return HTTPException(status_code=422, detail=str(exc))
     return _reading()._http_error(exc)
@@ -331,12 +411,37 @@ async def stream_knowledge_sheet_endpoint(
                 except Exception:
                     pass
 
+    # Resolve target deck_id when force_rebuild=True so user_overrides.json is preserved
+    rebuild_target_id: str | None = None
+    if payload.rebuild_deck_id:
+        try:
+            rebuild_did = validate_deck_id(payload.rebuild_deck_id)
+            existing_meta = await asyncio.to_thread(
+                get_deck_index, store, rebuild_did, workspace_id=workspace_id
+            )
+            if existing_meta is None or existing_meta.get("primary_material_id") != mid:
+                raise MaterialNotFound(f"knowledge sheet {rebuild_did!r} not found for material {mid!r}")
+            rebuild_target_id = rebuild_did
+        except Exception as exc:
+            raise _map_error(exc) from exc
+    elif payload.force_rebuild:
+        try:
+            prior_decks = await asyncio.to_thread(
+                list_material_decks, store, mid, workspace_id=workspace_id, limit=20
+            )
+            for pm in prior_decks:
+                if str(pm.get("scope_hash") or "") == scope_hash and pm.get("deck_id"):
+                    rebuild_target_id = str(pm["deck_id"])
+                    break
+        except Exception:
+            rebuild_target_id = None
+
     # Join existing Single-Flight or start a new one
     sub_queue: asyncio.Queue[tuple[str, dict[str, Any]] | None] = asyncio.Queue()
     async with _INFLIGHT_LOCK:
         flight = _INFLIGHT.get(flight_key)
         if flight is None or flight.cancel_event.is_set():
-            deck_id = make_deck_id(mid, scope_hash)
+            deck_id = rebuild_target_id or make_deck_id(mid, scope_hash)
             flight = _InflightFlight(key=flight_key, deck_id=deck_id)
             _INFLIGHT[flight_key] = flight
             flight.subscribers.add(sub_queue)
@@ -437,6 +542,102 @@ async def list_material_knowledge_sheets_endpoint(
 
 
 @router.get(
+    "/materials/{material_id}/knowledge-sheets/figure-crop",
+    operation_id="get_knowledge_sheet_figure_crop",
+    response_class=WireResponse,
+    responses=media_response("image/png"),
+    openapi_extra={"x-contract-surface": "internal"},
+)
+async def get_knowledge_sheet_figure_crop_endpoint(
+    material_id: str,
+    locator: int | None = Query(default=None, ge=1),
+    bbox: str = Query(default="", max_length=120),
+    asset_id: str = Query(default="", max_length=64),
+    dpi: int = Query(default=240, ge=72, le=300),
+) -> Response:
+    """Serve authenticated 240 DPI PDF crop PNG or Tier-0 VisualAssetStore image."""
+    import math
+
+    try:
+        assert_learning_surface("reading")
+        assert_learning_material(material_id)
+        assigned = assigned_reading_material_ids()
+        store = _store()
+        mid = store._validate_id(material_id)
+        if assigned is not None and mid not in assigned:
+            raise PermissionError("This reading material is not assigned to this learning account.")
+    except Exception as exc:
+        raise _map_error(exc) from exc
+
+    clean_asset_id = asset_id.strip().lower()
+    if clean_asset_id:
+        if not re.fullmatch(r"^[0-9a-f]{64}$", clean_asset_id):
+            raise HTTPException(status_code=400, detail="invalid asset_id")
+        from deeptutor.reading.kb_link import knowledge_base_for_material
+        from deeptutor.services.path_service import get_path_service
+        from deeptutor.services.rag.source_visuals import source_state
+        from deeptutor.services.rag.visual_assets import VisualAssetStore
+
+        kb_name = await asyncio.to_thread(knowledge_base_for_material, mid)
+        if not kb_name:
+            raise HTTPException(status_code=404, detail="knowledge base asset not found")
+        kb_dir = get_path_service().get_knowledge_bases_root() / kb_name
+        loaded = await asyncio.to_thread(VisualAssetStore(kb_dir).read, clean_asset_id)
+        if loaded is None:
+            raise HTTPException(status_code=404, detail="visual asset not found")
+        record, data = loaded
+        state = await asyncio.to_thread(source_state, kb_dir, record)
+        if state in {"changed", "missing"}:
+            raise HTTPException(status_code=404, detail="visual asset source changed or missing")
+        media_type = str(record.get("mime_type") or "image/png")
+        return Response(
+            content=data,
+            media_type=media_type,
+            headers={
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "private, max-age=300",
+            },
+        )
+
+    if locator is None:
+        raise HTTPException(status_code=422, detail="locator is required when asset_id is empty")
+
+    parts = [p.strip() for p in bbox.split(",") if p.strip()]
+    if len(parts) != 4:
+        raise HTTPException(status_code=422, detail="bbox must contain 4 comma-separated floats")
+    try:
+        x0, y0, x1, y1 = (float(p) for p in parts)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="bbox coordinates must be numbers") from exc
+    if not all(math.isfinite(v) for v in (x0, y0, x1, y1)):
+        raise HTTPException(status_code=422, detail="bbox coordinates must be finite")
+    if not (0.0 <= x0 < x1 <= 1.0 and 0.0 <= y0 < y1 <= 1.0):
+        raise HTTPException(status_code=422, detail="bbox must satisfy 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1")
+
+    from deeptutor.reading.page_render import render_studio_region_png
+
+    png_bytes = await asyncio.to_thread(
+        render_studio_region_png,
+        mid,
+        locator,
+        clip_norm=(x0, y0, x1, y1),
+        dpi=float(dpi),
+        store=store,
+    )
+    if not png_bytes:
+        raise HTTPException(status_code=404, detail="unable to render figure crop")
+
+    return Response(
+        content=png_bytes,
+        media_type="image/png",
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, max-age=300",
+        },
+    )
+
+
+@router.get(
     "/materials/{material_id}/knowledge-sheets/{deck_id}",
     response_model=reading_responses.GetKnowledgeSheetResponse,
     response_model_exclude_none=True,
@@ -465,6 +666,9 @@ async def get_material_knowledge_sheet_endpoint(
             workspace_id=workspace_id,
             exam_date=exam_date,
         )
+        snapshots = await asyncio.to_thread(
+            list_snapshots, store, mid, did, workspace_id=workspace_id
+        )
         return {
             "deck": hydrated,
             "status": str(meta.get("status") or "ready"),
@@ -472,6 +676,7 @@ async def get_material_knowledge_sheet_endpoint(
             "exam_date": exam_iso,
             "exam_days_left": exam_days_left,
             "heatmap_summary": summary,
+            "snapshots": snapshots,
         }
     except Exception as exc:
         raise _map_error(exc) from exc
@@ -512,6 +717,9 @@ async def get_knowledge_sheet_by_id_endpoint(
             workspace_id=workspace_id,
             exam_date=exam_date,
         )
+        snapshots = await asyncio.to_thread(
+            list_snapshots, store, primary_mid, did, workspace_id=workspace_id
+        )
         return {
             "deck": hydrated,
             "status": str(meta_loaded.get("status") or "ready"),
@@ -519,6 +727,7 @@ async def get_knowledge_sheet_by_id_endpoint(
             "exam_date": exam_iso,
             "exam_days_left": exam_days_left,
             "heatmap_summary": summary,
+            "snapshots": snapshots,
         }
     except Exception as exc:
         raise _map_error(exc) from exc
@@ -552,5 +761,368 @@ async def delete_material_knowledge_sheet_endpoint(
         if not deleted:
             raise MaterialNotFound(f"knowledge sheet {did!r} not found")
         return {"ok": True, "deck_id": did}
+    except Exception as exc:
+        raise _map_error(exc) from exc
+
+
+@router.patch(
+    "/materials/{material_id}/knowledge-sheets/{deck_id}/overrides",
+    response_model=reading_responses.PatchKnowledgeSheetOverridesResponse,
+    response_model_exclude_none=True,
+    operation_id="patch_material_knowledge_sheet_overrides",
+    openapi_extra={"x-contract-surface": "browser"},
+)
+async def patch_material_knowledge_sheet_overrides_endpoint(
+    material_id: str,
+    deck_id: str,
+    payload: PatchOverridesRequest,
+) -> dict[str, Any]:
+    try:
+        assert_learning_surface("reading")
+        assert_learning_material(material_id)
+        assert_learning_material_mutation(material_id)
+        store = _store()
+        mid = store._validate_id(material_id)
+        did = validate_deck_id(deck_id)
+        workspace_id = resolve_workspace_id()
+        db_path = _db_path()
+
+        nodes_dict: dict[str, dict[str, Any] | None] = {}
+        for nid, patch_item in payload.nodes.items():
+            if patch_item is None:
+                nodes_dict[nid] = None
+            else:
+                nodes_dict[nid] = patch_item.model_dump(include=patch_item.model_fields_set)
+
+        detached_dict = payload.detached_action.model_dump() if payload.detached_action is not None else None
+        return await asyncio.to_thread(
+            apply_overrides_patch,
+            store,
+            db_path,
+            mid,
+            did,
+            nodes=nodes_dict,
+            page_order=payload.page_order,
+            detached_action=detached_dict,
+            label=payload.label,
+            workspace_id=workspace_id,
+        )
+    except Exception as exc:
+        raise _map_error(exc) from exc
+
+
+@router.post(
+    "/materials/{material_id}/knowledge-sheets/{deck_id}/snapshots/rollback",
+    response_model=reading_responses.RollbackKnowledgeSheetSnapshotResponse,
+    response_model_exclude_none=True,
+    operation_id="rollback_material_knowledge_sheet_snapshot",
+    openapi_extra={"x-contract-surface": "browser"},
+)
+async def rollback_material_knowledge_sheet_snapshot_endpoint(
+    material_id: str,
+    deck_id: str,
+    payload: RollbackSnapshotRequest,
+) -> dict[str, Any]:
+    try:
+        assert_learning_surface("reading")
+        assert_learning_material(material_id)
+        assert_learning_material_mutation(material_id)
+        store = _store()
+        mid = store._validate_id(material_id)
+        did = validate_deck_id(deck_id)
+        workspace_id = resolve_workspace_id()
+        db_path = _db_path()
+        return await asyncio.to_thread(
+            rollback_overrides_snapshot,
+            store,
+            db_path,
+            mid,
+            did,
+            payload.snapshot_id,
+            workspace_id=workspace_id,
+        )
+    except Exception as exc:
+        raise _map_error(exc) from exc
+
+
+@router.post(
+    "/materials/{material_id}/knowledge-sheets/{deck_id}/expand-branch",
+    response_model=reading_responses.ExpandKnowledgeSheetBranchResponse,
+    response_model_exclude_none=True,
+    operation_id="expand_material_knowledge_sheet_branch",
+    openapi_extra={"x-contract-surface": "browser"},
+)
+async def expand_material_knowledge_sheet_branch_endpoint(
+    material_id: str,
+    deck_id: str,
+    payload: ExpandBranchRequest,
+) -> dict[str, Any]:
+    try:
+        assert_learning_surface("reading")
+        assert_learning_material(material_id)
+        assert_learning_material_mutation(material_id)
+        for eid in payload.extra_source_ids:
+            assert_learning_material(eid)
+        store = _store()
+        mid = store._validate_id(material_id)
+        did = validate_deck_id(deck_id)
+        workspace_id = resolve_workspace_id()
+        db_path = _db_path()
+        return await expand_branch_with_occ(
+            store,
+            db_path,
+            mid,
+            did,
+            page_id=payload.page_id,
+            target_node_id=payload.target_node_id,
+            instruction=payload.instruction,
+            extra_source_ids=payload.extra_source_ids,
+            depth_delta=payload.depth_delta,
+            include_examples=payload.include_examples,
+            include_figures=payload.include_figures,
+            client_ai_rev=payload.client_ai_rev,
+            workspace_id=workspace_id,
+        )
+    except Exception as exc:
+        raise _map_error(exc) from exc
+
+
+@router.post(
+    "/materials/{material_id}/knowledge-sheets/{deck_id}/stage-cards",
+    response_model=reading_responses.StageKnowledgeSheetCardsResponse,
+    operation_id="stage_material_knowledge_sheet_cards",
+    openapi_extra={"x-contract-surface": "browser"},
+)
+async def stage_material_knowledge_sheet_cards_endpoint(
+    material_id: str,
+    deck_id: str,
+    payload: StageSheetCardsRequest,
+) -> dict[str, Any]:
+    try:
+        assert_learning_surface("reading")
+        assert_learning_material(material_id)
+        assert_learning_material_mutation(material_id)
+        store = _store()
+        mid = store._validate_id(material_id)
+        did = validate_deck_id(deck_id)
+        workspace_id = resolve_workspace_id()
+        db_path = _db_path()
+        meta = await asyncio.to_thread(get_deck_index, store, did, workspace_id=workspace_id)
+        if meta is None or meta.get("primary_material_id") != mid:
+            raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
+        manifest = await asyncio.to_thread(store.manifest, mid)
+        mat_title = str(manifest.title or meta.get("title") or mid)
+
+        from deeptutor.services.practice.card_inbox import (
+            get_card_inbox_overview,
+            stage_card_to_inbox,
+        )
+
+        def _stage_all() -> dict[str, Any]:
+            cards_out: list[dict[str, Any]] = []
+            created = 0
+            dedup = 0
+            for item in payload.items:
+                res = stage_card_to_inbox(
+                    db_path,
+                    question=item.question,
+                    correct_answer=item.correct_answer,
+                    explanation=item.explanation,
+                    source_excerpt=item.source_excerpt,
+                    source_kind="knowledge_sheet",
+                    question_type="fill_in_blank" if item.item_kind == "cloze" else "short_answer",
+                    material_id=mid,
+                    material_title=mat_title,
+                    locator=item.locator,
+                    knowledge_point_id=f"ks:{did}:{item.node_id}",
+                )
+                if res.get("deduplicated"):
+                    dedup += 1
+                else:
+                    created += 1
+                cards_out.append(
+                    {
+                        "draft_id": str(res.get("draft_id") or ""),
+                        "deduplicated": bool(res.get("deduplicated", False)),
+                        "status": str(res.get("status") or "pending"),
+                        "source_kind": str(res.get("source_kind") or "knowledge_sheet"),
+                        "quality_score": int(res.get("quality_score") or 80),
+                        "quality_issues": list(res.get("quality_issues") or []),
+                        "question": str(res.get("question") or item.question),
+                        "correct_answer": str(res.get("correct_answer") or item.correct_answer),
+                    }
+                )
+            overview = get_card_inbox_overview(db_path, language=payload.language)
+            return {
+                "created_count": created,
+                "deduplicated_count": dedup,
+                "total_cards": len(cards_out),
+                "cards": cards_out,
+                "over_daily_soft_cap": bool(overview.get("over_daily_soft_cap", False)),
+                "advisory": str(overview.get("advisory") or ""),
+            }
+
+        return await asyncio.to_thread(_stage_all)
+    except Exception as exc:
+        raise _map_error(exc) from exc
+
+
+def _build_outcome_markdown(
+    *,
+    title: str,
+    material_id: str,
+    material_title: str,
+    pages: list[dict[str, Any]],
+    include_clozes: bool,
+) -> str:
+    lines: list[str] = [f"# {title}", ""]
+    cite_name = (material_title or material_id).strip()
+    for page in pages:
+        lines.append(f"## {page.get('title') or page.get('pageId')}")
+        lines.append("")
+        for node in page.get("nodes") or ():
+            if not isinstance(node, dict) or node.get("tier") == "root":
+                continue
+            loc = None
+            for a in node.get("sourceAnchors") or ():
+                if isinstance(a, dict) and isinstance(a.get("locator"), int) and a["locator"] >= 1:
+                    loc = int(a["locator"])
+                    break
+            cite = f" [[{cite_name}#p.{loc}]]" if loc else ""
+            lines.append(f"### {node.get('title', '')}{cite}")
+            for f in node.get("formulas") or ():
+                if not isinstance(f, dict) or not f.get("latex"):
+                    continue
+                lbl = f"{f['label']}: " if f.get("label") else ""
+                if include_clozes and f.get("clozeMaskLatex"):
+                    lines.append(f"- {lbl}$${f['latex']}$$ (Cloze: `{f['clozeMaskLatex']}`)")
+                else:
+                    lines.append(f"- {lbl}$${f['latex']}$$")
+            rl = node.get("redline")
+            if isinstance(rl, dict) and rl.get("text"):
+                lines.append(f"- **{rl.get('label') or '前提红线'}**: {rl['text']}")
+            ex = node.get("microExample")
+            if isinstance(ex, dict) and ex.get("stem"):
+                lines.append(f"- **微例题**: {ex['stem']}")
+            lines.append("")
+    return "\n".join(lines).strip() + "\n"
+
+
+@router.post(
+    "/materials/{material_id}/knowledge-sheets/{deck_id}/save-outcome",
+    response_model=reading_responses.SaveKnowledgeSheetOutcomeResponse,
+    operation_id="save_material_knowledge_sheet_outcome",
+    openapi_extra={"x-contract-surface": "browser"},
+)
+async def save_material_knowledge_sheet_outcome_endpoint(
+    material_id: str,
+    deck_id: str,
+    payload: SaveSheetOutcomeRequest,
+) -> dict[str, Any]:
+    try:
+        assert_learning_surface("reading")
+        assert_learning_material(material_id)
+        assert_learning_material_mutation(material_id)
+        store = _store()
+        mid = store._validate_id(material_id)
+        did = validate_deck_id(deck_id)
+        workspace_id = resolve_workspace_id()
+        db_path = _db_path()
+
+        hydrated, meta, _summary, _exam_iso, _days = await asyncio.to_thread(
+            load_hydrated_deck,
+            store,
+            db_path,
+            mid,
+            did,
+            workspace_id=workspace_id,
+        )
+        manifest = await asyncio.to_thread(store.manifest, mid)
+        mat_title = str(manifest.title or mid)
+        pages = [p for p in (hydrated.get("pages") or []) if isinstance(p, dict)]
+        if payload.page_ids:
+            wanted = set(payload.page_ids)
+            pages = [p for p in pages if p.get("pageId") in wanted]
+            if not pages:
+                raise MaterialNotFound("requested page_ids not found in knowledge sheet")
+
+        out_title = (payload.title or hydrated.get("title") or mat_title)[:240]
+        body_md = _build_outcome_markdown(
+            title=out_title,
+            material_id=mid,
+            material_title=mat_title,
+            pages=pages,
+            include_clozes=payload.include_clozes,
+        )
+
+        from deeptutor.reading.bilinks import sync_knowledge_sheet_bilinks
+        from deeptutor.reading.outcomes import OutcomeStore, source_snapshot
+
+        def _persist() -> dict[str, Any]:
+            # Collect up to 2 unique source snapshots; tolerate empty/scanned or >16k pages cleanly
+            unique_locs: list[int] = []
+            for p in pages:
+                for n in p.get("nodes") or ():
+                    if not isinstance(n, dict):
+                        continue
+                    for a in n.get("sourceAnchors") or ():
+                        if isinstance(a, dict) and isinstance(a.get("locator"), int) and a["locator"] >= 1:
+                            loc = int(a["locator"])
+                            if loc not in unique_locs:
+                                unique_locs.append(loc)
+            mat_rev = max(1, int(manifest.revision or 1))
+            snapshots: list[dict[str, Any]] = []
+            for loc in unique_locs:
+                if len(snapshots) >= 2:
+                    break
+                try:
+                    snap = source_snapshot(
+                        store, {"material_id": mid, "locator": loc, "revision": mat_rev}
+                    )
+                    snapshots.append(snap)
+                except ReadingError:
+                    continue
+
+            metadata = {
+                "artifact_kind": "knowledge_sheet",
+                "deck_id": did,
+                "primary_material_id": mid,
+                "page_count": len(pages),
+                "include_in_cheatsheet": False,
+            }
+            saved = OutcomeStore(store).save(
+                {
+                    "kind": "note",
+                    "title": out_title,
+                    "body": body_md,
+                    "prompt": "",
+                    "sources": snapshots,
+                    "origin": {
+                        "deck_id": did,
+                        "ai_base_rev": int(meta.get("active_ai_rev") or 1),
+                    },
+                    "template": "knowledge-sheet-v2",
+                    "confirmed": True,
+                    "metadata": metadata,
+                }
+            )
+            bilink_res = sync_knowledge_sheet_bilinks(
+                db_path,
+                deck_id=did,
+                title=out_title,
+                material_id=mid,
+                material_title=mat_title,
+                pages=pages,
+                outcome_id=str(saved.get("id") or ""),
+            )
+            return {
+                "outcome_id": str(saved.get("id") or ""),
+                "revision": int(saved.get("revision") or 1),
+                "title": str(saved.get("title") or out_title),
+                "links_indexed": int(bilink_res.get("links_indexed") or 0),
+                "metadata": saved.get("metadata") or metadata,
+            }
+
+        return await asyncio.to_thread(_persist)
     except Exception as exc:
         raise _map_error(exc) from exc

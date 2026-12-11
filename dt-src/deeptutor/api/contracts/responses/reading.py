@@ -1044,6 +1044,14 @@ class KnowledgeSheetHeatmapSummary(ResponsePayload):
     occlusion_alert_nodes: int
 
 
+class SnapshotMetaItem(ResponsePayload):
+    snapshot_id: str
+    seq: int
+    created_at: float
+    label: str
+    override_count: int
+
+
 class GetKnowledgeSheetResponse(ResponsePayload):
     deck: dict[str, JsonValue]
     status: Literal["ready", "partial"] = "ready"
@@ -1051,8 +1059,90 @@ class GetKnowledgeSheetResponse(ResponsePayload):
     exam_date: str | None = None
     exam_days_left: int | None = None
     heatmap_summary: KnowledgeSheetHeatmapSummary
+    snapshots: list[SnapshotMetaItem] = []
 
 
 class DeleteKnowledgeSheetResponse(ResponsePayload):
     ok: bool
     deck_id: str
+
+
+class PatchKnowledgeSheetOverridesResponse(ResponsePayload):
+    deck: dict[str, JsonValue]
+    user_overrides: dict[str, JsonValue]
+    snapshots: list[SnapshotMetaItem]
+    heatmap_summary: KnowledgeSheetHeatmapSummary
+    updated_at: float
+
+
+class RollbackKnowledgeSheetSnapshotResponse(ResponsePayload):
+    deck: dict[str, JsonValue]
+    user_overrides: dict[str, JsonValue]
+    snapshots: list[SnapshotMetaItem]
+    restored_snapshot_id: str
+    heatmap_summary: KnowledgeSheetHeatmapSummary
+
+
+class SheetPatchOpItem(ResponsePayload):
+    op: str
+    page_id: str
+    node_id: str | None = None
+    node: dict[str, JsonValue] | None = None
+    edge: dict[str, JsonValue] | None = None
+    edge_id: str | None = None
+    slot_patch: dict[str, JsonValue] | None = None
+    previous: dict[str, JsonValue] | None = None
+
+
+class SheetBudgetWarning(ResponsePayload):
+    overflow_ratio: float
+    suggestion: Literal["none", "split_subpage"]
+
+
+class ExpandBranchVerification(ResponsePayload):
+    katex_errors: int
+    unverified_anchors: int
+    sympy_checked: int
+
+
+class ExpandKnowledgeSheetBranchResponse(ResponsePayload):
+    patch_id: str
+    deck_id: str
+    base_ai_rev: int
+    new_ai_rev: int
+    target_node_id: str
+    ops: list[SheetPatchOpItem]
+    inverse_ops: list[SheetPatchOpItem]
+    protected_override_ids: list[str]
+    budget_warning: SheetBudgetWarning
+    verification: ExpandBranchVerification
+    deck: dict[str, JsonValue]
+    heatmap_summary: KnowledgeSheetHeatmapSummary
+
+
+class StagedSheetCardResultItem(ResponsePayload):
+    draft_id: str
+    deduplicated: bool
+    status: str
+    source_kind: str
+    quality_score: int
+    quality_issues: list[str]
+    question: str = ""
+    correct_answer: str = ""
+
+
+class StageKnowledgeSheetCardsResponse(ResponsePayload):
+    created_count: int
+    deduplicated_count: int
+    total_cards: int
+    cards: list[StagedSheetCardResultItem]
+    over_daily_soft_cap: bool
+    advisory: str = ""
+
+
+class SaveKnowledgeSheetOutcomeResponse(ResponsePayload):
+    outcome_id: str
+    revision: int
+    title: str
+    links_indexed: int
+    metadata: dict[str, JsonValue]

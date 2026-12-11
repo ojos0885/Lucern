@@ -10,8 +10,26 @@ import {
   buildSingleConnectorPath,
 } from "@/features/knowledge-sheet/bracePath";
 import KnowledgeSheetWorkbench from "@/features/knowledge-sheet/KnowledgeSheetWorkbench";
+import { FigurePickerPopover } from "@/features/knowledge-sheet/FigurePickerPopover";
+import { ManualCropModal } from "@/features/knowledge-sheet/ManualCropModal";
+import { BranchExpandPopover } from "@/features/knowledge-sheet/BranchExpandPopover";
+import { FigureCropRenderer } from "@/features/knowledge-sheet/Schematics";
+import { KnowledgeSheetPageRenderer } from "@/features/knowledge-sheet/KnowledgeSheetPageRenderer";
 import {
+  applyOverridesToDeck,
+  extractProtectedSuggestions,
+  useSheetOverrides,
+} from "@/features/knowledge-sheet/useSheetOverrides";
+import {
+  buildFigureCropUrl,
+  buildUnitPageRenderUrl,
+  expandKnowledgeSheetBranch,
   listMaterialKnowledgeSheets,
+  patchKnowledgeSheetOverrides,
+  resolveDetachedOverrides,
+  rollbackKnowledgeSheetSnapshot,
+  saveKnowledgeSheetOutcome,
+  stageKnowledgeSheetCards,
   streamKnowledgeSheet,
 } from "@/features/knowledge-sheet/transport/knowledge-sheet-client";
 import type { KnowledgeSheetDeck } from "@/features/knowledge-sheet/types";
@@ -425,5 +443,636 @@ describe("Knowledge Sheet Engine V1", () => {
     expect(screen.getByTestId("reading-concept-map-modal").innerHTML).toContain(
       "max-w-[96vw]",
     );
+  });
+});
+
+describe("Knowledge Sheet Engine V2", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearClientCache();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("applyOverridesToDeck synthesizes edits without mutating aiBase and handles empty redline deletion", () => {
+    const baseCopy = JSON.parse(JSON.stringify(GOLDEN_DECK)) as KnowledgeSheetDeck;
+    const firstNodeId = baseCopy.pages[0].nodes.find((n) => n.tier === "concept")!.id;
+    const origTitle = baseCopy.pages[0].nodes.find((n) => n.id === firstNodeId)!.title;
+
+    const synthesized = applyOverridesToDeck(baseCopy, {
+      version: 2,
+      pageOrder: ["pg_matrix", "pg_motion"],
+      nodes: {
+        [firstNodeId]: {
+          titleOverride: "自定义核心概念",
+          redlineOverride: "",
+          pinnedMistakeIds: [42],
+          figureOverride: {
+            track: "user_manual",
+            materialId: "rm_golden_phys_01",
+            locator: 12,
+            bboxNorm: [0.1, 0.2, 0.5, 0.6],
+            placement: "right_rail",
+            confidence: 1,
+          },
+        },
+      },
+    });
+
+    // aiBase remains unmutated
+    expect(baseCopy.pages[0].pageId).toBe("pg_motion");
+    expect(baseCopy.pages[0].nodes.find((n) => n.id === firstNodeId)!.title).toBe(origTitle);
+
+    // Synthesized reflects pageOrder, titleOverride, redline deletion, pinnedMistakeIds, figureOverride
+    expect(synthesized.pages[0].pageId).toBe("pg_matrix");
+    expect(synthesized.pages[1].pageId).toBe("pg_motion");
+    const updatedNode = synthesized.pages[1].nodes.find((n) => n.id === firstNodeId)!;
+    expect(updatedNode.title).toBe("自定义核心概念");
+    expect(updatedNode.redline).toBeUndefined();
+    expect(updatedNode.pinnedMistakeIds).toEqual([42]);
+    expect(updatedNode.figureCrop?.track).toBe("user_manual");
+  });
+
+  it("supports inline double-click edit, Undo/Redo, and detachedOverrides recovery", async () => {
+    const firstConcept = GOLDEN_DECK.pages[0].nodes.find((n) => n.tier === "concept")!;
+    const deckWithDetached: KnowledgeSheetDeck = {
+      ...JSON.parse(JSON.stringify(GOLDEN_DECK)),
+      userOverrides: {
+        version: 1,
+        nodes: {},
+        detachedOverrides: [
+          {
+            originalNodeId: "ks_old_deleted_1",
+            originalTitle: "旧版手写批注",
+            patch: { customNote: "注意边界条件" },
+            detachedAt: "2026-12-10T00:00:00Z",
+          },
+        ],
+      },
+    };
+
+    const fetchMock = vi.fn().mockImplementation(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      const nextOv = JSON.parse(JSON.stringify(deckWithDetached.userOverrides));
+      if (body.detached_action?.action === "restore") {
+        nextOv.detachedOverrides = [];
+        nextOv.nodes[body.detached_action.target_node_id] = { customNote: "注意边界条件" };
+      } else if (body.nodes) {
+        for (const [nid, patch] of Object.entries(body.nodes)) {
+          if (patch === null) delete nextOv.nodes[nid];
+          else nextOv.nodes[nid] = patch;
+        }
+      }
+      const nextDeck = applyOverridesToDeck(GOLDEN_DECK, nextOv);
+      return new Response(
+        JSON.stringify({
+          deck: nextDeck,
+          user_overrides: nextOv,
+          snapshots: [
+            { snapshot_id: "snap_001", seq: 1, created_at: 1000, label: "inline_edit", override_count: 1 },
+          ],
+          heatmap_summary: {
+            critical_nodes: 1,
+            warning_nodes: 1,
+            mastered_nodes: 1,
+            unreviewed_nodes: 0,
+            occlusion_alert_nodes: 0,
+          },
+          updated_at: 2000,
+        }),
+        { status: 200 },
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_golden_phys_01"
+        initialDeck={deckWithDetached}
+      />,
+    );
+
+    // Detached recovery banner visible
+    expect(screen.getByTestId("ks-detached-banner")).toBeInTheDocument();
+
+    // Double-click title -> edit -> Enter commits
+    const titleSpan = screen.getByTestId(`ks-edit-title-${firstConcept.id}`);
+    fireEvent.doubleClick(titleSpan);
+    const input = screen.getByTestId(`ks-edit-title-${firstConcept.id}-input`) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "新概念标题" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    await waitFor(() => {
+      expect(screen.getByTestId(`ks-edit-title-${firstConcept.id}`).textContent).toBe("新概念标题");
+    });
+
+    // Undo and Redo buttons enabled and functional
+    const undoBtn = screen.getByTestId("ks-undo-btn") as HTMLButtonElement;
+    expect(undoBtn.disabled).toBe(false);
+    fireEvent.click(undoBtn);
+    await waitFor(() => {
+      expect((screen.getByTestId("ks-redo-btn") as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    fireEvent.click(screen.getByTestId("ks-redo-btn"));
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.some(([u]) => String(u).includes("/overrides"))).toBe(true);
+    });
+
+    // Restore detached override
+    fireEvent.click(screen.getByTestId("ks-detached-restore-ks_old_deleted_1"));
+    await waitFor(() => {
+      expect(screen.queryByTestId("ks-detached-banner")).toBeNull();
+    });
+  });
+
+  it("supports Exam Cram Lens collapse/expand + Cloze combined state + stage cards + save outcome", async () => {
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/stage-cards")) {
+        return new Response(
+          JSON.stringify({
+            created_count: 2,
+            deduplicated_count: 0,
+            total_cards: 2,
+            cards: [],
+            over_daily_soft_cap: false,
+            advisory: "",
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes("/save-outcome")) {
+        return new Response(
+          JSON.stringify({
+            outcome_id: "out_ks_1",
+            revision: 1,
+            title: GOLDEN_DECK.title,
+            links_indexed: 5,
+            metadata: { artifact_kind: "knowledge_sheet" },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench
+        materialId="rm_golden_phys_01"
+        initialDeck={GOLDEN_DECK}
+      />,
+    );
+
+    const masteredNode = GOLDEN_DECK.pages[0].nodes.find(
+      (n) => n.tier === "concept" && n.fsrsMetrics?.heatTier === "mastered",
+    );
+    const criticalNode = GOLDEN_DECK.pages[0].nodes.find(
+      (n) => n.tier === "concept" && n.fsrsMetrics?.heatTier === "critical",
+    );
+    expect(masteredNode).toBeDefined();
+    expect(criticalNode).toBeDefined();
+
+    // Toggle Cram Lens + Cloze combined state
+    fireEvent.click(screen.getByTestId("ks-cram-toggle-btn"));
+    fireEvent.change(screen.getByTestId("ks-cloze-select"), { target: { value: "all" } });
+
+    expect(container.querySelector(`[data-cram-collapsed="true"][data-node-id="${masteredNode!.id}"]`)).not.toBeNull();
+    expect(container.querySelector(`[data-cram-critical="true"][data-node-id="${criticalNode!.id}"]`)).not.toBeNull();
+    expect(screen.getByTestId("ks-cloze-status")).toBeInTheDocument();
+
+    // Click collapsed mastered pill to expand
+    fireEvent.click(screen.getByTestId(`ks-cram-pill-${masteredNode!.id}`));
+    expect(container.querySelector(`[data-cram-collapsed="true"][data-node-id="${masteredNode!.id}"]`)).toBeNull();
+
+    // Stage critical cards + Save to Learning Outcomes
+    fireEvent.click(screen.getByTestId("ks-stage-critical-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("ks-staged-feedback")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId("ks-save-outcome-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("ks-outcome-feedback")).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("ks-outcome-feedback").textContent).toContain("5");
+  });
+
+  it("FigurePickerPopover renders high, medium (0.60 scan candidate), and manual-crop tiers correctly", () => {
+    const onSelect = vi.fn();
+    const onOpenCrop = vi.fn();
+
+    // 1. High confidence real crop
+    const { rerender } = render(
+      <FigurePickerPopover
+        materialId="rm_test_1"
+        nodeId="n_high"
+        figureCrop={{
+          track: "zero_vlm",
+          materialId: "rm_test_1",
+          locator: 4,
+          bboxNorm: [0.1, 0.2, 0.6, 0.7],
+          confidence: 0.91,
+          caption: "Fig 1.2 Velocity",
+          candidateAlternatives: [
+            { locator: 4, bboxNorm: [0.2, 0.3, 0.7, 0.8], caption: "Alt fig" },
+          ],
+        }}
+        onSelectFigure={onSelect}
+        onOpenManualCrop={onOpenCrop}
+      />,
+    );
+
+    const img = screen.getByTestId("ks-figure-crop-img") as HTMLImageElement;
+    expect(img.getAttribute("src")).toContain("/api/reading/materials/rm_test_1/knowledge-sheets/figure-crop");
+    expect(img.getAttribute("src")).toContain("dt_workspace=");
+    fireEvent.click(screen.getByTestId("ks-fig-recrop-btn-n_high"));
+    expect(onOpenCrop).toHaveBeenCalledWith(4);
+
+    // 2. Medium confidence (0.60 Track A.5 scan candidate) -> 1-click candidate strip
+    rerender(
+      <FigurePickerPopover
+        materialId="rm_test_1"
+        nodeId="n_med"
+        figureCrop={{
+          track: "zero_vlm",
+          materialId: "rm_test_1",
+          locator: 7,
+          bboxNorm: [0.15, 0.2, 0.8, 0.55],
+          confidence: 0.6,
+          candidateAlternatives: [
+            { locator: 7, bboxNorm: [0.15, 0.2, 0.8, 0.55], caption: "Scan fig" },
+          ],
+        }}
+        onSelectFigure={onSelect}
+        onOpenManualCrop={onOpenCrop}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("ks-fig-candidates-btn-n_med"));
+    const candBtn = screen.getByTestId("ks-fig-cand-n_med");
+    fireEvent.click(candBtn);
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        track: "zero_vlm",
+        locator: 7,
+        placement: "right_rail",
+      }),
+    );
+
+    // 3. Unmatched / no figureCrop with locator -> manual crop trigger
+    rerender(
+      <FigurePickerPopover
+        materialId="rm_test_1"
+        nodeId="n_none"
+        defaultLocator={9}
+        onSelectFigure={onSelect}
+        onOpenManualCrop={onOpenCrop}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("ks-fig-manual-btn-n_none"));
+    expect(onOpenCrop).toHaveBeenCalledWith(9);
+  });
+
+  it("ManualCropModal clamps drag box to [0..1], supports page stepper, and emits user_manual FigureCropRef", () => {
+    const onConfirm = vi.fn();
+    const onClose = vi.fn();
+
+    render(
+      <ManualCropModal
+        open
+        materialId="rm_test_1"
+        initialLocator={3}
+        onConfirm={onConfirm}
+        onClose={onClose}
+      />,
+    );
+
+    expect(screen.getByTestId("ks-crop-page-label").textContent).toContain("3");
+    fireEvent.click(screen.getByTestId("ks-crop-next-page"));
+    expect(screen.getByTestId("ks-crop-page-label").textContent).toContain("4");
+
+    const stage = screen.getByTestId("ks-crop-stage");
+    stage.getBoundingClientRect = () =>
+      ({ left: 100, top: 100, width: 200, height: 200, right: 300, bottom: 300, x: 100, y: 100, toJSON: () => {} }) as DOMRect;
+
+    fireEvent.pointerDown(stage, { button: 0, clientX: 120, clientY: 140 });
+    fireEvent.pointerMove(stage, { clientX: 260, clientY: 280 });
+    fireEvent.pointerUp(stage, { clientX: 260, clientY: 280 });
+
+    const confirmBtn = screen.getByTestId("ks-crop-confirm-btn") as HTMLButtonElement;
+    expect(confirmBtn.disabled).toBe(false);
+    fireEvent.click(confirmBtn);
+
+    expect(onConfirm).toHaveBeenCalledWith({
+      track: "user_manual",
+      materialId: "rm_test_1",
+      locator: 4,
+      bboxNorm: [0.1, 0.2, 0.8, 0.9],
+      placement: "right_rail",
+      confidence: 1.0,
+    });
+  });
+
+  it("BranchExpandPopover renders 409 OCC conflict banner with 1-click reload and budget split advisory", () => {
+    const targetNode = GOLDEN_DECK.pages[0].nodes.find((n) => n.tier === "concept")!;
+    const onExpand = vi.fn();
+    const onReloadLatest = vi.fn();
+    const onClose = vi.fn();
+
+    render(
+      <BranchExpandPopover
+        open
+        deck={GOLDEN_DECK}
+        pageId={GOLDEN_DECK.pages[0].pageId}
+        node={targetNode}
+        clientAiRev={1}
+        conflictRev={3}
+        budgetWarning={{ overflow_ratio: 1.24, suggestion: "split_subpage" }}
+        onExpand={onExpand}
+        onReloadLatest={onReloadLatest}
+        onClose={onClose}
+      />,
+    );
+
+    const occBanner = screen.getByTestId("ks-occ-conflict-banner");
+    expect(occBanner.textContent).toContain("3");
+    expect(screen.getByTestId("ks-budget-split-advisory")).toBeInTheDocument();
+    expect((screen.getByTestId("ks-expand-submit-btn") as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByTestId("ks-occ-reload-btn"));
+    expect(onReloadLatest).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes dt_workspace via scopedUrl on all Wave 2 transport endpoints", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () =>
+      new Response(JSON.stringify({ ok: true }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await patchKnowledgeSheetOverrides(
+      "rm_1",
+      "deck_1",
+      { nodes: { n1: { titleOverride: "T" } } },
+      { workspaceId: "ws_v2" },
+    );
+    await resolveDetachedOverrides(
+      "rm_1",
+      "deck_1",
+      { action: "clear_all" },
+      { workspaceId: "ws_v2" },
+    );
+    await rollbackKnowledgeSheetSnapshot("rm_1", "deck_1", "snap_001", { workspaceId: "ws_v2" });
+    await expandKnowledgeSheetBranch(
+      "rm_1",
+      "deck_1",
+      {
+        page_id: "pg_1",
+        target_node_id: "n1",
+        instruction: "more examples",
+        client_ai_rev: 1,
+      },
+      { workspaceId: "ws_v2" },
+    );
+    await stageKnowledgeSheetCards(
+      "rm_1",
+      "deck_1",
+      {
+        items: [
+          {
+            node_id: "n1",
+            item_kind: "node",
+            question: "Q",
+            correct_answer: "A",
+          },
+        ],
+      },
+      { workspaceId: "ws_v2" },
+    );
+    await saveKnowledgeSheetOutcome(
+      "rm_1",
+      "deck_1",
+      { title: "Outcome", include_clozes: true },
+      { workspaceId: "ws_v2" },
+    );
+
+    const calledUrls = fetchMock.mock.calls.map(([u]) => String(u));
+    expect(calledUrls).toHaveLength(6);
+    for (const url of calledUrls) {
+      expect(url).toContain("dt_workspace=ws_v2");
+    }
+    expect(calledUrls[0]).toContain("/knowledge-sheets/deck_1/overrides");
+    expect(calledUrls[2]).toContain("/knowledge-sheets/deck_1/snapshots/rollback");
+    expect(calledUrls[3]).toContain("/knowledge-sheets/deck_1/expand-branch");
+    expect(calledUrls[4]).toContain("/knowledge-sheets/deck_1/stage-cards");
+    expect(calledUrls[5]).toContain("/knowledge-sheets/deck_1/save-outcome");
+
+    const cropUrl = buildFigureCropUrl(
+      "rm_1",
+      { track: "zero_vlm", locator: 5, bboxNorm: [0.1, 0.2, 0.3, 0.4] },
+      "ws_v2",
+    );
+    expect(cropUrl).toContain("/api/reading/materials/rm_1/knowledge-sheets/figure-crop");
+    expect(cropUrl).toContain("dt_workspace=ws_v2");
+
+    const unitUrl = buildUnitPageRenderUrl("rm_1", 5, "ws_v2");
+    expect(unitUrl).toContain("/api/reading/materials/rm_1/units/5/render");
+    expect(unitUrl).toContain("dt_workspace=ws_v2");
+  });
+
+  it("FigureCropRenderer uses loading=eager in print mode (eager/isPrintMode) and loading=lazy by default", () => {
+    const fig = {
+      track: "zero_vlm" as const,
+      materialId: "rm_test_1",
+      locator: 6,
+      bboxNorm: [0.1, 0.2, 0.5, 0.6] as [number, number, number, number],
+      confidence: 0.9,
+      caption: "Fig 6",
+    };
+
+    const { rerender } = render(
+      <FigureCropRenderer figureCrop={fig} materialId="rm_test_1" />,
+    );
+    expect(screen.getByTestId("ks-figure-crop-img")).toHaveAttribute("loading", "lazy");
+
+    rerender(<FigureCropRenderer figureCrop={fig} materialId="rm_test_1" eager />);
+    expect(screen.getByTestId("ks-figure-crop-img")).toHaveAttribute("loading", "eager");
+
+    rerender(<FigureCropRenderer figureCrop={fig} materialId="rm_test_1" isPrintMode />);
+    expect(screen.getByTestId("ks-figure-crop-img")).toHaveAttribute("loading", "eager");
+
+    const printDeck: KnowledgeSheetDeck = {
+      ...JSON.parse(JSON.stringify(GOLDEN_DECK)),
+      pages: [
+        {
+          ...GOLDEN_DECK.pages[0],
+          nodes: GOLDEN_DECK.pages[0].nodes.map((n, idx) =>
+            idx === 2 ? { ...n, figureCrop: fig } : n,
+          ),
+        },
+      ],
+    };
+    render(
+      <KnowledgeSheetPageRenderer
+        deck={printDeck}
+        page={printDeck.pages[0]}
+        pageIndex={0}
+        totalPages={1}
+        zoomLevel="L3"
+        clozeMode="none"
+        revealedClozeIds={new Set()}
+        onToggleCloze={vi.fn()}
+        materialId="rm_test_1"
+        isPrintMode
+      />,
+    );
+    const imgs = screen.getAllByTestId("ks-figure-crop-img");
+    expect(imgs.some((el) => el.getAttribute("loading") === "eager")).toBe(true);
+  });
+
+  it("adoptProtectedSuggestion merges editedSlots without clobbering existing slots and skips empty suggestions", async () => {
+    const targetNode = GOLDEN_DECK.pages[0].nodes.find(
+      (n) => n.tier === "concept" && n.slots?.features?.length,
+    )!;
+    const existingFeatures = [...(targetNode.slots?.features ?? [])];
+    expect(existingFeatures.length).toBeGreaterThan(0);
+
+    // Empty slot_patch / empty title should be ignored by extractProtectedSuggestions
+    const emptyExtracted = extractProtectedSuggestions({
+      patch_id: "pat_empty",
+      deck_id: GOLDEN_DECK.deckId,
+      base_ai_rev: 1,
+      new_ai_rev: 2,
+      target_node_id: targetNode.id,
+      ops: [
+        {
+          op: "update_node_slots",
+          page_id: GOLDEN_DECK.pages[0].pageId,
+          node_id: targetNode.id,
+          slot_patch: { slots: { specialCases: [] } },
+        },
+      ],
+      inverse_ops: [],
+      protected_override_ids: [targetNode.id],
+      budget_warning: { overflow_ratio: 0.9, suggestion: "none" },
+      verification: { katex_errors: 0, unverified_anchors: 0, sympy_checked: 0 },
+      deck: GOLDEN_DECK,
+      heatmap_summary: { critical_nodes: 0, warning_nodes: 0, mastered_nodes: 0, unreviewed_nodes: 0 },
+    });
+    expect(emptyExtracted[targetNode.id]).toBeUndefined();
+
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      if (url.includes("/expand-branch")) {
+        return new Response(
+          JSON.stringify({
+            patch_id: "pat_1",
+            deck_id: GOLDEN_DECK.deckId,
+            base_ai_rev: 1,
+            new_ai_rev: 2,
+            target_node_id: targetNode.id,
+            ops: [
+              {
+                op: "update_node_slots",
+                page_id: GOLDEN_DECK.pages[0].pageId,
+                node_id: targetNode.id,
+                slot_patch: {
+                  slots: { specialCases: ["临界特例：v=0"] },
+                },
+              },
+            ],
+            inverse_ops: [],
+            protected_override_ids: [targetNode.id],
+            budget_warning: { overflow_ratio: 0.95, suggestion: "none" },
+            verification: { katex_errors: 0, unverified_anchors: 0, sympy_checked: 0 },
+            deck: { ...GOLDEN_DECK, aiBaseRev: 2 },
+            heatmap_summary: { critical_nodes: 0, warning_nodes: 0, mastered_nodes: 0, unreviewed_nodes: 0 },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes("/overrides")) {
+        const nextOv = {
+          version: 2,
+          nodes: { [targetNode.id]: body.nodes[targetNode.id] },
+        };
+        return new Response(
+          JSON.stringify({
+            deck: applyOverridesToDeck(GOLDEN_DECK, nextOv),
+            user_overrides: nextOv,
+            snapshots: [],
+            heatmap_summary: { critical_nodes: 0, warning_nodes: 0, mastered_nodes: 0, unreviewed_nodes: 0 },
+            updated_at: 3000,
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response("{}", { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    function Harness() {
+      const ov = useSheetOverrides({
+        materialId: "rm_golden_phys_01",
+        initialDeck: GOLDEN_DECK,
+      });
+      if (!ov.deck) return null;
+      return (
+        <div>
+          <button
+            type="button"
+            data-testid="harness-expand"
+            onClick={() =>
+              void ov.expandBranch({
+                page_id: GOLDEN_DECK.pages[0].pageId,
+                target_node_id: targetNode.id,
+                instruction: "add special case",
+                client_ai_rev: 1,
+              })
+            }
+          >
+            expand
+          </button>
+          <KnowledgeSheetPageRenderer
+            deck={ov.deck}
+            page={ov.deck.pages[0]}
+            pageIndex={0}
+            totalPages={1}
+            zoomLevel="L3"
+            clozeMode="none"
+            revealedClozeIds={new Set()}
+            onToggleCloze={vi.fn()}
+            protectedSuggestions={ov.protectedSuggestions}
+            onAdoptAiSuggestion={(id) => void ov.adoptProtectedSuggestion(id)}
+          />
+        </div>
+      );
+    }
+
+    render(<Harness />);
+    fireEvent.click(screen.getByTestId("harness-expand"));
+    await waitFor(() => {
+      expect(screen.getByTestId(`ks-ai-suggestion-preview-${targetNode.id}`)).toBeInTheDocument();
+    });
+    expect(screen.getByTestId(`ks-ai-suggestion-preview-${targetNode.id}`).textContent).toContain(
+      "临界特例：v=0",
+    );
+
+    fireEvent.click(screen.getByTestId(`ks-adopt-ai-${targetNode.id}`));
+    await waitFor(() => {
+      expect(screen.queryByTestId(`ks-ai-suggestion-${targetNode.id}`)).toBeNull();
+    });
+
+    const patchCall = fetchMock.mock.calls.find(([u]) => String(u).includes("/overrides"));
+    expect(patchCall).toBeDefined();
+    const patchBody = JSON.parse(String(patchCall![1]?.body));
+    const adoptedSlots = patchBody.nodes[targetNode.id].editedSlots;
+    expect(adoptedSlots.features).toEqual(existingFeatures);
+    expect(adoptedSlots.specialCases).toContain("临界特例：v=0");
   });
 });

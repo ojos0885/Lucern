@@ -1,5 +1,5 @@
 {
-  "fingerprint": "218c8adeb77245df89536569b437ba66cc9e6ed41174f680ba4ca34df63580a8",
+  "fingerprint": "d53ad0aa9fac2cc447f9b8cd71a94cd5e83120961fe7eb2ef47e7b2889f7bf1d",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3254,6 +3254,14 @@
         ]
       },
       {
+        "path": "/materials/{material_id}/knowledge-sheets/figure-crop",
+        "name": "get_knowledge_sheet_figure_crop_endpoint",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "path": "/materials/{material_id}/knowledge-sheets/{deck_id}",
         "name": "get_material_knowledge_sheet_endpoint",
         "kind": "http",
@@ -3275,6 +3283,46 @@
         "kind": "http",
         "methods": [
           "DELETE"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/overrides",
+        "name": "patch_material_knowledge_sheet_overrides_endpoint",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/snapshots/rollback",
+        "name": "rollback_material_knowledge_sheet_snapshot_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/expand-branch",
+        "name": "expand_material_knowledge_sheet_branch_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/stage-cards",
+        "name": "stage_material_knowledge_sheet_cards_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/materials/{material_id}/knowledge-sheets/{deck_id}/save-outcome",
+        "name": "save_material_knowledge_sheet_outcome_endpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
         ]
       }
     ],

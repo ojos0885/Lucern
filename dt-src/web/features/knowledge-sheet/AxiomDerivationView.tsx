@@ -2,13 +2,20 @@
 
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { FigurePickerPopover } from "./FigurePickerPopover";
 import { InlineMathFormula, PureTexFormula } from "./InlineMathFormula";
+import { FigureCropRenderer } from "./Schematics";
 import {
   ClozeTarget,
+  CramCollapsedPill,
   FooterModuleBox,
   FormulaFlow,
   FsrsHeatChip,
+  InlineEditableText,
   MicroExampleCard,
+  NodeCoCreationActions,
+  NodeCustomNoteRow,
+  ProtectedAiSuggestionPill,
   RedlinePill,
   SmallMultiplesRows,
   SourceAnchorChips,
@@ -112,11 +119,13 @@ function DerivArrow({
 }
 
 function AxiomTierBlock({
+  pageId,
   node,
   role,
   isCenter,
   ctx,
 }: {
+  pageId: string;
   node: SheetNode;
   role: string;
   isCenter: boolean;
@@ -124,21 +133,71 @@ function AxiomTierBlock({
 }) {
   const { t } = useTranslation();
   const heat = node.fsrsMetrics?.heatTier;
+  const defaultLocator =
+    node.sourceAnchors?.find(
+      (a) => typeof a.locator === "number" && a.locator >= 1,
+    )?.locator ?? null;
+
+  if (ctx.userOverrides?.nodes?.[node.id]?.hidden) {
+    return null;
+  }
+
+  if (
+    !isCenter &&
+    ctx.cramActive &&
+    heat === "mastered" &&
+    !ctx.expandedMasteredIds?.has(node.id)
+  ) {
+    return (
+      <section
+        className="ks-axiom-tier ks-is-cram-collapsed"
+        data-tier-role={role}
+        data-heat="mastered"
+        data-node-id={node.id}
+        data-min-zoom={node.zoomLevel}
+      >
+        <CramCollapsedPill
+          nodeId={node.id}
+          title={node.title}
+          metrics={node.fsrsMetrics}
+          onExpand={(id) => ctx.onToggleMasteredNode?.(id)}
+        />
+      </section>
+    );
+  }
+
+  const isCramCritical = Boolean(ctx.cramActive && heat === "critical");
+  const isInteractiveFigure = Boolean(
+    ctx.materialId && ctx.onSelectFigure && ctx.onOpenManualCrop,
+  );
 
   if (isCenter) {
     const centerFormula = node.formulas?.[0];
     const extraFormulas = node.formulas?.slice(1) ?? [];
     return (
       <section
-        className="ks-axiom-tier is-center"
+        className={`ks-axiom-tier is-center ${isCramCritical ? "is-cram-critical" : ""}`}
         data-tier-role={role}
         data-heat={heat ?? "unreviewed"}
+        data-cram-critical={isCramCritical ? "true" : undefined}
         data-node-id={node.id}
         data-min-zoom={node.zoomLevel}
       >
         <div className="ks-tier-head-bar">
           <span className="ks-tier-pill">
-            <span>{node.title}</span>
+            <InlineEditableText
+              value={node.title}
+              editable={Boolean(ctx.onInlineEdit)}
+              testId={`ks-edit-title-${node.id}`}
+              ariaLabel={t("knowledgeSheet.editTitleAria", {
+                defaultValue: "双击编辑节点标题",
+              })}
+              onCommit={(nextVal) =>
+                ctx.onInlineEdit?.(node.id, { titleOverride: nextVal })
+              }
+            >
+              <span>{node.title}</span>
+            </InlineEditableText>
             {centerFormula ? (
               <>
                 <span>{"："}</span>
@@ -166,7 +225,10 @@ function AxiomTierBlock({
             anchors={node.sourceAnchors}
             onJumpToLocator={ctx.onJumpToLocator}
           />
+          <NodeCoCreationActions pageId={pageId} node={node} ctx={ctx} />
         </div>
+
+        <ProtectedAiSuggestionPill nodeId={node.id} ctx={ctx} />
 
         {extraFormulas.length > 0 ? (
           <div className="ks-tier-center-row">
@@ -189,26 +251,55 @@ function AxiomTierBlock({
             <RedlinePill nodeId={node.id} redline={node.redline} ctx={ctx} />
           </div>
         ) : null}
+
+        <NodeCustomNoteRow nodeId={node.id} ctx={ctx} />
       </section>
     );
   }
 
   return (
     <section
-      className="ks-axiom-tier"
+      className={`ks-axiom-tier ${isCramCritical ? "is-cram-critical" : ""}`}
       data-tier-role={role}
       data-heat={heat ?? "unreviewed"}
+      data-cram-critical={isCramCritical ? "true" : undefined}
       data-node-id={node.id}
       data-min-zoom={node.zoomLevel}
     >
       <div className="ks-tier-head-bar">
-        <span className="ks-tier-pill">{node.title}</span>
+        <span className="ks-tier-pill">
+          <InlineEditableText
+            value={node.title}
+            editable={Boolean(ctx.onInlineEdit)}
+            testId={`ks-edit-title-${node.id}`}
+            ariaLabel={t("knowledgeSheet.editTitleAria", {
+              defaultValue: "双击编辑节点标题",
+            })}
+            onCommit={(nextVal) =>
+              ctx.onInlineEdit?.(node.id, { titleOverride: nextVal })
+            }
+          >
+            <span>{node.title}</span>
+          </InlineEditableText>
+        </span>
         <FsrsHeatChip metrics={node.fsrsMetrics} />
         <SourceAnchorChips
           anchors={node.sourceAnchors}
           onJumpToLocator={ctx.onJumpToLocator}
         />
+        <NodeCoCreationActions pageId={pageId} node={node} ctx={ctx} />
+        {ctx.cramActive && heat === "mastered" && ctx.onToggleMasteredNode ? (
+          <button
+            type="button"
+            className="ks-mini-action"
+            onClick={() => ctx.onToggleMasteredNode?.(node.id)}
+          >
+            {t("knowledgeSheet.cramCollapseBtn", { defaultValue: "收起" })}
+          </button>
+        ) : null}
       </div>
+
+      <ProtectedAiSuggestionPill nodeId={node.id} ctx={ctx} />
 
       <div className={node.microExample ? "ks-tier-grid" : "ks-tier-grid-single"}>
         <div>
@@ -228,13 +319,51 @@ function AxiomTierBlock({
           {node.redline ? (
             <RedlinePill nodeId={node.id} redline={node.redline} ctx={ctx} />
           ) : null}
+
+          <NodeCustomNoteRow nodeId={node.id} ctx={ctx} />
         </div>
 
         {node.microExample ? (
           <MicroExampleCard
             example={node.microExample}
             figureCrop={node.figureCrop}
+            materialId={ctx.materialId}
+            eager={Boolean(ctx.isPrintMode)}
+            figureSlot={
+              !ctx.isPrintMode &&
+              isInteractiveFigure &&
+              ctx.materialId &&
+              (node.figureCrop || defaultLocator) ? (
+                <FigurePickerPopover
+                  materialId={ctx.materialId}
+                  nodeId={node.id}
+                  figureCrop={node.figureCrop}
+                  defaultLocator={defaultLocator}
+                  onSelectFigure={(fig) => ctx.onSelectFigure?.(node.id, fig)}
+                  onOpenManualCrop={(loc) => ctx.onOpenManualCrop?.(node.id, loc)}
+                />
+              ) : undefined
+            }
           />
+        ) : (node.figureCrop || (isInteractiveFigure && defaultLocator)) ? (
+          <div className="ks-tier-fig-wrap" data-min-zoom="L3">
+            {isInteractiveFigure && ctx.materialId ? (
+              <FigurePickerPopover
+                materialId={ctx.materialId}
+                nodeId={node.id}
+                figureCrop={node.figureCrop}
+                defaultLocator={defaultLocator}
+                onSelectFigure={(fig) => ctx.onSelectFigure?.(node.id, fig)}
+                onOpenManualCrop={(loc) => ctx.onOpenManualCrop?.(node.id, loc)}
+              />
+            ) : (
+              <FigureCropRenderer
+                figureCrop={node.figureCrop}
+                materialId={ctx.materialId}
+                eager={Boolean(ctx.isPrintMode)}
+              />
+            )}
+          </div>
         ) : null}
       </div>
     </section>
@@ -308,31 +437,31 @@ export function AxiomDerivationView({ page, ctx }: AxiomDerivationViewProps) {
       <div className="ks-axiom-layout" data-axiom-layout="">
         <div className="ks-axiom-main">
           {up2 ? (
-            <AxiomTierBlock node={up2} role="up_2" isCenter={false} ctx={ctx} />
+            <AxiomTierBlock pageId={page.pageId} node={up2} role="up_2" isCenter={false} ctx={ctx} />
           ) : null}
           {up2 && up1 ? (
             <DerivArrow direction="up" edge={edgeMap.u2_u1} ctx={ctx} />
           ) : null}
           {up1 ? (
-            <AxiomTierBlock node={up1} role="up_1" isCenter={false} ctx={ctx} />
+            <AxiomTierBlock pageId={page.pageId} node={up1} role="up_1" isCenter={false} ctx={ctx} />
           ) : null}
           {up1 && center ? (
             <DerivArrow direction="up" edge={edgeMap.u1_c} ctx={ctx} />
           ) : null}
           {center ? (
-            <AxiomTierBlock node={center} role="center" isCenter ctx={ctx} />
+            <AxiomTierBlock pageId={page.pageId} node={center} role="center" isCenter ctx={ctx} />
           ) : null}
           {center && down1 ? (
             <DerivArrow direction="down" edge={edgeMap.c_d1} ctx={ctx} />
           ) : null}
           {down1 ? (
-            <AxiomTierBlock node={down1} role="down_1" isCenter={false} ctx={ctx} />
+            <AxiomTierBlock pageId={page.pageId} node={down1} role="down_1" isCenter={false} ctx={ctx} />
           ) : null}
           {down1 && down2 ? (
             <DerivArrow direction="down" edge={edgeMap.d1_d2} ctx={ctx} />
           ) : null}
           {down2 ? (
-            <AxiomTierBlock node={down2} role="down_2" isCenter={false} ctx={ctx} />
+            <AxiomTierBlock pageId={page.pageId} node={down2} role="down_2" isCenter={false} ctx={ctx} />
           ) : null}
         </div>
 

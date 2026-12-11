@@ -63,40 +63,191 @@ async function waitForHttpReady(url, timeoutMs = 30000) {
 
 function startBackendServer(port, tempHome, fixturePath) {
   const pyScript = `
-import json, os, sys
+import io, json, os, shutil, sqlite3, sys, time
 from pathlib import Path
 
 os.environ["DEEPTUTOR_HOME"] = sys.argv[2]
 os.environ["DEEPTUTOR_DATA_DIR"] = str(Path(sys.argv[2]) / "data")
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import Response
+from PIL import Image, ImageDraw
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen.canvas import Canvas
 import uvicorn
 import deeptutor.multi_user.learning_access as la
 from deeptutor.services.path_service import PathService
+from deeptutor.services.session import get_sqlite_session_store
+from deeptutor.services.storage.store_registry import SQLiteStoreRegistry
 from deeptutor.reading import ReadingCatalogStore, ReadingStore, SourceKind
-from deeptutor.reading.knowledge_sheet import save_deck
+from deeptutor.reading.knowledge_sheet import _deck_dir, save_deck
+from deeptutor.reading.page_render import render_studio_region_png
 import deeptutor.api.routers.reading as reading_mod
 from deeptutor.api.routers.reading_knowledge_sheet import router as ks_router
 
 PathService.reset_instance()
+SQLiteStoreRegistry.reset_all(runtime_home=False)
 fixture = json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
 mid = "rm_a1b2c3d4e5f6"
 catalog = ReadingCatalogStore()
+store = ReadingStore(catalog.root)
+
+# Build a real 15-page STEM PDF in tempHome so /figure-crop & /units/{loc}/render return real PNG bytes
+pdf_path = Path(sys.argv[2]) / "golden_physics.pdf"
+fig_img = Image.new("RGB", (220, 160), (255, 255, 255))
+draw = ImageDraw.Draw(fig_img)
+draw.rectangle([10, 10, 210, 150], outline=(20, 50, 110), width=3)
+draw.line([(24, 130), (196, 30)], fill=(190, 45, 30), width=4)
+draw.ellipse([75, 45, 145, 115], outline=(25, 130, 75), width=3)
+fig_buf = io.BytesIO()
+fig_img.save(fig_buf, format="PNG")
+fig_reader = ImageReader(io.BytesIO(fig_buf.getvalue()))
+
+c = Canvas(str(pdf_path), pagesize=(595, 842))
+for p_idx in range(15):
+    if p_idx == 0:
+        c.setLineWidth(1.5)
+        c.line(100, 520, 280, 520)
+        c.line(100, 520, 280, 640)
+        c.line(280, 520, 280, 640)
+        c.rect(175, 575, 36, 24, stroke=1, fill=0)
+        c.setFont("Helvetica", 10)
+        c.drawString(120, 495, "Fig 1.1 Inclined plane force diagram")
+    elif p_idx == 1:
+        c.drawImage(fig_reader, 120, 480, width=220, height=160)
+        c.setFont("Helvetica", 10)
+        c.drawString(135, 455, "Fig 1.2 Velocity-time curve")
+    else:
+        c.setFont("Helvetica", 10)
+        c.drawString(72, 700, f"Physics lecture notes page {p_idx + 1}")
+    c.showPage()
+c.save()
+
+manifest = store.ingest(pdf_path)
 catalog.upsert_material(
-    content_id="a1b2c3d4e5f60002",
+    content_id=manifest.material_id,
     material_id=mid,
-    filename="golden_physics.txt",
+    filename="golden_physics.pdf",
     title="高中物理必修与选择性必修核心讲义",
     source_kind=SourceKind.FILE,
+    render_mode="pdf",
+    mime="application/pdf",
     status="ready",
 )
-store = ReadingStore(catalog.root)
-store.ingest_units(
-    mid,
-    filename="golden_physics.txt",
-    units=[f"第 {i} 页物理讲义内容" for i in range(1, 15)],
-)
+
+# Seed SQLite FSRS telemetry so mastered (p.12) & critical (p.15) branches hydrate cleanly
+db_path = Path(get_sqlite_session_store().db_path)
+now = time.time()
+with sqlite3.connect(db_path) as conn:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS practice_distractor_misconceptions (
+            owner_id INTEGER,
+            tag TEXT,
+            cleared_at REAL
+        );
+        """
+    )
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO notebook_entries (
+            id, origin_type, origin_ref, question_id, material_id, section_id,
+            knowledge_point_id, question, question_type, created_at, updated_at
+        ) VALUES (1, 'reading', 'ref1', 'q1', ?, 'p.12', '匀速直线运动', 'Q1', 'short_answer', ?, ?)
+        """,
+        (mid, now, now),
+    )
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO practice_review_state (entry_id, stability, last_review_at, first_wrong_at, due_at, lapses, is_mistake)
+        VALUES (1, 120.0, ?, ?, ?, 0, 0)
+        """,
+        (now - 60, now - 60, now + 864000),
+    )
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO notebook_entries (
+            id, origin_type, origin_ref, question_id, material_id, section_id,
+            knowledge_point_id, question, question_type, created_at, updated_at
+        ) VALUES (2, 'reading', 'ref2', 'q2', ?, 'p.15', '匀变速直线运动', 'Q2', 'short_answer', ?, ?)
+        """,
+        (mid, now, now),
+    )
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO practice_review_state (entry_id, stability, last_review_at, first_wrong_at, due_at, lapses, is_mistake)
+        VALUES (2, 1.2, ?, ?, ?, 2, 1)
+        """,
+        (now - 5 * 86400, now - 5 * 86400, now - 3600),
+    )
+    conn.execute(
+        "INSERT INTO practice_distractor_misconceptions (owner_id, tag, cleared_at) VALUES (2, '刹车时间未判零', NULL)",
+    )
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO notebook_entries (
+            id, origin_type, origin_ref, question_id, material_id, section_id,
+            knowledge_point_id, question, question_type, created_at, updated_at
+        ) VALUES (3, 'reading', 'ref3', 'q3', ?, 'p.104', '伏安法', 'Q3', 'short_answer', ?, ?)
+        """,
+        (mid, now, now),
+    )
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO practice_review_state (entry_id, stability, last_review_at, first_wrong_at, due_at, lapses, is_mistake)
+        VALUES (3, 3.0, ?, ?, ?, 0, 0)
+        """,
+        (now - 10 * 86400, now - 10 * 86400, now - 60),
+    )
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO notebook_entries (
+            id, origin_type, origin_ref, question_id, material_id, section_id,
+            knowledge_point_id, question, question_type, created_at, updated_at
+        ) VALUES (4, 'reading', 'ref4', 'q4', ?, 'p.108', '供电', 'Q4', 'short_answer', ?, ?)
+        """,
+        (mid, now, now),
+    )
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO practice_review_state (entry_id, stability, last_review_at, first_wrong_at, due_at, lapses, is_mistake)
+        VALUES (4, 120.0, ?, ?, ?, 0, 0)
+        """,
+        (now - 60, now - 60, now + 864000),
+    )
+    conn.commit()
+
 fixture["sources"][0]["materialId"] = mid
+for page in fixture.get("pages", []):
+    for node in page.get("nodes", []):
+        for anchor in node.get("sourceAnchors") or []:
+            anchor["materialId"] = mid
+        if node.get("id") == "ks_mot_c_proj":
+            node["figureCrop"] = {
+                "track": "zero_vlm",
+                "materialId": mid,
+                "locator": 1,
+                "bboxNorm": [0.16, 0.23, 0.48, 0.39],
+                "caption": "Fig 1.1 Inclined plane force diagram",
+                "figureLabel": "Fig 1.1",
+                "placement": "right_rail",
+                "confidence": 0.60,
+                "candidateAlternatives": [
+                    {
+                        "locator": 1,
+                        "bboxNorm": [0.16, 0.23, 0.48, 0.39],
+                        "caption": "Fig 1.1 Inclined plane force diagram",
+                        "score": 0.60,
+                    },
+                    {
+                        "locator": 2,
+                        "bboxNorm": [0.19, 0.23, 0.58, 0.44],
+                        "caption": "Fig 1.2 Velocity-time curve",
+                        "score": 0.72,
+                    },
+                ],
+            }
+
 save_deck(store, mid, fixture, workspace_id="default", status="ready", scope_hash="golden")
 
 # Bypass ACL checks cleanly for the standalone test harness material
@@ -113,21 +264,39 @@ app.include_router(ks_router, prefix="/api/reading")
 def health():
     return {"ok": True}
 
+@app.post("/api/reading/__test/reset-overrides")
+def reset_overrides():
+    ddir = _deck_dir(store, mid, fixture["deckId"])
+    ov_path = ddir / "user_overrides.json"
+    ov_path.write_text(json.dumps({"version": 1, "nodes": {}, "detachedOverrides": []}), encoding="utf-8")
+    snap_dir = ddir / "snapshots"
+    if snap_dir.is_dir():
+        shutil.rmtree(snap_dir, ignore_errors=True)
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    return {"ok": True}
+
+@app.get("/api/reading/materials/{material_id}/units/{locator}/render")
+def render_unit(material_id: str, locator: int, dpi: int = 150):
+    png = render_studio_region_png(mid, locator, dpi=float(dpi), store=store)
+    if not png:
+        raise HTTPException(status_code=404, detail="render unavailable")
+    return Response(content=png, media_type="image/png")
+
 @app.get("/api/reading/materials")
 def list_materials():
     return [{
         "material_id": mid,
-        "filename": "golden_physics.txt",
+        "filename": "golden_physics.pdf",
         "unit": "page",
-        "unit_count": 14,
-        "mime": "text/plain",
+        "unit_count": 15,
+        "mime": "application/pdf",
         "title": "高中物理必修与选择性必修核心讲义",
-        "byte_size": 1024,
+        "byte_size": pdf_path.stat().st_size,
         "char_count": 200,
         "created_at": 1700000000.0,
-        "has_raw_view": False,
-        "render_mode": "text",
-        "extractor": "plain_text",
+        "has_raw_view": True,
+        "render_mode": "pdf",
+        "extractor": "pdfium",
         "annotation_count": 0,
         "revision": 1,
     }]
@@ -584,9 +753,43 @@ print(json.dumps({
   return parsed;
 }
 
+function postEmpty(url) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(url, { method: "POST" }, (res) => {
+      res.resume();
+      if ((res.statusCode || 0) >= 200 && (res.statusCode || 0) < 300) resolve();
+      else reject(new Error(`POST ${url} failed with ${res.statusCode}`));
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+async function openWorkbenchSheet(page, baseUrl) {
+  await page.goto(`${baseUrl}/learning/outcomes`, { waitUntil: "networkidle" });
+  await page.getByTestId("outcomes-spatial-board-btn").click();
+  await page.getByTestId("outcomes-open-concept-map-btn").click();
+  await page.getByTestId("concept-map-view-sheet").click();
+  await page.getByTestId("knowledge-sheet-workbench").waitFor({ state: "visible" });
+  await page.getByTestId("ks-archetype-brace-taxonomy").waitFor({ state: "visible" });
+  await page.waitForTimeout(300);
+}
+
+async function waitForImgLoaded(locator, label) {
+  await locator.waitFor({ state: "visible" });
+  await locator.scrollIntoViewIfNeeded();
+  const handle = await locator.elementHandle();
+  assert(handle, `[${label}] Image element missing`);
+  await locator.page().waitForFunction(
+    (img) => Boolean(img && img.complete && img.naturalWidth > 0),
+    handle,
+    { timeout: 10000 },
+  );
+}
+
 async function main() {
   const tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "ks-e2e-home-"));
-  const customPdfDir = process.env.KS_PDF_OUT_DIR;
+  const customPdfDir = process.env.KS_VERIFY_PDF_DIR || process.env.KS_PDF_OUT_DIR;
   const pdfDir = customPdfDir
     ? (fs.mkdirSync(customPdfDir, { recursive: true }), customPdfDir)
     : fs.mkdtempSync(path.join(os.tmpdir(), "ks-e2e-pdfs-"));
@@ -612,6 +815,7 @@ async function main() {
       { width: 1440, height: 900 },
       { width: 960, height: 720 },
     ]) {
+      await postEmpty(`http://127.0.0.1:${pyPort}/api/reading/__test/reset-overrides`);
       const context = await browser.newContext({ viewport: vp });
       await context.routeWebSocket("**/ws*", (socket) => socket.close());
       await context.addInitScript(() => {
@@ -632,13 +836,7 @@ async function main() {
       });
       page.on("pageerror", (err) => pageErrors.push(String(err)));
 
-      await page.goto(`${baseUrl}/learning/outcomes`, { waitUntil: "networkidle" });
-      await page.getByTestId("outcomes-spatial-board-btn").click();
-      await page.getByTestId("outcomes-open-concept-map-btn").click();
-      await page.getByTestId("concept-map-view-sheet").click();
-      await page.getByTestId("knowledge-sheet-workbench").waitFor({ state: "visible" });
-      await page.getByTestId("ks-archetype-brace-taxonomy").waitFor({ state: "visible" });
-      await page.waitForTimeout(300);
+      await openWorkbenchSheet(page, baseUrl);
 
       // Page 1: BraceTaxonomy
       const r1 = await auditRenderedSheetPage(
@@ -682,6 +880,138 @@ async function main() {
       assert.equal(await page.locator(".ks-cloze-target.is-revealed").count(), 0);
       await page.getByTestId("ks-cloze-select").selectOption("none");
 
+      // Wave 2: Medium-confidence figure candidate attach + /figure-crop PNG load + reload persistence
+      const figPicker = page.getByTestId("ks-fig-picker-ks_mot_c_proj");
+      await figPicker.waitFor({ state: "visible" });
+      assert.equal(await figPicker.getAttribute("data-fig-tier"), "medium");
+      await page.getByTestId("ks-fig-candidates-btn-ks_mot_c_proj").click();
+      const figStrip = page.getByTestId("ks-fig-strip-ks_mot_c_proj");
+      await figStrip.waitFor({ state: "visible" });
+      await waitForImgLoaded(
+        figStrip.locator("img").first(),
+        `FigureStripThumb-${vp.width}x${vp.height}`,
+      );
+      const candCount = await figStrip.getByTestId("ks-fig-cand-ks_mot_c_proj").count();
+      assert(candCount >= 2, `Expected >= 2 candidate thumbnails, got ${candCount}`);
+      await Promise.all([
+        page.waitForResponse(
+          (res) => res.url().includes("/knowledge-sheets/deck_golden_h_phys_v1/overrides") && res.status() === 200,
+        ),
+        figStrip.getByTestId("ks-fig-cand-ks_mot_c_proj").nth(1).click(),
+      ]);
+      assert.equal(await figPicker.getAttribute("data-fig-tier"), "high");
+      await waitForImgLoaded(
+        figPicker.getByTestId("ks-figure-crop-img"),
+        `AttachedFigureCrop-${vp.width}x${vp.height}`,
+      );
+
+      // Reload & verify figureOverride persisted from backend
+      await openWorkbenchSheet(page, baseUrl);
+      assert.equal(await page.getByTestId("ks-fig-picker-ks_mot_c_proj").getAttribute("data-fig-tier"), "high");
+      await waitForImgLoaded(
+        page.getByTestId("ks-fig-picker-ks_mot_c_proj").getByTestId("ks-figure-crop-img"),
+        `PersistedFigureCrop-${vp.width}x${vp.height}`,
+      );
+
+      // Wave 2: Inline double-click edit + Undo/Redo + reload persistence + Snapshot rollback
+      const projTitle = page.getByTestId("ks-edit-title-ks_mot_c_proj");
+      await projTitle.scrollIntoViewIfNeeded();
+      await projTitle.dblclick();
+      const titleInput = page.getByTestId("ks-edit-title-ks_mot_c_proj-input");
+      await titleInput.waitFor({ state: "visible" });
+      await titleInput.fill("匀变速曲线运动（精修版）");
+      await Promise.all([
+        page.waitForResponse(
+          (res) => res.url().includes("/knowledge-sheets/deck_golden_h_phys_v1/overrides") && res.status() === 200,
+        ),
+        titleInput.press("Enter"),
+      ]);
+      assert.equal((await projTitle.innerText()).trim(), "匀变速曲线运动（精修版）");
+
+      // Undo then Redo before reload
+      await Promise.all([
+        page.waitForResponse(
+          (res) => res.url().includes("/knowledge-sheets/deck_golden_h_phys_v1/overrides") && res.status() === 200,
+        ),
+        page.getByTestId("ks-undo-btn").click(),
+      ]);
+      assert.equal((await projTitle.innerText()).trim(), "匀变速曲线运动");
+      await Promise.all([
+        page.waitForResponse(
+          (res) => res.url().includes("/knowledge-sheets/deck_golden_h_phys_v1/overrides") && res.status() === 200,
+        ),
+        page.getByTestId("ks-redo-btn").click(),
+      ]);
+      assert.equal((await projTitle.innerText()).trim(), "匀变速曲线运动（精修版）");
+
+      // Reload & verify edited title persisted, then verify 10-slot Snapshot Rollback
+      await openWorkbenchSheet(page, baseUrl);
+      assert.equal(
+        (await page.getByTestId("ks-edit-title-ks_mot_c_proj").innerText()).trim(),
+        "匀变速曲线运动（精修版）",
+      );
+      const snapSelect = page.getByTestId("ks-snapshot-select");
+      await snapSelect.waitFor({ state: "visible" });
+      const inlineSnapVal = await snapSelect.evaluate((sel) => {
+        const opt = Array.from(sel.options).find((o) => o.text.includes("inline_edit"));
+        return opt ? opt.value : "";
+      });
+      assert(inlineSnapVal, "Expected an inline_edit snapshot option for rollback");
+      await Promise.all([
+        page.waitForResponse(
+          (res) => res.url().includes("/snapshots/rollback") && res.status() === 200,
+        ),
+        snapSelect.selectOption(inlineSnapVal),
+      ]);
+      await page.waitForFunction(
+        () => {
+          const el = document.querySelector('[data-testid="ks-edit-title-ks_mot_c_proj"]');
+          return el && el.textContent && el.textContent.trim() === "匀变速曲线运动";
+        },
+        null,
+        { timeout: 5000 },
+      );
+      assert.equal(
+        (await page.getByTestId("ks-edit-title-ks_mot_c_proj").innerText()).trim(),
+        "匀变速曲线运动",
+      );
+      assert.equal(
+        await page.getByTestId("ks-fig-picker-ks_mot_c_proj").getAttribute("data-fig-tier"),
+        "high",
+      );
+
+      // Wave 2: Exam Cram Lens + Cloze combined state
+      await page.getByTestId("ks-cram-toggle-btn").click();
+      assert.equal(
+        await page.locator('[data-testid="knowledge-sheet-workbench"] .ks-sheet-stage').getAttribute("data-cram-active"),
+        "true",
+      );
+      const masteredPill = page.getByTestId("ks-cram-pill-ks_mot_c_unif");
+      await masteredPill.waitFor({ state: "visible" });
+      assert.equal(await masteredPill.getAttribute("data-cram-collapsed"), "true");
+      await page
+        .locator('[data-node-id="ks_mot_c_accel"][data-cram-critical="true"]')
+        .waitFor({ state: "visible" });
+
+      // Expand mastered branch then re-collapse it
+      await masteredPill.click();
+      assert.equal(await page.getByTestId("ks-cram-pill-ks_mot_c_unif").count(), 0);
+      await page.getByTestId("ks-cram-collapse-ks_mot_c_unif").click();
+      await masteredPill.waitFor({ state: "visible" });
+
+      // Enable Cloze formulas simultaneously with Cram Lens active
+      await page.getByTestId("ks-cloze-select").selectOption("formulas");
+      await page.waitForTimeout(150);
+      assert((await page.locator(".ks-cloze-target.is-masked").count()) > 0, "Expected masked cloze formulas under Cram+Cloze");
+      assert((await page.locator('[data-cram-collapsed="true"]').count()) >= 1, "Expected collapsed mastered pill under Cram+Cloze");
+      await auditRenderedSheetPage(
+        page,
+        '[data-testid="knowledge-sheet-workbench"] .ks-sheet-stage',
+        `Workbench-${vp.width}x${vp.height}-CramCloze`,
+      );
+      await page.getByTestId("ks-cloze-select").selectOption("none");
+      await page.getByTestId("ks-cram-toggle-btn").click();
+
       // Page 2: AxiomDerivation
       await page.getByTestId("ks-page-tab-pg_newton").click();
       await page.getByTestId("ks-archetype-axiom-derivation").waitFor({ state: "visible" });
@@ -719,8 +1049,9 @@ async function main() {
     }
 
     // =========================================================================
-    // Part B: Zero-Chrome /sheet-print/[deckId] + Real Single & Multi-Page A4 Vector PDF
+    // Part B: Zero-Chrome /sheet-print/[deckId] + Real Single, Multi-Page & Cram+Cloze A4 Vector PDF
     // =========================================================================
+    await postEmpty(`http://127.0.0.1:${pyPort}/api/reading/__test/reset-overrides`);
     for (const vp of [
       { width: 1440, height: 900 },
       { width: 960, height: 720 },
@@ -802,6 +1133,45 @@ async function main() {
         console.log(`PASS Single-page A4 Vector PDF verified (${singleBuf.length} bytes)`);
       }
 
+      // Wave 2: Cram + Cloze combined PrintRoute audit & A4 Vector PDF Export
+      await page.goto(
+        `${baseUrl}/sheet-print/deck_golden_h_phys_v1?materialId=rm_a1b2c3d4e5f6&paper=A4&landscape=1&zoom=L3&cram=1&cloze=formulas`,
+        { waitUntil: "networkidle" },
+      );
+      await page.waitForFunction(() => window.__LUCERN_SHEET_PRINT_READY__ === true, null, {
+        timeout: 20000,
+      });
+      assert.equal(await page.locator(".ks-page-frame").count(), 3, "Expected 3 print page frames in Cram+Cloze mode");
+      const cramMotionFrame = page.locator('.ks-page-frame[data-page-id="pg_motion"]');
+      assert((await cramMotionFrame.locator('[data-cram-collapsed="true"]').count()) >= 1, "Expected collapsed mastered pill on print route");
+      assert((await cramMotionFrame.locator('[data-cram-critical="true"]').count()) >= 1, "Expected highlighted critical branch on print route");
+      assert((await cramMotionFrame.locator(".ks-cloze-target.is-masked").count()) >= 1, "Expected masked cloze formula targets on print route");
+      for (const pageId of ["pg_motion", "pg_newton", "pg_matrix"]) {
+        const frame = page.locator(`.ks-page-frame[data-page-id="${pageId}"]`);
+        const zoomAttr = Number(await frame.getAttribute("data-print-zoom"));
+        assert(
+          zoomAttr >= 0.65 && zoomAttr <= 0.79,
+          `[${vp.width}x${vp.height}] Cram+Cloze Page ${pageId} --ks-print-zoom=${zoomAttr} out of [0.65, 0.79]`,
+        );
+        await auditRenderedSheetPage(
+          page,
+          `.ks-page-frame[data-page-id="${pageId}"]`,
+          `PrintRoute-CramCloze-${vp.width}x${vp.height}-${pageId}`,
+        );
+      }
+
+      if (vp.width === 1440) {
+        const cramPdfPath = path.join(pdfDir, "golden_cram_cloze_a4.pdf");
+        const cramBuf = await page.pdf({
+          path: cramPdfPath,
+          preferCSSPageSize: true,
+          printBackground: true,
+        });
+        assert(cramBuf.subarray(0, 5).toString("ascii") === "%PDF-", "Cram+Cloze PDF missing %PDF- header");
+        inspectPdfWithPython(cramPdfPath, 3, ["运动的性质分类", "牛顿", "伏安法"]);
+        console.log(`PASS Cram+Cloze A4 Vector PDF verified (${cramBuf.length} bytes)`);
+      }
+
       assert.deepStrictEqual(consoleErrors, [], `PrintRoute console errors: ${consoleErrors.join(" | ")}`);
       assert.deepStrictEqual(pageErrors, [], `PrintRoute page errors: ${pageErrors.join(" | ")}`);
       await context.close();
@@ -810,11 +1180,25 @@ async function main() {
     console.log("ALL KNOWLEDGE SHEET E2E CHECKS PASSED");
   } finally {
     if (browser) await browser.close().catch(() => {});
-    if (nextProc && !nextProc.killed) nextProc.kill();
-    if (pyProc && !pyProc.killed) pyProc.kill();
-    fs.rmSync(tempHome, { recursive: true, force: true });
+    const waitExit = (proc) =>
+      new Promise((resolve) => {
+        if (!proc || proc.exitCode !== null) return resolve();
+        proc.once("exit", () => resolve());
+        proc.kill();
+        setTimeout(() => resolve(), 2000);
+      });
+    await Promise.all([waitExit(nextProc), waitExit(pyProc)]);
+    try {
+      fs.rmSync(tempHome, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 });
+    } catch {
+      // ignore Windows SQLite handle release race
+    }
     if (!customPdfDir) {
-      fs.rmSync(pdfDir, { recursive: true, force: true });
+      try {
+        fs.rmSync(pdfDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 });
+      } catch {
+        // ignore
+      }
     }
   }
 }

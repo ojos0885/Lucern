@@ -2188,9 +2188,6 @@ async def extract_knowledge_sheet_deck(
             _finalize_archetype_page_fields(page_dict, stage0=stage0)
             assembled_pages.append(page_dict)
 
-            if enable_figures and not partial_aborted:
-                await _emit("figure_candidates", {"page_id": p_id, "attachments": []})
-
         if partial_aborted:
             break
 
@@ -2258,6 +2255,26 @@ async def extract_knowledge_sheet_deck(
     )
     deck["pages"] = final_pages
     deck["atlasOverviewPageId"] = overview_id
+
+    if enable_figures and stage0.is_pdf and not partial_aborted:
+        try:
+            from deeptutor.reading.figure_locator import attach_figures_to_deck
+            from deeptutor.reading.knowledge_sheet import _deck_dir
+
+            async def _emit_fig_page(pid: str, attachments: list[dict[str, Any]]) -> None:
+                await _emit("figure_candidates", {"page_id": pid, "attachments": attachments})
+
+            await attach_figures_to_deck(
+                store,
+                mid,
+                deck,
+                deck_dir=_deck_dir(store, mid, deck_id),
+                enable_vlm=True,
+                on_page_candidates=_emit_fig_page,
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Figure locator failed for %s (%s): %s", mid, deck_id, exc)
+
     deck["verificationSummary"] = {
         **katex_summary,
         **prov_summary,

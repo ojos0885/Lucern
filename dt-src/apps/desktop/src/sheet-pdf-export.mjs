@@ -5,6 +5,7 @@ import path from 'node:path';
 const ID_RE = /^[A-Za-z0-9_-]{4,64}$/;
 const WORKSPACE_ID_RE = /^[A-Za-z0-9_-]{0,128}$/;
 const PAGE_ID_RE = /^[A-Za-z0-9_-]{1,48}$/;
+const EXPANDED_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const ALLOWED_PAGE_SIZES = new Set(['A4', 'A3']);
 const ALLOWED_ZOOM_LEVELS = new Set(['L1', 'L2', 'L3']);
 const ALLOWED_CLOZE_MODES = new Set(['none', 'formulas', 'redlines', 'all']);
@@ -18,6 +19,8 @@ const ALLOWED_OPTION_KEYS = new Set([
   'landscape',
   'zoomLevel',
   'clozeMode',
+  'cram',
+  'expandedIds',
   'suggestedFilename',
 ]);
 const WINDOWS_RESERVED_NAME_RE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
@@ -120,6 +123,24 @@ export function validateSheetPdfOptions(options, contentOrigin) {
     throw new Error('Invalid clozeMode: expected none, formulas, redlines, or all.');
   }
 
+  const cram = options.cram === undefined ? false : options.cram;
+  if (typeof cram !== 'boolean') {
+    throw new Error('Invalid cram: expected a boolean.');
+  }
+
+  let expandedIds = [];
+  if (options.expandedIds !== undefined) {
+    if (!Array.isArray(options.expandedIds) || options.expandedIds.length > 64) {
+      throw new Error('Invalid expandedIds: expected an array with at most 64 items.');
+    }
+    for (const expandedId of options.expandedIds) {
+      if (typeof expandedId !== 'string' || !EXPANDED_ID_RE.test(expandedId)) {
+        throw new Error('Invalid expandedId entry in expandedIds.');
+      }
+    }
+    expandedIds = [...options.expandedIds];
+  }
+
   const suggestedFilename = sanitizeSuggestedFilename(options.suggestedFilename);
 
   const targetUrl =
@@ -130,7 +151,9 @@ export function validateSheetPdfOptions(options, contentOrigin) {
     `&paper=${pageSize}` +
     `&landscape=${landscape ? '1' : '0'}` +
     `&dt_workspace=${encodeURIComponent(workspaceId)}` +
-    (pageIds.length > 0 ? `&pages=${encodeURIComponent(pageIds.join(','))}` : '');
+    (pageIds.length > 0 ? `&pages=${encodeURIComponent(pageIds.join(','))}` : '') +
+    (cram ? '&cram=1' : '') +
+    (expandedIds.length > 0 ? `&expanded=${encodeURIComponent(expandedIds.join(','))}` : '');
 
   return {
     deckId: options.deckId,
@@ -141,6 +164,8 @@ export function validateSheetPdfOptions(options, contentOrigin) {
     landscape,
     zoomLevel,
     clozeMode,
+    cram,
+    expandedIds,
     suggestedFilename,
     targetUrl,
   };

@@ -159,6 +159,23 @@ test('Gate 2: validateSheetPdfOptions enforces strict whitelist and constructs s
   assert.throws(() => validateSheetPdfOptions({ deckId: 'deck_1234', materialId: 'rm_123456', pageIds: Array.from({ length: 25 }, (_, i) => `p${i}`) }, ORIGIN), /pageIds/);
   assert.throws(() => validateSheetPdfOptions({ deckId: 'deck_1234', materialId: 'rm_123456', pageIds: ['bad/page'] }, ORIGIN), /pageId/);
   assert.throws(() => validateSheetPdfOptions({ deckId: 'deck_1234', materialId: 'rm_123456', suggestedFilename: 123 }, ORIGIN), /suggestedFilename/);
+  assert.throws(() => validateSheetPdfOptions({ deckId: 'deck_1234', materialId: 'rm_123456', cram: 'yes' }, ORIGIN), /cram/);
+  assert.throws(() => validateSheetPdfOptions({ deckId: 'deck_1234', materialId: 'rm_123456', expandedIds: 'node_1' }, ORIGIN), /expandedIds/);
+  assert.throws(() => validateSheetPdfOptions({ deckId: 'deck_1234', materialId: 'rm_123456', expandedIds: Array.from({ length: 65 }, (_, i) => `n_${i}`) }, ORIGIN), /expandedIds/);
+  assert.throws(() => validateSheetPdfOptions({ deckId: 'deck_1234', materialId: 'rm_123456', expandedIds: ['bad/id'] }, ORIGIN), /expandedId/);
+
+  const cramExport = validateSheetPdfOptions(
+    {
+      deckId: 'deck_1234',
+      materialId: 'rm_123456',
+      cram: true,
+      expandedIds: ['ks_mot_c_1', 'ks_mot_c_2'],
+    },
+    ORIGIN,
+  );
+  assert.equal(cramExport.cram, true);
+  assert.deepEqual(cramExport.expandedIds, ['ks_mot_c_1', 'ks_mot_c_2']);
+  assert.match(cramExport.targetUrl, /&cram=1&expanded=ks_mot_c_1%2Cks_mot_c_2$/);
 });
 
 test('Gate 1: rejects untrusted sender, subframe, or foreign origin before creating window or showing dialog', async () => {

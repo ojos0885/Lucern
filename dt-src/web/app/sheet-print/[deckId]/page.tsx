@@ -76,6 +76,18 @@ function SheetPrintContent() {
   const clozeMode = parseCloze(searchParams.get("cloze"));
   const paper: "A4" | "A3" = searchParams.get("paper") === "A3" ? "A3" : "A4";
   const landscape = searchParams.get("landscape") !== "0";
+  const cramActive = searchParams.get("cram") === "1";
+  const expandedParam = searchParams.get("expanded") || "";
+
+  const expandedMasteredIds = useMemo(() => {
+    if (!expandedParam.trim()) return new Set<string>();
+    return new Set(
+      expandedParam
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    );
+  }, [expandedParam]);
 
   const budget = useMemo(
     () => resolvePaperBudget(paper, landscape),
@@ -180,6 +192,35 @@ function SheetPrintContent() {
       );
       if (cancelled) return;
 
+      // Wait for all cropped figure images to settle before final brace & zoom measurement
+      const pendingImgs: Promise<void>[] = [];
+      for (const page of filteredPages) {
+        const frame = frameRefs.current.get(page.pageId);
+        if (!frame) continue;
+        for (const img of Array.from(frame.querySelectorAll<HTMLImageElement>("img"))) {
+          if (img.complete) continue;
+          pendingImgs.push(
+            new Promise<void>((resolve) => {
+              let settled = false;
+              const done = () => {
+                if (settled) return;
+                settled = true;
+                img.removeEventListener("load", done);
+                img.removeEventListener("error", done);
+                resolve();
+              };
+              img.addEventListener("load", done, { once: true });
+              img.addEventListener("error", done, { once: true });
+              window.setTimeout(done, 4000);
+            }),
+          );
+        }
+      }
+      if (pendingImgs.length > 0) {
+        await Promise.all(pendingImgs);
+        if (cancelled) return;
+      }
+
       const nextZooms: Record<string, number> = {};
       let hasLowZoom = false;
 
@@ -218,7 +259,7 @@ function SheetPrintContent() {
     return () => {
       cancelled = true;
     };
-  }, [loading, deck, filteredPages, budget, zoomLevel, clozeMode]);
+  }, [loading, deck, filteredPages, budget, zoomLevel, clozeMode, cramActive, expandedMasteredIds]);
 
   const emptyClozeSet = useMemo(() => new Set<string>(), []);
   const noopToggle = useCallback(() => {}, []);
@@ -302,6 +343,9 @@ function SheetPrintContent() {
                     clozeMode={clozeMode}
                     revealedClozeIds={emptyClozeSet}
                     onToggleCloze={noopToggle}
+                    materialId={materialId || deck.sources?.[0]?.materialId}
+                    cramActive={cramActive}
+                    expandedMasteredIds={expandedMasteredIds}
                     isPrintMode
                   />
                 </div>

@@ -1,12 +1,22 @@
 "use client";
 
-import type { KeyboardEvent, ReactNode } from "react";
-import { AlertTriangle } from "lucide-react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  AlertTriangle,
+  Check,
+  ChevronRight,
+  GitBranchPlus,
+  Pin,
+  Sparkles,
+  StickyNote,
+  X,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Tooltip } from "@/shared/ui/Tooltip";
 import { BraceSlot } from "./ElasticBrace";
 import { InlineMathFormula, PureTexFormula } from "./InlineMathFormula";
 import { FigureCropRenderer } from "./Schematics";
+import type { ProtectedAiSuggestion } from "./useSheetOverrides";
 import type {
   ClozeMode,
   FigureCropRef,
@@ -15,16 +25,33 @@ import type {
   FsrsHydratedMetrics,
   HeatTier,
   MicroExampleBlock,
+  NodePatch,
   RedlineBlock,
+  SheetNode,
   SmallMultiplesSlots,
   SourceAnchor,
+  UserOverridesLayer,
 } from "./types";
 
 export interface SheetInteractionContext {
+  materialId?: string;
+  isPrintMode?: boolean;
   clozeMode: ClozeMode;
   revealedClozeIds: ReadonlySet<string>;
   onToggleCloze: (id: string) => void;
   onJumpToLocator?: (locator: number) => void;
+  userOverrides?: UserOverridesLayer;
+  cramActive?: boolean;
+  expandedMasteredIds?: ReadonlySet<string>;
+  onToggleMasteredNode?: (nodeId: string) => void;
+  onInlineEdit?: (nodeId: string, patch: Partial<NodePatch>) => void;
+  onOpenBranchExpand?: (pageId: string, node: SheetNode) => void;
+  onSelectFigure?: (nodeId: string, fig: FigureCropRef) => void;
+  onOpenManualCrop?: (nodeId: string, locator: number) => void;
+  onPinMistake?: (nodeId: string, pinnedIds: number[]) => void;
+  protectedSuggestions?: Record<string, ProtectedAiSuggestion>;
+  onAdoptAiSuggestion?: (nodeId: string) => void;
+  onDismissAiSuggestion?: (nodeId: string) => void;
 }
 
 export function isClozeKindActive(
@@ -329,30 +356,42 @@ export function RedlinePill({
           <span>{label}</span>
         </span>
         <span>
-          <ClozeTarget
-            id={`${nodeId}_redline`}
-            kind="redline"
-            clozeMode={ctx.clozeMode}
-            clozeable={redline.clozeable}
-            revealedIds={ctx.revealedClozeIds}
-            onToggle={ctx.onToggleCloze}
-            hintText={t("knowledgeSheet.clozeHintRedline", {
-              defaultValue: "点击回忆前提红线",
+          <InlineEditableText
+            value={redline.text}
+            editable={Boolean(ctx.onInlineEdit)}
+            testId={`ks-edit-redline-${nodeId}`}
+            ariaLabel={t("knowledgeSheet.editRedlineAria", {
+              defaultValue: "双击编辑前提红线",
             })}
-            printHintText={t("knowledgeSheet.clozePrintRedline", {
-              defaultValue: "填空 · 前提红线",
-            })}
+            onCommit={(nextVal) =>
+              ctx.onInlineEdit?.(nodeId, { redlineOverride: nextVal })
+            }
           >
-            <>
-              <InlineMathFormula text={redline.text} />
-              {redline.latex ? (
-                <>
-                  {" "}
-                  <PureTexFormula latex={redline.latex} />
-                </>
-              ) : null}
-            </>
-          </ClozeTarget>
+            <ClozeTarget
+              id={`${nodeId}_redline`}
+              kind="redline"
+              clozeMode={ctx.clozeMode}
+              clozeable={redline.clozeable}
+              revealedIds={ctx.revealedClozeIds}
+              onToggle={ctx.onToggleCloze}
+              hintText={t("knowledgeSheet.clozeHintRedline", {
+                defaultValue: "点击回忆前提红线",
+              })}
+              printHintText={t("knowledgeSheet.clozePrintRedline", {
+                defaultValue: "填空 · 前提红线",
+              })}
+            >
+              <>
+                <InlineMathFormula text={redline.text} />
+                {redline.latex ? (
+                  <>
+                    {" "}
+                    <PureTexFormula latex={redline.latex} />
+                  </>
+                ) : null}
+              </>
+            </ClozeTarget>
+          </InlineEditableText>
         </span>
       </div>
     </div>
@@ -452,9 +491,15 @@ export function SmallMultiplesRows({
 export function MicroExampleCard({
   example,
   figureCrop,
+  materialId,
+  eager = false,
+  figureSlot,
 }: {
   example: MicroExampleBlock;
   figureCrop?: FigureCropRef | null;
+  materialId?: string;
+  eager?: boolean;
+  figureSlot?: ReactNode;
 }) {
   const { t } = useTranslation();
 
@@ -481,12 +526,366 @@ export function MicroExampleCard({
           </div>
         ) : null}
       </div>
-      {figureCrop ? (
+      {figureSlot ? (
+        <div className="ks-micro-example-fig">{figureSlot}</div>
+      ) : figureCrop ? (
         <div className="ks-micro-example-fig">
-          <FigureCropRenderer figureCrop={figureCrop} compact />
+          <FigureCropRenderer
+            figureCrop={figureCrop}
+            materialId={materialId}
+            compact
+            eager={eager}
+          />
         </div>
       ) : null}
     </div>
+  );
+}
+
+export function InlineEditableText({
+  value,
+  editable,
+  onCommit,
+  children,
+  className,
+  ariaLabel,
+  testId,
+  allowEmpty = false,
+}: {
+  value: string;
+  editable: boolean;
+  onCommit: (nextValue: string) => void;
+  children: ReactNode;
+  className?: string;
+  ariaLabel: string;
+  testId?: string;
+  allowEmpty?: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+
+  if (!editable) {
+    return <>{children}</>;
+  }
+
+  if (editing) {
+    const commit = () => {
+      const trimmed = draft.trim();
+      setEditing(false);
+      if (!allowEmpty && !trimmed) return;
+      if (trimmed !== value.trim()) {
+        onCommit(trimmed);
+      }
+    };
+    return (
+      <input
+        type="text"
+        className={`ks-inline-edit-input ${className ?? ""}`}
+        data-testid={testId ? `${testId}-input` : undefined}
+        aria-label={ariaLabel}
+        value={draft}
+        autoFocus
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.stopPropagation();
+            commit();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            setDraft(value);
+            setEditing(false);
+          }
+        }}
+      />
+    );
+  }
+
+  return (
+    <span
+      className={`ks-inline-editable ${className ?? ""}`}
+      data-testid={testId}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        setDraft(value);
+        setEditing(true);
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function NodeCoCreationActions({
+  pageId,
+  node,
+  ctx,
+}: {
+  pageId: string;
+  node: SheetNode;
+  ctx: SheetInteractionContext;
+}) {
+  const { t } = useTranslation();
+  if (node.tier === "root") return null;
+
+  const isCritical = node.fsrsMetrics?.heatTier === "critical";
+  const pinnedIds = node.pinnedMistakeIds ?? [];
+  const hasPinned = pinnedIds.length > 0;
+  const showPin = Boolean(ctx.onPinMistake && (isCritical || hasPinned || ctx.cramActive));
+
+  if (!ctx.onOpenBranchExpand && !showPin) return null;
+
+  return (
+    <span className="ks-node-actions">
+      {ctx.onOpenBranchExpand ? (
+        <Tooltip
+          label={t("knowledgeSheet.expandBranchAction", {
+            defaultValue: "只扩写这一支",
+          })}
+        >
+          <button
+            type="button"
+            className="ks-node-action-btn"
+            data-testid={`ks-expand-trigger-${node.id}`}
+            aria-label={t("knowledgeSheet.expandBranchAction", {
+              defaultValue: "只扩写这一支",
+            })}
+            onClick={(e) => {
+              e.stopPropagation();
+              ctx.onOpenBranchExpand?.(pageId, node);
+            }}
+          >
+            <GitBranchPlus size={11} aria-hidden="true" />
+          </button>
+        </Tooltip>
+      ) : null}
+      {showPin ? (
+        <Tooltip
+          label={
+            hasPinned
+              ? t("knowledgeSheet.unpinMistakeAction", { defaultValue: "取消钉入错题" })
+              : t("knowledgeSheet.pinMistakeAction", { defaultValue: "钉入高危错题" })
+          }
+        >
+          <button
+            type="button"
+            className={`ks-node-action-btn ${hasPinned ? "is-pinned" : ""}`}
+            data-testid={`ks-pin-mistake-${node.id}`}
+            aria-pressed={hasPinned}
+            aria-label={
+              hasPinned
+                ? t("knowledgeSheet.unpinMistakeAction", { defaultValue: "取消钉入错题" })
+                : t("knowledgeSheet.pinMistakeAction", { defaultValue: "钉入高危错题" })
+            }
+            onClick={(e) => {
+              e.stopPropagation();
+              const nextIds = hasPinned
+                ? []
+                : [node.microExample?.fromMistakeEntryId ?? 1];
+              ctx.onPinMistake?.(node.id, nextIds);
+            }}
+          >
+            <Pin size={11} aria-hidden="true" />
+          </button>
+        </Tooltip>
+      ) : null}
+    </span>
+  );
+}
+
+export function NodeCustomNoteRow({
+  nodeId,
+  ctx,
+}: {
+  nodeId: string;
+  ctx: SheetInteractionContext;
+}) {
+  const { t } = useTranslation();
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState("");
+  const note = ctx.userOverrides?.nodes?.[nodeId]?.customNote ?? "";
+
+  if (!note && !ctx.onInlineEdit) return null;
+
+  if (adding) {
+    const commit = () => {
+      const trimmed = draft.trim();
+      setAdding(false);
+      ctx.onInlineEdit?.(nodeId, { customNote: trimmed || null });
+    };
+    return (
+      <div className="ks-custom-note-row" data-min-zoom="L2">
+        <StickyNote size={11} aria-hidden="true" />
+        <input
+          type="text"
+          className="ks-inline-edit-input"
+          data-testid={`ks-note-input-${nodeId}`}
+          aria-label={t("knowledgeSheet.customNoteAria", {
+            defaultValue: "编辑个人批注",
+          })}
+          value={draft}
+          autoFocus
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (e.key === "Enter") {
+              e.preventDefault();
+              commit();
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              setAdding(false);
+            }
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (note) {
+    return (
+      <div
+        className="ks-custom-note-row"
+        data-min-zoom="L2"
+        data-testid={`ks-custom-note-${nodeId}`}
+      >
+        <StickyNote size={11} aria-hidden="true" />
+        <InlineEditableText
+          value={note}
+          editable={Boolean(ctx.onInlineEdit)}
+          allowEmpty
+          testId={`ks-edit-note-${nodeId}`}
+          ariaLabel={t("knowledgeSheet.customNoteAria", {
+            defaultValue: "双击编辑个人批注",
+          })}
+          onCommit={(nextVal) =>
+            ctx.onInlineEdit?.(nodeId, { customNote: nextVal || null })
+          }
+        >
+          <span>{note}</span>
+        </InlineEditableText>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className="ks-add-note-btn"
+      data-min-zoom="L3"
+      data-testid={`ks-add-note-${nodeId}`}
+      onClick={() => {
+        setDraft("");
+        setAdding(true);
+      }}
+    >
+      <StickyNote size={10} aria-hidden="true" />
+      <span>{t("knowledgeSheet.addCustomNote", { defaultValue: "批注" })}</span>
+    </button>
+  );
+}
+
+export function ProtectedAiSuggestionPill({
+  nodeId,
+  ctx,
+}: {
+  nodeId: string;
+  ctx: SheetInteractionContext;
+}) {
+  const { t } = useTranslation();
+  const suggestion = ctx.protectedSuggestions?.[nodeId];
+  if (!suggestion) return null;
+
+  const previewParts: string[] = [];
+  if (suggestion.title) previewParts.push(suggestion.title);
+  if (suggestion.redlineText) previewParts.push(suggestion.redlineText);
+  if (suggestion.slots) {
+    for (const vals of Object.values(suggestion.slots)) {
+      if (Array.isArray(vals) && vals.length > 0) {
+        previewParts.push(vals[0]);
+        break;
+      }
+    }
+  }
+  const previewText = previewParts.join(" · ");
+  if (!previewText) return null;
+
+  return (
+    <div
+      className="ks-ai-suggestion-pill"
+      data-testid={`ks-ai-suggestion-${nodeId}`}
+      role="status"
+    >
+      <Sparkles size={11} aria-hidden="true" />
+      <span className="ks-ai-suggestion-text">
+        {t("knowledgeSheet.protectedAiSuggestion", {
+          defaultValue: "AI 已生成新建议（已保留你的编辑）",
+        })}
+        {": "}
+        <span className="ks-ai-suggestion-preview" data-testid={`ks-ai-suggestion-preview-${nodeId}`}>
+          {previewText.length > 80 ? `${previewText.slice(0, 79)}…` : previewText}
+        </span>
+      </span>
+      <button
+        type="button"
+        className="ks-mini-action"
+        data-testid={`ks-adopt-ai-${nodeId}`}
+        onClick={() => ctx.onAdoptAiSuggestion?.(nodeId)}
+      >
+        <Check size={10} aria-hidden="true" />
+        <span>{t("knowledgeSheet.adoptAiBtn", { defaultValue: "采纳" })}</span>
+      </button>
+      <Tooltip
+        label={t("knowledgeSheet.dismissAiTooltip", { defaultValue: "忽略" })}
+      >
+        <button
+          type="button"
+          className="ks-fig-icon-btn"
+          aria-label={t("knowledgeSheet.dismissAiTooltip", { defaultValue: "忽略" })}
+          onClick={() => ctx.onDismissAiSuggestion?.(nodeId)}
+        >
+          <X size={10} aria-hidden="true" />
+        </button>
+      </Tooltip>
+    </div>
+  );
+}
+
+export function CramCollapsedPill({
+  nodeId,
+  title,
+  metrics,
+  heatTier,
+  onExpand,
+}: {
+  nodeId: string;
+  title: string;
+  metrics?: FsrsHydratedMetrics;
+  heatTier?: HeatTier;
+  onExpand: (nodeId: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="ks-cram-collapsed-pill"
+      data-cram-collapsed="true"
+      data-node-id={nodeId}
+      data-testid={`ks-cram-pill-${nodeId}`}
+      onClick={() => onExpand(nodeId)}
+    >
+      <ChevronRight size={12} aria-hidden="true" />
+      <span className="ks-cram-pill-title">{title}</span>
+      <FsrsHeatChip metrics={metrics} heatTier={heatTier} />
+      <span className="ks-cram-pill-hint">
+        {t("knowledgeSheet.cramExpandHint", { defaultValue: "已稳固 · 点击展开" })}
+      </span>
+    </button>
   );
 }
 

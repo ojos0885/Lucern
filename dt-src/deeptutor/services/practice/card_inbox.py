@@ -48,6 +48,7 @@ SourceKind = Literal[
     "web_ai_bridge",
     "synergy",
     "goal_graded_planner",
+    "knowledge_sheet",
 ]
 MAX_OCCLUSION_IMAGE_CHARS = 1_500_000
 MAX_OCCLUSION_BOXES = 24

@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import copy
 from datetime import datetime, timezone
+from difflib import SequenceMatcher
+import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import shutil
 import time
-from typing import Any, Mapping, Sequence
+from typing import Any, Awaitable, Callable, Mapping, Sequence
+import uuid
 
 from deeptutor.reading.catalog_store import ReadingCatalogStore
 from deeptutor.reading.concept_map import (
@@ -18,12 +22,13 @@ from deeptutor.reading.concept_map import (
     _collect_page_learning_telemetry,
     _parse_exam_target,
 )
-from deeptutor.reading.models import MaterialNotFound, ReadingError
+from deeptutor.reading.models import MaterialNotFound, ReadingError, ReadingUpgradeConflict
 from deeptutor.reading.store import ReadingStore
 from deeptutor.services.file_io import atomic_write_text
 from deeptutor.services.workspace.context import current_workspace_id
 
 DECK_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
+SNAPSHOT_ID_RE = re.compile(r"^snap_(?:00[1-9]|010)$")
 SCHEMA_VERSION = "1.0.0"
 
 _DEFAULT_OVERRIDES: dict[str, Any] = {
@@ -31,6 +36,52 @@ _DEFAULT_OVERRIDES: dict[str, Any] = {
     "nodes": {},
     "detachedOverrides": [],
 }
+
+_VALID_NODE_PATCH_KEYS: frozenset[str] = frozenset(
+    {
+        "titleOverride",
+        "subtitleOverride",
+        "collapsed",
+        "hidden",
+        "orderIndex",
+        "editedSlots",
+        "redlineOverride",
+        "customNote",
+        "figureOverride",
+        "pinnedMistakeIds",
+        "migratedFrom",
+        "updatedAt",
+    }
+)
+_MEANINGFUL_PATCH_FIELDS: tuple[str, ...] = (
+    "titleOverride",
+    "subtitleOverride",
+    "collapsed",
+    "hidden",
+    "orderIndex",
+    "editedSlots",
+    "redlineOverride",
+    "customNote",
+    "figureOverride",
+    "pinnedMistakeIds",
+)
+
+
+class KnowledgeSheetConflict(ReadingUpgradeConflict):
+    """409 Optimistic Concurrency Control conflict when client_ai_rev != active_ai_rev."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        client_ai_rev: int,
+        current_ai_rev: int,
+        meta: Mapping[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.client_ai_rev = int(client_ai_rev)
+        self.current_ai_rev = int(current_ai_rev)
+        self.meta = dict(meta or {})
 
 
 def resolve_workspace_id(workspace_id: str | None = None) -> str:
@@ -171,6 +222,17 @@ def save_deck(
 
         # Determine next active revision when overwriting/rebuilding an existing deck
         prev_rev = int(existing_meta.get("active_ai_rev") or 0)
+        prev_ai_base: dict[str, Any] | None = None
+        if prev_rev >= 1:
+            prev_path = deck_dir / f"ai_base.v{prev_rev}.json"
+            if prev_path.is_file():
+                try:
+                    loaded_prev = json.loads(prev_path.read_text(encoding="utf-8"))
+                    if isinstance(loaded_prev, dict):
+                        prev_ai_base = loaded_prev
+                except (OSError, ValueError):
+                    prev_ai_base = None
+
         if prev_rev >= ai_rev and (deck_dir / f"ai_base.v{ai_rev}.json").exists():
             ai_rev = prev_rev + 1
             sanitized_deck["aiBaseRev"] = ai_rev
@@ -192,7 +254,21 @@ def save_deck(
             try:
                 ov_data = json.loads(overrides_path.read_text(encoding="utf-8"))
                 if isinstance(ov_data, dict):
-                    has_overrides = bool(ov_data.get("nodes") or ov_data.get("detachedOverrides"))
+                    if ov_data.get("nodes") or ov_data.get("detachedOverrides") or ov_data.get("pageOrder"):
+                        _, reconciled_ov, _ = merge_deck_layers(
+                            sanitized_deck,
+                            ov_data,
+                            previous_ai_base=prev_ai_base,
+                        )
+                        atomic_write_text(
+                            overrides_path,
+                            json.dumps(reconciled_ov, ensure_ascii=False, indent=2),
+                        )
+                        has_overrides = bool(
+                            reconciled_ov.get("nodes")
+                            or reconciled_ov.get("detachedOverrides")
+                            or reconciled_ov.get("pageOrder")
+                        )
             except (OSError, ValueError):
                 has_overrides = False
 
@@ -645,10 +721,1513 @@ def load_hydrated_deck(
     if not isinstance(raw_deck, dict):
         raise ReadingError("knowledge sheet snapshot has invalid structure")
 
+    user_overrides = _read_user_overrides_file(deck_dir)
+    merged_view = apply_overrides_to_deck(raw_deck, user_overrides)
+
     hydrated, summary, exam_iso, exam_days_left = hydrate_deck_fsrs(
-        raw_deck,
+        merged_view,
         db_path=db_path,
         material_id=mid,
         exam_date=exam_date,
     )
     return hydrated, meta, summary, exam_iso, exam_days_left
+
+
+# ---------------------------------------------------------------------------
+# Wave 2: 3-Layer Non-Destructive Reconciliation, Overrides & 10-Slot Ring Snapshots
+# ---------------------------------------------------------------------------
+
+def _norm_title_for_match(raw: str) -> str:
+    return re.sub(r"\s+", " ", str(raw or "").strip()).casefold()
+
+
+def _norm_formula_for_match(raw: str) -> str:
+    return re.sub(r"\s+", "", str(raw or "").strip())
+
+
+def _extract_node_match_meta(
+    deck: Mapping[str, Any] | None,
+) -> dict[str, tuple[str, str, int | None, tuple[int, int] | None, set[str]]]:
+    """Return node_id -> (raw_title, norm_title, primary_loc, page_span, norm_formulas)."""
+    out: dict[str, tuple[str, str, int | None, tuple[int, int] | None, set[str]]] = {}
+    if not isinstance(deck, Mapping):
+        return out
+    for page in deck.get("pages") or ():
+        if not isinstance(page, Mapping):
+            continue
+        span_raw = page.get("pageSpan")
+        page_span: tuple[int, int] | None = None
+        if isinstance(span_raw, (list, tuple)) and len(span_raw) == 2:
+            try:
+                page_span = (int(span_raw[0]), int(span_raw[1]))
+            except (TypeError, ValueError):
+                page_span = None
+        for node in page.get("nodes") or ():
+            if not isinstance(node, Mapping):
+                continue
+            nid = str(node.get("id") or "").strip()
+            if not nid:
+                continue
+            raw_title = str(node.get("title") or "").strip()
+            loc: int | None = None
+            for anchor in node.get("sourceAnchors") or ():
+                if isinstance(anchor, Mapping):
+                    aloc = anchor.get("locator")
+                    if isinstance(aloc, int) and not isinstance(aloc, bool) and aloc >= 1:
+                        loc = aloc
+                        break
+            if loc is None and page_span is not None:
+                loc = page_span[0]
+            forms = {
+                _norm_formula_for_match(str(f.get("latex") or ""))
+                for f in (node.get("formulas") or ())
+                if isinstance(f, Mapping) and str(f.get("latex") or "").strip()
+            }
+            out[nid] = (raw_title, _norm_title_for_match(raw_title), loc, page_span, forms)
+    return out
+
+
+_ASSET_ID_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+_VALID_FIGURE_TRACKS: frozenset[str] = frozenset(
+    {"visual_asset", "zero_vlm", "vlm", "user_manual", "inline_svg_schematic"}
+)
+_VALID_FIGURE_PLACEMENTS: frozenset[str] = frozenset(
+    {"right_rail", "inline_below", "side_card"}
+)
+_VALID_SLOT_LIMITS: dict[str, tuple[int, int]] = {
+    "features": (6, 260),
+    "laws": (8, 320),
+    "corollaries": (8, 320),
+    "specialCases": (6, 320),
+    "applications": (6, 280),
+}
+
+
+def _validate_bbox_norm(raw_bb: Any) -> list[float] | None:
+    if not isinstance(raw_bb, (list, tuple)) or len(raw_bb) != 4:
+        return None
+    vals: list[float] = []
+    for v in raw_bb:
+        if not isinstance(v, (int, float)) or isinstance(v, bool):
+            return None
+        fv = float(v)
+        if not math.isfinite(fv):
+            return None
+        vals.append(fv)
+    x0, y0, x1, y1 = vals
+    if not (0.0 <= x0 < x1 <= 1.0 and 0.0 <= y0 < y1 <= 1.0):
+        return None
+    return [round(x0, 6), round(y0, 6), round(x1, 6), round(y1, 6)]
+
+
+def _sanitize_edited_slots(raw_slots: Any) -> dict[str, list[str]] | None:
+    if raw_slots is None or not isinstance(raw_slots, Mapping):
+        return None
+    san: dict[str, list[str]] = {}
+    for skey, (max_items, max_len) in _VALID_SLOT_LIMITS.items():
+        vals = raw_slots.get(skey)
+        if isinstance(vals, list):
+            cleaned_vals = [
+                str(v).strip()[:max_len]
+                for v in vals
+                if v is not None and not isinstance(v, (dict, list, bool)) and str(v).strip()
+            ][:max_items]
+            if cleaned_vals:
+                san[skey] = cleaned_vals
+    return san
+
+
+def _sanitize_figure_override(raw_fig: Any, *, strict: bool = False) -> dict[str, Any] | None:
+    if raw_fig is None:
+        return None
+
+    def _fail(msg: str) -> None:
+        if strict:
+            raise ReadingError(msg)
+
+    if not isinstance(raw_fig, Mapping):
+        _fail("figureOverride must be an object")
+        return None
+
+    track = raw_fig.get("track")
+    if not isinstance(track, str) or track not in _VALID_FIGURE_TRACKS:
+        _fail(f"invalid figureOverride.track: {track!r}")
+        return None
+
+    clean: dict[str, Any] = {"track": track}
+
+    if "assetId" in raw_fig and raw_fig["assetId"] is not None:
+        aid = raw_fig["assetId"]
+        if not isinstance(aid, str) or not _ASSET_ID_HEX_RE.fullmatch(aid):
+            _fail("figureOverride.assetId must be a 64-char lowercase hex string")
+            return None
+        clean["assetId"] = aid
+
+    if "materialId" in raw_fig and raw_fig["materialId"] is not None:
+        mid_val = raw_fig["materialId"]
+        if not isinstance(mid_val, str):
+            _fail("figureOverride.materialId must be a string")
+            return None
+        clean["materialId"] = mid_val[:80]
+
+    if "locator" in raw_fig and raw_fig["locator"] is not None:
+        loc = raw_fig["locator"]
+        if not isinstance(loc, int) or isinstance(loc, bool) or loc < 1:
+            _fail("figureOverride.locator must be an integer >= 1")
+            return None
+        clean["locator"] = loc
+
+    if "bboxNorm" in raw_fig and raw_fig["bboxNorm"] is not None:
+        bb = _validate_bbox_norm(raw_fig["bboxNorm"])
+        if bb is None:
+            _fail("figureOverride.bboxNorm must be 4 finite floats in [0, 1] with x0 < x1 and y0 < y1")
+            return None
+        clean["bboxNorm"] = bb
+
+    if "caption" in raw_fig and raw_fig["caption"] is not None:
+        cap = raw_fig["caption"]
+        if not isinstance(cap, str):
+            _fail("figureOverride.caption must be a string")
+            return None
+        clean["caption"] = cap[:180]
+
+    if "figureLabel" in raw_fig and raw_fig["figureLabel"] is not None:
+        fl = raw_fig["figureLabel"]
+        if not isinstance(fl, str):
+            _fail("figureOverride.figureLabel must be a string")
+            return None
+        clean["figureLabel"] = fl[:32]
+
+    if "confidence" in raw_fig and raw_fig["confidence"] is not None:
+        conf = raw_fig["confidence"]
+        if (
+            not isinstance(conf, (int, float))
+            or isinstance(conf, bool)
+            or not math.isfinite(float(conf))
+            or not (0.0 <= float(conf) <= 1.0)
+        ):
+            _fail("figureOverride.confidence must be a finite number in [0, 1]")
+            return None
+        clean["confidence"] = float(conf)
+
+    if "placement" in raw_fig and raw_fig["placement"] is not None:
+        pl = raw_fig["placement"]
+        if not isinstance(pl, str) or pl not in _VALID_FIGURE_PLACEMENTS:
+            _fail(f"invalid figureOverride.placement: {pl!r}")
+            return None
+        clean["placement"] = pl
+
+    if "candidateAlternatives" in raw_fig and raw_fig["candidateAlternatives"] is not None:
+        alts_in = raw_fig["candidateAlternatives"]
+        if not isinstance(alts_in, list):
+            _fail("figureOverride.candidateAlternatives must be a list")
+            return None
+        alts_out: list[dict[str, Any]] = []
+        for alt in alts_in[:5]:
+            if not isinstance(alt, Mapping):
+                _fail("figureOverride.candidateAlternatives item must be an object")
+                return None
+            a_loc = alt.get("locator")
+            a_bb = _validate_bbox_norm(alt.get("bboxNorm"))
+            if not isinstance(a_loc, int) or isinstance(a_loc, bool) or a_loc < 1 or a_bb is None:
+                _fail("figureOverride.candidateAlternatives item requires valid locator >= 1 and bboxNorm")
+                return None
+            alt_clean: dict[str, Any] = {"locator": a_loc, "bboxNorm": a_bb}
+            if "caption" in alt and alt["caption"] is not None:
+                if not isinstance(alt["caption"], str):
+                    _fail("figureOverride.candidateAlternatives.caption must be a string")
+                    return None
+                alt_clean["caption"] = alt["caption"][:120]
+            if "score" in alt and alt["score"] is not None:
+                sc = alt["score"]
+                if (
+                    not isinstance(sc, (int, float))
+                    or isinstance(sc, bool)
+                    or not math.isfinite(float(sc))
+                    or not (0.0 <= float(sc) <= 1.0)
+                ):
+                    _fail("figureOverride.candidateAlternatives.score must be in [0, 1]")
+                    return None
+                alt_clean["score"] = float(sc)
+            alts_out.append(alt_clean)
+        clean["candidateAlternatives"] = alts_out
+
+    if track == "visual_asset" and "assetId" not in clean:
+        _fail("figureOverride with track='visual_asset' requires valid assetId")
+        return None
+    if track in {"zero_vlm", "vlm", "user_manual"} and (
+        "locator" not in clean or "bboxNorm" not in clean
+    ):
+        _fail(f"figureOverride with track={track!r} requires valid locator and bboxNorm")
+        return None
+
+    return clean
+
+
+def _sanitize_node_patch(raw_patch: Mapping[str, Any], *, strict: bool = False) -> dict[str, Any]:
+    """Strip undeclared keys so NodePatch always satisfies additionalProperties: false."""
+    clean: dict[str, Any] = {}
+    for key in _VALID_NODE_PATCH_KEYS:
+        if key not in raw_patch:
+            continue
+        val = raw_patch[key]
+        if key == "titleOverride" and isinstance(val, str):
+            val = val[:140]
+        elif key == "subtitleOverride" and isinstance(val, str):
+            val = val[:140]
+        elif key == "redlineOverride" and isinstance(val, str):
+            val = val[:280]
+        elif key == "customNote" and isinstance(val, str):
+            val = val[:600]
+        elif key == "pinnedMistakeIds" and isinstance(val, list):
+            val = [int(x) for x in val if isinstance(x, int) and not isinstance(x, bool) and x >= 1][:10]
+        elif key == "editedSlots":
+            if val is None:
+                clean[key] = None
+            else:
+                san_slots = _sanitize_edited_slots(val)
+                if san_slots is not None:
+                    clean[key] = san_slots
+            continue
+        elif key == "figureOverride":
+            if val is None:
+                clean[key] = None
+            else:
+                san_fig = _sanitize_figure_override(val, strict=strict)
+                if san_fig is not None:
+                    clean[key] = san_fig
+            continue
+        clean[key] = copy.deepcopy(val)
+    return clean
+
+
+def _has_meaningful_edit(patch: Mapping[str, Any]) -> bool:
+    return any(patch.get(k) is not None for k in _MEANINGFUL_PATCH_FIELDS)
+
+
+def _sanitize_user_overrides(raw: Mapping[str, Any] | None) -> dict[str, Any]:
+    src = raw if isinstance(raw, Mapping) else {}
+    version = max(1, int(src.get("version") or 1))
+    nodes_in = src.get("nodes") if isinstance(src.get("nodes"), Mapping) else {}
+    nodes_out: dict[str, dict[str, Any]] = {}
+    for nid, patch in nodes_in.items():
+        if isinstance(nid, str) and nid.strip() and isinstance(patch, Mapping):
+            cleaned = _sanitize_node_patch(patch)
+            if cleaned:
+                nodes_out[nid.strip()] = cleaned
+
+    detached_out: list[dict[str, Any]] = []
+    for item in src.get("detachedOverrides") or ():
+        if not isinstance(item, Mapping):
+            continue
+        orig_id = str(item.get("originalNodeId") or "").strip()
+        patch = item.get("patch")
+        if not orig_id or not isinstance(patch, Mapping):
+            continue
+        detached_out.append(
+            {
+                "originalNodeId": orig_id,
+                "originalTitle": str(item.get("originalTitle") or orig_id),
+                "patch": _sanitize_node_patch(patch),
+                "detachedAt": str(item.get("detachedAt") or datetime.now(timezone.utc).isoformat()),
+            }
+        )
+    if len(detached_out) > 100:
+        detached_out = detached_out[-100:]
+
+    out: dict[str, Any] = {
+        "version": version,
+        "nodes": nodes_out,
+        "detachedOverrides": detached_out,
+    }
+    if isinstance(src.get("pageOrder"), list):
+        out["pageOrder"] = [str(p) for p in src["pageOrder"] if str(p or "").strip()]
+    return out
+
+
+def _read_user_overrides_file(deck_dir: Path) -> dict[str, Any]:
+    overrides_path = deck_dir / "user_overrides.json"
+    if not overrides_path.is_file():
+        return copy.deepcopy(_DEFAULT_OVERRIDES)
+    try:
+        loaded = json.loads(overrides_path.read_text(encoding="utf-8"))
+        if isinstance(loaded, dict):
+            return _sanitize_user_overrides(loaded)
+    except (OSError, ValueError):
+        pass
+    return copy.deepcopy(_DEFAULT_OVERRIDES)
+
+
+def merge_deck_layers(
+    ai_base: Mapping[str, Any],
+    user_overrides: Mapping[str, Any] | None,
+    previous_ai_base: Mapping[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """3-Tier Non-Destructive Reconciliation (Tier 1 exact ID -> Tier 2 +-2 page semantic/formula -> Tier 3 detachedOverrides)."""
+    clean_ov = _sanitize_user_overrides(user_overrides)
+    ai_meta = _extract_node_match_meta(ai_base)
+    prev_meta = _extract_node_match_meta(previous_ai_base)
+
+    new_nodes_overrides: dict[str, dict[str, Any]] = {}
+    claimed_ai_ids: set[str] = set()
+    unmatched: list[tuple[str, dict[str, Any]]] = []
+    report: dict[str, Any] = {"exact": [], "migrated": [], "detached": []}
+
+    # Tier 1: Exact ID match
+    for nid, patch in clean_ov["nodes"].items():
+        if nid in ai_meta:
+            new_nodes_overrides[nid] = copy.deepcopy(patch)
+            claimed_ai_ids.add(nid)
+            report["exact"].append(nid)
+        else:
+            unmatched.append((nid, patch))
+
+    # Tier 2: Semantic Drift Migration (+-2 pages)
+    still_unmatched: list[tuple[str, dict[str, Any]]] = []
+    for old_id, patch in unmatched:
+        p_info = prev_meta.get(old_id)
+        if p_info is not None:
+            old_raw_title, old_norm_title, old_loc, _old_span, old_forms = p_info
+        else:
+            fallback_title = str(patch.get("titleOverride") or "").strip()
+            old_raw_title = fallback_title or old_id
+            old_norm_title = _norm_title_for_match(fallback_title)
+            old_loc = None
+            old_forms = set()
+
+        best_id: str | None = None
+        best_score = 0.0
+        best_reason = ""
+
+        for cand_id, (_cr, cand_norm, cand_loc, cand_span, cand_forms) in ai_meta.items():
+            if cand_id in claimed_ai_ids:
+                continue
+            # +-2 page proximity check when both locators are known (use pageSpan only if node lacks locator)
+            if old_loc is not None:
+                if cand_loc is not None:
+                    if abs(cand_loc - old_loc) > 2:
+                        continue
+                elif cand_span is not None:
+                    if not ((cand_span[0] - 2) <= old_loc <= (cand_span[1] + 2)):
+                        continue
+
+            title_sim = (
+                SequenceMatcher(None, old_norm_title, cand_norm).ratio()
+                if old_norm_title and cand_norm
+                else 0.0
+            )
+            formula_hit = bool(old_forms and cand_forms and (old_forms & cand_forms))
+            if title_sim >= 0.78 or formula_hit:
+                score = (0.90 if formula_hit else 0.0) + title_sim
+                if score > best_score:
+                    best_score = score
+                    best_id = cand_id
+                    best_reason = "formula" if formula_hit else "title_similarity"
+
+        if best_id is not None:
+            migrated_patch = copy.deepcopy(patch)
+            migrated_patch["migratedFrom"] = old_id
+            new_nodes_overrides[best_id] = migrated_patch
+            claimed_ai_ids.add(best_id)
+            report["migrated"].append({"from": old_id, "to": best_id, "reason": best_reason})
+        else:
+            still_unmatched.append((old_id, patch))
+
+    # Tier 3: Safe Detached Zone (never silently drop meaningful user edits)
+    detached_list: list[dict[str, Any]] = list(clean_ov.get("detachedOverrides") or [])
+    detached_by_id = {d["originalNodeId"]: d for d in detached_list}
+    now_iso = datetime.now(timezone.utc).isoformat()
+    for old_id, patch in still_unmatched:
+        if not _has_meaningful_edit(patch):
+            continue
+        p_info = prev_meta.get(old_id)
+        orig_title = (
+            p_info[0]
+            if p_info is not None and p_info[0]
+            else str(patch.get("titleOverride") or old_id)
+        )
+        entry = {
+            "originalNodeId": old_id,
+            "originalTitle": orig_title,
+            "patch": _sanitize_node_patch(patch),
+            "detachedAt": now_iso,
+        }
+        detached_by_id[old_id] = entry
+        report["detached"].append(old_id)
+
+    final_detached = list(detached_by_id.values())[-100:]
+    reconciled: dict[str, Any] = {
+        "version": clean_ov["version"],
+        "nodes": new_nodes_overrides,
+        "detachedOverrides": final_detached,
+    }
+    if "pageOrder" in clean_ov:
+        reconciled["pageOrder"] = clean_ov["pageOrder"]
+
+    merged_deck = apply_overrides_to_deck(ai_base, reconciled)
+    return merged_deck, reconciled, report
+
+
+def apply_overrides_to_deck(
+    ai_base: Mapping[str, Any],
+    user_overrides: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Synthesize rendered deck view from immutable ai_base + user_overrides without mutating ai_base."""
+    deck = copy.deepcopy(dict(ai_base))
+    clean_ov = _sanitize_user_overrides(user_overrides)
+    deck["userOverrides"] = clean_ov
+
+    pages = [p for p in (deck.get("pages") or []) if isinstance(p, dict)]
+    page_order = clean_ov.get("pageOrder")
+    if isinstance(page_order, list) and page_order:
+        by_pid = {str(p.get("pageId") or ""): p for p in pages}
+        ordered: list[dict[str, Any]] = []
+        seen_pids: set[str] = set()
+        for pid in page_order:
+            if pid in by_pid and pid not in seen_pids:
+                ordered.append(by_pid[pid])
+                seen_pids.add(pid)
+        for p in pages:
+            pid = str(p.get("pageId") or "")
+            if pid not in seen_pids:
+                ordered.append(p)
+        for idx, p in enumerate(ordered):
+            p["pageOrder"] = idx
+        deck["pages"] = ordered
+        pages = ordered
+
+    node_patches = clean_ov.get("nodes") or {}
+    slot_limits = {
+        "features": (6, 260),
+        "laws": (8, 320),
+        "corollaries": (8, 320),
+        "specialCases": (6, 320),
+        "applications": (6, 280),
+    }
+
+    for page in pages:
+        for node in page.get("nodes") or ():
+            if not isinstance(node, dict):
+                continue
+            nid = str(node.get("id") or "")
+            patch = node_patches.get(nid)
+            if not isinstance(patch, Mapping):
+                continue
+
+            t_ov = patch.get("titleOverride")
+            if isinstance(t_ov, str) and t_ov.strip():
+                node["title"] = t_ov.strip()[:140]
+
+            s_ov = patch.get("subtitleOverride")
+            if s_ov is not None:
+                s_clean = str(s_ov).strip()[:140]
+                if s_clean:
+                    node["subtitle"] = s_clean
+                else:
+                    node.pop("subtitle", None)
+
+            o_ov = patch.get("orderIndex")
+            if isinstance(o_ov, int) and not isinstance(o_ov, bool) and o_ov >= 0:
+                node["orderIndex"] = o_ov
+
+            slots_ov = patch.get("editedSlots")
+            if isinstance(slots_ov, Mapping):
+                san_slots: dict[str, list[str]] = {}
+                for skey, (max_items, max_len) in slot_limits.items():
+                    vals = slots_ov.get(skey)
+                    if isinstance(vals, list):
+                        cleaned_vals = [str(v).strip()[:max_len] for v in vals if str(v or "").strip()][:max_items]
+                        if cleaned_vals:
+                            san_slots[skey] = cleaned_vals
+                if san_slots:
+                    node["slots"] = san_slots
+                else:
+                    node.pop("slots", None)
+
+            rl_ov = patch.get("redlineOverride")
+            if rl_ov is not None:
+                rl_clean = str(rl_ov).strip()[:280]
+                if not rl_clean:
+                    node.pop("redline", None)
+                else:
+                    existing_rl = node.get("redline")
+                    label = (
+                        str(existing_rl.get("label") or "前提红线")[:32]
+                        if isinstance(existing_rl, Mapping)
+                        else "前提红线"
+                    )
+                    rl_new: dict[str, Any] = {
+                        "label": label or "前提红线",
+                        "text": rl_clean,
+                        "clozeable": True,
+                    }
+                    if isinstance(existing_rl, Mapping) and existing_rl.get("latex"):
+                        rl_new["latex"] = str(existing_rl["latex"])[:240]
+                    node["redline"] = rl_new
+
+            fig_ov = patch.get("figureOverride")
+            if isinstance(fig_ov, Mapping) and fig_ov.get("track"):
+                node["figureCrop"] = copy.deepcopy(dict(fig_ov))
+
+            pm_ov = patch.get("pinnedMistakeIds")
+            if isinstance(pm_ov, list):
+                cleaned_pm = [
+                    int(x) for x in pm_ov if isinstance(x, int) and not isinstance(x, bool) and x >= 1
+                ][:10]
+                if cleaned_pm:
+                    node["pinnedMistakeIds"] = cleaned_pm
+                else:
+                    node.pop("pinnedMistakeIds", None)
+
+    return deck
+
+
+def _read_snapshot_index(deck_dir: Path) -> dict[str, Any]:
+    idx_path = deck_dir / "snapshots" / "index.json"
+    if idx_path.is_file():
+        try:
+            data = json.loads(idx_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and isinstance(data.get("entries"), list):
+                return {
+                    "next_slot": max(1, min(10, int(data.get("next_slot") or 1))),
+                    "seq": max(0, int(data.get("seq") or 0)),
+                    "entries": list(data["entries"])[:10],
+                }
+        except (OSError, ValueError):
+            pass
+    return {"next_slot": 1, "seq": 0, "entries": []}
+
+
+def _push_snapshot(deck_dir: Path, prior_overrides: Mapping[str, Any], *, label: str = "manual_edit") -> dict[str, Any]:
+    snap_dir = deck_dir / "snapshots"
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    idx_data = _read_snapshot_index(deck_dir)
+    slot = max(1, min(10, int(idx_data.get("next_slot") or 1)))
+    seq = int(idx_data.get("seq") or 0) + 1
+    snapshot_id = f"snap_{slot:03d}"
+
+    clean_prior = _sanitize_user_overrides(prior_overrides)
+    atomic_write_text(
+        snap_dir / f"{snapshot_id}.json",
+        json.dumps(clean_prior, ensure_ascii=False, indent=2),
+    )
+
+    entry = {
+        "snapshot_id": snapshot_id,
+        "seq": seq,
+        "created_at": time.time(),
+        "label": str(label or "manual_edit")[:64],
+        "override_count": len(clean_prior.get("nodes") or {}),
+    }
+    entries = [e for e in idx_data["entries"] if isinstance(e, Mapping) and e.get("snapshot_id") != snapshot_id]
+    entries.insert(0, entry)
+    entries = entries[:10]
+
+    new_idx = {
+        "next_slot": (slot % 10) + 1,
+        "seq": seq,
+        "entries": entries,
+    }
+    atomic_write_text(
+        snap_dir / "index.json",
+        json.dumps(new_idx, ensure_ascii=False, indent=2),
+    )
+    return new_idx
+
+
+def list_snapshots(
+    store: ReadingStore,
+    material_id: str,
+    deck_id: str,
+    *,
+    workspace_id: str | None = None,
+) -> list[dict[str, Any]]:
+    mid = store._validate_id(material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    meta = get_deck_index(store, did, workspace_id=ws_id)
+    if meta is None or meta.get("primary_material_id") != mid:
+        raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
+    deck_dir = _deck_dir(store, mid, did)
+    return list(_read_snapshot_index(deck_dir).get("entries") or [])
+
+
+def _update_deck_sql_flags(
+    store: ReadingStore,
+    deck_id: str,
+    *,
+    active_ai_rev: int | None = None,
+    has_user_overrides: bool | None = None,
+    page_count: int | None = None,
+    updated_at: float | None = None,
+) -> None:
+    ts = time.time() if updated_at is None else float(updated_at)
+    sets = ["updated_at = ?"]
+    params: list[Any] = [ts]
+    if active_ai_rev is not None:
+        sets.append("active_ai_rev = ?")
+        params.append(int(active_ai_rev))
+    if has_user_overrides is not None:
+        sets.append("has_user_overrides = ?")
+        params.append(1 if has_user_overrides else 0)
+    if page_count is not None:
+        sets.append("page_count = ?")
+        params.append(int(page_count))
+    params.append(deck_id)
+
+    catalog = ReadingCatalogStore(store.root)
+    with catalog._lock, catalog._connect() as conn:
+        conn.execute(
+            f"UPDATE knowledge_sheet_decks SET {', '.join(sets)} WHERE deck_id = ?",  # nosec B608 - fixed columns
+            tuple(params),
+        )
+
+
+def apply_overrides_patch(
+    store: ReadingStore,
+    db_path: Path | None,
+    material_id: str,
+    deck_id: str,
+    *,
+    nodes: Mapping[str, Mapping[str, Any] | None] | None = None,
+    page_order: Sequence[str] | None = None,
+    detached_action: Mapping[str, Any] | None = None,
+    label: str = "manual_edit",
+    workspace_id: str | None = None,
+    exam_date: str | None = None,
+) -> dict[str, Any]:
+    """Patch user_overrides.json atomically, record 10-slot ring snapshot, and return hydrated deck."""
+    mid = store._validate_id(material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    _parse_exam_target(exam_date)
+
+    meta = get_deck_index(store, did, workspace_id=ws_id)
+    if meta is None or meta.get("primary_material_id") != mid:
+        raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
+
+    deck_dir = _deck_dir(store, mid, did)
+    now = time.time()
+    now_iso = datetime.now(timezone.utc).isoformat()
+
+    with store._locked(mid):
+        active_rev = max(1, int(meta.get("active_ai_rev") or 1))
+        ai_base_path = deck_dir / f"ai_base.v{active_rev}.json"
+        if not ai_base_path.is_file():
+            raise MaterialNotFound(f"knowledge sheet snapshot v{active_rev} missing for {did!r}")
+        ai_base = json.loads(ai_base_path.read_text(encoding="utf-8"))
+        ai_node_ids = set(_extract_node_match_meta(ai_base).keys())
+
+        prior_overrides = _read_user_overrides_file(deck_dir)
+        next_overrides = copy.deepcopy(prior_overrides)
+
+        # 1. Detached override action
+        if isinstance(detached_action, Mapping):
+            act = str(detached_action.get("action") or "").strip()
+            orig_id = str(detached_action.get("original_node_id") or "").strip()
+            target_id = str(detached_action.get("target_node_id") or "").strip()
+            detached_list = list(next_overrides.get("detachedOverrides") or [])
+            if act == "restore":
+                if not orig_id or not target_id:
+                    raise ReadingError("restore requires both original_node_id and target_node_id")
+                if target_id not in ai_node_ids:
+                    raise ReadingError(f"target_node_id {target_id!r} not found in active ai_base")
+                found_idx = next(
+                    (i for i, d in enumerate(detached_list) if d.get("originalNodeId") == orig_id),
+                    None,
+                )
+                if found_idx is None:
+                    raise MaterialNotFound(f"detached override for {orig_id!r} not found")
+                entry = detached_list.pop(found_idx)
+                restored_patch = _sanitize_node_patch(entry.get("patch") or {})
+                restored_patch["migratedFrom"] = orig_id
+                restored_patch["updatedAt"] = now_iso
+                existing_target = dict(next_overrides["nodes"].get(target_id) or {})
+                existing_target.update(restored_patch)
+                next_overrides["nodes"][target_id] = existing_target
+                next_overrides["detachedOverrides"] = detached_list
+            elif act == "clear":
+                if not orig_id:
+                    raise ReadingError("clear requires original_node_id")
+                next_overrides["detachedOverrides"] = [
+                    d for d in detached_list if d.get("originalNodeId") != orig_id
+                ]
+            elif act == "clear_all":
+                next_overrides["detachedOverrides"] = []
+            else:
+                raise ReadingError(f"unsupported detached_action: {act!r}")
+
+        # 2. Page order
+        if page_order is not None:
+            next_overrides["pageOrder"] = [str(p) for p in page_order if str(p or "").strip()]
+
+        # 3. Node patches
+        if isinstance(nodes, Mapping):
+            for nid, patch_val in nodes.items():
+                clean_nid = str(nid or "").strip()
+                if not clean_nid:
+                    continue
+                if patch_val is None:
+                    next_overrides["nodes"].pop(clean_nid, None)
+                    continue
+                cur = dict(next_overrides["nodes"].get(clean_nid) or {})
+                for pk, pv in patch_val.items():
+                    if pk not in _VALID_NODE_PATCH_KEYS:
+                        continue
+                    if pv is None:
+                        cur.pop(pk, None)
+                    else:
+                        cur[pk] = pv
+                cur["updatedAt"] = now_iso
+                cleaned = _sanitize_node_patch(cur, strict=True)
+                if cleaned:
+                    next_overrides["nodes"][clean_nid] = cleaned
+                else:
+                    next_overrides["nodes"].pop(clean_nid, None)
+
+        # Validate synthesized overrides against schema before committing
+        next_overrides["version"] = int(prior_overrides.get("version") or 1) + 1
+        next_overrides = _sanitize_user_overrides(next_overrides)
+
+        # Push prior state to 10-slot ring buffer before writing new user_overrides.json
+        snap_idx = _push_snapshot(deck_dir, prior_overrides, label=label)
+        atomic_write_text(
+            deck_dir / "user_overrides.json",
+            json.dumps(next_overrides, ensure_ascii=False, indent=2),
+        )
+        has_ov = bool(
+            next_overrides.get("nodes")
+            or next_overrides.get("detachedOverrides")
+            or next_overrides.get("pageOrder")
+        )
+        _update_deck_sql_flags(store, did, has_user_overrides=has_ov, updated_at=now)
+
+    hydrated, _meta, summary, _exam_iso, _days = load_hydrated_deck(
+        store, db_path, mid, did, workspace_id=ws_id, exam_date=exam_date
+    )
+    return {
+        "deck": hydrated,
+        "user_overrides": hydrated.get("userOverrides") or next_overrides,
+        "snapshots": list(snap_idx.get("entries") or []),
+        "heatmap_summary": summary,
+        "updated_at": now,
+    }
+
+
+def rollback_overrides_snapshot(
+    store: ReadingStore,
+    db_path: Path | None,
+    material_id: str,
+    deck_id: str,
+    snapshot_id: str,
+    *,
+    workspace_id: str | None = None,
+    exam_date: str | None = None,
+) -> dict[str, Any]:
+    """Restore a 10-slot snapshot into user_overrides.json while saving prior state to ring buffer."""
+    mid = store._validate_id(material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    _parse_exam_target(exam_date)
+
+    sid = str(snapshot_id or "").strip()
+    if not SNAPSHOT_ID_RE.fullmatch(sid):
+        raise ReadingError(f"invalid snapshot_id: {snapshot_id!r}")
+
+    meta = get_deck_index(store, did, workspace_id=ws_id)
+    if meta is None or meta.get("primary_material_id") != mid:
+        raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
+
+    deck_dir = _deck_dir(store, mid, did)
+    snap_path = deck_dir / "snapshots" / f"{sid}.json"
+    with store._locked(mid):
+        if not snap_path.is_file():
+            raise MaterialNotFound(f"snapshot {sid!r} not found for {did!r}")
+        target_ov = _sanitize_user_overrides(json.loads(snap_path.read_text(encoding="utf-8")))
+        prior_ov = _read_user_overrides_file(deck_dir)
+        snap_idx = _push_snapshot(deck_dir, prior_ov, label=f"before_rollback:{sid}")
+        target_ov["version"] = int(prior_ov.get("version") or 1) + 1
+        atomic_write_text(
+            deck_dir / "user_overrides.json",
+            json.dumps(target_ov, ensure_ascii=False, indent=2),
+        )
+        has_ov = bool(
+            target_ov.get("nodes")
+            or target_ov.get("detachedOverrides")
+            or target_ov.get("pageOrder")
+        )
+        _update_deck_sql_flags(store, did, has_user_overrides=has_ov)
+
+    hydrated, _meta, summary, _exam_iso, _days = load_hydrated_deck(
+        store, db_path, mid, did, workspace_id=ws_id, exam_date=exam_date
+    )
+    return {
+        "deck": hydrated,
+        "user_overrides": hydrated.get("userOverrides") or target_ov,
+        "snapshots": list(snap_idx.get("entries") or []),
+        "restored_snapshot_id": sid,
+        "heatmap_summary": summary,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Wave 2: Branch-Scoped Expansion (Subtree Hard Lock + 409 OCC + SheetPatchEnvelope)
+# ---------------------------------------------------------------------------
+
+def _collect_descendants(target_node_id: str, nodes: Sequence[Mapping[str, Any]]) -> set[str]:
+    children: dict[str, list[str]] = {}
+    for n in nodes:
+        nid = str(n.get("id") or "")
+        pid = str(n.get("parentId") or "")
+        if nid and pid:
+            children.setdefault(pid, []).append(nid)
+    visited: set[str] = {target_node_id}
+    stack = [target_node_id]
+    while stack:
+        cur = stack.pop()
+        for ch in children.get(cur, ()):
+            if ch not in visited:
+                visited.add(ch)
+                stack.append(ch)
+    return visited
+
+
+def _validate_and_apply_branch_ops(
+    page: dict[str, Any],
+    target_node_id: str,
+    raw_ops: Sequence[Mapping[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], set[str]]:
+    """Enforce subtree hard lock before mutating *page*, returning (applied_ops, inverse_ops, touched_ids)."""
+    nodes = [n for n in (page.get("nodes") or []) if isinstance(n, dict)]
+    edges = [e for e in (page.get("edges") or []) if isinstance(e, dict)]
+    by_id = {str(n.get("id") or ""): n for n in nodes if n.get("id")}
+    target_node = by_id.get(target_node_id)
+    if target_node is None:
+        raise MaterialNotFound(f"target_node_id {target_node_id!r} not found")
+    if target_node.get("tier") == "root":
+        raise ReadingError("cannot expand root directly")
+
+    existing_subtree_ids = _collect_descendants(target_node_id, nodes)
+    allowed_ids = set(existing_subtree_ids)
+    page_id = str(page.get("pageId") or "")
+    archetype = str(page.get("primaryArchetype") or "brace_taxonomy")
+
+    # Pass 1: Validate every op strictly BEFORE mutating anything
+    validated_ops: list[dict[str, Any]] = []
+    for raw_op in raw_ops:
+        if not isinstance(raw_op, Mapping):
+            raise ReadingError("invalid branch patch operation")
+        raw_op_page_id = raw_op.get("page_id")
+        if raw_op_page_id is not None and str(raw_op_page_id).strip() and str(raw_op_page_id).strip() != page_id:
+            raise ReadingError(
+                f"subtree hard lock violation: op page_id {str(raw_op_page_id).strip()!r} != {page_id!r}"
+            )
+        op_name = str(raw_op.get("op") or "").strip()
+        if op_name == "update_node_slots":
+            nid = str(raw_op.get("node_id") or "").strip()
+            if nid not in existing_subtree_ids:
+                raise ReadingError(f"subtree hard lock violation: {nid!r} outside {target_node_id!r}")
+            slot_patch = raw_op.get("slot_patch")
+            contrast_rows = raw_op.get("contrast_rows")
+            if not isinstance(slot_patch, Mapping) and not isinstance(contrast_rows, list):
+                raise ReadingError("update_node_slots requires slot_patch or contrast_rows")
+            if isinstance(contrast_rows, list):
+                if archetype != "contrast_matrix":
+                    raise ReadingError("contrast_rows only permitted on contrast_matrix pages")
+                for cr in contrast_rows:
+                    if not isinstance(cr, Mapping) or str(cr.get("nodeId") or "") not in existing_subtree_ids:
+                        raise ReadingError("contrast_rows entry violates subtree hard lock")
+            validated_ops.append(dict(raw_op))
+
+        elif op_name == "upsert_node":
+            node_obj = raw_op.get("node")
+            if not isinstance(node_obj, Mapping):
+                raise ReadingError("upsert_node requires node object")
+            nid = str(node_obj.get("id") or "").strip()
+            pid = str(node_obj.get("parentId") or "").strip()
+            if not nid:
+                raise ReadingError("upsert_node requires node.id")
+            if node_obj.get("tier") == "root":
+                raise ReadingError("cannot upsert root node in branch expansion")
+            if nid in by_id and nid not in existing_subtree_ids:
+                raise ReadingError(
+                    f"subtree hard lock violation: cannot modify external node {nid!r} outside {target_node_id!r}"
+                )
+            if nid == target_node_id:
+                expected_pid = str(target_node.get("parentId") or "").strip()
+                if pid and pid != expected_pid:
+                    raise ReadingError(
+                        f"subtree hard lock violation: cannot reparent target node {nid!r} to {pid!r}"
+                    )
+            elif nid in existing_subtree_ids:
+                if pid not in allowed_ids:
+                    raise ReadingError(
+                        f"subtree hard lock violation: cannot reparent subtree node {nid!r} to {pid!r}"
+                    )
+            else:
+                if pid not in allowed_ids:
+                    raise ReadingError(
+                        f"subtree hard lock violation: node {nid!r} (parent {pid!r}) outside {target_node_id!r}"
+                    )
+            allowed_ids.add(nid)
+            validated_ops.append(dict(raw_op))
+
+        elif op_name == "upsert_edge":
+            edge_obj = raw_op.get("edge")
+            if not isinstance(edge_obj, Mapping):
+                raise ReadingError("upsert_edge requires edge object")
+            src = str(edge_obj.get("source") or "").strip()
+            tgt = str(edge_obj.get("target") or "").strip()
+            if src not in allowed_ids or tgt not in allowed_ids:
+                raise ReadingError(
+                    f"subtree hard lock violation: edge {src!r}->{tgt!r} outside {target_node_id!r}"
+                )
+            validated_ops.append(dict(raw_op))
+        else:
+            raise ReadingError(f"unsupported branch op: {op_name!r}")
+
+    # Pass 2: Apply validated ops atomically to copy of page
+    applied_ops: list[dict[str, Any]] = []
+    inverse_ops: list[dict[str, Any]] = []
+    touched_ids: set[str] = {target_node_id}
+
+    for op in validated_ops:
+        op_name = op["op"]
+        if op_name == "update_node_slots":
+            nid = str(op["node_id"])
+            touched_ids.add(nid)
+            node = by_id[nid]
+            prev_snapshot = {
+                k: copy.deepcopy(node[k])
+                for k in ("slots", "formulas", "redline", "microExample", "figureCrop")
+                if k in node
+            }
+            slot_patch = op.get("slot_patch")
+            if isinstance(slot_patch, Mapping):
+                if isinstance(slot_patch.get("slots"), Mapping):
+                    merged_slots = dict(node.get("slots") or {})
+                    for sk, sv in slot_patch["slots"].items():
+                        if isinstance(sv, list):
+                            cur_list = list(merged_slots.get(sk) or [])
+                            for item in sv:
+                                s_item = str(item or "").strip()
+                                if s_item and s_item not in cur_list:
+                                    cur_list.append(s_item[:320])
+                            merged_slots[sk] = cur_list[:8]
+                    if merged_slots:
+                        node["slots"] = merged_slots
+                if isinstance(slot_patch.get("formulas"), list):
+                    cur_forms = list(node.get("formulas") or [])
+                    seen_tex = {str(f.get("latex") or "") for f in cur_forms if isinstance(f, Mapping)}
+                    for rf in slot_patch["formulas"]:
+                        if isinstance(rf, Mapping) and str(rf.get("latex") or "").strip():
+                            tex = str(rf["latex"]).strip()[:480]
+                            if tex not in seen_tex:
+                                seen_tex.add(tex)
+                                cur_forms.append(
+                                    {
+                                        "id": str(rf.get("id") or f"{nid}_exp_{len(cur_forms)}")[:48],
+                                        "latex": tex,
+                                        "isCoreLaw": bool(rf.get("isCoreLaw", False)),
+                                        "hasTallFraction": "\\frac" in tex,
+                                        "clozeable": bool(rf.get("clozeable", True)),
+                                        "katexVerified": False,
+                                    }
+                                )
+                    node["formulas"] = cur_forms[:12]
+                if isinstance(slot_patch.get("redline"), Mapping) and str(slot_patch["redline"].get("text") or "").strip():
+                    rl = slot_patch["redline"]
+                    node["redline"] = {
+                        "label": str(rl.get("label") or "前提红线")[:32],
+                        "text": str(rl["text"]).strip()[:280],
+                        "clozeable": bool(rl.get("clozeable", True)),
+                    }
+                    if rl.get("latex"):
+                        node["redline"]["latex"] = str(rl["latex"])[:240]
+                if isinstance(slot_patch.get("microExample"), Mapping) and str(slot_patch["microExample"].get("stem") or "").strip():
+                    ex = slot_patch["microExample"]
+                    steps = [str(s).strip()[:320] for s in (ex.get("solutionSteps") or []) if str(s or "").strip()][:6] or ["代入核心条件求解"]
+                    ex_obj: dict[str, Any] = {
+                        "stem": str(ex["stem"]).strip()[:480],
+                        "solutionSteps": steps,
+                        "sympyVerified": "not_applicable",
+                    }
+                    if ex.get("title"):
+                        ex_obj["title"] = str(ex["title"]).strip()[:96]
+                    if ex.get("keyResultLatex"):
+                        ex_obj["keyResultLatex"] = str(ex["keyResultLatex"]).strip()[:240]
+                    node["microExample"] = ex_obj
+
+            if isinstance(op.get("contrast_rows"), list) and isinstance(page.get("contrastMatrix"), dict):
+                groups = page["contrastMatrix"].get("groups") or []
+                if groups:
+                    rows = groups[0].setdefault("rows", [])
+                    row_by_nid = {str(r.get("nodeId") or ""): r for r in rows if isinstance(r, dict)}
+                    for cr in op["contrast_rows"]:
+                        cr_nid = str(cr.get("nodeId") or "")
+                        if cr_nid in row_by_nid and isinstance(cr.get("cells"), Mapping):
+                            row_by_nid[cr_nid].setdefault("cells", {}).update(
+                                {str(k): str(v)[:360] for k, v in cr["cells"].items()}
+                            )
+                        elif len(rows) < 12 and isinstance(cr.get("cells"), Mapping):
+                            rows.append(
+                                {
+                                    "rowId": str(cr.get("rowId") or f"row_exp_{len(rows) + 1}")[:48],
+                                    "nodeId": cr_nid,
+                                    "itemLabel": str(cr.get("itemLabel") or by_id[cr_nid]["title"])[:96],
+                                    "zoomLevel": str(cr.get("zoomLevel") or "L2"),
+                                    "cells": {str(k): str(v)[:360] for k, v in cr["cells"].items()},
+                                }
+                            )
+
+            applied_ops.append({"op": "update_node_slots", "page_id": page_id, "node_id": nid, "slot_patch": op.get("slot_patch") or {}})
+            inverse_ops.append({"op": "restore_node_slots", "page_id": page_id, "node_id": nid, "previous": prev_snapshot})
+
+        elif op_name == "upsert_node":
+            new_n = copy.deepcopy(dict(op["node"]))
+            nid = str(new_n["id"])
+            touched_ids.add(nid)
+            if nid in by_id:
+                prev_n = copy.deepcopy(by_id[nid])
+                if (
+                    nid == target_node_id
+                    and not str(new_n.get("parentId") or "").strip()
+                    and prev_n.get("parentId")
+                ):
+                    new_n["parentId"] = prev_n["parentId"]
+                by_id[nid].update(new_n)
+                inverse_ops.append({"op": "upsert_node", "page_id": page_id, "node": prev_n})
+            else:
+                if archetype == "axiom_derivation" and not new_n.get("axisPosition"):
+                    new_n["axisPosition"] = target_node.get("axisPosition") or "down_1"
+                nodes.append(new_n)
+                by_id[nid] = new_n
+                inverse_ops.append({"op": "delete_node", "page_id": page_id, "node_id": nid})
+            applied_ops.append({"op": "upsert_node", "page_id": page_id, "node": new_n})
+
+        elif op_name == "upsert_edge":
+            new_e = copy.deepcopy(dict(op["edge"]))
+            eid = str(new_e.get("id") or f"e_exp_{len(edges)}")[:64]
+            new_e["id"] = eid
+            existing_edge = next((e for e in edges if e.get("id") == eid), None)
+            if existing_edge is not None:
+                prev_e = copy.deepcopy(existing_edge)
+                existing_edge.update(new_e)
+                inverse_ops.append({"op": "upsert_edge", "page_id": page_id, "edge": prev_e})
+            else:
+                edges.append(new_e)
+                inverse_ops.append({"op": "delete_edge", "page_id": page_id, "edge_id": eid})
+            applied_ops.append({"op": "upsert_edge", "page_id": page_id, "edge": new_e})
+
+    page["nodes"] = nodes
+    page["edges"] = edges
+    return applied_ops, inverse_ops, touched_ids
+
+
+def _synthesize_deterministic_branch_ops(
+    store: ReadingStore,
+    material_id: str,
+    page: Mapping[str, Any],
+    target_node: Mapping[str, Any],
+    *,
+    instruction: str,
+    extra_source_ids: Sequence[str],
+    include_examples: bool,
+    depth_delta: int,
+) -> list[dict[str, Any]]:
+    """Deterministic zero-crash expansion ops used as fallback when LLM is offline or fails."""
+    page_id = str(page.get("pageId") or "pg_1")
+    target_id = str(target_node["id"])
+    archetype = str(page.get("primaryArchetype") or "brace_taxonomy")
+    locs = [
+        a["locator"]
+        for a in (target_node.get("sourceAnchors") or [])
+        if isinstance(a, Mapping) and isinstance(a.get("locator"), int)
+    ]
+    loc = locs[0] if locs else (int((page.get("pageSpan") or [1])[0]) or 1)
+    excerpt = ""
+    for src_mid in [material_id, *extra_source_ids]:
+        try:
+            txt = store.unit_text(src_mid, loc).strip()
+            if txt:
+                excerpt = txt[:160]
+                break
+        except Exception:
+            continue
+    if not excerpt:
+        excerpt = instruction[:140]
+
+    digest = hashlib.sha1(f"{target_id}|{instruction}|{time.time_ns()}".encode("utf-8")).hexdigest()[:8]
+    child_id = f"ks_exp_{digest}"[:64]
+    slot_patch: dict[str, Any] = {
+        "slots": {
+            "specialCases": [f"{instruction[:120]}"],
+        }
+    }
+    if include_examples and not target_node.get("microExample"):
+        slot_patch["microExample"] = {
+            "title": "扩写微例题",
+            "stem": f"结合「{target_node.get('title', '')}」与要求（{instruction[:80]}）分析临界条件。",
+            "solutionSteps": [f"依据原文 p.{loc}：{excerpt[:120]}"],
+        }
+
+    ops: list[dict[str, Any]] = [
+        {
+            "op": "update_node_slots",
+            "page_id": page_id,
+            "node_id": target_id,
+            "slot_patch": slot_patch,
+        }
+    ]
+    if archetype == "contrast_matrix":
+        ops[0]["contrast_rows"] = [
+            {
+                "nodeId": target_id,
+                "cells": {"cond": instruction[:120]},
+            }
+        ]
+    elif depth_delta >= 1:
+        edge_kind = "derives_down" if archetype == "axiom_derivation" else "brace_child"
+        child_node: dict[str, Any] = {
+            "id": child_id,
+            "parentId": target_id,
+            "orderIndex": 0,
+            "tier": "corollary",
+            "zoomLevel": "L2",
+            "title": instruction[:64] or "拓展推论",
+            "slots": {"corollaries": [excerpt[:180]]},
+            "sourceAnchors": [
+                {
+                    "materialId": material_id,
+                    "locator": loc,
+                    "quote": excerpt[:160],
+                    "groundingType": "verbatim_source" if excerpt else "ai_synthesis",
+                }
+            ],
+        }
+        if archetype == "axiom_derivation":
+            child_node["axisPosition"] = target_node.get("axisPosition") or "down_1"
+        ops.append({"op": "upsert_node", "page_id": page_id, "node": child_node})
+        ops.append(
+            {
+                "op": "upsert_edge",
+                "page_id": page_id,
+                "edge": {
+                    "id": f"e_{child_id}",
+                    "source": target_id,
+                    "target": child_id,
+                    "kind": edge_kind,
+                },
+            }
+        )
+    return ops
+
+
+async def expand_branch_with_occ(
+    store: ReadingStore,
+    db_path: Path | None,
+    material_id: str,
+    deck_id: str,
+    *,
+    page_id: str,
+    target_node_id: str,
+    instruction: str,
+    extra_source_ids: Sequence[str] = (),
+    depth_delta: int = 1,
+    include_examples: bool = True,
+    include_figures: bool = True,
+    client_ai_rev: int = 1,
+    workspace_id: str | None = None,
+    exam_date: str | None = None,
+    llm_complete: Callable[..., Awaitable[str]] | None = None,
+    proposed_ops: Sequence[Mapping[str, Any]] | None = None,
+    use_node_katex: bool = True,
+) -> dict[str, Any]:
+    """Branch-scoped expansion with subtree hard lock, 409 OCC, Gate 1+2, and budget warning."""
+    import asyncio
+    from deeptutor.reading.knowledge_sheet_extractor import (
+        _normalize_sheet_node,
+        apply_gate1_katex,
+        apply_gate2_provenance,
+        run_stage0_precheck,
+        validate_deck_schema,
+    )
+    from deeptutor.reading.sheet_budgeter import estimate_page_metrics
+
+    mid = store._validate_id(material_id)
+    did = validate_deck_id(deck_id)
+    ws_id = resolve_workspace_id(workspace_id)
+    _parse_exam_target(exam_date)
+
+    # 1. Pre-check & OCC verification under lock
+    with store._locked(mid):
+        meta = get_deck_index(store, did, workspace_id=ws_id)
+        if meta is None or meta.get("primary_material_id") != mid:
+            raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
+        active_rev = max(1, int(meta.get("active_ai_rev") or 1))
+        if int(client_ai_rev) != active_rev:
+            raise KnowledgeSheetConflict(
+                f"AI base revision conflict: client_ai_rev={client_ai_rev}, active_ai_rev={active_rev}",
+                client_ai_rev=int(client_ai_rev),
+                current_ai_rev=active_rev,
+                meta=meta,
+            )
+        deck_dir = _deck_dir(store, mid, did)
+        ai_base = json.loads((deck_dir / f"ai_base.v{active_rev}.json").read_text(encoding="utf-8"))
+        target_page = next((p for p in ai_base.get("pages") or [] if p.get("pageId") == page_id), None)
+        if target_page is None:
+            raise MaterialNotFound(f"page_id {page_id!r} not found in deck {did!r}")
+        target_node = next((n for n in target_page.get("nodes") or [] if n.get("id") == target_node_id), None)
+        if target_node is None:
+            raise MaterialNotFound(f"target_node_id {target_node_id!r} not found on page {page_id!r}")
+        if target_node.get("tier") == "root":
+            raise ReadingError("cannot expand root directly")
+
+    # 2. Generate or accept candidate ops outside lock
+    raw_ops: list[dict[str, Any]] = []
+    if proposed_ops is not None:
+        raw_ops = [dict(o) for o in proposed_ops]
+    elif llm_complete is not None:
+        from deeptutor.utils.json_parser import parse_json_response
+
+        prompt = (
+            f"Expand ONLY target_node_id={target_node_id} (title={target_node.get('title')}) on page={page_id} "
+            f"(archetype={target_page.get('primaryArchetype')}). Instruction: {instruction}\n"
+            f"depth_delta={depth_delta}, include_examples={include_examples}.\n"
+            'Return ONLY JSON: {"ops": [...]}.'
+        )
+        try:
+            raw_resp = await llm_complete(
+                prompt,
+                system_prompt="Return branch expansion JSON ops strictly scoped to target_node_id.",
+                max_tokens=1200,
+                temperature=0.2,
+            )
+            parsed = parse_json_response(str(raw_resp or ""), fallback=None)
+            if isinstance(parsed, Mapping) and isinstance(parsed.get("ops"), list):
+                raw_ops = [dict(o) for o in parsed["ops"] if isinstance(o, Mapping)]
+        except Exception:
+            raw_ops = []
+
+    if not raw_ops:
+        raw_ops = await asyncio.to_thread(
+            _synthesize_deterministic_branch_ops,
+            store,
+            mid,
+            target_page,
+            target_node,
+            instruction=instruction,
+            extra_source_ids=extra_source_ids,
+            include_examples=include_examples,
+            depth_delta=depth_delta,
+        )
+
+    # Normalize any upsert_node payloads that lack schema-required fields
+    default_loc = 1
+    for a in target_node.get("sourceAnchors") or ():
+        if isinstance(a, Mapping) and isinstance(a.get("locator"), int) and a["locator"] >= 1:
+            default_loc = int(a["locator"])
+            break
+    manifest = await asyncio.to_thread(store.manifest, mid)
+    for op in raw_ops:
+        if op.get("op") == "upsert_node" and isinstance(op.get("node"), Mapping):
+            raw_n = dict(op["node"])
+            if not raw_n.get("id") or not raw_n.get("zoomLevel") or not raw_n.get("tier"):
+                norm_n = _normalize_sheet_node(
+                    raw_n,
+                    page_slug=page_id,
+                    default_parent_id=str(raw_n.get("parentId") or target_node_id),
+                    material_id=mid,
+                    default_locator=default_loc,
+                    order_index=int(raw_n.get("orderIndex") or 0),
+                    unit_count=max(1, int(manifest.unit_count or 1)),
+                    archetype=str(target_page.get("primaryArchetype") or "brace_taxonomy"),
+                )
+                if raw_n.get("id"):
+                    norm_n["id"] = str(raw_n["id"])[:64]
+                op["node"] = norm_n
+
+    stage0 = await asyncio.to_thread(
+        run_stage0_precheck,
+        store,
+        mid,
+        scope={"mode": "pages", "page_range": list(target_page.get("pageSpan") or [1, manifest.unit_count])},
+        language=str(ai_base.get("language") or "zh"),
+        extra_sources=[{"material_id": eid, "role": "notes"} for eid in extra_source_ids],
+        enable_pdfium_layout=False,
+    )
+
+    # 3. Re-acquire lock, re-check OCC, validate subtree hard lock, run gates, persist new ai_base
+    with store._locked(mid):
+        meta_now = get_deck_index(store, did, workspace_id=ws_id)
+        if meta_now is None:
+            raise MaterialNotFound(f"knowledge sheet {did!r} not found")
+        cur_rev = max(1, int(meta_now.get("active_ai_rev") or 1))
+        if int(client_ai_rev) != cur_rev:
+            raise KnowledgeSheetConflict(
+                f"AI base revision conflict: client_ai_rev={client_ai_rev}, active_ai_rev={cur_rev}",
+                client_ai_rev=int(client_ai_rev),
+                current_ai_rev=cur_rev,
+                meta=meta_now,
+            )
+
+        ai_base = json.loads((deck_dir / f"ai_base.v{cur_rev}.json").read_text(encoding="utf-8"))
+        new_ai_base = copy.deepcopy(ai_base)
+        page_idx = next(
+            (i for i, p in enumerate(new_ai_base.get("pages") or []) if p.get("pageId") == page_id),
+            None,
+        )
+        if page_idx is None:
+            raise MaterialNotFound(f"page_id {page_id!r} not found")
+        mod_page = new_ai_base["pages"][page_idx]
+
+        applied_ops, inverse_ops, touched_ids = _validate_and_apply_branch_ops(
+            mod_page, target_node_id, raw_ops
+        )
+
+        # Gate 1 & Gate 2 scoped strictly to touched_ids (untouched sibling/root nodes stay byte-for-byte identical)
+        scoped_nodes = [
+            copy.deepcopy(n)
+            for n in (mod_page.get("nodes") or [])
+            if isinstance(n, Mapping) and str(n.get("id") or "") in touched_ids
+        ]
+        scoped_edges = [
+            copy.deepcopy(e)
+            for e in (mod_page.get("edges") or [])
+            if isinstance(e, Mapping)
+            and str(e.get("source") or "") in touched_ids
+            and str(e.get("target") or "") in touched_ids
+        ]
+        scoped_page: dict[str, Any] = {
+            "pageId": mod_page.get("pageId"),
+            "nodes": scoped_nodes,
+            "edges": scoped_edges,
+        }
+        orig_cm = mod_page.get("contrastMatrix")
+        if isinstance(orig_cm, Mapping):
+            scoped_groups: list[dict[str, Any]] = []
+            for grp_idx, grp in enumerate(orig_cm.get("groups") or ()):
+                if not isinstance(grp, Mapping):
+                    continue
+                scoped_rows: list[dict[str, Any]] = []
+                for r_idx, row in enumerate(grp.get("rows") or ()):
+                    if isinstance(row, Mapping) and str(row.get("nodeId") or "") in touched_ids:
+                        r_copy = copy.deepcopy(dict(row))
+                        r_copy["_orig_grp_idx"] = grp_idx
+                        r_copy["_orig_row_idx"] = r_idx
+                        scoped_rows.append(r_copy)
+                if scoped_rows:
+                    scoped_groups.append({"rows": scoped_rows})
+            if scoped_groups:
+                scoped_page["contrastMatrix"] = {"groups": scoped_groups}
+
+        single_wrapper = {"pages": [scoped_page]}
+        katex_res = apply_gate1_katex(single_wrapper, use_node_katex=use_node_katex)
+        prov_res = apply_gate2_provenance(single_wrapper, stage0, store)
+
+        verified_nodes_by_id = {
+            str(n.get("id") or ""): n
+            for n in scoped_page.get("nodes") or ()
+            if isinstance(n, dict) and n.get("id")
+        }
+        mod_page["nodes"] = [
+            verified_nodes_by_id.get(str(n.get("id") or ""), n)
+            if isinstance(n, dict) and str(n.get("id") or "") in touched_ids
+            else n
+            for n in (mod_page.get("nodes") or ())
+        ]
+
+        verified_edges_by_id = {
+            str(e.get("id") or ""): e
+            for e in scoped_page.get("edges") or ()
+            if isinstance(e, dict) and e.get("id")
+        }
+        mod_page["edges"] = [
+            verified_edges_by_id.get(str(e.get("id") or ""), e)
+            if isinstance(e, dict)
+            and str(e.get("source") or "") in touched_ids
+            and str(e.get("target") or "") in touched_ids
+            and str(e.get("id") or "") in verified_edges_by_id
+            else e
+            for e in (mod_page.get("edges") or ())
+        ]
+
+        if isinstance(orig_cm, dict) and isinstance(scoped_page.get("contrastMatrix"), Mapping):
+            orig_groups = orig_cm.get("groups") or []
+            for s_grp in scoped_page["contrastMatrix"].get("groups") or ():
+                for s_row in s_grp.get("rows") or ():
+                    g_i = s_row.pop("_orig_grp_idx", None)
+                    r_i = s_row.pop("_orig_row_idx", None)
+                    if (
+                        isinstance(g_i, int)
+                        and isinstance(r_i, int)
+                        and 0 <= g_i < len(orig_groups)
+                        and isinstance(orig_groups[g_i], dict)
+                    ):
+                        orig_rows = orig_groups[g_i].get("rows") or []
+                        if 0 <= r_i < len(orig_rows):
+                            orig_rows[r_i] = s_row
+
+        # Budget metrics & overflow warning
+        metrics = estimate_page_metrics(mod_page)
+        mod_page["budgetMetrics"] = metrics
+        overflow = float(metrics.get("overflowRatio") or 0.0)
+        budget_warning = {
+            "overflow_ratio": overflow,
+            "suggestion": "split_subpage" if overflow > 1.15 else "none",
+        }
+
+        new_rev = cur_rev + 1
+        new_ai_base["aiBaseRev"] = new_rev
+        new_ai_base = _strip_none_optional_fields(strip_fsrs_metrics(new_ai_base))
+        validate_deck_schema(new_ai_base)
+
+        atomic_write_text(
+            deck_dir / f"ai_base.v{new_rev}.json",
+            json.dumps(new_ai_base, ensure_ascii=False, indent=2),
+        )
+
+        meta_path = deck_dir / "meta.json"
+        meta_disk = dict(meta_now)
+        if meta_path.is_file():
+            try:
+                loaded_m = json.loads(meta_path.read_text(encoding="utf-8"))
+                if isinstance(loaded_m, dict):
+                    meta_disk = loaded_m
+            except (OSError, ValueError):
+                pass
+        now_ts = time.time()
+        meta_disk["active_ai_rev"] = new_rev
+        meta_disk["updated_at"] = now_ts
+        atomic_write_text(meta_path, json.dumps(meta_disk, ensure_ascii=False, indent=2))
+        _update_deck_sql_flags(store, did, active_ai_rev=new_rev, updated_at=now_ts)
+
+        user_overrides = _read_user_overrides_file(deck_dir)
+        protected_override_ids = sorted(
+            nid for nid in touched_ids if nid in (user_overrides.get("nodes") or {})
+        )
+
+    hydrated, _meta, summary, _exam_iso, _days = load_hydrated_deck(
+        store, db_path, mid, did, workspace_id=ws_id, exam_date=exam_date
+    )
+
+    patch_id = f"pat_{uuid.uuid4().hex[:12]}"
+    return {
+        "patch_id": patch_id,
+        "deck_id": did,
+        "base_ai_rev": int(client_ai_rev),
+        "new_ai_rev": new_rev,
+        "target_node_id": target_node_id,
+        "ops": applied_ops,
+        "inverse_ops": inverse_ops,
+        "protected_override_ids": protected_override_ids,
+        "budget_warning": budget_warning,
+        "verification": {
+            "katex_errors": len(katex_res.get("katexFailedIds") or ()),
+            "unverified_anchors": int(prov_res.get("downgradedToSynthesisCount") or 0),
+            "sympy_checked": 0,
+        },
+        "deck": hydrated,
+        "heatmap_summary": summary,
+    }
+

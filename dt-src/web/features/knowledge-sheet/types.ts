@@ -374,6 +374,178 @@ export interface StreamKnowledgeSheetRequest {
   exam_date?: string | null;
   enable_figures?: boolean;
   force_rebuild?: boolean;
+  rebuild_deck_id?: string | null;
+}
+
+export interface SnapshotMetaItem {
+  snapshot_id: string;
+  seq: number;
+  created_at: number;
+  label: string;
+  override_count: number;
+}
+
+export interface DetachedOverrideAction {
+  action: "restore" | "clear" | "clear_all";
+  original_node_id?: string;
+  target_node_id?: string;
+}
+
+export interface PatchOverridesRequest {
+  nodes?: Record<string, Partial<NodePatch> | null>;
+  page_order?: string[] | null;
+  detached_action?: DetachedOverrideAction | null;
+  label?: string;
+}
+
+export interface PatchOverridesResponse {
+  deck: KnowledgeSheetDeck;
+  user_overrides: UserOverridesLayer;
+  snapshots: SnapshotMetaItem[];
+  heatmap_summary: KnowledgeSheetHeatmapSummary;
+  updated_at: number;
+}
+
+export interface RollbackSnapshotRequest {
+  snapshot_id: string;
+}
+
+export interface RollbackSnapshotResponse {
+  deck: KnowledgeSheetDeck;
+  user_overrides: UserOverridesLayer;
+  snapshots: SnapshotMetaItem[];
+  restored_snapshot_id: string;
+  heatmap_summary: KnowledgeSheetHeatmapSummary;
+}
+
+export interface ExpandBranchRequest {
+  page_id: string;
+  target_node_id: string;
+  instruction: string;
+  extra_source_ids?: string[];
+  depth_delta?: 1 | 2;
+  include_examples?: boolean;
+  include_figures?: boolean;
+  client_ai_rev: number;
+}
+
+export interface SheetPatchOpItem {
+  op: string;
+  page_id: string;
+  node_id?: string | null;
+  node?: Record<string, unknown> | null;
+  edge?: Record<string, unknown> | null;
+  edge_id?: string | null;
+  slot_patch?: Record<string, unknown> | null;
+  previous?: Record<string, unknown> | null;
+}
+
+export interface SheetBudgetWarning {
+  overflow_ratio: number;
+  suggestion: "none" | "split_subpage";
+}
+
+export interface ExpandBranchVerification {
+  katex_errors: number;
+  unverified_anchors: number;
+  sympy_checked: number;
+}
+
+export interface SheetPatchEnvelope {
+  patch_id: string;
+  deck_id: string;
+  base_ai_rev: number;
+  new_ai_rev: number;
+  target_node_id: string;
+  ops: SheetPatchOpItem[];
+  inverse_ops: SheetPatchOpItem[];
+  protected_override_ids: string[];
+  budget_warning: SheetBudgetWarning;
+  verification: ExpandBranchVerification;
+  deck: KnowledgeSheetDeck;
+  heatmap_summary: KnowledgeSheetHeatmapSummary;
+}
+
+export interface ExpandBranchConflict {
+  code: "ai_rev_conflict";
+  message: string;
+  client_ai_rev: number;
+  current_ai_rev: number;
+}
+
+export interface StageSheetCardItem {
+  node_id: string;
+  item_kind: "formula" | "redline" | "cloze" | "node";
+  question: string;
+  correct_answer: string;
+  explanation?: string;
+  source_excerpt?: string;
+  locator?: number;
+}
+
+export interface StageSheetCardsRequest {
+  items: StageSheetCardItem[];
+  language?: string;
+}
+
+export interface StagedSheetCardResultItem {
+  draft_id: string;
+  deduplicated: boolean;
+  status: string;
+  source_kind: string;
+  quality_score: number;
+  quality_issues: string[];
+  question: string;
+  correct_answer: string;
+}
+
+export interface StageSheetCardsResponse {
+  created_count: number;
+  deduplicated_count: number;
+  total_cards: number;
+  cards: StagedSheetCardResultItem[];
+  over_daily_soft_cap: boolean;
+  advisory: string;
+}
+
+export interface SaveSheetOutcomeRequest {
+  title?: string;
+  page_ids?: string[];
+  include_clozes?: boolean;
+}
+
+export interface SaveSheetOutcomeResponse {
+  outcome_id: string;
+  revision: number;
+  title: string;
+  links_indexed: number;
+  metadata: Record<string, unknown>;
+}
+
+export type FigureConfidenceTier = "high" | "medium" | "none";
+
+export function hasRealFigureCrop(fig?: FigureCropRef | null): boolean {
+  if (!fig || fig.track === "inline_svg_schematic") return false;
+  if (typeof fig.assetId === "string" && /^[0-9a-f]{64}$/i.test(fig.assetId)) {
+    return true;
+  }
+  return (
+    typeof fig.locator === "number" &&
+    fig.locator >= 1 &&
+    Array.isArray(fig.bboxNorm) &&
+    fig.bboxNorm.length === 4
+  );
+}
+
+export function getFigureConfidenceTier(fig?: FigureCropRef | null): FigureConfidenceTier {
+  if (!fig) return "none";
+  if (fig.track === "user_manual" || fig.track === "inline_svg_schematic") {
+    return "high";
+  }
+  const conf = typeof fig.confidence === "number" ? fig.confidence : 0;
+  if (conf >= 0.78) return "high";
+  if (conf >= 0.45) return "medium";
+  return "none";
 }
 
 export interface KnowledgeSheetSummaryItem {
@@ -412,6 +584,7 @@ export interface GetKnowledgeSheetResponse {
   exam_date?: string | null;
   exam_days_left?: number | null;
   heatmap_summary: KnowledgeSheetHeatmapSummary;
+  snapshots?: SnapshotMetaItem[];
 }
 
 export interface DeleteKnowledgeSheetResponse {
@@ -488,6 +661,8 @@ export interface DesktopSheetPdfExportOptions {
   landscape?: boolean;
   zoomLevel?: ZoomLevel;
   clozeMode?: ClozeMode;
+  cram?: boolean;
+  expandedIds?: string[];
   suggestedFilename?: string;
 }
 

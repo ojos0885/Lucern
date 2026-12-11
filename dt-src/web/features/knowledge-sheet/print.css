@@ -203,8 +203,25 @@
   font-weight: 500;
 }
 
-.ks-print-theme .ks-src-chip {
+.ks-print-theme .ks-src-chip,
+.ks-print-theme .ks-node-actions,
+.ks-print-theme .ks-add-note-btn,
+.ks-print-theme .ks-fig-hover-actions,
+.ks-print-theme .ks-fig-picker-empty,
+.ks-print-theme .ks-ai-suggestion-pill {
   display: none;
+}
+
+.ks-print-theme .ks-cram-collapsed-pill {
+  background: var(--dt-state-verified-wash);
+  border-color: var(--dt-state-verified);
+  color: var(--dt-state-verified);
+}
+
+.ks-print-theme .is-cram-critical,
+.ks-print-theme .ks-matrix-table tbody tr.is-cram-critical td {
+  background: var(--dt-state-decaying-wash);
+  border-color: var(--dt-state-decaying);
 }
 
 .ks-print-footer {
@@ -246,8 +263,15 @@ body.ks-print-body [data-ks-print-root] ~ * {
 
   .ks-print-preview-bar,
   .ks-toolbar,
+  .ks-cram-bar,
+  .ks-detached-banner,
   .ks-status-strip,
   .ks-src-chip,
+  .ks-node-actions,
+  .ks-add-note-btn,
+  .ks-fig-hover-actions,
+  .ks-fig-picker-empty,
+  .ks-ai-suggestion-pill,
   .ks-screen-only-hint {
     display: none !important;
   }

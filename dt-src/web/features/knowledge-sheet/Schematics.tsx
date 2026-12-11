@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { FigureCropRef } from "./types";
+import { buildFigureCropUrl } from "./transport/knowledge-sheet-client";
+import { hasRealFigureCrop, type FigureCropRef } from "./types";
 
 export type SchematicKey =
   | "satellite"
@@ -467,11 +469,21 @@ export function SchematicSvg({ schematicKey }: { schematicKey: SchematicKey }) {
 
 export function FigureCropRenderer({
   figureCrop,
+  materialId,
   compact = false,
+  eager = false,
+  isPrintMode = false,
 }: {
   figureCrop?: FigureCropRef | null;
+  materialId?: string;
   compact?: boolean;
+  eager?: boolean;
+  isPrintMode?: boolean;
 }) {
+  const { t } = useTranslation();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const shouldLoadEager = Boolean(eager || isPrintMode);
+
   if (!figureCrop) return null;
   const schematicKey =
     figureCrop.track === "inline_svg_schematic"
@@ -489,9 +501,45 @@ export function FigureCropRenderer({
     );
   }
 
+  const resolvedMaterialId = figureCrop.materialId || materialId || "";
+  const cropUrl =
+    figureCrop.track !== "inline_svg_schematic" &&
+    hasRealFigureCrop(figureCrop) &&
+    resolvedMaterialId
+      ? buildFigureCropUrl(resolvedMaterialId, figureCrop)
+      : "";
+
+  if (cropUrl && failedUrl !== cropUrl) {
+    const altText =
+      figureCrop.caption ||
+      figureCrop.figureLabel ||
+      t("knowledgeSheet.figureCropAlt", {
+        defaultValue: "Source textbook figure",
+      });
+    return (
+      <figure className="ks-fig-frame">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={cropUrl}
+          alt={altText}
+          className={compact ? "ks-fig-img is-compact" : "ks-fig-img"}
+          data-testid="ks-figure-crop-img"
+          loading={shouldLoadEager ? "eager" : "lazy"}
+          onError={() => setFailedUrl(cropUrl)}
+        />
+        {!compact && (figureCrop.figureLabel || figureCrop.caption) ? (
+          <figcaption className="ks-fig-caption">
+            {figureCrop.figureLabel ? `${figureCrop.figureLabel} ` : ""}
+            {figureCrop.caption ?? ""}
+          </figcaption>
+        ) : null}
+      </figure>
+    );
+  }
+
   if (figureCrop.caption || figureCrop.figureLabel) {
     return (
-      <div className="ks-fig-caption">
+      <div className="ks-fig-caption" data-testid="ks-figure-crop-fallback">
         {figureCrop.figureLabel ? `${figureCrop.figureLabel} ` : ""}
         {figureCrop.caption ?? ""}
       </div>

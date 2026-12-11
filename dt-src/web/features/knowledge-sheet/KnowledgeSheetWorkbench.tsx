@@ -12,30 +12,47 @@ import {
 import {
   AlertTriangle,
   Eye,
+  History,
   Loader2,
   Maximize2,
   Minimize2,
   Printer,
+  Redo2,
   RefreshCw,
   RotateCcw,
   Sparkles,
+  Undo2,
+  X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
+import { Tooltip } from "@/shared/ui/Tooltip";
+import { BranchExpandPopover } from "./BranchExpandPopover";
+import { CramLensBar } from "./CramLensBar";
 import { KnowledgeSheetPageRenderer } from "./KnowledgeSheetPageRenderer";
+import { ManualCropModal } from "./ManualCropModal";
 import {
   exportKnowledgeSheetPdfViaDesktop,
   getMaterialKnowledgeSheet,
   hasDesktopSheetPdfExporter,
   listMaterialKnowledgeSheets,
+  saveKnowledgeSheetOutcome,
+  stageKnowledgeSheetCards,
   streamKnowledgeSheet,
 } from "./transport/knowledge-sheet-client";
+import { useSheetOverrides } from "./useSheetOverrides";
 import type {
   ClozeMode,
+  FigureCropRef,
   KnowledgeSheetDeck,
   KnowledgeSheetHeatmapSummary,
   KnowledgeSheetPage,
+  NodePatch,
+  SaveSheetOutcomeResponse,
+  SheetBudgetWarning,
   SheetNode,
+  StageSheetCardItem,
+  StageSheetCardsResponse,
   ZoomLevel,
 } from "./types";
 
@@ -132,6 +149,89 @@ function countDeckHeatmap(deck: KnowledgeSheetDeck | null): KnowledgeSheetHeatma
     : null;
 }
 
+function buildCriticalCardItems(deck: KnowledgeSheetDeck): StageSheetCardItem[] {
+  const items: StageSheetCardItem[] = [];
+  const seenNodeIds = new Set<string>();
+
+  for (const page of deck.pages) {
+    const fallbackLoc = page.pageSpan?.[0] ?? 0;
+    for (const node of page.nodes) {
+      if (node.tier === "root" || node.fsrsMetrics?.heatTier !== "critical") continue;
+      if (seenNodeIds.has(node.id)) continue;
+      seenNodeIds.add(node.id);
+
+      const anchor = node.sourceAnchors?.find(
+        (a) => typeof a.locator === "number" && a.locator >= 1,
+      );
+      const locator = anchor?.locator ?? fallbackLoc;
+      const excerpt = anchor?.quote || node.subtitle || node.title;
+
+      if (node.redline?.text) {
+        items.push({
+          node_id: node.id,
+          item_kind: "redline",
+          question: `${node.title}: ${node.redline.label || "前提红线"}`,
+          correct_answer: node.redline.text,
+          explanation: node.formulas?.[0]?.latex || node.subtitle || node.title,
+          source_excerpt: excerpt,
+          locator,
+        });
+      } else if (node.formulas?.[0]?.latex) {
+        const f = node.formulas[0];
+        items.push({
+          node_id: node.id,
+          item_kind: "formula",
+          question: `${node.title}: ${f.label || "核心公式"}`,
+          correct_answer: f.latex,
+          explanation: node.subtitle || node.title,
+          source_excerpt: excerpt,
+          locator,
+        });
+      } else {
+        const answer =
+          node.slots?.laws?.[0] ||
+          node.slots?.features?.[0] ||
+          node.slots?.corollaries?.[0] ||
+          node.subtitle ||
+          node.title;
+        items.push({
+          node_id: node.id,
+          item_kind: "node",
+          question: node.title,
+          correct_answer: answer,
+          explanation: node.subtitle || "",
+          source_excerpt: excerpt,
+          locator,
+        });
+      }
+
+      if (items.length >= 30) return items;
+    }
+
+    for (const grp of page.contrastMatrix?.groups ?? []) {
+      for (const row of grp.rows) {
+        if (row.heatTier !== "critical") continue;
+        const nid = row.nodeId || row.rowId;
+        if (seenNodeIds.has(nid)) continue;
+        seenNodeIds.add(nid);
+        const firstCell = Object.values(row.cells)[0] || row.itemLabel;
+        items.push({
+          node_id: nid,
+          item_kind: "node",
+          question: row.itemLabel,
+          correct_answer: firstCell,
+          explanation: grp.title,
+          source_excerpt: row.itemLabel,
+          locator: row.sourceLocator ?? fallbackLoc,
+        });
+        if (items.length >= 30) return items;
+      }
+    }
+  }
+
+  return items;
+}
+
 export default function KnowledgeSheetWorkbench({
   materialId,
   materialTitle,
@@ -146,7 +246,6 @@ export default function KnowledgeSheetWorkbench({
   const { t, i18n } = useTranslation();
   const lang = (i18n.language || "zh").toLowerCase().startsWith("zh") ? "zh" : "en";
 
-  const [deck, setDeck] = useState<KnowledgeSheetDeck | null>(initialDeck);
   const [heatmapSummary, setHeatmapSummary] = useState<KnowledgeSheetHeatmapSummary | null>(
     () => countDeckHeatmap(initialDeck),
   );
@@ -160,6 +259,57 @@ export default function KnowledgeSheetWorkbench({
   const [exportingPdf, setExportingPdf] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string>("");
   const [error, setError] = useState<string>("");
+
+  // Wave 2 states
+  const [cramActive, setCramActive] = useState(false);
+  const [expandedMasteredIds, setExpandedMasteredIds] = useState<Set<string>>(() => new Set());
+  const [stagingBusy, setStagingBusy] = useState(false);
+  const [lastStagedResult, setLastStagedResult] = useState<StageSheetCardsResponse | null>(null);
+  const [savingOutcome, setSavingOutcome] = useState(false);
+  const [lastOutcomeResult, setLastOutcomeResult] = useState<SaveSheetOutcomeResponse | null>(null);
+  const [cropTarget, setCropTarget] = useState<{ nodeId: string; locator: number } | null>(null);
+  const [expandTarget, setExpandTarget] = useState<{ pageId: string; node: SheetNode } | null>(null);
+  const [lastBudgetWarning, setLastBudgetWarning] = useState<SheetBudgetWarning | null>(null);
+  const [restoreTargetByOrigId, setRestoreTargetByOrigId] = useState<Record<string, string>>({});
+
+  const overrides = useSheetOverrides({
+    materialId,
+    initialDeck,
+    examDate,
+    onHeatmapSummary: (sum) => setHeatmapSummary(sum),
+    onError: (msg) => setError(msg),
+    onNotice: (snapId) =>
+      setStatusNotice(
+        t("knowledgeSheet.rollbackSuccessNotice", {
+          snapshotId: snapId,
+          defaultValue: `已回滚至快照 ${snapId}`,
+        }),
+      ),
+  });
+
+  const {
+    deck,
+    snapshots,
+    detachedOverrides,
+    canUndo,
+    canRedo,
+    saving,
+    conflict,
+    protectedSuggestions,
+    syncFromServer,
+    updateStreamedBase,
+    applyNodePatch,
+    undo,
+    redo,
+    rollbackToSnapshot,
+    restoreDetached,
+    clearDetached,
+    clearAllDetached,
+    expandBranch,
+    clearConflict,
+    adoptProtectedSuggestion,
+    dismissProtectedSuggestion,
+  } = overrides;
 
   const stageWrapRef = useRef<HTMLDivElement>(null);
   const anchorRef = useRef<{ nodeId: string; prevTop: number } | null>(null);
@@ -182,11 +332,11 @@ export default function KnowledgeSheetWorkbench({
 
   useEffect(() => {
     recomputeClozeCounts();
-  }, [recomputeClozeCounts, deck, activePageIndex, zoomLevel, revealedClozeIds]);
+  }, [recomputeClozeCounts, deck, activePageIndex, zoomLevel, revealedClozeIds, cramActive, expandedMasteredIds]);
 
   useEffect(() => {
     if (initialDeck) {
-      setDeck(initialDeck);
+      syncFromServer(initialDeck, undefined, { preserveHistory: false });
       setHeatmapSummary(countDeckHeatmap(initialDeck));
       setLoading(false);
       return;
@@ -214,7 +364,7 @@ export default function KnowledgeSheetWorkbench({
         }
         if (!alive) return;
         if (!targetDeckId) {
-          setDeck(null);
+          syncFromServer(null, []);
           setLoading(false);
           return;
         }
@@ -224,7 +374,7 @@ export default function KnowledgeSheetWorkbench({
           workspaceId: wsId,
         });
         if (!alive) return;
-        setDeck(res.deck);
+        syncFromServer(res.deck, res.snapshots ?? []);
         setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
         setActivePageIndex(0);
         onDeckLoaded?.(res.deck);
@@ -241,7 +391,7 @@ export default function KnowledgeSheetWorkbench({
       alive = false;
       ctrl.abort();
     };
-  }, [initialDeck, initialDeckId, materialId, examDate, onDeckLoaded]);
+  }, [initialDeck, initialDeckId, materialId, examDate, onDeckLoaded, syncFromServer]);
 
   useEffect(() => {
     return () => {
@@ -271,6 +421,7 @@ export default function KnowledgeSheetWorkbench({
             language: lang,
             exam_date: examDate ?? null,
             force_rebuild: forceRebuild,
+            rebuild_deck_id: forceRebuild && deck?.deckId ? deck.deckId : null,
             aspect_target: "a4_landscape",
             preferred_archetype: "auto",
             enable_figures: true,
@@ -279,21 +430,24 @@ export default function KnowledgeSheetWorkbench({
             onSkeleton: (skel) => {
               latestDeckId = skel.deck_id;
               if (skel.fsrs_heatmap) setHeatmapSummary(skel.fsrs_heatmap);
-              setDeck({
-                schemaVersion: "1.0.0",
-                deckId: skel.deck_id,
-                title: materialTitle || skel.pages[0]?.title || "",
-                subjectId: "general",
-                language: lang,
-                aiBaseRev: skel.revision,
-                sources: [{ materialId, role: "textbook", title: materialTitle }],
-                pages: skel.pages,
-                userOverrides: { version: 1, nodes: {} },
-              });
+              syncFromServer(
+                {
+                  schemaVersion: "1.0.0",
+                  deckId: skel.deck_id,
+                  title: materialTitle || skel.pages[0]?.title || "",
+                  subjectId: "general",
+                  language: lang,
+                  aiBaseRev: skel.revision,
+                  sources: [{ materialId, role: "textbook", title: materialTitle }],
+                  pages: skel.pages,
+                  userOverrides: { version: 1, nodes: {} },
+                },
+                [],
+              );
               setActivePageIndex(0);
             },
             onBudgetPlan: (plan) => {
-              setDeck((prev) => {
+              updateStreamedBase((prev) => {
                 if (!prev) return prev;
                 const byId = new Map(prev.pages.map((p) => [p.pageId, p]));
                 const updatedPages: KnowledgeSheetPage[] = plan.pages.map((bp, idx) => {
@@ -331,7 +485,7 @@ export default function KnowledgeSheetWorkbench({
             },
             onBranchDelta: (delta) => {
               setStreamProgress(delta.progress);
-              setDeck((prev) => {
+              updateStreamedBase((prev) => {
                 if (!prev) return prev;
                 const pages = prev.pages.map((page) => {
                   if (page.pageId !== delta.page_id) return page;
@@ -349,7 +503,7 @@ export default function KnowledgeSheetWorkbench({
               });
             },
             onFigureCandidates: (figEvt) => {
-              setDeck((prev) => {
+              updateStreamedBase((prev) => {
                 if (!prev) return prev;
                 const byNode = new Map(
                   figEvt.attachments.map((a) => [a.node_id, a.figureCrop]),
@@ -377,7 +531,7 @@ export default function KnowledgeSheetWorkbench({
                     workspaceId: wsId,
                   });
                   if (!ctrl.signal.aborted) {
-                    setDeck(res.deck);
+                    syncFromServer(res.deck, res.snapshots ?? []);
                     setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
                     onDeckLoaded?.(res.deck);
                   }
@@ -403,7 +557,17 @@ export default function KnowledgeSheetWorkbench({
         }
       }
     },
-    [materialId, materialTitle, streaming, deck?.deckId, lang, examDate, onDeckLoaded],
+    [
+      materialId,
+      materialTitle,
+      streaming,
+      deck?.deckId,
+      lang,
+      examDate,
+      onDeckLoaded,
+      syncFromServer,
+      updateStreamedBase,
+    ],
   );
 
   const handleSelectZoom = useCallback((nextZoom: ZoomLevel) => {
@@ -478,14 +642,110 @@ export default function KnowledgeSheetWorkbench({
     setRevealedClozeIds(ids);
   }, [zoomLevel]);
 
+  const handleToggleMasteredNode = useCallback((nodeId: string) => {
+    setExpandedMasteredIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(nodeId)) next.delete(nodeId);
+      else next.add(nodeId);
+      return next;
+    });
+  }, []);
+
+  const handleInlineEdit = useCallback(
+    (nodeId: string, patch: Partial<NodePatch>) => {
+      void applyNodePatch(nodeId, patch, "inline_edit");
+    },
+    [applyNodePatch],
+  );
+
+  const handleSelectFigure = useCallback(
+    (nodeId: string, fig: FigureCropRef) => {
+      void applyNodePatch(nodeId, { figureOverride: fig }, "figure_attach");
+    },
+    [applyNodePatch],
+  );
+
+  const handlePinMistake = useCallback(
+    (nodeId: string, pinnedIds: number[]) => {
+      void applyNodePatch(nodeId, { pinnedMistakeIds: pinnedIds }, "pin_mistake");
+    },
+    [applyNodePatch],
+  );
+
+  const handleStageCriticalCards = useCallback(async () => {
+    if (!deck || !materialId || stagingBusy) return;
+    const items = buildCriticalCardItems(deck);
+    if (items.length === 0) return;
+    setStagingBusy(true);
+    setError("");
+    try {
+      const res = await stageKnowledgeSheetCards(materialId, deck.deckId, {
+        items,
+        language: lang,
+      });
+      setLastStagedResult(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setStagingBusy(false);
+    }
+  }, [deck, materialId, stagingBusy, lang]);
+
+  const handleSaveToOutcomes = useCallback(async () => {
+    if (!deck || !materialId || savingOutcome) return;
+    setSavingOutcome(true);
+    setError("");
+    try {
+      const res = await saveKnowledgeSheetOutcome(materialId, deck.deckId, {
+        title: deck.title,
+        include_clozes: true,
+      });
+      setLastOutcomeResult(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSavingOutcome(false);
+    }
+  }, [deck, materialId, savingOutcome]);
+
+  const handleReloadLatest = useCallback(async () => {
+    if (!deck || !materialId) return;
+    try {
+      const res = await getMaterialKnowledgeSheet(materialId, deck.deckId, {
+        examDate,
+        workspaceId: activeWorkspaceId(),
+      });
+      syncFromServer(res.deck, res.snapshots ?? []);
+      setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
+      clearConflict();
+      setLastBudgetWarning(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }, [deck, materialId, examDate, syncFromServer, clearConflict]);
+
   const pages = useMemo(() => deck?.pages ?? [], [deck?.pages]);
   const safePageIndex =
     pages.length > 0 ? Math.min(activePageIndex, pages.length - 1) : 0;
   const activePage = pages[safePageIndex] ?? null;
 
+  const nonRootNodes = useMemo(() => {
+    const out: Array<{ id: string; title: string }> = [];
+    for (const p of pages) {
+      for (const n of p.nodes) {
+        if (n.tier !== "root") {
+          out.push({ id: n.id, title: n.title });
+        }
+      }
+    }
+    return out;
+  }, [pages]);
+
   const handleExportPdf = useCallback(async () => {
     if (!deck || exportingPdf) return;
     const wsId = activeWorkspaceId();
+    const expandedList = Array.from(expandedMasteredIds).slice(0, 64);
+
     if (hasDesktopSheetPdfExporter()) {
       setExportingPdf(true);
       setStatusNotice("");
@@ -499,6 +759,8 @@ export default function KnowledgeSheetWorkbench({
           landscape: true,
           zoomLevel,
           clozeMode,
+          cram: cramActive,
+          expandedIds: expandedList,
           suggestedFilename: deck.title,
         });
         if (res?.ok && !res.canceled) {
@@ -525,6 +787,12 @@ export default function KnowledgeSheetWorkbench({
       paper: "A4",
       landscape: "1",
     });
+    if (cramActive) {
+      params.set("cram", "1");
+    }
+    if (expandedList.length > 0) {
+      params.set("expanded", expandedList.join(","));
+    }
     const printUrl = scopedUrl(
       `/sheet-print/${encodeURIComponent(deck.deckId)}?${params.toString()}`,
       wsId,
@@ -533,7 +801,7 @@ export default function KnowledgeSheetWorkbench({
     if (!opened && typeof window !== "undefined" && typeof window.print === "function") {
       window.print();
     }
-  }, [deck, exportingPdf, materialId, pages, zoomLevel, clozeMode, t]);
+  }, [deck, exportingPdf, materialId, pages, zoomLevel, clozeMode, cramActive, expandedMasteredIds, t]);
 
   const effectiveHeatmap = useMemo(
     () => heatmapSummary ?? countDeckHeatmap(deck),
@@ -646,6 +914,70 @@ export default function KnowledgeSheetWorkbench({
         </div>
 
         <div className="ks-controls">
+          {deck ? (
+            <div className="ks-seg-group">
+              <Tooltip
+                label={t("knowledgeSheet.undoTooltip", { defaultValue: "撤销上一次编辑" })}
+              >
+                <button
+                  type="button"
+                  className="ks-seg-btn"
+                  data-testid="ks-undo-btn"
+                  disabled={!canUndo || saving}
+                  aria-label={t("knowledgeSheet.undoTooltip", { defaultValue: "撤销上一次编辑" })}
+                  onClick={() => void undo()}
+                >
+                  <Undo2 size={13} aria-hidden="true" />
+                </button>
+              </Tooltip>
+              <Tooltip
+                label={t("knowledgeSheet.redoTooltip", { defaultValue: "重做编辑" })}
+              >
+                <button
+                  type="button"
+                  className="ks-seg-btn"
+                  data-testid="ks-redo-btn"
+                  disabled={!canRedo || saving}
+                  aria-label={t("knowledgeSheet.redoTooltip", { defaultValue: "重做编辑" })}
+                  onClick={() => void redo()}
+                >
+                  <Redo2 size={13} aria-hidden="true" />
+                </button>
+              </Tooltip>
+            </div>
+          ) : null}
+
+          {deck && snapshots.length > 0 ? (
+            <div className="ks-snapshot-wrap">
+              <History size={13} aria-hidden="true" />
+              <select
+                className="ks-select"
+                data-testid="ks-snapshot-select"
+                aria-label={t("knowledgeSheet.snapshotSelectAria", {
+                  defaultValue: "从 10 槽快照回滚",
+                })}
+                value=""
+                disabled={saving}
+                onChange={(e) => {
+                  const sid = e.target.value;
+                  if (sid) void rollbackToSnapshot(sid);
+                }}
+              >
+                <option value="">
+                  {t("knowledgeSheet.snapshotPlaceholder", {
+                    count: snapshots.length,
+                    defaultValue: `快照回滚 (${snapshots.length})`,
+                  })}
+                </option>
+                {snapshots.map((snap) => (
+                  <option key={snap.snapshot_id} value={snap.snapshot_id}>
+                    {`${snap.snapshot_id} · ${snap.label} (${snap.override_count})`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+
           {materialId ? (
             <button
               type="button"
@@ -731,6 +1063,115 @@ export default function KnowledgeSheetWorkbench({
         </div>
       </div>
 
+      {deck ? (
+        <CramLensBar
+          deck={deck}
+          cramActive={cramActive}
+          onToggleCram={() => setCramActive((prev) => !prev)}
+          expandedMasteredIds={expandedMasteredIds}
+          onToggleMasteredNode={handleToggleMasteredNode}
+          onStageCriticalCards={handleStageCriticalCards}
+          stagingBusy={stagingBusy}
+          onSaveToOutcomes={handleSaveToOutcomes}
+          savingOutcome={savingOutcome}
+          heatmapSummary={effectiveHeatmap}
+          lastStagedResult={lastStagedResult}
+          lastOutcomeResult={lastOutcomeResult}
+        />
+      ) : null}
+
+      {detachedOverrides.length > 0 && nonRootNodes.length > 0 ? (
+        <div
+          className="ks-detached-banner"
+          data-testid="ks-detached-banner"
+          role="region"
+          aria-label={t("knowledgeSheet.detachedBannerAria", {
+            defaultValue: "未匹配手工编辑恢复区",
+          })}
+        >
+          <div className="ks-detached-header">
+            <span>
+              {t("knowledgeSheet.detachedBannerTitle", {
+                count: detachedOverrides.length,
+                defaultValue: `有 ${detachedOverrides.length} 条历史手工批注未匹配到新版骨架，可恢复或清除`,
+              })}
+            </span>
+            <button
+              type="button"
+              className="ks-mini-action"
+              data-testid="ks-detached-clear-all"
+              onClick={() => void clearAllDetached()}
+            >
+              {t("knowledgeSheet.detachedClearAll", { defaultValue: "全部清除" })}
+            </button>
+          </div>
+          <div className="ks-detached-list">
+            {detachedOverrides.map((det) => {
+              const chosenTarget =
+                restoreTargetByOrigId[det.originalNodeId] || nonRootNodes[0]?.id || "";
+              return (
+                <div
+                  key={det.originalNodeId}
+                  className="ks-detached-item"
+                  data-testid={`ks-detached-item-${det.originalNodeId}`}
+                >
+                  <span className="ks-detached-orig">
+                    {det.originalTitle || det.originalNodeId}
+                  </span>
+                  <select
+                    className="ks-select"
+                    aria-label={t("knowledgeSheet.detachedTargetSelectAria", {
+                      defaultValue: "选择恢复目标分支",
+                    })}
+                    value={chosenTarget}
+                    onChange={(e) =>
+                      setRestoreTargetByOrigId((prev) => ({
+                        ...prev,
+                        [det.originalNodeId]: e.target.value,
+                      }))
+                    }
+                  >
+                    {nonRootNodes.map((n) => (
+                      <option key={n.id} value={n.id}>
+                        {n.title}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="ks-mini-action"
+                    data-testid={`ks-detached-restore-${det.originalNodeId}`}
+                    disabled={!chosenTarget}
+                    onClick={() =>
+                      void restoreDetached(det.originalNodeId, chosenTarget)
+                    }
+                  >
+                    {t("knowledgeSheet.detachedRestoreBtn", { defaultValue: "钉回该支" })}
+                  </button>
+                  <Tooltip
+                    label={t("knowledgeSheet.detachedDismissTooltip", {
+                      defaultValue: "忽略此条历史批注",
+                    })}
+                  >
+                    <button
+                      type="button"
+                      className="ks-fig-icon-btn"
+                      data-testid={`ks-detached-clear-${det.originalNodeId}`}
+                      aria-label={t("knowledgeSheet.detachedDismissTooltip", {
+                        defaultValue: "忽略此条历史批注",
+                      })}
+                      onClick={() => void clearDetached(det.originalNodeId)}
+                    >
+                      <X size={11} aria-hidden="true" />
+                    </button>
+                  </Tooltip>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
       {clozeMode !== "none" || statusNotice ? (
         <div className="ks-status-strip is-visible" aria-live="polite">
           <div className="ks-status-left">
@@ -798,6 +1239,7 @@ export default function KnowledgeSheetWorkbench({
             className="ks-sheet-stage"
             data-zoom={zoomLevel}
             data-active-page={activePage.pageId}
+            data-cram-active={cramActive ? "true" : undefined}
           >
             <KnowledgeSheetPageRenderer
               deck={deck}
@@ -809,6 +1251,24 @@ export default function KnowledgeSheetWorkbench({
               revealedClozeIds={revealedClozeIds}
               onToggleCloze={handleToggleCloze}
               onJumpToLocator={onJumpToLocator}
+              materialId={materialId}
+              cramActive={cramActive}
+              expandedMasteredIds={expandedMasteredIds}
+              onToggleMasteredNode={handleToggleMasteredNode}
+              onInlineEdit={handleInlineEdit}
+              onOpenBranchExpand={(pageId, node) => {
+                clearConflict();
+                setLastBudgetWarning(null);
+                setExpandTarget({ pageId, node });
+              }}
+              onSelectFigure={handleSelectFigure}
+              onOpenManualCrop={(nodeId, loc) =>
+                setCropTarget({ nodeId, locator: loc })
+              }
+              onPinMistake={handlePinMistake}
+              protectedSuggestions={protectedSuggestions}
+              onAdoptAiSuggestion={(nid) => void adoptProtectedSuggestion(nid)}
+              onDismissAiSuggestion={dismissProtectedSuggestion}
             />
           </section>
         ) : (
@@ -841,6 +1301,48 @@ export default function KnowledgeSheetWorkbench({
           </div>
         )}
       </div>
+
+      <ManualCropModal
+        open={Boolean(cropTarget)}
+        materialId={materialId}
+        initialLocator={cropTarget?.locator ?? 1}
+        onConfirm={(fig) => {
+          if (cropTarget) {
+            handleSelectFigure(cropTarget.nodeId, fig);
+          }
+          setCropTarget(null);
+        }}
+        onClose={() => setCropTarget(null)}
+      />
+
+      {deck && expandTarget ? (
+        <BranchExpandPopover
+          open={Boolean(expandTarget)}
+          deck={deck}
+          pageId={expandTarget.pageId}
+          node={expandTarget.node}
+          clientAiRev={deck.aiBaseRev ?? 1}
+          conflictRev={conflict?.current_ai_rev ?? null}
+          budgetWarning={lastBudgetWarning}
+          busy={saving}
+          onExpand={async (req) => {
+            const res = await expandBranch(req);
+            if (res.ok) {
+              if (res.envelope.budget_warning?.suggestion === "split_subpage") {
+                setLastBudgetWarning(res.envelope.budget_warning);
+              } else {
+                setExpandTarget(null);
+              }
+            }
+          }}
+          onReloadLatest={handleReloadLatest}
+          onClose={() => {
+            clearConflict();
+            setLastBudgetWarning(null);
+            setExpandTarget(null);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
