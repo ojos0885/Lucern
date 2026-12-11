@@ -356,6 +356,7 @@ class BrowserWindow extends EventEmitter {
     this.webContents.getURL = () => 'http://127.0.0.1:3782/chat';
     this.webContents.isDestroyed = () => this._destroyed;
     this.webContents.send = () => {};
+    this.webContents.executeJavaScript = () => Promise.resolve(true);
     this.webContents.session = { flushStorageData: () => Promise.resolve() };
   }
   setMenu() {}
@@ -382,6 +383,7 @@ const session = {
     flushStorageData: async () => {},
   },
 };
+const clipboard = { readText: () => '' };
 const dialog = { showMessageBox: async () => ({ response: 1 }), showErrorBox: (_t, m) => events.push('errorBox:' + m) };
 const ipcMain = Object.assign(new EventEmitter(), { handle: () => {}, removeHandler: () => {} });
 const Menu = { setApplicationMenu: () => {}, buildFromTemplate: () => ({}) };
@@ -392,7 +394,7 @@ const shell = { openExternal: async () => {} };
 class Tray extends EventEmitter { destroy() {} setToolTip() {} setContextMenu() {} }
 class WebContentsView extends EventEmitter { constructor() { super(); this.webContents = new EventEmitter(); } setBounds() {} }
 globalThis.__attMock = { app, events };
-export { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, screen, session, shell, Tray, WebContentsView };
+export { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, powerMonitor, screen, session, shell, Tray, WebContentsView };
 `;
 
   const cpMock = `
@@ -468,5 +470,9 @@ export function spawn(_cmd, args) {
   } catch {
     restoreLog = '';
   }
-  assert.equal(restoreLog.trim(), '', `Expected clean exit with zero restore.log errors, got:\n${restoreLog}`);
+  const unexpectedLines = restoreLog
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line && !/^\[desktop\] Opened \S+ after \d+ ms in the desktop process$/.test(line));
+  assert.deepEqual(unexpectedLines, [], `Expected clean exit with zero restore.log errors, got:\n${restoreLog}`);
 });

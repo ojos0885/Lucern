@@ -2,26 +2,42 @@ import { execFile } from 'node:child_process';
 import { lstat, mkdir, open, realpath, chmod } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { promisify } from 'node:util';
 
-const execute = promisify(execFile);
+function execute(file, args, options) {
+  return new Promise((resolve, reject) => {
+    const child = execFile(file, args, options, (error, stdout, stderr) => {
+      if (error) reject(error);
+      else resolve({ stdout, stderr });
+    });
+    child.stdin?.end();
+  });
+}
 let tools;
 
 async function aclTools() {
   if (!tools) {
     const directory = path.join(process.env.SystemRoot, 'System32');
-    const options = { windowsHide: true, timeout: 10000, env: { SystemRoot: process.env.SystemRoot } };
+    const baseEnv = { SystemRoot: process.env.SystemRoot };
+    if (process.env.WINDIR) baseEnv.WINDIR = process.env.WINDIR;
+    const options = { windowsHide: true, timeout: 15000, env: baseEnv };
+    const psOptions = { windowsHide: true, timeout: 30000, env: baseEnv };
     const { stdout } = await execute(path.join(directory, 'whoami.exe'), ['/user', '/fo', 'csv', '/nh'], options);
     const sid = stdout.match(/\bS-1-(?:\d+-)*\d+\b/)?.[0];
     if (!sid) throw new Error('Cannot resolve the Windows account.');
-    tools = { icacls: path.join(directory, 'icacls.exe'), powershell: path.join(directory, 'WindowsPowerShell', 'v1.0', 'powershell.exe'), sid, options };
+    tools = {
+      icacls: path.join(directory, 'icacls.exe'),
+      powershell: path.join(directory, 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      sid,
+      options,
+      psOptions,
+    };
   }
   return tools;
 }
 
 async function harden(file, directory, fresh = false) {
   if (process.platform !== 'win32') return chmod(file, directory ? 0o700 : 0o600);
-  const { icacls, powershell, sid, options } = await aclTools();
+  const { icacls, powershell, sid, options, psOptions } = await aclTools();
   if (fresh) {
     // A new object has only the parent's inherited grants. Remove inheritance
     // before writing bytes, then grant the current SID full access.
@@ -43,8 +59,8 @@ async function harden(file, directory, fresh = false) {
     "if($folder){[IO.Directory]::SetAccessControl($env:LUCERN_ACL_TARGET,$acl)}else{[IO.File]::SetAccessControl($env:LUCERN_ACL_TARGET,$acl)}",
   ].join(';');
   try {
-    await execute(powershell, ['-NoProfile', '-NonInteractive', '-Command', script], {
-      ...options, env: { ...options.env, LUCERN_ACL_KIND: directory ? 'directory' : 'file', LUCERN_ACL_SID: sid, LUCERN_ACL_TARGET: file },
+    await execute(powershell, ['-NoProfile', '-NonInteractive', '-InputFormat', 'None', '-Command', script], {
+      ...psOptions, env: { ...psOptions.env, LUCERN_ACL_KIND: directory ? 'directory' : 'file', LUCERN_ACL_SID: sid, LUCERN_ACL_TARGET: file },
     });
   } catch { throw new Error('Cannot restrict the private file or directory.'); }
 }

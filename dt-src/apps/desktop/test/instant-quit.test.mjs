@@ -40,6 +40,7 @@ class BrowserWindow extends EventEmitter {
     this.webContents.setWindowOpenHandler = () => {};
     this.webContents.setBackgroundThrottling = () => {};
     this.webContents.getURL = () => 'http://127.0.0.1:3782/chat';
+    this.webContents.executeJavaScript = () => Promise.resolve(true);
     this.webContents.session = { flushStorageData: () => session.defaultSession.flushStorageData() };
   }
   setMenu() {}
@@ -76,6 +77,7 @@ const session = {
     },
   },
 };
+const clipboard = { readText: () => '' };
 const dialog = { showMessageBox: async () => ({ response: 1 }), showErrorBox: (_t, m) => events.push('errorBox:' + m) };
 const ipcMain = Object.assign(new EventEmitter(), { handle: () => {}, removeHandler: () => {} });
 const Menu = { setApplicationMenu: () => {}, buildFromTemplate: () => ({}) };
@@ -93,7 +95,7 @@ class Tray extends EventEmitter {
   setContextMenu() {}
 }
 globalThis.__mockElectron = { app, events, flushResolve: () => flushResolve() };
-export { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, screen, session, shell, Tray, WebContentsView };
+export { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeTheme, powerMonitor, screen, session, shell, Tray, WebContentsView };
 `;
 
 const CHILD_PROCESS_MOCK_SOURCE = `

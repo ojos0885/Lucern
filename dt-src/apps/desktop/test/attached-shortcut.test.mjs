@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,7 +10,7 @@ import test from 'node:test';
 test('an installed native shortcut enters the owned launcher and a legacy home keeps its VBS entry', {
   skip: process.platform !== 'win32',
 }, async (t) => {
-  const root = await mkdtemp(path.join(os.tmpdir(), 'lucern shortcut '));
+  const root = realpathSync.native(await mkdtemp(path.join(os.tmpdir(), 'lucern shortcut ')));
   t.after(() => rm(root, { recursive: true, force: true }));
   const desktop = path.join(root, 'desktop');
   const shortcuts = path.join(root, 'links');

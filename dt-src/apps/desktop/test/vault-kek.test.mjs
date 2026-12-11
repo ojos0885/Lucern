@@ -158,7 +158,7 @@ test('desktop private log directory and file can be created and hardened before 
       "if(!$acl.AreAccessRulesProtected -or $rules.Count -ne 1 -or $rules[0].IdentityReference -ne [System.Security.Principal.WindowsIdentity]::GetCurrent().User -or $rules[0].FileSystemRights -ne 'FullControl' -or [int]$rules[0].InheritanceFlags -ne [int]$env:LUCERN_ACL_FLAGS){exit 1}",
     ].join(';');
     for (const [entry, flags] of [[dir,'3'],[file,'0']]) {
-      await execute(path.join(system, 'WindowsPowerShell/v1.0/powershell.exe'), ['-NoProfile','-NonInteractive','-Command',check], {
+      await execute(path.join(system, 'WindowsPowerShell/v1.0/powershell.exe'), ['-NoProfile','-NonInteractive','-InputFormat','None','-Command',check], {
         windowsHide: true, env: { SystemRoot: process.env.SystemRoot, LUCERN_ACL_TEST: entry, LUCERN_ACL_FLAGS: flags },
       });
     }

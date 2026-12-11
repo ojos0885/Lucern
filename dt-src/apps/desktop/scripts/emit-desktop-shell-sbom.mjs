@@ -285,8 +285,8 @@ export async function generate(options, root = desktopRoot) {
     });
     requireValue(new Set(files).size === files.length, 'SBOM input and output paths must be distinct');
     const [python, web] = await Promise.all([readJson(options.python), readJson(options.web)]);
-    const releaseTag = options['release-tag'] ?? process.env.RELEASE_TAG ?? manifest.version;
-    const target = options.target ?? process.platform + '-' + process.arch;
+    const releaseTag = [options['release-tag'], process.env.RELEASE_TAG, manifest.version].find(nonempty);
+    const target = [options.target, process.platform + '-' + process.arch].find(nonempty);
     const merged = mergeBoms({ python, web, desktop: shell }, releaseTag, target);
     await emit(options.output, shell);
     await emit(mergedOutput, merged);

@@ -172,5 +172,5 @@ test('source checkout emission, required binary, merge errors and distinct outpu
   const shell = JSON.parse(await readFile(options.output));
   assert.equal(shell.metadata.properties[0].value, 'lock-and-upstream');
   assert.equal(JSON.parse(await readFile(options['merged-output'])).metadata.component.version,
-    process.env.RELEASE_TAG ?? manifest.version);
+    (process.env.RELEASE_TAG || '').trim() || manifest.version);
 });
