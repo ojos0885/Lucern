@@ -1535,6 +1535,7 @@ export const AssistantMessage = memo(function AssistantMessage({
         answer={msg.content}
         sessionId={sessionId}
         messageId={msg.id}
+        isStreaming={isStreaming}
         onPeekCitation={onPeekCitation}
       />
       {(() => {

@@ -183,7 +183,7 @@ def _encode_vlm_image_data_url(png_bytes: bytes, *, quality: int = 82) -> str:
 
         with Image.open(io.BytesIO(png_bytes)) as img:
             rgb = img.convert("RGB")
-            max_side = 1600
+            max_side = 1280
             if max(rgb.size) > max_side:
                 ratio = max_side / float(max(rgb.size))
                 rgb = rgb.resize(
@@ -245,7 +245,7 @@ async def _try_adaptive_vlm_page(
     except ImportError:
         pass
 
-    for attempt_idx, (jpeg_quality, max_tok) in enumerate(((82, 2400), (68, 1800))):
+    for attempt_idx, (jpeg_quality, max_tok) in enumerate(((76, 2000), (62, 1600))):
         data_url = await asyncio.to_thread(
             _encode_vlm_image_data_url, png_bytes, quality=jpeg_quality
         )
@@ -260,8 +260,16 @@ async def _try_adaptive_vlm_page(
         ]
         try:
             async with sem_cm:
-                raw = await asyncio.wait_for(
-                    client.complete(
+                if hasattr(client, "complete_messages"):
+                    call_coro = client.complete_messages(
+                        [{"role": "system", "content": sys_p}, *messages],
+                        temperature=0.1,
+                        max_tokens=max_tok,
+                        max_retries=0,
+                        **ocr_extra_kwargs,
+                    )
+                else:
+                    call_coro = client.complete(
                         "",
                         system_prompt=sys_p,
                         history=messages,
@@ -269,7 +277,9 @@ async def _try_adaptive_vlm_page(
                         max_tokens=max_tok,
                         max_retries=0,
                         **ocr_extra_kwargs,
-                    ),
+                    )
+                raw = await asyncio.wait_for(
+                    call_coro,
                     timeout=timeout_sec,
                 )
             text = str(raw or "").strip()

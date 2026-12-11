@@ -764,27 +764,40 @@ async def ingest_kb_sources(
                 ".pptx",
             }:
                 try:
-                    from deeptutor.core.path_service import get_path_service
                     from deeptutor.reading.catalog_store import ReadingCatalogStore
                     from deeptutor.reading.store import ReadingStore
+                    from deeptutor.services.path_service import get_path_service
 
-                    kb_root = get_path_service().get_knowledge_bases_dir().resolve()
+                    kb_root = get_path_service().get_knowledge_bases_root().resolve()
                     if kb_dir.resolve().is_relative_to(kb_root):
                         def _sync_reading_catalog(
-                            _src: Path = source,
-                            _doc_id: str = doc,
+                            _src=source,
+                            _doc_id=doc,
+                            _kb_name=kb_dir.name,
+                            _extract=extract,
                         ) -> None:
                             catalog = ReadingCatalogStore()
                             if catalog.get_material(_doc_id) is not None:
                                 return
                             rstore = ReadingStore(catalog.root)
-                            manifest = rstore.ingest(_src, filename=_src.name)
+                            manifest = rstore.ingest(
+                                _src,
+                                filename=_src.name,
+                                extraction=_extract,
+                                kb_id=_kb_name,
+                            )
                             if int(getattr(manifest, "unit_count", 0) or 0) > 0:
                                 catalog.register_manifest(manifest)
 
                         await asyncio.to_thread(_sync_reading_catalog)
-                except Exception:  # noqa: BLE001
-                    pass
+                except Exception as exc:  # noqa: BLE001
+                    import logging
+
+                    logging.getLogger(__name__).warning(
+                        "Failed to auto-register %s in ReadingCatalogStore: %s",
+                        source.name,
+                        exc,
+                    )
             _emit_step(file_idx, source, "document_ready", 88)
             try:
                 from deeptutor.knowledge.doc_roles import (

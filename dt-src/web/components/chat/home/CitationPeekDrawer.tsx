@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   BookmarkPlus,
   BookOpen,
@@ -282,7 +283,7 @@ export default function CitationPeekDrawer({
     }
   };
 
-  return (
+  const drawer = (
     <div
       role="dialog"
       data-testid="citation-peek-drawer"
@@ -292,7 +293,7 @@ export default function CitationPeekDrawer({
           ? t("Source preview: {{title}}", { title: citation.title })
           : t("Source preview")
       }
-      className={`fixed right-0 top-0 z-[35] flex h-dvh w-full flex-col border-l border-[var(--border)] bg-[var(--card)] md:w-[min(560px,92vw)] ${
+      className={`fixed right-0 top-0 z-[60] flex h-dvh w-full flex-col border-l border-[var(--border)] bg-[var(--card)] md:w-[min(560px,92vw)] ${
         visible ? "translate-x-0 shadow-2xl" : "translate-x-full"
       }`}
       style={{
@@ -451,13 +452,22 @@ export default function CitationPeekDrawer({
             ) : imageState.error ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center text-xs text-[var(--muted-foreground)]">
                 <p>{imageState.error}</p>
-                <button
-                  type="button"
-                  onClick={() => void handleOpenFullReader()}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 font-medium text-[var(--foreground)] hover:border-[var(--primary)]"
-                >
-                  {t("Open full reader")}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleOpenFullReader()}
+                    className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 font-medium text-[var(--foreground)] hover:border-[var(--primary)]"
+                  >
+                    {t("Open full reader")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                  >
+                    {t("Close")}
+                  </button>
+                </div>
               </div>
             ) : imageState.objectUrl ? (
               <div className="relative mx-auto w-fit overflow-hidden rounded-lg border border-[var(--border)] bg-white shadow-sm">
@@ -489,4 +499,9 @@ export default function CitationPeekDrawer({
       )}
     </div>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(drawer, document.body);
+  }
+  return drawer;
 }

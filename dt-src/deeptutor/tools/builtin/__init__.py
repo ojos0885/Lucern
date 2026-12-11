@@ -137,7 +137,12 @@ def _prepare_semantic_tool_result(
         not content or abstained or result.get("retrieval_method") == "scope_empty"
     )
     if empty:
-        result = {**result, "evidence_status": "no_match", "abstained": True}
+        evidence_status = (
+            "scanned_redirect"
+            if result.get("fallback_reason") == "empty_shell_short_circuit"
+            else "no_match"
+        )
+        result = {**result, "evidence_status": evidence_status, "abstained": True}
     if not content and result.get("error_type"):
         content = f"Knowledge base '{kb_name}' search failed ({result['error_type']})."
     elif not content and result.get("needs_reindex"):
@@ -1110,7 +1115,7 @@ def _rag_visual_on_hit_parts(
 KB_READ_PAGES_MAX_PAGES = 4
 KB_READ_PAGES_MAX_CHARS = 12_000
 KB_OUTLINE_MAX_ENTRIES = 200
-KB_READ_PAGES_MAX_IMAGES = 2
+KB_READ_PAGES_MAX_IMAGES = 4
 
 
 def _kb_document_outline(

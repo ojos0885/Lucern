@@ -788,12 +788,27 @@ async def kb_source_page(
 
     raw_dir = _resolve_kb_raw_dir(kb_name)
     assert raw_dir is not None
+    resolved_source_path = source_path
+    if re.fullmatch(r"[0-9a-fA-F]{16}", source_path.strip()):
+        target_id = source_path.strip().lower()
+        try:
+            from hashlib import file_digest
+
+            for cand in raw_dir.rglob("*"):
+                if not cand.is_file():
+                    continue
+                with cand.open("rb") as fh:
+                    if file_digest(fh, "sha256").hexdigest()[:16] == target_id:
+                        resolved_source_path = cand.relative_to(raw_dir).as_posix()
+                        break
+        except OSError:
+            pass
     try:
         crop = [float(value) for value in region.split(",")] if region else None
         record, image = await asyncio.to_thread(
             page_image,
             raw_dir.parent,
-            source_path,
+            resolved_source_path,
             page,
             expected_hash=source_hash,
             region=crop,

@@ -187,7 +187,7 @@ export function StudioWorkspaceHeader() {
     (nextSubjectId: string) => {
       setSubjectId(nextSubjectId);
       setSubjectOpen(false);
-      if (!pathname.startsWith(MASTERY_HOME) || subjectJumpBusyRef.current) {
+      if (subjectJumpBusyRef.current) {
         return;
       }
       subjectJumpBusyRef.current = true;

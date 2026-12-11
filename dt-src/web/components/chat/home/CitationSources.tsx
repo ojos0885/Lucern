@@ -161,12 +161,14 @@ export default function CitationSources({
   answer,
   sessionId,
   messageId,
+  isStreaming = false,
   onPeekCitation,
 }: {
   events: CitationEvent[];
   answer?: string;
   sessionId?: string | null;
   messageId?: number;
+  isStreaming?: boolean;
   /** Optional inline split-drawer preview handler (provided by `/chat`, omitted inside ReadingCompanion). */
   onPeekCitation?: (
     citation: Citation,
@@ -503,7 +505,7 @@ export default function CitationSources({
   };
 
   if (citations.length === 0) {
-    if (!ragNoMatch) return null;
+    if (!ragNoMatch || isStreaming) return null;
     return (
       <div
         role="status"

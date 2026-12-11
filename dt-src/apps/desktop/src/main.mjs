@@ -1238,10 +1238,10 @@ if (singleInstanceAction === 'exit-immediately') {
     pathPicker.assertTrustedContent(event);
     return setupHandoff.consumePendingUri();
   });
-  ipcMain.handle('desktop:read-clipboard-key-candidate', event => {
+  ipcMain.handle('desktop:read-clipboard-key-candidate', async event => {
     pathPicker.assertTrustedContent(event);
     try {
-      return extractClipboardApiKeyCandidate(clipboard.readText());
+      return extractClipboardApiKeyCandidate(await clipboard.readText());
     } catch {
       return '';
     }

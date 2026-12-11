@@ -605,10 +605,10 @@ if (!app.requestSingleInstanceLock()) {
       trusted.assertTrustedContent(event);
       return setupHandoff.consumePendingUri();
     });
-    ipcMain.handle('desktop:read-clipboard-key-candidate', event => {
+    ipcMain.handle('desktop:read-clipboard-key-candidate', async event => {
       trusted.assertTrustedContent(event);
       try {
-        return extractClipboardApiKeyCandidate(clipboard.readText());
+        return extractClipboardApiKeyCandidate(await clipboard.readText());
       } catch {
         return '';
       }

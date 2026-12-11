@@ -611,6 +611,8 @@ async def native_kb_files(resource, action, arguments):
             full_digest = _cached_sha256_file(target)
             doc_title = Path(source).stem or source
             for row in sources:
+                row["document_key"] = source
+                row.setdefault("source", source)
                 row.setdefault("kb_name", resource.name)
                 row.setdefault("source_document_id", doc)
                 row.setdefault("source_digest", full_digest)
@@ -705,7 +707,7 @@ async def native_kb_files(resource, action, arguments):
                     for p in empty_pages
                     if p not in recovered_from_parse_cache and p not in attached_visual_set
                 ]
-                if remaining_empty_pages:
+                if remaining_empty_pages and not attached_visual_set:
                     bridge = await bridge_scanned_kb_pages(
                         target,
                         full_digest,

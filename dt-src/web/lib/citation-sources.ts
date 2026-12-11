@@ -33,9 +33,13 @@ export interface CitationEvent {
     sources?: unknown;
     tool?: unknown;
     evidence_status?: unknown;
+    fallback_reason?: unknown;
+    empty_shell_short_circuit?: { short_circuited?: unknown; [key: string]: unknown };
     visual_on_hit_pages?: unknown;
     tool_metadata?: {
       evidence_status?: unknown;
+      fallback_reason?: unknown;
+      empty_shell_short_circuit?: { short_circuited?: unknown; [key: string]: unknown };
       visual_on_hit_pages?: unknown;
       [key: string]: unknown;
     };
@@ -89,6 +93,18 @@ export function hasRagNoMatch(events: CitationEvent[]): boolean {
     }
     const tool = String(event.metadata?.tool || "").trim().toLowerCase();
     if (tool && tool !== "rag" && tool !== "rag_search") continue;
+    const fallbackReason = String(
+      event.metadata?.fallback_reason ??
+        event.metadata?.tool_metadata?.fallback_reason ??
+        "",
+    ).trim();
+    const shortCircuited = Boolean(
+      event.metadata?.empty_shell_short_circuit?.short_circuited ??
+        event.metadata?.tool_metadata?.empty_shell_short_circuit?.short_circuited,
+    );
+    if (fallbackReason === "empty_shell_short_circuit" || shortCircuited) {
+      continue;
+    }
     const status = String(
       event.metadata?.evidence_status ??
         event.metadata?.tool_metadata?.evidence_status ??
@@ -261,6 +277,14 @@ export function toCitations(events: readonly CitationEvent[]): Citation[] {
         raw.bbox[0] !== raw.bbox[2] && raw.bbox[1] !== raw.bbox[3]
         ? raw.bbox : undefined;
       const fallbackSourceTitle = raw.source ? raw.source.replace(/\.[^/.]+$/, "") : "";
+      const rawDocKey = String(raw.document_key || "").trim();
+      const rawSourcePath = String(raw.source || "").trim();
+      const resolvedDocumentKey =
+        rawDocKey && rawDocKey.includes(".")
+          ? rawDocKey
+          : rawSourcePath && rawSourcePath.includes(".")
+            ? rawSourcePath
+            : rawDocKey || rawSourcePath;
       const citation: Citation = {
         key,
         materialId,
@@ -276,15 +300,15 @@ export function toCitations(events: readonly CitationEvent[]): Citation[] {
         locatorOnly: !quote && !bbox,
         previewUrl: typeof raw.preview_url === "string" && raw.preview_url.startsWith("/api/")
           ? raw.preview_url
-          : raw.kb_name && raw.document_key && raw.source_digest
+          : raw.kb_name && resolvedDocumentKey && raw.source_digest
             ? `/api/knowledge-bases/${encodeURIComponent(raw.kb_name)}/source-page?${new URLSearchParams({
-              source_path: raw.document_key,
+              source_path: resolvedDocumentKey,
               source_hash: raw.source_digest,
               page: String(readerPage),
             }).toString()}`
             : undefined,
         kbName: raw.kb_name || "",
-        documentKey: raw.document_key || "",
+        documentKey: resolvedDocumentKey,
         digest,
       };
       const previous = byPage.get(key);
