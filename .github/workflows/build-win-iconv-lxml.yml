@@ -42,11 +42,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python 3.12.13
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          architecture: x64
+      - name: Set up uv and Python 3.12.13
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install Python 3.12.13 build venv
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          uv python install cpython-3.12.13-windows-x86_64-none
+          uv venv --python cpython-3.12.13-windows-x86_64-none --seed "$env:RUNNER_TEMP\py312"
+          "$env:RUNNER_TEMP\py312\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          & "$env:RUNNER_TEMP\py312\Scripts\python.exe" --version
 
       - name: Resolve pinned lxml version
         id: resolve
@@ -262,11 +268,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python 3.12.13
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          architecture: x64
+      - name: Set up uv and Python 3.12.13
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install Python 3.12.13 build venv
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          uv python install cpython-3.12.13-windows-x86_64-none
+          uv venv --python cpython-3.12.13-windows-x86_64-none --seed "$env:RUNNER_TEMP\py312"
+          "$env:RUNNER_TEMP\py312\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          & "$env:RUNNER_TEMP\py312\Scripts\python.exe" --version
 
       - name: Resolve pinned numpy version
         id: resolve
