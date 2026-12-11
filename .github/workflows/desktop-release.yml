@@ -70,23 +70,10 @@ jobs:
       attestations: write
       id-token: write
     name: ${{ matrix.name }}
-    if: >-
-      github.event_name != 'workflow_dispatch' ||
-      inputs.target == 'all' ||
-      inputs.target == matrix.target
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - target: macos-arm64
-            name: Lucern for MacOS with Apple Silicon
-            runner: macos-15
-          - target: macos-x64
-            name: Lucern for MacOS with Intel Silicon
-            runner: macos-15-intel
-          - target: windows-x64
-            name: Lucern for Windows
-            runner: windows-2025
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.target == 'windows-x64' && '[{"target":"windows-x64","name":"Lucern for Windows","runner":"windows-2025"}]' || github.event_name == 'workflow_dispatch' && inputs.target == 'macos-arm64' && '[{"target":"macos-arm64","name":"Lucern for MacOS with Apple Silicon","runner":"macos-15"}]' || github.event_name == 'workflow_dispatch' && inputs.target == 'macos-x64' && '[{"target":"macos-x64","name":"Lucern for MacOS with Intel Silicon","runner":"macos-15-intel"}]' || '[{"target":"macos-arm64","name":"Lucern for MacOS with Apple Silicon","runner":"macos-15"},{"target":"macos-x64","name":"Lucern for MacOS with Intel Silicon","runner":"macos-15-intel"},{"target":"windows-x64","name":"Lucern for Windows","runner":"windows-2025"}]') }}
     environment: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && 'desktop-release' || 'desktop-validation' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
