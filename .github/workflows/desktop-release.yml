@@ -1,9 +1,8 @@
 name: Desktop Release
 
-# Builds Open DeepTutor for MacOS (Apple Silicon and Intel) and Windows from
-# the release tag and attaches the downloads to the same GitHub Release that
-# pypi-release.yml publishes. Each platform's build lives in
-# dt-src/apps/desktop/platforms/<target>/.
+# Builds Lucern for MacOS (Apple Silicon and Intel) and Windows from
+# the release tag and attaches the downloads to the GitHub Release. Each
+# platform's build lives in dt-src/apps/desktop/platforms/<target>/.
 #
 # Pull requests that touch apps/desktop build and smoke-test all three without
 # publishing; they keep the downloads as workflow artifacts for 7 days.
@@ -14,14 +13,15 @@ name: Desktop Release
 #   DESKTOP_RUNTIME_SIGNING_KEY  (required for releases) Ed25519 PEM matching
 #                                dt-src/apps/desktop/assets/runtime-public.pem.
 #                                Pull requests always seal with a throwaway key.
+#   SIGNPATH_API_TOKEN           (optional) SignPath Foundation API token for
+#   SIGNPATH_ORGANIZATION_ID     free open-source Windows Authenticode signing.
 #   APPLE_CERTIFICATE_P12, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
 #   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD
 #                                Required for signed and notarized Mac tag builds.
-#   The Windows build is unsigned; SmartScreen warns on first open.
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
     paths:
       - dt-src/apps/desktop/**
       - .github/workflows/desktop-release.yml
@@ -37,6 +37,16 @@ on:
         description: Existing release tag (required only when publishing)
         required: false
         type: string
+      target:
+        description: Target platform to build (all, windows-x64, macos-arm64, macos-x64)
+        required: false
+        default: windows-x64
+        type: choice
+        options:
+          - windows-x64
+          - all
+          - macos-arm64
+          - macos-x64
       publish:
         description: Attach downloads to the existing release instead of only validating
         type: boolean
@@ -60,18 +70,22 @@ jobs:
       attestations: write
       id-token: write
     name: ${{ matrix.name }}
+    if: >-
+      github.event_name != 'workflow_dispatch' ||
+      inputs.target == 'all' ||
+      inputs.target == matrix.target
     strategy:
       fail-fast: false
       matrix:
         include:
           - target: macos-arm64
-            name: TARN for MacOS with Apple Silicon
+            name: Lucern for MacOS with Apple Silicon
             runner: macos-15
           - target: macos-x64
-            name: TARN for MacOS with Intel Silicon
+            name: Lucern for MacOS with Intel Silicon
             runner: macos-15-intel
           - target: windows-x64
-            name: TARN for Windows
+            name: Lucern for Windows
             runner: windows-2025
     environment: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && 'desktop-release' || 'desktop-validation' }}
     runs-on: ${{ matrix.runner }}
@@ -80,6 +94,7 @@ jobs:
       HAS_DEVELOPER_ID: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && secrets.APPLE_CERTIFICATE_P12 != '' }}
       HAS_NOTARY: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && secrets.APPLE_ID != '' }}
       HAS_RUNTIME_KEY: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && secrets.DESKTOP_RUNTIME_SIGNING_KEY != '' }}
+      HAS_SIGNPATH: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && secrets.SIGNPATH_API_TOKEN != '' && secrets.SIGNPATH_ORGANIZATION_ID != '' }}
     defaults:
       run:
         shell: bash
@@ -235,6 +250,35 @@ jobs:
           retention-days: 7
           path: dt-src/apps/desktop/out/notarization-*.json
 
+      - name: Upload unsigned Windows binaries for SignPath
+        id: signpath_input
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned-${{ github.run_id }}
+          retention-days: 1
+          path: |
+            dt-src/apps/desktop/out/*-Setup.exe
+
+      - name: Sign Windows installer via SignPath Foundation
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: lucern
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.signpath_input.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dt-src/apps/desktop/out/signed
+
+      - name: Promote signed Windows installer and refresh SHA256SUMS
+        if: runner.os == 'Windows' && env.PUBLISH == 'true' && env.HAS_SIGNPATH == 'true'
+        run: |
+          set -euo pipefail
+          cp -f out/signed/*-Setup.exe out/
+          node -e "import('./scripts/sign-windows.mjs').then(async m => { const fs = await import('node:fs'); const files = fs.readdirSync('out').filter(f => f.endsWith('-Setup.exe') || f.endsWith('-Portable.zip')).sort().map(f => 'out/' + f); await m.generateSha256Sums(files, 'out/SHA256SUMS.txt'); });"
+
       - name: Attest the shipped desktop SBOM
         if: env.PUBLISH == 'true'
         uses: actions/attest-sbom@v2
@@ -244,6 +288,15 @@ jobs:
             dt-src/apps/desktop/out/*-Setup.exe
             dt-src/apps/desktop/out/*-Portable.zip
           sbom-path: dt-src/apps/desktop/out/${{ steps.inventory.outputs.name }}
+
+      - name: Attest SLSA build provenance (GitHub Sigstore)
+        if: env.PUBLISH == 'true'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dt-src/apps/desktop/out/*.dmg
+            dt-src/apps/desktop/out/*-Setup.exe
+            dt-src/apps/desktop/out/*-Portable.zip
 
       - name: Attach the downloads to the release
         if: env.PUBLISH == 'true'
@@ -265,7 +318,9 @@ jobs:
             [ "$stable" != "$name" ] || { echo "Expected $RELEASE_TAG in $name." >&2; exit 1; }
             cp "$f" "out/latest/$stable"
           done
-          gh release upload "$RELEASE_TAG" "${files[@]}" "out/$SBOM_NAME" out/latest/* --clobber
+          extra=()
+          [ -f out/SHA256SUMS.txt ] && extra+=(out/SHA256SUMS.txt)
+          gh release upload "$RELEASE_TAG" "${files[@]}" "out/$SBOM_NAME" "${extra[@]}" out/latest/* --clobber
 
       - name: Remove the temporary signing keychain
         if: always() && runner.os == 'macOS' && env.HAS_DEVELOPER_ID == 'true' && github.event_name != 'pull_request'
@@ -316,10 +371,10 @@ jobs:
               ...context.repo, release_id: release.id, per_page: 100,
             });
             const versioned = [
-              `Open-DeepTutor-MacOS-Apple-Silicon-${tag}.dmg`,
-              `Open-DeepTutor-MacOS-Intel-${tag}.dmg`,
-              `Open-DeepTutor-Windows-${tag}-Setup.exe`,
-              `Open-DeepTutor-Windows-${tag}-Portable.zip`,
+              `Lucern-MacOS-Apple-Silicon-${tag}.dmg`,
+              `Lucern-MacOS-Intel-${tag}.dmg`,
+              `Lucern-Windows-${tag}-Setup.exe`,
+              `Lucern-Windows-${tag}-Portable.zip`,
             ];
             const inventories = ['macos-arm64', 'macos-x64', 'windows-x64']
               .map(target => 'Lucern-' + tag + '-' + target + '.cdx.json');

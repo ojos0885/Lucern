@@ -163,10 +163,10 @@ npm run build:perf
 
 ---
 
-## 贡献与开源许可
+## 贡献、代码签名与开源许可
 
-- **开源代码许可**：核心无头学习引擎、应用运行时、Web 与桌面客户端代码采用 **Apache License 2.0** 协议开源，详见 [`LICENSE`](LICENSE)、[`NOTICE`](NOTICE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
-- **课程资产与端侧权重边界**：10 科精选中文课程图谱、题库包与微调端侧权重采用 **Open-Core / Dual-License** 双重授权边界（个人非商业自学与学术评测免费），商业集成与硬件预装请参阅 [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md)。
+- **开源代码许可（Apache-2.0）**：Lucern 公开仓库的全部代码与发布产物采用 OSI 认证的 **Apache License 2.0** 开源协议，详见 [`LICENSE`](LICENSE)、[`NOTICE`](NOTICE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+- **代码签名与溯源验证**：官方 Windows 发布包的免费开源代码签名计划由 [SignPath.io](https://about.signpath.io/) 与 [SignPath Foundation](https://signpath.org/) 提供支持，发布产物同步附带 Ed25519 运行时封签、CycloneDX SBOM、`SHA256SUMS.txt` 与 GitHub Sigstore 构建溯源证明，详见 [`SECURITY.md`](SECURITY.md#code-signing-policy)。
 - **贡献规范**：
   1. 严禁提交运行态数据或凭据文件（`data/`、`*.sqlite3`、`.env`、`auth.json`、`*.gguf`、`*.opus`、`*.bin`、`*.safetensors`）。
   2. 修改 FastAPI 路由或 Pydantic 模型后，必须同步执行 `python scripts/build_router_index.py`、`python scripts/export_frontend_contracts.py` 与 `npm run contracts:generate`。

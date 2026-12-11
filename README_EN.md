@@ -163,10 +163,10 @@ npm run build:perf
 
 ---
 
-## License & Contributing
+## License, Code Signing & Contributing
 
-- **Open-Source Software (`Apache-2.0`)**: The headless learning core, runtime services, API adapters, web UI, and desktop shell are licensed under the **Apache License 2.0** — see [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-- **Curated Curriculum Assets & On-Device Weights (`Dual-License`)**: The 10-subject Chinese curriculum asset packs and fine-tuned local model weights are free for personal non-commercial self-study and academic evaluation; commercial redistribution or OEM hardware bundling requires a commercial license under [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md).
+- **Open-Source License (`Apache-2.0`)**: Lucern and its official release packages are open-source under the OSI-approved **Apache License 2.0** — see [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- **Code Signing & Provenance**: Free code signing for official Windows builds is provided via [SignPath.io](https://about.signpath.io/) (certificate by [SignPath Foundation](https://signpath.org/)), alongside Ed25519 runtime sealing, CycloneDX SBOMs, `SHA256SUMS.txt`, and GitHub Sigstore attestations — see [`SECURITY.md`](SECURITY.md#code-signing-policy).
 - **Contribution Rules**:
   1. Never commit runtime state, credentials, or large binary artifacts (`data/`, `*.sqlite3`, `.env`, `auth.json`, `*.gguf`, `*.opus`, `*.bin`, `*.safetensors`).
   2. When changing FastAPI routes or Pydantic response schemas, regenerate and verify contracts (`build_router_index.py`, `export_frontend_contracts.py`, `npm run contracts:generate`).
