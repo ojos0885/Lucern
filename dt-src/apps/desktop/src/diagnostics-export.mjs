@@ -102,7 +102,7 @@ export async function exportDesktopDiagnostics({ origin, session, logPath, choos
     const handle = await open(tmp, 'wx', 0o600);
     try {
       try {
-        await privateFile(tmp, { fresh: true });
+        await privateFile(tmp);
         await handle.writeFile(archive);
         await handle.sync();
       } finally { await handle.close(); }

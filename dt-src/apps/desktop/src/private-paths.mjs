@@ -88,17 +88,12 @@ async function hardenWithIcacls(icacls, file, directory, sid, options) {
   }
 }
 
-async function harden(file, directory, fresh = false) {
+async function harden(file, directory) {
   if (process.platform !== 'win32') return chmod(file, directory ? 0o700 : 0o600);
   const { icacls, powershell, sid, options, psOptions } = await aclTools();
-  if (fresh) {
-    // A new object has only the parent's inherited grants. Remove inheritance
-    // before writing bytes, then grant the current SID full access.
-    await execute(icacls, [file, '/inheritance:r', '/grant:r', '*' + sid + (directory ? ':(OI)(CI)(F)' : ':(F)')], options);
-    return;
-  }
   // Fast native Win32 path: inspect explicit ACEs via `icacls /save` SDDL and strip
-  // inheritance + all foreign explicit SIDs in one `icacls` call without spawning CLR/PowerShell.
+  // inheritance + all foreign explicit SIDs (including process default DACL ACEs)
+  // in one `icacls` call without spawning CLR/PowerShell.
   try {
     if (await hardenWithIcacls(icacls, file, directory, sid, options)) return;
   } catch {
@@ -143,20 +138,18 @@ export async function checkedDirectory(directory) {
 export async function privateDirectory(directory) {
   const absolute = await checkedDirectory(directory);
   if (absolute === path.parse(absolute).root || absolute === path.resolve(os.tmpdir())) throw new Error('Use a private directory.');
-  const created = await mkdir(absolute, { recursive: true, mode: 0o700 });
-  await harden(absolute, true, created !== undefined);
+  await mkdir(absolute, { recursive: true, mode: 0o700 });
+  await harden(absolute, true);
 }
 
-export async function privateFile(file, { create = false, fresh = false } = {}) {
+export async function privateFile(file, { create = false } = {}) {
   const info = await pathInfo(file);
-  let created = fresh;
   if (!info) {
     if (!create) return;
     const handle = await open(file, 'ax', 0o600).catch(error => { if (error.code !== 'EEXIST') throw error; });
-    created = Boolean(handle);
     await handle?.close();
   }
   const actual = await lstat(file);
   if (!actual.isFile() || actual.isSymbolicLink() || actual.nlink !== 1) throw new Error('Invalid private file.');
-  await harden(file, false, created);
+  await harden(file, false);
 }
