@@ -4,7 +4,8 @@
 [![Python](https://img.shields.io/badge/Python-3.11%E2%80%933.14-3776AB.svg)](dt-src/pyproject.toml)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000.svg)](dt-src/web)
 [![Electron](https://img.shields.io/badge/Desktop-Electron%2045-47848F.svg)](dt-src/apps/desktop)
-[![Version](https://img.shields.io/badge/Release-v1.0-10B981.svg)](https://github.com/ojos0885/Lucern/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/ojos0885/Lucern?color=10B981&label=Release)](https://github.com/ojos0885/Lucern/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/ojos0885/Lucern/total?color=B45309&label=Downloads)](https://github.com/ojos0885/Lucern/releases/latest)
 
 **English** | [简体中文](README.md)
 
@@ -12,10 +13,10 @@
 
 ### Download Windows Desktop App (Recommended)
 
-- **Latest Release**: [Download Lucern v1.0 from GitHub Releases](https://github.com/ojos0885/Lucern/releases/latest)
-- **Windows Installer (Recommended)**: `Lucern-Windows-v1.0-Setup.exe` (bundles Python / Next.js / Electron, supports in-place upgrades preserving all local study data, and includes SHA-256-verified in-app auto-updates)
-- **Portable Archive**: `Lucern-Windows-v1.0-Portable.zip` (extract and run)
-- **Verification**: Every release includes `SHA256SUMS.txt`
+- **Latest Release**: [View Releases on GitHub](https://github.com/ojos0885/Lucern/releases/latest)
+- **Windows Installer (Recommended)**: [Download `Lucern-Windows-Setup.exe`](https://github.com/ojos0885/Lucern/releases/latest/download/Lucern-Windows-Setup.exe) (bundles Python / Next.js / Electron, supports in-place upgrades preserving all local study data, and includes SHA-256-verified in-app auto-updates)
+- **Portable Archive**: [Download `Lucern-Windows-Portable.zip`](https://github.com/ojos0885/Lucern/releases/latest/download/Lucern-Windows-Portable.zip) (extract and run)
+- **Verification & Provenance**: Official cloud releases include `SHA256SUMS.txt`, CycloneDX 1.5 SBOMs, Ed25519 runtime sealing, and GitHub Sigstore attestations — see [`SECURITY.md`](SECURITY.md#code-signing-policy) and [`PRIVACY.md`](PRIVACY.md)
 
 ---
 
@@ -167,6 +168,7 @@ npm run build:perf
 
 - **Open-Source License (`Apache-2.0`)**: Lucern and its official release packages are open-source under the OSI-approved **Apache License 2.0** — see [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - **Code Signing & Provenance**: Free code signing for official Windows builds is provided via [SignPath.io](https://about.signpath.io/) (certificate by [SignPath Foundation](https://signpath.org/)), alongside Ed25519 runtime sealing, CycloneDX SBOMs, `SHA256SUMS.txt`, and GitHub Sigstore attestations — see [`SECURITY.md`](SECURITY.md#code-signing-policy).
+- **Privacy & Feedback**: Lucern runs local-first with zero background telemetry — see [`PRIVACY.md`](PRIVACY.md). Submit in-app screenshot feedback to the [`feedback` branch](https://github.com/ojos0885/Lucern/tree/feedback) or join [GitHub Discussions](https://github.com/ojos0885/Lucern/discussions).
 - **Contribution Rules**:
   1. Never commit runtime state, credentials, or large binary artifacts (`data/`, `*.sqlite3`, `.env`, `auth.json`, `*.gguf`, `*.opus`, `*.bin`, `*.safetensors`).
   2. When changing FastAPI routes or Pydantic response schemas, regenerate and verify contracts (`build_router_index.py`, `export_frontend_contracts.py`, `npm run contracts:generate`).

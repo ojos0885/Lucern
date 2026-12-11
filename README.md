@@ -4,7 +4,8 @@
 [![Python](https://img.shields.io/badge/Python-3.11%E2%80%933.14-3776AB.svg)](dt-src/pyproject.toml)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000.svg)](dt-src/web)
 [![Electron](https://img.shields.io/badge/Desktop-Electron%2045-47848F.svg)](dt-src/apps/desktop)
-[![Version](https://img.shields.io/badge/Release-v1.0-10B981.svg)](https://github.com/ojos0885/Lucern/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/ojos0885/Lucern?color=10B981&label=Release)](https://github.com/ojos0885/Lucern/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/ojos0885/Lucern/total?color=B45309&label=Downloads)](https://github.com/ojos0885/Lucern/releases/latest)
 
 [English](README_EN.md) | **简体中文**
 
@@ -12,10 +13,10 @@
 
 ### 下载 Windows 桌面客户端（推荐）
 
-- **最新正式版**：[前往 GitHub Releases 下载 Lucern v1.0](https://github.com/ojos0885/Lucern/releases/latest)
-- **安装向导版（推荐）**：`Lucern-Windows-v1.0-Setup.exe`（内置完整 Python / Next.js / Electron 运行时，支持自动保留本地数据无缝覆盖升级，并内置应用内 SHA-256 校验自动更新）
-- **便携免安装版**：`Lucern-Windows-v1.0-Portable.zip`（解压即用）
-- **完整性校验**：每个 Release 均附带 `SHA256SUMS.txt`
+- **最新正式版**：[前往 GitHub Releases 查看全部版本](https://github.com/ojos0885/Lucern/releases/latest)
+- **安装向导版（推荐）**：[直接下载 `Lucern-Windows-Setup.exe`](https://github.com/ojos0885/Lucern/releases/latest/download/Lucern-Windows-Setup.exe)（内置完整 Python / Next.js / Electron 运行时，支持自动保留本地数据无缝覆盖升级，并内置应用内 SHA-256 校验自动更新）
+- **便携免安装版**：[直接下载 `Lucern-Windows-Portable.zip`](https://github.com/ojos0885/Lucern/releases/latest/download/Lucern-Windows-Portable.zip)（解压即用）
+- **完整性与溯源**：每个云端 Release 均附带 `SHA256SUMS.txt`、CycloneDX 1.5 SBOM、Ed25519 运行时封签与 GitHub Sigstore 构建溯源证明；详见 [`SECURITY.md`](SECURITY.md#code-signing-policy) 与 [`PRIVACY.md`](PRIVACY.md)
 
 ---
 
@@ -167,6 +168,7 @@ npm run build:perf
 
 - **开源代码许可（Apache-2.0）**：Lucern 公开仓库的全部代码与发布产物采用 OSI 认证的 **Apache License 2.0** 开源协议，详见 [`LICENSE`](LICENSE)、[`NOTICE`](NOTICE) 与 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 - **代码签名与溯源验证**：官方 Windows 发布包的免费开源代码签名计划由 [SignPath.io](https://about.signpath.io/) 与 [SignPath Foundation](https://signpath.org/) 提供支持，发布产物同步附带 Ed25519 运行时封签、CycloneDX SBOM、`SHA256SUMS.txt` 与 GitHub Sigstore 构建溯源证明，详见 [`SECURITY.md`](SECURITY.md#code-signing-policy)。
+- **隐私与反馈**：Lucern 默认纯本地运行、零后台埋点，详见 [`PRIVACY.md`](PRIVACY.md)；应用内右上角支持带截图的一键反馈，直通 [`feedback` 分支](https://github.com/ojos0885/Lucern/tree/feedback)，也欢迎前往 [GitHub Discussions](https://github.com/ojos0885/Lucern/discussions) 交流学习方案。
 - **贡献规范**：
   1. 严禁提交运行态数据或凭据文件（`data/`、`*.sqlite3`、`.env`、`auth.json`、`*.gguf`、`*.opus`、`*.bin`、`*.safetensors`）。
   2. 修改 FastAPI 路由或 Pydantic 模型后，必须同步执行 `python scripts/build_router_index.py`、`python scripts/export_frontend_contracts.py` 与 `npm run contracts:generate`。
