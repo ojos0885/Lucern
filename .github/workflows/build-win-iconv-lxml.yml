@@ -187,7 +187,7 @@ jobs:
           tar -xf $sdist.FullName -C "$env:RUNNER_TEMP\lxml-sdist"
           $lxmlSrc = Get-ChildItem "$env:RUNNER_TEMP\lxml-sdist" -Directory | Select-Object -First 1
 
-          $env:STATICBUILD = "true"
+          $env:STATIC = "true"
           $env:INCLUDE = "$prefix\include;$prefix\include\libxml2;$env:INCLUDE"
           $env:LIBRARY = "$prefix\lib"
           $env:LIB = "$prefix\lib;$env:LIB"
