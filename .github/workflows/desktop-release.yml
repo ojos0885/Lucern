@@ -269,7 +269,7 @@ jobs:
 
       - name: Attest the shipped desktop SBOM
         if: env.PUBLISH == 'true'
-        uses: actions/attest-sbom@v2
+        uses: actions/attest@v4
         with:
           subject-path: |
             dt-src/apps/desktop/out/*.dmg
@@ -279,7 +279,7 @@ jobs:
 
       - name: Attest SLSA build provenance (GitHub Sigstore)
         if: env.PUBLISH == 'true'
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dt-src/apps/desktop/out/*.dmg
