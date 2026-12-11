@@ -115,7 +115,7 @@ export function QuickFeedbackDialog({
         ? `${window.innerWidth}x${window.innerHeight}`
         : "";
     return {
-      app_version: `${brandVersionLabel("1.0")} (${clientEdition().short})`,
+      app_version: `${brandVersionLabel("1.0.1")} (${clientEdition().short})`,
       route: pathname,
       language: i18n.language || "zh",
       theme,

@@ -306,6 +306,16 @@ jobs:
             [ "$stable" != "$name" ] || { echo "Expected $RELEASE_TAG in $name." >&2; exit 1; }
             cp "$f" "out/latest/$stable"
           done
+          if [ -f out/SHA256SUMS.txt ]; then
+            for f in "${files[@]}"; do
+              name="$(basename "$f")"
+              stable="${name/-$RELEASE_TAG/}"
+              hash="$(awk -v target="$name" '$2 == target { print $1 }' out/SHA256SUMS.txt)"
+              if [ -n "$hash" ] && ! grep -q " $stable$" out/SHA256SUMS.txt; then
+                printf '%s  %s\n' "$hash" "$stable" >> out/SHA256SUMS.txt
+              fi
+            done
+          fi
           extra=()
           [ -f out/SHA256SUMS.txt ] && extra+=(out/SHA256SUMS.txt)
           gh release upload "$RELEASE_TAG" "${files[@]}" "out/$SBOM_NAME" "${extra[@]}" out/latest/* --clobber
@@ -345,6 +355,7 @@ jobs:
         uses: actions/github-script@v7
         env:
           BUILD_RESULT: ${{ needs.build.result }}
+          TARGET_FILTER: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'all' }}
         with:
           script: |
             if (process.env.BUILD_RESULT !== 'success') {
@@ -352,21 +363,23 @@ jobs:
               return;
             }
             const tag = process.env.RELEASE_TAG;
+            const targetFilter = process.env.TARGET_FILTER || 'all';
             const { data: release } = await github.rest.repos.getReleaseByTag({
               ...context.repo, tag,
             });
             const assets = await github.paginate(github.rest.repos.listReleaseAssets, {
               ...context.repo, release_id: release.id, per_page: 100,
             });
-            const versioned = [
-              `Lucern-MacOS-Apple-Silicon-${tag}.dmg`,
-              `Lucern-MacOS-Intel-${tag}.dmg`,
-              `Lucern-Windows-${tag}-Setup.exe`,
-              `Lucern-Windows-${tag}-Portable.zip`,
-            ];
-            const inventories = ['macos-arm64', 'macos-x64', 'windows-x64']
-              .map(target => 'Lucern-' + tag + '-' + target + '.cdx.json');
-            const expected = [...versioned, ...versioned.map(name => name.replace('-' + tag, '')), ...inventories];
+            const byTarget = {
+              'macos-arm64': [`Lucern-MacOS-Apple-Silicon-${tag}.dmg`],
+              'macos-x64': [`Lucern-MacOS-Intel-${tag}.dmg`],
+              'windows-x64': [`Lucern-Windows-${tag}-Setup.exe`, `Lucern-Windows-${tag}-Portable.zip`],
+            };
+            const targets = targetFilter === 'all' ? ['macos-arm64', 'macos-x64', 'windows-x64'] : [targetFilter];
+            const versioned = targets.flatMap(t => byTarget[t] || []);
+            const inventories = targets.map(target => 'Lucern-' + tag + '-' + target + '.cdx.json');
+            const extras = targets.includes('windows-x64') ? ['SHA256SUMS.txt'] : [];
+            const expected = [...versioned, ...versioned.map(name => name.replace('-' + tag, '')), ...inventories, ...extras];
             const uploaded = new Set(assets
               .filter(asset => asset.state === 'uploaded' && asset.size > 0)
               .map(asset => asset.name));
@@ -374,5 +387,5 @@ jobs:
             if (missing.length) {
               core.setFailed(`Desktop release is incomplete. Missing downloads: ${missing.join(', ')}`);
             } else {
-              core.info(`Verified all ${expected.length} desktop downloads for ${tag}.`);
+              core.info(`Verified all ${expected.length} desktop downloads for ${tag} (targets=${targets.join(',')}).`);
             }
