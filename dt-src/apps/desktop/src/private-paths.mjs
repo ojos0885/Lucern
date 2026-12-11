@@ -36,7 +36,7 @@ async function aclTools() {
       if (process.env[key]) psEnv[key] = process.env[key];
     }
     const options = { windowsHide: true, timeout: 15000, env: baseEnv };
-    const psOptions = { windowsHide: true, timeout: 30000, env: psEnv };
+    const psOptions = { windowsHide: true, timeout: 60000, env: psEnv };
     const { stdout } = await execute(path.join(directory, 'whoami.exe'), ['/user', '/fo', 'csv', '/nh'], options);
     const sid = stdout.match(/\bS-1-(?:\d+-)*\d+\b/)?.[0];
     if (!sid) throw new Error('Cannot resolve the Windows account.');
@@ -53,10 +53,12 @@ async function aclTools() {
 
 async function hardenWithIcacls(icacls, file, directory, sid, options) {
   const saveFile = path.join(os.tmpdir(), `lucern-acl-${randomUUID()}.txt`);
+  const machinePrefix = /^(S-1-5-21-\d+-\d+-\d+)-\d+$/i.exec(sid)?.[1] ?? null;
   try {
     await execute(icacls, [file, '/save', saveFile, '/q'], options);
     const raw = (await readFile(saveFile)).toString('utf16le');
-    const daclMatch = /D:[^\r\n]*/.exec(raw);
+    // Extract only the D: (DACL) section, stopping before any S: (SACL / mandatory label) section.
+    const daclMatch = /D:.*?(?=(?:S:|\r|\n|$))/.exec(raw);
     if (!daclMatch) return false;
     const foreignSids = new Set();
     for (const match of daclMatch[0].matchAll(/\(([^()]+)\)/g)) {
@@ -64,9 +66,12 @@ async function hardenWithIcacls(icacls, file, directory, sid, options) {
       if (parts.length < 6) return false;
       const [aceType, aceFlags, , , , trustee] = parts;
       if (aceFlags.includes('ID')) continue; // Inherited ACE removed by /inheritance:r
-      const resolved = /^S-1-(?:\d+-)*\d+$/i.test(trustee)
-        ? trustee
-        : SDDL_WELL_KNOWN_SIDS[trustee.toUpperCase()];
+      const upper = trustee.toUpperCase();
+      let resolved = /^S-1-(?:\d+-)*\d+$/i.test(trustee) ? trustee : SDDL_WELL_KNOWN_SIDS[upper];
+      if (!resolved && machinePrefix) {
+        if (upper === 'LA') resolved = `${machinePrefix}-500`;
+        else if (upper === 'LG') resolved = `${machinePrefix}-501`;
+      }
       if (!resolved) return false;
       if (resolved.toUpperCase() === sid.toUpperCase()) {
         if (aceType !== 'A') return false; // Exotic DENY/audit ACE on current user -> PowerShell fallback
@@ -142,9 +147,9 @@ export async function privateDirectory(directory) {
   await harden(absolute, true, created !== undefined);
 }
 
-export async function privateFile(file, { create = false } = {}) {
+export async function privateFile(file, { create = false, fresh = false } = {}) {
   const info = await pathInfo(file);
-  let created = false;
+  let created = fresh;
   if (!info) {
     if (!create) return;
     const handle = await open(file, 'ax', 0o600).catch(error => { if (error.code !== 'EEXIST') throw error; });
