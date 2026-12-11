@@ -93,9 +93,10 @@ jobs:
           cmake --install "$env:RUNNER_TEMP\win-iconv-build"
           $iconvLib = Get-ChildItem "$prefix\lib" -Filter '*iconv*.lib' | Select-Object -First 1
           if (-not $iconvLib) { throw "win-iconv static library not found in $prefix\lib" }
-          Copy-Item $iconvLib.FullName "$prefix\lib\iconv.lib" -Force
-          Copy-Item $iconvLib.FullName "$prefix\lib\libiconv.lib" -Force
-          Copy-Item $iconvLib.FullName "$prefix\lib\iconv_a.lib" -Force
+          foreach ($alias in @('iconv.lib', 'libiconv.lib', 'iconv_a.lib')) {
+            $dst = Join-Path "$prefix\lib" $alias
+            if ($iconvLib.FullName -ine $dst) { Copy-Item $iconvLib.FullName $dst -Force }
+          }
           Get-ChildItem "$prefix\lib"
 
       - name: Build static zlib, libxml2, and libxslt linked to win-iconv
@@ -118,7 +119,8 @@ jobs:
           cmake --install "$srcRoot\zlib-build"
           $zlibStatic = Get-ChildItem "$prefix\lib" -Filter '*z*.lib' | Where-Object { $_.Name -match '^(zlibstatic|zs|zlib)\.lib$' } | Select-Object -First 1
           if (-not $zlibStatic) { throw "zlib static library not found in $prefix\lib" }
-          Copy-Item $zlibStatic.FullName "$prefix\lib\zlib.lib" -Force
+          $zlibDst = Join-Path "$prefix\lib" 'zlib.lib'
+          if ($zlibStatic.FullName -ine $zlibDst) { Copy-Item $zlibStatic.FullName $zlibDst -Force }
 
           # libxml2 (linked against win-iconv, zero GNU libiconv)
           $xmlTag = "v$env:LIBXML2_VERSION"
@@ -143,7 +145,8 @@ jobs:
           cmake --install "$srcRoot\libxml2-build"
           $xmlLib = Get-ChildItem "$prefix\lib" -Filter '*xml2*.lib' | Select-Object -First 1
           if (-not $xmlLib) { throw "libxml2 static library not found in $prefix\lib" }
-          Copy-Item $xmlLib.FullName "$prefix\lib\libxml2_a.lib" -Force
+          $xmlDst = Join-Path "$prefix\lib" 'libxml2_a.lib'
+          if ($xmlLib.FullName -ine $xmlDst) { Copy-Item $xmlLib.FullName $xmlDst -Force }
 
           # libxslt
           $xsltTag = "v$env:LIBXSLT_VERSION"
@@ -163,8 +166,10 @@ jobs:
           $xsltLib = Get-ChildItem "$prefix\lib" -Filter '*xslt*.lib' | Where-Object { $_.Name -notmatch 'exslt' } | Select-Object -First 1
           $exsltLib = Get-ChildItem "$prefix\lib" -Filter '*exslt*.lib' | Select-Object -First 1
           if (-not $xsltLib -or -not $exsltLib) { throw "libxslt/libexslt static libraries not found in $prefix\lib" }
-          Copy-Item $xsltLib.FullName "$prefix\lib\libxslt_a.lib" -Force
-          Copy-Item $exsltLib.FullName "$prefix\lib\libexslt_a.lib" -Force
+          $xsltDst = Join-Path "$prefix\lib" 'libxslt_a.lib'
+          $exsltDst = Join-Path "$prefix\lib" 'libexslt_a.lib'
+          if ($xsltLib.FullName -ine $xsltDst) { Copy-Item $xsltLib.FullName $xsltDst -Force }
+          if ($exsltLib.FullName -ine $exsltDst) { Copy-Item $exsltLib.FullName $exsltDst -Force }
           Write-Host "=== Built static libraries ==="
           Get-ChildItem "$prefix\lib"
 
