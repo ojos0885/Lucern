@@ -15,6 +15,9 @@ import { ManualCropModal } from "@/features/knowledge-sheet/ManualCropModal";
 import { BranchExpandPopover } from "@/features/knowledge-sheet/BranchExpandPopover";
 import { FigureCropRenderer } from "@/features/knowledge-sheet/Schematics";
 import { KnowledgeSheetPageRenderer } from "@/features/knowledge-sheet/KnowledgeSheetPageRenderer";
+import { computePathwaySugiyamaLayout } from "@/features/knowledge-sheet/pathwayLayout";
+import { AtlasOverviewBar } from "@/features/knowledge-sheet/AtlasOverviewBar";
+import { InfographicExportModal } from "@/components/learning/InfographicExportModal";
 import {
   applyOverridesToDeck,
   extractProtectedSuggestions,
@@ -1074,5 +1077,681 @@ describe("Knowledge Sheet Engine V2", () => {
     const adoptedSlots = patchBody.nodes[targetNode.id].editedSlots;
     expect(adoptedSlots.features).toEqual(existingFeatures);
     expect(adoptedSlots.specialCases).toContain("临界特例：v=0");
+  });
+});
+
+describe("Knowledge Sheet Engine V3", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearClientCache();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("computePathwaySugiyamaLayout handles cycles, LR/TB directions, and produces finite SVG paths", () => {
+    const empty = computePathwaySugiyamaLayout([], []);
+    expect(empty.nodes.size).toBe(0);
+    expect(empty.edges).toEqual([]);
+    expect(Number.isFinite(empty.width)).toBe(true);
+
+    const nodes = [
+      { id: "r", parentId: null, orderIndex: 0, tier: "root" as const, zoomLevel: "L1" as const, title: "Root" },
+      { id: "fe", parentId: "r", orderIndex: 1, tier: "species" as const, zoomLevel: "L1" as const, title: "$Fe$" },
+      { id: "fe2", parentId: "fe", orderIndex: 2, tier: "species" as const, zoomLevel: "L1" as const, title: "$Fe^{2+}$" },
+      { id: "fe3", parentId: "fe2", orderIndex: 3, tier: "species" as const, zoomLevel: "L1" as const, title: "$Fe^{3+}$" },
+    ];
+    const edges = [
+      { id: "e1", source: "fe", target: "fe2", kind: "transforms" as const, conditionLabel: "H+" },
+      { id: "e2", source: "fe2", target: "fe3", kind: "transforms" as const, conditionLabel: "Cl2" },
+      { id: "e_back", source: "fe3", target: "fe2", kind: "cross_link" as const, conditionLabel: "Fe 还原" },
+    ];
+
+    const lr = computePathwaySugiyamaLayout(nodes, edges, { direction: "LR" });
+    expect(lr.nodes.has("r")).toBe(false);
+    expect(lr.nodes.get("fe")?.layer).toBe(0);
+    expect(lr.nodes.get("fe2")?.layer).toBe(1);
+    expect(lr.nodes.get("fe3")?.layer).toBe(2);
+    expect(lr.edges.find((e) => e.id === "e_back")?.isBackEdge).toBe(true);
+    for (const e of lr.edges) {
+      expect(e.pathD).not.toContain("NaN");
+      expect(e.pathD).toContain(" C ");
+      expect(Number.isFinite(e.labelPos.x)).toBe(true);
+      expect(Number.isFinite(e.labelPos.y)).toBe(true);
+    }
+
+    const tb = computePathwaySugiyamaLayout(nodes, edges, { direction: "TB" });
+    expect(tb.nodes.get("fe3")!.y).toBeGreaterThan(tb.nodes.get("fe")!.y);
+    for (const e of tb.edges) {
+      expect(e.pathD).not.toContain("NaN");
+    }
+  });
+
+  it("renders DecisionRouterView, PathwayWebView, and ChronoCausalLaneView with Cloze, FSRS, SymPy badges, and zero raw $ leaks", () => {
+    const v3Deck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_v3_test",
+      title: "全学科 6 原型测试图集",
+      subjectId: "h_chem",
+      language: "zh",
+      sources: [
+        { materialId: "rm_main", title: "主教材", role: "textbook", authorityWeight: 1.0, unitCount: 10 },
+        { materialId: "rm_ppt", title: "名师课件", role: "slides", authorityWeight: 0.8, unitCount: 5 },
+      ],
+      atlasOverviewPageId: "pg_atlas_overview",
+      userOverrides: { version: 1, nodes: {} },
+      pages: [
+        {
+          pageId: "pg_atlas_overview",
+          pageOrder: 0,
+          title: "总纲鸟瞰",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "ov_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "总纲" },
+            {
+              id: "ks_ov_jump_pg_dec",
+              parentId: "ov_r",
+              orderIndex: 0,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "审题决策路由",
+              subtitle: "Page 1 -> pg_dec",
+              formulas: [{ id: "f_ov1", latex: "F_{net} = ma", isCoreLaw: true }],
+            },
+            {
+              id: "ks_ov_jump_pg_pw",
+              parentId: "ov_r",
+              orderIndex: 1,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "铁三角转化网",
+              subtitle: "Page 2 -> pg_pw",
+            },
+            {
+              id: "ks_ov_jump_pg_ch",
+              parentId: "ov_r",
+              orderIndex: 2,
+              tier: "pillar",
+              zoomLevel: "L1",
+              title: "时空因果泳道",
+              subtitle: "Page 3 -> pg_ch",
+            },
+          ],
+          edges: [],
+        },
+        {
+          pageId: "pg_dec",
+          pageOrder: 1,
+          title: "力学决策路由",
+          primaryArchetype: "decision_router",
+          aspectTarget: "a4_landscape",
+          pageSpan: [1, 4],
+          layoutConfig: { direction: "TB", maxDepth: 4 },
+          nodes: [
+            { id: "d_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "力学解题" },
+            {
+              id: "d_cond",
+              parentId: "d_r",
+              orderIndex: 1,
+              tier: "decision",
+              zoomLevel: "L1",
+              title: "系统合外力是否为零",
+              conditionBadge: { lines: ["$\\Sigma F = 0$ ?"], clozeable: true },
+              examTags: ["classroom_emphasis", "high_freq"],
+              fsrsMetrics: { heatTier: "critical", examRetrievability: 0.42, mistakeCount: 2 },
+            },
+            {
+              id: "d_yes",
+              parentId: "d_cond",
+              orderIndex: 2,
+              tier: "law",
+              zoomLevel: "L1",
+              title: "动量守恒",
+              formulas: [{ id: "f_dec1", latex: "p_1 + p_2 = p_1' + p_2'", isCoreLaw: true, clozeable: true }],
+              redline: { text: "仅合外力为零或内力远大于外力时成立", clozeable: true },
+              microExample: {
+                title: "碰撞微例题",
+                stem: "计算 $2 \\times 3 = 6$",
+                solutionSteps: ["$p = 6$"],
+                sympyVerified: "verified",
+              },
+            },
+            {
+              id: "d_no",
+              parentId: "d_cond",
+              orderIndex: 3,
+              tier: "corollary",
+              zoomLevel: "L1",
+              title: "动能定理",
+              fsrsMetrics: { heatTier: "mastered", examRetrievability: 0.95 },
+            },
+          ],
+          edges: [
+            { id: "ed_y", source: "d_cond", target: "d_yes", kind: "decision_yes", conditionLabel: "是 ($\\Sigma F=0$)", clozeable: true },
+            { id: "ed_n", source: "d_cond", target: "d_no", kind: "decision_no", conditionLabel: "否 ($\\Sigma F \\neq 0$)", clozeable: true },
+          ],
+        },
+        {
+          pageId: "pg_pw",
+          pageOrder: 2,
+          title: "铁三角转化网",
+          primaryArchetype: "pathway_web",
+          aspectTarget: "a4_landscape",
+          pageSpan: [5, 8],
+          layoutConfig: { direction: "LR", elkAlgorithm: "layered" },
+          nodes: [
+            { id: "p_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "铁元素价态" },
+            {
+              id: "sp_fe",
+              parentId: "p_r",
+              orderIndex: 1,
+              tier: "species",
+              zoomLevel: "L1",
+              title: "$Fe$",
+              sourceAnchors: [{ materialId: "rm_note", locator: 5, quote: "单质铁", groundingType: "user_note" }],
+            },
+            {
+              id: "sp_fe2",
+              parentId: "sp_fe",
+              orderIndex: 2,
+              tier: "species",
+              zoomLevel: "L1",
+              title: "$Fe^{2+}$",
+              microExample: {
+                title: "误算示例",
+                stem: "2 * 20 = 16",
+                solutionSteps: ["检查系数"],
+                sympyVerified: "flagged",
+              },
+            },
+            { id: "sp_fe3", parentId: "sp_fe2", orderIndex: 3, tier: "species", zoomLevel: "L1", title: "$Fe^{3+}$" },
+          ],
+          edges: [
+            { id: "ep1", source: "sp_fe", target: "sp_fe2", kind: "transforms", conditionLabel: "$H^+$", clozeable: true },
+            { id: "ep2", source: "sp_fe2", target: "sp_fe3", kind: "transforms", conditionLabel: "$Cl_2$", bidirectional: true },
+            { id: "ep3", source: "sp_fe3", target: "sp_fe2", kind: "cross_link", conditionLabel: "$Fe$ 还原" },
+          ],
+        },
+        {
+          pageId: "pg_ch",
+          pageOrder: 3,
+          title: "时空观演进泳道",
+          primaryArchetype: "chrono_causal_lane",
+          aspectTarget: "a4_landscape",
+          pageSpan: [9, 12],
+          layoutConfig: {
+            direction: "LR",
+            lanes: [
+              { laneId: "lane_c", label: "经典力学", timeMarker: "1687" },
+              { laneId: "lane_r", label: "相对论", timeMarker: "1905" },
+            ],
+          },
+          nodes: [
+            { id: "c_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "时空演进" },
+            { id: "m1", parentId: "c_r", orderIndex: 1, tier: "milestone", laneId: "lane_c", zoomLevel: "L1", title: "牛顿三定律" },
+            { id: "m2", parentId: "c_r", orderIndex: 2, tier: "milestone", laneId: "lane_c", zoomLevel: "L1", title: "万有引力" },
+            { id: "m3", parentId: "c_r", orderIndex: 3, tier: "milestone", laneId: "lane_r", zoomLevel: "L1", title: "狭义相对论" },
+          ],
+          edges: [
+            { id: "ec1", source: "m1", target: "m2", kind: "causal_next", conditionLabel: "向心力推导", clozeable: true },
+            { id: "ec2", source: "m2", target: "m3", kind: "cross_link", conditionLabel: "光速不变修正" },
+          ],
+        },
+      ],
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_main" initialDeck={v3Deck} />,
+    );
+
+    // AtlasOverviewBar & Source Role Badges rendered
+    expect(screen.getByTestId("ks-atlas-overview-bar")).toBeInTheDocument();
+    expect(screen.getByTestId("ks-atlas-overview-tab")).toBeInTheDocument();
+    expect(screen.getByTestId("ks-source-role-badges")).toBeInTheDocument();
+
+    // Case A Page 0 jump capsule (childless L1 pillar) -> jump to pg_dec
+    fireEvent.click(screen.getByTestId("ks-atlas-jump-pg_dec"));
+    expect(screen.getByTestId("ks-archetype-decision-router")).toBeInTheDocument();
+    expect(container.querySelector('[data-atlas-highlighted="true"][data-active-page="pg_dec"]')).not.toBeNull();
+    expect(container.textContent).toContain("课堂强调");
+    expect(container.textContent).toContain("SymPy 验算通过");
+    expect(screen.getByTestId("ks-sympy-badge-d_yes")).toHaveAttribute("data-sympy-status", "verified");
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+
+    // Enable Cloze on DecisionRouter edge & verify cloze masking works
+    fireEvent.change(screen.getByTestId("ks-cloze-select"), { target: { value: "redlines" } });
+    expect(container.querySelectorAll(".ks-edge-capsule .ks-cloze-target.is-masked").length).toBeGreaterThanOrEqual(2);
+    fireEvent.change(screen.getByTestId("ks-cloze-select"), { target: { value: "none" } });
+
+    // Switch to PathwayWebView
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_pw"));
+    expect(screen.getByTestId("ks-archetype-pathway-web")).toBeInTheDocument();
+    expect(container.querySelectorAll(".ks-pathway-edge-path").length).toBe(3);
+    expect(container.querySelectorAll(".ks-pathway-edge-path.is-dashed").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByTestId("ks-sympy-badge-sp_fe2")).toHaveAttribute("data-sympy-status", "flagged");
+    expect(container.textContent).toContain("笔记锚点");
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+
+    // Switch to ChronoCausalLaneView
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_ch"));
+    expect(screen.getByTestId("ks-archetype-chrono-causal-lane")).toBeInTheDocument();
+    expect(container.querySelector('[data-lane-id="lane_c"]')).not.toBeNull();
+    expect(container.querySelector('[data-lane-id="lane_r"]')).not.toBeNull();
+    expect(container.textContent).toContain("1687");
+    expect(container.textContent).toContain("向心力推导");
+    expect(container.textContent).toContain("光速不变修正");
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+  });
+
+  it("supports Page 0 Case B grouped L2 jump capsules (>5 topic pages)", () => {
+    const topicPages = Array.from({ length: 6 }, (_, i) => ({
+      pageId: `pg_t_${i + 1}`,
+      pageOrder: i + 1,
+      title: `专题 ${i + 1}`,
+      primaryArchetype: "brace_taxonomy" as const,
+      aspectTarget: "a4_landscape" as const,
+      nodes: [
+        { id: `r_${i}`, parentId: null, orderIndex: 0, tier: "root" as const, zoomLevel: "L1" as const, title: `专题 ${i + 1}` },
+      ],
+      edges: [],
+    }));
+
+    const caseBDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_case_b",
+      title: "长书图集",
+      subjectId: "h_phys",
+      language: "zh",
+      sources: [{ materialId: "rm_long", role: "textbook", unitCount: 210 }],
+      atlasOverviewPageId: "pg_atlas_overview",
+      userOverrides: { version: 1, nodes: {} },
+      pages: [
+        {
+          pageId: "pg_atlas_overview",
+          pageOrder: 0,
+          title: "长书总纲",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "b_r", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "长书总纲" },
+            { id: "ks_ov_grp_1", parentId: "b_r", orderIndex: 0, tier: "pillar", zoomLevel: "L1", title: "篇1·基础" },
+            {
+              id: "ks_ov_jump_pg_t_6",
+              parentId: "ks_ov_grp_1",
+              orderIndex: 0,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "专题 6",
+              subtitle: "p.180-210 -> pg_t_6",
+            },
+          ],
+          edges: [],
+        },
+        ...topicPages,
+      ],
+    };
+
+    const onSelect = vi.fn();
+    render(<AtlasOverviewBar deck={caseBDeck} activePageIndex={0} onSelectPage={onSelect} />);
+    expect(screen.getByTestId("ks-page-tab-pg_t_6")).toBeInTheDocument();
+
+    cleanup();
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_long" initialDeck={caseBDeck} />,
+    );
+    fireEvent.click(screen.getByTestId("ks-atlas-jump-pg_t_6"));
+    expect(container.querySelector('[data-active-page="pg_t_6"]')).not.toBeNull();
+  });
+
+  it("lazily fetches materials only when multi-source drawer opens and passes extra_sources & preferred_archetype", async () => {
+    const listMatSpy = vi.spyOn(readingApi, "listMaterials").mockResolvedValue([
+      {
+        material_id: "rm_primary",
+        filename: "main.pdf",
+        unit: "page",
+        unit_count: 20,
+        mime: "application/pdf",
+        title: "主教材",
+        byte_size: 100,
+        char_count: 500,
+        created_at: 1000,
+        has_raw_view: true,
+        render_mode: "pdf",
+        extractor: "pdfium",
+        annotation_count: 0,
+      },
+      {
+        material_id: "rm_slides_extra",
+        filename: "slides.pdf",
+        unit: "slide",
+        unit_count: 15,
+        mime: "application/pdf",
+        title: "课堂 PPT",
+        byte_size: 100,
+        char_count: 400,
+        created_at: 1001,
+        has_raw_view: true,
+        render_mode: "pdf",
+        extractor: "pdfium",
+        annotation_count: 0,
+      },
+    ]);
+
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/knowledge-sheets/stream")) {
+        return new Response(
+          `event: done\ndata: ${JSON.stringify({ deck_id: "d1", ai_base_rev: 1, elapsed_ms: 10 })}\n\n`,
+          { status: 200, headers: { "Content-Type": "text/event-stream" } },
+        );
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<KnowledgeSheetWorkbench materialId="rm_primary" initialDeck={GOLDEN_DECK} />);
+
+    // Must NOT fetch materials on initial mount
+    expect(listMatSpy).not.toHaveBeenCalled();
+
+    // Open multi-source panel -> lazily calls listMaterials
+    fireEvent.click(screen.getByTestId("ks-multisource-toggle-btn"));
+    expect(screen.getByTestId("ks-multisource-panel")).toBeInTheDocument();
+    await waitFor(() => expect(listMatSpy).toHaveBeenCalledTimes(1));
+
+    const extraRow = await screen.findByTestId("ks-extra-source-rm_slides_extra");
+    const checkbox = extraRow.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    fireEvent.click(checkbox);
+
+    fireEvent.change(screen.getByTestId("ks-archetype-select"), {
+      target: { value: "pathway_web" },
+    });
+
+    fireEvent.click(screen.getByTestId("ks-generate-btn"));
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.some(([u]) => String(u).includes("/stream"))).toBe(true);
+    });
+
+    const streamCall = fetchMock.mock.calls.find(([u]) => String(u).includes("/stream"))!;
+    const reqBody = JSON.parse(String(streamCall[1]?.body));
+    expect(reqBody.preferred_archetype).toBe("pathway_web");
+    expect(reqBody.extra_sources).toEqual([
+      { material_id: "rm_slides_extra", role: "slides" },
+    ]);
+  });
+
+  it("opens InfographicExportModal prefilled from KnowledgeSheetWorkbench without calling generateExamCheatsheet", async () => {
+    const genCheatSpy = vi.spyOn(closedLoopApi, "generateExamCheatsheet");
+    const statsSpy = vi.spyOn(closedLoopApi, "fetchClosedLoopStats");
+
+    render(
+      <KnowledgeSheetWorkbench materialId="rm_golden_phys_01" initialDeck={GOLDEN_DECK} />,
+    );
+
+    fireEvent.click(screen.getByTestId("ks-export-infographic-btn"));
+    expect(await screen.findByTestId("infographic-export-modal")).toBeInTheDocument();
+    expect(screen.getByTestId("infographic-preview-svg")).toBeInTheDocument();
+
+    const titleInput = screen.getByTestId("infographic-title-input") as HTMLInputElement;
+    const formulasInput = screen.getByTestId("infographic-formulas-input") as HTMLTextAreaElement;
+    const trapsInput = screen.getByTestId("infographic-traps-input") as HTMLTextAreaElement;
+
+    expect(titleInput.value).toBe(GOLDEN_DECK.pages[0].title);
+    expect(formulasInput.value.length).toBeGreaterThan(0);
+    expect(trapsInput.value.length).toBeGreaterThan(0);
+    expect(genCheatSpy).not.toHaveBeenCalled();
+    expect(statsSpy).not.toHaveBeenCalled();
+
+    // Empty defaultTraps with disableAutoHydrate keeps trapsText empty without injecting calculus placeholders
+    cleanup();
+    render(
+      <InfographicExportModal
+        open
+        onClose={vi.fn()}
+        disableAutoHydrate
+        defaultTitle="无红线专题"
+        defaultFormulas={["$a = b$"]}
+        defaultTraps={[]}
+        defaultMasteryPct={80}
+      />,
+    );
+    expect((screen.getByTestId("infographic-traps-input") as HTMLTextAreaElement).value).toBe("");
+    expect(screen.getByTestId("infographic-preview-svg").innerHTML).not.toContain("Do not drop constant C");
+  });
+
+  it("computePathwaySugiyamaLayout handles adversarial cyclic, disconnected, and dense graphs with finite coordinates", () => {
+    const mkNode = (id: string, orderIndex = 0, tier: "root" | "species" = "species") => ({
+      id,
+      parentId: "r0",
+      orderIndex,
+      tier,
+      zoomLevel: "L1" as const,
+      title: id,
+    });
+    const mkEdge = (id: string, source: string, target: string, kind: "transforms" | "cross_link" = "transforms") => ({
+      id,
+      source,
+      target,
+      kind,
+    });
+
+    const cases = [
+      { nodes: [], edges: [], expectedNodes: 0 },
+      { nodes: [mkNode("r0", 0, "root")], edges: [], expectedNodes: 1 },
+      { nodes: [mkNode("A", 0)], edges: [mkEdge("e_self", "A", "A")], expectedNodes: 1 },
+      { nodes: [mkNode("A", 0), mkNode("B", 1)], edges: [mkEdge("e1", "A", "B"), mkEdge("e2", "B", "A")], expectedNodes: 2 },
+      {
+        nodes: ["A", "B", "C", "D", "E"].map((id, i) => mkNode(id, i)),
+        edges: [
+          mkEdge("e1", "A", "B"),
+          mkEdge("e2", "B", "C"),
+          mkEdge("e3", "C", "D"),
+          mkEdge("e4", "D", "E"),
+          mkEdge("e5", "E", "A"),
+        ],
+        expectedNodes: 5,
+      },
+      {
+        nodes: ["I1", "I2", "C1", "C2", "C3", "D1", "D2"].map((id, i) => mkNode(id, i)),
+        edges: [mkEdge("e1", "C1", "C2"), mkEdge("e2", "C2", "C3"), mkEdge("e3", "C3", "C1"), mkEdge("e4", "D1", "D2")],
+        expectedNodes: 7,
+      },
+      {
+        nodes: Array.from({ length: 30 }, (_, i) => mkNode(`S_${i}`, i)),
+        edges: Array.from({ length: 120 }, (_, i) => {
+          const s = i % 30;
+          const t = (s + 1 + (i % 7)) % 30;
+          return mkEdge(`ed_${i}`, `S_${s}`, `S_${t}`, i % 3 === 0 ? "cross_link" : "transforms");
+        }),
+        expectedNodes: 30,
+      },
+    ];
+
+    for (const c of cases) {
+      for (const direction of ["LR", "TB"] as const) {
+        const res = computePathwaySugiyamaLayout(c.nodes, c.edges, { direction });
+        expect(Number.isFinite(res.width) && res.width > 0).toBe(true);
+        expect(Number.isFinite(res.height) && res.height > 0).toBe(true);
+        expect(res.nodes.size).toBe(c.expectedNodes);
+        for (const n of res.nodes.values()) {
+          expect(Number.isFinite(n.x) && n.x >= 0).toBe(true);
+          expect(Number.isFinite(n.y) && n.y >= 0).toBe(true);
+        }
+        for (const e of res.edges) {
+          expect(e.pathD).not.toMatch(/NaN|Infinity|undefined/);
+          expect(Number.isFinite(e.labelPos.x)).toBe(true);
+          expect(Number.isFinite(e.labelPos.y)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("renders KaTeX without raw $ leaks in CramCollapsedPill, Chrono cross-lane badges, and root banners", () => {
+    const mathDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_math_leak_guard",
+      title: "KaTeX 渲染防泄漏",
+      subjectId: "h_chem",
+      language: "zh",
+      sources: [{ materialId: "rm_m", role: "textbook", unitCount: 3 }],
+      atlasOverviewPageId: null,
+      userOverrides: { version: 1, nodes: {} },
+      pages: [
+        {
+          pageId: "pg_pw_cram",
+          pageOrder: 0,
+          title: "离子转化",
+          primaryArchetype: "pathway_web",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "r_pw", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "$Fe^{2+}$ / $Fe^{3+}$ 转化" },
+            {
+              id: "sp_mastered",
+              parentId: "r_pw",
+              orderIndex: 1,
+              tier: "species",
+              zoomLevel: "L1",
+              title: "$Fe^{2+}$ 稳固节点",
+              fsrsMetrics: { heatTier: "mastered", examRetrievability: 0.96 },
+            },
+          ],
+          edges: [],
+        },
+        {
+          pageId: "pg_dec_root",
+          pageOrder: 1,
+          title: "决策树",
+          primaryArchetype: "decision_router",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "r_dec", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "判别 $\\Delta > 0$" },
+            { id: "d_1", parentId: "r_dec", orderIndex: 1, tier: "decision", zoomLevel: "L1", title: "是否满足 $a > 0$" },
+          ],
+          edges: [],
+        },
+        {
+          pageId: "pg_ch_root",
+          pageOrder: 2,
+          title: "泳道",
+          primaryArchetype: "chrono_causal_lane",
+          aspectTarget: "a4_landscape",
+          layoutConfig: {
+            direction: "LR",
+            lanes: [
+              { laneId: "l1", label: "分支 $A$" },
+              { laneId: "l2", label: "分支 $B$" },
+            ],
+          },
+          nodes: [
+            { id: "r_ch", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "演进 $E = mc^2$" },
+            { id: "m_1", parentId: "r_ch", orderIndex: 1, tier: "milestone", laneId: "l1", zoomLevel: "L1", title: "阶段 $t_1$" },
+            { id: "m_2", parentId: "r_ch", orderIndex: 2, tier: "milestone", laneId: "l2", zoomLevel: "L1", title: "阶段 $t_2$" },
+          ],
+          edges: [
+            { id: "e_x", source: "m_1", target: "m_2", kind: "cross_link", conditionLabel: "满足 $v < c$" },
+          ],
+        },
+      ],
+    };
+
+    const { container } = render(
+      <KnowledgeSheetWorkbench materialId="rm_m" initialDeck={mathDeck} />,
+    );
+
+    // Enable Cram Lens so CramCollapsedPill renders for $Fe^{2+}$ node
+    fireEvent.click(screen.getByTestId("ks-cram-toggle-btn"));
+    const pill = screen.getByTestId("ks-cram-pill-sp_mastered");
+    expect(pill.querySelector(".katex")).not.toBeNull();
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+
+    // DecisionRouter root banner renders KaTeX
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_dec_root"));
+    expect(container.querySelector(".ks-decision-root-title .katex")).not.toBeNull();
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+
+    // ChronoCausalLane root banner & cross-lane badge render KaTeX without raw $
+    fireEvent.click(screen.getByTestId("ks-page-tab-pg_ch_root"));
+    expect(container.querySelector(".ks-chrono-root-title .katex")).not.toBeNull();
+    expect(container.querySelector(".ks-cross-lane-badge .katex")).not.toBeNull();
+    expect(container.textContent).not.toMatch(/\$[^$]+\$/);
+  });
+
+  it("does not misclassify pageOrder=0 as overview when atlasOverviewPageId is null and scopes InfographicExportModal prefill to activePage", async () => {
+    const nonOverviewDeck: KnowledgeSheetDeck = {
+      schemaVersion: "1.0.0",
+      deckId: "ksd_non_ov",
+      title: "非总纲多页图集",
+      subjectId: "h_phys",
+      language: "zh",
+      sources: [{ materialId: "rm_phys", role: "textbook", unitCount: 10 }],
+      atlasOverviewPageId: null,
+      userOverrides: { version: 1, nodes: {} },
+      pages: [
+        {
+          pageId: "pg_first_topic",
+          pageOrder: 0,
+          title: "第一专题 · 运动学",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "r1", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "运动学" },
+            {
+              id: "c1",
+              parentId: "r1",
+              orderIndex: 1,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "匀变速直线运动",
+              formulas: [{ id: "f1", latex: "v = v_0 + at", isCoreLaw: true }],
+              redline: { text: "仅适用匀变速直线运动" },
+            },
+          ],
+          edges: [],
+        },
+        {
+          pageId: "pg_second_topic",
+          pageOrder: 1,
+          title: "第二专题 · 动力学",
+          primaryArchetype: "brace_taxonomy",
+          aspectTarget: "a4_landscape",
+          nodes: [
+            { id: "r2", parentId: null, orderIndex: 0, tier: "root", zoomLevel: "L1", title: "动力学" },
+            {
+              id: "c2",
+              parentId: "r2",
+              orderIndex: 1,
+              tier: "concept",
+              zoomLevel: "L1",
+              title: "牛顿第二定律",
+              formulas: [{ id: "f2", latex: "F_{net} = ma", isCoreLaw: true }],
+              redline: { text: "仅适用惯性参考系" },
+            },
+          ],
+          edges: [],
+        },
+      ],
+    };
+
+    render(
+      <KnowledgeSheetWorkbench materialId="rm_phys" initialDeck={nonOverviewDeck} />,
+    );
+
+    // Must NOT mark pg_first_topic as Page 0 Overview
+    expect(screen.queryByTestId("ks-atlas-overview-tab")).toBeNull();
+    expect(screen.getByTestId("ks-page-tab-pg_first_topic")).toBeInTheDocument();
+
+    // InfographicExportModal prefill must scope ONLY to activePage (pg_first_topic), not pg_second_topic
+    fireEvent.click(screen.getByTestId("ks-export-infographic-btn"));
+    expect(await screen.findByTestId("infographic-export-modal")).toBeInTheDocument();
+    const formulasInput = screen.getByTestId("infographic-formulas-input") as HTMLTextAreaElement;
+    const trapsInput = screen.getByTestId("infographic-traps-input") as HTMLTextAreaElement;
+    expect(formulasInput.value).toContain("v = v_0 + at");
+    expect(formulasInput.value).not.toContain("F_{net} = ma");
+    expect(trapsInput.value).toContain("仅适用匀变速直线运动");
+    expect(trapsInput.value).not.toContain("仅适用惯性参考系");
   });
 });

@@ -1,0 +1,987 @@
+{
+  "schemaVersion": "1.0.0",
+  "deckId": "deck_golden_v3_atlas",
+  "title": "物理化学跨学科全景知识图集 V3（6 原型 Atlas）",
+  "subtitle": "覆盖 Page 0 总纲鸟瞰、全 6 认知原型、多源权威融合与 SymPy 验算",
+  "subjectId": "h_phys",
+  "language": "zh",
+  "aiBaseRev": 1,
+  "materialRevision": 1,
+  "generatedAt": "2026-12-11T23:00:00Z",
+  "sources": [
+    {
+      "materialId": "rm_b1b2c3d4e5f6",
+      "title": "高中物理与化学核心讲义",
+      "role": "textbook",
+      "authorityWeight": 1.0,
+      "unitCount": 15
+    },
+    {
+      "materialId": "rm_c1c2c3d4e5f6",
+      "title": "高三一轮精讲课件 PPT",
+      "role": "slides",
+      "authorityWeight": 0.8,
+      "unitCount": 15
+    },
+    {
+      "materialId": "mistakes:rm_b1b2c3d4e5f6",
+      "title": "高频易错错题本",
+      "role": "mistakes",
+      "authorityWeight": 0.75,
+      "unitCount": 4
+    },
+    {
+      "materialId": "rm_d1d2d3d4e5f6",
+      "title": "课堂批注笔记",
+      "role": "notes",
+      "authorityWeight": 0.6,
+      "unitCount": 15
+    }
+  ],
+  "atlasOverviewPageId": "pg_atlas_overview",
+  "pages": [
+    {
+      "pageId": "pg_atlas_overview",
+      "pageOrder": 0,
+      "title": "全书总纲鸟瞰 Atlas",
+      "coreThesis": "力学规律、审题路由、化学转化与时空演进全景索引",
+      "primaryArchetype": "brace_taxonomy",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [1, 15],
+      "layoutConfig": {
+        "direction": "LR",
+        "rootOrientation": "vertical_rl",
+        "maxDepth": 3
+      },
+      "nodes": [
+        {
+          "id": "ks_ov_root",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "root",
+          "zoomLevel": "L1",
+          "title": "全书总纲鸟瞰"
+        },
+        {
+          "id": "ks_ov_grp_phys",
+          "parentId": "ks_ov_root",
+          "orderIndex": 0,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "上篇 · 力学规律与对照"
+        },
+        {
+          "id": "ks_ov_jump_pg_motion",
+          "parentId": "ks_ov_grp_phys",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "运动的性质分类",
+          "subtitle": "p.1-4 -> pg_motion",
+          "formulas": [
+            {
+              "id": "ov_f1",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ]
+        },
+        {
+          "id": "ks_ov_jump_pg_newton",
+          "parentId": "ks_ov_grp_phys",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "牛顿双向推导体系",
+          "subtitle": "p.5-7 -> pg_newton",
+          "formulas": [
+            {
+              "id": "ov_f2",
+              "latex": "\\Sigma\\vec{F} = m\\vec{a}",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ]
+        },
+        {
+          "id": "ks_ov_jump_pg_matrix",
+          "parentId": "ks_ov_grp_phys",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "电路测量易混对照",
+          "subtitle": "p.8-9 -> pg_matrix"
+        },
+        {
+          "id": "ks_ov_grp_sys",
+          "parentId": "ks_ov_root",
+          "orderIndex": 1,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "下篇 · 路由转化与演进"
+        },
+        {
+          "id": "ks_ov_jump_pg_decision",
+          "parentId": "ks_ov_grp_sys",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "力学审题决策路由",
+          "subtitle": "p.10-11 -> pg_decision"
+        },
+        {
+          "id": "ks_ov_jump_pg_pathway",
+          "parentId": "ks_ov_grp_sys",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "铁三角转化路径网",
+          "subtitle": "p.12-13 -> pg_pathway"
+        },
+        {
+          "id": "ks_ov_jump_pg_chrono",
+          "parentId": "ks_ov_grp_sys",
+          "orderIndex": 2,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "物理学时空因果泳道",
+          "subtitle": "p.14-15 -> pg_chrono"
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_ov_1",
+          "source": "ks_ov_jump_pg_motion",
+          "target": "ks_ov_jump_pg_newton",
+          "kind": "cross_link",
+          "conditionLabel": "-> pg_newton"
+        },
+        {
+          "id": "e_ov_2",
+          "source": "ks_ov_jump_pg_newton",
+          "target": "ks_ov_jump_pg_decision",
+          "kind": "cross_link",
+          "conditionLabel": "-> pg_decision"
+        }
+      ]
+    },
+    {
+      "pageId": "pg_motion",
+      "pageOrder": 1,
+      "title": "运动的性质分类",
+      "coreThesis": "物体的受力和初始条件决定了物体的运动性质",
+      "primaryArchetype": "brace_taxonomy",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [1, 4],
+      "layoutConfig": {
+        "direction": "LR",
+        "rootOrientation": "vertical_rl",
+        "maxDepth": 4
+      },
+      "nodes": [
+        {
+          "id": "v3_mot_root",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "root",
+          "zoomLevel": "L1",
+          "title": "运动的性质分类"
+        },
+        {
+          "id": "v3_mot_p_lin",
+          "parentId": "v3_mot_root",
+          "orderIndex": 0,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "直线运动"
+        },
+        {
+          "id": "v3_mot_c_unif",
+          "parentId": "v3_mot_p_lin",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "匀速直线运动",
+          "conditionBadge": {
+            "lines": ["ΣF = 0", "v₀ ≠ 0"],
+            "latex": "\\Sigma F = 0,\\ v_0 \\neq 0",
+            "clozeable": true
+          },
+          "formulas": [
+            {
+              "id": "v3_mf1",
+              "latex": "s = v_0 t",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ],
+          "fsrsMetrics": {
+            "heatTier": "mastered",
+            "avgRetrievability": 0.94,
+            "examRetrievability": 0.91
+          }
+        },
+        {
+          "id": "v3_mot_c_accel",
+          "parentId": "v3_mot_p_lin",
+          "orderIndex": 1,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "匀变速直线运动",
+          "conditionBadge": {
+            "lines": ["ΣF ≠ 0 恒定", "ΣF ∥ v₀"],
+            "latex": "\\Sigma F \\neq 0,\\ \\Sigma F \\parallel v_0",
+            "clozeable": true
+          },
+          "formulas": [
+            {
+              "id": "v3_mf2",
+              "latex": "s = v_0 t + \\frac{1}{2}at^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "katexVerified": true
+            },
+            {
+              "id": "v3_mf3",
+              "latex": "v_t^2 - v_0^2 = 2as",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "前提红线",
+            "text": "刹车减速问题必须先判停止时间 $t_0 = \\frac{v_0}{a}$",
+            "clozeable": true
+          },
+          "examTags": ["classroom_emphasis", "high_freq"],
+          "sourceAnchors": [
+            {
+              "materialId": "rm_b1b2c3d4e5f6",
+              "locator": 2,
+              "quote": "相等时间内速度变化量相等",
+              "groundingType": "verbatim_source",
+              "matchScore": 0.95
+            },
+            {
+              "materialId": "rm_d1d2d3d4e5f6",
+              "locator": 2,
+              "quote": "刹车先判零速时刻",
+              "groundingType": "user_note",
+              "matchScore": 0.88
+            }
+          ],
+          "fsrsMetrics": {
+            "heatTier": "critical",
+            "avgRetrievability": 0.56,
+            "examRetrievability": 0.44,
+            "mistakeCount": 2
+          }
+        },
+        {
+          "id": "v3_mot_p_curve",
+          "parentId": "v3_mot_root",
+          "orderIndex": 1,
+          "tier": "pillar",
+          "zoomLevel": "L1",
+          "title": "曲线运动"
+        },
+        {
+          "id": "v3_mot_c_proj",
+          "parentId": "v3_mot_p_curve",
+          "orderIndex": 0,
+          "tier": "concept",
+          "zoomLevel": "L1",
+          "title": "平抛运动",
+          "formulas": [
+            {
+              "id": "v3_mf4",
+              "latex": "x = v_0 t,\\quad y = \\frac{1}{2}gt^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "katexVerified": true
+            }
+          ],
+          "sourceAnchors": [
+            {
+              "materialId": "rm_b1b2c3d4e5f6",
+              "locator": 4,
+              "quote": "水平匀速、竖直自由落体",
+              "groundingType": "verbatim_source",
+              "matchScore": 0.92
+            }
+          ]
+        }
+      ],
+      "edges": [
+        { "id": "v3_em1", "source": "v3_mot_root", "target": "v3_mot_p_lin", "kind": "brace_child" },
+        { "id": "v3_em2", "source": "v3_mot_root", "target": "v3_mot_p_curve", "kind": "brace_child" },
+        { "id": "v3_em3", "source": "v3_mot_p_lin", "target": "v3_mot_c_unif", "kind": "brace_child" },
+        { "id": "v3_em4", "source": "v3_mot_p_lin", "target": "v3_mot_c_accel", "kind": "brace_child" },
+        { "id": "v3_em5", "source": "v3_mot_p_curve", "target": "v3_mot_c_proj", "kind": "brace_child" }
+      ]
+    },
+    {
+      "pageId": "pg_newton",
+      "pageOrder": 2,
+      "title": "牛顿定律双向推导体系",
+      "primaryArchetype": "axiom_derivation",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [5, 7],
+      "layoutConfig": {
+        "direction": "BIDIRECTIONAL_Y",
+        "centerAxiomNodeId": "v3_new_center",
+        "upwardAxisLabel": "动量联系",
+        "downwardAxisLabel": "动能联系"
+      },
+      "nodes": [
+        {
+          "id": "v3_new_center",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "axiom",
+          "zoomLevel": "L1",
+          "axisPosition": "center",
+          "title": "中心公理 · 牛顿第二定律",
+          "formulas": [
+            {
+              "id": "v3_nf0",
+              "latex": "\\Sigma\\vec{F} = m\\vec{a}",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ]
+        },
+        {
+          "id": "v3_new_up",
+          "parentId": "v3_new_center",
+          "orderIndex": 0,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "axisPosition": "up_1",
+          "title": "动量定理",
+          "formulas": [
+            {
+              "id": "v3_nf1",
+              "latex": "\\vec{I}_{\\text{合}} = \\Sigma\\vec{F}\\cdot t = \\Delta\\vec{p}",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "矢量红线",
+            "text": "矢量方程必须先定正方向，不可漏算重力冲量",
+            "clozeable": true
+          }
+        },
+        {
+          "id": "v3_new_down",
+          "parentId": "v3_new_center",
+          "orderIndex": 1,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "axisPosition": "down_1",
+          "title": "动能定理",
+          "formulas": [
+            {
+              "id": "v3_nf2",
+              "latex": "W_{\\text{合}} = \\frac{1}{2}mv_t^2 - \\frac{1}{2}mv_0^2 = \\Delta E_k",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "katexVerified": true
+            }
+          ],
+          "microExample": {
+            "title": "错题精炼 · 落沙坑平均阻力",
+            "stem": "落高 $h = 5\\text{ m}$，陷沙 $d = 0.2\\text{ m}$，$mg = 50\\text{ N}$，求阻力 $f$",
+            "solutionSteps": [
+              "全程动能定理：$f = (5 + 0.2) / 0.2 * 50 = 1300$"
+            ],
+            "keyResultLatex": "f = 1300\\text{ N}",
+            "sympyVerified": "verified",
+            "fromMistakeEntryId": 2
+          },
+          "pinnedMistakeIds": [2],
+          "sourceAnchors": [
+            {
+              "materialId": "mistakes:rm_b1b2c3d4e5f6",
+              "locator": 6,
+              "quote": "全程动能定理求阻力",
+              "groundingType": "mistake_record",
+              "matchScore": 0.94
+            }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "v3_en1",
+          "source": "v3_new_center",
+          "target": "v3_new_up",
+          "kind": "derives_up",
+          "conditionLabel": "对时间 t 积分",
+          "conditionLatex": "\\int \\Sigma\\vec{F}\\,dt"
+        },
+        {
+          "id": "v3_en2",
+          "source": "v3_new_center",
+          "target": "v3_new_down",
+          "kind": "derives_down",
+          "conditionLabel": "对位移 s 积分",
+          "conditionLatex": "\\int \\Sigma\\vec{F}\\cdot d\\vec{s}"
+        }
+      ]
+    },
+    {
+      "pageId": "pg_matrix",
+      "pageOrder": 3,
+      "title": "电路测量高频易混对照矩阵",
+      "primaryArchetype": "contrast_matrix",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [8, 9],
+      "nodes": [
+        {
+          "id": "v3_mat_root",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "root",
+          "zoomLevel": "L1",
+          "title": "电路测量高频易混对照矩阵"
+        }
+      ],
+      "edges": [],
+      "contrastMatrix": {
+        "groups": [
+          {
+            "groupId": "grp_v3_circuit",
+            "title": "电阻测量与供电电路对照",
+            "subtitle": "内接法 vs 外接法 vs 限流分压",
+            "columns": [
+              { "key": "cond", "label": "选用判据", "isClozeTarget": true },
+              { "key": "formula", "label": "测量式", "isClozeTarget": true },
+              { "key": "bias", "label": "误差偏向", "isClozeTarget": true },
+              { "key": "redline", "label": "防坑红线", "isClozeTarget": true, "isRedlineColumn": true }
+            ],
+            "rows": [
+              {
+                "rowId": "v3_mr_in",
+                "itemLabel": "伏安法 · 电流表内接",
+                "zoomLevel": "L1",
+                "heatTier": "critical",
+                "cells": {
+                  "cond": "$R_x \\gg R_A$",
+                  "formula": "$R_{\\text{测}} = R_x + R_A$",
+                  "bias": "偏大（大内偏大）",
+                  "redline": "电流表分压使 $U_{\\text{测}} > U_x$"
+                },
+                "cellTones": { "bias": "high" },
+                "figureCrop": { "track": "inline_svg_schematic", "caption": "电流表内接电路" },
+                "sourceLocator": 8
+              },
+              {
+                "rowId": "v3_mr_out",
+                "itemLabel": "伏安法 · 电流表外接",
+                "zoomLevel": "L1",
+                "heatTier": "warning",
+                "cells": {
+                  "cond": "$R_x \\ll R_V$",
+                  "formula": "$R_{\\text{测}} = \\frac{R_x R_V}{R_x + R_V}$",
+                  "bias": "偏小（小外偏小）",
+                  "redline": "电压表分流使 $I_{\\text{测}} > I_x$"
+                },
+                "cellTones": { "bias": "low" },
+                "figureCrop": { "track": "inline_svg_schematic", "caption": "电流表外接电路" },
+                "sourceLocator": 8
+              },
+              {
+                "rowId": "v3_mr_div",
+                "itemLabel": "供电 · 限流与分压",
+                "zoomLevel": "L2",
+                "heatTier": "mastered",
+                "cells": {
+                  "cond": "电压从零调必用分压",
+                  "formula": "$U_x \\in [0, E]$",
+                  "bias": "三必用分压",
+                  "redline": "小阻值滑变控制大负载必须分压"
+                },
+                "cellTones": { "bias": "neutral" },
+                "sourceLocator": 9
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "pageId": "pg_decision",
+      "pageOrder": 4,
+      "title": "力学审题方法决策路由",
+      "coreThesis": "先判系统合外力，再判是否涉及时间 t",
+      "primaryArchetype": "decision_router",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [10, 11],
+      "layoutConfig": {
+        "direction": "TB",
+        "maxDepth": 4
+      },
+      "nodes": [
+        {
+          "id": "v3_dec_root",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "root",
+          "zoomLevel": "L1",
+          "title": "力学审题方法决策路由"
+        },
+        {
+          "id": "v3_dec_q1",
+          "parentId": "v3_dec_root",
+          "orderIndex": 0,
+          "tier": "decision",
+          "zoomLevel": "L1",
+          "title": "系统合外力是否为零？",
+          "conditionBadge": {
+            "lines": ["$\\Sigma F_{\\text{外}} = 0$ ?"],
+            "latex": "\\Sigma F_{\\text{外}} = 0",
+            "clozeable": true
+          },
+          "examTags": ["classroom_emphasis", "high_freq"],
+          "fsrsMetrics": {
+            "heatTier": "critical",
+            "examRetrievability": 0.45,
+            "mistakeCount": 2
+          }
+        },
+        {
+          "id": "v3_dec_yes",
+          "parentId": "v3_dec_q1",
+          "orderIndex": 0,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "title": "动量守恒定律",
+          "formulas": [
+            {
+              "id": "v3_df1",
+              "latex": "m_1\\vec{v}_1 + m_2\\vec{v}_2 = m_1\\vec{v}_1' + m_2\\vec{v}_2'",
+              "isCoreLaw": true,
+              "clozeable": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "前提红线",
+            "text": "矢量方程先定正方向；局部某方向合外力为零则该方向守恒",
+            "clozeable": true
+          },
+          "microExample": {
+            "title": "碰撞验算例题",
+            "stem": "质量 $2\\text{ kg}$ 与速度 $3\\text{ m/s}$ 相乘：$2 * 3 = 6$",
+            "solutionSteps": ["$p = 2 * 3 = 6$"],
+            "keyResultLatex": "p = 6\\text{ kg}\\cdot\\text{m/s}",
+            "sympyVerified": "verified"
+          },
+          "sourceAnchors": [
+            {
+              "materialId": "rm_b1b2c3d4e5f6",
+              "locator": 10,
+              "quote": "系统不受外力或合外力为零",
+              "groundingType": "verbatim_source",
+              "matchScore": 0.96
+            }
+          ]
+        },
+        {
+          "id": "v3_dec_q2",
+          "parentId": "v3_dec_q1",
+          "orderIndex": 1,
+          "tier": "decision",
+          "zoomLevel": "L1",
+          "title": "题干是否涉及时间 $t$ ？",
+          "conditionBadge": {
+            "lines": ["已知或求 $\\Delta t$ ？"],
+            "latex": "\\Delta t\\ ?",
+            "clozeable": true
+          }
+        },
+        {
+          "id": "v3_dec_time",
+          "parentId": "v3_dec_q2",
+          "orderIndex": 0,
+          "tier": "law",
+          "zoomLevel": "L1",
+          "title": "动量定理 / 牛顿运动学",
+          "formulas": [
+            {
+              "id": "v3_df2",
+              "latex": "\\Sigma\\vec{F}\\Delta t = m\\vec{v}_t - m\\vec{v}_0",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ]
+        },
+        {
+          "id": "v3_dec_space",
+          "parentId": "v3_dec_q2",
+          "orderIndex": 1,
+          "tier": "corollary",
+          "zoomLevel": "L1",
+          "title": "动能定理 / 功能关系",
+          "formulas": [
+            {
+              "id": "v3_df3",
+              "latex": "W_{\\text{合}} = \\frac{1}{2}mv_t^2 - \\frac{1}{2}mv_0^2",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "katexVerified": true
+            }
+          ],
+          "fsrsMetrics": {
+            "heatTier": "mastered",
+            "examRetrievability": 0.94
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "v3_ed1",
+          "source": "v3_dec_q1",
+          "target": "v3_dec_yes",
+          "kind": "decision_yes",
+          "conditionLabel": "是 ($\\Sigma F_{\\text{外}} = 0$)",
+          "clozeable": true
+        },
+        {
+          "id": "v3_ed2",
+          "source": "v3_dec_q1",
+          "target": "v3_dec_q2",
+          "kind": "decision_no",
+          "conditionLabel": "否 ($\\Sigma F_{\\text{外}} \\neq 0$)",
+          "clozeable": true
+        },
+        {
+          "id": "v3_ed3",
+          "source": "v3_dec_q2",
+          "target": "v3_dec_time",
+          "kind": "decision_yes",
+          "conditionLabel": "有时间 $t$",
+          "clozeable": true
+        },
+        {
+          "id": "v3_ed4",
+          "source": "v3_dec_q2",
+          "target": "v3_dec_space",
+          "kind": "decision_branch",
+          "conditionLabel": "无时间 $t$（看位移）",
+          "clozeable": true
+        }
+      ],
+      "footerModule": {
+        "kind": "method_summary",
+        "title": "审题路由速记口诀",
+        "items": [
+          { "index": 1, "text": "碰撞爆炸先验动量守恒，多过程题分段画状态图。" },
+          { "index": 2, "text": "有时间选动量定理，只问位移速率优先动能定理。" }
+        ]
+      }
+    },
+    {
+      "pageId": "pg_pathway",
+      "pageOrder": 5,
+      "title": "铁三角价态转化路径网",
+      "coreThesis": "变价金属通过氧化剂与还原剂构成可逆循环转化网络",
+      "primaryArchetype": "pathway_web",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [12, 13],
+      "layoutConfig": {
+        "direction": "LR",
+        "elkAlgorithm": "layered"
+      },
+      "nodes": [
+        {
+          "id": "v3_pw_root",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "root",
+          "zoomLevel": "L1",
+          "title": "铁三角转化网"
+        },
+        {
+          "id": "v3_pw_fe",
+          "parentId": "v3_pw_root",
+          "orderIndex": 0,
+          "tier": "species",
+          "zoomLevel": "L1",
+          "title": "$\\mathrm{Fe}$ 单质",
+          "subtitle": "0 价还原剂",
+          "formulas": [
+            {
+              "id": "v3_pf1",
+              "latex": "\\mathrm{Fe} + 2\\mathrm{H}^+ = \\mathrm{Fe}^{2+} + \\mathrm{H}_2\\uparrow",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ],
+          "sourceAnchors": [
+            {
+              "materialId": "rm_d1d2d3d4e5f6",
+              "locator": 12,
+              "quote": "铁单质遇稀酸只生成二价铁",
+              "groundingType": "user_note",
+              "matchScore": 0.90
+            }
+          ]
+        },
+        {
+          "id": "v3_pw_fe2",
+          "parentId": "v3_pw_fe",
+          "orderIndex": 1,
+          "tier": "species",
+          "zoomLevel": "L1",
+          "title": "$\\mathrm{Fe}^{2+}$ 亚铁离子",
+          "subtitle": "+2 价中间态",
+          "formulas": [
+            {
+              "id": "v3_pf2",
+              "latex": "2\\mathrm{Fe}^{2+} + \\mathrm{Cl}_2 = 2\\mathrm{Fe}^{3+} + 2\\mathrm{Cl}^-",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "保存亚铁盐溶液必须加铁粉防氧化、加酸抑制水解",
+            "clozeable": true
+          },
+          "fsrsMetrics": {
+            "heatTier": "critical",
+            "examRetrievability": 0.48,
+            "mistakeCount": 2
+          }
+        },
+        {
+          "id": "v3_pw_fe3",
+          "parentId": "v3_pw_fe2",
+          "orderIndex": 2,
+          "tier": "species",
+          "zoomLevel": "L1",
+          "title": "$\\mathrm{Fe}^{3+}$ 铁离子",
+          "subtitle": "+3 价强氧化态",
+          "formulas": [
+            {
+              "id": "v3_pf3",
+              "latex": "2\\mathrm{Fe}^{3+} + \\mathrm{Fe} = 3\\mathrm{Fe}^{2+}",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ]
+        },
+        {
+          "id": "v3_pw_fe3o4",
+          "parentId": "v3_pw_fe",
+          "orderIndex": 3,
+          "tier": "species",
+          "zoomLevel": "L1",
+          "title": "$\\mathrm{Fe}_3\\mathrm{O}_4$",
+          "subtitle": "高温水蒸气产物",
+          "formulas": [
+            {
+              "id": "v3_pf4",
+              "latex": "3\\mathrm{Fe} + 4\\mathrm{H}_2\\mathrm{O}(g) = \\mathrm{Fe}_3\\mathrm{O}_4 + 4\\mathrm{H}_2",
+              "isCoreLaw": false,
+              "katexVerified": true
+            }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "v3_ep1",
+          "source": "v3_pw_fe",
+          "target": "v3_pw_fe2",
+          "kind": "transforms",
+          "conditionLabel": "$\\mathrm{H}^+$ 稀酸",
+          "clozeable": true
+        },
+        {
+          "id": "v3_ep2",
+          "source": "v3_pw_fe2",
+          "target": "v3_pw_fe3",
+          "kind": "transforms",
+          "conditionLabel": "$\\mathrm{Cl}_2$ 氧化",
+          "bidirectional": true,
+          "clozeable": true
+        },
+        {
+          "id": "v3_ep3",
+          "source": "v3_pw_fe3",
+          "target": "v3_pw_fe2",
+          "kind": "cross_link",
+          "conditionLabel": "$\\mathrm{Fe}$ 粉还原",
+          "clozeable": true
+        },
+        {
+          "id": "v3_ep4",
+          "source": "v3_pw_fe",
+          "target": "v3_pw_fe3o4",
+          "kind": "transforms",
+          "conditionLabel": "$\\mathrm{H}_2\\mathrm{O}(g)$ 高温",
+          "clozeable": false
+        }
+      ]
+    },
+    {
+      "pageId": "pg_chrono",
+      "pageOrder": 6,
+      "title": "物理学时空与场论演进泳道",
+      "coreThesis": "从牛顿绝对时空观到麦克斯韦场论与爱因斯坦相对论的因果演进",
+      "primaryArchetype": "chrono_causal_lane",
+      "aspectTarget": "a4_landscape",
+      "pageSpan": [14, 15],
+      "layoutConfig": {
+        "direction": "LR",
+        "lanes": [
+          {
+            "laneId": "lane_classic",
+            "label": "经典力学主线",
+            "timeMarker": "1687"
+          },
+          {
+            "laneId": "lane_rel",
+            "label": "场论与相对论",
+            "timeMarker": "1865–1905"
+          }
+        ]
+      },
+      "nodes": [
+        {
+          "id": "v3_ch_root",
+          "parentId": null,
+          "orderIndex": 0,
+          "tier": "root",
+          "zoomLevel": "L1",
+          "title": "物理学时空与场论演进"
+        },
+        {
+          "id": "v3_ch_m1",
+          "parentId": "v3_ch_root",
+          "orderIndex": 0,
+          "tier": "milestone",
+          "laneId": "lane_classic",
+          "zoomLevel": "L1",
+          "title": "牛顿三定律",
+          "formulas": [
+            {
+              "id": "v3_cf1",
+              "latex": "\\Sigma\\vec{F} = m\\vec{a}",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ]
+        },
+        {
+          "id": "v3_ch_m2",
+          "parentId": "v3_ch_m1",
+          "orderIndex": 1,
+          "tier": "milestone",
+          "laneId": "lane_classic",
+          "zoomLevel": "L1",
+          "title": "万有引力定律",
+          "formulas": [
+            {
+              "id": "v3_cf2",
+              "latex": "F = G\\frac{Mm}{r^2}",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "katexVerified": true
+            }
+          ],
+          "redline": {
+            "label": "红线",
+            "text": "仅适用于宏观、低速、弱引力场的质点模型",
+            "clozeable": true
+          }
+        },
+        {
+          "id": "v3_ch_m3",
+          "parentId": "v3_ch_root",
+          "orderIndex": 2,
+          "tier": "milestone",
+          "laneId": "lane_rel",
+          "zoomLevel": "L1",
+          "title": "麦克斯韦方程组",
+          "formulas": [
+            {
+              "id": "v3_cf3",
+              "latex": "c = \\frac{1}{\\sqrt{\\mu_0\\varepsilon_0}}",
+              "isCoreLaw": true,
+              "hasTallFraction": true,
+              "katexVerified": true
+            }
+          ]
+        },
+        {
+          "id": "v3_ch_m4",
+          "parentId": "v3_ch_m3",
+          "orderIndex": 3,
+          "tier": "milestone",
+          "laneId": "lane_rel",
+          "zoomLevel": "L1",
+          "title": "狭义相对论",
+          "formulas": [
+            {
+              "id": "v3_cf4",
+              "latex": "E = mc^2",
+              "isCoreLaw": true,
+              "katexVerified": true
+            }
+          ],
+          "fsrsMetrics": {
+            "heatTier": "critical",
+            "examRetrievability": 0.51,
+            "mistakeCount": 1
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "v3_ec1",
+          "source": "v3_ch_m1",
+          "target": "v3_ch_m2",
+          "kind": "causal_next",
+          "conditionLabel": "天体向心力推广",
+          "clozeable": true
+        },
+        {
+          "id": "v3_ec2",
+          "source": "v3_ch_m3",
+          "target": "v3_ch_m4",
+          "kind": "causal_next",
+          "conditionLabel": "光速不变原理",
+          "clozeable": true
+        },
+        {
+          "id": "v3_ec3",
+          "source": "v3_ch_m2",
+          "target": "v3_ch_m4",
+          "kind": "cross_link",
+          "conditionLabel": "突破绝对时空"
+        }
+      ]
+    }
+  ],
+  "userOverrides": {
+    "version": 1,
+    "nodes": {},
+    "detachedOverrides": []
+  },
+  "verificationSummary": {
+    "totalFormulas": 17,
+    "katexPassed": 17,
+    "katexAutoFixed": 0,
+    "katexFailedIds": [],
+    "verbatimAnchorCount": 3,
+    "downgradedToSynthesisCount": 0,
+    "sympyCheckedCount": 2,
+    "sympyFlaggedIds": []
+  }
+}

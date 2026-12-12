@@ -9,7 +9,7 @@ import re
 from typing import Any, Mapping, Sequence
 
 # ---------------------------------------------------------------------------
-# Aspect target canvas constants (SPEC-02 §4.1)
+# Aspect target canvas constants (SPEC-02 §4.1 & SPEC-04 §5.2)
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True, slots=True)
@@ -21,6 +21,9 @@ class AspectSpec:
     max_leaf_slots: int
     whitespace_target: tuple[float, float]
     aspect_ratio_bounds: tuple[float, float]
+    paper_safe_width: float
+    paper_safe_height: float
+    max_print_zoom: float
 
 
 ASPECT_SPECS: dict[str, AspectSpec] = {
@@ -32,6 +35,9 @@ ASPECT_SPECS: dict[str, AspectSpec] = {
         max_leaf_slots=26,
         whitespace_target=(0.22, 0.32),
         aspect_ratio_bounds=(1.15, 1.95),
+        paper_safe_width=1054.0,
+        paper_safe_height=696.0,
+        max_print_zoom=0.79,
     ),
     "a3_poster": AspectSpec(
         name="a3_poster",
@@ -41,6 +47,9 @@ ASPECT_SPECS: dict[str, AspectSpec] = {
         max_leaf_slots=48,
         whitespace_target=(0.22, 0.32),
         aspect_ratio_bounds=(1.15, 1.95),
+        paper_safe_width=1488.0,
+        paper_safe_height=996.0,
+        max_print_zoom=0.78,
     ),
     "infinite_canvas": AspectSpec(
         name="infinite_canvas",
@@ -50,10 +59,15 @@ ASPECT_SPECS: dict[str, AspectSpec] = {
         max_leaf_slots=40,
         whitespace_target=(0.24, 0.34),
         aspect_ratio_bounds=(1.15, 1.95),
+        paper_safe_width=1054.0,
+        paper_safe_height=696.0,
+        max_print_zoom=0.79,
     ),
 }
 
 DEFAULT_ASPECT_TARGET = "a4_landscape"
+ATLAS_OVERVIEW_PAGE_ID = "pg_atlas_overview"
+MAX_TOTAL_PAGES = 24
 
 # Inter-branch vertical gaps per depth (SPEC-02 §4.2)
 _DEPTH_GAPS: tuple[int, ...] = (14, 10, 6, 4)
@@ -115,7 +129,6 @@ def _estimate_formulas_block_height(formulas: Sequence[Mapping[str, Any]]) -> fl
             f2 = formulas[i + 1]
             is_short_2 = not _is_tall_formula(f2) and len(str(f2.get("latex") or "")) <= 28
             if is_short_2:
-                # Two short inline formulas placed side-by-side count as 0.55x each -> 1.10x single row
                 total += estimate_formula_height(f1, paired=True) + estimate_formula_height(
                     f2, paired=True
                 )
@@ -174,7 +187,6 @@ def estimate_node_self_height(node: Mapping[str, Any]) -> float:
     h_text = h_title + h_cond + h_forms + h_slots + h_redline + h_example
 
     if node.get("figureCrop"):
-        # Figure minimum clear height constraint in [88, 160]
         h_fig = 120.0
         return max(h_text, h_fig)
     return h_text
@@ -295,7 +307,6 @@ def _estimate_ink_area(
         nid = str(node.get("id") or "")
         tier = str(node.get("tier") or "")
         children = children_map.get(nid, ())
-        # Text/content ink width depends on tier/leaf role
         if tier == "root":
             w = 46.0
             h = max(120.0, cjk_len(str(node.get("title") or "")) * 18.0)
@@ -308,7 +319,6 @@ def _estimate_ink_area(
         ink_area += w * h
 
         if len(children) >= 2:
-            # Estimate brace height around children
             depth = 0 if tier == "root" else (1 if tier == "pillar" else 2)
             bw = _W_BRACES[min(depth, len(_W_BRACES) - 1)]
             bh = sum(estimate_subtree_height(c, children_map, depth + 1) for c in children)
@@ -322,6 +332,213 @@ def _estimate_ink_area(
         ink_area += footer_h * 980.0 * 0.45
 
     return ink_area + brace_area
+
+
+def _estimate_decision_router_dims(
+    nodes: Sequence[Mapping[str, Any]],
+    edges: Sequence[Mapping[str, Any]],
+    children_map: Mapping[str, Sequence[Mapping[str, Any]]],
+    roots: Sequence[Mapping[str, Any]],
+) -> tuple[float, float, int]:
+    """Estimate (w_est, body_h, max_fan_out) for decision_router hierarchical branching."""
+    non_root = [n for n in nodes if n.get("tier") != "root"]
+    if not non_root:
+        return 720.0, 180.0, 1
+
+    by_id = {str(n.get("id") or ""): n for n in nodes if n.get("id")}
+    non_root_ids = {str(n.get("id") or "") for n in non_root if n.get("id")}
+    adj: dict[str, list[str]] = {nid: [] for nid in non_root_ids}
+    in_deg: dict[str, int] = {nid: 0 for nid in non_root_ids}
+
+    for e in edges:
+        src = str(e.get("source") or "")
+        tgt = str(e.get("target") or "")
+        if src in non_root_ids and tgt in non_root_ids and src != tgt:
+            if tgt not in adj[src]:
+                adj[src].append(tgt)
+                in_deg[tgt] += 1
+
+    # Include tree parentId connections among non-root nodes if no edge connects them
+    for n in non_root:
+        nid = str(n.get("id") or "")
+        pid = str(n.get("parentId") or "")
+        if pid in non_root_ids and nid and nid not in adj[pid]:
+            adj[pid].append(nid)
+            in_deg[nid] += 1
+
+    # BFS layers starting from zero-indegree non-root nodes
+    level_of: dict[str, int] = {}
+    queue = [nid for nid in non_root_ids if in_deg[nid] == 0]
+    if not queue:
+        queue = [str(non_root[0].get("id") or "")]
+    for nid in queue:
+        level_of[nid] = 0
+    idx = 0
+    while idx < len(queue):
+        cur = queue[idx]
+        idx += 1
+        cur_lvl = level_of[cur]
+        for nxt in adj.get(cur, ()):
+            if nxt not in level_of:
+                level_of[nxt] = cur_lvl + 1
+                queue.append(nxt)
+    for nid in non_root_ids:
+        level_of.setdefault(nid, 0)
+
+    by_level: dict[int, list[Mapping[str, Any]]] = {}
+    for n in non_root:
+        nid = str(n.get("id") or "")
+        lvl = level_of.get(nid, 0)
+        by_level.setdefault(lvl, []).append(n)
+
+    max_per_level = max((len(v) for v in by_level.values()), default=1)
+    body_h = 0.0
+    for lvl in sorted(by_level):
+        lvl_nodes = by_level[lvl]
+        tier_h = max(
+            120.0,
+            min(190.0, max(estimate_node_self_height(n) + 28.0 for n in lvl_nodes)),
+        )
+        body_h += tier_h + 26.0
+
+    max_fan_out = max((len(v) for v in adj.values()), default=1)
+    if roots:
+        root_id = str(roots[0].get("id") or "")
+        max_fan_out = max(max_fan_out, len(children_map.get(root_id, ())))
+
+    w_est = max(720.0, max_per_level * 240.0 + max(0, max_per_level - 1) * 28.0)
+    return w_est, body_h, max_fan_out
+
+
+def _estimate_pathway_web_dims(
+    page: Mapping[str, Any],
+    nodes: Sequence[Mapping[str, Any]],
+    edges: Sequence[Mapping[str, Any]],
+) -> tuple[float, float, int]:
+    """Estimate (w_est, body_h, max_fan_out) matching Sugiyama layered geometry."""
+    non_root = [n for n in nodes if n.get("tier") != "root"]
+    if not non_root:
+        return 720.0, 200.0, 1
+
+    id_order = {str(n.get("id") or ""): i for i, n in enumerate(non_root) if n.get("id")}
+    adj: dict[str, list[str]] = {nid: [] for nid in id_order}
+    for e in edges:
+        src = str(e.get("source") or "")
+        tgt = str(e.get("target") or "")
+        if src in id_order and tgt in id_order and src != tgt:
+            if tgt not in adj[src]:
+                adj[src].append(tgt)
+    for n in non_root:
+        nid = str(n.get("id") or "")
+        pid = str(n.get("parentId") or "")
+        if pid in id_order and nid and nid not in adj[pid]:
+            adj[pid].append(nid)
+
+    # Break cycles deterministically via DFS then compute longest-path layer
+    state: dict[str, int] = {}
+    dag_adj: dict[str, list[str]] = {nid: [] for nid in id_order}
+
+    def _dfs(u: str) -> None:
+        state[u] = 1
+        for v in adj.get(u, ()):
+            st = state.get(v, 0)
+            if st == 0:
+                dag_adj[u].append(v)
+                _dfs(v)
+            elif st == 2:
+                dag_adj[u].append(v)
+        state[u] = 2
+
+    for nid in id_order:
+        if state.get(nid, 0) == 0:
+            _dfs(nid)
+
+    in_deg = {nid: 0 for nid in id_order}
+    for u, outs in dag_adj.items():
+        for v in outs:
+            in_deg[v] += 1
+
+    layer: dict[str, int] = {nid: 0 for nid in id_order}
+    topo_q = [nid for nid in id_order if in_deg[nid] == 0]
+    idx = 0
+    while idx < len(topo_q):
+        u = topo_q[idx]
+        idx += 1
+        for v in dag_adj[u]:
+            layer[v] = max(layer[v], layer[u] + 1)
+            in_deg[v] -= 1
+            if in_deg[v] == 0:
+                topo_q.append(v)
+
+    layer_counts: dict[int, int] = {}
+    for lyr in layer.values():
+        layer_counts[lyr] = layer_counts.get(lyr, 0) + 1
+
+    num_layers = max(1, len(layer_counts))
+    max_per_layer = max(layer_counts.values(), default=1)
+    direction = str((page.get("layoutConfig") or {}).get("direction") or "LR")
+
+    if direction == "TB":
+        w_est = max(680.0, max_per_layer * 260.0)
+        body_h = max(180.0, num_layers * 145.0)
+    else:
+        w_est = max(680.0, num_layers * 260.0)
+        body_h = max(180.0, max_per_layer * 135.0)
+
+    max_fan_out = max((len(v) for v in adj.values()), default=1)
+    return w_est, body_h, max_fan_out
+
+
+def _estimate_chrono_lane_dims(
+    page: Mapping[str, Any],
+    nodes: Sequence[Mapping[str, Any]],
+) -> tuple[float, float, int]:
+    """Estimate (w_est, body_h, max_fan_out) for chrono_causal_lane swimlanes."""
+    layout = page.get("layoutConfig") if isinstance(page.get("layoutConfig"), Mapping) else {}
+    lanes = layout.get("lanes") if isinstance(layout.get("lanes"), list) else []
+    non_root = [n for n in nodes if n.get("tier") != "root"]
+
+    lane_counts: dict[str, int] = {}
+    for ln in lanes:
+        if isinstance(ln, Mapping) and ln.get("laneId"):
+            lane_counts[str(ln["laneId"])] = 0
+    if not lane_counts:
+        lane_counts["lane_1"] = 0
+
+    default_lane = next(iter(lane_counts))
+    for n in non_root:
+        lid = str(n.get("laneId") or default_lane)
+        if lid not in lane_counts:
+            lid = default_lane
+        lane_counts[lid] += 1
+
+    num_lanes = max(1, len(lane_counts))
+    max_milestones = max(1, max(lane_counts.values(), default=1))
+    direction = str(layout.get("direction") or "LR")
+
+    if direction == "TB":
+        w_est = max(680.0, num_lanes * 300.0)
+        body_h = max(180.0, max_milestones * 150.0)
+    else:
+        w_est = max(680.0, max_milestones * 260.0)
+        body_h = max(180.0, num_lanes * 170.0)
+
+    return w_est, body_h, max_milestones
+
+
+def estimate_print_zoom(page: Mapping[str, Any], metrics: Mapping[str, Any] | None = None) -> float:
+    """Estimate print zoom factor per SPEC-04 §5.2 paper safe area."""
+    spec = get_aspect_spec(page.get("aspectTarget"))
+    m = metrics if metrics is not None else estimate_page_metrics(page)
+    est_w = float(m.get("estimatedWidthPx") or spec.width_canvas)
+    est_h = float(m.get("estimatedHeightPx") or spec.height_budget)
+    w_dom = float(spec.width_canvas)
+    zoom = min(
+        spec.max_print_zoom,
+        spec.paper_safe_width / max(w_dom, est_w),
+        spec.paper_safe_height / max(1.0, est_h + 28.0),
+    )
+    return round(max(0.1, zoom), 4)
 
 
 def _get_l1_pillars(
@@ -341,6 +558,7 @@ def estimate_page_metrics(page: Mapping[str, Any]) -> dict[str, Any]:
     """Compute PageBudgetMetrics dict matching knowledge_sheet.schema.json."""
     spec = get_aspect_spec(page.get("aspectTarget"))
     nodes = [n for n in (page.get("nodes") or []) if isinstance(n, Mapping)]
+    edges = [e for e in (page.get("edges") or []) if isinstance(e, Mapping)]
     roots, children_map, _ = _build_tree_index(nodes)
 
     archetype = str(page.get("primaryArchetype") or "brace_taxonomy")
@@ -349,7 +567,6 @@ def estimate_page_metrics(page: Mapping[str, Any]) -> dict[str, Any]:
     if archetype == "contrast_matrix" and page.get("contrastMatrix"):
         body_h = _estimate_contrast_matrix_height(page)
         max_fan_out = 1
-        max_depth = 1
         leaf_slots = sum(
             len(grp.get("rows") or ())
             for grp in (page.get("contrastMatrix", {}).get("groups") or ())
@@ -357,6 +574,18 @@ def estimate_page_metrics(page: Mapping[str, Any]) -> dict[str, Any]:
         )
         w_leaf = 820.0
         w_est = min(float(spec.width_canvas), 1180.0)
+    elif archetype == "decision_router":
+        w_est, body_h, max_fan_out = _estimate_decision_router_dims(nodes, edges, children_map, roots)
+        leaf_slots = sum(count_node_leaf_slots(n) for n in nodes)
+        w_leaf = 640.0
+    elif archetype == "pathway_web":
+        w_est, body_h, max_fan_out = _estimate_pathway_web_dims(page, nodes, edges)
+        leaf_slots = sum(count_node_leaf_slots(n) for n in nodes)
+        w_leaf = 640.0
+    elif archetype == "chrono_causal_lane":
+        w_est, body_h, max_fan_out = _estimate_chrono_lane_dims(page, nodes)
+        leaf_slots = sum(count_node_leaf_slots(n) for n in nodes)
+        w_leaf = 640.0
     else:
         max_fan_out = 0
         body_h = 0.0
@@ -391,14 +620,36 @@ def estimate_page_metrics(page: Mapping[str, Any]) -> dict[str, Any]:
     ink_total = _estimate_ink_area(page, nodes, children_map, w_leaf)
     rho_ws = round(max(0.0, min(1.0, 1.0 - (ink_total / canvas_area))), 3)
 
-    split_triggered = (
-        overflow_ratio > 1.12
-        or rho_ws < 0.22
-        or aspect_ratio < spec.aspect_ratio_bounds[0]
-        or aspect_ratio > spec.aspect_ratio_bounds[1]
-        or max_fan_out > 5
-        or leaf_slots > spec.max_leaf_slots
+    zoom = min(
+        spec.max_print_zoom,
+        spec.paper_safe_width / max(float(spec.width_canvas), w_est),
+        spec.paper_safe_height / max(1.0, h_est + 28.0),
     )
+
+    if archetype in {"brace_taxonomy", "axiom_derivation"}:
+        split_triggered = (
+            overflow_ratio > 1.12
+            or zoom < 0.65
+            or rho_ws < 0.22
+            or aspect_ratio < spec.aspect_ratio_bounds[0]
+            or aspect_ratio > spec.aspect_ratio_bounds[1]
+            or max_fan_out > 5
+            or leaf_slots > spec.max_leaf_slots
+        )
+    elif archetype == "contrast_matrix":
+        split_triggered = (
+            overflow_ratio > 1.12
+            or zoom < 0.65
+            or leaf_slots > spec.max_leaf_slots
+        )
+    else:
+        split_triggered = (
+            overflow_ratio > 1.12
+            or zoom < 0.65
+            or (archetype == "decision_router" and max_fan_out > 5)
+            or leaf_slots > spec.max_leaf_slots
+            or len(nodes) > 25
+        )
 
     return {
         "estimatedWidthPx": round(w_est, 1),
@@ -442,7 +693,6 @@ def partition_pillars_dp(
         if total_single <= 1.12 * h_budget and (min_pages is None or min_pages <= 1):
             return [(0, m)]
 
-    # Prefix sums for O(1) range height queries
     prefix = [0.0] * (m + 1)
     for idx, h in enumerate(pillar_heights):
         prefix[idx + 1] = prefix[idx] + float(h)
@@ -460,9 +710,6 @@ def partition_pillars_dp(
         p_min = max(p_min, min_pages)
     p = max(1, min(m, p_min))
 
-    # If even with p pages the max chunk violates Cowan constraint (impossible since p >= ceil(m/5)),
-    # run DP for exact P pages; if max page height still exceeds 1.12 * h_budget and p < m,
-    # try incrementing p by 1 to avoid excessive overflow when possible.
     def solve_for_k(k_pages: int) -> tuple[float, list[tuple[int, int]]] | None:
         inf = float("inf")
         dp = [[inf] * (m + 1) for _ in range(k_pages + 1)]
@@ -497,7 +744,7 @@ def partition_pillars_dp(
         return dp[k_pages][m], slices
 
     best = solve_for_k(p)
-    while best is not None and best[0] > 1.05 * h_budget and p < m:
+    while best is not None and best[0] > 1.02 * h_budget and p < m:
         nxt = solve_for_k(p + 1)
         if nxt is None:
             break
@@ -509,7 +756,6 @@ def partition_pillars_dp(
     if best is not None:
         return best[1]
 
-    # Fallback uniform chunking respecting max_fan_out
     return [(i, min(m, i + max_fan_out)) for i in range(0, m, max_fan_out)]
 
 
@@ -619,7 +865,227 @@ def _build_subpage(
     page_dict["edges"] = new_edges
     if not include_footer:
         page_dict.pop("footerModule", None)
+
+    # Maintain Draft 2020-12 archetype invariants after subpage split
+    arch = str(page_dict.get("primaryArchetype") or "brace_taxonomy")
+    if arch == "axiom_derivation":
+        lc = page_dict.get("layoutConfig") if isinstance(page_dict.get("layoutConfig"), dict) else {}
+        center_id = str(lc.get("centerAxiomNodeId") or "")
+        if center_id not in kept_ids:
+            # Preserve center axiom node if present in source_page; else downgrade safely to brace_taxonomy
+            center_src = next(
+                (
+                    n
+                    for n in (source_page.get("nodes") or [])
+                    if isinstance(n, Mapping) and str(n.get("id") or "") == center_id
+                ),
+                None,
+            )
+            if center_src is not None:
+                c_copy = copy.deepcopy(dict(center_src))
+                c_copy["parentId"] = root_id
+                new_nodes.insert(1, c_copy)
+                kept_ids.add(center_id)
+                page_dict["nodes"] = new_nodes
+            else:
+                page_dict["primaryArchetype"] = "brace_taxonomy"
+                page_dict["layoutConfig"] = {
+                    "direction": "LR",
+                    "rootOrientation": "vertical_rl",
+                    "maxDepth": 3,
+                }
+    elif arch == "chrono_causal_lane":
+        lc = page_dict.get("layoutConfig") if isinstance(page_dict.get("layoutConfig"), dict) else {}
+        orig_lanes = [
+            copy.deepcopy(dict(ln))
+            for ln in (lc.get("lanes") or [])
+            if isinstance(ln, Mapping) and ln.get("laneId")
+        ]
+        used_lids = {
+            str(n.get("laneId") or "")
+            for n in new_nodes
+            if n.get("tier") != "root" and n.get("laneId")
+        }
+        filtered_lanes = [ln for ln in orig_lanes if ln["laneId"] in used_lids]
+        if not filtered_lanes:
+            filtered_lanes = orig_lanes[:1] or [{"laneId": "lane_1", "label": "阶段演进", "timeMarker": "主线"}]
+        fallback_lid = str(filtered_lanes[0]["laneId"])
+        valid_lids = {str(ln["laneId"]) for ln in filtered_lanes}
+        for n in new_nodes:
+            if n.get("tier") != "root" and str(n.get("laneId") or "") not in valid_lids:
+                n["laneId"] = fallback_lid
+        page_dict["layoutConfig"] = {
+            "direction": str(lc.get("direction") or "LR"),
+            "lanes": filtered_lanes[:6],
+        }
+
     return page_dict
+
+
+def _split_non_brace_page(
+    page: Mapping[str, Any],
+    *,
+    spec: AspectSpec,
+) -> list[dict[str, Any]]:
+    """Split oversized non-brace pages cleanly while preserving Draft 2020-12 invariants."""
+    arch = str(page.get("primaryArchetype") or "brace_taxonomy")
+    base_pid = str(page.get("pageId") or "pg")
+    base_title = str(page.get("title") or "专题")
+
+    if arch == "contrast_matrix" and isinstance(page.get("contrastMatrix"), Mapping):
+        groups = [g for g in (page["contrastMatrix"].get("groups") or []) if isinstance(g, Mapping)]
+        if not groups or not isinstance(groups[0].get("rows"), list):
+            return [copy.deepcopy(dict(page))]
+        grp = groups[0]
+        rows = list(grp.get("rows") or [])
+        if len(rows) <= 3:
+            return [copy.deepcopy(dict(page))]
+        chunk_size = max(2, min(8, (spec.height_budget - 120) // 56))
+        if chunk_size >= len(rows):
+            chunk_size = max(2, len(rows) // 2)
+        out_pages: list[dict[str, Any]] = []
+        nodes = [n for n in (page.get("nodes") or []) if isinstance(n, Mapping)]
+        root_node = next((n for n in nodes if n.get("tier") == "root"), nodes[0] if nodes else None)
+        if root_node is None:
+            return [copy.deepcopy(dict(page))]
+        for idx in range(0, len(rows), chunk_size):
+            row_slice = rows[idx : idx + chunk_size]
+            if len(row_slice) < 2 and out_pages:
+                # Schema requires minItems: 2 rows per ContrastMatrix group
+                prev_rows = out_pages[-1]["contrastMatrix"]["groups"][0]["rows"]
+                prev_rows.extend(copy.deepcopy(row_slice))
+                continue
+            slice_nids = {str(r.get("nodeId") or "") for r in row_slice if r.get("nodeId")}
+            sub_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{base_pid}_p{len(out_pages) + 1}")[:48]
+            sub_title = f"{base_title} ({len(out_pages) + 1})"[:120]
+            sub_p = _build_subpage(
+                page,
+                new_page_id=sub_pid,
+                new_title=sub_title,
+                page_order=len(out_pages),
+                root_node=root_node,
+                selected_node_ids=slice_nids,
+                include_footer=(idx + chunk_size >= len(rows)),
+            )
+            sub_grp = copy.deepcopy(dict(grp))
+            sub_grp["rows"] = copy.deepcopy(row_slice)
+            sub_p["contrastMatrix"] = {"groups": [sub_grp]}
+            sub_m = estimate_page_metrics(sub_p)
+            sub_m["splitTriggered"] = True
+            sub_p["budgetMetrics"] = sub_m
+            out_pages.append(sub_p)
+        return out_pages if len(out_pages) > 1 else [copy.deepcopy(dict(page))]
+
+    nodes = [n for n in (page.get("nodes") or []) if isinstance(n, Mapping)]
+    roots, children_map, _ = _build_tree_index(nodes)
+    root_node = next((n for n in nodes if n.get("tier") == "root"), roots[0] if roots else None)
+    if root_node is None:
+        return [copy.deepcopy(dict(page))]
+    root_id = str(root_node.get("id") or "")
+    non_root = [n for n in nodes if str(n.get("id") or "") != root_id]
+    if len(non_root) <= 2:
+        return [copy.deepcopy(dict(page))]
+
+    # Prefer splitting along root's direct L1 branches when multiple L1 branches exist
+    root_children = list(children_map.get(root_id, ()))
+    if len(root_children) >= 2 and arch in {"axiom_derivation", "decision_router"}:
+        l1_heights = [estimate_subtree_height(c, children_map, depth=1) for c in root_children]
+        slices = partition_pillars_dp(
+            l1_heights,
+            h_budget=spec.height_budget,
+            h_chrome=_H_HEADER + _estimate_footer_height(page),
+            g0=float(_depth_gap(0)),
+            max_fan_out=5,
+            min_pages=2,
+        )
+        if len(slices) > 1:
+            out_pages = []
+            for s_idx, (s, e) in enumerate(slices):
+                sel_ids: set[str] = set()
+                for c in root_children[s:e]:
+                    cid = str(c.get("id") or "")
+                    if cid:
+                        sel_ids |= _collect_subtree_ids([cid], children_map)
+                sub_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{base_pid}_p{s_idx + 1}")[:48]
+                sub_title = f"{base_title} ({s_idx + 1}/{len(slices)})"[:120]
+                sub_p = _build_subpage(
+                    page,
+                    new_page_id=sub_pid,
+                    new_title=sub_title,
+                    page_order=s_idx,
+                    root_node=root_node,
+                    selected_node_ids=sel_ids,
+                    include_footer=(s_idx == len(slices) - 1),
+                )
+                sub_m = estimate_page_metrics(sub_p)
+                sub_m["splitTriggered"] = True
+                sub_p["budgetMetrics"] = sub_m
+                out_pages.append(sub_p)
+            return out_pages
+
+    # Chunk ordered non-root nodes for pathway_web / chrono_causal_lane / flat decision_router
+    # Keep <= 5 nodes per subpage so worst-case linear chain width <= 1300px and zoom >= 0.65
+    chunk_size = max(2, min(5, len(non_root) // max(2, math.ceil(len(non_root) / 5))))
+    out_pages = []
+    for idx in range(0, len(non_root), chunk_size):
+        chunk = non_root[idx : idx + chunk_size]
+        sel_ids = {str(n.get("id") or "") for n in chunk if n.get("id")}
+        sub_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{base_pid}_p{len(out_pages) + 1}")[:48]
+        sub_title = f"{base_title} ({len(out_pages) + 1})"[:120]
+        sub_p = _build_subpage(
+            page,
+            new_page_id=sub_pid,
+            new_title=sub_title,
+            page_order=len(out_pages),
+            root_node=root_node,
+            selected_node_ids=sel_ids,
+            include_footer=(idx + chunk_size >= len(non_root)),
+        )
+        # Ensure selected non-root orphans without parent in subpage attach cleanly to root_id
+        kept = {str(n.get("id") or "") for n in sub_p["nodes"]}
+        for n in sub_p["nodes"]:
+            if n.get("tier") != "root" and str(n.get("parentId") or "") not in kept:
+                n["parentId"] = root_id
+        sub_m = estimate_page_metrics(sub_p)
+        sub_m["splitTriggered"] = True
+        sub_p["budgetMetrics"] = sub_m
+        out_pages.append(sub_p)
+    return out_pages if len(out_pages) > 1 else [copy.deepcopy(dict(page))]
+
+
+def _compact_capsule_title(raw_title: str, *, deck_title: str = "", max_cjk: float = 13.5) -> str:
+    """Strip redundant book-title prefix and clamp visual width so capsule stays 1-line (<=22px)."""
+    t = str(raw_title or "").strip()
+    if " · " in t:
+        prefix, rest = t.split(" · ", 1)
+        if rest.strip() and (not deck_title or prefix.strip() in deck_title or len(prefix) >= 6):
+            t = rest.strip()
+    out: list[str] = []
+    acc = 0.0
+    for ch in t:
+        w = 1.0 if _CJK_RE.match(ch) else 0.55
+        if acc + w > max_cjk:
+            break
+        out.append(ch)
+        acc += w
+    return ("".join(out).strip() or t[:12])[:48]
+
+
+def _make_jump_node_id(target_page_id: str) -> str:
+    clean = re.sub(r"[^A-Za-z0-9_-]", "_", f"ks_ov_jump_{target_page_id}")[:64]
+    if len(clean) < 2:
+        clean = "ks_ov_jump_pg"
+    return clean
+
+
+def _first_verbatim_anchor(page: Mapping[str, Any]) -> dict[str, Any] | None:
+    for n in page.get("nodes") or ():
+        if not isinstance(n, Mapping):
+            continue
+        for a in n.get("sourceAnchors") or ():
+            if isinstance(a, Mapping) and a.get("groundingType") == "verbatim_source":
+                return copy.deepcopy(dict(a))
+    return None
 
 
 def synthesize_overview_page(
@@ -627,13 +1093,13 @@ def synthesize_overview_page(
     *,
     title: str = "知识图集总纲鸟瞰",
     aspect_target: str = DEFAULT_ASPECT_TARGET,
-    page_id: str = "pg_overview",
+    page_id: str = ATLAS_OVERVIEW_PAGE_ID,
 ) -> dict[str, Any]:
-    """Synthesize lightweight Page 0 bird's-eye overview page when P >= 2 (SPEC-02 §4.3 step 4)."""
+    """Synthesize lightweight Page 0 bird's-eye overview page when P >= 2 (SPEC-02 §4.3 & SPEC-03 §3.3)."""
     nodes: list[dict[str, Any]] = []
     edges: list[dict[str, Any]] = []
 
-    root_id = f"ks_{page_id}_r_0000"[:64]
+    root_id = re.sub(r"[^A-Za-z0-9_-]", "_", f"ks_{page_id}_r_0000")[:64]
     nodes.append(
         {
             "id": root_id,
@@ -645,78 +1111,196 @@ def synthesize_overview_page(
         }
     )
 
-    page_pillar_ids: list[str] = []
-    for p_idx, sp in enumerate(split_pages[:5]):
-        sp_id = str(sp.get("pageId") or f"p{p_idx + 1}")
-        p_node_id = f"ks_ov_p_{p_idx}_{sp_id}"[:64]
-        p_node_id = re.sub(r"[^A-Za-z0-9_-]", "_", p_node_id)
-        page_pillar_ids.append(p_node_id)
+    topic_pages = list(split_pages[: MAX_TOTAL_PAGES - 1])
+    jump_node_ids: list[tuple[str, str]] = []
 
-        # Collect up to 2 core formulas from this topic page
-        core_formulas: list[dict[str, Any]] = []
-        sub_labels: list[str] = []
-        for n in sp.get("nodes") or []:
-            if not isinstance(n, Mapping):
-                continue
-            if n.get("tier") == "pillar" and len(sub_labels) < 4:
-                sub_labels.append(str(n.get("title") or ""))
-            for f in n.get("formulas") or []:
-                if isinstance(f, Mapping) and f.get("isCoreLaw") and len(core_formulas) < 2:
-                    core_formulas.append(
-                        {
-                            "id": f"ov_{p_idx}_{len(core_formulas)}",
-                            "latex": str(f.get("latex") or ""),
-                            "isCoreLaw": True,
-                            "hasTallFraction": bool(f.get("hasTallFraction")),
-                            "clozeable": False,
-                            "katexVerified": bool(f.get("katexVerified", False)),
-                        }
-                    )
+    if len(topic_pages) <= 5:
+        # Case A: 2 <= P <= 5 -> 1 L1 pillar per topic page
+        for p_idx, sp in enumerate(topic_pages):
+            sp_id = str(sp.get("pageId") or f"p{p_idx + 1}")
+            p_node_id = _make_jump_node_id(sp_id)
+            jump_node_ids.append((p_node_id, sp_id))
 
-        p_node: dict[str, Any] = {
-            "id": p_node_id,
-            "parentId": root_id,
-            "orderIndex": p_idx,
-            "tier": "pillar",
-            "zoomLevel": "L1",
-            "title": str(sp.get("title") or f"专题 {p_idx + 1}")[:140],
-            "subtitle": f"Page {p_idx + 1} -> {sp_id}"[:140],
-        }
-        if sub_labels:
-            p_node["slots"] = {"features": [lbl[:260] for lbl in sub_labels if lbl]}
-        if core_formulas:
-            p_node["formulas"] = core_formulas
-        span = sp.get("pageSpan")
-        if isinstance(span, list) and len(span) == 2 and sp.get("nodes"):
-            first_anchor = None
-            for n in sp.get("nodes") or []:
-                for a in n.get("sourceAnchors") or []:
-                    if isinstance(a, Mapping) and a.get("groundingType") == "verbatim_source":
-                        first_anchor = copy.deepcopy(dict(a))
-                        break
-                if first_anchor:
-                    break
+            core_formulas: list[dict[str, Any]] = []
+            sub_labels: list[str] = []
+            for n in sp.get("nodes") or ():
+                if not isinstance(n, Mapping):
+                    continue
+                if n.get("tier") == "pillar" and len(sub_labels) < 3:
+                    lbl = str(n.get("title") or "").strip()
+                    if lbl:
+                        sub_labels.append(lbl)
+                for f in n.get("formulas") or ():
+                    if (
+                        isinstance(f, Mapping)
+                        and f.get("isCoreLaw")
+                        and not _is_tall_formula(f)
+                        and len(core_formulas) < 1
+                    ):
+                        core_formulas.append(
+                            {
+                                "id": f"ov_{p_idx}_{len(core_formulas)}",
+                                "latex": str(f.get("latex") or "")[:480],
+                                "isCoreLaw": True,
+                                "hasTallFraction": False,
+                                "clozeable": False,
+                                "katexVerified": bool(f.get("katexVerified", False)),
+                            }
+                        )
+
+            p_node: dict[str, Any] = {
+                "id": p_node_id,
+                "parentId": root_id,
+                "orderIndex": p_idx,
+                "tier": "pillar",
+                "zoomLevel": "L1",
+                "title": str(sp.get("title") or f"专题 {p_idx + 1}")[:140],
+                "subtitle": f"Page {p_idx + 1} -> {sp_id}"[:140],
+            }
+            if sub_labels:
+                p_node["slots"] = {"features": [lbl[:260] for lbl in sub_labels]}
+            if core_formulas:
+                p_node["formulas"] = core_formulas
+            first_anchor = _first_verbatim_anchor(sp)
             if first_anchor:
                 p_node["sourceAnchors"] = [first_anchor]
 
-        nodes.append(p_node)
-        edges.append(
-            {
-                "id": f"e_ov_{p_idx}",
-                "source": root_id,
-                "target": p_node_id,
-                "kind": "brace_child",
-            }
-        )
+            nodes.append(p_node)
+            edges.append(
+                {
+                    "id": f"e_ov_{p_idx}",
+                    "source": root_id,
+                    "target": p_node_id,
+                    "kind": "brace_child",
+                }
+            )
+    else:
+        # Case B: P > 5 (e.g. 200+ page Atlas producing 6..23 topic pages)
+        # Group into G <= 5 L1 part pillars, attaching each topic page as a compact L2 capsule
+        n_pages = len(topic_pages)
+        num_groups = min(5, max(2, math.ceil(n_pages / 5)))
+        base_size, extra = divmod(n_pages, num_groups)
+        offset = 0
+        # Compact L1/L2 title visual width when many pages so Page 0 zoom remains >= 0.65
+        max_l2_cjk = 13.5 if n_pages > 8 else 26.0
 
-    for idx in range(len(page_pillar_ids) - 1):
+        for g_idx in range(num_groups):
+            grp_len = base_size + (1 if g_idx < extra else 0)
+            grp_pages = topic_pages[offset : offset + grp_len]
+            offset += grp_len
+            if not grp_pages:
+                continue
+
+            spans = [
+                sp.get("pageSpan")
+                for sp in grp_pages
+                if isinstance(sp.get("pageSpan"), (list, tuple)) and len(sp.get("pageSpan")) == 2
+            ]
+            if spans:
+                g_span_lo = min(int(s[0]) for s in spans)
+                g_span_hi = max(int(s[1]) for s in spans)
+                grp_sub = f"p.{g_span_lo}-{g_span_hi}"
+            else:
+                grp_sub = f"{len(grp_pages)} 页专题"
+
+            grp_id = f"ks_ov_grp_{g_idx + 1}"[:64]
+            grp_title = f"第{g_idx + 1}篇"
+            first_sp_title = _compact_capsule_title(
+                str(grp_pages[0].get("title") or ""), deck_title=title, max_cjk=9.0
+            )
+            if first_sp_title:
+                grp_title = f"篇{g_idx + 1}·{first_sp_title}"[:24]
+
+            grp_node: dict[str, Any] = {
+                "id": grp_id,
+                "parentId": root_id,
+                "orderIndex": g_idx,
+                "tier": "pillar",
+                "zoomLevel": "L1",
+                "title": grp_title[:140],
+                "subtitle": grp_sub[:140],
+            }
+            # At most 1 short non-tall core formula on the L1 group pillar
+            for sp in grp_pages:
+                found_f = None
+                for n in sp.get("nodes") or ():
+                    for f in (n.get("formulas") or ()) if isinstance(n, Mapping) else ():
+                        if (
+                            isinstance(f, Mapping)
+                            and f.get("isCoreLaw")
+                            and not _is_tall_formula(f)
+                            and len(str(f.get("latex") or "")) <= 48
+                        ):
+                            found_f = {
+                                "id": f"ov_g{g_idx}_f0",
+                                "latex": str(f["latex"])[:480],
+                                "isCoreLaw": True,
+                                "hasTallFraction": False,
+                                "clozeable": False,
+                                "katexVerified": bool(f.get("katexVerified", False)),
+                            }
+                            break
+                    if found_f:
+                        break
+                if found_f:
+                    grp_node["formulas"] = [found_f]
+                    break
+
+            nodes.append(grp_node)
+            edges.append(
+                {
+                    "id": f"e_ov_g_{g_idx}",
+                    "source": root_id,
+                    "target": grp_id,
+                    "kind": "brace_child",
+                }
+            )
+
+            for local_idx, sp in enumerate(grp_pages):
+                global_p_idx = sum(1 for _ in jump_node_ids)
+                sp_id = str(sp.get("pageId") or f"p{global_p_idx + 1}")
+                c_node_id = _make_jump_node_id(sp_id)
+                jump_node_ids.append((c_node_id, sp_id))
+
+                sp_span = sp.get("pageSpan")
+                if isinstance(sp_span, (list, tuple)) and len(sp_span) == 2:
+                    sub_txt = f"p.{sp_span[0]}-{sp_span[1]} -> {sp_id}"
+                else:
+                    sub_txt = f"Page {global_p_idx + 1} -> {sp_id}"
+
+                raw_t = str(sp.get("title") or f"专题 {global_p_idx + 1}").strip()
+                c_node: dict[str, Any] = {
+                    "id": c_node_id,
+                    "parentId": grp_id,
+                    "orderIndex": local_idx,
+                    "tier": "concept",
+                    "zoomLevel": "L1",
+                    "title": _compact_capsule_title(raw_t, deck_title=title, max_cjk=max_l2_cjk),
+                    "subtitle": sub_txt[:140],
+                }
+                first_anchor = _first_verbatim_anchor(sp)
+                if first_anchor:
+                    c_node["sourceAnchors"] = [first_anchor]
+                nodes.append(c_node)
+                edges.append(
+                    {
+                        "id": f"e_ov_gc_{g_idx}_{local_idx}",
+                        "source": grp_id,
+                        "target": c_node_id,
+                        "kind": "brace_child",
+                    }
+                )
+
+    for idx in range(len(jump_node_ids) - 1):
+        src_nid, _ = jump_node_ids[idx]
+        tgt_nid, tgt_sp_id = jump_node_ids[idx + 1]
         edges.append(
             {
                 "id": f"e_ov_link_{idx}",
-                "source": page_pillar_ids[idx],
-                "target": page_pillar_ids[idx + 1],
+                "source": src_nid,
+                "target": tgt_nid,
                 "kind": "cross_link",
-                "conditionLabel": "专题衔接",
+                "conditionLabel": f"-> {tgt_sp_id}"[:120],
             }
         )
 
@@ -730,7 +1314,7 @@ def synthesize_overview_page(
         "layoutConfig": {
             "direction": "LR",
             "rootOrientation": "vertical_rl",
-            "maxDepth": 2,
+            "maxDepth": 3 if len(topic_pages) > 5 else 2,
         },
         "nodes": nodes,
         "edges": edges,
@@ -739,33 +1323,440 @@ def synthesize_overview_page(
     return overview_page
 
 
+def _merge_two_pages(
+    p_a: Mapping[str, Any],
+    p_b: Mapping[str, Any],
+    merge_idx: int,
+) -> dict[str, Any]:
+    """Merge *p_b* into a deep copy of *p_a* while preserving Draft 2020-12 invariants."""
+    merged = copy.deepcopy(dict(p_a))
+    arch = str(merged.get("primaryArchetype") or "brace_taxonomy")
+
+    a_nodes = [n for n in (merged.get("nodes") or []) if isinstance(n, dict)]
+    a_root = next((n for n in a_nodes if n.get("tier") == "root"), a_nodes[0] if a_nodes else None)
+    a_root_id = str(a_root.get("id") or "") if a_root else ""
+    existing_ids = {str(n.get("id") or "") for n in a_nodes}
+
+    b_nodes = [n for n in (p_b.get("nodes") or []) if isinstance(n, dict)]
+    b_root = next((n for n in b_nodes if n.get("tier") == "root"), None)
+    b_root_id = str(b_root.get("id") or "") if b_root else ""
+
+    # Merge chrono_causal_lane layoutConfig.lanes first so all kept nodes reference valid lanes
+    valid_lids: set[str] = set()
+    default_lid = "lane_1"
+    if arch == "chrono_causal_lane":
+        lc_a = merged.get("layoutConfig") if isinstance(merged.get("layoutConfig"), Mapping) else {}
+        lc_b = p_b.get("layoutConfig") if isinstance(p_b.get("layoutConfig"), Mapping) else {}
+        merged_lanes: list[dict[str, Any]] = []
+        seen_lids: set[str] = set()
+        for raw_ln in [*(lc_a.get("lanes") or ()), *(lc_b.get("lanes") or ())]:
+            if not isinstance(raw_ln, Mapping):
+                continue
+            lid = str(raw_ln.get("laneId") or "").strip()[:32]
+            lbl = str(raw_ln.get("label") or lid).strip()[:64]
+            if not lid or not lbl or lid in seen_lids:
+                continue
+            seen_lids.add(lid)
+            ln_obj: dict[str, Any] = {"laneId": lid, "label": lbl}
+            if raw_ln.get("timeMarker"):
+                ln_obj["timeMarker"] = str(raw_ln["timeMarker"]).strip()[:48]
+            merged_lanes.append(ln_obj)
+            if len(merged_lanes) >= 6:
+                break
+        if not merged_lanes:
+            merged_lanes = [{"laneId": "lane_1", "label": "阶段演进", "timeMarker": "主线"}]
+        valid_lids = {str(ln["laneId"]) for ln in merged_lanes}
+        default_lid = str(merged_lanes[0]["laneId"])
+        merged["layoutConfig"] = {
+            "direction": str(lc_a.get("direction") or "LR"),
+            "lanes": merged_lanes,
+        }
+        for an in a_nodes:
+            if an.get("tier") != "root" and str(an.get("laneId") or "") not in valid_lids:
+                an["laneId"] = default_lid
+
+    id_remap: dict[str, str] = {}
+    if b_root_id and a_root_id:
+        id_remap[b_root_id] = a_root_id
+
+    a_root_children = [n for n in a_nodes if str(n.get("parentId") or "") == a_root_id]
+    fallback_parent = (
+        str(a_root_children[-1].get("id") or a_root_id)
+        if len(a_root_children) >= 5 and a_root_children
+        else a_root_id
+    )
+
+    for bn in b_nodes:
+        if bn.get("tier") == "root":
+            continue
+        bn_copy = copy.deepcopy(bn)
+        old_id = str(bn_copy.get("id") or "")
+        new_id = old_id
+        if new_id in existing_ids:
+            new_id = re.sub(r"[^A-Za-z0-9_-]", "_", f"{old_id}_m{merge_idx}")[:64]
+        id_remap[old_id] = new_id
+        bn_copy["id"] = new_id
+        existing_ids.add(new_id)
+
+        old_pid = str(bn_copy.get("parentId") or "")
+        if old_pid == b_root_id or not old_pid:
+            bn_copy["parentId"] = fallback_parent
+            if fallback_parent != a_root_id and bn_copy.get("tier") == "pillar":
+                bn_copy["tier"] = "concept"
+            elif fallback_parent == a_root_id:
+                a_root_children.append(bn_copy)
+                if len(a_root_children) >= 5:
+                    fallback_parent = str(a_root_children[-1].get("id") or a_root_id)
+        else:
+            bn_copy["parentId"] = id_remap.get(old_pid, fallback_parent)
+
+        if arch == "chrono_causal_lane":
+            if str(bn_copy.get("laneId") or "") not in valid_lids:
+                bn_copy["laneId"] = default_lid
+        a_nodes.append(bn_copy)
+
+    a_edges = [e for e in (merged.get("edges") or []) if isinstance(e, dict)]
+    for be in p_b.get("edges") or []:
+        if not isinstance(be, Mapping):
+            continue
+        src = id_remap.get(str(be.get("source") or ""), str(be.get("source") or ""))
+        tgt = id_remap.get(str(be.get("target") or ""), str(be.get("target") or ""))
+        if src in existing_ids and tgt in existing_ids and src != tgt:
+            be_copy = copy.deepcopy(dict(be))
+            be_copy["id"] = f"{be_copy.get('id', 'e')}_m{merge_idx}"[:64]
+            be_copy["source"] = src
+            be_copy["target"] = tgt
+            a_edges.append(be_copy)
+
+    if arch == "contrast_matrix" and isinstance(merged.get("contrastMatrix"), dict):
+        cm_b = p_b.get("contrastMatrix")
+        if isinstance(cm_b, Mapping):
+            grps_a = merged["contrastMatrix"].get("groups") or []
+            grps_b = cm_b.get("groups") or []
+            if grps_a and grps_b and isinstance(grps_a[0], dict) and isinstance(grps_b[0], Mapping):
+                rows_a = list(grps_a[0].get("rows") or [])
+                seen_rids = {str(r.get("rowId") or "") for r in rows_a if isinstance(r, Mapping)}
+                for rb in grps_b[0].get("rows") or []:
+                    if len(rows_a) >= 12:
+                        break
+                    if isinstance(rb, Mapping):
+                        rc = copy.deepcopy(dict(rb))
+                        rid = str(rc.get("rowId") or f"r_{len(rows_a)}")
+                        if rid in seen_rids:
+                            rid = f"{rid}_m{merge_idx}"[:48]
+                        rc["rowId"] = rid
+                        if rc.get("nodeId") and str(rc["nodeId"]) in id_remap:
+                            rc["nodeId"] = id_remap[str(rc["nodeId"])]
+                        seen_rids.add(rid)
+                        rows_a.append(rc)
+                grps_a[0]["rows"] = rows_a
+
+    span_a = p_a.get("pageSpan")
+    span_b = p_b.get("pageSpan")
+    if (
+        isinstance(span_a, (list, tuple))
+        and len(span_a) == 2
+        and isinstance(span_b, (list, tuple))
+        and len(span_b) == 2
+    ):
+        merged["pageSpan"] = [min(int(span_a[0]), int(span_b[0])), max(int(span_a[1]), int(span_b[1]))]
+
+    merged["title"] = f"{p_a.get('title', '')} · {p_b.get('title', '')}"[:120]
+    if a_root is not None:
+        a_root["title"] = merged["title"][:140]
+    merged["nodes"] = a_nodes[:120]
+    kept_set = {str(n.get("id") or "") for n in merged["nodes"]}
+    merged["edges"] = [e for e in a_edges if e.get("source") in kept_set and e.get("target") in kept_set][:200]
+    merged["budgetMetrics"] = estimate_page_metrics(merged)
+    return merged
+
+
+def _repack_brace_pages(
+    brace_pages: Sequence[Mapping[str, Any]],
+    *,
+    target_max_pages: int,
+) -> list[dict[str, Any]]:
+    """Repack contiguous brace_taxonomy pages at pillar granularity to fit <= target_max_pages with zoom >= 0.65."""
+    if len(brace_pages) <= target_max_pages or not brace_pages:
+        return [copy.deepcopy(dict(p)) for p in brace_pages]
+
+    aspect = str(brace_pages[0].get("aspectTarget") or DEFAULT_ASPECT_TARGET)
+    spec = get_aspect_spec(aspect)
+    # Effective height cap so estimate_print_zoom >= 0.65 (696 / (1042.7 + 28) = 0.65)
+    h_zoom_cap = max(float(spec.height_budget), (spec.paper_safe_height / 0.65) - 28.0 - 4.0)
+
+    pillar_units: list[dict[str, Any]] = []
+    for p_idx, page in enumerate(brace_pages):
+        root, pillars, children_map = _get_l1_pillars(page)
+        if root is None or not pillars:
+            continue
+        root_id = str(root.get("id") or "")
+        nodes_by_id = {str(n.get("id") or ""): n for n in (page.get("nodes") or []) if isinstance(n, Mapping) and n.get("id")}
+        edges_list = [e for e in (page.get("edges") or []) if isinstance(e, Mapping)]
+        for pil in pillars:
+            pid = str(pil.get("id") or "")
+            sub_ids = _collect_subtree_ids([pid], children_map)
+            sub_nodes = [copy.deepcopy(dict(nodes_by_id[nid])) for nid in sub_ids if nid in nodes_by_id]
+            sub_edges = [
+                copy.deepcopy(dict(e))
+                for e in edges_list
+                if str(e.get("source") or "") in sub_ids and str(e.get("target") or "") in sub_ids
+            ]
+            # Preserve root->pillar edge if present
+            rp_edge = next(
+                (
+                    copy.deepcopy(dict(e))
+                    for e in edges_list
+                    if str(e.get("source") or "") == root_id and str(e.get("target") or "") == pid
+                ),
+                None,
+            )
+            locs = [
+                int(a["locator"])
+                for n in sub_nodes
+                for a in (n.get("sourceAnchors") or ())
+                if isinstance(a, Mapping) and isinstance(a.get("locator"), int)
+            ]
+            if not locs and isinstance(page.get("pageSpan"), (list, tuple)) and len(page["pageSpan"]) == 2:
+                locs = [int(page["pageSpan"][0]), int(page["pageSpan"][1])]
+            h_pil = estimate_subtree_height(pil, children_map, depth=1)
+            pillar_units.append(
+                {
+                    "pillar_id": pid,
+                    "title": str(pil.get("title") or ""),
+                    "nodes": sub_nodes,
+                    "edges": sub_edges,
+                    "rp_edge": rp_edge,
+                    "locs": locs,
+                    "height": h_pil,
+                    "source_page": page,
+                    "p_idx": p_idx,
+                }
+            )
+
+    if len(pillar_units) <= 1:
+        return [copy.deepcopy(dict(p)) for p in brace_pages]
+
+    # Greedy bin-pack contiguous pillars into chunks keeping est_h <= h_zoom_cap and count <= 5
+    # Prefer balanced chunks so len(chunks) <= target_max_pages
+    heights = [float(u["height"]) for u in pillar_units]
+    slices = partition_pillars_dp(
+        heights,
+        h_budget=h_zoom_cap,
+        h_chrome=_H_HEADER,
+        g0=float(_depth_gap(0)),
+        max_fan_out=5,
+        min_pages=1,
+    )
+    if len(slices) > target_max_pages:
+        # Force-pack into <= target_max_pages by allowing up to h_zoom_cap per slice cleanly
+        slices = []
+        cur_start = 0
+        while cur_start < len(pillar_units):
+            cur_end = cur_start + 1
+            cur_h = _H_HEADER + heights[cur_start]
+            while cur_end < len(pillar_units) and (cur_end - cur_start) < 5:
+                next_h = cur_h + _depth_gap(0) + heights[cur_end]
+                if next_h <= h_zoom_cap:
+                    cur_h = next_h
+                    cur_end += 1
+                else:
+                    break
+            slices.append((cur_start, cur_end))
+            cur_start = cur_end
+
+    if len(slices) >= len(brace_pages):
+        return [copy.deepcopy(dict(p)) for p in brace_pages]
+
+    repacked: list[dict[str, Any]] = []
+    for s_idx, (s, e) in enumerate(slices):
+        group = pillar_units[s:e]
+        src_p = group[0]["source_page"]
+        new_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"pg_atlas_c{s_idx + 1}")[:48]
+        p_titles = [u["title"] for u in group if u["title"]]
+        new_title = (" · ".join(p_titles) or str(src_p.get("title") or f"专题 {s_idx + 1}"))[:120]
+        root_id = f"ks_rk_{s_idx + 1}_r_0000"[:64]
+
+        new_nodes: list[dict[str, Any]] = [
+            {
+                "id": root_id,
+                "parentId": None,
+                "orderIndex": 0,
+                "tier": "root",
+                "zoomLevel": "L1",
+                "title": new_title[:140],
+            }
+        ]
+        new_edges: list[dict[str, Any]] = []
+        seen_nids = {root_id}
+        all_locs: list[int] = []
+
+        for u_idx, unit in enumerate(group):
+            old_pid = unit["pillar_id"]
+            id_map: dict[str, str] = {}
+            for un in unit["nodes"]:
+                un_copy = copy.deepcopy(un)
+                oid = str(un_copy.get("id") or "")
+                nid = oid
+                if nid in seen_nids:
+                    nid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{oid}_c{s_idx}_{u_idx}")[:64]
+                id_map[oid] = nid
+                seen_nids.add(nid)
+                un_copy["id"] = nid
+            for un_idx, un in enumerate(unit["nodes"]):
+                un_copy = copy.deepcopy(un)
+                oid = str(un.get("id") or "")
+                un_copy["id"] = id_map[oid]
+                if oid == old_pid:
+                    un_copy["parentId"] = root_id
+                    un_copy["orderIndex"] = u_idx
+                else:
+                    un_copy["parentId"] = id_map.get(str(un.get("parentId") or ""), id_map.get(old_pid, root_id))
+                new_nodes.append(un_copy)
+
+            new_pid_mapped = id_map.get(old_pid, old_pid)
+            rp_edge = copy.deepcopy(unit["rp_edge"]) if unit["rp_edge"] else {
+                "id": f"e_rk_{s_idx}_{u_idx}"[:64],
+                "source": root_id,
+                "target": new_pid_mapped,
+                "kind": "brace_child",
+            }
+            rp_edge["source"] = root_id
+            rp_edge["target"] = new_pid_mapped
+            rp_edge["id"] = f"e_rk_{s_idx}_{u_idx}_{new_pid_mapped[:8]}"[:64]
+            new_edges.append(rp_edge)
+
+            for ue in unit["edges"]:
+                ue_c = copy.deepcopy(ue)
+                ue_c["id"] = f"{ue_c.get('id', 'e')}_c{s_idx}_{u_idx}"[:64]
+                ue_c["source"] = id_map.get(str(ue.get("source") or ""), str(ue.get("source") or ""))
+                ue_c["target"] = id_map.get(str(ue.get("target") or ""), str(ue.get("target") or ""))
+                if ue_c["source"] in seen_nids and ue_c["target"] in seen_nids:
+                    new_edges.append(ue_c)
+            all_locs.extend(unit["locs"])
+
+        page_obj: dict[str, Any] = {
+            "pageId": new_pid,
+            "pageOrder": s_idx,
+            "title": new_title,
+            "primaryArchetype": "brace_taxonomy",
+            "aspectTarget": aspect,
+            "layoutConfig": copy.deepcopy(src_p.get("layoutConfig") or {"direction": "LR", "rootOrientation": "vertical_rl", "maxDepth": 3}),
+            "nodes": new_nodes[:120],
+            "edges": new_edges[:200],
+        }
+        if all_locs:
+            page_obj["pageSpan"] = [min(all_locs), max(all_locs)]
+        page_obj["budgetMetrics"] = estimate_page_metrics(page_obj)
+        repacked.append(page_obj)
+
+    return repacked
+
+
+def _compact_pages_to_limit(
+    pages: list[dict[str, Any]],
+    *,
+    max_pages: int,
+) -> list[dict[str, Any]]:
+    """Compact topic pages down to ``<= max_pages`` while preserving zoom >= 0.65 and archetype schemas."""
+    work = [copy.deepcopy(dict(p)) for p in pages]
+    if len(work) <= max_pages:
+        return work
+
+    # First pass: repack contiguous brace_taxonomy runs at pillar granularity if pairwise merging is tight
+    if all(str(p.get("primaryArchetype") or "brace_taxonomy") == "brace_taxonomy" for p in work):
+        repacked = _repack_brace_pages(work, target_max_pages=max_pages)
+        if len(repacked) <= len(work):
+            work = repacked
+
+    step = 0
+    while len(work) > max_pages and len(work) >= 2:
+        step += 1
+        best_idx = 0
+        best_rank: tuple[int, int, int, float, float] | None = None
+        best_merged: dict[str, Any] | None = None
+
+        for i in range(len(work) - 1):
+            cand = _merge_two_pages(work[i], work[i + 1], step * 100 + i)
+            cand_m = cand["budgetMetrics"]
+            cand_zoom = estimate_print_zoom(cand, cand_m)
+            same_arch = str(work[i].get("primaryArchetype") or "brace_taxonomy") == str(
+                work[i + 1].get("primaryArchetype") or "brace_taxonomy"
+            )
+            fan_ok = int(cand_m.get("maxBranchFanOut") or 0) <= 5
+            rank = (
+                0 if same_arch else 1,
+                0 if cand_zoom >= 0.65 else 1,
+                0 if fan_ok else 1,
+                -cand_zoom,
+                float(cand_m.get("estimatedHeightPx") or 9999.0),
+            )
+            if best_rank is None or rank < best_rank:
+                best_rank = rank
+                best_idx = i
+                best_merged = cand
+
+        if best_merged is None:
+            break
+        work[best_idx : best_idx + 2] = [best_merged]
+
+    return work
+
+
 def budget_and_split_pages(
     pages: Sequence[Mapping[str, Any]],
     *,
     synthesize_overview: bool = True,
+    overview_page_id: str = ATLAS_OVERVIEW_PAGE_ID,
 ) -> tuple[list[dict[str, Any]], str | None, bool]:
     """Run Stage 3 Gate 4 across all candidate pages.
 
     Returns ``(final_pages, atlas_overview_page_id, split_triggered)``.
     """
+    topic_input_pages = [
+        p
+        for p in pages
+        if not (isinstance(p, Mapping) and str(p.get("pageId") or "") == overview_page_id)
+    ]
+    if not topic_input_pages:
+        topic_input_pages = list(pages)
+
     result_pages: list[dict[str, Any]] = []
     any_split = False
 
-    for raw_page in pages:
+    for raw_page in topic_input_pages:
         page = copy.deepcopy(dict(raw_page))
         metrics = estimate_page_metrics(page)
         page["budgetMetrics"] = metrics
+        zoom = estimate_print_zoom(page, metrics)
 
         archetype = str(page.get("primaryArchetype") or "brace_taxonomy")
-        has_vertical_overflow = (
-            metrics["overflowRatio"] > 1.12
-            or metrics["whitespaceRatio"] < 0.22
-            or metrics["aspectRatio"] < get_aspect_spec(page.get("aspectTarget")).aspect_ratio_bounds[0]
-            or metrics["maxBranchFanOut"] > 5
-            or metrics["leafSlotCount"] > get_aspect_spec(page.get("aspectTarget")).max_leaf_slots
-        )
-        if archetype != "brace_taxonomy" or not has_vertical_overflow:
+        spec = get_aspect_spec(page.get("aspectTarget"))
+        if len(topic_input_pages) > 1:
+            # In multi-page decks, do not split pages that already fit cleanly within zoom/overflow/Cowan bounds
+            # solely because of aspectRatio or whitespaceRatio heuristics.
+            needs_overflow_split = (
+                metrics["overflowRatio"] > 1.12
+                or zoom < 0.65
+                or metrics["maxBranchFanOut"] > 5
+                or metrics["leafSlotCount"] > spec.max_leaf_slots
+                or (
+                    archetype not in {"brace_taxonomy", "axiom_derivation", "contrast_matrix"}
+                    and len(page.get("nodes") or ()) > 25
+                )
+            )
+        else:
+            needs_overflow_split = bool(metrics["splitTriggered"]) or zoom < 0.65
+
+        if not needs_overflow_split:
             result_pages.append(page)
+            continue
+
+        if archetype != "brace_taxonomy":
+            sub_pages = _split_non_brace_page(page, spec=spec)
+            if len(sub_pages) > 1:
+                any_split = True
+            result_pages.extend(sub_pages)
             continue
 
         root, pillars, children_map = _get_l1_pillars(page)
@@ -773,7 +1764,6 @@ def budget_and_split_pages(
             result_pages.append(page)
             continue
 
-        spec = get_aspect_spec(page.get("aspectTarget"))
         footer_h = _estimate_footer_height(page)
         h_chrome = _H_HEADER + footer_h
 
@@ -782,7 +1772,10 @@ def budget_and_split_pages(
         has_oversized = False
         for pillar in pillars:
             h_p = estimate_subtree_height(pillar, children_map, depth=1)
-            if h_p > 1.12 * spec.height_budget and len(children_map.get(str(pillar.get("id") or ""), [])) > 1:
+            if (
+                (h_p > 1.12 * spec.height_budget or h_p > (spec.paper_safe_height / 0.65 - _H_HEADER - 28.0))
+                and len(children_map.get(str(pillar.get("id") or ""), [])) > 1
+            ):
                 has_oversized = True
                 expanded_units.extend(
                     _split_oversized_pillar(pillar, children_map, h_budget=spec.height_budget)
@@ -791,13 +1784,12 @@ def budget_and_split_pages(
                 expanded_units.append(
                     {
                         "pillar": pillar,
-                        "child_ids": None,  # whole pillar subtree
+                        "child_ids": None,
                         "suffix": "",
                     }
                 )
 
         if not has_oversized and len(pillars) <= 1:
-            # Cannot split a single indivisible pillar any further
             result_pages.append(page)
             continue
 
@@ -807,19 +1799,15 @@ def budget_and_split_pages(
             if unit["child_ids"] is None:
                 unit_heights.append(estimate_subtree_height(pillar, children_map, depth=1))
             else:
-                c_map_filtered = {
-                    k: v
-                    for k, v in children_map.items()
-                }
                 c_nodes = [
                     c for c in children_map.get(str(pillar.get("id") or ""), [])
                     if str(c.get("id") or "") in set(unit["child_ids"])
                 ]
-                sub_h = sum(estimate_subtree_height(c, c_map_filtered, depth=2) for c in c_nodes)
+                sub_h = sum(estimate_subtree_height(c, children_map, depth=2) for c in c_nodes)
                 sub_h += max(0, len(c_nodes) - 1) * _depth_gap(1)
                 unit_heights.append(max(estimate_node_self_height(pillar), sub_h))
 
-        min_pages = 2 if metrics["splitTriggered"] and len(expanded_units) >= 2 else 1
+        min_pages = 2 if (metrics["splitTriggered"] or zoom < 0.65) and len(expanded_units) >= 2 else 1
         slices = partition_pillars_dp(
             unit_heights,
             h_budget=spec.height_budget,
@@ -840,6 +1828,7 @@ def budget_and_split_pages(
         for s_idx, (start, end) in enumerate(slices):
             selected_ids: set[str] = set()
             slice_titles: list[str] = []
+            slice_locs: list[int] = []
             for unit in expanded_units[start:end]:
                 pillar = unit["pillar"]
                 pid = str(pillar.get("id") or "")
@@ -850,6 +1839,12 @@ def budget_and_split_pages(
                     selected_ids |= _collect_subtree_ids([pid], children_map)
                 else:
                     selected_ids |= _collect_subtree_ids(unit["child_ids"], children_map)
+
+            for n in page.get("nodes") or ():
+                if isinstance(n, Mapping) and str(n.get("id") or "") in selected_ids:
+                    for a in n.get("sourceAnchors") or ():
+                        if isinstance(a, Mapping) and isinstance(a.get("locator"), int):
+                            slice_locs.append(int(a["locator"]))
 
             sub_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{base_pid}_p{s_idx + 1}")[:48]
             sub_title = (
@@ -866,20 +1861,27 @@ def budget_and_split_pages(
                 selected_node_ids=selected_ids,
                 include_footer=(s_idx == len(slices) - 1),
             )
+            if slice_locs:
+                sub_page["pageSpan"] = [min(slice_locs), max(slice_locs)]
             sub_metrics = estimate_page_metrics(sub_page)
             sub_metrics["splitTriggered"] = True
             sub_page["budgetMetrics"] = sub_metrics
             result_pages.append(sub_page)
 
+    will_synthesize = synthesize_overview and (any_split or len(topic_input_pages) >= 2) and len(result_pages) >= 2
+    max_topic_pages = (MAX_TOTAL_PAGES - 1) if will_synthesize else MAX_TOTAL_PAGES
+    if len(result_pages) > max_topic_pages:
+        result_pages = _compact_pages_to_limit(result_pages, max_pages=max_topic_pages)
+
     overview_id: str | None = None
-    if synthesize_overview and any_split and len(result_pages) >= 2:
+    if synthesize_overview and (any_split or len(topic_input_pages) >= 2) and len(result_pages) >= 2:
         aspect = str(result_pages[0].get("aspectTarget") or DEFAULT_ASPECT_TARGET)
-        deck_title = str(pages[0].get("title") or "全景知识图集") if pages else "全景知识图集"
+        deck_title = str(topic_input_pages[0].get("title") or "全景知识图集") if topic_input_pages else "全景知识图集"
         ov = synthesize_overview_page(
             result_pages,
             title=f"{deck_title} · 总纲鸟瞰",
             aspect_target=aspect,
-            page_id="pg_overview",
+            page_id=overview_page_id,
         )
         overview_id = ov["pageId"]
         result_pages = [ov, *result_pages]

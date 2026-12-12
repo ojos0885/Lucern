@@ -208,8 +208,42 @@
 .ks-print-theme .ks-add-note-btn,
 .ks-print-theme .ks-fig-hover-actions,
 .ks-print-theme .ks-fig-picker-empty,
-.ks-print-theme .ks-ai-suggestion-pill {
+.ks-print-theme .ks-ai-suggestion-pill,
+.ks-print-theme .ks-atlas-jump-btn {
   display: none;
+}
+
+.ks-print-theme .ks-pathway-scroll,
+.ks-print-theme .ks-lanes-container {
+  overflow: visible;
+}
+
+.ks-print-theme .ks-decision-card,
+.ks-print-theme .ks-decision-outcome-card,
+.ks-print-theme .ks-pathway-node,
+.ks-print-theme .ks-lane-column,
+.ks-print-theme .ks-milestone-card {
+  background: white;
+  border-color: rgb(64 64 64);
+  color: rgb(17 17 17);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ks-print-theme .ks-decision-card {
+  border-color: rgb(17 17 17);
+  background: rgb(246 246 246);
+}
+
+.ks-print-theme .ks-edge-capsule {
+  background: white;
+  border-color: rgb(82 82 82);
+  color: rgb(17 17 17);
+}
+
+.ks-print-theme .ks-lane-header {
+  background: rgb(242 242 242);
+  border-bottom-color: rgb(82 82 82);
 }
 
 .ks-print-theme .ks-cram-collapsed-pill {
@@ -263,6 +297,9 @@ body.ks-print-body [data-ks-print-root] ~ * {
 
   .ks-print-preview-bar,
   .ks-toolbar,
+  .ks-atlas-bar,
+  .ks-source-roles-strip,
+  .ks-multisource-panel,
   .ks-cram-bar,
   .ks-detached-banner,
   .ks-status-strip,
@@ -272,8 +309,14 @@ body.ks-print-body [data-ks-print-root] ~ * {
   .ks-fig-hover-actions,
   .ks-fig-picker-empty,
   .ks-ai-suggestion-pill,
+  .ks-atlas-jump-btn,
   .ks-screen-only-hint {
     display: none !important;
+  }
+
+  .ks-pathway-scroll,
+  .ks-lanes-container {
+    overflow: visible !important;
   }
 
   .ks-print-route {
@@ -333,7 +376,12 @@ body.ks-print-body [data-ks-print-root] ~ * {
   .ks-axiom-tier,
   .ks-matrix-group,
   .ks-footer-module,
-  .ks-micro-example {
+  .ks-micro-example,
+  .ks-decision-card,
+  .ks-decision-outcome-card,
+  .ks-pathway-node,
+  .ks-lane-column,
+  .ks-milestone-card {
     break-inside: avoid;
     page-break-inside: avoid;
   }

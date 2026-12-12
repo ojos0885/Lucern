@@ -3,10 +3,13 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   AlertTriangle,
+  BookOpen,
   Check,
   ChevronRight,
   GitBranchPlus,
   Pin,
+  ShieldAlert,
+  ShieldCheck,
   Sparkles,
   StickyNote,
   X,
@@ -27,6 +30,7 @@ import type {
   MicroExampleBlock,
   NodePatch,
   RedlineBlock,
+  SheetEdge,
   SheetNode,
   SmallMultiplesSlots,
   SourceAnchor,
@@ -40,6 +44,8 @@ export interface SheetInteractionContext {
   revealedClozeIds: ReadonlySet<string>;
   onToggleCloze: (id: string) => void;
   onJumpToLocator?: (locator: number) => void;
+  onJumpToPage?: (pageId: string) => void;
+  knownPageIds?: ReadonlySet<string>;
   userOverrides?: UserOverridesLayer;
   cramActive?: boolean;
   expandedMasteredIds?: ReadonlySet<string>;
@@ -490,12 +496,14 @@ export function SmallMultiplesRows({
 
 export function MicroExampleCard({
   example,
+  nodeId,
   figureCrop,
   materialId,
   eager = false,
   figureSlot,
 }: {
   example: MicroExampleBlock;
+  nodeId?: string;
   figureCrop?: FigureCropRef | null;
   materialId?: string;
   eager?: boolean;
@@ -507,10 +515,18 @@ export function MicroExampleCard({
     <div className="ks-micro-example" data-min-zoom="L3">
       <div className="ks-micro-example-body">
         <div className="ks-micro-example-title">
-          {example.title ||
-            t("knowledgeSheet.microExampleDefaultTitle", {
-              defaultValue: "典型微例题",
-            })}
+          <span>
+            {example.title ||
+              t("knowledgeSheet.microExampleDefaultTitle", {
+                defaultValue: "典型微例题",
+              })}
+          </span>
+          {typeof example.fromMistakeEntryId === "number" ? (
+            <span className="ks-role-pill is-mistakes">
+              {t("knowledgeSheet.mistakeDerivedBadge", { defaultValue: "错题置换" })}
+            </span>
+          ) : null}
+          <SympyVerifiedBadge status={example.sympyVerified} nodeId={nodeId} />
         </div>
         <div>
           <InlineMathFormula text={example.stem} />
@@ -880,7 +896,9 @@ export function CramCollapsedPill({
       onClick={() => onExpand(nodeId)}
     >
       <ChevronRight size={12} aria-hidden="true" />
-      <span className="ks-cram-pill-title">{title}</span>
+      <span className="ks-cram-pill-title">
+        <InlineMathFormula text={title} />
+      </span>
       <FsrsHeatChip metrics={metrics} heatTier={heatTier} />
       <span className="ks-cram-pill-hint">
         {t("knowledgeSheet.cramExpandHint", { defaultValue: "已稳固 · 点击展开" })}
@@ -936,5 +954,156 @@ export function FooterModuleBox({
       <div className="ks-footer-header-title">{footer.title}</div>
       {grid}
     </section>
+  );
+}
+
+export function resolveOverviewJumpTarget(
+  node: Pick<SheetNode, "id" | "subtitle">,
+  knownPageIds?: ReadonlySet<string>,
+): string | null {
+  const sub = node.subtitle ?? "";
+  const arrowMatch = /->\s*([A-Za-z0-9_-]+)\s*$/.exec(sub);
+  if (arrowMatch?.[1]) {
+    const candidate = arrowMatch[1];
+    if (!knownPageIds || knownPageIds.has(candidate)) {
+      return candidate;
+    }
+  }
+  if (node.id.startsWith("ks_ov_jump_")) {
+    const candidate = node.id.slice("ks_ov_jump_".length);
+    if (candidate && (!knownPageIds || knownPageIds.has(candidate))) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+export function SympyVerifiedBadge({
+  status,
+  nodeId,
+}: {
+  status?: MicroExampleBlock["sympyVerified"];
+  nodeId?: string;
+}) {
+  const { t } = useTranslation();
+  if (status !== "verified" && status !== "flagged") return null;
+
+  const isFlagged = status === "flagged";
+  return (
+    <span
+      className={`ks-sympy-badge ${isFlagged ? "is-flagged" : "is-verified"}`}
+      data-testid={nodeId ? `ks-sympy-badge-${nodeId}` : undefined}
+      data-sympy-status={status}
+    >
+      {isFlagged ? (
+        <ShieldAlert size={10} aria-hidden="true" />
+      ) : (
+        <ShieldCheck size={10} aria-hidden="true" />
+      )}
+      <span>
+        {isFlagged
+          ? t("knowledgeSheet.sympyFlagged", { defaultValue: "算式存疑" })
+          : t("knowledgeSheet.sympyVerified", { defaultValue: "SymPy 验算通过" })}
+      </span>
+    </span>
+  );
+}
+
+export function NodeMetaBadges({ node }: { node: SheetNode }) {
+  const { t } = useTranslation();
+  const tags = node.examTags ?? [];
+  const hasUserNote = Boolean(
+    node.sourceAnchors?.some((a) => a.groundingType === "user_note"),
+  );
+  const hasMistakeAnchor = Boolean(
+    node.sourceAnchors?.some((a) => a.groundingType === "mistake_record") ||
+      (node.pinnedMistakeIds?.length ?? 0) > 0,
+  );
+  const sympyStatus = node.microExample?.sympyVerified;
+  const hasSympy = sympyStatus === "verified" || sympyStatus === "flagged";
+
+  if (tags.length === 0 && !hasUserNote && !hasMistakeAnchor && !hasSympy) {
+    return null;
+  }
+
+  const labelForTag = (tag: string): string => {
+    switch (tag) {
+      case "classroom_emphasis":
+        return t("knowledgeSheet.examTagClassroom", { defaultValue: "课堂强调" });
+      case "high_freq":
+        return t("knowledgeSheet.examTagHighFreq", { defaultValue: "高频考点" });
+      case "pitfall":
+        return t("knowledgeSheet.examTagPitfall", { defaultValue: "易错陷阱" });
+      case "critical_boundary":
+        return t("knowledgeSheet.examTagBoundary", { defaultValue: "关键边界" });
+      case "multi_process":
+        return t("knowledgeSheet.examTagMultiProcess", { defaultValue: "多过程" });
+      default:
+        return tag;
+    }
+  };
+
+  return (
+    <div className="ks-node-meta-badges" data-min-zoom="L2">
+      {tags.slice(0, 3).map((tag) => (
+        <span key={tag} className={`ks-exam-tag tag-${tag}`}>
+          {labelForTag(tag)}
+        </span>
+      ))}
+      {hasUserNote ? (
+        <span className="ks-role-pill is-notes">
+          <BookOpen size={9} aria-hidden="true" />
+          <span>{t("knowledgeSheet.roleNotesBadge", { defaultValue: "笔记锚点" })}</span>
+        </span>
+      ) : null}
+      {hasMistakeAnchor ? (
+        <span className="ks-role-pill is-mistakes">
+          {t("knowledgeSheet.roleMistakesBadge", { defaultValue: "错题关联" })}
+        </span>
+      ) : null}
+      {!node.microExample && hasSympy ? (
+        <SympyVerifiedBadge status={sympyStatus} nodeId={node.id} />
+      ) : null}
+    </div>
+  );
+}
+
+export function EdgeConditionCapsule({
+  edge,
+  ctx,
+  fallbackLabel,
+  tone = "neutral",
+}: {
+  edge: SheetEdge;
+  ctx: SheetInteractionContext;
+  fallbackLabel?: string;
+  tone?: "yes" | "no" | "branch" | "neutral";
+}) {
+  const { t } = useTranslation();
+  const label = edge.conditionLabel || fallbackLabel || "";
+  if (!label && !edge.conditionLatex) return null;
+
+  return (
+    <span className={`ks-edge-capsule tone-${tone}`} data-edge-id={edge.id}>
+      <ClozeTarget
+        id={`edge_${edge.id}`}
+        kind="redline"
+        clozeMode={ctx.clozeMode}
+        clozeable={edge.clozeable}
+        revealedIds={ctx.revealedClozeIds}
+        onToggle={ctx.onToggleCloze}
+        hintText={t("knowledgeSheet.clozeHintEdgeCondition", {
+          defaultValue: "点击回忆转换条件",
+        })}
+        printHintText={t("knowledgeSheet.clozePrintEdgeCondition", {
+          defaultValue: "填空 · 条件",
+        })}
+      >
+        <span className="ks-edge-capsule-inner">
+          {label ? <InlineMathFormula text={label} /> : null}
+          {edge.conditionLatex ? <PureTexFormula latex={edge.conditionLatex} /> : null}
+        </span>
+      </ClozeTarget>
+    </span>
   );
 }

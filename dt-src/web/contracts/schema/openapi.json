@@ -74414,7 +74414,10 @@
               "auto",
               "brace_taxonomy",
               "axiom_derivation",
-              "contrast_matrix"
+              "contrast_matrix",
+              "decision_router",
+              "pathway_web",
+              "chrono_causal_lane"
             ],
             "title": "Preferred Archetype",
             "type": "string"

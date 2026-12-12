@@ -1800,6 +1800,14 @@ def _validate_and_apply_branch_ops(
             else:
                 if archetype == "axiom_derivation" and not new_n.get("axisPosition"):
                     new_n["axisPosition"] = target_node.get("axisPosition") or "down_1"
+                elif archetype == "chrono_causal_lane" and not new_n.get("laneId"):
+                    lanes = (page.get("layoutConfig") or {}).get("lanes") or []
+                    fallback_lane = (
+                        str(lanes[0].get("laneId") or "lane_1")
+                        if lanes and isinstance(lanes[0], Mapping)
+                        else "lane_1"
+                    )
+                    new_n["laneId"] = str(target_node.get("laneId") or fallback_lane)[:32]
                 nodes.append(new_n)
                 by_id[nid] = new_n
                 inverse_ops.append({"op": "delete_node", "page_id": page_id, "node_id": nid})
@@ -1887,12 +1895,28 @@ def _synthesize_deterministic_branch_ops(
             }
         ]
     elif depth_delta >= 1:
-        edge_kind = "derives_down" if archetype == "axiom_derivation" else "brace_child"
+        edge_kind = "brace_child"
+        child_tier = "corollary"
+        condition_label: str | None = None
+        if archetype == "axiom_derivation":
+            edge_kind = "derives_down"
+        elif archetype == "decision_router":
+            edge_kind = "decision_branch"
+            condition_label = "补充分支"
+        elif archetype == "pathway_web":
+            edge_kind = "transforms"
+            child_tier = "species"
+            condition_label = "转化条件"
+        elif archetype == "chrono_causal_lane":
+            edge_kind = "causal_next"
+            child_tier = "milestone"
+            condition_label = "演进推进"
+
         child_node: dict[str, Any] = {
             "id": child_id,
             "parentId": target_id,
             "orderIndex": 0,
-            "tier": "corollary",
+            "tier": child_tier,
             "zoomLevel": "L2",
             "title": instruction[:64] or "拓展推论",
             "slots": {"corollaries": [excerpt[:180]]},
@@ -1907,17 +1931,30 @@ def _synthesize_deterministic_branch_ops(
         }
         if archetype == "axiom_derivation":
             child_node["axisPosition"] = target_node.get("axisPosition") or "down_1"
+        elif archetype == "chrono_causal_lane":
+            lanes = (page.get("layoutConfig") or {}).get("lanes") or []
+            fallback_lane = (
+                str(lanes[0].get("laneId") or "lane_1")
+                if lanes and isinstance(lanes[0], Mapping)
+                else "lane_1"
+            )
+            child_node["laneId"] = str(target_node.get("laneId") or fallback_lane)[:32]
+
+        edge_payload: dict[str, Any] = {
+            "id": f"e_{child_id}",
+            "source": target_id,
+            "target": child_id,
+            "kind": edge_kind,
+        }
+        if condition_label:
+            edge_payload["conditionLabel"] = condition_label
+
         ops.append({"op": "upsert_node", "page_id": page_id, "node": child_node})
         ops.append(
             {
                 "op": "upsert_edge",
                 "page_id": page_id,
-                "edge": {
-                    "id": f"e_{child_id}",
-                    "source": target_id,
-                    "target": child_id,
-                    "kind": edge_kind,
-                },
+                "edge": edge_payload,
             }
         )
     return ops
@@ -2124,6 +2161,15 @@ async def expand_branch_with_occ(
         single_wrapper = {"pages": [scoped_page]}
         katex_res = apply_gate1_katex(single_wrapper, use_node_katex=use_node_katex)
         prov_res = apply_gate2_provenance(single_wrapper, stage0, store)
+        sympy_checked = 0
+        if any(
+            isinstance(n, Mapping) and isinstance(n.get("microExample"), Mapping)
+            for n in scoped_page.get("nodes") or ()
+        ):
+            from deeptutor.reading.sheet_sympy_check import check_deck_sympy
+
+            sympy_res = check_deck_sympy(single_wrapper)
+            sympy_checked = int(sympy_res.get("sympyCheckedCount") or 0)
 
         verified_nodes_by_id = {
             str(n.get("id") or ""): n
@@ -2225,7 +2271,7 @@ async def expand_branch_with_occ(
         "verification": {
             "katex_errors": len(katex_res.get("katexFailedIds") or ()),
             "unverified_anchors": int(prov_res.get("downgradedToSynthesisCount") or 0),
-            "sympy_checked": 0,
+            "sympy_checked": sympy_checked,
         },
         "deck": hydrated,
         "heatmap_summary": summary,

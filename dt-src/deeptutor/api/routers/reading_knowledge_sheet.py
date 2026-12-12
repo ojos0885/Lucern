@@ -72,7 +72,15 @@ class StreamKnowledgeSheetRequest(BaseModel):
     scope: KnowledgeSheetScopeRequest = Field(default_factory=KnowledgeSheetScopeRequest)
     extra_sources: list[KnowledgeSheetExtraSourceRequest] = Field(default_factory=list, max_length=12)
     aspect_target: Literal["a4_landscape", "a3_poster", "infinite_canvas"] = "a4_landscape"
-    preferred_archetype: Literal["auto", "brace_taxonomy", "axiom_derivation", "contrast_matrix"] = "auto"
+    preferred_archetype: Literal[
+        "auto",
+        "brace_taxonomy",
+        "axiom_derivation",
+        "contrast_matrix",
+        "decision_router",
+        "pathway_web",
+        "chrono_causal_lane",
+    ] = "auto"
     language: str = Field(default="zh", max_length=16)
     exam_date: str | None = Field(default=None, max_length=32)
     enable_figures: bool = True

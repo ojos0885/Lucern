@@ -39,7 +39,28 @@ _SCHEMA_PATH = Path(__file__).resolve().parent / "schemas" / "knowledge_sheet.sc
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _KATEX_DIR = _REPO_ROOT / "web" / "node_modules" / "katex"
 
-VALID_ARCHETYPES = ("brace_taxonomy", "axiom_derivation", "contrast_matrix")
+VALID_ARCHETYPES = (
+    "brace_taxonomy",
+    "axiom_derivation",
+    "contrast_matrix",
+    "decision_router",
+    "pathway_web",
+    "chrono_causal_lane",
+)
+VALID_EDGE_KINDS: frozenset[str] = frozenset(
+    {
+        "brace_child",
+        "derives_up",
+        "derives_down",
+        "decision_yes",
+        "decision_no",
+        "decision_branch",
+        "transforms",
+        "contrasts",
+        "causal_next",
+        "cross_link",
+    }
+)
 VALID_TIERS = {
     "root",
     "pillar",
@@ -311,11 +332,28 @@ def run_stage0_precheck(
     raw_outline = store.outline(mid)
     target_locs = _resolve_scope_locators(unit_count, raw_outline, scope)
 
-    outline_dicts: list[dict[str, Any]] = []
-    for idx, entry in enumerate(raw_outline[:60]):
+    # For 200+ page textbooks (>60 outline entries), prioritize L1/L2 headings evenly across the full span
+    filtered_outline: list[tuple[int, Any]] = []
+    for idx, entry in enumerate(raw_outline):
         loc = max(1, min(unit_count, int(getattr(entry, "locator", 1) or 1)))
         if target_locs and (loc < target_locs[0] or loc > target_locs[-1]):
             continue
+        filtered_outline.append((idx, entry))
+
+    if len(filtered_outline) > 60:
+        l12 = [(idx, e) for idx, e in filtered_outline if int(getattr(e, "level", 1) or 1) <= 2]
+        pool = l12 if len(l12) >= 6 else filtered_outline
+        if len(pool) > 120:
+            step = len(pool) / 120.0
+            sampled_outline = [pool[int(i * step)] for i in range(120)]
+        else:
+            sampled_outline = pool[:120]
+    else:
+        sampled_outline = filtered_outline[:60]
+
+    outline_dicts: list[dict[str, Any]] = []
+    for idx, entry in sampled_outline:
+        loc = max(1, min(unit_count, int(getattr(entry, "locator", 1) or 1)))
         outline_dicts.append(
             {
                 "index": idx,
@@ -487,6 +525,57 @@ def build_skeleton_payload(
         if preferred_archetype in VALID_ARCHETYPES
         else "brace_taxonomy"
     )
+    if archetype == "decision_router":
+        edges = []
+        for idx, n in enumerate(nodes[1:]):
+            n["tier"] = "decision"
+            n["conditionBadge"] = {"lines": [f"判别条件 {idx + 1}"], "clozeable": True}
+            if idx == 0:
+                edges.append({"id": f"e_skel_{idx}", "source": root_id, "target": n["id"], "kind": "brace_child"})
+            else:
+                edges.append(
+                    {
+                        "id": f"e_skel_{idx}",
+                        "source": nodes[1]["id"],
+                        "target": n["id"],
+                        "kind": "decision_yes" if idx == 1 else "decision_branch",
+                        "conditionLabel": "满足条件" if idx == 1 else f"分支 {idx}",
+                    }
+                )
+    elif archetype == "pathway_web":
+        edges = []
+        for idx, n in enumerate(nodes[1:]):
+            n["tier"] = "species"
+            if idx == 0:
+                edges.append({"id": f"e_skel_{idx}", "source": root_id, "target": n["id"], "kind": "brace_child"})
+            else:
+                edges.append(
+                    {
+                        "id": f"e_skel_{idx}",
+                        "source": nodes[idx]["id"],
+                        "target": n["id"],
+                        "kind": "transforms",
+                        "conditionLabel": "转化条件",
+                    }
+                )
+    elif archetype == "chrono_causal_lane":
+        edges = []
+        for idx, n in enumerate(nodes[1:]):
+            n["tier"] = "milestone"
+            n["laneId"] = "lane_1"
+            if idx == 0:
+                edges.append({"id": f"e_skel_{idx}", "source": root_id, "target": n["id"], "kind": "brace_child"})
+            else:
+                edges.append(
+                    {
+                        "id": f"e_skel_{idx}",
+                        "source": nodes[idx]["id"],
+                        "target": n["id"],
+                        "kind": "causal_next",
+                        "conditionLabel": "演进推进",
+                    }
+                )
+
     page: dict[str, Any] = {
         "pageId": page_id,
         "pageOrder": 0,
@@ -506,6 +595,9 @@ def build_skeleton_payload(
             "downwardAxisLabel": "推论延伸",
         }
     elif archetype == "contrast_matrix":
+        cm_entries = list(l1_entries[:2]) if l1_entries else [(stage0.title, 1)]
+        while len(cm_entries) < 2:
+            cm_entries.append((f"补充要点 {len(cm_entries) + 1}", cm_entries[0][1]))
         page["contrastMatrix"] = {
             "groups": [
                 {
@@ -522,10 +614,31 @@ def build_skeleton_payload(
                             "cells": {"cond": "待提炼", "note": f"p.{loc}"},
                             "sourceLocator": loc,
                         }
-                        for idx, (ptitle, loc) in enumerate(l1_entries[:2] or [(stage0.title, 1), ("补充", 1)])
+                        for idx, (ptitle, loc) in enumerate(cm_entries)
                     ],
                 }
             ]
+        }
+    elif archetype == "decision_router":
+        page["layoutConfig"] = {
+            "direction": "TB",
+            "maxDepth": 4,
+        }
+    elif archetype == "pathway_web":
+        page["layoutConfig"] = {
+            "direction": "LR",
+            "elkAlgorithm": "layered",
+        }
+    elif archetype == "chrono_causal_lane":
+        page["layoutConfig"] = {
+            "direction": "LR",
+            "lanes": [
+                {
+                    "laneId": "lane_1",
+                    "label": "阶段演进",
+                    "timeMarker": "主线",
+                }
+            ],
         }
     else:
         page["layoutConfig"] = {
@@ -553,11 +666,14 @@ def _architect_system_prompt(unit_count: int) -> str:
         "你是 Lucern 知识架构师（Architect）。你的任务是将教材/讲义目录与每节摘要规划为出版级知识图集（Atlas Deck）骨架。\n"
         "硬性规则：\n"
         "1. 【Cowan 4±1 铁律】任意一级分支的子节点数严格控制在 2~5 个；若某节并列概念超过 5 个，必须归纳抽象为 2~4 个上位支柱（pillar）。\n"
-        "2. 【版式路由】为每一页选择最贴合学科认知结构的 primaryArchetype：\n"
+        "2. 【版式路由】为每一页选择最贴合学科认知结构的 primaryArchetype（6 选 1）：\n"
         "   - brace_taxonomy：概念树/运动或力的性质分类/公式派生体系\n"
         "   - axiom_derivation：围绕 1~2 条中心公理向不同维度（如时间/位移）推导的定律网\n"
         "   - contrast_matrix：≥3 组易混方法/实验电路/定理适用条件的横向多维对照\n"
-        "3. 【防面条化分图】单页预计叶节点槽位上限为 26；超出时拆成多张专题页。\n"
+        "   - decision_router：解题审题决策树/临床鉴别或电路故障诊断路由（tier=\"decision\" + decision_yes/decision_no/decision_branch 边）\n"
+        "   - pathway_web：化学反应网/代谢通路/状态转化有向网络（tier=\"species\" + transforms/cross_link 边 + elkAlgorithm）\n"
+        "   - chrono_causal_lane：历史演进/实验发展史/论文论证脉络泳道（tier=\"milestone\" + layoutConfig.lanes[] + node.laneId + causal_next 边）\n"
+        "3. 【防面条化分图】单页预计叶节点槽位上限为 26；超出时（或长书多章）拆成多张专题页（每页 ≤ 5 个分支，总专题页 ≤ 23 页）。\n"
         f"4. 【页码忠实】pageSpan 必须严格落在输入提供的页码范围内 [1, {unit_count}]，严禁编造页码。\n"
         "5. 仅输出合法 JSON，不输出任何解释或 Markdown 围栏以外文本。"
     )
@@ -579,12 +695,11 @@ def _fallback_architect_plan(
     entries = [e for e in stage0.outline if int(e.get("level") or 1) == 1] or stage0.outline
     branches: list[dict[str, Any]] = []
     if entries:
-        selected = entries[:5]
-        for idx, entry in enumerate(selected):
+        for idx, entry in enumerate(entries):
             b_start = max(start_loc, min(end_loc, int(entry["locator"])))
             b_end = end_loc
-            if idx + 1 < len(selected):
-                nxt = int(selected[idx + 1]["locator"])
+            if idx + 1 < len(entries):
+                nxt = int(entries[idx + 1]["locator"])
                 b_end = max(b_start, min(end_loc, nxt - 1))
             sub_concepts = [
                 str(sub["title"])[:80]
@@ -602,9 +717,8 @@ def _fallback_architect_plan(
                 }
             )
     else:
-        # Partition target_locators into 2..4 contiguous branches
-        n_branches = min(4, max(2 if len(locs) >= 2 else 1, (len(locs) + 3) // 4))
-        chunk = max(1, (len(locs) + n_branches - 1) // n_branches)
+        # Partition target_locators into contiguous branches (~5..10 units per branch)
+        chunk = max(1, min(10, len(locs) // 4)) if len(locs) <= 40 else max(5, len(locs) // min(40, max(4, len(locs) // 6)))
         for idx in range(0, len(locs), chunk):
             sub_locs = locs[idx : idx + chunk]
             if not sub_locs:
@@ -619,6 +733,46 @@ def _fallback_architect_plan(
                     "subConcepts": [b_title],
                 }
             )
+
+    # Multi-page partition for 200+ page textbooks or >5 top-level entries (<= 5 branches/page, <= 23 pages)
+    if len(branches) > 5 or len(locs) > 40:
+        max_pages = 23
+        per_page = max(2, min(5, (len(branches) + max_pages - 1) // max_pages))
+        if len(branches) > max_pages * 5:
+            per_page = 5
+        pages_out: list[dict[str, Any]] = []
+        for p_idx, start_i in enumerate(range(0, len(branches), per_page)):
+            if len(pages_out) >= max_pages:
+                # Fold remaining branches into last page capped at 5 or keep covered span
+                last_p = pages_out[-1]
+                last_span = last_p["pageSpan"]
+                last_span[1] = max(last_span[1], branches[-1]["pageSpan"][1])
+                last_p["branches"][-1]["pageSpan"][1] = last_span[1]
+                break
+            chunk_b = branches[start_i : start_i + per_page]
+            p_start = chunk_b[0]["pageSpan"][0]
+            p_end = chunk_b[-1]["pageSpan"][1]
+            p_title = (
+                f"{stage0.title[:72]} · {chunk_b[0]['title'][:36]}"
+                if len(branches) > per_page
+                else stage0.title[:120]
+            )
+            pages_out.append(
+                {
+                    "pageId": f"pg_{p_idx + 1}",
+                    "title": p_title[:120],
+                    "coreThesis": f"{chunk_b[0]['title']} 等核心知识体系与判据约束"[:200],
+                    "primaryArchetype": archetype,
+                    "pageSpan": [p_start, p_end],
+                    "footerKind": "method_summary",
+                    "branches": chunk_b,
+                }
+            )
+        if pages_out:
+            return {
+                "atlasSplit": len(pages_out) > 1,
+                "pages": pages_out,
+            }
 
     return {
         "atlasSplit": False,
@@ -659,7 +813,7 @@ def _normalize_architect_plan(
         return [u_min, u_max]
 
     norm_pages: list[dict[str, Any]] = []
-    for p_idx, rp in enumerate(raw_plan["pages"][:6]):
+    for p_idx, rp in enumerate(raw_plan["pages"][:23]):
         if not isinstance(rp, Mapping):
             continue
         p_id = re.sub(r"[^A-Za-z0-9_-]", "_", str(rp.get("pageId") or f"pg_{p_idx + 1}"))[:48]
@@ -730,13 +884,24 @@ async def run_stage1_architect(
     from deeptutor.services.llm import complete as default_complete
 
     caller = llm_complete or default_complete
+    if len(stage0.outline) > 60:
+        step_o = len(stage0.outline) / 60.0
+        sampled_out = [stage0.outline[int(i * step_o)] for i in range(60)]
+    else:
+        sampled_out = stage0.outline
     outline_lines = "\n".join(
         f"- [p.{e['locator']}] (L{e['level']}) {e['title']}"
-        for e in stage0.outline[:40]
+        for e in sampled_out
     )
+    locs = stage0.target_locators
+    if len(locs) > 16:
+        step_l = len(locs) / 16.0
+        sampled_locs = [locs[int(i * step_l)] for i in range(16)]
+    else:
+        sampled_locs = locs
     summary_lines = "\n".join(
         f"[p.{loc}] {stage0.compressed_pages.get(loc, '')[:280]}"
-        for loc in stage0.target_locators[:12]
+        for loc in sampled_locs
     )
     arch_hint = (
         f"Prefer primaryArchetype='{preferred_archetype}'."
@@ -751,7 +916,7 @@ async def run_stage1_architect(
         f"Outline:\n{outline_lines or '(none)'}\n\n"
         f"Page Summaries:\n{summary_lines or '(none)'}\n\n"
         'Output ONLY valid JSON: {"atlasSplit": false, "pages": [{"pageId": "pg_1", "title": "...", '
-        '"coreThesis": "...", "primaryArchetype": "brace_taxonomy|axiom_derivation|contrast_matrix", '
+        '"coreThesis": "...", "primaryArchetype": "brace_taxonomy|axiom_derivation|contrast_matrix|decision_router|pathway_web|chrono_causal_lane", '
         '"pageSpan": [1, N], "footerKind": "method_summary", '
         '"branches": [{"branchId": "b_1", "title": "...", "pageSpan": [1, N], "subConcepts": ["..."]}]}]}'
     )
@@ -939,17 +1104,34 @@ def parse_branch_response_level3(
     return nodes_out, edges_out
 
 
-def _branch_curator_system_prompt(branch_title: str) -> str:
+def _branch_curator_system_prompt(branch_title: str, archetype: str = "brace_taxonomy") -> str:
+    arch_hint = ""
+    if archetype == "decision_router":
+        arch_hint = (
+            "7. 【决策路由原型】判别分支节点设 tier=\"decision\" 并填写 conditionBadge；"
+            "边 kind 优先使用 \"decision_yes\" / \"decision_no\" / \"decision_branch\" 并填写 conditionLabel。\n"
+        )
+    elif archetype == "pathway_web":
+        arch_hint = (
+            "7. 【反应/转化网络原型】物质或状态节点设 tier=\"species\"；"
+            "边 kind 优先使用 \"transforms\" / \"cross_link\"（可设 bidirectional），条件/催化剂填 conditionLabel。\n"
+        )
+    elif archetype == "chrono_causal_lane":
+        arch_hint = (
+            "7. 【时序因果泳道原型】里程碑节点设 tier=\"milestone\" 并填写 laneId（如 \"lane_1\"）；"
+            "因果推进边设 kind=\"causal_next\"，跨泳道联动设 \"cross_link\"。\n"
+        )
     return (
         f"你是 Lucern 学科精炼引擎（Branch Curator）。只针对当前分支「{branch_title}」从下方带 [p.X] 标注的原文中提炼出版级高密度知识节点。\n"
-        "必须遵守 6 条铁律：\n"
+        "必须遵守铁律：\n"
         "1. 【去废话、高密度】每条描述限 28 字内；同级概念严格填充统一槽位 (features/laws/corollaries/specialCases/applications)。\n"
         "2. 【核心判据与前提红线】每个概念提炼简短判据条件 conditionBadge，并标出 1 条最易丢分的 redline。\n"
         "3. 【LaTeX 安全格式】所有公式字段使用纯 KaTeX 语法（不含外层 $ 符），JSON 字符串内所有反斜杠必须双写（如 \"\\\\frac{1}{2}at^2\"、\"\\\\tan\\\\theta\"、\"\\\\perp\"、\"\\\\neq\"）。\n"
         "4. 【母公式克制】仅对本支最核心的 1~2 条底层规律标记 isCoreLaw: true，推论标记 false。\n"
         "5. 【严格溯源】每个节点附带 sourceAnchors：locator 为原文真实整数页码，quote 为该页真实短摘录；若属补充归纳，设 groundingType=\"ai_synthesis\" 且 locator=null，绝不编造页码！\n"
-        "6. 仅输出紧凑 JSON 对象 {\"nodes\":[...],\"edges\":[...]}，总节点数 3~8 个。"
-    )
+        "6. 仅输出紧凑 JSON 对象 {\"nodes\":[...],\"edges\":[...]}，总节点数 3~8 个。\n"
+        f"{arch_hint}"
+    ).strip()
 
 
 def _normalize_sheet_node(
@@ -1042,6 +1224,10 @@ def _normalize_sheet_node(
         ax = str(raw.get("axisPosition") or "").strip()
         if ax in {"center", "up_1", "up_2", "down_1", "down_2", "side_left", "side_right"}:
             node["axisPosition"] = ax
+    elif archetype == "chrono_causal_lane":
+        lane_id = str(raw.get("laneId") or "").strip()[:32]
+        if lane_id:
+            node["laneId"] = lane_id
 
     cb = raw.get("conditionBadge")
     if isinstance(cb, Mapping):
@@ -1242,7 +1428,7 @@ async def curate_single_branch(
         try:
             async for chunk in _stream_branch_llm(
                 prompt,
-                _branch_curator_system_prompt(b_title),
+                _branch_curator_system_prompt(b_title, archetype=archetype),
                 llm_stream=llm_stream,
                 llm_complete=llm_complete,
                 max_tokens=1800,
@@ -1297,7 +1483,7 @@ async def curate_single_branch(
                     try:
                         micro_raw = await completer(
                             micro_prompt,
-                            system_prompt=_branch_curator_system_prompt(b_title),
+                            system_prompt=_branch_curator_system_prompt(b_title, archetype=archetype),
                             max_tokens=700,
                             temperature=0.2,
                         )
@@ -1366,27 +1552,15 @@ async def curate_single_branch(
         elif pid not in valid_ids:
             n["parentId"] = pillar_id
 
-    edges_out: list[dict[str, Any]] = [
-        {
-            "id": f"e_{pillar_id}_{n['id']}"[:64],
-            "source": n["parentId"],
-            "target": n["id"],
-            "kind": "brace_child",
-        }
-        for n in normalized_children
-    ]
+    # Resolve semantic LLM edges FIRST so they take precedence over synthetic brace_child edges
+    edges_out: list[dict[str, Any]] = []
+    covered_pairs: set[tuple[str, str]] = set()
     for e_idx, re_edge in enumerate(l3_edges):
         src = id_remap.get(str(re_edge.get("source") or ""), str(re_edge.get("source") or ""))
         tgt = id_remap.get(str(re_edge.get("target") or ""), str(re_edge.get("target") or ""))
-        kind = str(re_edge.get("kind") or "brace_child")
-        if src in valid_ids and tgt in valid_ids and src != tgt and kind in {
-            "brace_child",
-            "derives_up",
-            "derives_down",
-            "cross_link",
-            "contrasts",
-        }:
-            if not any(e["source"] == src and e["target"] == tgt for e in edges_out):
+        kind = str(re_edge.get("kind") or "brace_child").strip()
+        if src in valid_ids and tgt in valid_ids and src != tgt and kind in VALID_EDGE_KINDS:
+            if (src, tgt) not in covered_pairs:
                 edge_obj: dict[str, Any] = {
                     "id": f"e_b_{branch_index}_{e_idx}_{src[:8]}"[:64],
                     "source": src,
@@ -1397,7 +1571,25 @@ async def curate_single_branch(
                     edge_obj["conditionLabel"] = str(re_edge["conditionLabel"])[:120]
                 if re_edge.get("conditionLatex"):
                     edge_obj["conditionLatex"] = str(re_edge["conditionLatex"])[:180]
+                if "bidirectional" in re_edge:
+                    edge_obj["bidirectional"] = bool(re_edge["bidirectional"])
+                if "clozeable" in re_edge:
+                    edge_obj["clozeable"] = bool(re_edge["clozeable"])
                 edges_out.append(edge_obj)
+                covered_pairs.add((src, tgt))
+
+    for n in normalized_children:
+        pair = (n["parentId"], n["id"])
+        if pair not in covered_pairs:
+            edges_out.append(
+                {
+                    "id": f"e_{pillar_id}_{n['id']}"[:64],
+                    "source": n["parentId"],
+                    "target": n["id"],
+                    "kind": "brace_child",
+                }
+            )
+            covered_pairs.add(pair)
 
     return pillar_node, normalized_children, edges_out, token_stats
 
@@ -1711,6 +1903,18 @@ def apply_gate2_provenance(
         except Exception:
             pdfium_bbox_fn = None
 
+    unit_count_cache: dict[str, int] = {stage0.material_id: max(1, int(stage0.unit_count or 1))}
+
+    def _source_unit_count(mid: str) -> int:
+        if mid in unit_count_cache:
+            return unit_count_cache[mid]
+        try:
+            uc = max(1, int(store.manifest(mid).unit_count or 1))
+        except Exception:
+            uc = max(1, int(stage0.unit_count or 1))
+        unit_count_cache[mid] = uc
+        return uc
+
     def _unit_text(mid: str, loc: int) -> str:
         if mid == stage0.material_id and loc in stage0.unit_texts:
             return stage0.unit_texts[loc]
@@ -1733,8 +1937,9 @@ def apply_gate2_provenance(
                     continue
 
                 anchor_mid = str(anchor.get("materialId") or stage0.material_id)
+                source_unit_count = _source_unit_count(anchor_mid)
                 loc = anchor.get("locator")
-                if not isinstance(loc, int) or isinstance(loc, bool) or not (1 <= loc <= stage0.unit_count):
+                if not isinstance(loc, int) or isinstance(loc, bool) or not (1 <= loc <= source_unit_count):
                     anchor["groundingType"] = "ai_synthesis"
                     anchor["locator"] = None
                     anchor.pop("bboxNorm", None)
@@ -1753,7 +1958,7 @@ def apply_gate2_provenance(
 
                 if score < 0.55:
                     for adj in (loc - 1, loc + 1):
-                        if 1 <= adj <= stage0.unit_count:
+                        if 1 <= adj <= source_unit_count:
                             adj_txt = _unit_text(anchor_mid, adj)
                             adj_score = compute_quote_match_score(quote, adj_txt)
                             if adj_score >= 0.55:
@@ -1942,6 +2147,168 @@ def _finalize_archetype_page_fields(
                     }
                 ]
             }
+    elif arch == "decision_router":
+        page["layoutConfig"] = {"direction": "TB", "maxDepth": 4}
+        non_root = [n for n in nodes if n.get("tier") != "root"]
+        decision_ids = {str(n.get("id") or "") for n in non_root if n.get("tier") == "decision"}
+        if not decision_ids and non_root:
+            non_root[0]["tier"] = "decision"
+            if not non_root[0].get("conditionBadge"):
+                non_root[0]["conditionBadge"] = {"lines": ["核心判别条件"], "clozeable": True}
+            decision_ids.add(str(non_root[0].get("id") or ""))
+
+        # Upgrade synthetic brace_child edges originating from decision nodes into decision_* edges
+        out_counter: dict[str, int] = {}
+        for e in edges:
+            src = str(e.get("source") or "")
+            if src in decision_ids and e.get("kind") == "brace_child":
+                cnt = out_counter.get(src, 0)
+                out_counter[src] = cnt + 1
+                e["kind"] = "decision_yes" if cnt == 0 else ("decision_no" if cnt == 1 else "decision_branch")
+                if not e.get("conditionLabel"):
+                    e["conditionLabel"] = "满足" if cnt == 0 else ("不满足" if cnt == 1 else f"分支 {cnt + 1}")
+
+        has_decision_edge = any(
+            e.get("kind") in {"decision_yes", "decision_no", "decision_branch"} for e in edges
+        )
+        if not has_decision_edge and decision_ids and len(non_root) >= 2:
+            d_id = next(iter(decision_ids))
+            targets = [n for n in non_root if str(n.get("id") or "") != d_id]
+            for t_idx, tgt in enumerate(targets[:4]):
+                kind = "decision_yes" if t_idx == 0 else ("decision_no" if t_idx == 1 else "decision_branch")
+                lbl = "满足条件" if t_idx == 0 else ("不满足" if t_idx == 1 else f"分支 {t_idx + 1}")
+                edges.append(
+                    {
+                        "id": f"e_dec_{d_id[:8]}_{t_idx}"[:64],
+                        "source": d_id,
+                        "target": str(tgt["id"]),
+                        "kind": kind,
+                        "conditionLabel": lbl,
+                    }
+                )
+    elif arch == "pathway_web":
+        existing_lc = page.get("layoutConfig") if isinstance(page.get("layoutConfig"), dict) else {}
+        page_algo = str(existing_lc.get("elkAlgorithm") or "layered").strip()
+        if page_algo not in {"layered", "stress"}:
+            page_algo = "layered"
+        page["layoutConfig"] = {
+            "direction": "LR",
+            "elkAlgorithm": page_algo,
+        }
+        species_nodes = [n for n in nodes if n.get("tier") != "root"]
+        for n in species_nodes:
+            if n.get("tier") in {"concept", "pillar"}:
+                n["tier"] = "species"
+        species_ids = {str(n.get("id") or "") for n in species_nodes}
+        for e in edges:
+            if (
+                e.get("kind") == "brace_child"
+                and str(e.get("source") or "") in species_ids
+                and str(e.get("target") or "") in species_ids
+            ):
+                e["kind"] = "transforms"
+        if not any(e.get("kind") in {"transforms", "cross_link"} for e in edges) and len(species_nodes) >= 2:
+            for idx in range(len(species_nodes) - 1):
+                edges.append(
+                    {
+                        "id": f"e_pw_{idx}"[:64],
+                        "source": str(species_nodes[idx]["id"]),
+                        "target": str(species_nodes[idx + 1]["id"]),
+                        "kind": "transforms",
+                        "conditionLabel": "反应转化",
+                    }
+                )
+    elif arch == "chrono_causal_lane":
+        existing_lc = page.get("layoutConfig") if isinstance(page.get("layoutConfig"), dict) else {}
+        raw_lanes = existing_lc.get("lanes") if isinstance(existing_lc.get("lanes"), list) else []
+        clean_lanes: list[dict[str, Any]] = []
+        seen_lane_ids: set[str] = set()
+        for idx, ln in enumerate(raw_lanes[:6]):
+            if not isinstance(ln, Mapping):
+                continue
+            lid = str(ln.get("laneId") or f"lane_{idx + 1}").strip()[:32]
+            lbl = str(ln.get("label") or f"演进阶段 {idx + 1}").strip()[:64]
+            if not lid or not lbl or lid in seen_lane_ids:
+                continue
+            seen_lane_ids.add(lid)
+            lane_obj: dict[str, Any] = {"laneId": lid, "label": lbl}
+            if ln.get("timeMarker"):
+                lane_obj["timeMarker"] = str(ln["timeMarker"]).strip()[:48]
+            clean_lanes.append(lane_obj)
+
+        non_root = [n for n in nodes if n.get("tier") != "root"]
+        if not clean_lanes:
+            # Synthesize lanes from explicit node laneIds or L1 pillars (max 6)
+            for n in non_root:
+                nlid = str(n.get("laneId") or "").strip()[:32]
+                if nlid and nlid not in seen_lane_ids and len(clean_lanes) < 6:
+                    seen_lane_ids.add(nlid)
+                    clean_lanes.append({"laneId": nlid, "label": nlid})
+        if not clean_lanes:
+            pillars = [n for n in non_root if n.get("tier") == "pillar"]
+            p_span = page.get("pageSpan") or [1, stage0.unit_count]
+            if pillars:
+                for idx, p in enumerate(pillars[:4]):
+                    lid = f"lane_{idx + 1}"
+                    seen_lane_ids.add(lid)
+                    clean_lanes.append(
+                        {
+                            "laneId": lid,
+                            "label": str(p.get("title") or f"脉络 {idx + 1}")[:64],
+                            "timeMarker": f"阶段 {idx + 1}",
+                        }
+                    )
+                    p["laneId"] = lid
+            else:
+                clean_lanes.append(
+                    {
+                        "laneId": "lane_1",
+                        "label": str(page.get("title") or "演进主线")[:64],
+                        "timeMarker": f"p.{p_span[0]}-{p_span[1]}"[:48],
+                    }
+                )
+
+        valid_lids = {ln["laneId"] for ln in clean_lanes}
+        default_lid = clean_lanes[0]["laneId"]
+        by_id = {str(n.get("id") or ""): n for n in nodes if n.get("id")}
+        for n in non_root:
+            if n.get("tier") in {"concept", "pillar"}:
+                n["tier"] = "milestone"
+            nlid = str(n.get("laneId") or "").strip()[:32]
+            if nlid not in valid_lids:
+                parent = by_id.get(str(n.get("parentId") or ""))
+                parent_lid = str(parent.get("laneId") or "").strip()[:32] if parent else ""
+                n["laneId"] = parent_lid if parent_lid in valid_lids else default_lid
+
+        page["layoutConfig"] = {
+            "direction": "LR",
+            "lanes": clean_lanes,
+        }
+        milestone_ids = {str(n.get("id") or "") for n in non_root}
+        for e in edges:
+            if (
+                e.get("kind") == "brace_child"
+                and str(e.get("source") or "") in milestone_ids
+                and str(e.get("target") or "") in milestone_ids
+            ):
+                e["kind"] = "causal_next"
+        if not any(e.get("kind") == "causal_next" for e in edges):
+            # Chain milestones sequentially within each lane
+            by_lane: dict[str, list[dict[str, Any]]] = {}
+            for n in non_root:
+                by_lane.setdefault(str(n.get("laneId") or default_lid), []).append(n)
+            for lid, ln_nodes in by_lane.items():
+                ln_nodes.sort(key=lambda x: int(x.get("orderIndex") or 0))
+                for idx in range(len(ln_nodes) - 1):
+                    edges.append(
+                        {
+                            "id": f"e_cau_{lid[:8]}_{idx}"[:64],
+                            "source": str(ln_nodes[idx]["id"]),
+                            "target": str(ln_nodes[idx + 1]["id"]),
+                            "kind": "causal_next",
+                            "conditionLabel": "因果推进",
+                        }
+                    )
     else:
         page.setdefault(
             "layoutConfig",
@@ -2163,14 +2530,18 @@ async def extract_knowledge_sheet_deck(
                 pillar_n, child_ns, b_edges = completed_results[b_idx]
                 page_nodes.append(pillar_n)
                 page_nodes.extend(child_ns)
-                page_edges.append(
-                    {
-                        "id": f"e_root_{pillar_n['id']}"[:64],
-                        "source": root_id,
-                        "target": pillar_n["id"],
-                        "kind": "brace_child",
-                    }
-                )
+                if not any(
+                    str(e.get("source") or "") == root_id and str(e.get("target") or "") == pillar_n["id"]
+                    for e in b_edges
+                ):
+                    page_edges.append(
+                        {
+                            "id": f"e_root_{pillar_n['id']}"[:64],
+                            "source": root_id,
+                            "target": pillar_n["id"],
+                            "kind": "brace_child",
+                        }
+                    )
                 page_edges.extend(b_edges)
 
             page_dict: dict[str, Any] = {
@@ -2240,6 +2611,20 @@ async def extract_knowledge_sheet_deck(
         "userOverrides": {"version": 1, "nodes": {}, "detachedOverrides": []},
     }
 
+    # Multi-source authority fusion BEFORE Gates 1-4 so injected formulas/anchors/examples are verified
+    from deeptutor.reading.sheet_multisource import fuse_multisource_deck
+    from deeptutor.reading.sheet_sympy_check import check_deck_sympy
+
+    await asyncio.to_thread(
+        fuse_multisource_deck,
+        store,
+        mid,
+        deck,
+        db_path=db_path,
+        extra_sources=stage0.extra_sources,
+        language=stage0.language,
+    )
+
     # Gate 1: KaTeX syntax & micro-fix
     katex_summary = await asyncio.to_thread(apply_gate1_katex, deck, use_node_katex=use_node_katex)
 
@@ -2281,6 +2666,7 @@ async def extract_knowledge_sheet_deck(
         "sympyCheckedCount": 0,
         "sympyFlaggedIds": [],
     }
+    sympy_summary = await asyncio.to_thread(check_deck_sympy, deck)
     deck = strip_fsrs_metrics(deck)
     validate_deck_schema(deck)
 
@@ -2293,7 +2679,7 @@ async def extract_knowledge_sheet_deck(
         "katex_fixed_count": katex_summary["katexAutoFixed"],
         "katex_failed_ids": katex_summary["katexFailedIds"],
         "downgraded_anchors": prov_summary["downgradedToSynthesisCount"],
-        "sympy_verified_count": 0,
+        "sympy_verified_count": int(sympy_summary.get("sympyCheckedCount") or 0),
         "whitespace_ratio": whitespace_avg,
     }
     if not partial_aborted:

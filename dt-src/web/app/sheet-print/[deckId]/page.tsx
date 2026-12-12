@@ -221,6 +221,12 @@ function SheetPrintContent() {
         if (cancelled) return;
       }
 
+      // Allow SVG pathway/decision/lane layouts one paint frame to settle after images
+      await new Promise<void>((resolve) =>
+        window.requestAnimationFrame(() => resolve()),
+      );
+      if (cancelled) return;
+
       const nextZooms: Record<string, number> = {};
       let hasLowZoom = false;
 

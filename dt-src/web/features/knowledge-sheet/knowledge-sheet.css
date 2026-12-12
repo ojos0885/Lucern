@@ -1924,3 +1924,794 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Wave 3: Atlas Overview Bar, Cross-Page Jump & Jump Highlight */
+.ks-atlas-bar {
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--secondary) 75%, var(--background));
+  overflow-x: auto;
+}
+
+.ks-atlas-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-width: max-content;
+}
+
+.ks-atlas-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground-secondary);
+  font-family: var(--dt-font-ui);
+  font-size: 11.8px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color var(--dt-duration-micro) ease,
+    background-color var(--dt-duration-micro) ease,
+    color var(--dt-duration-micro) ease;
+}
+
+.ks-atlas-tab:hover {
+  border-color: var(--primary);
+  color: var(--foreground);
+}
+
+.ks-atlas-tab.is-overview {
+  border-color: color-mix(in srgb, var(--info) 45%, var(--border));
+  background: var(--info-surface);
+  color: var(--info);
+}
+
+.ks-atlas-tab.is-active {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+
+.ks-atlas-overview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--info);
+  color: var(--primary-foreground);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.ks-atlas-tab-num {
+  font-family: var(--dt-font-mono);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.ks-atlas-tab-span {
+  font-family: var(--dt-font-mono);
+  font-size: 10.5px;
+  color: var(--muted-foreground);
+}
+
+.ks-atlas-critical-pill {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--dt-state-decaying-wash);
+  color: var(--dt-state-decaying);
+  border: 1px solid color-mix(in srgb, var(--dt-state-decaying) 32%, transparent);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ks-atlas-overview-pillar-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ks-atlas-jump-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ks-atlas-jump-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-family: var(--dt-font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--dt-duration-micro) ease,
+    color var(--dt-duration-micro) ease;
+}
+
+.ks-atlas-jump-btn:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.ks-sheet-stage.is-atlas-highlighted {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent), var(--ks-sheet-shadow);
+}
+
+/* Wave 3: Multi-Source Panel & Authority / Exam / SymPy Badges */
+.ks-pill-btn.is-active {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.ks-multisource-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ks-source-roles-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  font-size: 11px;
+}
+
+.ks-source-roles-label {
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.ks-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  color: var(--foreground-secondary);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.ks-role-pill.is-textbook {
+  border-color: color-mix(in srgb, var(--primary) 38%, transparent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.ks-role-pill.is-slides {
+  border-color: color-mix(in srgb, var(--info) 38%, transparent);
+  background: var(--info-surface);
+  color: var(--info);
+}
+
+.ks-role-pill.is-mistakes {
+  border-color: color-mix(in srgb, var(--dt-state-decaying) 35%, transparent);
+  background: var(--dt-state-decaying-wash);
+  color: var(--dt-state-decaying);
+}
+
+.ks-role-pill.is-notes {
+  border-color: color-mix(in srgb, var(--dt-state-practicing) 35%, transparent);
+  background: var(--dt-state-practicing-wash);
+  color: var(--dt-state-practicing);
+}
+
+.ks-role-weight {
+  font-family: var(--dt-font-mono);
+  opacity: 0.78;
+}
+
+.ks-multisource-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  font-size: 12px;
+}
+
+.ks-multisource-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ks-multisource-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.ks-multisource-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ks-multisource-list-title {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+
+.ks-multisource-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+}
+
+.ks-multisource-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ks-multisource-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+}
+
+.ks-multisource-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.ks-node-meta-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.ks-exam-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--info) 30%, transparent);
+  background: var(--info-surface);
+  color: var(--info);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.ks-exam-tag.tag-pitfall,
+.ks-exam-tag.tag-critical_boundary {
+  border-color: color-mix(in srgb, var(--dt-state-decaying) 32%, transparent);
+  background: var(--dt-state-decaying-wash);
+  color: var(--dt-state-decaying);
+}
+
+.ks-sympy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.ks-sympy-badge.is-verified {
+  border: 1px solid color-mix(in srgb, var(--dt-state-verified) 34%, transparent);
+  background: var(--dt-state-verified-wash);
+  color: var(--dt-state-verified);
+}
+
+.ks-sympy-badge.is-flagged {
+  border: 1px solid color-mix(in srgb, var(--dt-state-decaying) 38%, transparent);
+  background: var(--dt-state-decaying-wash);
+  color: var(--dt-state-decaying);
+}
+
+.ks-micro-example-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Wave 3: Shared Edge Condition Capsules */
+.ks-edge-capsule {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ks-cond-border);
+  background: var(--ks-cond-bg);
+  color: var(--ks-cond-ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.ks-edge-capsule.tone-yes {
+  border-color: color-mix(in srgb, var(--dt-state-verified) 45%, transparent);
+  background: var(--dt-state-verified-wash);
+  color: var(--dt-state-verified);
+}
+
+.ks-edge-capsule.tone-no {
+  border-color: color-mix(in srgb, var(--dt-state-decaying) 45%, transparent);
+  background: var(--dt-state-decaying-wash);
+  color: var(--dt-state-decaying);
+}
+
+.ks-edge-capsule.tone-branch {
+  border-color: color-mix(in srgb, var(--info) 45%, transparent);
+  background: var(--info-surface);
+  color: var(--info);
+}
+
+.ks-edge-capsule-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Wave 3: Decision Router Archetype */
+.ks-archetype-decision {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ks-decision-root-banner,
+.ks-pathway-root-bar,
+.ks-chrono-root-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ks-hairline-strong);
+  background: var(--secondary);
+}
+
+.ks-decision-root-tag,
+.ks-pathway-root-badge,
+.ks-chrono-root-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 10.8px;
+  font-weight: 700;
+}
+
+.ks-decision-root-title,
+.ks-pathway-root-title,
+.ks-chrono-root-title {
+  font-family: var(--dt-font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ks-ink);
+}
+
+.ks-decision-root-thesis,
+.ks-pathway-root-thesis,
+.ks-chrono-root-thesis {
+  font-size: 11.5px;
+  color: var(--ks-ink-2);
+}
+
+.ks-decision-forest {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ks-decision-branch-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.ks-archetype-decision.is-lr .ks-decision-branch-item {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.ks-decision-card,
+.ks-decision-outcome-card {
+  width: 100%;
+  max-width: 560px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1.5px solid var(--ks-hairline-strong);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ks-decision-card {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--accent) 45%, var(--card));
+  clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0% calc(100% - 10px), 0% 10px);
+  padding: 10px 16px;
+}
+
+.ks-decision-card.is-cram-critical,
+.ks-decision-outcome-card.is-cram-critical,
+.ks-pathway-node.is-cram-critical,
+.ks-milestone-card.is-cram-critical {
+  border-color: var(--dt-state-decaying);
+  background: color-mix(in srgb, var(--dt-state-decaying-wash) 52%, var(--card));
+}
+
+.ks-decision-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.ks-decision-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ks-decision-diamond {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  flex-shrink: 0;
+}
+
+.ks-decision-title {
+  font-family: var(--dt-font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ks-ink);
+}
+
+.ks-decision-head-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.ks-decision-children {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  width: 100%;
+  align-items: start;
+}
+
+.ks-archetype-decision.is-lr .ks-decision-children {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  gap: 10px;
+}
+
+.ks-decision-child-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ks-decision-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.ks-decision-stem {
+  width: 1.5px;
+  height: 10px;
+  background: var(--ks-hairline-strong);
+}
+
+/* Wave 3: Pathway Web Archetype (Pure-TS Sugiyama) */
+.ks-archetype-pathway {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ks-pathway-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.ks-pathway-canvas {
+  position: relative;
+  margin-inline: auto;
+}
+
+.ks-pathway-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ks-pathway-edge-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: auto;
+}
+
+.ks-pathway-node {
+  position: absolute;
+  z-index: 2;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1.5px solid var(--ks-hairline-strong);
+  background: var(--card);
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.ks-pathway-node-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ks-pathway-node-title {
+  font-family: var(--dt-font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ks-ink);
+  line-height: 1.3;
+}
+
+.ks-pathway-node-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.ks-pathway-node-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Wave 3: Chrono Causal Lane Archetype */
+.ks-archetype-chrono {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ks-lanes-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ks-lanes-container.is-tb {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+}
+
+.ks-lane-column {
+  border: 1px solid var(--ks-hairline-strong);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--secondary) 35%, var(--card));
+  overflow: hidden;
+}
+
+.ks-lane-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: var(--secondary);
+  border-bottom: 1px solid var(--ks-hairline-strong);
+}
+
+.ks-lane-label {
+  font-family: var(--dt-font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ks-ink);
+}
+
+.ks-lane-time-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--ks-ink-2);
+  font-family: var(--dt-font-mono);
+  font-size: 10.8px;
+  font-weight: 600;
+}
+
+.ks-lane-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.ks-lanes-container.is-tb .ks-lane-track {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.ks-milestone-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ks-lanes-container.is-tb .ks-milestone-step {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ks-milestone-card {
+  min-width: 220px;
+  max-width: 310px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.25px solid var(--ks-hairline-strong);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ks-lanes-container.is-tb .ks-milestone-card {
+  max-width: none;
+}
+
+.ks-milestone-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ks-milestone-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--dt-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ks-milestone-title {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--dt-font-serif);
+  font-size: 12.8px;
+  font-weight: 700;
+  color: var(--ks-ink);
+}
+
+.ks-milestone-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ks-causal-connector {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--ks-svg-stroke);
+}
+
+.ks-causal-arrow {
+  flex-shrink: 0;
+}
+
+.ks-cross-lane-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--ks-hairline);
+}
+
+.ks-cross-lane-badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.8px;
+  color: var(--info);
+}

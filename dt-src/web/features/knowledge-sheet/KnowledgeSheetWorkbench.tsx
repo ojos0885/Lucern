@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   Eye,
   History,
+  Image as ImageIcon,
+  Layers,
   Loader2,
   Maximize2,
   Minimize2,
@@ -25,8 +27,11 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { InfographicExportModal } from "@/components/learning/InfographicExportModal";
+import { listMaterials, type MaterialInfo } from "@/lib/reading-api";
 import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 import { Tooltip } from "@/shared/ui/Tooltip";
+import { AtlasOverviewBar } from "./AtlasOverviewBar";
 import { BranchExpandPopover } from "./BranchExpandPopover";
 import { CramLensBar } from "./CramLensBar";
 import { KnowledgeSheetPageRenderer } from "./KnowledgeSheetPageRenderer";
@@ -42,7 +47,9 @@ import {
 } from "./transport/knowledge-sheet-client";
 import { useSheetOverrides } from "./useSheetOverrides";
 import type {
+  ArchetypeId,
   ClozeMode,
+  ExtraSheetSource,
   FigureCropRef,
   KnowledgeSheetDeck,
   KnowledgeSheetHeatmapSummary,
@@ -51,6 +58,7 @@ import type {
   SaveSheetOutcomeResponse,
   SheetBudgetWarning,
   SheetNode,
+  SourceRole,
   StageSheetCardItem,
   StageSheetCardsResponse,
   ZoomLevel,
@@ -232,6 +240,136 @@ function buildCriticalCardItems(deck: KnowledgeSheetDeck): StageSheetCardItem[] 
   return items;
 }
 
+const ARCHETYPE_OPTIONS: Array<"auto" | ArchetypeId> = [
+  "auto",
+  "brace_taxonomy",
+  "axiom_derivation",
+  "contrast_matrix",
+  "decision_router",
+  "pathway_web",
+  "chrono_causal_lane",
+];
+
+const SOURCE_ROLE_WEIGHTS: Record<SourceRole, string> = {
+  textbook: "1.0",
+  slides: "0.8",
+  mistakes: "0.75",
+  notes: "0.6",
+};
+
+function wrapInlineLatex(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("$") || trimmed.startsWith("\\(") || trimmed.startsWith("\\[")) {
+    return trimmed;
+  }
+  return `$${trimmed}$`;
+}
+
+function buildInfographicPrefill(
+  deck: KnowledgeSheetDeck,
+  activePage: KnowledgeSheetPage | null,
+  heatmap: KnowledgeSheetHeatmapSummary | null,
+): {
+  defaultTitle: string;
+  defaultSubjectId: string;
+  defaultFormulas: string[];
+  defaultTraps: string[];
+  defaultMasteryPct: number | null;
+} {
+  const isOverview =
+    activePage &&
+    (activePage.pageId === deck.atlasOverviewPageId ||
+      activePage.pageId === "pg_atlas_overview" ||
+      (Boolean(deck.atlasOverviewPageId) && activePage.pageOrder === 0));
+  const scanPages =
+    !activePage || isOverview ? deck.pages : [activePage, ...deck.pages.filter((p) => p.pageId !== activePage.pageId)];
+
+  const coreFormulas: string[] = [];
+  const secondaryFormulas: string[] = [];
+  const seenFormulas = new Set<string>();
+
+  const targetFormulaPages = !activePage || isOverview ? deck.pages : [activePage];
+  for (const p of targetFormulaPages) {
+    for (const n of p.nodes) {
+      for (const f of n.formulas ?? []) {
+        const formatted = wrapInlineLatex(f.latex);
+        if (!formatted || seenFormulas.has(formatted)) continue;
+        seenFormulas.add(formatted);
+        if (f.isCoreLaw) coreFormulas.push(formatted);
+        else secondaryFormulas.push(formatted);
+      }
+    }
+  }
+  const defaultFormulas = [...coreFormulas, ...secondaryFormulas].slice(0, 4);
+
+  const traps: string[] = [];
+  const seenTraps = new Set<string>();
+  const addTrap = (txt?: string | null) => {
+    const clean = (txt ?? "").trim();
+    if (!clean || seenTraps.has(clean)) return;
+    seenTraps.add(clean);
+    traps.push(clean);
+  };
+
+  for (const p of targetFormulaPages) {
+    for (const n of p.nodes) {
+      if (n.redline?.text) addTrap(n.redline.text);
+      if (traps.length >= 4) break;
+    }
+    if (traps.length < 4 && p.contrastMatrix?.groups) {
+      for (const grp of p.contrastMatrix.groups) {
+        const redCols = grp.columns.filter((c) => c.isRedlineColumn);
+        for (const row of grp.rows) {
+          for (const col of redCols) {
+            addTrap(row.cells[col.key]);
+            if (traps.length >= 4) break;
+          }
+          if (traps.length >= 4) break;
+        }
+        if (traps.length >= 4) break;
+      }
+    }
+    if (traps.length < 4 && p.footerModule?.kind === "cram_redlines") {
+      for (const item of p.footerModule.items) {
+        addTrap(item.text);
+        if (traps.length >= 4) break;
+      }
+    }
+    if (traps.length >= 4) break;
+  }
+
+  // Fallback across all deck pages ONLY when active page is overview and had 0 traps
+  if (traps.length === 0 && isOverview) {
+    for (const p of scanPages) {
+      for (const n of p.nodes) {
+        if (n.redline?.text) addTrap(n.redline.text);
+        if (traps.length >= 4) break;
+      }
+      if (traps.length >= 4) break;
+    }
+  }
+
+  let defaultMasteryPct: number | null = null;
+  if (heatmap) {
+    const denom =
+      (heatmap.mastered_nodes ?? 0) +
+      (heatmap.warning_nodes ?? 0) +
+      (heatmap.critical_nodes ?? 0);
+    if (denom > 0) {
+      defaultMasteryPct = Math.round(((heatmap.mastered_nodes ?? 0) / denom) * 100);
+    }
+  }
+
+  return {
+    defaultTitle: activePage?.title || deck.title,
+    defaultSubjectId: deck.subjectId,
+    defaultFormulas,
+    defaultTraps: traps.slice(0, 4),
+    defaultMasteryPct,
+  };
+}
+
 export default function KnowledgeSheetWorkbench({
   materialId,
   materialTitle,
@@ -271,6 +409,16 @@ export default function KnowledgeSheetWorkbench({
   const [expandTarget, setExpandTarget] = useState<{ pageId: string; node: SheetNode } | null>(null);
   const [lastBudgetWarning, setLastBudgetWarning] = useState<SheetBudgetWarning | null>(null);
   const [restoreTargetByOrigId, setRestoreTargetByOrigId] = useState<Record<string, string>>({});
+
+  // Wave 3 states: Atlas jump highlight, Multi-source drawer, Archetype picker, Infographic modal
+  const [atlasHighlightedPageId, setAtlasHighlightedPageId] = useState<string | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+  const [multiSourceOpen, setMultiSourceOpen] = useState(false);
+  const [availableMaterials, setAvailableMaterials] = useState<MaterialInfo[]>([]);
+  const [materialsLoading, setMaterialsLoading] = useState(false);
+  const [selectedExtraSources, setSelectedExtraSources] = useState<Record<string, SourceRole>>({});
+  const [preferredArchetype, setPreferredArchetype] = useState<"auto" | ArchetypeId>("auto");
+  const [infographicOpen, setInfographicOpen] = useState(false);
 
   const overrides = useSheetOverrides({
     materialId,
@@ -396,8 +544,29 @@ export default function KnowledgeSheetWorkbench({
   useEffect(() => {
     return () => {
       streamAbortRef.current?.abort();
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
     };
   }, []);
+
+  const handleToggleMultiSourceDrawer = useCallback(async () => {
+    const nextOpen = !multiSourceOpen;
+    setMultiSourceOpen(nextOpen);
+    if (nextOpen && availableMaterials.length === 0 && !materialsLoading) {
+      setMaterialsLoading(true);
+      try {
+        const list = await listMaterials();
+        setAvailableMaterials(
+          (list ?? []).filter((m) => m.material_id !== materialId),
+        );
+      } catch {
+        // Keep drawer usable for archetype selection even if materials list fails
+      } finally {
+        setMaterialsLoading(false);
+      }
+    }
+  }, [multiSourceOpen, availableMaterials.length, materialsLoading, materialId]);
 
   const handleGenerateStream = useCallback(
     async (forceRebuild = false) => {
@@ -414,6 +583,13 @@ export default function KnowledgeSheetWorkbench({
       const wsId = activeWorkspaceId();
       let latestDeckId = deck?.deckId ?? "";
 
+      const extraSourcesPayload: ExtraSheetSource[] = Object.entries(selectedExtraSources).map(
+        ([mid, role]) => ({
+          material_id: mid,
+          role,
+        }),
+      );
+
       try {
         await streamKnowledgeSheet(
           materialId,
@@ -423,7 +599,8 @@ export default function KnowledgeSheetWorkbench({
             force_rebuild: forceRebuild,
             rebuild_deck_id: forceRebuild && deck?.deckId ? deck.deckId : null,
             aspect_target: "a4_landscape",
-            preferred_archetype: "auto",
+            preferred_archetype: preferredArchetype,
+            extra_sources: extraSourcesPayload.length > 0 ? extraSourcesPayload : undefined,
             enable_figures: true,
           },
           {
@@ -565,6 +742,8 @@ export default function KnowledgeSheetWorkbench({
       lang,
       examDate,
       onDeckLoaded,
+      preferredArchetype,
+      selectedExtraSources,
       syncFromServer,
       updateStreamedBase,
     ],
@@ -728,6 +907,26 @@ export default function KnowledgeSheetWorkbench({
   const safePageIndex =
     pages.length > 0 ? Math.min(activePageIndex, pages.length - 1) : 0;
   const activePage = pages[safePageIndex] ?? null;
+  const knownPageIds = useMemo(() => new Set(pages.map((p) => p.pageId)), [pages]);
+
+  const handleJumpToPage = useCallback(
+    (targetPageId: string) => {
+      const idx = pages.findIndex((p) => p.pageId === targetPageId);
+      if (idx < 0) return;
+      setActivePageIndex(idx);
+      setAtlasHighlightedPageId(targetPageId);
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+      highlightTimerRef.current = window.setTimeout(() => {
+        setAtlasHighlightedPageId(null);
+      }, 1500);
+      if (typeof stageWrapRef.current?.scrollTo === "function") {
+        stageWrapRef.current.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [pages],
+  );
 
   const nonRootNodes = useMemo(() => {
     const out: Array<{ id: string; title: string }> = [];
@@ -808,6 +1007,43 @@ export default function KnowledgeSheetWorkbench({
     [heatmapSummary, deck],
   );
 
+  const infographicPrefill = useMemo(
+    () => (deck ? buildInfographicPrefill(deck, activePage, effectiveHeatmap) : null),
+    [deck, activePage, effectiveHeatmap],
+  );
+
+  const archetypeOptionLabel = (arch: "auto" | ArchetypeId): string => {
+    switch (arch) {
+      case "auto":
+        return t("knowledgeSheet.archetypeAuto", { defaultValue: "智能识别原型" });
+      case "brace_taxonomy":
+        return t("knowledgeSheet.archetypeBrace", { defaultValue: "弹性大括号全景" });
+      case "axiom_derivation":
+        return t("knowledgeSheet.archetypeAxiom", { defaultValue: "双向推导体系" });
+      case "contrast_matrix":
+        return t("knowledgeSheet.archetypeMatrix", { defaultValue: "易混对照矩阵" });
+      case "decision_router":
+        return t("knowledgeSheet.archetypeDecision", { defaultValue: "审题决策路由" });
+      case "pathway_web":
+        return t("knowledgeSheet.archetypePathway", { defaultValue: "转化路径网" });
+      case "chrono_causal_lane":
+        return t("knowledgeSheet.archetypeChrono", { defaultValue: "时空因果泳道" });
+    }
+  };
+
+  const roleOptionLabel = (role: SourceRole): string => {
+    switch (role) {
+      case "textbook":
+        return t("knowledgeSheet.sourceRoleTextbook", { defaultValue: "教材" });
+      case "slides":
+        return t("knowledgeSheet.sourceRoleSlides", { defaultValue: "课件 PPT" });
+      case "mistakes":
+        return t("knowledgeSheet.sourceRoleMistakes", { defaultValue: "错题" });
+      case "notes":
+        return t("knowledgeSheet.sourceRoleNotes", { defaultValue: "笔记" });
+    }
+  };
+
   return (
     <div className="ks-workbench" data-testid="knowledge-sheet-workbench">
       <div
@@ -818,29 +1054,6 @@ export default function KnowledgeSheetWorkbench({
         })}
       >
         <div className="ks-controls">
-          {pages.length > 1 ? (
-            <div
-              className="ks-seg-group"
-              role="group"
-              aria-label={t("knowledgeSheet.pageSwitchAria", {
-                defaultValue: "切换挂图分页",
-              })}
-            >
-              {pages.map((p, idx) => (
-                <button
-                  key={p.pageId}
-                  type="button"
-                  data-testid={`ks-page-tab-${p.pageId}`}
-                  className="ks-seg-btn"
-                  aria-pressed={idx === safePageIndex}
-                  onClick={() => setActivePageIndex(idx)}
-                >
-                  {`${idx + 1}. ${p.title}`}
-                </button>
-              ))}
-            </div>
-          ) : null}
-
           <div
             className="ks-seg-group"
             role="group"
@@ -981,6 +1194,26 @@ export default function KnowledgeSheetWorkbench({
           {materialId ? (
             <button
               type="button"
+              data-testid="ks-multisource-toggle-btn"
+              className={`ks-pill-btn ${multiSourceOpen ? "is-active" : ""}`}
+              aria-expanded={multiSourceOpen}
+              onClick={() => void handleToggleMultiSourceDrawer()}
+            >
+              <Layers size={13} aria-hidden="true" />
+              <span>
+                {t("knowledgeSheet.multiSourceBtn", { defaultValue: "多源融合" })}
+              </span>
+              {Object.keys(selectedExtraSources).length > 0 ? (
+                <span className="ks-multisource-count">
+                  {Object.keys(selectedExtraSources).length}
+                </span>
+              ) : null}
+            </button>
+          ) : null}
+
+          {materialId ? (
+            <button
+              type="button"
               data-testid="ks-generate-btn"
               className="ks-pill-btn"
               disabled={streaming}
@@ -1009,6 +1242,22 @@ export default function KnowledgeSheetWorkbench({
                     : deck
                       ? t("knowledgeSheet.rebuildBtn", { defaultValue: "重新生成" })
                       : t("knowledgeSheet.generateBtn", { defaultValue: "生成全景知识挂图" })}
+              </span>
+            </button>
+          ) : null}
+
+          {deck ? (
+            <button
+              type="button"
+              data-testid="ks-export-infographic-btn"
+              className="ks-pill-btn"
+              onClick={() => setInfographicOpen(true)}
+            >
+              <ImageIcon size={13} aria-hidden="true" />
+              <span>
+                {t("knowledgeSheet.exportInfographicBtn", {
+                  defaultValue: "导出信息图海报",
+                })}
               </span>
             </button>
           ) : null}
@@ -1062,6 +1311,154 @@ export default function KnowledgeSheetWorkbench({
           ) : null}
         </div>
       </div>
+
+      {deck ? (
+        <AtlasOverviewBar
+          deck={deck}
+          activePageIndex={safePageIndex}
+          onSelectPage={setActivePageIndex}
+        />
+      ) : null}
+
+      {deck && deck.sources.length > 0 ? (
+        <div
+          className="ks-source-roles-strip"
+          data-testid="ks-source-role-badges"
+        >
+          <span className="ks-source-roles-label">
+            {t("knowledgeSheet.sourceRolesLabel", { defaultValue: "权威来源：" })}
+          </span>
+          {deck.sources.map((src, sIdx) => (
+            <span
+              key={`${src.materialId}-${src.role}-${sIdx}`}
+              className={`ks-role-pill is-${src.role}`}
+              data-source-role={src.role}
+            >
+              <span>{roleOptionLabel(src.role)}</span>
+              <span>{src.title || src.materialId}</span>
+              <span className="ks-role-weight">
+                {typeof src.authorityWeight === "number"
+                  ? src.authorityWeight.toFixed(2).replace(/\.00$/, ".0")
+                  : SOURCE_ROLE_WEIGHTS[src.role]}
+              </span>
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      {multiSourceOpen ? (
+        <section
+          className="ks-multisource-panel"
+          data-testid="ks-multisource-panel"
+          aria-label={t("knowledgeSheet.multiSourcePanelAria", {
+            defaultValue: "多源权威融合与认知原型配置",
+          })}
+        >
+          <div className="ks-multisource-row">
+            <label className="ks-multisource-field">
+              <span>
+                {t("knowledgeSheet.preferredArchetypeLabel", {
+                  defaultValue: "认知原型：",
+                })}
+              </span>
+              <select
+                data-testid="ks-archetype-select"
+                className="ks-select"
+                value={preferredArchetype}
+                onChange={(e) =>
+                  setPreferredArchetype(e.target.value as "auto" | ArchetypeId)
+                }
+              >
+                {ARCHETYPE_OPTIONS.map((arch) => (
+                  <option key={arch} value={arch}>
+                    {archetypeOptionLabel(arch)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="ks-multisource-list">
+            <div className="ks-multisource-list-title">
+              {t("knowledgeSheet.extraSourcesHeading", {
+                defaultValue: "勾选工作区辅助资料（按权威权重融合：教材 1.0 > 课件 0.8 > 错题 0.75 > 笔记 0.6）",
+              })}
+            </div>
+            {materialsLoading ? (
+              <div className="ks-multisource-empty">
+                <Loader2
+                  size={13}
+                  className="animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+                <span>
+                  {t("knowledgeSheet.loadingMaterials", {
+                    defaultValue: "正在加载工作区资料…",
+                  })}
+                </span>
+              </div>
+            ) : availableMaterials.length === 0 ? (
+              <div className="ks-multisource-empty">
+                {t("knowledgeSheet.noExtraMaterials", {
+                  defaultValue: "当前工作区暂无其他可选资料",
+                })}
+              </div>
+            ) : (
+              <div className="ks-multisource-items">
+                {availableMaterials.map((mat) => {
+                  const activeRole = selectedExtraSources[mat.material_id];
+                  const checked = Boolean(activeRole);
+                  return (
+                    <div
+                      key={mat.material_id}
+                      className="ks-multisource-item"
+                      data-testid={`ks-extra-source-${mat.material_id}`}
+                    >
+                      <label className="ks-multisource-check">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            const isOn = e.target.checked;
+                            setSelectedExtraSources((prev) => {
+                              const next = { ...prev };
+                              if (isOn) next[mat.material_id] = "slides";
+                              else delete next[mat.material_id];
+                              return next;
+                            });
+                          }}
+                        />
+                        <span>{mat.title || mat.filename || mat.material_id}</span>
+                      </label>
+                      {checked ? (
+                        <select
+                          className="ks-select"
+                          aria-label={t("knowledgeSheet.sourceRoleSelectAria", {
+                            defaultValue: "选择来源角色",
+                          })}
+                          value={activeRole}
+                          onChange={(e) => {
+                            const role = e.target.value as SourceRole;
+                            setSelectedExtraSources((prev) => ({
+                              ...prev,
+                              [mat.material_id]: role,
+                            }));
+                          }}
+                        >
+                          <option value="slides">{roleOptionLabel("slides")}</option>
+                          <option value="notes">{roleOptionLabel("notes")}</option>
+                          <option value="mistakes">{roleOptionLabel("mistakes")}</option>
+                          <option value="textbook">{roleOptionLabel("textbook")}</option>
+                        </select>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      ) : null}
 
       {deck ? (
         <CramLensBar
@@ -1236,9 +1633,14 @@ export default function KnowledgeSheetWorkbench({
           </div>
         ) : activePage && deck ? (
           <section
-            className="ks-sheet-stage"
+            className={`ks-sheet-stage ${
+              atlasHighlightedPageId === activePage.pageId ? "is-atlas-highlighted" : ""
+            }`}
             data-zoom={zoomLevel}
             data-active-page={activePage.pageId}
+            data-atlas-highlighted={
+              atlasHighlightedPageId === activePage.pageId ? "true" : undefined
+            }
             data-cram-active={cramActive ? "true" : undefined}
           >
             <KnowledgeSheetPageRenderer
@@ -1251,6 +1653,8 @@ export default function KnowledgeSheetWorkbench({
               revealedClozeIds={revealedClozeIds}
               onToggleCloze={handleToggleCloze}
               onJumpToLocator={onJumpToLocator}
+              onJumpToPage={handleJumpToPage}
+              knownPageIds={knownPageIds}
               materialId={materialId}
               cramActive={cramActive}
               expandedMasteredIds={expandedMasteredIds}
@@ -1341,6 +1745,19 @@ export default function KnowledgeSheetWorkbench({
             setLastBudgetWarning(null);
             setExpandTarget(null);
           }}
+        />
+      ) : null}
+
+      {deck && infographicOpen && infographicPrefill ? (
+        <InfographicExportModal
+          open={infographicOpen}
+          onClose={() => setInfographicOpen(false)}
+          disableAutoHydrate
+          defaultTitle={infographicPrefill.defaultTitle}
+          defaultSubjectId={infographicPrefill.defaultSubjectId}
+          defaultFormulas={infographicPrefill.defaultFormulas}
+          defaultTraps={infographicPrefill.defaultTraps}
+          defaultMasteryPct={infographicPrefill.defaultMasteryPct}
         />
       ) : null}
     </div>

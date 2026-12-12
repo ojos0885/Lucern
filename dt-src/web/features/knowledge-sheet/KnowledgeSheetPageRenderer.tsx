@@ -1,11 +1,14 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { AxiomDerivationView } from "./AxiomDerivationView";
 import { BraceTaxonomyView } from "./BraceTaxonomyView";
+import { ChronoCausalLaneView } from "./ChronoCausalLaneView";
 import { ContrastMatrixView } from "./ContrastMatrixView";
+import { DecisionRouterView } from "./DecisionRouterView";
 import { useBraceSettlementCoordinator } from "./ElasticBrace";
+import { PathwayWebView } from "./PathwayWebView";
 import type { SheetInteractionContext } from "./sheet-shared";
 import type { ProtectedAiSuggestion } from "./useSheetOverrides";
 import type {
@@ -28,6 +31,8 @@ export interface KnowledgeSheetPageRendererProps {
   revealedClozeIds: ReadonlySet<string>;
   onToggleCloze: (id: string) => void;
   onJumpToLocator?: (locator: number) => void;
+  onJumpToPage?: (pageId: string) => void;
+  knownPageIds?: ReadonlySet<string>;
   getScale?: () => number;
   onSettled?: () => void;
   isPrintMode?: boolean;
@@ -55,6 +60,8 @@ export function KnowledgeSheetPageRenderer({
   revealedClozeIds,
   onToggleCloze,
   onJumpToLocator,
+  onJumpToPage,
+  knownPageIds,
   getScale,
   onSettled,
   isPrintMode = false,
@@ -88,6 +95,11 @@ export function KnowledgeSheetPageRenderer({
     { getScale, onSettled },
   );
 
+  const resolvedKnownPageIds = useMemo(
+    () => knownPageIds ?? new Set(deck.pages.map((p) => p.pageId)),
+    [knownPageIds, deck.pages],
+  );
+
   const ctx: SheetInteractionContext = {
     materialId: materialId || deck.sources?.[0]?.materialId,
     isPrintMode,
@@ -95,6 +107,8 @@ export function KnowledgeSheetPageRenderer({
     revealedClozeIds,
     onToggleCloze,
     onJumpToLocator,
+    onJumpToPage,
+    knownPageIds: resolvedKnownPageIds,
     userOverrides: deck.userOverrides,
     cramActive,
     expandedMasteredIds,
@@ -114,7 +128,13 @@ export function KnowledgeSheetPageRenderer({
       ? t("knowledgeSheet.archetypeAxiom", { defaultValue: "双向推导体系" })
       : page.primaryArchetype === "contrast_matrix"
         ? t("knowledgeSheet.archetypeMatrix", { defaultValue: "易混对照矩阵" })
-        : t("knowledgeSheet.archetypeBrace", { defaultValue: "弹性大括号全景" });
+        : page.primaryArchetype === "decision_router"
+          ? t("knowledgeSheet.archetypeDecision", { defaultValue: "审题决策路由" })
+          : page.primaryArchetype === "pathway_web"
+            ? t("knowledgeSheet.archetypePathway", { defaultValue: "转化路径网" })
+            : page.primaryArchetype === "chrono_causal_lane"
+              ? t("knowledgeSheet.archetypeChrono", { defaultValue: "时空因果泳道" })
+              : t("knowledgeSheet.archetypeBrace", { defaultValue: "弹性大括号全景" });
 
   return (
     <div
@@ -149,6 +169,12 @@ export function KnowledgeSheetPageRenderer({
         <AxiomDerivationView page={page} ctx={ctx} />
       ) : page.primaryArchetype === "contrast_matrix" ? (
         <ContrastMatrixView page={page} ctx={ctx} />
+      ) : page.primaryArchetype === "decision_router" ? (
+        <DecisionRouterView page={page} ctx={ctx} />
+      ) : page.primaryArchetype === "pathway_web" ? (
+        <PathwayWebView page={page} ctx={ctx} />
+      ) : page.primaryArchetype === "chrono_causal_lane" ? (
+        <ChronoCausalLaneView page={page} ctx={ctx} />
       ) : (
         <BraceTaxonomyView page={page} ctx={ctx} />
       )}

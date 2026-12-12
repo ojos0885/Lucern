@@ -31,6 +31,7 @@ export interface InfographicExportModalProps {
   defaultTraps?: string[];
   defaultMasteryPct?: number | null;
   pathId?: string;
+  disableAutoHydrate?: boolean;
 }
 
 export interface ReviewInfographicSpec {
@@ -235,6 +236,7 @@ export function InfographicExportModal({
   defaultTraps,
   defaultMasteryPct = null,
   pathId,
+  disableAutoHydrate = false,
 }: InfographicExportModalProps) {
   const { t, i18n } = useTranslation();
   const [subjectId, setSubjectId] = useState<SubjectCoverId>(() =>
@@ -257,26 +259,30 @@ export function InfographicExportModal({
     setCourseTitle(fallbackTitle);
 
     const initFormulas =
-      defaultFormulas && defaultFormulas.length > 0
+      disableAutoHydrate && defaultFormulas !== undefined
         ? defaultFormulas
-        : [
-            t("F_net = m · a (verify sign & orthogonal axes)"),
-            t("∫_a^b f'(x) dx = f(b) - f(a)"),
-            t("P(A|B) = P(A∩B) / P(B)"),
-          ];
+        : defaultFormulas && defaultFormulas.length > 0
+          ? defaultFormulas
+          : [
+              t("F_net = m · a (verify sign & orthogonal axes)"),
+              t("∫_a^b f'(x) dx = f(b) - f(a)"),
+              t("P(A|B) = P(A∩B) / P(B)"),
+            ];
     const initTraps =
-      defaultTraps && defaultTraps.length > 0
+      disableAutoHydrate && defaultTraps !== undefined
         ? defaultTraps
-        : [
-            t("Check boundary conditions & domain restrictions first"),
-            t("Do not drop constant C or reverse inequality sign"),
-          ];
+        : defaultTraps && defaultTraps.length > 0
+          ? defaultTraps
+          : [
+              t("Check boundary conditions & domain restrictions first"),
+              t("Do not drop constant C or reverse inequality sign"),
+            ];
 
     setFormulasText(initFormulas.join("\n"));
     setTrapsText(initTraps.join("\n"));
     setMasteryPct(defaultMasteryPct);
 
-    if (defaultFormulas?.length && defaultTraps?.length) return;
+    if (disableAutoHydrate || (defaultFormulas?.length && defaultTraps?.length)) return;
 
     let alive = true;
     setHydrating(true);
@@ -330,6 +336,7 @@ export function InfographicExportModal({
     defaultTraps,
     defaultMasteryPct,
     pathId,
+    disableAutoHydrate,
     i18n.language,
     t,
   ]);
@@ -360,14 +367,22 @@ export function InfographicExportModal({
       subjectLabel,
       courseTitle: courseTitle.trim() || t("Single-Page Unit Review"),
       formulasHeading: t("Core Formulas & Keypoints"),
-      formulas: formulas.length ? formulas : [t("F_net = m · a (verify sign & orthogonal axes)")],
+      formulas: formulas.length
+        ? formulas
+        : disableAutoHydrate
+          ? []
+          : [t("F_net = m · a (verify sign & orthogonal axes)")],
       trapsHeading: t("High-Frequency Traps"),
-      traps: traps.length ? traps : [t("Check boundary conditions & domain restrictions first")],
+      traps: traps.length
+        ? traps
+        : disableAutoHydrate
+          ? [t("knowledgeSheet.infographicNoTraps", { defaultValue: "暂无前提红线" })]
+          : [t("Check boundary conditions & domain restrictions first")],
       masteryLabel,
       masteryTone,
       footerNote: `${t("Warm-Paper Review Sheet")} · ${today}`,
     };
-  }, [subjectId, courseTitle, formulasText, trapsText, masteryPct, t]);
+  }, [subjectId, courseTitle, formulasText, trapsText, masteryPct, disableAutoHydrate, t]);
 
   const svgAsset = useMemo(() => buildReviewInfographicSvg(spec), [spec]);
   const previewMarkup = useMemo(
@@ -416,7 +431,7 @@ export function InfographicExportModal({
               <span>{t("Review Card Content")}</span>
             </span>
             {hydrating && (
-              <Loader2 size={13} className="animate-spin text-[var(--muted-foreground)]" aria-hidden="true" />
+              <Loader2 size={13} className="animate-spin motion-reduce:animate-none text-[var(--muted-foreground)]" aria-hidden="true" />
             )}
           </div>
 
@@ -498,7 +513,7 @@ export function InfographicExportModal({
               className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3.5 py-2 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {exportingPng ? (
-                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
               ) : exportedDone ? (
                 <Check size={14} aria-hidden="true" />
               ) : (

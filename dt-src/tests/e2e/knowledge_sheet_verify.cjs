@@ -18,6 +18,13 @@ const GOLDEN_FIXTURE = path.join(
   "knowledge_sheet",
   "golden_deck_v1.json",
 );
+const GOLDEN_FIXTURE_V3 = path.join(
+  DT_SRC_ROOT,
+  "tests",
+  "fixtures",
+  "knowledge_sheet",
+  "golden_deck_v3.json",
+);
 const VENV_PYTHON = path.join(DT_SRC_ROOT, ".venv", "Scripts", "python.exe");
 const PYTHON_BIN = fs.existsSync(VENV_PYTHON) ? VENV_PYTHON : "python";
 const { chromium } = require(
@@ -61,7 +68,7 @@ async function waitForHttpReady(url, timeoutMs = 30000) {
   throw new Error(`Timed out waiting for ${url}: ${lastErr}`);
 }
 
-function startBackendServer(port, tempHome, fixturePath) {
+function startBackendServer(port, tempHome, fixturePath, fixtureV3Path) {
   const pyScript = `
 import io, json, os, shutil, sqlite3, sys, time
 from pathlib import Path
@@ -88,7 +95,12 @@ from deeptutor.api.routers.reading_knowledge_sheet import router as ks_router
 PathService.reset_instance()
 SQLiteStoreRegistry.reset_all(runtime_home=False)
 fixture = json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
+fixture_v3 = json.loads(Path(sys.argv[4]).read_text(encoding="utf-8"))
 mid = "rm_a1b2c3d4e5f6"
+mid_v3 = "rm_b1b2c3d4e5f6"
+mid_slides = "rm_c1c2c3d4e5f6"
+mid_notes = "rm_d1d2d3d4e5f6"
+ACTIVE_FIXTURE_MODE = {"mode": "v1"}
 catalog = ReadingCatalogStore()
 store = ReadingStore(catalog.root)
 
@@ -129,6 +141,16 @@ catalog.upsert_material(
     material_id=mid,
     filename="golden_physics.pdf",
     title="高中物理必修与选择性必修核心讲义",
+    source_kind=SourceKind.FILE,
+    render_mode="pdf",
+    mime="application/pdf",
+    status="ready",
+)
+catalog.upsert_material(
+    content_id=manifest.material_id,
+    material_id=mid_v3,
+    filename="golden_v3_atlas.pdf",
+    title="物理化学跨学科全景讲义 V3",
     source_kind=SourceKind.FILE,
     render_mode="pdf",
     mime="application/pdf",
@@ -249,6 +271,7 @@ for page in fixture.get("pages", []):
             }
 
 save_deck(store, mid, fixture, workspace_id="default", status="ready", scope_hash="golden")
+save_deck(store, mid_v3, fixture_v3, workspace_id="default", status="ready", scope_hash="golden_v3")
 
 # Bypass ACL checks cleanly for the standalone test harness material
 la.assert_learning_surface = lambda surface: None
@@ -264,15 +287,21 @@ app.include_router(ks_router, prefix="/api/reading")
 def health():
     return {"ok": True}
 
+@app.post("/api/reading/__test/active-fixture/{mode}")
+def set_active_fixture(mode: str):
+    ACTIVE_FIXTURE_MODE["mode"] = "v3" if mode == "v3" else "v1"
+    return {"ok": True, "mode": ACTIVE_FIXTURE_MODE["mode"]}
+
 @app.post("/api/reading/__test/reset-overrides")
 def reset_overrides():
-    ddir = _deck_dir(store, mid, fixture["deckId"])
-    ov_path = ddir / "user_overrides.json"
-    ov_path.write_text(json.dumps({"version": 1, "nodes": {}, "detachedOverrides": []}), encoding="utf-8")
-    snap_dir = ddir / "snapshots"
-    if snap_dir.is_dir():
-        shutil.rmtree(snap_dir, ignore_errors=True)
-    snap_dir.mkdir(parents=True, exist_ok=True)
+    for target_mid, target_did in ((mid, fixture["deckId"]), (mid_v3, fixture_v3["deckId"])):
+        ddir = _deck_dir(store, target_mid, target_did)
+        ov_path = ddir / "user_overrides.json"
+        ov_path.write_text(json.dumps({"version": 1, "nodes": {}, "detachedOverrides": []}), encoding="utf-8")
+        snap_dir = ddir / "snapshots"
+        if snap_dir.is_dir():
+            shutil.rmtree(snap_dir, ignore_errors=True)
+        snap_dir.mkdir(parents=True, exist_ok=True)
     return {"ok": True}
 
 @app.get("/api/reading/materials/{material_id}/units/{locator}/render")
@@ -284,13 +313,13 @@ def render_unit(material_id: str, locator: int, dpi: int = 150):
 
 @app.get("/api/reading/materials")
 def list_materials():
-    return [{
-        "material_id": mid,
-        "filename": "golden_physics.pdf",
+    primary = {
+        "material_id": mid_v3 if ACTIVE_FIXTURE_MODE["mode"] == "v3" else mid,
+        "filename": "golden_v3_atlas.pdf" if ACTIVE_FIXTURE_MODE["mode"] == "v3" else "golden_physics.pdf",
         "unit": "page",
         "unit_count": 15,
         "mime": "application/pdf",
-        "title": "高中物理必修与选择性必修核心讲义",
+        "title": "物理化学跨学科全景讲义 V3" if ACTIVE_FIXTURE_MODE["mode"] == "v3" else "高中物理必修与选择性必修核心讲义",
         "byte_size": pdf_path.stat().st_size,
         "char_count": 200,
         "created_at": 1700000000.0,
@@ -299,7 +328,40 @@ def list_materials():
         "extractor": "pdfium",
         "annotation_count": 0,
         "revision": 1,
-    }]
+    }
+    extra_slides = {
+        "material_id": mid_slides,
+        "filename": "slides_v3.pdf",
+        "unit": "slide",
+        "unit_count": 15,
+        "mime": "application/pdf",
+        "title": "高三一轮精讲课件 PPT",
+        "byte_size": pdf_path.stat().st_size,
+        "char_count": 150,
+        "created_at": 1700000001.0,
+        "has_raw_view": True,
+        "render_mode": "pdf",
+        "extractor": "pdfium",
+        "annotation_count": 0,
+        "revision": 1,
+    }
+    extra_notes = {
+        "material_id": mid_notes,
+        "filename": "notes_v3.pdf",
+        "unit": "page",
+        "unit_count": 15,
+        "mime": "application/pdf",
+        "title": "课堂批注笔记",
+        "byte_size": pdf_path.stat().st_size,
+        "char_count": 120,
+        "created_at": 1700000002.0,
+        "has_raw_view": True,
+        "render_mode": "pdf",
+        "extractor": "pdfium",
+        "annotation_count": 0,
+        "revision": 1,
+    }
+    return [primary, extra_slides, extra_notes]
 
 @app.get("/api/reading/outcomes")
 def list_outcomes():
@@ -537,7 +599,7 @@ uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
 `;
   const proc = spawn(
     PYTHON_BIN,
-    ["-c", pyScript, String(port), tempHome, fixturePath],
+    ["-c", pyScript, String(port), tempHome, fixturePath, fixtureV3Path],
     {
       cwd: DT_SRC_ROOT,
       env: { ...process.env, PYTHONUTF8: "1" },
@@ -682,12 +744,79 @@ async function auditRenderedSheetPage(page, scopeSelector, label) {
       checkVerticalSiblings(Array.from(tbody.querySelectorAll("tr")), "matrix-row");
     });
 
+    // 5. SVG path/transform NaN/Infinity check across all visible SVGs (braces, rails, pathway edges)
+    const svgNaNs = [];
+    for (const svg of Array.from(root.querySelectorAll("svg"))) {
+      if (!isVisible(svg)) continue;
+      for (const attr of ["width", "height", "viewBox"]) {
+        const val = svg.getAttribute(attr);
+        if (val && /(?:NaN|Infinity)/.test(val)) {
+          svgNaNs.push({ tag: "svg", attr, val });
+        }
+      }
+      for (const el of Array.from(svg.querySelectorAll("path, [transform]"))) {
+        const d = el.getAttribute("d");
+        const tf = el.getAttribute("transform");
+        if (d && /(?:NaN|Infinity)/.test(d)) {
+          svgNaNs.push({ tag: el.tagName, attr: "d", val: d.slice(0, 80) });
+        }
+        if (tf && /(?:NaN|Infinity)/.test(tf)) {
+          svgNaNs.push({ tag: el.tagName, attr: "transform", val: tf.slice(0, 80) });
+        }
+      }
+    }
+
+    // 6. 2D node bounding-box overlap check for Wave 3 archetypes (pathway, decision, chrono)
+    const checkPairwise2DOverlaps = (elements, kind) => {
+      const boxes = elements
+        .filter((el) => isVisible(el))
+        .map((el) => ({ id: el.getAttribute("data-node-id") || "", r: el.getBoundingClientRect() }))
+        .filter(({ r }) => r.width > 1 && r.height > 1);
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i].r;
+          const b = boxes[j].r;
+          const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (ox > 1.5 && oy > 1.5) {
+            overlaps.push({
+              kind,
+              a: boxes[i].id,
+              b: boxes[j].id,
+              overlapX: ox,
+              overlapY: oy,
+            });
+          }
+        }
+      }
+    };
+
+    root.querySelectorAll(".ks-pathway-canvas").forEach((canvas) => {
+      checkPairwise2DOverlaps(
+        Array.from(canvas.querySelectorAll(".ks-pathway-node")),
+        "pathway-node",
+      );
+    });
+    root.querySelectorAll(".ks-decision-forest").forEach((forest) => {
+      checkPairwise2DOverlaps(
+        Array.from(forest.querySelectorAll(".ks-decision-card, .ks-decision-outcome-card")),
+        "decision-card",
+      );
+    });
+    root.querySelectorAll(".ks-lanes-container").forEach((lanes) => {
+      checkPairwise2DOverlaps(
+        Array.from(lanes.querySelectorAll(".ks-milestone-card")),
+        "chrono-milestone",
+      );
+    });
+
     return {
       missingRoot: false,
       katexCount: katexEls.length,
       rawDollarLeaks,
       braceCount: braceGroups.filter(isVisible).length,
       braceDrifts,
+      svgNaNs,
       overlaps,
     };
   }, scopeSelector);
@@ -706,6 +835,11 @@ async function auditRenderedSheetPage(page, scopeSelector, label) {
     report.braceDrifts,
     [],
     `[${label}] Brace height drift > 2px: ${JSON.stringify(report.braceDrifts)}`,
+  );
+  assert.deepStrictEqual(
+    report.svgNaNs,
+    [],
+    `[${label}] SVG NaN/Infinity detected: ${JSON.stringify(report.svgNaNs)}`,
   );
   assert.deepStrictEqual(
     report.overlaps,
@@ -796,7 +930,7 @@ async function main() {
 
   const pyPort = await findFreePort();
   const nextPort = await findFreePort();
-  const pyProc = startBackendServer(pyPort, tempHome, GOLDEN_FIXTURE);
+  const pyProc = startBackendServer(pyPort, tempHome, GOLDEN_FIXTURE, GOLDEN_FIXTURE_V3);
   let nextProc = null;
   let browser = null;
 
@@ -837,6 +971,13 @@ async function main() {
       page.on("pageerror", (err) => pageErrors.push(String(err)));
 
       await openWorkbenchSheet(page, baseUrl);
+
+      // Verify non-overview deck (golden_deck_v1.json) does NOT falsely render Page 0 overview badge
+      assert.equal(
+        await page.getByTestId("ks-atlas-overview-tab").count(),
+        0,
+        "Expected 0 ks-atlas-overview-tab on non-overview golden_deck_v1.json",
+      );
 
       // Page 1: BraceTaxonomy
       const r1 = await auditRenderedSheetPage(
@@ -1174,6 +1315,211 @@ async function main() {
 
       assert.deepStrictEqual(consoleErrors, [], `PrintRoute console errors: ${consoleErrors.join(" | ")}`);
       assert.deepStrictEqual(pageErrors, [], `PrintRoute page errors: ${pageErrors.join(" | ")}`);
+      await context.close();
+    }
+
+    // =========================================================================
+    // Part C: Wave 3 Workbench (All 6 Archetypes, Page 0 Atlas Jump, Multi-Source UI, InfographicExportModal)
+    // =========================================================================
+    await postEmpty(`http://127.0.0.1:${pyPort}/api/reading/__test/active-fixture/v3`);
+    await postEmpty(`http://127.0.0.1:${pyPort}/api/reading/__test/reset-overrides`);
+
+    for (const vp of [
+      { width: 1440, height: 900 },
+      { width: 960, height: 720 },
+    ]) {
+      const context = await browser.newContext({ viewport: vp });
+      await context.routeWebSocket("**/ws*", (socket) => socket.close());
+      await context.addInitScript(() => {
+        localStorage.setItem("deeptutor-theme", "light");
+        localStorage.setItem("deeptutor-language", "zh");
+        localStorage.setItem("deeptutor-response-language", "zh");
+      });
+      const page = await context.newPage();
+      const consoleErrors = [];
+      const pageErrors = [];
+      page.on("console", (msg) => {
+        if (msg.type() === "error") consoleErrors.push(msg.text());
+      });
+      page.on("response", (res) => {
+        if (res.status() >= 400) {
+          console.error(`[http-${res.status()}] ${res.url()}`);
+        }
+      });
+      page.on("pageerror", (err) => pageErrors.push(String(err)));
+
+      await openWorkbenchSheet(page, baseUrl);
+      await page.getByTestId("ks-atlas-overview-bar").waitFor({ state: "visible" });
+      await page.getByTestId("ks-atlas-overview-tab").waitFor({ state: "visible" });
+
+      // 1. Audit Page 0 Atlas Overview
+      await auditRenderedSheetPage(
+        page,
+        '[data-testid="knowledge-sheet-workbench"] .ks-sheet-stage',
+        `V3-Workbench-${vp.width}x${vp.height}-pg_atlas_overview`,
+      );
+
+      // 2. Verify Multi-Source role badges & drawer lazy load
+      const roleBadges = page.getByTestId("ks-source-role-badges");
+      await roleBadges.waitFor({ state: "visible" });
+      assert(
+        (await roleBadges.locator("[data-source-role]").count()) >= 4,
+        "Expected 4 source role badges (textbook/slides/mistakes/notes)",
+      );
+      await page.getByTestId("ks-multisource-toggle-btn").click();
+      await page.getByTestId("ks-multisource-panel").waitFor({ state: "visible" });
+      await page.getByTestId("ks-extra-source-rm_c1c2c3d4e5f6").waitFor({ state: "visible" });
+      const archOptCount = await page.getByTestId("ks-archetype-select").locator("option").count();
+      assert.equal(archOptCount, 7, `Expected 7 archetype options (auto + 6), got ${archOptCount}`);
+      await page.getByTestId("ks-multisource-toggle-btn").click();
+
+      // 3. Verify Page 0 Atlas cross-page jump -> pg_decision
+      await page.getByTestId("ks-atlas-jump-pg_decision").click();
+      await page.getByTestId("ks-archetype-decision-router").waitFor({ state: "visible" });
+      assert.equal(
+        await page.locator('[data-testid="knowledge-sheet-workbench"] .ks-sheet-stage').getAttribute("data-active-page"),
+        "pg_decision",
+      );
+      assert.equal(
+        await page.locator('[data-testid="knowledge-sheet-workbench"] .ks-sheet-stage').getAttribute("data-atlas-highlighted"),
+        "true",
+      );
+
+      // 4. Verify InfographicExportModal opens prefilled & renders SVG preview
+      await page.getByTestId("ks-export-infographic-btn").click();
+      await page.getByTestId("infographic-export-modal").waitFor({ state: "visible" });
+      await page.getByTestId("infographic-preview-svg").waitFor({ state: "visible" });
+      const prefillTitle = await page.getByTestId("infographic-title-input").inputValue();
+      const prefillFormulas = await page.getByTestId("infographic-formulas-input").inputValue();
+      const prefillTraps = await page.getByTestId("infographic-traps-input").inputValue();
+      assert(prefillTitle.includes("力学审题方法决策路由"), `Unexpected prefill title: ${prefillTitle}`);
+      assert(prefillFormulas.length > 0, "Expected prefilled formulas in InfographicExportModal");
+      assert(prefillTraps.includes("矢量方程先定正方向"), `Expected prefilled redline trap, got: ${prefillTraps}`);
+      await page.keyboard.press("Escape");
+      await page.getByTestId("infographic-export-modal").waitFor({ state: "hidden" });
+
+      // 5. Audit all 6 cognitive archetypes cleanly
+      const v3Pages = [
+        ["pg_motion", "ks-archetype-brace-taxonomy"],
+        ["pg_newton", "ks-archetype-axiom-derivation"],
+        ["pg_matrix", "ks-archetype-contrast-matrix"],
+        ["pg_decision", "ks-archetype-decision-router"],
+        ["pg_pathway", "ks-archetype-pathway-web"],
+        ["pg_chrono", "ks-archetype-chrono-causal-lane"],
+      ];
+      for (const [pageId, testId] of v3Pages) {
+        await page.getByTestId(`ks-page-tab-${pageId}`).click();
+        await page.getByTestId(testId).waitFor({ state: "visible" });
+        await page.waitForTimeout(200);
+        await auditRenderedSheetPage(
+          page,
+          '[data-testid="knowledge-sheet-workbench"] .ks-sheet-stage',
+          `V3-Workbench-${vp.width}x${vp.height}-${pageId}`,
+        );
+        if (pageId === "pg_pathway") {
+          const pwEdges = await page.locator(".ks-pathway-edge-path").count();
+          const pwDashed = await page.locator(".ks-pathway-edge-path.is-dashed").count();
+          assert(pwEdges >= 4, `Expected >=4 pathway edge paths, got ${pwEdges}`);
+          assert(pwDashed >= 1, `Expected >=1 dashed cross_link/back edge, got ${pwDashed}`);
+        }
+        if (pageId === "pg_chrono") {
+          await page.locator('[data-lane-id="lane_classic"]').waitFor({ state: "visible" });
+          await page.locator('[data-lane-id="lane_rel"]').waitFor({ state: "visible" });
+        }
+      }
+
+      assert.deepStrictEqual(consoleErrors, [], `V3 Workbench console errors at ${vp.width}x${vp.height}: ${consoleErrors.join(" | ")}`);
+      assert.deepStrictEqual(pageErrors, [], `V3 Workbench page errors at ${vp.width}x${vp.height}: ${pageErrors.join(" | ")}`);
+      await context.close();
+      console.log(`PASS V3 Workbench 6-archetype audit at ${vp.width}x${vp.height}`);
+    }
+
+    // =========================================================================
+    // Part D: Wave 3 Multi-Page A4 Vector PDF (Page 0 + All 6 Archetypes = 7 Pages)
+    // =========================================================================
+    for (const vp of [
+      { width: 1440, height: 900 },
+      { width: 960, height: 720 },
+    ]) {
+      const context = await browser.newContext({ viewport: vp });
+      await context.routeWebSocket("**/ws*", (socket) => socket.close());
+      await context.addInitScript(() => {
+        localStorage.setItem("deeptutor-theme", "light");
+        localStorage.setItem("deeptutor-language", "zh");
+        localStorage.setItem("deeptutor-response-language", "zh");
+      });
+      const page = await context.newPage();
+      const consoleErrors = [];
+      const pageErrors = [];
+      page.on("console", (msg) => {
+        if (msg.type() === "error") consoleErrors.push(msg.text());
+      });
+      page.on("response", (res) => {
+        if (res.status() >= 400) {
+          console.error(`[http-${res.status()}] ${res.url()}`);
+        }
+      });
+      page.on("pageerror", (err) => pageErrors.push(String(err)));
+
+      await page.goto(
+        `${baseUrl}/sheet-print/deck_golden_v3_atlas?materialId=rm_b1b2c3d4e5f6&paper=A4&landscape=1&zoom=L3&cloze=none`,
+        { waitUntil: "networkidle" },
+      );
+      await page.waitForFunction(() => window.__LUCERN_SHEET_PRINT_READY__ === true, null, {
+        timeout: 20000,
+      });
+
+      const v3PageIds = [
+        "pg_atlas_overview",
+        "pg_motion",
+        "pg_newton",
+        "pg_matrix",
+        "pg_decision",
+        "pg_pathway",
+        "pg_chrono",
+      ];
+      assert.equal(
+        await page.locator(".ks-page-frame").count(),
+        v3PageIds.length,
+        `Expected ${v3PageIds.length} V3 print page frames`,
+      );
+      for (const pageId of v3PageIds) {
+        const frame = page.locator(`.ks-page-frame[data-page-id="${pageId}"]`);
+        const zoomAttr = Number(await frame.getAttribute("data-print-zoom"));
+        assert(
+          zoomAttr >= 0.65 && zoomAttr <= 0.79,
+          `[V3 ${vp.width}x${vp.height}] Page ${pageId} --ks-print-zoom=${zoomAttr} out of [0.65, 0.79]`,
+        );
+        await auditRenderedSheetPage(
+          page,
+          `.ks-page-frame[data-page-id="${pageId}"]`,
+          `V3-PrintRoute-${vp.width}x${vp.height}-${pageId}`,
+        );
+        console.log(`PASS V3 PrintRoute ${vp.width}x${vp.height} ${pageId} zoom=${zoomAttr}`);
+      }
+
+      if (vp.width === 1440) {
+        const v3PdfPath = path.join(pdfDir, "golden_v3_all6_a4.pdf");
+        const v3Buf = await page.pdf({
+          path: v3PdfPath,
+          preferCSSPageSize: true,
+          printBackground: true,
+        });
+        assert(v3Buf.subarray(0, 5).toString("ascii") === "%PDF-", "V3 PDF missing %PDF- header");
+        inspectPdfWithPython(v3PdfPath, 7, [
+          "全书总纲鸟瞰",
+          "运动的性质分类",
+          "牛顿定律",
+          "伏安法",
+          "动量守恒定律",
+          "亚铁离子",
+          "狭义相对论",
+        ]);
+        console.log(`PASS V3 7-Page All-6-Archetype A4 Vector PDF verified (${v3Buf.length} bytes)`);
+      }
+
+      assert.deepStrictEqual(consoleErrors, [], `V3 PrintRoute console errors: ${consoleErrors.join(" | ")}`);
+      assert.deepStrictEqual(pageErrors, [], `V3 PrintRoute page errors: ${pageErrors.join(" | ")}`);
       await context.close();
     }
 

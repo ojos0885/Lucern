@@ -369,7 +369,7 @@ export interface StreamKnowledgeSheetRequest {
   scope?: KnowledgeSheetScope;
   extra_sources?: ExtraSheetSource[];
   aspect_target?: AspectTarget;
-  preferred_archetype?: "auto" | "brace_taxonomy" | "axiom_derivation" | "contrast_matrix";
+  preferred_archetype?: "auto" | ArchetypeId;
   language?: string;
   exam_date?: string | null;
   enable_figures?: boolean;

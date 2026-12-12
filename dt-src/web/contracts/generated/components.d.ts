@@ -32056,7 +32056,13 @@ export interface components {
        * @enum {string}
        */
       readonly preferred_archetype?:
-        "auto" | "brace_taxonomy" | "axiom_derivation" | "contrast_matrix";
+        | "auto"
+        | "brace_taxonomy"
+        | "axiom_derivation"
+        | "contrast_matrix"
+        | "decision_router"
+        | "pathway_web"
+        | "chrono_causal_lane";
       /** Rebuild Deck Id */
       readonly rebuild_deck_id?: string | null;
       readonly scope?: components["schemas"]["KnowledgeSheetScopeRequest"];

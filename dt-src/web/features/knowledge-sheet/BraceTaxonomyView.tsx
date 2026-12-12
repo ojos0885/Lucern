@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BraceSlot } from "./ElasticBrace";
 import { FigurePickerPopover } from "./FigurePickerPopover";
@@ -16,10 +17,12 @@ import {
   MicroExampleCard,
   NodeCoCreationActions,
   NodeCustomNoteRow,
+  NodeMetaBadges,
   ProtectedAiSuggestionPill,
   RedlinePill,
   SmallMultiplesRows,
   SourceAnchorChips,
+  resolveOverviewJumpTarget,
   type SheetInteractionContext,
 } from "./sheet-shared";
 import type { KnowledgeSheetPage, SheetNode } from "./types";
@@ -199,6 +202,7 @@ function ConceptBranch({
     : concept.conditionBadge?.latex
       ? [`$${concept.conditionBadge.latex}$`]
       : [];
+  const jumpTarget = resolveOverviewJumpTarget(concept, ctx.knownPageIds);
 
   return (
     <div
@@ -261,6 +265,7 @@ function ConceptBranch({
             </div>
           ) : null}
           <FsrsHeatChip metrics={concept.fsrsMetrics} />
+          <NodeMetaBadges node={concept} />
           <NodeCoCreationActions pageId={pageId} node={concept} ctx={ctx} />
           {ctx.cramActive && heat === "mastered" && ctx.onToggleMasteredNode ? (
             <button
@@ -337,9 +342,32 @@ function ConceptBranch({
               {concept.microExample ? (
                 <MicroExampleCard
                   example={concept.microExample}
+                  nodeId={concept.id}
                   materialId={ctx.materialId}
                   eager={Boolean(ctx.isPrintMode)}
                 />
+              ) : null}
+
+              {jumpTarget ? (
+                <div className="ks-atlas-jump-row">
+                  <button
+                    type="button"
+                    className="ks-atlas-jump-btn"
+                    data-testid={`ks-atlas-jump-${jumpTarget}`}
+                    data-atlas-target={jumpTarget}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      ctx.onJumpToPage?.(jumpTarget);
+                    }}
+                  >
+                    <span>
+                      {t("knowledgeSheet.atlasJumpBtn", {
+                        defaultValue: "跳转专题页",
+                      })}
+                    </span>
+                    <ArrowRight size={11} aria-hidden="true" />
+                  </button>
+                </div>
               ) : null}
 
               <NodeCustomNoteRow nodeId={concept.id} ctx={ctx} />
@@ -409,6 +437,10 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
         <div className="ks-brace-children ks-children-l1" data-brace-children="">
           {pillars.map((pillar) => {
             const concepts = childrenMap.get(pillar.id) ?? [];
+            const pillarJumpTarget =
+              concepts.length === 0
+                ? resolveOverviewJumpTarget(pillar, ctx.knownPageIds)
+                : null;
             return (
               <div
                 key={pillar.id}
@@ -447,6 +479,56 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
                           ctx={ctx}
                         />
                       ))
+                    ) : pillarJumpTarget ? (
+                      <div className="ks-atlas-overview-pillar-body">
+                        {pillar.formulas?.length ? (
+                          <div className="ks-slot-row" data-min-zoom="L1">
+                            <span className="ks-slot-tag">
+                              {t("knowledgeSheet.slotCoreFormula", {
+                                defaultValue: "母式：",
+                              })}
+                            </span>
+                            <div className="ks-slot-content">
+                              <FormulaFlow formulas={pillar.formulas} ctx={ctx} />
+                            </div>
+                          </div>
+                        ) : null}
+                        {pillar.slots ? (
+                          <SmallMultiplesRows
+                            slots={pillar.slots}
+                            ctx={ctx}
+                            trailingAnchors={pillar.sourceAnchors}
+                          />
+                        ) : null}
+                        <div className="ks-atlas-jump-row">
+                          {pillar.subtitle ? (
+                            <span className="ks-concept-sub">{pillar.subtitle}</span>
+                          ) : null}
+                          {!pillar.slots && pillar.sourceAnchors?.length ? (
+                            <SourceAnchorChips
+                              anchors={pillar.sourceAnchors}
+                              onJumpToLocator={ctx.onJumpToLocator}
+                            />
+                          ) : null}
+                          <button
+                            type="button"
+                            className="ks-atlas-jump-btn"
+                            data-testid={`ks-atlas-jump-${pillarJumpTarget}`}
+                            data-atlas-target={pillarJumpTarget}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              ctx.onJumpToPage?.(pillarJumpTarget);
+                            }}
+                          >
+                            <span>
+                              {t("knowledgeSheet.atlasJumpBtn", {
+                                defaultValue: "跳转专题页",
+                              })}
+                            </span>
+                            <ArrowRight size={11} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
                     ) : (
                       <div className="ks-slot-row">
                         <span className="ks-slot-content ks-skeleton-hint">
