@@ -6,7 +6,6 @@ import { navigateTask, scopedUrl } from "@/lib/workspace-scope";
 import {
   clampFallbackQuote,
   normalizeBboxTo01,
-  normalizeBboxTo1000,
   normalizeWorkspaceId,
   type PdfPreciseAnchor,
 } from "@/shared/reading/pdf-precise-anchor";
@@ -284,26 +283,48 @@ export interface M0MicroPatchPackResponse {
   items?: M0MicroPatchItem[];
 }
 
+export function hasExamPage(
+  anchor: ExamEvidencePdfAnchor | null | undefined,
+): anchor is ExamEvidencePdfAnchor {
+  return Boolean(
+    anchor?.material_id?.trim() &&
+    Number.isSafeInteger(anchor.page_1based) && anchor.page_1based > 0,
+  );
+}
+
+// Use the source workspace, even when the user is reviewing several workspaces.
+export async function examPaperPageCount(
+  anchor: ExamEvidencePdfAnchor,
+  signal?: AbortSignal,
+): Promise<number> {
+  if (!hasExamPage(anchor)) return 0;
+  const materialId = anchor.material_id.trim();
+  const path = "/api/reading/materials/" + encodeURIComponent(materialId);
+  const res = await apiFetch(
+    apiUrl(scopedUrl(path, normalizeWorkspaceId(anchor.content_workspace_id))),
+    { cache: "no-store", signal },
+  );
+  if (!res.ok) return 0;
+  const material = await res.json();
+  return material?.material_id === materialId && material.has_raw_view === true &&
+    Number.isSafeInteger(material.unit_count) && material.unit_count > 0
+    ? material.unit_count
+    : 0;
+}
+
 function roundedBbox1000(
   anchor: ExamEvidencePdfAnchor,
 ): [number, number, number, number] | null {
-  const fromGrid = normalizeBboxTo1000(anchor.bbox_grid_1000);
-  if (fromGrid) {
-    return [
-      Math.round(fromGrid[0]),
-      Math.round(fromGrid[1]),
-      Math.round(fromGrid[2]),
-      Math.round(fromGrid[3]),
-    ];
+  for (const [coords, max] of [
+    [anchor.bbox_grid_1000, 1000],
+    [anchor.bbox_norm, 1],
+  ] as const) {
+    if (!Array.isArray(coords) || coords.length !== 4 ||
+        !coords.every((v) => Number.isFinite(v) && v >= 0 && v <= max)) continue;
+    const [x0, y0, x1, y1] = coords.map((v) => Math.round(v * 1000 / max));
+    if (x1 > x0 && y1 > y0) return [x0, y0, x1, y1];
   }
-  const fromNorm = normalizeBboxTo1000(anchor.bbox_norm);
-  if (!fromNorm) return null;
-  return [
-    Math.round(fromNorm[0]),
-    Math.round(fromNorm[1]),
-    Math.round(fromNorm[2]),
-    Math.round(fromNorm[3]),
-  ];
+  return null;
 }
 
 /**
@@ -314,15 +335,13 @@ function roundedBbox1000(
 export function examEvidenceAnchorToPdfPreciseAnchor(
   anchor: ExamEvidencePdfAnchor,
 ): PdfPreciseAnchor {
-  const _anchorVersion = anchor.anchor_version ?? "1.0";
-  const _sourceKind = anchor.source_kind ?? "exam_evidence";
   const contentWs = normalizeWorkspaceId(anchor.content_workspace_id);
   const readingColId = (anchor.reading_workspace_id ?? "").trim();
-  const page = Math.max(1, Math.floor(Number(anchor.page_1based) || 1));
-  const bboxNorm = normalizeBboxTo01(anchor.bbox_norm ?? anchor.bbox_grid_1000);
-  const quote = clampFallbackQuote(anchor.quote, 200);
+  const page = anchor.page_1based;
+  const bboxNorm = normalizeBboxTo01(roundedBbox1000(anchor));
+  const quote = bboxNorm ? clampFallbackQuote(anchor.quote, 200) : "";
   return {
-    schema_version: _anchorVersion === "1.0" ? 1 : 1,
+    schema_version: 1,
     anchor_id: anchor.source_ref_id,
     content_workspace_id: contentWs,
     reading_collection_id: readingColId,
@@ -332,12 +351,7 @@ export function examEvidenceAnchorToPdfPreciseAnchor(
     bbox_norm: bboxNorm,
     quote_hash: "",
     fallback_quote: quote,
-    source_kind:
-      bboxNorm || quote
-        ? "pdf_text_layer"
-        : _sourceKind === "exam_evidence"
-          ? "locator_only"
-          : "locator_only",
+    source_kind: bboxNorm ? "pdf_text_layer" : "locator_only",
   };
 }
 
@@ -347,12 +361,13 @@ export function examEvidenceAnchorToPdfPreciseAnchor(
  * and clamping `quote` to `<= 200` chars.
  */
 export function buildExamEvidenceReaderUrl(anchor: ExamEvidencePdfAnchor): string {
+  if (!hasExamPage(anchor)) return "";
   const contentWs = normalizeWorkspaceId(anchor.content_workspace_id);
   const readingWs = (anchor.reading_workspace_id ?? "").trim();
   const materialId = (anchor.material_id ?? "").trim();
-  const page = Math.max(1, Math.floor(Number(anchor.page_1based) || 1));
+  const page = anchor.page_1based;
   const bbox1000 = roundedBbox1000(anchor);
-  const quote = clampFallbackQuote(anchor.quote, 200);
+  const quote = bbox1000 ? clampFallbackQuote(anchor.quote, 200) : "";
 
   const baseRoute = readingWs
     ? readingMaterialRoute(readingWs, materialId, contentWs)
@@ -393,12 +408,13 @@ export function openExamEvidenceInReader(
   anchor: ExamEvidencePdfAnchor,
   push: (path: string) => void,
 ): string {
+  if (!hasExamPage(anchor)) return "";
   const contentWs = normalizeWorkspaceId(anchor.content_workspace_id);
   const readingWs = (anchor.reading_workspace_id ?? "").trim();
   const materialId = (anchor.material_id ?? "").trim();
-  const page = Math.max(1, Math.floor(Number(anchor.page_1based) || 1));
+  const page = anchor.page_1based;
   const bbox1000 = roundedBbox1000(anchor) ?? undefined;
-  const quote = clampFallbackQuote(anchor.quote, 200);
+  const quote = bbox1000 ? clampFallbackQuote(anchor.quote, 200) : "";
 
   writeReaderTarget({
     ...(readingWs ? { workspaceId: readingWs } : {}),
@@ -407,7 +423,7 @@ export function openExamEvidenceInReader(
     page,
     ...(bbox1000 ? { bbox: bbox1000, bboxSpace: "normalised" as const } : {}),
     ...(quote ? { quote } : {}),
-    ...(!bbox1000 && !quote ? { locatorOnly: true } : {}),
+    ...(!bbox1000 ? { locatorOnly: true } : {}),
     scrollAlign: "upper_third",
     preferBbox: Boolean(bbox1000),
     ts: Date.now(),

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Flame,
   Inbox,
@@ -93,6 +93,14 @@ function heatBarColor(heatLevel: number): string {
   }
 }
 
+function hasScore(kc: ExamKcHeatSummary, year: number | null = null) {
+  if (!Number.isFinite(kc.exam_weight) || kc.exam_weight <= 0) return false;
+  return [...(kc.official_evidence ?? []), ...(kc.user_evidence ?? [])].some(
+    (ev) => Number.isFinite(ev.points) && ev.points > 0 &&
+      (year === null || ev.exam_year === year),
+  );
+}
+
 function summarizeKcEvidence(kc: ExamKcHeatSummary): {
   totalPoints: number;
   years: number[];
@@ -119,7 +127,12 @@ function summarizeKcEvidence(kc: ExamKcHeatSummary): {
   };
 }
 
-export function QuadrantRoiMatrix({
+export function QuadrantRoiMatrix(props: QuadrantRoiMatrixProps) {
+  const scope = JSON.stringify([props.workspaceId, props.subjectId, props.selectedSetId]);
+  return <ScopedRoiMatrix key={scope} {...props} />;
+}
+
+function ScopedRoiMatrix({
   subjectId,
   workspaceId,
   selectedSetId: selectedSetIdProp,
@@ -133,14 +146,9 @@ export function QuadrantRoiMatrix({
   const [track, setTrack] = useState<KaoyanTrack>("M1");
   const [mode, setMode] = useState<ExamOverlayMode>("blended");
   const [sets, setSets] = useState<ExamPaperSetSummary[]>([]);
-  const [internalSetState, setInternalSetState] = useState<{
-    subjectId: string;
-    setId: string | null;
-  }>({ subjectId, setId: null });
-  const [overlayState, setOverlayState] = useState<{
-    subjectId: string;
-    data: ExamOverlayResponse | null;
-  }>({ subjectId: "", data: null });
+  const [internalSetId, setInternalSetId] = useState<string | null>(null);
+  const [data, setData] = useState<ExamOverlayResponse | null>(null);
+  const requestSeq = useRef(0);
   const [loadedKey, setLoadedKey] = useState("");
   const [refreshSeq, setRefreshSeq] = useState(0);
   const [activeQuadrant, setActiveQuadrant] = useState<ExamQuadrant | null>(
@@ -148,114 +156,77 @@ export function QuadrantRoiMatrix({
   );
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
-  const [provenanceKc, setProvenanceKc] = useState<ExamKcHeatSummary | null>(
-    null,
-  );
+  const [provenanceId, setProvenanceId] = useState<string | null>(null);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [m0Open, setM0Open] = useState(false);
   const [localSetManagerOpen, setLocalSetManagerOpen] = useState(false);
 
-  const internalSelectedSetId =
-    internalSetState.subjectId === subjectId ? internalSetState.setId : null;
-  const rawSelectedSetId = selectedSetIdProp ?? internalSelectedSetId;
-  const selectedSetId =
-    rawSelectedSetId &&
-    (loadedKey === "" || sets.some((s) => s.set_id === rawSelectedSetId))
-      ? rawSelectedSetId
-      : sets[0]?.set_id ?? null;
-  const overlay =
-    overlayState.subjectId === subjectId ? overlayState.data : null;
+  const requestedSetId = selectedSetIdProp ?? internalSetId;
+  const selectedSetId = requestedSetId ?? sets[0]?.set_id ?? null;
 
   const isKaoyanSubject =
     subjectId === "u_calc" ||
     subjectId === "u_linalg" ||
     subjectId === "u_prob";
 
-  const requestKey = subjectId
-    ? `${subjectId}:${workspaceId ?? ""}:${track}:${mode}:${selectedSetId ?? ""}:${refreshSeq}:${refreshToken}`
-    : "";
-
-  const fetchMatrixData = useCallback(async () => {
-    if (!subjectId) return;
-    try {
-      const setsRes = await listExamPaperSets(
-        { scope_kind: "atlas_subject", scope_id: subjectId },
-        workspaceId,
-      ).catch(() => ({ sets: [] as ExamPaperSetSummary[] }));
-      const loadedSets = setsRes.sets ?? [];
-      setSets(loadedSets);
-      const candidateSetId = selectedSetIdProp ?? internalSelectedSetId;
-      const validCandidateSetId =
-        candidateSetId && loadedSets.some((s) => s.set_id === candidateSetId)
-          ? candidateSetId
-          : null;
-      const effectiveSetId =
-        validCandidateSetId ??
-        (loadedSets[0]?.set_id ? loadedSets[0].set_id : null);
-      if (effectiveSetId !== internalSelectedSetId) {
-        setInternalSetState({ subjectId, setId: effectiveSetId });
-      }
-      const res = await fetchExamHeatmapOverlay(
-        {
-          scope_kind: "atlas_subject",
-          scope_id: subjectId,
-          track,
-          mode: effectiveSetId ? mode : "official_only",
-          set_id: effectiveSetId,
-        },
-        workspaceId,
-      );
-      setOverlayState({ subjectId, data: res });
-    } catch {
-      setOverlayState({ subjectId, data: null });
-    } finally {
-      setLoadedKey(requestKey);
-    }
-  }, [
-    internalSelectedSetId,
-    mode,
-    requestKey,
-    selectedSetIdProp,
-    subjectId,
-    track,
-    workspaceId,
+  const requestKey = JSON.stringify([
+    subjectId, workspaceId, track, mode, requestedSetId, refreshSeq, refreshToken,
   ]);
 
   useEffect(() => {
     if (!subjectId) return;
-    let alive = true;
-    void Promise.resolve().then(() => {
-      if (alive) return fetchMatrixData();
-    });
-    return () => {
-      alive = false;
-    };
-  }, [fetchMatrixData, subjectId]);
+    const seq = ++requestSeq.current;
+    const current = () => requestSeq.current === seq;
+    async function load() {
+      try {
+        const response = await listExamPaperSets(
+          { scope_kind: "atlas_subject", scope_id: subjectId },
+          workspaceId,
+        );
+        if (!current()) return;
+        const available = response.sets ?? [];
+        setSets(available);
+        const setId = requestedSetId ?? available[0]?.set_id ?? null;
+        if ((setId && !available.some((s) => s.set_id === setId)) ||
+            (!setId && mode === "user_set_only")) {
+          setData(null);
+          return;
+        }
+        const result = await fetchExamHeatmapOverlay(
+          {
+            scope_kind: "atlas_subject", scope_id: subjectId, track,
+            mode: setId ? mode : "official_only", set_id: setId,
+          },
+          workspaceId,
+        );
+        if (current()) setData(result);
+      } catch {
+        if (current()) setData(null);
+      } finally {
+        if (current()) setLoadedKey(requestKey);
+      }
+    }
+    void load();
+    return () => { requestSeq.current += 1; };
+  }, [mode, requestKey, requestedSetId, subjectId, track, workspaceId]);
 
   const loading = Boolean(subjectId) && loadedKey !== requestKey;
+  const overlay = loading ? null : data;
 
   const allKcs = useMemo(
-    () => (overlay?.kc_heat ? Object.values(overlay.kc_heat) : []),
+    () => Object.values(overlay?.kc_heat ?? {}).filter((kc) => hasScore(kc)),
     [overlay],
   );
 
+  const provenanceKc = allKcs.find((kc) => kc.kc_id === provenanceId);
   const topRoiKcs = useMemo(() => {
     if (allKcs.length === 0) return [];
     const filtered = allKcs.filter((item) => {
+      if (!Number.isFinite(item.roi) || item.roi <= 0) return false;
       if (activeQuadrant && item.quadrant !== activeQuadrant) return false;
       const itemUnit = item.unit_id || fallbackUnitIdFromKc(item.kc_id);
       if (selectedUnitId && itemUnit !== selectedUnitId) return false;
-      if (selectedYear !== null) {
-        const hasYear =
-          (item.official_evidence ?? []).some(
-            (ev) => Math.trunc(Number(ev.exam_year)) === selectedYear,
-          ) ||
-          (item.user_evidence ?? []).some(
-            (ev) => Math.trunc(Number(ev.exam_year)) === selectedYear,
-          );
-        if (!hasYear) return false;
-      }
-      return true;
+      return selectedYear === null || hasScore(item, selectedYear);
     });
     const limit = selectedUnitId ? 20 : 8;
     return [...filtered]
@@ -266,9 +237,7 @@ export function QuadrantRoiMatrix({
       .slice(0, limit);
   }, [activeQuadrant, allKcs, selectedUnitId, selectedYear]);
 
-  const isEmpty =
-    !loading &&
-    (!overlay || !overlay.kc_heat || Object.keys(overlay.kc_heat).length === 0);
+  const isEmpty = !loading && allKcs.length === 0;
 
   const hasActiveFilter = Boolean(
     activeQuadrant || selectedUnitId || selectedYear !== null,
@@ -297,6 +266,8 @@ export function QuadrantRoiMatrix({
   }, []);
 
   const clearAllFilters = useCallback(() => {
+    setProvenanceId(null);
+    setInboxOpen(false);
     setActiveQuadrant(null);
     setSelectedUnitId(null);
     setSelectedYear(null);
@@ -522,15 +493,10 @@ export function QuadrantRoiMatrix({
               </span>
               <div className="space-y-1">
                 <h4 className="font-serif text-[14.5px] font-semibold text-[var(--foreground)]">
-                  {t("examHeatmap.matrix.emptyTitle", {
-                    defaultValue: "No Exam Heatmap Data Yet for This Subject",
-                  })}
+                  {t("examHeatmap.evidence.noScores")}
                 </h4>
                 <p className="text-[13px] leading-5 text-[var(--muted-foreground)]">
-                  {t("examHeatmap.matrix.emptyDesc", {
-                    defaultValue:
-                      "Upload past exams or mock papers to compute your personal exam frequency and ROI matrix.",
-                  })}
+                  {t("examHeatmap.evidence.importHint")}
                 </p>
               </div>
             </div>
@@ -568,7 +534,7 @@ export function QuadrantRoiMatrix({
                   activeQuadrant={activeQuadrant}
                   selectedUnitId={selectedUnitId}
                   onToggleQuadrant={handleToggleQuadrant}
-                  onSelectKc={(kc) => setProvenanceKc(kc)}
+                  onSelectKc={(kc) => setProvenanceId(kc.kc_id)}
                 />
               </div>
             </div>
@@ -701,11 +667,8 @@ export function QuadrantRoiMatrix({
                           <button
                             type="button"
                             data-testid={`roi-provenance-btn-${kc.kc_id}`}
-                            title={t("examHeatmap.matrix.provenanceTooltip", {
-                              defaultValue:
-                                "View original exam paper appearances and jump to source pages",
-                            })}
-                            onClick={() => setProvenanceKc(kc)}
+                            title={t("examHeatmap.evidence.records")}
+                            onClick={() => setProvenanceId(kc.kc_id)}
                             className={`inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 text-[12px] font-medium transition-[border-color,color,transform] hover:border-[var(--primary)] hover:text-[var(--primary)] active:scale-[0.97] ${
                               stats.totalEvCount > 0
                                 ? "text-[var(--foreground)]"
@@ -713,9 +676,7 @@ export function QuadrantRoiMatrix({
                             }`}
                           >
                             <span>
-                              {t("examHeatmap.matrix.provenanceBtn", {
-                                defaultValue: "Provenance",
-                              })}
+                              {t("examHeatmap.evidence.records")}
                             </span>
                             {stats.totalEvCount > 0 ? (
                               <span className="tabular-nums text-[var(--primary)]">
@@ -788,9 +749,9 @@ export function QuadrantRoiMatrix({
                 modal
                 kcName={provenanceKc.kc_name || provenanceKc.kc_id}
                 kcHeat={provenanceKc}
-                onClose={() => setProvenanceKc(null)}
+                onClose={() => setProvenanceId(null)}
                 onOpenSetManager={() => {
-                  setProvenanceKc(null);
+                  setProvenanceId(null);
                   handleOpenSetManager();
                 }}
               />
@@ -828,7 +789,8 @@ export function QuadrantRoiMatrix({
           onClose={() => setLocalSetManagerOpen(false)}
           onSetsChanged={() => setRefreshSeq((n) => n + 1)}
           onSelectSet={(set) => {
-            setInternalSetState({ subjectId, setId: set.set_id });
+            clearAllFilters();
+            setInternalSetId(set.set_id);
             setRefreshSeq((n) => n + 1);
           }}
         />

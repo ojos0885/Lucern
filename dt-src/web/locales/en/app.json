@@ -12074,5 +12074,12 @@
   "learning.chooseCourse": "Choose this course",
   "learning.courseIntro": "Start with the course outline",
   "library.importAndRead": "Import and read",
-  "library.openingBook": "Opening reader…"
+  "library.openingBook": "Opening reader…",
+  "examHeatmap.evidence.noScores": "No scored questions for this selection",
+  "examHeatmap.evidence.importHint": "Import a paper or check its scores and concept mappings.",
+  "examHeatmap.evidence.records": "Exam records",
+  "examHeatmap.evidence.official": "Official exam records ({{count}})",
+  "examHeatmap.evidence.checking": "Checking the source paper…",
+  "examHeatmap.evidence.unavailable": "The paper or page is unavailable. Check the page number or reimport the PDF.",
+  "examHeatmap.evidence.open": "Open original paper on page {{page}}"
 }

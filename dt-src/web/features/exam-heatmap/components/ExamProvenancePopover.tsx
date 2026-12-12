@@ -2,11 +2,10 @@
 
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
-import { BookOpen, ExternalLink, FileCheck2, Info, ScanLine, Upload, X } from "lucide-react";
+import { ExamPageLink, useExamPages } from "./ExamPageLink";
+import { BookOpen, FileCheck2, Info, ScanLine, Upload, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
-  openExamEvidenceInReader,
   type ExamEvidencePdfAnchor,
   type ExamKcHeatSummary,
   type ExamQuadrant,
@@ -65,10 +64,10 @@ export function ExamProvenancePopover({
   modal = false,
 }: ExamProvenancePopoverProps) {
   const { t } = useTranslation();
-  const router = useRouter();
   const tone = quadrantTone(kcHeat.quadrant);
   const officialEvidence = kcHeat.official_evidence ?? [];
   const userEvidence = kcHeat.user_evidence ?? [];
+  const pages = useExamPages(kcHeat.user_evidence);
 
   useEffect(() => {
     if (!modal) return;
@@ -108,19 +107,9 @@ export function ExamProvenancePopover({
   );
   const hasOcrReview = userEvidence.some((ev) => ev.ocr_review_required);
 
-  const handleJump = (anchor: ExamEvidencePdfAnchor) => {
-    if (onJumpToPdf) {
-      onJumpToPdf(anchor);
-      return;
-    }
-    openExamEvidenceInReader(anchor, (href) => router.push(href));
-  };
-
   const card = (
     <section
-      aria-label={t("examHeatmap.provenance.dialogAria", {
-        defaultValue: "Exam evidence provenance",
-      })}
+      aria-label={t("examHeatmap.evidence.records")}
       data-testid={`exam-provenance-popover-${kcHeat.kc_id}`}
       className={
         modal
@@ -217,9 +206,8 @@ export function ExamProvenancePopover({
               aria-hidden="true"
             />
             <span>
-              {t("examHeatmap.provenance.officialHeading", {
+              {t("examHeatmap.evidence.official", {
                 count: officialEvidence.length,
-                defaultValue: "Official 5-Year Exam Evidence ({{count}})",
               })}
             </span>
           </div>
@@ -311,20 +299,8 @@ export function ExamProvenancePopover({
                     ) : null}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  data-testid={`exam-provenance-jump-${ev.evidence_id}`}
-                  onClick={() => handleJump(ev.pdf_anchor)}
-                  className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[12px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
-                >
-                  <ExternalLink size={12} aria-hidden="true" />
-                  <span>
-                    {t("examHeatmap.provenance.jumpToPdfBtn", {
-                      page: ev.page_1based,
-                      defaultValue: "Open p.{{page}}",
-                    })}
-                  </span>
-                </button>
+                <ExamPageLink item={ev} pages={pages} onJump={onJumpToPdf}
+                  testId={`exam-provenance-jump-${ev.evidence_id}`} />
               </li>
             ))}
           </ul>
@@ -339,10 +315,7 @@ export function ExamProvenancePopover({
             })}
           </p>
           <p className="text-[12px] leading-relaxed text-[var(--muted-foreground)]">
-            {t("examHeatmap.provenance.emptyHint", {
-              defaultValue:
-                "Exam provenance links each concept to exact years, question numbers, and original PDF pages from past exam papers. Import past papers to unlock one-click jumps to original questions.",
-            })}
+            {t("examHeatmap.evidence.importHint")}
           </p>
           {onOpenSetManager ? (
             <div className="pt-0.5">
@@ -371,9 +344,7 @@ export function ExamProvenancePopover({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t("examHeatmap.provenance.dialogAria", {
-          defaultValue: "Exam evidence provenance",
-        })}
+        aria-label={t("examHeatmap.evidence.records")}
         data-testid="exam-provenance-modal-backdrop"
         onClick={(event) => {
           if (event.target === event.currentTarget) onClose();

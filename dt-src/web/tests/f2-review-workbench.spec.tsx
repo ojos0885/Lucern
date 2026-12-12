@@ -685,7 +685,12 @@ describe("F2 Track C — Review 1-RTT Bootstrap, Warm-Paper Skeletons & Next-Car
         scope="*"
         workspaces={[]}
         summary={SAMPLE_BOOTSTRAP.practice_summary}
-        unifiedQueue={SAMPLE_BOOTSTRAP.today_queue}
+        unifiedQueue={{
+          ...SAMPLE_BOOTSTRAP.today_queue!,
+          items: SAMPLE_BOOTSTRAP.today_queue!.items.map((item) => ({
+            ...item, content_workspace_id: "ws_filtered",
+          })),
+        }}
         stagedInbox={SAMPLE_BOOTSTRAP.staged_cards}
         visibleStagedItems={[]}
         visibleAutoEnqueuedItems={[]}
@@ -735,7 +740,9 @@ describe("F2 Track C — Review 1-RTT Bootstrap, Warm-Paper Skeletons & Next-Car
 
     await waitFor(() => {
       expect(
-        stubQuestionFetch.mock.calls.some(([u]) => String(u).includes("/questions/101")),
+        stubQuestionFetch.mock.calls.some(([u]) =>
+          String(u).includes("/questions/101") && String(u).includes("dt_workspace=ws_filtered"),
+        ),
       ).toBe(true);
     });
     expect(

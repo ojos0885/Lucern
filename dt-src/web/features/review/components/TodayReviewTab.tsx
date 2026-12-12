@@ -33,7 +33,7 @@ import { InlineMathText } from "@/shared/ui/InlineMathText";
 import { WarmSelect } from "@/shared/ui/WarmSelect";
 import { StagedInboxCallout } from "./StagedInboxCallout";
 import type { ReviewPracticeMode } from "../model/review-scope";
-import { useNextCardPrefetch } from "../hooks/useNextCardPrefetch";
+import { practicePrefetchQueue, useNextCardPrefetch } from "../hooks/useNextCardPrefetch";
 import { resumeFromPracticeVacation } from "../transport/vacation-api";
 import { useSubjectFocusScope } from "@/hooks/useSubjectFocusScope";
 
@@ -339,22 +339,16 @@ export function TodayReviewTab({
     unifiedQueue?.kc_mastery_summary,
   ]);
 
-  const prefetchQueueIds = useMemo(
-    () =>
-      visibleUnifiedQueueItems
-        .filter((item) => item.kind === "practice")
-        .map((item) =>
-          Number.parseInt(String(item.id).replace(/^\D+/, ""), 10),
-        )
-        .filter((id) => Number.isSafeInteger(id) && id > 0),
-    [visibleUnifiedQueueItems],
+  const prefetchQueue = useMemo(
+    () => practicePrefetchQueue(visibleUnifiedQueueItems, scope),
+    [visibleUnifiedQueueItems, scope],
   );
-
   useNextCardPrefetch({
-    queueIds: prefetchQueueIds,
+    queueIds: prefetchQueue.ids,
     currentIndex: -1,
     workspaceId: scope === "*" ? undefined : scope,
-    enabled: !starting && prefetchQueueIds.length > 0,
+    resolveWorkspaceId: (_, index) => prefetchQueue.workspaces[index],
+    enabled: !starting && prefetchQueue.ids.length > 0,
   });
 
   return (

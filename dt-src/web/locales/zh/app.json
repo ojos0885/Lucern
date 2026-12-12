@@ -12074,5 +12074,12 @@
   "learning.chooseCourse": "选择这门课",
   "learning.courseIntro": "从课程大纲开始",
   "library.importAndRead": "导入并阅读",
-  "library.openingBook": "正在打开阅读…"
+  "library.openingBook": "正在打开阅读…",
+  "examHeatmap.evidence.noScores": "当前范围暂无可计分的试题",
+  "examHeatmap.evidence.importHint": "请导入试卷，或核对已有试题的分值和知识点映射。",
+  "examHeatmap.evidence.records": "考情记录",
+  "examHeatmap.evidence.official": "官方考情记录（{{count}}）",
+  "examHeatmap.evidence.checking": "正在核对试卷…",
+  "examHeatmap.evidence.unavailable": "试卷或页码不可用，请核对页码或重新导入 PDF。",
+  "examHeatmap.evidence.open": "打开原卷第 {{page}} 页"
 }

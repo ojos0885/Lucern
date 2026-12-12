@@ -73,13 +73,15 @@ export function MistakeTriageQuickBar({
 
   useEffect(() => {
     abortRef.current?.abort();
+    abortRef.current = null;
+    setSaving(false);
     setSelectedDim(initialReasonDim);
     setDerailStepK(initialDerailStepK);
     setNoteShort(initialNoteShort.slice(0, 240));
     setNoteOpen(Boolean(initialNoteShort.trim()));
     setSyncReceipt(null);
     setErrorMsg("");
-  }, [entryId, initialDerailStepK, initialNoteShort, initialReasonDim]);
+  }, [workspaceId, entryId, initialDerailStepK, initialNoteShort, initialReasonDim]);
 
   useEffect(() => {
     return () => {
@@ -100,6 +102,7 @@ export function MistakeTriageQuickBar({
 
       setSelectedDim(dim);
       setDerailStepK(dim === "reasoning_derail_step_k" ? stepK : null);
+      setSyncReceipt(null);
       setSaving(true);
       setErrorMsg("");
 
@@ -121,7 +124,7 @@ export function MistakeTriageQuickBar({
           onSynced?.(res);
         }
       } catch (err) {
-        if (!isAbortError(err, controller.signal)) {
+        if (abortRef.current === controller && !controller.signal.aborted && !isAbortError(err, controller.signal)) {
           setErrorMsg(
             err instanceof Error
               ? err.message
