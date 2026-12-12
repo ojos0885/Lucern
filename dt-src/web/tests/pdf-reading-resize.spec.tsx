@@ -1,5 +1,6 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { pdfVram } from "@/lib/pdf-vram-manager";
 import {
   PdfDocumentView,
   type PdfDocumentViewProps,
@@ -216,6 +217,45 @@ describe("PDF reading position during layout changes", () => {
     expect(positionWithin(view.root, 99)).toBeCloseTo(0.22, 5);
     expect(view.onVisibleLocatorChange.mock.calls.every(([locator]) => locator === 99)).toBe(true);
   });
+
+  it.each([2.1, 1.35])(
+    "reclaims the offscreen neighbour when the same active page crosses the opposite edge (budget %s pages)",
+    async capacity => {
+      const realLimit = pdfVram.limit;
+      const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+        clearRect: vi.fn(), drawImage: vi.fn(),
+      } as unknown as CanvasRenderingContext2D);
+      // A page at this test's scale is ~2 MiB. A small real allocator models
+      // high-DPI pages under the same constraints, including a filtered page.
+      Object.defineProperty(pdfVram, "limit", { value: Math.floor(capacity * 600 * 849 * 4) });
+      try {
+        const view = await openReader();
+        const painted = (n: number) => pageAt(view.root, n).querySelector('canvas[data-reader-pdf-painted="true"]');
+        const expectPair = async (edge: number) => {
+          await waitFor(() => {
+            expect(painted(99)).toBeTruthy();
+            expect(painted(edge)).toBeTruthy();
+            expect(pdfVram.bytes).toBeLessThanOrEqual(pdfVram.limit);
+          }, { timeout: 2000 });
+          expect(view.onVisibleLocatorChange).toHaveBeenLastCalledWith(99);
+          expect(view.root).not.toHaveTextContent("This page could not be rendered.");
+        };
+        await scrollTo(view.root, 98, 0.8);
+        await expectPair(98);
+        const primary = painted(99);
+        await scrollTo(view.root, 99, 0.65);
+        await expectPair(100);
+        await scrollTo(view.root, 98, 0.8);
+        await expectPair(98);
+        expect(painted(99)).toBe(primary);
+        view.unmount();
+        expect(pdfVram.bytes).toBe(0);
+      } finally {
+        Object.defineProperty(pdfVram, "limit", { value: realLimit });
+        canvas.mockRestore();
+      }
+    },
+  );
 
   it("keeps the active page and its margin when a previous page tail is still visible", async () => {
     const view = await openReader();

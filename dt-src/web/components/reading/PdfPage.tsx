@@ -44,6 +44,7 @@ export interface PdfPageProps {
   shouldPrefetch?: boolean;
   /** Wait to start low-priority work until scrolling has settled. */
   movingFast?: boolean;
+  /** 0 current, 1 exposed neighbour, 2 citation, 3 prefetch, 4 retained. */
   priority?: number;
   /**
    * Keep pdf.js's parsed copy of the page while it is near, even off-canvas:
@@ -116,6 +117,7 @@ export const PdfPage = memo(function PdfPage({
   renderInkOverlay,
 }: PdfPageProps) {
   const effectiveKeep = keepAlive ?? retain ?? active;
+  const virtualized = keepAlive !== undefined || retain !== undefined;
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const mountedCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -345,7 +347,7 @@ export const PdfPage = memo(function PdfPage({
       if (priority > 0) return;
       if (alreadyPainted || movingFast) return;
     }
-    if (shouldPrefetch === false && priority === 1) return;
+    if (shouldPrefetch === false && priority !== 0 && priority !== 2) return;
 
     const controller = new AbortController();
     canvasControllerRef.current = controller;
@@ -387,10 +389,14 @@ export const PdfPage = memo(function PdfPage({
             ]);
           }
           if (isAborted() || canvasRef.current !== canvas) return;
+          const multiplier = readerThemeRef.current !== "auto" ||
+            document.documentElement.matches('[data-pdf-ink="adaptive"][data-theme-mode="dark"]') ? 2 : 1;
+          // Two pages can be in view. At high zoom a single bitmap must
+          // not consume the other page's share of the device budget.
+          const unitBytes = viewport.width * viewport.height * 4 * multiplier;
+          const maxDpr = virtualized ? Math.sqrt(pdfVram.limit / (2 * unitBytes)) : Infinity;
           const desired = canvasPixelRatio(
-            viewport.width,
-            viewport.height,
-            outputScale(),
+            viewport.width, viewport.height, Math.min(outputScale(), maxDpr),
           );
           const currentPriority = priorityRef.current;
           const dpr = pdfVram.reserve(
@@ -398,12 +404,7 @@ export const PdfPage = memo(function PdfPage({
             viewport.width,
             viewport.height,
             desired,
-            readerThemeRef.current !== "auto" ||
-              document.documentElement.matches(
-                '[data-pdf-ink="adaptive"][data-theme-mode="dark"]',
-              )
-              ? 2
-              : 1,
+            multiplier,
             currentPriority,
             () => {
               canvasRenderTaskRef.current?.cancel();
@@ -413,6 +414,9 @@ export const PdfPage = memo(function PdfPage({
             },
           );
           if (!dpr) {
+            // A speculative render can wait until promotion. Retrying
+            // now competes with the visible pair and reports a false error.
+            if (currentPriority >= 3) return "deferred";
             throw new Error("PDF canvas VRAM budget unavailable");
           }
           const targetWidth = Math.max(1, Math.floor(viewport.width * dpr));
@@ -469,6 +473,7 @@ export const PdfPage = memo(function PdfPage({
           pdfScheduler.run("canvas", currentPriority, controller.signal, paintCanvas),
         ]);
         if (isAborted()) return;
+        if (canvasOutcome.status === "fulfilled" && canvasOutcome.value === "deferred") return;
         const canvasPainted =
           canvasOutcome.status === "fulfilled" &&
           canvasRef.current?.dataset.readerPdfPainted === "true";
@@ -535,6 +540,7 @@ export const PdfPage = memo(function PdfPage({
     locator,
     active,
     effectiveKeep,
+    virtualized,
     isScrolling,
     shouldPrefetch,
     movingFast,
@@ -607,10 +613,9 @@ export const PdfPage = memo(function PdfPage({
 
   const textTargetKey = `${materialId ?? ""}:${locator}:${settledFullWidth}:${renderNonce}`;
   // A standalone active page owns its selection layer. Only a virtualized
-  // document also mounts *neighbours*, for which priority 1 means canvas only.
+  // document also mounts neighbours. Only the active page and pending citation own text.
   // Never discard a selection or restart an in-flight layer for a scheduler
   // priority change when there is no retained window.
-  const virtualized = keepAlive !== undefined || retain !== undefined;
   const isPrimaryTextTarget = active && (!virtualized || priority === 0 || priority === 2);
 
   // Primary-only .textLayer cleanup: non-primary pages cancel in-flight text work and clear DOM spans.

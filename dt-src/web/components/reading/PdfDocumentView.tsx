@@ -396,6 +396,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     viewportOffset: number;
   } | null>(null);
   const [visibleLocator, setVisibleLocator] = useState(1);
+  const [exposedNeighbour, setExposedNeighbour] = useState<number | null>(null);
   const [settledVisibleLocator, setSettledVisibleLocator] = useState(1);
   const [movingFast, setMovingFast] = useState(false);
   const isScrollingRef = useRef(false);
@@ -763,6 +764,9 @@ export const PdfDocumentView = memo(function PdfDocumentView({
     const measure = () => {
       // Leave room for the scrollbar gutter and the page's own margin.
       const available = element.clientWidth - 48;
+      const index = layoutIndexRef.current;
+      const centre = index.locatorAt(element.scrollTop + element.clientHeight / 2 - PAGE_GAP);
+      setExposedNeighbour(index.exposedNeighbour(centre, element.scrollTop, element.clientHeight));
       const nextWidth = Math.max(240, Math.min(1100, available));
       if (
         committedWidthRef.current > 0 &&
@@ -814,6 +818,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
       frame = 0;
       const now = performance.now();
       const locator = readVisibleLocator(root);
+      setExposedNeighbour(layoutIndex.exposedNeighbour(locator, root.scrollTop, root.clientHeight));
       const distance =
         Math.abs(root.scrollTop - lastTop) /
         Math.max(1, layoutIndex.height(locator));
@@ -1448,6 +1453,12 @@ export const PdfDocumentView = memo(function PdfDocumentView({
               const shouldPrefetch =
                 !movingFast &&
                 Math.abs(locator - visibleLocator) <= RENDER_MARGIN;
+              // Keep text on the primary and citation pages. Only the
+              // priorities of canvas-only neighbours change at a page edge.
+              let priority = pageActive ? 3 : 4;
+              if (locator === visibleLocator) priority = 0;
+              else if (locator === jumpAnchor) priority = 2;
+              else if (locator === exposedNeighbour) priority = 1;
               return (
                 <div
                   key={materialId + ":" + locator}
@@ -1466,13 +1477,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
                     keepAlive={keepAlive}
                     shouldPrefetch={shouldPrefetch}
                     movingFast={movingFast}
-                    priority={
-                      locator === visibleLocator
-                        ? 0
-                        : locator === jumpAnchor
-                          ? 2
-                          : 1
-                    }
+                    priority={priority}
                     retain={keepAlive}
                     onCropRatio={onPageRatio}
                     annotations={

@@ -43,6 +43,15 @@ export class PageLayoutIndex {
     }
     return first;
   }
+  /** Prefer a neighbour actually visible at an edge over offscreen prefetch. */
+  exposedNeighbour(locator: number, scrollTop: number, viewportHeight: number) {
+    if (!this.count || !this.width || !viewportHeight) return null;
+    const top = this.tops[locator] + this.gap - scrollTop;
+    const before = locator > 1 ? top - this.gap : 0;
+    const after = locator < this.count ? viewportHeight - top - this.height(locator) - this.gap : 0;
+    if (before <= 0 && after <= 0) return null;
+    return before > after ? locator - 1 : locator + 1;
+  }
   /** Capture against the committed geometry. A CSS zoom preview already
    * changes DOM rects, and a new layout can clamp scrollTop before paint. */
   anchorAt(scrollTop: number, viewportHeight: number) {
