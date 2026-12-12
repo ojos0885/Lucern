@@ -110,7 +110,7 @@ def test_knowledge_origins_selection_and_grants(as_user):
             )
 
 
-def test_inherited_workspace_omits_legacy_agents_but_preserves_account_metadata(as_user):
+def test_inherited_workspace_shares_account_metadata_until_explicitly_restricted(as_user):
     with as_user("alice"):
         account_manager = current_kb_manager()
         account_manager.register_connected_entry(
@@ -122,7 +122,10 @@ def test_inherited_workspace_omits_legacy_agents_but_preserves_account_metadata(
 
         workspace = ContentWorkspaceService().create_workspace("Research")
         with workspace_context(workspace["workspace_id"]):
-            assert list_visible_knowledge_bases() == []
+            assert {row["id"] for row in list_visible_knowledge_bases()} == {
+                "account:kb:notes",
+                "account:kb:my-agent",
+            }
         assert resolve_kb("account:kb:my-agent").name == "my-agent"
 
         ContentWorkspaceService().update_workspace(

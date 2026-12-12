@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import replace
@@ -13,7 +14,7 @@ from deeptutor.core.errors import AccessError
 library_request: ContextVar[bool] = ContextVar("knowledge_library_request", default=False)
 # The workspace whose library page made a library request. Library requests
 # run unscoped so qualified ids resolve into any store, but the page lists only
-# the knowledge bases stored in the workspace it is opened in.
+# the account library and the viewing workspace's own stores.
 library_viewer: ContextVar[str | None] = ContextVar("knowledge_library_viewer", default=None)
 
 
@@ -68,8 +69,9 @@ def move_aliases() -> dict[str, str]:
     return {str(key): str(target) for key, target in value.items()}
 
 
-def canonical_kb_id(value: str) -> str:
-    aliases = move_aliases()
+def canonical_kb_id(value: str, *, aliases: dict[str, str] | None = None) -> str:
+    if aliases is None:
+        aliases = move_aliases()
     seen = set()
     while value in aliases:
         if value in seen:
@@ -77,6 +79,45 @@ def canonical_kb_id(value: str) -> str:
         seen.add(value)
         value = aliases[value]
     return value
+
+
+def knowledge_bindings(
+    origin: str,
+    selected: list[str] | None,
+    candidates: Iterable[str],
+    aliases: dict[str, str],
+    *,
+    active: bool = True,
+) -> dict[str, str]:
+    """Classify qualified IDs from one catalog snapshot, preserving selection order.
+
+    Inactive consumers retain explicit references without live inheritance.
+    A local name shadows bare reads. Both qualified IDs remain visible.
+    """
+    if selected is not None:
+        available = set(candidates)
+        return {
+            rid: "explicit"
+            for ref in selected
+            if (rid := canonical_kb_id(ref, aliases=aliases)) in available
+        }
+    if not active:
+        return {}
+    moved = {
+        canonical_kb_id(old, aliases=aliases)
+        for old in aliases
+        if (parsed := parse_kb_id(old)) is not None and parsed[0] == origin
+    }
+    result = {}
+    for rid in candidates:
+        parsed = parse_kb_id(rid)
+        if parsed is not None and parsed[0] == origin:
+            result[rid] = "local"
+        elif parsed is None or not parsed[0]:
+            result[rid] = "inherited"
+        elif rid in moved:
+            result[rid] = "alias"
+    return result
 
 
 def resolve_qualified(kb_ref: str, *, require_write=False):

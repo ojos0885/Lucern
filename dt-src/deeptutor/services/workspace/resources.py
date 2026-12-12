@@ -136,13 +136,16 @@ def resource_usage(kind: str, resource_id: str, *, skill_workspace: str = "") ->
     from deeptutor.services.workspace import get_content_workspace_service
     from deeptutor.services.workspace.knowledge import (
         canonical_kb_id,
+        knowledge_bindings,
         move_aliases,
-        parse_kb_id,
     )
 
     if kind not in {"skills", "mcp", "knowledge_bases"}:
         raise WorkspaceError("Unknown resource type.")
     rows = get_content_workspace_service().list_workspaces()
+    aliases = move_aliases() if kind == "knowledge_bases" else {}
+    if aliases:
+        resource_id = canonical_kb_id(resource_id, aliases=aliases)
     result = []
     for row in rows:
         if row["kind"] == "system":
@@ -151,23 +154,20 @@ def resource_usage(kind: str, resource_id: str, *, skill_workspace: str = "") ->
         uses = selected is None or resource_id in selected
         if kind == "skills" and skill_workspace:
             uses = uses and row["workspace_id"] == skill_workspace
-        if kind == "knowledge_bases" and selected is None:
-            parsed = parse_kb_id(resource_id)
+        item = {"workspace_id": row["workspace_id"], "display_name": row["display_name"]}
+        if kind == "knowledge_bases":
             origin = "" if row["kind"] == "general" else row["workspace_id"]
-            uses = (
-                parsed is None
-                or parsed[0] == origin
-                or any(
-                    (old := parse_kb_id(previous_id)) is not None
-                    and old[0] == origin
-                    and canonical_kb_id(previous_id) == canonical_kb_id(resource_id)
-                    for previous_id in move_aliases()
-                )
+            archived = bool(row.get("archived"))
+            bindings = knowledge_bindings(
+                origin, selected, [resource_id], aliases,
+                active=not archived and row.get("status", "ready") == "ready",
             )
-        if uses:
-            result.append(
-                {"workspace_id": row["workspace_id"], "display_name": row["display_name"]}
-            )
+            if resource_id not in bindings:
+                continue
+            item.update(binding=bindings[resource_id], archived=archived, status=row.get("status"))
+        elif not uses:
+            continue
+        result.append(item)
     return result
 
 
