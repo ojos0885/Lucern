@@ -89,6 +89,8 @@ def _issues(items: list[PaperItem], tree: dict[str, list[PaperItem]]) -> dict[st
             reasons.append("unchecked")
         if not row.prompt:
             reasons.append("missing_text")
+        if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]", row.prompt):
+            reasons.append("unclear_text")
         if row.needs_figure and not any(r.kind in {"figure", "table"} for r in row.regions):
             reasons.append("missing_figure")
         if row.parent_id and issues.get(row.parent_id):

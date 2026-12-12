@@ -204,3 +204,12 @@ def test_explicit_reference_to_givens_is_not_an_answer_dependency():
     _, source, result, given = segment_rows(doc, "s", "en")
     assert given.dependencies[0].item_id == source.item_id
     assert result.dependencies[0].use == "result" and given.dependencies[0].use == "given"
+
+
+def test_undecoded_operator_is_not_ready_and_page_references_need_an_explicit_crop(study_exam):
+    body = study_exam.prepare()
+    body["items"][1]["prompt"] = "x[n] \ufffd 3"
+    reviewed = study_exam.confirm(body=body)
+    assert reviewed["issues"][body["items"][1]["item_id"]] == ["unclear_text"]
+    prompt = "1. Match each entry in the left column with one waveform on the following page."
+    assert segment_rows([(1, [Row(prompt, 0.2)])], "s", "en")[0].needs_figure

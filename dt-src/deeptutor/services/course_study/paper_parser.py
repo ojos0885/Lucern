@@ -32,7 +32,9 @@ _PART = re.compile(
 )
 _FIGURE = re.compile(
     r"(?:见|如|下|上|右|左|根据|由|给出|观察|已知).{0,5}图|图\s*\d|图像依次"
-    r"|\b(?:figure|fig\.|diagram|shown below|given below|plotted below|plots? below|as shown)\b",
+    r"|\b(?:figure|fig\.|diagram|shown below|given below|plotted below|plots? below|as shown|"
+    r"following (?:discrete-time |feedback |continuous-time )?(?:system|form)|"
+    r"following page|(?:left|right) column|waveforms? below|circuit below|shown in the)\b",
     re.I,
 )
 _END = re.compile(
