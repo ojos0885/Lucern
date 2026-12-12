@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, StrictBool, field_validator
 
 from deeptutor.api.contracts.responses import identity as identity_responses
-from deeptutor.api.routers.auth import require_admin, require_auth
+from deeptutor.api.routers.auth import require_admin, require_auth, revoke_user_websockets
 from deeptutor.modules.catalog import module_enabled, require_module
 from deeptutor.multi_user.audit import log_admin_action, log_guardian_action
 from deeptutor.multi_user.context import get_current_user
@@ -728,21 +728,17 @@ async def put_guardian_restrictions(
     response_model=identity_responses.ResetLearnerCredentialsResponse,
     response_model_exclude_unset=True,
 )
-def reset_learner_credentials(
+async def reset_learner_credentials(
     learner_user_id: str,
     payload: GuardianCredentialResetPayload,
     current: object = Depends(require_auth),
 ) -> dict[str, Any]:
-    learner_username, _learner_record, actor_user_id, is_admin = _require_guardian_access(
-        current, learner_user_id, "reset_credentials"
+    actor_user_id, is_admin, revoked_devices = await asyncio.to_thread(
+        _reset_credentials, learner_user_id, payload, current
     )
-    revoked_devices = revoke_device_credentials_for_user(
-        learner_user_id,
-        revoked_by=actor_user_id,
-    )
-    if set_password(learner_username, hash_password(payload.new_password)) is None:
-        raise HTTPException(status_code=404, detail="User not found")
-    _log_supervisor_action(
+    await revoke_user_websockets(learner_user_id, reason="Credentials reset by guardian")
+    await asyncio.to_thread(
+        _log_supervisor_action,
         "guardian_credential_reset",
         actor_user_id=actor_user_id,
         learner_user_id=learner_user_id,
@@ -753,6 +749,21 @@ def reset_learner_credentials(
         },
     )
     return {"ok": True, "device_credentials_revoked": revoked_devices}
+
+
+def _reset_credentials(
+    learner_user_id: str, payload: GuardianCredentialResetPayload, current: object
+) -> tuple[str, bool, int]:
+    learner_username, _learner_record, actor_user_id, is_admin = _require_guardian_access(
+        current, learner_user_id, "reset_credentials"
+    )
+    revoked_devices = revoke_device_credentials_for_user(
+        learner_user_id,
+        revoked_by=actor_user_id,
+    )
+    if set_password(learner_username, hash_password(payload.new_password)) is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return actor_user_id, is_admin, revoked_devices
 
 
 @router.get(

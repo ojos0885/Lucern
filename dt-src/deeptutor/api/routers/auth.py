@@ -1,5 +1,6 @@
 """Auth router — login, logout, status, registration, profile, and user-management endpoints."""
 
+from contextlib import contextmanager
 from contextvars import Token as _CtxToken
 import asyncio
 import csv
@@ -56,7 +57,12 @@ from deeptutor.multi_user.device_credentials import (
     list_device_credentials,
     revoke_device_credential,
 )
-from deeptutor.multi_user.identity import get_user_by_id
+from deeptutor.multi_user.family_profiles import (
+    FamilyProfileRevoked,
+    FamilyRegistryError,
+    resolve_local_family_user,
+)
+from deeptutor.multi_user.identity import get_user_by_id, register_disabled_user_handler
 from deeptutor.multi_user.learning_access import learning_policy_for_user
 from deeptutor.multi_user.models import LOCAL_ADMIN_ID, AccountPreset, CurrentUser
 from deeptutor.multi_user.paths import local_admin_user
@@ -67,12 +73,12 @@ from deeptutor.multi_user.session_handoff import (
     HandoffRateLimited,
     HandoffRejected,
     canonical_host,
-    decrypt_ticket_payload,
     encrypt_ticket_payload,
     get_session_handoff_store,
     hash_secret,
     is_loopback_host,
     public_origin,
+    signed_generation,
 )
 from deeptutor.services.auth import (
     ALLOW_REGISTRATION,
@@ -515,6 +521,16 @@ def _install_current_user(
     return set_current_user(user)
 
 
+@contextmanager
+def _family_access():
+    try:
+        yield
+    except FamilyProfileRevoked as exc:
+        raise HTTPException(status_code=409, detail="Profile removed. Select a profile again.") from exc
+    except FamilyRegistryError as exc:
+        raise HTTPException(status_code=503, detail="Family profile registry unavailable.") from exc
+
+
 async def require_auth(
     authorization: str | None = Header(default=None, alias="Authorization"),
     dt_token: str | None = Cookie(default=None, alias=_COOKIE_NAME),
@@ -543,9 +559,8 @@ async def require_auth(
     of #481.
     """
     if not AUTH_ENABLED:
-        from deeptutor.multi_user.family_profiles import resolve_local_family_user
-
-        _install_current_user(None, local_user=resolve_local_family_user(request))
+        with _family_access():
+            _install_current_user(None, local_user=resolve_local_family_user(request))
         _install_request_workspace(request)
         return None
 
@@ -650,7 +665,8 @@ ws_auth_failed: _WsAuthFailed = _WsAuthFailed()
 # credential revocation (password change, admin reset, role change, account
 # deletion, device revocation) actively terminates already-open sockets without
 # leaking memory when sockets disconnect normally.
-_ACTIVE_USER_WEBSOCKETS: dict[str, list[tuple[weakref.ref[WebSocket], str]]] = {}
+_SocketEntry = tuple[weakref.ref[WebSocket], str, asyncio.AbstractEventLoop | None]
+_ACTIVE_USER_WEBSOCKETS: dict[str, list[_SocketEntry]] = {}
 _ACTIVE_WS_LOCK = threading.Lock()
 
 
@@ -666,12 +682,46 @@ def _register_active_websocket(
         ref = weakref.ref(ws)
     except TypeError:
         return
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
     with _ACTIVE_WS_LOCK:
         bucket = [
             entry for entry in _ACTIVE_USER_WEBSOCKETS.get(user_id, []) if entry[0]() is not None
         ]
-        bucket.append((ref, str(device_credential_id or "")))
+        bucket.append((ref, str(device_credential_id or ""), loop))
         _ACTIVE_USER_WEBSOCKETS[user_id] = bucket
+
+
+def _detach_sockets(
+    user_id: str, device_credential_id: str | None = None
+) -> list[tuple[WebSocket, asyncio.AbstractEventLoop | None]]:
+    targets = []
+    with _ACTIVE_WS_LOCK:
+        remaining: list[_SocketEntry] = []
+        for ref, dev_id, loop in _ACTIVE_USER_WEBSOCKETS.pop(user_id, []):
+            ws = ref()
+            if ws is None:
+                continue
+            if device_credential_id is not None and dev_id != device_credential_id:
+                remaining.append((ref, dev_id, loop))
+            else:
+                targets.append((ws, loop))
+        if remaining:
+            _ACTIVE_USER_WEBSOCKETS[user_id] = remaining
+    return targets
+
+
+async def _close_socket(ws: WebSocket, code: int, reason: str) -> int:
+    try:
+        try:
+            await ws.close(code=code, reason=reason[:120])
+        except TypeError:
+            await ws.close(code=code)
+        return 1
+    except Exception:  # Connection may already be gone.
+        return 0
 
 
 async def revoke_user_websockets(
@@ -681,40 +731,37 @@ async def revoke_user_websockets(
     code: int = 4401,
     device_credential_id: str | None = None,
 ) -> int:
-    """Close live WebSocket connections belonging to ``user_id``."""
-    if not user_id:
-        return 0
-    targets: list[WebSocket] = []
-    with _ACTIVE_WS_LOCK:
-        entries = _ACTIVE_USER_WEBSOCKETS.get(user_id, [])
-        remaining: list[tuple[weakref.ref[WebSocket], str]] = []
-        for ref, dev_id in entries:
-            ws = ref()
-            if ws is None:
-                continue
-            if device_credential_id is not None and dev_id != device_credential_id:
-                remaining.append((ref, dev_id))
-                continue
-            targets.append(ws)
-        if remaining:
-            _ACTIVE_USER_WEBSOCKETS[user_id] = remaining
-        else:
-            _ACTIVE_USER_WEBSOCKETS.pop(user_id, None)
-
+    """Close live WebSockets on their respective ASGI loops."""
     closed = 0
-    for ws in targets:
-        try:
-            await ws.close(code=code, reason=reason[:120])
-            closed += 1
-        except TypeError:
-            try:
-                await ws.close(code=code)
-                closed += 1
-            except Exception:  # noqa: BLE001
-                continue
-        except Exception:  # noqa: BLE001
-            continue
+    current = asyncio.get_running_loop()
+    for ws, loop in _detach_sockets(user_id, device_credential_id):
+        if loop is not None and loop is not current and loop.is_running():
+            task = asyncio.run_coroutine_threadsafe(_close_socket(ws, code, reason), loop)
+            closed += await asyncio.wrap_future(task)
+        else:
+            closed += await _close_socket(ws, code, reason)
     return closed
+
+
+def _disconnect_disabled_user(user_id: str) -> None:
+    # set_disabled is synchronous and can run on a worker or the ASGI loop.
+    # Detach now so a quick re-enable cannot close a later login.
+    try:
+        current = asyncio.get_running_loop()
+    except RuntimeError:
+        current = None
+    for ws, loop in _detach_sockets(user_id):
+        owner = loop if loop and loop.is_running() else current
+        close = _close_socket(ws, 4401, "Account disabled")
+        if owner is None:
+            asyncio.run(close)
+        elif owner is current:
+            current.create_task(close)
+        else:
+            asyncio.run_coroutine_threadsafe(close, owner)
+
+
+register_disabled_user_handler(_disconnect_disabled_user)
 
 
 async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
@@ -755,9 +802,11 @@ async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
             await ws.close(code=4001)
             return ws_auth_failed
     else:
-        from deeptutor.multi_user.family_profiles import resolve_local_family_user
-
-        local_user = resolve_local_family_user(ws)
+        try:
+            local_user = resolve_local_family_user(ws)
+        except (FamilyProfileRevoked, FamilyRegistryError):
+            await ws.close(code=4401)
+            return ws_auth_failed
     user_token = _install_current_user(payload, local_user=local_user)
     try:
         _install_request_workspace(ws)
@@ -771,6 +820,20 @@ async def ws_require_auth(ws: WebSocket) -> _CtxToken | _WsAuthFailed:
             ws,
             device_credential_id=payload.device_credential_id,
         )
+        still_valid = decode_token(token) is not None
+    elif local_user is not None and local_user.is_local_family_profile:
+        _register_active_websocket(local_user.id, ws)
+        # Cover removal between the original lookup and socket registration.
+        try:
+            still_valid = resolve_local_family_user(ws).id == local_user.id
+        except (FamilyProfileRevoked, FamilyRegistryError):
+            still_valid = False
+    else:
+        still_valid = True
+    if not still_valid:
+        reset_current_user(user_token)
+        await _close_socket(ws, 4401, "Session revoked")
+        return ws_auth_failed
     return user_token
 
 
@@ -1008,14 +1071,24 @@ def auth_status(
 ) -> AuthStatusResponse:
     """Return whether auth is enabled and whether the current request is authenticated."""
     if not AUTH_ENABLED:
-        from deeptutor.multi_user.family_profiles import (
-            list_family_profiles,
-            resolve_local_family_user,
-        )
+        from deeptutor.multi_user.family_profiles import list_family_profiles
         from deeptutor.services.settings.interface_settings import has_guardian_pin
 
-        active_user = resolve_local_family_user(request)
-        profiles_data = list_family_profiles()
+        with _family_access():
+            profiles_data = list_family_profiles()
+            try:
+                active_user = resolve_local_family_user(request, registry=profiles_data)
+            except FamilyProfileRevoked:
+                # Expose choices only, never a usable primary identity.
+                return AuthStatusResponse(
+                    enabled=False,
+                    authenticated=False,
+                    family_profiles_enabled=True,
+                    family_profiles=[
+                        identity_responses.FamilyProfileSummary(**item)
+                        for item in profiles_data["profiles"]
+                    ],
+                )
         profiles = [
             identity_responses.FamilyProfileSummary(**item)
             for item in profiles_data["profiles"]
@@ -1107,12 +1180,35 @@ def _verify_family_guardian_pin(pin: str | None) -> None:
     response_model_exclude_unset=True,
     openapi_extra={"x-contract-surface": "browser"},
 )
-def manage_family_profiles(
+async def manage_family_profiles(
     body: FamilyProfileActionRequest,
     request: Request,
     response: Response,
 ) -> dict:
     """Create, switch, update, or delete local passwordless family learner profiles."""
+    with _family_access():
+        from deeptutor.multi_user.family_profiles import list_family_profiles
+
+        affected = await asyncio.to_thread(_manage_family_profiles, body, request, response)
+        if body.action == "delete":
+            # Close immediately after commit, even if reading the response fails.
+            await revoke_user_websockets(str(body.profile_id).strip(), reason="Family profile removed")
+        registry = await asyncio.to_thread(list_family_profiles)
+    selected = str(request.cookies.get(_LOCAL_PROFILE_COOKIE) or "").strip()
+    if body.action == "switch" and affected is not None:
+        selected = affected["id"]
+    valid_ids = {item["id"] for item in registry["profiles"]}
+    return {
+        "ok": True,
+        "active_profile_id": selected if selected in valid_ids else LOCAL_ADMIN_ID,
+        "profiles": registry["profiles"],
+        "profile": affected,
+    }
+
+
+def _manage_family_profiles(
+    body: FamilyProfileActionRequest, request: Request, response: Response
+) -> dict | None:
     if AUTH_ENABLED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -1124,10 +1220,8 @@ def manage_family_profiles(
         create_family_profile,
         delete_family_profile,
         is_effective_loopback_request,
-        list_family_profiles,
         set_active_family_profile_id,
         update_family_profile,
-        write_active_profile_ui_pointer,
     )
 
     if get_lan_companion_device() is not None or not is_effective_loopback_request(request):
@@ -1164,15 +1258,10 @@ def manage_family_profiles(
                 path="/",
                 max_age=365 * 24 * 3600,
             )
-        write_active_profile_ui_pointer(profile_id=target_id)
-        registry = list_family_profiles()
-        return {
-            "ok": True,
-            "active_profile_id": target_id,
-            "profiles": registry["profiles"],
-            "profile": affected_profile,
-        }
+        return affected_profile
 
+    # Only an explicit switch may repair a retired cookie.
+    resolve_local_family_user(request)
     if body.action == "create":
         _verify_family_guardian_pin(body.guardian_pin)
         try:
@@ -1244,24 +1333,8 @@ def manage_family_profiles(
                 httponly=True,
                 samesite="lax",
             )
-            write_active_profile_ui_pointer(profile_id=LOCAL_ADMIN_ID)
 
-    registry = list_family_profiles()
-    cookie_pid = str(request.cookies.get(_LOCAL_PROFILE_COOKIE) or "").strip()
-    valid_ids = {item["id"] for item in registry["profiles"]}
-    effective_active = (
-        cookie_pid
-        if cookie_pid in valid_ids and body.action != "delete"
-        else registry["active_profile_id"]
-    )
-    if body.action == "delete" and cookie_pid in valid_ids and cookie_pid != body.profile_id:
-        effective_active = cookie_pid
-    return {
-        "ok": True,
-        "active_profile_id": effective_active,
-        "profiles": registry["profiles"],
-        "profile": affected_profile,
-    }
+    return affected_profile
 
 
 _LOGIN_WINDOW_SECONDS = 300.0
@@ -1512,6 +1585,9 @@ def create_session_handoff(
                 "device_session_nonce": payload.device_session_nonce,
             }
         )
+        ticket_claims["token_version"] = signed_generation(
+            _extract_token(authorization, dt_token) or "", ticket_claims
+        )
         ticket = encrypt_ticket_payload(ticket_claims)
         record = get_session_handoff_store().create(
             encrypted_ticket=ticket,
@@ -1519,6 +1595,8 @@ def create_session_handoff(
             public_host=target_host,
             rate_key=payload.user_id or payload.username,
         )
+    except HandoffRejected as exc:
+        raise HTTPException(status_code=401, detail="Sign in again to start handoff.") from exc
     except HandoffRateLimited:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -1601,32 +1679,21 @@ def complete_session_handoff(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Handoff request has no valid frontend host",
         )
+    def issue(claims: dict) -> str:
+        return create_token(
+            claims["username"],
+            claims["role"],
+            claims["user_id"],
+            device_credential_id=claims.get("device_credential_id", ""),
+            device_session_nonce=claims.get("device_session_nonce", ""),
+        )
+
     try:
-        ticket = get_session_handoff_store().consume_ticket(
+        token = get_session_handoff_store().consume_ticket(
             ticket=body.ticket,
             public_host=host,
+            issue=issue,
         )
-        claims = decrypt_ticket_payload(ticket)
-        if str(claims.get("host")) != host:
-            raise HandoffRejected("Invalid handoff ticket")
-        try:
-            expires_at = int(claims.get("exp"))
-        except (TypeError, ValueError):
-            raise HandoffRejected("Invalid handoff ticket") from None
-        if expires_at <= int(time.time()):
-            raise HandoffRejected("Invalid handoff ticket")
-
-        mode = str(claims.get("mode"))
-        if mode == "builtin":
-            token = create_token(
-                str(claims.get("username") or ""),
-                str(claims.get("role") or "user"),
-                str(claims.get("user_id") or ""),
-                device_credential_id=str(claims.get("device_credential_id") or ""),
-                device_session_nonce=str(claims.get("device_session_nonce") or ""),
-            )
-        else:
-            raise HandoffRejected("Invalid handoff ticket")
     except HandoffRateLimited:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,

@@ -9,6 +9,7 @@ token.
 from __future__ import annotations
 
 import base64
+from collections.abc import Callable
 from contextlib import closing
 from dataclasses import dataclass
 import hashlib
@@ -210,6 +211,74 @@ def decrypt_ticket_payload(token: str, *, secret: str | None = None) -> dict[str
     return payload
 
 
+def _now(override: int | None) -> int:
+    return int(time.time() if override is None else override)
+
+
+def signed_generation(token: str, claims: dict[str, Any]) -> int:
+    """Read the generation actually signed, never infer it from a later lookup."""
+    import jwt
+
+    from deeptutor.services import auth
+
+    payload = auth.decode_token(token)
+    if (
+        payload is None or not payload.user_id
+        or payload.user_id != claims.get("user_id") or payload.username != claims.get("username")
+        or payload.role != claims.get("role")
+        or payload.device_credential_id != claims.get("device_credential_id", "")
+        or payload.device_session_nonce != claims.get("device_session_nonce", "")
+    ):
+        raise HandoffRejected("Invalid handoff identity")
+    try:
+        signed = jwt.decode(token, auth.AUTH_SECRET, algorithms=[auth._ALGORITHM])
+    except jwt.PyJWTError:
+        raise HandoffRejected("Invalid handoff signature") from None
+    version = signed.get("tv", 0)
+    if type(version) is not int or version < 0:
+        raise HandoffRejected("Invalid credential generation")
+    _check_identity({**claims, "token_version": version})
+    return version
+
+
+def _check_identity(claims: dict[str, Any]) -> None:
+    from deeptutor.services import auth
+
+    from .device_credentials import validate_device_token
+    from .identity import USERS_FILE, is_identity_revoked
+
+    username = claims.get("username")
+    uid = claims.get("user_id")
+    version = claims.get("token_version")
+    if not username or not uid or type(version) is not int or claims.get("mode") != "builtin":
+        raise HandoffRejected("Unbound handoff")
+    record = auth._load_users().get(username)
+    if record is None:
+        # Legacy signed sessions without a backing store have no tv claim.
+        # They can never become a session for a stored account.
+        if version != 0 or USERS_FILE.exists() or is_identity_revoked(username, uid):
+            raise HandoffRejected("Account unavailable")
+    elif (
+        record["id"] != uid or record["role"] != claims.get("role")
+        or record.get("disabled") or record["token_version"] != version
+    ):
+        raise HandoffRejected("Account changed")
+    device_id = claims.get("device_credential_id")
+    if device_id and not validate_device_token(uid, device_id, claims.get("device_session_nonce", "")):
+        raise HandoffRejected("Device revoked")
+
+
+def _check_ticket(
+    claims: dict[str, Any], host: str, current: int, *, require_user: bool = False
+) -> None:
+    if claims.get("host") != host or type(claims.get("exp")) is not int or claims["exp"] <= current:
+        raise HandoffRejected("Invalid or expired handoff")
+    # The store also supports opaque, host-only tickets. They carry no
+    # identity and the login path always requires a bound user.
+    if require_user or "user_id" in claims or "username" in claims:
+        _check_identity(claims)
+
+
 class SessionHandoffStore:
     """SQLite-backed atomic code/ticket state with owner-only permissions."""
 
@@ -272,12 +341,13 @@ class SessionHandoffStore:
         connection: sqlite3.Connection,
         bucket: str,
         limit: tuple[int, int],
-        now: int,
+        now: int | None,
     ) -> None:
         count, window_seconds = limit
-        window_start = now - (now % window_seconds)
         connection.execute("BEGIN IMMEDIATE")
         try:
+            now = _now(now)
+            window_start = now - (now % window_seconds)
             connection.execute(
                 """
                 INSERT INTO handoff_rate_limits(bucket, window_start, count)
@@ -313,10 +383,9 @@ class SessionHandoffStore:
         *,
         now: int | None,
     ) -> None:
-        current = int(time.time() if now is None else now)
         with closing(self._connect()) as connection, connection:
             self._initialize(connection)
-            self._check_rate(connection, bucket, limit, current)
+            self._check_rate(connection, bucket, limit, now)
 
     def create(
         self,
@@ -328,15 +397,15 @@ class SessionHandoffStore:
         code_lifetime: int = CODE_LIFETIME_SECONDS,
         rate_key: str = "unknown",
     ) -> HandoffRecord:
-        current = int(time.time() if now is None else now)
         self._rate_limit(f"create:{rate_key}", CREATE_RATE_LIMIT, now=now)
         code = secrets.token_urlsafe(32)
-        expires_at = current + code_lifetime
         with closing(self._connect()) as connection, connection:
             self._initialize(connection)
             connection.execute("BEGIN IMMEDIATE")
             try:
+                current = _now(now)
                 self._cleanup(connection, current)
+                expires_at = current + code_lifetime
                 connection.execute(
                     """
                     INSERT INTO handoff_records(
@@ -366,7 +435,6 @@ class SessionHandoffStore:
         public_host: str,
         now: int | None = None,
     ) -> str:
-        current = int(time.time() if now is None else now)
         # An anonymous caller can submit arbitrary codes. A shared host/global
         # quota would let a few bad requests lock out every legitimate handoff
         # on that site. Codes are 256-bit secrets, looked up by hash; a bogus
@@ -376,6 +444,7 @@ class SessionHandoffStore:
             self._initialize(connection)
             connection.execute("BEGIN IMMEDIATE")
             try:
+                current = _now(now)
                 self._cleanup(connection, current)
                 row = connection.execute(
                     """
@@ -411,6 +480,10 @@ class SessionHandoffStore:
                     connection.commit()
                     raise HandoffRejected("Pairing code is not valid for this site")
                 claims = decrypt_ticket_payload(str(row["encrypted_ticket"]))
+                _check_ticket(claims, public_host, current)
+                current = _now(now)
+                if row["expires_at"] <= current or claims["exp"] <= current:
+                    raise HandoffRejected("Pairing code expired")
                 claims["exp"] = current + TICKET_LIFETIME_SECONDS
                 fresh_ticket = encrypt_ticket_payload(claims)
                 connection.execute(
@@ -437,8 +510,8 @@ class SessionHandoffStore:
         ticket: str,
         public_host: str,
         now: int | None = None,
+        issue: Callable[[dict[str, Any]], str] | None = None,
     ) -> str:
-        current = int(time.time() if now is None else now)
         # As with exchange, a shared quota here would let anonymous invalid
         # tickets prevent every user on this public host from signing in.
         ticket_hash = hash_secret(ticket)
@@ -446,6 +519,7 @@ class SessionHandoffStore:
             self._initialize(connection)
             connection.execute("BEGIN IMMEDIATE")
             try:
+                current = _now(now)
                 self._cleanup(connection, current)
                 row = connection.execute(
                     """
@@ -474,6 +548,16 @@ class SessionHandoffStore:
                 if str(row["encrypted_ticket"]) != ticket:
                     connection.commit()
                     raise HandoffRejected("Invalid handoff ticket")
+                claims = decrypt_ticket_payload(ticket)
+                _check_ticket(claims, public_host, current, require_user=issue is not None)
+                result = ticket
+                if issue is not None:
+                    result = issue(claims)
+                    if signed_generation(result, claims) != claims["token_version"]:
+                        raise HandoffRejected("Credential changed during issuance")
+                current = _now(now)
+                if min(claims["exp"], row["code_consumed_at"] + TICKET_LIFETIME_SECONDS) <= current:
+                    raise HandoffRejected("Handoff expired during completion")
                 connection.execute(
                     """
                     UPDATE handoff_records
@@ -489,7 +573,7 @@ class SessionHandoffStore:
             except Exception:
                 connection.rollback()
                 raise
-        return ticket
+        return result
 
 
 _DEFAULT_STORE: SessionHandoffStore | None = None

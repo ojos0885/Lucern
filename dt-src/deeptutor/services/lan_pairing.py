@@ -26,6 +26,7 @@ import hashlib
 import ipaddress
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import threading
@@ -114,11 +115,11 @@ def _normalize_allowed_models(values: list[str] | tuple[str, ...] | None) -> lis
     cleaned: list[str] = []
     seen: set[str] = set()
     for raw in values or ():
-        model = str(raw or "").strip()
+        model = str(raw or "").strip()[:160]
         if not model or model in seen:
             continue
         seen.add(model)
-        cleaned.append(model[:160])
+        cleaned.append(model)
         if len(cleaned) >= 64:
             break
     return cleaned
@@ -131,51 +132,80 @@ def lan_devices_store_path() -> Path:
     return get_runtime_data_root() / "system" / "auth" / "lan_companion_devices.json"
 
 
+class PairingStoreError(OSError):
+    """The device list cannot safely participate in a read-modify-write."""
+
+
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise PairingStoreError("Duplicate device field")
+    return result
+
+
 def _load_devices_unlocked() -> list[dict[str, Any]]:
     path = lan_devices_store_path()
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        return []
+        raw = path.read_text(encoding="utf-8")
+    except FileNotFoundError as exc:
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            return []
+        raise PairingStoreError("Device list is unavailable") from exc
+    except UnicodeError as exc:
+        raise PairingStoreError("Invalid device list encoding") from exc
+    try:
+        data = json.loads(raw, object_pairs_hook=_unique_fields)
+    except (ValueError, RecursionError) as exc:
+        raise PairingStoreError("Invalid device list JSON") from exc
     if not isinstance(data, list):
-        return []
+        raise PairingStoreError("Invalid device list")
     records: list[dict[str, Any]] = []
     seen: set[str] = set()
+    hashes: set[str] = set()
     for item in data:
         if not isinstance(item, dict):
-            continue
-        device_id = str(item.get("device_id") or "").strip()
-        token_hash = str(item.get("token_hash") or "").strip()
-        if not device_id or not token_hash or device_id in seen:
-            continue
-        seen.add(device_id)
-        scope = _normalize_scope(item.get("scope"))
-        record: dict[str, Any] = {
-            "device_id": device_id,
-            "device_name": str(item.get("device_name") or "Companion Device")[:80],
-            "token_hash": token_hash,
-            "scope": scope,
-            "created_at": str(item.get("created_at") or ""),
-            "last_seen_at": str(item.get("last_seen_at") or ""),
-            "revoked_at": str(item.get("revoked_at") or "") or None,
-        }
+            raise PairingStoreError("Invalid device entry")
+        device_id = item.get("device_id")
+        token_hash = item.get("token_hash")
+        scope = item.get("scope", "companion")
+        if (
+            not isinstance(device_id, str) or not device_id.strip() or device_id in seen
+            or not isinstance(token_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", token_hash)
+            or token_hash in hashes or scope not in ("companion", "family_proxy")
+            or not isinstance(item.get("device_name", ""), str)
+            or (scope == "companion" and any(
+                k in item for k in ("allowed_models", "daily_req_limit", "daily_token_limit", "expires_at")
+            ))
+            or any(_parse_iso(item.get(k)) is None for k in ("created_at", "last_seen_at"))
+            or (item.get("revoked_at") is not None and _parse_iso(item["revoked_at"]) is None)
+        ):
+            raise PairingStoreError("Invalid or duplicate device")
         if scope == "family_proxy":
-            record["allowed_models"] = _normalize_allowed_models(item.get("allowed_models"))
-            record["daily_req_limit"] = max(
-                1, min(5000, int(item.get("daily_req_limit") or DEFAULT_FAMILY_PROXY_REQ_LIMIT))
-            )
-            record["daily_token_limit"] = max(
-                1000,
-                min(
-                    10_000_000,
-                    int(item.get("daily_token_limit") or DEFAULT_FAMILY_PROXY_TOKEN_LIMIT),
-                ),
-            )
-            record["expires_at"] = str(item.get("expires_at") or "") or None
-            record["usage_date"] = str(item.get("usage_date") or _utc_today_str())
-            record["daily_req_used"] = max(0, int(item.get("daily_req_used") or 0))
-            record["daily_token_used"] = max(0, int(item.get("daily_token_used") or 0))
-        records.append(record)
+            models = item.get("allowed_models")
+            if (
+                not isinstance(models, list) or not all(isinstance(m, str) for m in models)
+                or models != _normalize_allowed_models(models)
+                or _parse_iso(item.get("expires_at")) is None
+                or not isinstance(item.get("usage_date"), str)
+                or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", item["usage_date"])
+                or _parse_iso(item["usage_date"]) is None
+                or any(
+                    type(item.get(k)) is not int or item[k] < minimum
+                    for k, minimum in (("daily_req_limit", 1), ("daily_token_limit", 1000),
+                                       ("daily_req_used", 0), ("daily_token_used", 0))
+                )
+                or item["daily_req_limit"] > 5000 or item["daily_token_limit"] > 10_000_000
+            ):
+                raise PairingStoreError("Invalid family proxy policy")
+        seen.add(device_id)
+        hashes.add(token_hash)
+        # Preserve fields outside the current reader's projection on rewrite.
+        item.setdefault("scope", "companion")
+        item.setdefault("device_name", "Companion Device")
+        item.setdefault("revoked_at", None)
+        records.append(item)
     return records
 
 
@@ -227,9 +257,8 @@ def create_pairing_session(
     """Create a short-lived, single-use pairing session for a LAN companion or family proxy."""
     if scope not in ("companion", "family_proxy"):
         raise ValueError("Unsupported LAN pairing scope")
-    now = _utc_now()
     ttl = max(MIN_SESSION_TTL_SECONDS, min(int(ttl_seconds), MAX_SESSION_TTL_SECONDS))
-    expires_at = now + timedelta(seconds=ttl)
+    lan_addresses = discover_lan_ipv4_addresses()
     session_id = f"lps_{uuid4().hex[:16]}"
     pairing_code = secrets.token_urlsafe(24)
     pin = f"{secrets.randbelow(1_000_000):06d}"
@@ -238,11 +267,12 @@ def create_pairing_session(
     clean_req_limit = max(1, min(5000, int(daily_req_limit)))
     clean_token_limit = max(1000, min(10_000_000, int(daily_token_limit)))
     clean_expires_hours = max(1, min(8760, int(expires_in_hours)))
-    policy_expires_at = (
-        _iso(now + timedelta(hours=clean_expires_hours)) if scope == "family_proxy" else None
-    )
-
     with _STORE_LOCK:
+        now = _utc_now()
+        expires_at = now + timedelta(seconds=ttl)
+        policy_expires_at = (
+            _iso(now + timedelta(hours=clean_expires_hours)) if scope == "family_proxy" else None
+        )
         _prune_expired_sessions_unlocked(now)
         while len(_SESSIONS) >= MAX_ACTIVE_SESSIONS:
             oldest_id = min(_SESSIONS, key=lambda key: _SESSIONS[key]["created_at"])
@@ -263,7 +293,6 @@ def create_pairing_session(
             "failed_attempts": 0,
         }
 
-    lan_addresses = discover_lan_ipv4_addresses()
     result: dict[str, Any] = {
         "session_id": session_id,
         "pairing_code": pairing_code,
@@ -313,10 +342,9 @@ def claim_pairing_session(
     """Validate pairing_code + 6-digit PIN and issue a revocable scoped token."""
     raw_code = str(pairing_code or "").strip()
     raw_pin = str(pin or "").strip()
-    now = _utc_now()
-    now_ts = now.timestamp()
-
     with _STORE_LOCK:
+        now = _utc_now()
+        now_ts = now.timestamp()
         if _is_ip_rate_limited_unlocked(client_ip, now_ts):
             raise PairingRateLimitedError("Too many failed LAN pairing attempts; wait 60 seconds.")
         if not raw_code or len(raw_pin) != 6 or not raw_pin.isdigit():
@@ -348,9 +376,12 @@ def claim_pairing_session(
                 _SESSIONS.pop(matched_id, None)
             return None
 
-        # Single-use: burn session immediately upon valid claim.
-        _SESSIONS.pop(matched_id, None)
-        _CLAIM_IP_FAILURES.pop(client_ip, None)
+        records = _load_devices_unlocked()
+        # A directory fsync can fail *after* atomic replacement. Never issue
+        # another token for an attempt already present in the durable list.
+        if any(r["device_id"] == sess.get("pending_device_id") for r in records):
+            _SESSIONS.pop(matched_id, None)
+            return None
 
         raw_token = f"{DEVICE_TOKEN_PREFIX}{secrets.token_urlsafe(32)}"
         LIVE_SECRETS.register(raw_token)
@@ -381,9 +412,14 @@ def claim_pairing_session(
             record["daily_req_used"] = 0
             record["daily_token_used"] = 0
 
-        records = _load_devices_unlocked()
         records.append(record)
+        if sess["expires_at"] <= _utc_now():
+            _SESSIONS.pop(matched_id, None)
+            return None
+        sess["pending_device_id"] = device_id
         _save_devices_unlocked(records)
+        _SESSIONS.pop(matched_id, None)
+        _CLAIM_IP_FAILURES.pop(client_ip, None)
 
     response_payload: dict[str, Any] = {
         "device_id": device_id,
@@ -466,11 +502,10 @@ def verify_lan_token(raw_token: str) -> LanCompanionDevice | None:
     if not token.startswith(DEVICE_TOKEN_PREFIX) or len(token) < len(DEVICE_TOKEN_PREFIX) + 16:
         return None
     presented_hash = _sha256_hex(token)
-    now = _utc_now()
-    now_ts = now.timestamp()
-
     with _STORE_LOCK:
         records = _load_devices_unlocked()
+        now = _utc_now()
+        now_ts = now.timestamp()
         matched: dict[str, Any] | None = None
         for record in records:
             if record.get("revoked_at"):
@@ -532,10 +567,10 @@ def get_family_proxy_quota(device_id: str) -> dict[str, Any] | None:
     target = str(device_id or "").strip()
     if not target:
         return None
-    now = _utc_now()
-    today = _utc_today_str(now)
     with _STORE_LOCK:
         records = _load_devices_unlocked()
+        now = _utc_now()
+        today = _utc_today_str(now)
         for record in records:
             if (
                 record["device_id"] == target
@@ -560,13 +595,13 @@ def consume_family_proxy_quota(
     target = str(device_id or "").strip()
     if not target:
         return False, None
-    now = _utc_now()
-    today = _utc_today_str(now)
     req_delta = max(0, int(reqs))
     tok_delta = max(0, int(tokens))
 
     with _STORE_LOCK:
         records = _load_devices_unlocked()
+        now = _utc_now()
+        today = _utc_today_str(now)
         matched: dict[str, Any] | None = None
         for record in records:
             if (
@@ -608,10 +643,10 @@ def record_family_proxy_tokens(device_id: str, tokens: int) -> dict[str, Any] | 
     tok_delta = max(0, int(tokens))
     if not target or tok_delta <= 0:
         return get_family_proxy_quota(target)
-    now = _utc_now()
-    today = _utc_today_str(now)
     with _STORE_LOCK:
         records = _load_devices_unlocked()
+        now = _utc_now()
+        today = _utc_today_str(now)
         for record in records:
             if (
                 record["device_id"] == target
@@ -629,8 +664,8 @@ def record_family_proxy_tokens(device_id: str, tokens: int) -> dict[str, Any] | 
 
 def has_active_family_proxy_work() -> bool:
     """Return True if any non-expired ``family_proxy`` session or device exists."""
-    now = _utc_now()
     with _STORE_LOCK:
+        now = _utc_now()
         _prune_expired_sessions_unlocked(now)
         if any(_normalize_scope(sess.get("scope")) == "family_proxy" for sess in _SESSIONS.values()):
             return True
@@ -646,10 +681,10 @@ def has_active_family_proxy_work() -> bool:
 
 def list_lan_devices() -> list[dict[str, Any]]:
     """List paired LAN devices without exposing credential hashes."""
-    now = _utc_now()
-    today = _utc_today_str(now)
     with _STORE_LOCK:
         records = _load_devices_unlocked()
+        now = _utc_now()
+        today = _utc_today_str(now)
     items: list[dict[str, Any]] = []
     for item in records:
         scope = _normalize_scope(item.get("scope"))

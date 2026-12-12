@@ -76,6 +76,11 @@ def create_session(
     payload: CreatePairingSessionRequest, response: Response
 ) -> dict[str, Any]:
     response.headers["Cache-Control"] = "no-store"
+    system = load_system_settings()
+    backend_port = int(system.get("backend_port") or 8001)
+    frontend_port = int(system.get("frontend_port") or 3782)
+    # Finish fallible setup before publishing or evicting any one-time sessions.
+    proxy_port = ensure_family_proxy_server_started() if payload.scope == "family_proxy" else None
     session = create_pairing_session(
         device_hint=payload.device_hint,
         ttl_seconds=payload.ttl_seconds,
@@ -85,11 +90,8 @@ def create_session(
         daily_token_limit=payload.daily_token_limit,
         expires_in_hours=payload.expires_in_hours,
     )
-    if payload.scope == "family_proxy":
-        session["proxy_port"] = ensure_family_proxy_server_started()
-    system = load_system_settings()
-    backend_port = int(system.get("backend_port") or 8001)
-    frontend_port = int(system.get("frontend_port") or 3782)
+    if proxy_port is not None:
+        session["proxy_port"] = proxy_port
     return {
         **session,
         "backend_port": backend_port,
@@ -116,6 +118,11 @@ def claim_session(
             device_name=payload.device_name,
             client_ip=client_ip,
         )
+    except OSError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Pairing store unavailable. Retry before expiry or request a new code.",
+        ) from exc
     except PairingRateLimitedError as exc:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
