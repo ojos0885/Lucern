@@ -107,7 +107,9 @@ async def test_nothing_usable_and_nothing_non_empty_is_none() -> None:
     ("payload", "expected_key", "usable"),
     [
         ({"spine": [1]}, "spine", True),
-        ({"spine": []}, "spine", False),
+        ({"spine": []}, "spine", True),
+        ({"spine": None}, "spine", False),
+        ({"notes": []}, "spine", False),
         ({}, None, False),
         ({"anything": 1}, None, True),
         ([1], None, False),

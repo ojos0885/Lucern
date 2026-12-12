@@ -79,6 +79,24 @@ def _level():
         return level(conn, budget, time())
 
 
+def _cooldown_error(plan):
+    from deeptutor.core.response_languages import current_reply_language
+    from deeptutor.services.llm.exceptions import LLMCircuitBreakerError
+    from deeptutor.services.llm.turn_errors import failure_text
+
+    delay = getattr(plan, "retry_after_seconds", None)
+    failure = LLMCircuitBreakerError(
+        failure_text(
+            current_reply_language(),
+            {"error_code": plan.reason, "retry_after_seconds": delay},
+        )
+    )
+    failure.error_code = plan.reason
+    failure.retryable = True
+    failure.retry_after_seconds = delay
+    return failure
+
+
 def _transient(exc):
     import httpx
 
@@ -249,9 +267,7 @@ async def run_routed(
             owner=owner, session_id="", task=task, strategy=strategy, primary=ref, candidates=(ref,)
         )
         if plan.reason == "provider_cooldown":
-            from deeptutor.services.llm.exceptions import LLMCircuitBreakerError
-
-            raise LLMCircuitBreakerError("The selected provider is temporarily cooling down.")
+            raise _cooldown_error(plan)
         marker = _routing.set(True)
         try:
             with call_attribution_scope(tier=tier.value, modality="llm"):
@@ -319,9 +335,7 @@ async def run_routed(
     )
     if not plan.attempts:
         if plan.reason == "provider_cooldown":
-            from deeptutor.services.llm.exceptions import LLMCircuitBreakerError
-
-            raise LLMCircuitBreakerError("All available providers are temporarily cooling down.")
+            raise _cooldown_error(plan)
         if plan.reason == "budget_exceeded":
             raise BudgetExceeded("monthly_budget_exceeded")
         raise ValueError(plan.reason)

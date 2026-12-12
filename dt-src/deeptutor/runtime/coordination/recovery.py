@@ -77,12 +77,15 @@ class TurnRecoveryService:
         pending = await self.coordinator.read_events(turn_id)
         if pending:
             await self.repository.append_events(turn_id, pending, fencing_token=token)
+        from deeptutor.services.session.turns.subscription import stored_failure_text
+
+        error = await stored_failure_text(self.repository, turn, code=TurnFailureCode.WORKER_LOST.value)
         transitioned = await self.repository.transition_turn(
             turn_id,
             TurnStatus.FAILED.value,
             expected_status=str(turn["status"]),
             fencing_token=token,
-            error="The worker executing this turn was lost; regenerate to retry",
+            error=error,
             failure_code=TurnFailureCode.WORKER_LOST.value,
             retryable=True,
         )
@@ -98,7 +101,7 @@ class TurnRecoveryService:
                     "type": "error",
                     "source": "turn_recovery",
                     "stage": "recovery",
-                    "content": "The worker executing this turn was lost; regenerate to retry",
+                    "content": error,
                     "metadata": {
                         "turn_terminal": True,
                         "status": TurnStatus.FAILED.value,

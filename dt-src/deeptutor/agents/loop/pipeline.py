@@ -696,6 +696,7 @@ class AgenticLoopPipeline:
         return self.respond_max_tokens
 
     async def run(self, context: UnifiedContext, stream: StreamBus) -> dict[str, Any]:
+        self._bind_reply_language(context)
         if context.runtime.workspace is None:
             from deeptutor.services.workspace import get_content_workspace_service
 
@@ -714,6 +715,7 @@ class AgenticLoopPipeline:
         tool_schemas = (
             self._build_llm_tool_schemas(enabled_tools, context) if use_native_tools else None
         )
+        from deeptutor.core.response_languages import reply_language_scope
         from deeptutor.services.llm.prompt_cache import cache_turn, tool_name
 
         core_tools = sorted(tool_name(schema) for schema in (tool_schemas or []))
@@ -745,12 +747,23 @@ class AgenticLoopPipeline:
             enabled_tools=enabled_tools if use_native_tools else [],
             tool_schemas=tool_schemas,
         )
-        with cache_turn(context, core_tools):
+        with reply_language_scope(self.language), cache_turn(context, core_tools):
             self.last_result = await loop.run()
         return self.last_result
 
-
     # ---- prompt assembly -------------------------------------------------
+
+    def _bind_reply_language(self, context: UnifiedContext) -> None:
+        """Use the admitted language even if a fallback constructed a default pipeline."""
+        language = context.metadata.get("reply_language")
+        if not language and context.metadata.get("reply_language_fixed"):
+            language = context.language
+        if language and language != self.language:
+            self.language = language
+            self._prompts = self._load_prompt_pack()
+            self._prompt_assembler = self.prompt_assembler_class(
+                prompts=self._prompts, language=language,
+            )
 
     def _build_system_prompt(
         self,
@@ -759,6 +772,7 @@ class AgenticLoopPipeline:
         *,
         include_tool_manifest: bool = True,
     ) -> str:
+        self._bind_reply_language(context)
         # Assemble once, then render: the context-budget breakdown is measured
         # from these very blocks, so a second ``blocks()`` call could drift from
         # the prompt actually sent.

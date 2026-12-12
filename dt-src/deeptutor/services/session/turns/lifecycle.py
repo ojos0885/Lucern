@@ -28,6 +28,17 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def _cancel_runner(task: asyncio.Task[Any]) -> None:
+    # Cancelling a freshly created task inline skips its entire try/finally,
+    # including the durable terminal write and lease release. The stop intent
+    # is already set. Let the runner reach its first cancellation point.
+    coro = task.get_coro()
+    if inspect.iscoroutine(coro) and inspect.getcoroutinestate(coro) == inspect.CORO_CREATED:
+        asyncio.get_running_loop().call_soon(task.cancel)
+    else:
+        task.cancel()
+
+
 class TurnLifecycle:
     def __init__(
         self,
@@ -78,10 +89,6 @@ class TurnLifecycle:
 
         tasks: list[asyncio.Task[Any]] = []
         for execution in executions:
-            for subscriber in list(execution.subscribers):
-                with contextlib.suppress(asyncio.QueueFull):
-                    subscriber.queue.put_nowait(None)
-            execution.subscribers.clear()
             if execution.task is not None and not execution.task.done():
                 execution.shutdown_requested = True
                 tasks.append(execution.task)
@@ -94,9 +101,16 @@ class TurnLifecycle:
             else:
                 pending = set(tasks)
             for task in pending:
-                task.cancel()
+                _cancel_runner(task)
             await asyncio.gather(*tasks, return_exceptions=True)
         async with self._lock:
+            # Let the owner publish its shutdown ERROR and DONE before EOF.
+            # A task cancelled before it ran has no finally block to wake readers.
+            for execution in executions:
+                for subscriber in execution.subscribers:
+                    with contextlib.suppress(asyncio.QueueFull):
+                        subscriber.queue.put_nowait(None)
+                execution.subscribers.clear()
             self._executions.clear()
 
         close_store = getattr(self.store, "close", None)
@@ -245,7 +259,7 @@ class TurnLifecycle:
                     if command.kind == "cancel":
                         execution.cancel_requested = True
                         if execution.task is not None:
-                            execution.task.cancel()
+                            _cancel_runner(execution.task)
                         return
                     if command.kind == "submit_user_reply":
                         delivered = await self.submit_user_reply(
@@ -321,10 +335,13 @@ class TurnLifecycle:
             turn = await self.store.get_turn(turn_id)
             if turn is None or turn.get("status") != "running":
                 return False
-            await self.store.update_turn_status(turn_id, "cancelled", "Turn cancelled")
+            from .subscription import stored_failure_text
+
+            error = await stored_failure_text(self.store, turn, status="cancelled")
+            await self.store.update_turn_status(turn_id, "cancelled", error)
             return True
         execution.cancel_requested = True
-        execution.task.cancel()
+        _cancel_runner(execution.task)
         # Wait for the task to finish so its finally block (including save)
         # completes before the caller proceeds.
         try:

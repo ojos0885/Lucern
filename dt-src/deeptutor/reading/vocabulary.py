@@ -116,7 +116,7 @@ class VocabularyExtension:
             )
 
         with task_llm_scope(TaskKind.READING_VOCABULARY):
-            data = await json_with_reasoning_retry(_run, expected_key="terms")
+            data = await json_with_reasoning_retry(_run, expected_key="terms", expected_type=list)
         vocabulary = _vocabulary(data, context.selection)
         return ReadingExtensionResult(
             type="card",

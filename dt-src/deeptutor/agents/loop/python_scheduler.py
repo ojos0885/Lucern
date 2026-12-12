@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from deeptutor.core.capability_protocol import CapabilityPrerequisiteError
-from deeptutor.services.llm import LLMProviderTransportError
+from deeptutor.services.llm.error_mapping import http_status
 from deeptutor.services.llm.exceptions import ProviderContextWindowError
 
 
@@ -57,10 +57,13 @@ async def run_loop(host: Any, config: dict[str, int]) -> dict[str, int]:
             if (
                 isinstance(exc, (CapabilityPrerequisiteError, ProviderContextWindowError))
                 or state["rounds"] == 0
-                or (isinstance(exc, LLMProviderTransportError) and exc.partial_response)
+                or getattr(exc, "partial_response", False)
+                or getattr(exc, "stream_opened", False)
+                or getattr(exc, "error_code", None) == "provider_cooldown"
+                or http_status(exc) is not None
             ):
                 raise
-            return await force_finish("error", str(exc))
+            return await force_finish("error")
         state["rounds"] += 1
         state["settlement_rounds" if settling else "exploration_rounds"] += 1
         if result.get("recoveryRejected"):

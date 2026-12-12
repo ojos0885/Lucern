@@ -76,12 +76,14 @@ class LearningTurnAdapter:
                 if callable(has_local) and await has_local(lease.turn_id):
                     return
                 token = int((leased_turn or {}).get("fencing_token") or 0)
+                from .subscription import stored_failure_text
+
                 await self.store.transition_turn(
                     lease.turn_id,
                     "failed",
                     expected_status=status,
                     fencing_token=token,
-                    error="The worker executing this turn was lost; regenerate to retry",
+                    error=await stored_failure_text(self.store, leased_turn, code="worker_lost"),
                     failure_code="worker_lost",
                     retryable=True,
                 )

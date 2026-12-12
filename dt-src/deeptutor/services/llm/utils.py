@@ -100,7 +100,25 @@ def is_local_llm_server(base_url: str, allow_private: bool | None = None) -> boo
     return any(port in base_url_lower for port in LOCAL_PORTS)
 
 
-def unreachable_endpoint_hint(base_url: str | None) -> str:
+def local_endpoint_address(base_url: str | None) -> str:
+    """Reduce a local URL to an address, excluding credentials, paths and queries."""
+    if not isinstance(base_url, str) or not base_url:
+        return ""
+    try:
+        parsed = urlparse(base_url if "://" in base_url else f"http://{base_url}")
+        hostname = (parsed.hostname or "").lower()
+        port = f":{parsed.port}" if parsed.port else ""
+    except ValueError:
+        return ""
+    if hostname == "::1":
+        return f"[::1]{port}"
+    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,252}", hostname):
+        return ""
+    address = f"{hostname}{port}"
+    return address if is_local_llm_server(f"http://{address}") else ""
+
+
+def unreachable_endpoint_hint(base_url: str | None, language: str = "en") -> str:
     """One sentence naming the likely cause of a failed connection, or ``""``.
 
     "Unable to reach the model provider" is the whole story for a cloud
@@ -111,23 +129,35 @@ def unreachable_endpoint_hint(base_url: str | None) -> str:
     user's to fix, and neither is guessable from a bare ``ConnectError`` —
     which is what the traceback in the report showed and all it showed.
     """
-    if not base_url or not is_local_llm_server(base_url):
+    address = local_endpoint_address(base_url)
+    if not address:
         return ""
 
-    parsed = urlparse(base_url if "://" in base_url else f"http://{base_url}")
+    parsed = urlparse(f"http://{address}")
     hostname = (parsed.hostname or "").lower()
     port = f":{parsed.port}" if parsed.port else ""
-    loopback = hostname in {"localhost", "127.0.0.1", "0.0.0.0"}  # nosec B104
+    loopback = hostname in {*LOCAL_HOSTS, "::1"}
 
     if loopback and running_in_container():
+        if language.startswith("zh"):
+            return (
+                f"当前在容器中运行，{address} 指向容器自身。请将模型服务地址改为 "
+                f"host.docker.internal{port}。在 Linux 上启动容器时请添加 "
+                "--add-host=host.docker.internal:host-gateway。"
+            )
         return (
-            f"DeepTutor is running in a container, where {hostname}{port} is the container "
+            f"DeepTutor is running in a container, where {address} is the container "
             "itself — not the machine serving the model. Point the provider's Base URL at "
             f"host.docker.internal{port} (start the container with "
             "--add-host=host.docker.internal:host-gateway on Linux)."
         )
+    if language.startswith("zh"):
+        return (
+            f"{address} 未接受连接。请启动本地模型服务（如运行 `ollama serve`），"
+            "或在「设置」的「模型」中检查服务地址。"
+        )
     return (
-        f"Nothing accepted a connection on {hostname}{port}. Start the local model server "
+        f"Nothing accepted a connection on {address}. Start the local model server "
         "(for Ollama: `ollama serve`) or correct the Base URL in Settings › Models."
     )
 

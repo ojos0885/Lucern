@@ -17,13 +17,13 @@ import uuid
 from deeptutor.capabilities.protocol import AGENT_OUTPUT, EVENT_METADATA
 from deeptutor.core.capability_protocol import TurnCapability
 from deeptutor.core.context import UnifiedContext
+from deeptutor.core.response_languages import reply_language_scope
 from deeptutor.core.stream import StreamEvent, StreamEventType
 from deeptutor.events.event_bus import Event, EventType, get_event_bus
 from deeptutor.runtime.registry.capability_registry import get_capability_registry
 from deeptutor.runtime.registry.tool_registry import get_tool_registry
 from deeptutor.runtime.stream_bus import StreamBus, register_bus, unregister_bus
-from deeptutor.services.prompt.lookup import prompt_text
-from deeptutor.services.prompt.manager import get_prompt_manager
+from deeptutor.services.llm.turn_errors import exception_fields, failure_text
 
 logger = logging.getLogger(__name__)
 
@@ -81,10 +81,11 @@ class ChatOrchestrator:
                 )
 
                 validate_pageindex_oss_selection(context.knowledge_bases)
-        except ValueError as exc:
+        except ValueError:
             bus = StreamBus()
             await bus.error(
-                str(exc),
+                ("所选知识库不可用，请检查知识库设置。" if context.language.startswith("zh")
+                 else "The selected knowledge base is unavailable. Check its settings."),
                 source="orchestrator",
                 metadata={"turn_terminal": True, "status": "failed"},
             )
@@ -107,8 +108,8 @@ class ChatOrchestrator:
         if capability is None:
             bus = StreamBus()
             await bus.error(
-                f"Unknown capability: {cap_name}. "
-                f"Available: {self._cap_registry.list_capabilities()}",
+                "没有找到所选功能，请重新选择。" if context.language.startswith("zh")
+                else "Unknown capability. Choose an available capability.",
                 source="orchestrator",
                 metadata={"turn_terminal": True, "status": "failed"},
             )
@@ -156,18 +157,16 @@ class ChatOrchestrator:
             status = "completed"
             terminal_error_metadata: dict[str, Any] = {}
             try:
-                await capability.run(context, bus)
+                with reply_language_scope(context.language):
+                    await capability.run(context, bus)
                 if bus.result_completion is False:
                     status = "failed"
                     terminal_error_metadata = {
                         "error_code": "capability_incomplete",
                         "retryable": True,
                     }
-                    prompts = get_prompt_manager().load_prompts(
-                        "capabilities", "turn_status", language=context.language
-                    )
                     await bus.error(
-                        prompt_text(prompts, ("notices", "capability_incomplete")),
+                        failure_text(context.language, terminal_error_metadata),
                         source=cap_name,
                         metadata={
                             "turn_terminal": True,
@@ -177,54 +176,15 @@ class ChatOrchestrator:
                     )
             except Exception as exc:
                 status = "failed"
-                logger.error("Capability %s failed: %s", cap_name, exc, exc_info=True)
-                error_metadata: dict[str, Any] = {
-                    "turn_terminal": True,
-                    "status": status,
-                }
-                error_code = getattr(exc, "error_code", None)
-                if isinstance(error_code, str) and error_code:
-                    error_metadata["error_code"] = error_code
-                retryable = getattr(exc, "retryable", None)
-                if isinstance(retryable, bool):
-                    error_metadata["retryable"] = retryable
-                partial_response = getattr(exc, "partial_response", None)
-                if isinstance(partial_response, bool):
-                    error_metadata["partial_response"] = partial_response
-                http_status = (
-                    getattr(exc, "http_status", None)
-                    or getattr(exc, "status_code", None)
-                    or getattr(getattr(exc, "response", None), "status_code", None)
+                terminal_error_metadata = exception_fields(exc)
+                logger.error(
+                    "Capability %s failed (%s, status=%s)",
+                    cap_name, type(exc).__name__, terminal_error_metadata.get("http_status"),
                 )
-                if isinstance(http_status, int) and not isinstance(http_status, bool) and 100 <= http_status <= 599:
-                    error_metadata["http_status"] = http_status
-                retry_after = getattr(exc, "retry_after_seconds", None)
-                if retry_after is None:
-                    try:
-                        from deeptutor.services.llm.error_mapping import (
-                            retry_after_seconds as _extract_retry_after,
-                        )
-
-                        retry_after = _extract_retry_after(exc)
-                    except Exception:  # noqa: BLE001
-                        retry_after = None
-                if isinstance(retry_after, (int, float)) and not isinstance(retry_after, bool) and retry_after > 0:
-                    error_metadata["retry_after_seconds"] = float(retry_after)
-                terminal_error_metadata = {
-                    key: error_metadata[key]
-                    for key in (
-                        "error_code",
-                        "retryable",
-                        "partial_response",
-                        "http_status",
-                        "retry_after_seconds",
-                    )
-                    if key in error_metadata
-                }
                 await bus.error(
-                    str(exc),
+                    failure_text(context.language, terminal_error_metadata),
                     source=cap_name,
-                    metadata=error_metadata,
+                    metadata={"turn_terminal": True, "status": status, **terminal_error_metadata},
                 )
             finally:
                 await bus.emit(

@@ -3,8 +3,15 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 import time
+
+from deeptutor.services.llm.turn_errors import (
+    failure_fields,
+    failure_text,
+    localized_terminal,
+    terminal_failure_metadata,
+)
 
 from .._turn_runtime_shared import _LiveSubscriber
 
@@ -87,15 +94,55 @@ async def local_events(runtime, turn_id):
                     execution.subscribers.remove(subscriber)
 
 
-def _terminal_events(turn, seq, source, saw_error):
+async def stored_reply_language(store, turn) -> str:
+    """Prefer the original choice. Legacy stores may have only session preferences."""
+    session_id, turn_id = turn.get("session_id"), turn["id"]
+    if turn.get("language"):
+        return str(turn["language"])
+    read = getattr(store, "get_turn_reply_language", None)
+    if callable(read):
+        with suppress(Exception):
+            language = await read(turn_id)
+            if language:
+                return str(language)
+    snapshot = turn.get("request_snapshot")
+    read = getattr(store, "get_turn_request_snapshot", None)
+    if not snapshot and session_id and callable(read):
+        with suppress(Exception):
+            snapshot = await read(session_id, turn_id)
+    if isinstance(snapshot, dict) and snapshot.get("language"):
+        return str(snapshot["language"])
+    if session_id:
+        with suppress(Exception):
+            session = await store.get_session(session_id)
+            preferences = (session or {}).get("preferences") or {}
+            return str(
+                preferences.get("reply_language_override") or preferences.get("language") or "en"
+            )
+    return "en"
+
+
+async def stored_failure_text(store, turn, *, code="", status="failed"):
+    return failure_text(
+        await stored_reply_language(store, turn), {"status": status, "error_code": code}
+    )
+
+
+def _terminal_events(turn, seq, source, saw_error, language="en"):
     status = turn["status"]
-    error = str(turn.get("error") or "")
     metadata = {"status": status, "synthesized": True}
     if source == "turn_application" or status == "failed":
         metadata.update(
-            error_code=str(turn.get("failure_code") or ""), retryable=bool(turn.get("retryable"))
+            failure_fields(
+                {
+                    **turn,
+                    "error_code": turn.get("failure_code") or "",
+                    "retryable": bool(turn.get("retryable")),
+                }
+            )
         )
-    if error and source == "turn_runtime":
+    error = failure_text(language, metadata) if status != "completed" else ""
+    if turn.get("error") and error and source == "turn_runtime":
         metadata["error"] = error
     envelope = {
         "stage": "",
@@ -109,7 +156,7 @@ def _terminal_events(turn, seq, source, saw_error):
         yield dict(
             envelope,
             type="error",
-            content=error or "Turn failed; retry to continue",
+            content=error,
             seq=seq,
             metadata={**metadata, "turn_terminal": True},
         )
@@ -126,6 +173,7 @@ async def stream_turn(store, turn_id, after_seq, source):
     events = await read_durable(turn_id, cursor)
     done_at = None
     saw_error = False
+    language = (getattr(getattr(source, "execution", None), "payload", None) or {}).get("language")
     while True:
         for event in events:
             seq = int(event.get("seq") or 0)
@@ -133,9 +181,22 @@ async def stream_turn(store, turn_id, after_seq, source):
                 continue
             cursor = seq
             metadata = event.get("metadata") or {}
-            if event.get("type") == "error" and metadata.get("turn_terminal"):
-                saw_error = True
-            if event.get("type") == "done":
+            kind = event.get("type")
+            if kind == "session" and "_reply_language" in metadata:
+                metadata = dict(metadata)
+                saved = metadata.pop("_reply_language")
+                if isinstance(saved, str) and saved:
+                    language = saved
+                event = {**event, "metadata": metadata}
+            failure = terminal_failure_metadata(
+                kind, metadata, status=turn.get("status"), code=turn.get("failure_code")
+            )
+            if failure is not None:
+                saw_error |= kind == "error"
+                language = language or await stored_reply_language(store, turn)
+                content, metadata = localized_terminal(kind, language, failure)
+                event = {**event, "content": content, "metadata": metadata}
+            if kind == "done":
                 done_at = time.monotonic()
             yield event
             if event.get("type") == "done" and metadata.get("status", "completed") != "completed":
@@ -162,7 +223,9 @@ async def stream_turn(store, turn_id, after_seq, source):
                 events = await read_durable(turn_id, cursor)
                 if events:
                     continue
-                for event in _terminal_events(turn, cursor, source.source, saw_error):
+                if turn["status"] != "completed":
+                    language = language or await stored_reply_language(store, turn)
+                for event in _terminal_events(turn, cursor, source.source, saw_error, language):
                     yield event
                 return
         if source.closed:

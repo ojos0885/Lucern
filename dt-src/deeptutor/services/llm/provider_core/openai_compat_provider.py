@@ -1089,7 +1089,7 @@ class OpenAICompatProvider(LLMProvider):
             "provider refused a forced tool_choice for model={}; retrying with "
             "tool_choice=required. error={}",
             target,
-            str(exc)[:200],
+            type(exc).__name__,
         )
         disable_forced_tool_choice_at_runtime(self._binding_name(), target)
         return True

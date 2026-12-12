@@ -104,6 +104,7 @@ class RoutePlan:
     tier: Tier
     attempts: tuple[ModelReference, ...]
     reason: str = ""
+    retry_after_seconds: float | None = None
 
 
 class ModelRouter:
@@ -181,9 +182,11 @@ class ModelRouter:
                 del self._sticky[stick_key]
                 sticky = None
             available = []
+            earliest = None
             for ref in items:
                 failure = self._failures.get((owner, ref.circuit_id))
                 if failure and failure[1] > now:
+                    earliest = failure[1] if earliest is None else min(earliest, failure[1])
                     continue
                 available.append(ref)
             if sticky:
@@ -210,7 +213,8 @@ class ModelRouter:
                 seen.add(ref.key)
                 unique.append(ref)
         reason = "" if unique else ("provider_cooldown" if items else "model_required")
-        return RoutePlan(target, tuple(unique), reason)
+        delay = earliest - now if not unique and earliest is not None else None
+        return RoutePlan(target, tuple(unique), reason, delay)
 
     def health(self, owner):
         """Report only this account's provider identities and remaining cooldown."""

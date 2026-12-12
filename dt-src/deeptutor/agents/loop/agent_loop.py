@@ -99,7 +99,6 @@ from deeptutor.services.llm.request_compat import (
     is_stream_options_unsupported,
     is_tool_schema_unsupported,
     is_transient_transport_error,
-    logged_error_text,
 )
 from deeptutor.services.llm.stream_progress import (
     DEFAULT_STREAM_IDLE_TIMEOUT_S,
@@ -108,9 +107,10 @@ from deeptutor.services.llm.stream_progress import (
     extract_reasoning_effort,
     resolve_stream_timeouts,
 )
+from deeptutor.services.llm.turn_errors import failure_text
 from deeptutor.services.llm.types import complete_tool_arguments, finish_allows_tools
 from deeptutor.services.llm.usage_frame import usage_breakdown
-from deeptutor.services.llm.utils import unreachable_endpoint_hint
+from deeptutor.services.llm.utils import local_endpoint_address
 
 if TYPE_CHECKING:  # pragma: no cover
     from deeptutor.agents.loop.pipeline import AgenticLoopPipeline
@@ -550,15 +550,13 @@ class AgentLoop:
             outcome.final_text = _join_answer_parts(continued_answer_parts or [], "")
             return outcome
         if reason == "error":
-            # The caller has the exception and logs it; without it here the
-            # reader is told a step failed and never which one or why — the
-            # same silence ``tool_error_message_factory`` was built to end.
+            # Never interpolate a provider's diagnostic body in public progress.
+            zh = self.pipeline.language.startswith("zh")
             notice = self.pipeline._t(
                 "notices.loop_error_finish",
-                error=error,
-                default=f"A step failed ({error}); answering with what has been gathered."
-                if error
-                else "A step failed; answering with what has been gathered.",
+                error="模型请求未完成" if zh else "model request incomplete",
+                default="某步执行失败，将根据已有材料作答。" if zh
+                else "A step failed. Answering with the material gathered so far.",
             )
         else:
             notice = self.pipeline._t(
@@ -590,7 +588,13 @@ class AgentLoop:
         except Exception as exc:
             from deeptutor.core.capability_protocol import CapabilityPrerequisiteError
 
-            if isinstance(exc, CapabilityPrerequisiteError):
+            if (
+                isinstance(exc, CapabilityPrerequisiteError)
+                or getattr(exc, "error_code", None) == "provider_cooldown"
+                or getattr(exc, "status_code", None)
+                or getattr(exc, "partial_response", False)
+                or getattr(exc, "stream_opened", False)
+            ):
                 raise
             if self._answer_review:
                 # Never turn withheld partial drafts into a successful answer
@@ -1623,7 +1627,7 @@ class AgentLoop:
                         "provider stream failed before output (attempt %d/%d); retrying: %s",
                         attempt + 1,
                         len(_PROVIDER_RETRY_DELAYS) + 1,
-                        exc,
+                        type(exc).__name__,
                     )
                     await self.stream.progress(
                         self.pipeline._t(
@@ -1670,32 +1674,19 @@ class AgentLoop:
                         },
                     ),
                 )
-                message = self.pipeline._t(
-                    (
-                        "notices.provider_stream_interrupted"
-                        if partial_response
-                        else "notices.provider_unavailable"
-                    ),
-                    default=(
-                        "The model provider interrupted this response. Please retry."
-                        if partial_response
-                        else "Unable to reach the model provider. Please retry."
-                    ),
+                address = "" if partial_response else local_endpoint_address(self.pipeline.base_url)
+                message = failure_text(
+                    self.pipeline.language,
+                    {
+                        "error_code": "provider_transport",
+                        "partial_response": partial_response,
+                        "local_endpoint": address,
+                    },
                 )
-                if not partial_response:
-                    # "Please retry" is the whole story for a cloud endpoint and
-                    # none of it for a self-hosted one, where the connection was
-                    # refused because nothing is listening — or because the
-                    # container's own ``localhost`` is not the host running
-                    # Ollama. Say which, instead of leaving the reader a bare
-                    # ``ConnectError`` in the server log.
-                    hint = unreachable_endpoint_hint(self.pipeline.base_url)
-                    if hint:
-                        message = f"{message} {hint}"
-                raise LLMProviderTransportError(
-                    message,
-                    partial_response=partial_response,
-                ) from exc
+                failure = LLMProviderTransportError(message, partial_response=partial_response)
+                if address:
+                    failure.local_endpoint = address
+                raise failure from exc
             finally:
                 from deeptutor.core.stream_cleanup import close_stream
 
@@ -1987,7 +1978,7 @@ class AgentLoop:
                 logger.warning(
                     "provider rejected tool_choice='none' for model=%s; stripping tools and tool_choice. error=%s",
                     kwargs.get("model"),
-                    logged_error_text(exc),
+                    type(exc).__name__,
                 )
                 await close_rejected_response(exc)
                 retry_kwargs = {
@@ -2005,16 +1996,11 @@ class AgentLoop:
                 retry_kwargs = {**kwargs, "tool_choice": "auto"}
                 return await self._create_response_stream(retry_kwargs, trace_meta, stage)
             if kwargs.get("tools") and is_tool_schema_unsupported(exc):
-                # Capture the provider's raw rejection body. Without it there is
-                # no way to tell *which* parameter/shape a new model family
-                # objects to — the fallback below silently strips tools and the
-                # model degrades to prose with no visible error (see #708:
-                # gpt-5.6-luna/-terra/-sol 400 on tools, root cause still
-                # unconfirmed for lack of this exact log line).
+                # Record the failing adapter class without logging an upstream body.
                 logger.warning(
                     "provider rejected tool schemas for model=%s; retrying without tools. error=%s",
                     kwargs.get("model"),
-                    logged_error_text(exc),
+                    type(exc).__name__,
                 )
                 await self.stream.progress(
                     self.pipeline._t(

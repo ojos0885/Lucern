@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 import json
 import sqlite3
 import time
@@ -25,7 +24,6 @@ from .common import (
     TurnRecord,
     _json_dumps,
     _json_loads,
-    _trace_bounds,
 )
 
 
@@ -216,8 +214,40 @@ class SQLiteTurnsMixin:
     async def get_turn(self, turn_id: str) -> dict[str, Any] | None:
         return await self._run(self._get_turn_sync, turn_id)
 
+    def _saved_reply_language(
+        self, conn: sqlite3.Connection, session_id: str, turn_id: str | None
+    ) -> str:
+        # A resumed subscriber may start past SESSION. Do not reload the
+        # entire event log or use the session's subsequently changed language.
+        if turn_id:
+            row = conn.execute(
+                """SELECT metadata_json FROM turn_events WHERE turn_id=? AND type='session'
+                   AND source='turn_runtime' ORDER BY seq LIMIT 1""",
+                (turn_id,),
+            ).fetchone()
+            language = _json_loads(row[0], {}).get("_reply_language") if row else None
+            if not language:
+                snapshot = self._turn_request_snapshot(conn, session_id, turn_id)
+                language = (snapshot or {}).get("language")
+            if language:
+                return str(language)
+        row = conn.execute(
+            "SELECT preferences_json FROM sessions WHERE id=?", (session_id,)
+        ).fetchone()
+        prefs = _json_loads(row[0], {}) if row else {}
+        return str(prefs.get("reply_language_override") or prefs.get("language") or "en")
+
+    def _get_turn_reply_language_sync(self, turn_id: str) -> str | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT session_id FROM turns WHERE id=?", (turn_id,)).fetchone()
+            return self._saved_reply_language(conn, row[0], turn_id) if row else None
+
+    async def get_turn_reply_language(self, turn_id: str) -> str | None:
+        return await self._run(self._get_turn_reply_language_sync, turn_id)
+
     def _get_turn_performance_markers_sync(self, turn_id: str):
         from deeptutor.services.llm.turn_performance import video_performance_kind
+
         from .._turn_runtime_shared import _ANSWER_CONTENT_CALL_KINDS
 
         with self._connect() as conn:
@@ -256,13 +286,19 @@ class SQLiteTurnsMixin:
             turn = conn.execute("SELECT session_id FROM turns WHERE id = ?", (turn_id,)).fetchone()
             if turn is None or turn["session_id"] != session_id:
                 raise ValueError("Turn not found in this conversation")
-            rows = conn.execute(
-                """SELECT metadata_json FROM messages
-                   WHERE session_id = ? AND role = 'user' AND json_valid(metadata_json)
-                     AND json_extract(metadata_json, '$.turn_id') = ?
-                   ORDER BY id LIMIT 2""",
-                (session_id, turn_id),
-            ).fetchall()
+            return self._turn_request_snapshot(conn, session_id, turn_id)
+
+    @staticmethod
+    def _turn_request_snapshot(
+        conn: sqlite3.Connection, session_id: str, turn_id: str
+    ) -> dict[str, Any] | None:
+        rows = conn.execute(
+            """SELECT metadata_json FROM messages
+               WHERE session_id = ? AND role = 'user' AND json_valid(metadata_json)
+                 AND json_extract(metadata_json, '$.turn_id') = ?
+               ORDER BY id LIMIT 2""",
+            (session_id, turn_id),
+        ).fetchall()
         # Regenerated/legacy turns without their own saved user request must not
         # borrow a parent request or whichever page the session now displays.
         if len(rows) != 1:
@@ -343,10 +379,15 @@ class SQLiteTurnsMixin:
         return await self._run(self._list_active_turns_sync, session_id)
 
     def _list_orphaned_failed_turns_sync(self, session_id: str) -> list[dict[str, Any]]:
+        from deeptutor.services.llm.turn_errors import failure_text
+
         with self._connect() as conn:
             rows = conn.execute(
                 """
-                SELECT t.*, 0 AS last_seq
+                SELECT t.*, 0 AS last_seq,
+                       (SELECT metadata_json FROM turn_events
+                        WHERE turn_id = t.id AND type = 'error'
+                        ORDER BY seq DESC LIMIT 1) AS failure_metadata
                 FROM turns t
                 WHERE t.session_id = ? AND t.status = 'failed'
                   AND t.assistant_message_id IS NULL
@@ -354,7 +395,16 @@ class SQLiteTurnsMixin:
                 """,
                 (session_id,),
             ).fetchall()
-        return [self._serialize_turn(row) for row in rows]
+            result = []
+            for row in rows:
+                turn = self._serialize_turn(row)
+                metadata = _json_loads(row["failure_metadata"], {})
+                metadata.setdefault("error_code", turn["failure_code"])
+                metadata.setdefault("retryable", turn["retryable"])
+                language = self._saved_reply_language(conn, session_id, turn["id"])
+                turn["error"] = failure_text(language, metadata)
+                result.append(turn)
+            return result
 
     async def list_orphaned_failed_turns(self, session_id: str) -> list[dict[str, Any]]:
         return await self._run(self._list_orphaned_failed_turns_sync, session_id)
@@ -452,23 +502,30 @@ class SQLiteTurnsMixin:
 
     @staticmethod
     def _event_matches_row(event: dict[str, Any], row: sqlite3.Row) -> bool:
+        saved = _json_loads(row["metadata_json"], {})
+        metadata = event.get("metadata") or {}
+        if row["type"] == "session" and "_reply_language" not in metadata:
+            saved.pop("_reply_language", None)
         return (
             str(event.get("type", "")) == (row["type"] or "")
             and str(event.get("source", "")) == (row["source"] or "")
             and str(event.get("stage", "")) == (row["stage"] or "")
             and str(event.get("content", "") or "") == (row["content"] or "")
-            and (event.get("metadata") or {}) == _json_loads(row["metadata_json"], {})
+            and metadata == saved
         )
 
     @staticmethod
-    def _turn_event_row_to_payload(row: sqlite3.Row) -> dict[str, Any]:
+    def _turn_event_row_to_payload(row: sqlite3.Row, *, session_id: str = "") -> dict[str, Any]:
+        metadata = _json_loads(row["metadata_json"], {})
+        if row["type"] == "session":
+            metadata.pop("_reply_language", None)
         return {
             "type": row["type"],
             "source": row["source"] or "",
             "stage": row["stage"] or "",
             "content": row["content"] or "",
-            "metadata": _json_loads(row["metadata_json"], {}),
-            "session_id": "",
+            "metadata": metadata,
+            "session_id": session_id,
             "turn_id": row["turn_id"],
             "seq": row["seq"],
             "timestamp": row["timestamp"],
@@ -590,20 +647,7 @@ class SQLiteTurnsMixin:
             ).fetchall()
             turn = conn.execute("SELECT session_id FROM turns WHERE id = ?", (turn_id,)).fetchone()
         session_id = turn["session_id"] if turn else ""
-        return [
-            {
-                "type": row["type"],
-                "source": row["source"] or "",
-                "stage": row["stage"] or "",
-                "content": row["content"] or "",
-                "metadata": _json_loads(row["metadata_json"], {}),
-                "session_id": session_id,
-                "turn_id": row["turn_id"],
-                "seq": row["seq"],
-                "timestamp": row["timestamp"],
-            }
-            for row in rows
-        ]
+        return [self._turn_event_row_to_payload(row, session_id=session_id) for row in rows]
 
     async def get_turn_events(self, turn_id: str, after_seq: int = 0) -> list[dict[str, Any]]:
         return await self._run(self._get_turn_events_sync, turn_id, after_seq)
@@ -672,6 +716,30 @@ class SQLiteTurnsMixin:
         # ids, and the coercion below already accepts either spelling.
         return await self._run(self._link_turn_message_sync, turn_id, int(assistant_message_id))
 
+    def _localize_trace_failures(
+        self,
+        conn: sqlite3.Connection,
+        events: list[dict[str, Any]],
+        session_id: str,
+        turn_id: str | None,
+        status: str = "",
+        code: str = "",
+    ) -> None:
+        """Trace pages and history previews bypass the live subscription."""
+        from deeptutor.services.llm.turn_errors import localized_terminal, terminal_failure_metadata
+
+        language = None
+        for event in events:
+            if not isinstance(event, dict) or event.get("type") not in ("error", "done"):
+                continue
+            kind = event["type"]
+            metadata = terminal_failure_metadata(
+                kind, event.get("metadata") or {}, status=status, code=code
+            )
+            if metadata is not None:
+                language = language or self._saved_reply_language(conn, session_id, turn_id)
+                event["content"], event["metadata"] = localized_terminal(kind, language, metadata)
+
     def _get_message_trace_sync(
         self,
         session_id: str,
@@ -683,9 +751,9 @@ class SQLiteTurnsMixin:
         with self._connect() as conn:
             message = conn.execute(
                 """
-                SELECT m.id, m.role, t.id AS turn_id
+                SELECT m.id, m.role, t.id AS turn_id, t.status, t.failure_code
                 FROM messages AS m
-                LEFT JOIN turns AS t ON t.assistant_message_id = m.id
+                LEFT JOIN turns AS t ON t.assistant_message_id = m.id AND t.session_id = m.session_id
                 WHERE m.id = ? AND m.session_id = ?
                 """,
                 (int(message_id), session_id),
@@ -704,7 +772,6 @@ class SQLiteTurnsMixin:
                     "next_seq": None,
                     "complete": True,
                 }
-            turn = conn.execute("SELECT session_id FROM turns WHERE id = ?", (turn_id,)).fetchone()
             stats = conn.execute(
                 """
                 SELECT COUNT(*) AS total, COALESCE(MAX(seq), 0) AS last_seq
@@ -722,9 +789,10 @@ class SQLiteTurnsMixin:
                 """,
                 (turn_id, max(0, int(after_seq)), row_limit),
             ).fetchall()
-            events = [self._turn_event_row_to_payload(row) for row in rows]
-            for event in events:
-                event["session_id"] = turn["session_id"] if turn else ""
+            events = [self._turn_event_row_to_payload(row, session_id=session_id) for row in rows]
+            self._localize_trace_failures(
+                conn, events, session_id, turn_id, message["status"], message["failure_code"]
+            )
             last_loaded = events[-1]["seq"] if events else int(after_seq)
             complete = last_loaded >= int(stats["last_seq"])
             return {
