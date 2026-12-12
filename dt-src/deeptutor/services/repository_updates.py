@@ -26,6 +26,22 @@ _SHA = re.compile(r"^[0-9a-f]{40}$")
 _ENDPOINT = re.compile(r"^(branches/main|releases/latest|compare/[0-9a-f]{40}\.\.\.[0-9a-f]{40})$")
 
 
+def desktop_version(value: str) -> tuple[int, int, int] | None:
+    """Stable vX.Y[.Z] only. Keep in sync with desktop/src/bundles.mjs."""
+    match = re.fullmatch(r"v?(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})(?:\.(0|[1-9][0-9]{0,8}))?", value.strip())
+    if not match:
+        return None
+    return int(match[1]), int(match[2]), int(match[3] or 0)
+
+
+def desktop_upgrade(target: str, core: str, *other_versions: str) -> bool:
+    version = desktop_version(target)
+    return version is not None and all(
+        (installed := desktop_version(value)) is not None and version > installed
+        for value in (core, *filter(None, other_versions))
+    )
+
+
 class RepositoryCheckError(RuntimeError):
     """Application-owned i18n key; never forward upstream stderr or response bodies."""
 

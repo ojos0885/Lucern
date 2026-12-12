@@ -32,6 +32,8 @@ from deeptutor.services.repository_updates import (
     REPOSITORY_URL,
     RepositoryCheckError,
     check_repository,
+    desktop_upgrade,
+    desktop_version,
 )
 from deeptutor.utils.subprocess_env import sanitized_process_options
 
@@ -90,6 +92,22 @@ class ReleaseInfo:
     runtime_archive_url: str = ""
     runtime_archive_name: str = ""
     runtime_archive_size: int = 0
+    asset_revision: str = ""
+
+    @property
+    def candidate_key(self) -> str:
+        # Publication metadata may change independently of the selected binary.
+        values = (self.version, self.checksums_url, self.installer_url, self.runtime_manifest_url,
+                  self.runtime_archive_url, self.asset_revision)
+        return hashlib.sha256(json.dumps(values).encode()).hexdigest()
+
+    @property
+    def runtime_ready(self) -> bool:
+        return bool(self.runtime_manifest_url and self.runtime_archive_url and self.checksums_url)
+
+    @property
+    def installer_ready(self) -> bool:
+        return bool(self.installer_url and self.checksums_url)
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +117,18 @@ class VersionCheckResult:
     checked_at: str
     cached: bool
     repository: dict[str, Any] | None = None
+
+    def desktop_status(self, *, shell: str = "", core: str = "") -> str:
+        if self.repository is not None and (
+            self.repository.get("dirty") or self.repository.get("comparison") not in {"behind", "identical"}
+        ):
+            return "unverified"
+        release = self.release
+        if not release or not desktop_upgrade(release.version, self.current_version, shell, core):
+            return "source" if self.update_available else "current"
+        if release.runtime_ready or (sys.platform == "win32" and release.installer_ready):
+            return "installable"
+        return "preparing"
 
     @property
     def update_available(self) -> bool:
@@ -339,6 +369,9 @@ class VersionCheckService:
         self._latest_url = latest_url
         self._timeout = timeout
         self._ttl_seconds = ttl_seconds
+        self._cache_ttl = ttl_seconds
+        self._asset_delay = 0
+        self._inflight: asyncio.Task[VersionCheckResult] | None = None
         self._clock = clock
         self._client_factory = client_factory
         self._cache: VersionCheckResult | None = None
@@ -348,24 +381,40 @@ class VersionCheckService:
     def cached(self) -> VersionCheckResult | None:
         if self._cache is None or self._cached_at is None:
             return None
-        if self._clock() - self._cached_at >= self._ttl_seconds:
+        if self._clock() - self._cached_at >= self._cache_ttl:
             return None
         return replace(self._cache, cached=True)
 
+    def _remember(self, result: VersionCheckResult) -> VersionCheckResult:
+        release = result.release
+        target = _current_desktop_target()[0]
+        incomplete = not release or not release.checksums_url or (
+            bool(target) and (not release.runtime_ready or (target == "windows-x64" and not release.installer_ready))
+        )
+        if incomplete:
+            if not self._cache or self._cache.release != release:
+                self._asset_delay = 0
+            self._asset_delay = min(300, max(30, self._asset_delay * 2))
+        else:
+            self._asset_delay = 0
+        self._cache_ttl = min(self._ttl_seconds, self._asset_delay or self._ttl_seconds)
+        self._cache, self._cached_at = result, self._clock()
+        return result
+
     async def check(self, *, force: bool = False) -> VersionCheckResult:
+        # A forced refresh joins any live network check. Cancelling one HTTP
+        # request cannot cancel the shared fetch for another caller.
         async with self._lock:
-            if not force and (cached := self.cached()) is not None:
-                return cached
-            release = await self._fetch()
-            result = VersionCheckResult(
-                current_version=__version__,
-                release=release,
-                checked_at=_now(),
-                cached=False,
-            )
-            self._cache = result
-            self._cached_at = self._clock()
-            return result
+            task = self._inflight
+            if task is None or task.done():
+                if not force and (cached := self.cached()) is not None:
+                    return cached
+                task = self._inflight = asyncio.create_task(self._refresh(force))
+        return await asyncio.shield(task)
+
+    async def _refresh(self, force: bool) -> VersionCheckResult:
+        release = await self._fetch()
+        return self._remember(VersionCheckResult(__version__, release, _now(), False))
 
     async def _fetch(self) -> ReleaseInfo:
         factory = self._client_factory or (
@@ -485,62 +534,49 @@ def _extract_release_assets(
     assets = payload.get("assets")
     if not isinstance(assets, list):
         return "", "", 0, "", "", "", "", "", 0
-    target_id, _node_platform, node_arch = _current_desktop_target()
-    manifest_suffix = f"-{target_id}.manifest.json".lower() if target_id else ""
-    archive_suffix = f"-{node_arch}.tar.gz".lower() if node_arch else ""
-    installer_url = ""
-    installer_name = ""
-    installer_size = 0
-    checksums_url = ""
-    runtime_manifest_url = ""
-    runtime_manifest_name = ""
-    runtime_archive_url = ""
-    runtime_archive_name = ""
-    runtime_archive_size = 0
+    target, _, arch = _current_desktop_target()
+    tag = str(payload.get("tag_name") or "")
+    literal_version = tag.removeprefix("v").lower()
+    version = re.escape(literal_version)
+    chosen: dict[str, tuple[int, str, str, int]] = {}
     for item in assets:
-        if not isinstance(item, dict):
+        if not isinstance(item, dict) or item.get("state", "uploaded") != "uploaded":
             continue
         name = str(item.get("name") or "").strip()
-        download_url = _trusted_release_asset_url(str(item.get("browser_download_url") or ""))
-        if not name or not download_url:
+        url = _trusted_release_asset_url(str(item.get("browser_download_url") or ""))
+        if not name or not url:
+            continue
+        path = unquote(urlsplit(url).path)
+        if not path.endswith(f"/releases/download/{tag}/{name}"):
             continue
         low = name.lower()
         if name == "SHA256SUMS.txt":
-            checksums_url = download_url
-            continue
-        if manifest_suffix and low.endswith(manifest_suffix) and _SAFE_RUNTIME_MANIFEST_NAME.fullmatch(name):
-            runtime_manifest_url = download_url
-            runtime_manifest_name = name
-            continue
-        if (
-            archive_suffix
-            and low.endswith(archive_suffix)
-            and _SAFE_RUNTIME_ARCHIVE_NAME.fullmatch(name)
-            and (low.startswith("open-deeptutor-core-") or low.startswith("lucern-runtime-"))
+            kind, rank = "sums", 0
+        elif _SAFE_INSTALLER_NAME.fullmatch(name) and re.fullmatch(
+            rf"(?:lucern|open[-_]?deeptutor)(?:-windows(?:-x64)?)?(?:-v?{version})?-setup\.exe", low
         ):
-            runtime_archive_url = download_url
-            runtime_archive_name = name
-            raw_size = item.get("size")
-            runtime_archive_size = int(raw_size) if isinstance(raw_size, int) and raw_size > 0 else 0
+            kind = "installer"
+            rank = 0 if re.fullmatch(rf"lucern-windows-v{version}-setup\.exe", low) else 1 if literal_version in low else 2
+        elif target and _SAFE_RUNTIME_MANIFEST_NAME.fullmatch(name) and re.fullmatch(
+            rf"(?:lucern-runtime|open-deeptutor-(?:runtime|core))-v?{version}-{re.escape(target)}\.manifest\.json", low
+        ):
+            kind, rank = "manifest", 0 if low.startswith("lucern-runtime-v") else 1
+        elif arch and _SAFE_RUNTIME_ARCHIVE_NAME.fullmatch(name) and re.fullmatch(
+            rf"(?:open-deeptutor-core|lucern-runtime)-v?{version}(?:-[a-f0-9]{{7,40}})?-(?:{re.escape(target)}|{arch})\.tar\.gz", low
+        ):
+            kind = "archive"
+            rank = 0 if re.fullmatch(rf"open-deeptutor-core-{version}-[a-f0-9]{{9}}-{arch}\.tar\.gz", low) else 1
+        else:
             continue
-        if _SAFE_INSTALLER_NAME.fullmatch(name):
-            is_preferred = "windows" in low and low.endswith("-setup.exe")
-            if is_preferred or not installer_url:
-                installer_url = download_url
-                installer_name = name
-                raw_size = item.get("size")
-                installer_size = int(raw_size) if isinstance(raw_size, int) and raw_size > 0 else 0
-    return (
-        installer_url,
-        installer_name,
-        installer_size,
-        checksums_url,
-        runtime_manifest_url,
-        runtime_manifest_name,
-        runtime_archive_url,
-        runtime_archive_name,
-        runtime_archive_size,
-    )
+        if kind not in chosen or rank < chosen[kind][0]:
+            size = item.get("size")
+            chosen[kind] = (rank, url, name, size if isinstance(size, int) and size > 0 else 0)
+    empty = (0, "", "", 0)
+    _, setup, setup_name, setup_size = chosen.get("installer", empty)
+    _, manifest, manifest_name, _ = chosen.get("manifest", empty)
+    _, archive, archive_name, archive_size = chosen.get("archive", empty)
+    return (setup, setup_name, setup_size, chosen.get("sums", empty)[1],
+            manifest, manifest_name, archive, archive_name, archive_size)
 
 
 def _release_from_payload(payload: Any) -> ReleaseInfo:
@@ -573,7 +609,16 @@ def _release_from_payload(payload: Any) -> ReleaseInfo:
         runtime_archive_name,
         runtime_archive_size,
     ) = _extract_release_assets(payload)
+    selected = {installer_url, checksums_url, runtime_manifest_url, runtime_archive_url} - {""}
+    assets = payload.get("assets")
+    revisions = sorted(
+        (str(item["browser_download_url"]), str(item.get("id", "")), str(item.get("digest", "")),
+         str(item.get("updated_at", "")), str(item.get("size", "")))
+        for item in (assets if isinstance(assets, list) else []) if isinstance(item, dict)
+        and isinstance(item.get("browser_download_url"), str) and item["browser_download_url"] in selected
+    )
     return ReleaseInfo(
+        asset_revision=hashlib.sha256(json.dumps(revisions).encode()).hexdigest(),
         version=version,
         name=str(payload.get("name") or "").strip(),
         published_at=str(payload.get("published_at") or "").strip(),
@@ -660,35 +705,32 @@ class RepositoryVersionCheckService(VersionCheckService):
         self._revision_reader = revision_reader
         self._last_failure: tuple[float, str] | None = None
 
-    async def check(self, *, force: bool = False) -> VersionCheckResult:
-        async with self._lock:
-            if not force and self._last_failure and self._clock() - self._last_failure[0] < 60:
-                raise VersionCheckError(self._last_failure[1])
-            if not force and (cached := self.cached()) is not None:
-                return cached
-            try:
-                options = {"client_factory": self._client_factory, "timeout": self._timeout}
-                if self._revision_reader is not None:
-                    options["revision_reader"] = self._revision_reader
-                repository, payload = await check_repository(**options)
-                release = None
-                if payload is not None:
-                    # Release tags support two-part (v1.0) and three-part / suffixed tags (v1.0.1, v1.7.2-r68.2).
-                    tag = str(payload.get("tag_name") or "")
-                    match = re.fullmatch(r"v?(\d+\.\d+(?:\.\d+)?)([-+.][A-Za-z0-9._-]+)?", tag)
-                    if match is None:
-                        raise RepositoryCheckError("privateUpdates.invalidRelease")
-                    base = _release_from_payload({**payload, "tag_name": match[1]})
-                    release = replace(base, version=tag.removeprefix("v"))
-                result = VersionCheckResult(__version__, release, _now(), False, repository)
-            except (RepositoryCheckError, VersionCheckError) as exc:
-                self._cache = None
-                self._cached_at = None
-                message = str(exc) if isinstance(exc, RepositoryCheckError) else "privateUpdates.invalidRelease"
-                self._last_failure = (self._clock(), message)
-                raise VersionCheckError(message) from None
-            self._cache, self._cached_at, self._last_failure = result, self._clock(), None
-            return result
+    async def _refresh(self, force: bool) -> VersionCheckResult:
+        if not force and self._last_failure and self._clock() - self._last_failure[0] < 60:
+            raise VersionCheckError(self._last_failure[1])
+        try:
+            options = {"client_factory": self._client_factory, "timeout": self._timeout}
+            if self._revision_reader is not None:
+                options["revision_reader"] = self._revision_reader
+            repository, payload = await check_repository(**options)
+            release = None
+            if payload is not None:
+                # Release tags support two-part (v1.0) and three-part / suffixed tags (v1.0.1, v1.7.2-r68.2).
+                tag = str(payload.get("tag_name") or "")
+                match = re.fullmatch(r"v?(\d+\.\d+(?:\.\d+)?)([-+.][A-Za-z0-9._-]+)?", tag)
+                if match is None:
+                    raise RepositoryCheckError("privateUpdates.invalidRelease")
+                base = _release_from_payload({**payload, "tag_name": tag[:match.end(1)]})
+                release = replace(base, version=tag.removeprefix("v"))
+            result = VersionCheckResult(__version__, release, _now(), False, repository)
+        except (RepositoryCheckError, VersionCheckError) as exc:
+            self._cache = None
+            self._cached_at = None
+            message = str(exc) if isinstance(exc, RepositoryCheckError) else "privateUpdates.invalidRelease"
+            self._last_failure = (self._clock(), message)
+            raise VersionCheckError(message) from None
+        self._last_failure = None
+        return self._remember(result)
 
 
 def update_store_root(home: str | Path | None = None) -> Path:
@@ -901,6 +943,11 @@ class DesktopUpdateState:
     installer_path: str = ""
     manifest_path: str = ""
     manifest_sha256: str = ""
+    installer_sha256: str = ""
+    runtime_id: str = ""
+    operation_id: str = ""
+    residual_files: tuple[str, ...] = ()
+    failure_cause: str = ""
     error: str = ""
     updated_at: str = ""
 
@@ -974,7 +1021,11 @@ class DesktopInstallerUpdater:
         self._state = DesktopUpdateState()
         self._runtime_id = ""
         self._active_release: ReleaseInfo | None = None
-        self._task: asyncio.Task[None] | None = None
+        self._task: asyncio.Task[DesktopUpdateState] | None = None
+        self._shell_version = ""
+        self._min_shell = ""
+        self._parts: list[Path] = []
+        self._installer_digest = ""
         self._lock = asyncio.Lock()
 
     def state(self) -> DesktopUpdateState:
@@ -1096,7 +1147,7 @@ class DesktopInstallerUpdater:
         shell_version: str = "",
     ) -> DesktopUpdateState:
         """Check transport hashes. Only the shell may interpret signed version constraints."""
-        manifest_url =        manifest_url = _trusted_release_asset_url(release.runtime_manifest_url)
+        manifest_url = _trusted_release_asset_url(release.runtime_manifest_url)
         archive_url = _trusted_release_asset_url(release.runtime_archive_url)
         checksums_url = _trusted_release_asset_url(release.checksums_url)
         manifest_name = Path(release.runtime_manifest_name or "").name
@@ -1106,6 +1157,7 @@ class DesktopInstallerUpdater:
         archive_part = target_dir / f"{archive_name}.part"
         manifest_path = target_dir / manifest_name
         manifest_part = target_dir / f"{manifest_name}.part"
+        self._parts = [archive_part, manifest_part]
 
         self._set_state(
             status="downloading",
@@ -1119,88 +1171,80 @@ class DesktopInstallerUpdater:
             manifest_path="",
             error="",
         )
-        try:
-            async with self._new_client() as client:
-                checksums_text = await self._fetch_text_checked(client, checksums_url)
-                expected_archive_sha = parse_sha256_for_asset(checksums_text, archive_name)
-                expected_manifest_sha = parse_sha256_for_asset(checksums_text, manifest_name)
-                if not expected_archive_sha or not expected_manifest_sha:
+        async with self._new_client() as client:
+            checksums_text = await self._fetch_text_checked(client, checksums_url)
+            expected_archive_sha = parse_sha256_for_asset(checksums_text, archive_name)
+            expected_manifest_sha = parse_sha256_for_asset(checksums_text, manifest_name)
+            if not expected_archive_sha or not expected_manifest_sha:
+                raise UpdateRequestError("privateUpdates.checksumMismatch")
+
+            manifest_bytes = await self._fetch_bytes_checked(client, manifest_url, max_bytes=65_536)
+            actual_manifest_sha = hashlib.sha256(manifest_bytes).hexdigest().lower()
+            if not hmac.compare_digest(actual_manifest_sha, expected_manifest_sha):
+                raise UpdateRequestError("privateUpdates.checksumMismatch")
+
+            manifest = json.loads(manifest_bytes.decode("utf-8"))
+            if not isinstance(manifest, dict):
+                raise UpdateRequestError("privateUpdates.checksumMismatch")
+            _, expected_platform, expected_arch = _current_desktop_target()
+            manifest_archive = str(manifest.get("archive") or "").strip()
+            manifest_sha = str(manifest.get("sha256") or "").strip().lower()
+            if (
+                manifest.get("formatVersion") != 1
+                or manifest.get("protocolVersion") != 1
+                or (expected_platform and manifest.get("platform") != expected_platform)
+                or (expected_arch and manifest.get("arch") != expected_arch)
+                or manifest_archive != archive_name
+                or not _SHA256_HEX.fullmatch(manifest_sha)
+                or not hmac.compare_digest(manifest_sha, expected_archive_sha)
+            ):
+                raise UpdateRequestError("privateUpdates.checksumMismatch")
+
+            # Do not select an installer from an unsigned minShellVersion.
+            self._min_shell = str(manifest.get("minShellVersion") or "")
+            self._runtime_id = str(manifest.get("runtimeId") or "")
+            self._installer_digest = parse_sha256_for_asset(checksums_text, release.installer_name) or ""
+            if not self._runtime_id or manifest.get("coreVersion") != release.version.lstrip("v"):
+                raise UpdateRequestError("privateUpdates.checksumMismatch")
+
+            reused = False
+            if archive_path.is_file():
+                self._set_state(status="verifying", percent=99)
+                existing_sha = await asyncio.to_thread(_file_sha256, archive_path)
+                if hmac.compare_digest(existing_sha, expected_archive_sha):
+                    reused = True
+                else:
+                    archive_path.unlink(missing_ok=True)
+
+            if not reused:
+                actual_sha = await self._stream_to_file_checked(
+                    client,
+                    archive_url,
+                    archive_part,
+                    int(release.runtime_archive_size or 0),
+                )
+                self._set_state(status="verifying", percent=100)
+                if not hmac.compare_digest(actual_sha, expected_archive_sha):
                     raise UpdateRequestError("privateUpdates.checksumMismatch")
+                os.replace(archive_part, archive_path)
 
-                manifest_bytes = await self._fetch_bytes_checked(client, manifest_url, max_bytes=65_536)
-                actual_manifest_sha = hashlib.sha256(manifest_bytes).hexdigest().lower()
-                if not hmac.compare_digest(actual_manifest_sha, expected_manifest_sha):
-                    raise UpdateRequestError("privateUpdates.checksumMismatch")
+            target_dir.mkdir(parents=True, exist_ok=True)
+            manifest_part.write_bytes(manifest_bytes)
+            os.replace(manifest_part, manifest_path)
 
-                manifest = json.loads(manifest_bytes.decode("utf-8"))
-                if not isinstance(manifest, dict):
-                    raise UpdateRequestError("privateUpdates.checksumMismatch")
-                _, expected_platform, expected_arch = _current_desktop_target()
-                manifest_archive = str(manifest.get("archive") or "").strip()
-                manifest_sha = str(manifest.get("sha256") or "").strip().lower()
-                if (
-                    manifest.get("formatVersion") != 1
-                    or manifest.get("protocolVersion") != 1
-                    or (expected_platform and manifest.get("platform") != expected_platform)
-                    or (expected_arch and manifest.get("arch") != expected_arch)
-                    or manifest_archive != archive_name
-                    or not _SHA256_HEX.fullmatch(manifest_sha)
-                    or not hmac.compare_digest(manifest_sha, expected_archive_sha)
-                ):
-                    raise UpdateRequestError("privateUpdates.checksumMismatch")
-
-                # Do not select an installer from an unsigned minShellVersion.
-                self._runtime_id = str(manifest.get("runtimeId") or "")
-                if not self._runtime_id or manifest.get("coreVersion") != release.version.lstrip("v"):
-                    raise UpdateRequestError("privateUpdates.checksumMismatch")
-
-                reused = False
-                if archive_path.is_file():
-                    self._set_state(status="verifying", percent=99)
-                    existing_sha = await asyncio.to_thread(_file_sha256, archive_path)
-                    if hmac.compare_digest(existing_sha, expected_archive_sha):
-                        reused = True
-                    else:
-                        archive_path.unlink(missing_ok=True)
-
-                if not reused:
-                    archive_part.unlink(missing_ok=True)
-                    actual_sha = await self._stream_to_file_checked(
-                        client,
-                        archive_url,
-                        archive_part,
-                        int(release.runtime_archive_size or 0),
-                    )
-                    self._set_state(status="verifying", percent=100)
-                    if not hmac.compare_digest(actual_sha, expected_archive_sha):
-                        archive_part.unlink(missing_ok=True)
-                        raise UpdateRequestError("privateUpdates.checksumMismatch")
-                    os.replace(archive_part, archive_path)
-
-                target_dir.mkdir(parents=True, exist_ok=True)
-                manifest_part.write_bytes(manifest_bytes)
-                os.replace(manifest_part, manifest_path)
-
-            size = archive_path.stat().st_size
-            return self._set_state(
-                status="staging",
-                strategy="runtime",
-                downloaded_bytes=size,
-                total_bytes=size,
-                percent=100,
-                installer_path=str(archive_path),
-                manifest_path=str(manifest_path),
-                manifest_sha256=actual_manifest_sha,
-                error="",
-            )
-        except UpdateRequestError:
-            archive_part.unlink(missing_ok=True)
-            manifest_part.unlink(missing_ok=True)
-            raise
-        except (httpx.HTTPError, OSError, ValueError, UnicodeDecodeError):
-            archive_part.unlink(missing_ok=True)
-            manifest_part.unlink(missing_ok=True)
-            raise UpdateRequestError("privateUpdates.downloadFailed") from None
+        size = archive_path.stat().st_size
+        return self._set_state(
+            status="staging",
+            strategy="runtime",
+            downloaded_bytes=size,
+            total_bytes=size,
+            percent=100,
+            installer_path=str(archive_path),
+            manifest_path=str(manifest_path),
+            manifest_sha256=actual_manifest_sha,
+            runtime_id=self._runtime_id,
+            error="",
+        )
 
     async def _run_installer_fallback(
         self,
@@ -1223,6 +1267,7 @@ class DesktopInstallerUpdater:
         target_dir = self._target_dir()
         final_path = target_dir / safe_name
         part_path = target_dir / f"{safe_name}.part"
+        self._parts = [part_path]
         self._set_state(
             status="downloading",
             strategy="installer",
@@ -1235,136 +1280,169 @@ class DesktopInstallerUpdater:
             manifest_path="",
             error="",
         )
-        try:
-            async with self._new_client() as client:
-                checksums_text = await self._fetch_text_checked(client, checksums_url)
-                expected_sha = parse_sha256_for_asset(checksums_text, safe_name)
-                if not expected_sha:
-                    raise UpdateRequestError("privateUpdates.checksumMismatch")
+        async with self._new_client() as client:
+            checksums_text = await self._fetch_text_checked(client, checksums_url)
+            expected_sha = parse_sha256_for_asset(checksums_text, safe_name)
+            if not expected_sha or (self._installer_digest and not hmac.compare_digest(self._installer_digest, expected_sha)):
+                raise UpdateRequestError("privateUpdates.checksumMismatch")
 
-                # Reuse an already-downloaded verified installer if present.
-                reused = False
-                if final_path.is_file():
-                    self._set_state(status="verifying", percent=99)
-                    existing_sha = await asyncio.to_thread(_file_sha256, final_path)
-                    if hmac.compare_digest(existing_sha, expected_sha):
-                        reused = True
-                    else:
-                        final_path.unlink(missing_ok=True)
+            # Reuse an already-downloaded verified installer if present.
+            reused = False
+            if final_path.is_file():
+                self._set_state(status="verifying", percent=99)
+                existing_sha = await asyncio.to_thread(_file_sha256, final_path)
+                if hmac.compare_digest(existing_sha, expected_sha):
+                    reused = True
+                else:
+                    final_path.unlink(missing_ok=True)
 
-                if not reused:
-                    part_path.unlink(missing_ok=True)
-                    actual_sha = await self._stream_to_file_checked(
-                        client,
-                        installer_url,
-                        part_path,
-                        int(release.installer_size or 0),
-                    )
-                    self._set_state(status="verifying", percent=100)
-                    if not hmac.compare_digest(actual_sha, expected_sha):
-                        part_path.unlink(missing_ok=True)
-                        raise UpdateRequestError("privateUpdates.checksumMismatch")
-                    os.replace(part_path, final_path)
-
-            size = final_path.stat().st_size
-            if stage_only:
-                return self._set_state(
-                    status="ready_to_restart",
-                    strategy="installer",
-                    downloaded_bytes=size,
-                    total_bytes=size,
-                    percent=100,
-                    installer_path=str(final_path),
-                    manifest_path="",
-                    error="",
+            if not reused:
+                actual_sha = await self._stream_to_file_checked(
+                    client,
+                    installer_url,
+                    part_path,
+                    int(release.installer_size or 0),
                 )
-            self._set_state(
-                status="launching",
-                strategy="installer",
-                downloaded_bytes=size,
-                total_bytes=size,
-                percent=100,
-                installer_path=str(final_path),
-            )
-            await asyncio.to_thread(self._launcher_fn, final_path)
+                self._set_state(status="verifying", percent=100)
+                if not hmac.compare_digest(actual_sha, expected_sha):
+                    raise UpdateRequestError("privateUpdates.checksumMismatch")
+                os.replace(part_path, final_path)
+
+        size = final_path.stat().st_size
+        atomic_write_json(target_dir / "installer-handoff.json", {
+            "name": safe_name, "version": release.version, "sha256": expected_sha,
+            "operationId": self._state.operation_id,
+        })
+        self._set_state(installer_sha256=expected_sha)
+        if stage_only:
             return self._set_state(
-                status="launched",
+                status="ready_to_restart",
                 strategy="installer",
                 downloaded_bytes=size,
                 total_bytes=size,
                 percent=100,
                 installer_path=str(final_path),
-                error="",
-            )
-        except UpdateRequestError as exc:
-            part_path.unlink(missing_ok=True)
-            return self._set_state(status="failed", error=str(exc))
-        except (httpx.HTTPError, OSError, ValueError):
-            part_path.unlink(missing_ok=True)
-            return self._set_state(status="failed", error="privateUpdates.downloadFailed")
-
-    async def run(
-        self,
-        release: ReleaseInfo,
-        *,
-        prefer_runtime: bool = True,
-        shell_version: str = "",
-        stage_only: bool = True,
-    ) -> DesktopUpdateState:
-        self._active_release = release
-        if prefer_runtime and self._has_runtime_assets(release):
-            try:
-                return await self._run_runtime_bundle(release, shell_version=shell_version)
-            except UpdateRequestError as exc:
-                # Fail closed on checksum mismatch or untrusted download host.
-                return self._set_state(status="failed", strategy="runtime", error=str(exc))
-        return await self._run_installer_fallback(release, stage_only=stage_only)
-
-    async def start(
-        self,
-        release: ReleaseInfo,
-        *,
-        prefer_runtime: bool = True,
-        shell_version: str = "",
-        stage_only: bool = True,
-    ) -> DesktopUpdateState:
-        async with self._lock:
-            if self._task is not None and not self._task.done():
-                raise UpdateInProgressError("privateUpdates.downloadInProgress")
-            use_runtime = bool(prefer_runtime and self._has_runtime_assets(release))
-            has_installer = self._has_installer_assets(release)
-            if not use_runtime and not has_installer:
-                raise UpdateRequestError("privateUpdates.installerUnavailable")
-            self._active_release = release
-            initial_name = (
-                Path(release.runtime_archive_name or "").name
-                if use_runtime
-                else Path(release.installer_name or "").name
-            )
-            initial_size = int(
-                (release.runtime_archive_size if use_runtime else release.installer_size) or 0
-            )
-            self._set_state(
-                status="downloading",
-                strategy="runtime" if use_runtime else "installer",
-                version=release.version,
-                installer_name=initial_name,
-                downloaded_bytes=0,
-                total_bytes=max(0, initial_size),
-                percent=0,
-                installer_path="",
                 manifest_path="",
                 error="",
             )
-            self._task = asyncio.create_task(
-                self.run(
-                    release,
-                    prefer_runtime=use_runtime,
-                    shell_version=shell_version,
-                    stage_only=stage_only,
-                )
-            )
-            return self._state
+        self._set_state(
+            status="launching",
+            strategy="installer",
+            downloaded_bytes=size,
+            total_bytes=size,
+            percent=100,
+            installer_path=str(final_path),
+        )
+        await self._launch_verified(final_path)
+        return self._set_state(
+            status="launched",
+            strategy="installer",
+            downloaded_bytes=size,
+            total_bytes=size,
+            percent=100,
+            installer_path=str(final_path),
+            error="",
+        )
+
+    async def _launch_verified(self, target: Path) -> None:
+        digest = await asyncio.to_thread(_file_sha256, target)
+        if not hmac.compare_digest(digest, self._state.installer_sha256):
+            raise UpdateRequestError("privateUpdates.checksumMismatch")
+        await asyncio.to_thread(self._launcher_fn, target)
+
+    def _fail(self, exc: BaseException) -> DesktopUpdateState:
+        # Never surface a URL, local path or raw provider message in a wire error.
+        error = str(exc) if isinstance(exc, UpdateRequestError) else "privateUpdates.downloadFailed"
+        cause = type(exc).__name__
+        if isinstance(exc, OSError) and exc.errno is not None:
+            cause += f":{exc.errno}"
+        return self._set_state(status="failed", error=error, failure_cause=cause)
+
+    def _cleanup_parts(self) -> None:
+        retained = []
+        for part in self._parts:
+            try:
+                part.unlink(missing_ok=True)
+            except Exception:
+                retained.append(part.name)
+        self._parts = []
+        if retained:
+            if self._state.status != "failed":
+                self._fail(UpdateRequestError("privateUpdates.downloadFailed"))
+            self._set_state(residual_files=tuple(retained))
+
+    async def _execute(self, release: ReleaseInfo, runtime: bool, stage_only: bool) -> DesktopUpdateState:
+        try:
+            # A stale installer receipt cannot authorize an old renderer after a new selection.
+            receipt = self._target_dir() / "installer-handoff.json"
+            if receipt.exists():
+                receipt.unlink()
+            if runtime:
+                await self._run_runtime_bundle(release, shell_version=self._shell_version)
+            else:
+                await self._run_installer_fallback(release, stage_only=stage_only)
+        except asyncio.CancelledError as exc:
+            self._fail(exc)
+            raise
+        except Exception as exc:
+            self._fail(exc)
+        finally:
+            self._cleanup_parts()
+            if self._state.status in {"downloading", "verifying", "launching"}:
+                self._fail(UpdateRequestError("privateUpdates.downloadFailed"))
+        return self._state
+
+    def _schedule(self, release: ReleaseInfo, runtime: bool, stage_only: bool) -> DesktopUpdateState:
+        self._set_state(
+            status="downloading", strategy="runtime" if runtime else "installer",
+            version=release.version,
+            installer_name=release.runtime_archive_name if runtime else release.installer_name,
+            downloaded_bytes=0, percent=0, error="", installer_path="", manifest_path="",
+            total_bytes=release.runtime_archive_size if runtime else release.installer_size,
+        )
+        self._task = asyncio.create_task(self._execute(release, runtime, stage_only))
+        self._task.add_done_callback(self._settled)
+        return self._state
+
+    def _settled(self, task: asyncio.Task) -> None:
+        # Cancellation before the coroutine's first instruction bypasses its finally.
+        if task is self._task and task.cancelled() and self._state.status == "downloading":
+            self._fail(asyncio.CancelledError())
+
+    async def run(
+        self, release: ReleaseInfo, *, prefer_runtime: bool = True,
+        shell_version: str = "", stage_only: bool = True,
+    ) -> DesktopUpdateState:
+        state = await self.start(
+            release, prefer_runtime=prefer_runtime, shell_version=shell_version, stage_only=stage_only
+        )
+        if self._task and not self._task.done():
+            await asyncio.shield(self._task)
+        return self._state if self._state.operation_id == state.operation_id else state
+
+    async def start(
+        self, release: ReleaseInfo, *, prefer_runtime: bool = True,
+        shell_version: str = "", stage_only: bool = True,
+    ) -> DesktopUpdateState:
+        async with self._lock:
+            if not desktop_upgrade(release.version, __version__, shell_version):
+                raise UpdateRequestError("privateUpdates.alreadyUpToDate")
+            if self._state.status not in {"idle", "failed", "launched"}:
+                if self._active_release and self._active_release.candidate_key == release.candidate_key:
+                    return self._state
+                raise UpdateInProgressError("privateUpdates.downloadInProgress")
+            runtime = prefer_runtime and self._has_runtime_assets(release)
+            if not runtime and not self._has_installer_assets(release):
+                raise UpdateRequestError("privateUpdates.installerUnavailable")
+            self._active_release = release
+            self._runtime_id = self._min_shell = self._installer_digest = ""
+            self._shell_version = shell_version
+            self._state = DesktopUpdateState(operation_id=uuid.uuid4().hex)
+            return self._schedule(release, runtime, stage_only)
+
+    def _check_operation(self, operation_id: str) -> None:
+        if operation_id and operation_id != self._state.operation_id:
+            raise UpdateRequestError("privateUpdates.notReadyToRestart")
 
     async def complete_runtime_staging(
         self,
@@ -1374,8 +1452,14 @@ class DesktopInstallerUpdater:
         fallback_to_installer: bool = False,
         runtime_id: str = "",
         manifest_sha256: str = "",
+        operation_id: str = "",
     ) -> DesktopUpdateState:
+        self._check_operation(operation_id)
         state = self._state
+        if operation_id and (not manifest_sha256 or (ok and not runtime_id)):
+            raise UpdateRequestError("privateUpdates.notReadyToRestart")
+        if runtime_id and runtime_id != self._runtime_id:
+            raise UpdateRequestError("privateUpdates.notReadyToRestart")
         if manifest_sha256 and (
             not _SHA256_HEX.fullmatch(manifest_sha256)
             or not hmac.compare_digest(manifest_sha256, state.manifest_sha256)
@@ -1386,36 +1470,74 @@ class DesktopInstallerUpdater:
                 return state  # A previous report already advanced the same operation.
             raise UpdateRequestError("privateUpdates.notReadyToRestart")
         if ok:
-            if runtime_id and runtime_id != self._runtime_id:
-                raise UpdateRequestError("privateUpdates.notReadyToRestart")
             return self._set_state(status="ready_to_restart", percent=100, error="")
         release = self._active_release
         if (
             fallback_to_installer
-            and error in {"shell_incompatible", "staging_unsupported"}
+            and error == "shell_incompatible"
+            and manifest_sha256
+            and desktop_version(self._shell_version) is not None
+            and desktop_upgrade(self._min_shell, self._shell_version)
             and os.name == "nt"
             and release is not None
             and self._has_installer_assets(release)
         ):
-            return await self.start(release, prefer_runtime=False, stage_only=True)
+            # Only a matching report from the signature-verifying bridge may downgrade.
+            return self._schedule(release, False, True)
         return self._set_state(
             status="failed",
             error=error.strip() or "privateUpdates.stageFailed",
         )
 
-    async def launch_staged_update(self, *, handled_by_shell: bool = False) -> DesktopUpdateState:
-        if self._state.status != "ready_to_restart":
-            raise UpdateRequestError("privateUpdates.notReadyToRestart")
-        if handled_by_shell:
-            return self._set_state(status="restarting", error="")
-        if self._state.strategy == "installer" and self._state.installer_path:
-            target = Path(self._state.installer_path)
-            if not target.is_file():
-                raise UpdateRequestError("privateUpdates.installerUnavailable")
+    async def launch_staged_update(
+        self, *, handled_by_shell: bool = False, operation_id: str = "", action: str = "",
+        target_version: str = "", runtime_id: str = "", sha256: str = "",
+    ) -> DesktopUpdateState:
+        async with self._lock:
+            self._check_operation(operation_id)
+            state = self._state
+            if target_version or runtime_id or sha256:
+                runtime = state.strategy == "runtime"
+                digest = state.manifest_sha256 if runtime else state.installer_sha256
+                if (
+                    not operation_id or target_version != state.version
+                    or runtime_id != (state.runtime_id if runtime else "")
+                    or not _SHA256_HEX.fullmatch(sha256)
+                    or not hmac.compare_digest(sha256, digest)
+                ):
+                    raise UpdateRequestError("privateUpdates.notReadyToRestart")
+            if self._state.status == "restarting" and action != "failed":
+                return self._state
+            if self._state.status != "ready_to_restart":
+                raise UpdateRequestError("privateUpdates.notReadyToRestart")
+            if action == "failed" and self._state.strategy != "installer":
+                raise UpdateRequestError("privateUpdates.notReadyToRestart")
+            if action in {"abandon", "failed"} and operation_id:
+                if self._state.strategy == "installer":
+                    try:
+                        (self._target_dir() / "installer-handoff.json").unlink(missing_ok=True)
+                    except OSError as exc:
+                        return self._fail(exc)
+                if action == "failed":
+                    return self._fail(UpdateRequestError("privateUpdates.stageFailed"))
+                self._state = DesktopUpdateState()
+                self._active_release = None
+                return self._state
+            if action:
+                raise UpdateRequestError("privateUpdates.notReadyToRestart")
+            if handled_by_shell:
+                return self._set_state(status="restarting", error="")
+            if self._state.strategy != "installer" or not self._state.installer_path:
+                raise UpdateRequestError("privateUpdates.shellRestartRequired")
             self._set_state(status="restarting", error="")
-            await asyncio.to_thread(self._launcher_fn, target)
+            try:
+                await self._launch_verified(Path(self._state.installer_path))
+            except asyncio.CancelledError as exc:
+                self._fail(exc)
+                raise
+            except Exception as exc:
+                self._fail(exc)
             return self._state
-        raise UpdateRequestError("privateUpdates.shellRestartRequired")
 
 
 _version_service = RepositoryVersionCheckService()
