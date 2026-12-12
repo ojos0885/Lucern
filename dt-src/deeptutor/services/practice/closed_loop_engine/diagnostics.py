@@ -25,6 +25,16 @@ from .pedagogy import (
 
 logger = logging.getLogger(__name__)
 
+
+def _legacy_step_fallback(tag: str, diagnosis: str) -> bool:
+    """Old rows have no provenance column. Exclude the known synthesized templates on read."""
+    return bool(
+        re.fullmatch(r"第\d+步等价变形/边界失守|Step \d+ Non-Equivalent Transition", tag.strip())
+        or "出现了非等价变形或遗漏了限制条件（标准目标为" in diagnosis
+        or "introduces an invalid transition or drops a domain constraint." in diagnosis
+    )
+
+
 def list_active_blindspots(
     db_path: Path,
     *,
@@ -178,6 +188,8 @@ def list_active_blindspots(
                     step_rows = []
                 for srow in step_rows:
                     btag = str(srow["bug_tag"]).strip()
+                    if _legacy_step_fallback(btag, str(srow["diagnosis"])):
+                        continue
                     overlap = len(query_tokens & _tokenize_keywords(f"{btag} {srow['diagnosis']}"))
                     candidates.append(
                         {

@@ -14,6 +14,40 @@ import { LabFormulaInput } from "@/features/lab/components/LabFormulaInput";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import { StatusChip } from "@/shared/ui/StatusChip";
 
+type StepsResult = Awaited<ReturnType<typeof verifyLabSteps>>;
+
+function stepVerdict(result: StepsResult) {
+  const { steps, earliest_error_step: first } = result;
+  if (
+    !steps?.length ||
+    !steps.every((step, i) => step.index === i + 1) ||
+    result.error_category === "unverified" ||
+    result.verification_tier === "heuristic"
+  ) {
+    return "unverified";
+  }
+  if (
+    result.all_valid === true &&
+    result.error_category === "complete" &&
+    first === null &&
+    steps.every((step) => step.status === "valid")
+  ) {
+    return "valid";
+  }
+  if (
+    result.all_valid === false &&
+    result.error_category !== "complete" &&
+    first !== null &&
+    Number.isInteger(first) &&
+    first >= 1 &&
+    first <= steps.length &&
+    steps.find((step) => step.status === "error")?.index === first
+  ) {
+    return "error";
+  }
+  return "unverified";
+}
+
 export interface OfflineSympyVerifierCardProps {
   initialExprA?: string;
   initialExprB?: string;
@@ -29,7 +63,8 @@ export function OfflineSympyVerifierCard({
   const [tab, setTab] = useState<"equation" | "steps">("equation");
   const [exprA, setExprA] = useState(initialExprA);
   const [exprB, setExprB] = useState(initialExprB);
-  const [eqBusy, setEqBusy] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const revision = useRef(0);
   const [eqResult, setEqResult] = useState<{
     equivalent: boolean | null;
     reason: string;
@@ -38,32 +73,42 @@ export function OfflineSympyVerifierCard({
   const [stepsText, setStepsText] = useState("2x + 4 = 10\n2x = 6\nx = 3");
   const [expectedAnswer, setExpectedAnswer] = useState("x = 3");
   const stepsTextareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const [stepsBusy, setStepsBusy] = useState(false);
-  const [stepsResult, setStepsResult] = useState<{
-    all_valid: boolean;
-    earliest_error_step: number | null;
-    socratic_followup: string;
-  } | null>(null);
+  const [stepsResult, setStepsResult] = useState<StepsResult | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
+  const verdict = stepsResult && stepVerdict(stepsResult);
+
+  // Invalidate synchronously, including when an edit restores a previous input (A → B → A).
+  const resetVerification = () => {
+    revision.current += 1;
+    setStepsResult(null);
+    setEqResult(null);
+    setErrMsg(null);
+    setBusy(false);
+    return revision.current;
+  };
+
+  const editSteps = (value: string) => {
+    resetVerification();
+    setStepsText(value);
+  };
 
   const stepPreviewLines = useMemo(
     () =>
-      stepsText
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean)
+      (stepsResult?.steps?.length
+        ? stepsResult.steps.map((step) => step.text)
+        : stepsText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))
         .map((line) =>
           line.includes("$") || line.includes("\\(") || line.includes("\\[") || /\\begin\s*\{/.test(line)
             ? line
             : `$${labExprToLatex(line)}$`,
         ),
-    [stepsText],
+    [stepsText, stepsResult],
   );
 
   const runEqCheck = async () => {
-    if (eqBusy || !exprA.trim() || !exprB.trim()) return;
-    setEqBusy(true);
-    setErrMsg(null);
+    if (busy || !exprA.trim() || !exprB.trim()) return;
+    const request = resetVerification();
+    setBusy(true);
     try {
       // D-LAB-1: safely translate single-arg log(u) -> log10(u) and ln(u) -> log(u)
       let pyA = exprA.trim();
@@ -79,33 +124,29 @@ export function OfflineSympyVerifierCard({
         // Keep raw LaTeX
       }
       const res = await verifyLabEquation(pyA, pyB);
-      setEqResult({ equivalent: res.equivalent, reason: res.reason });
+      if (request === revision.current) setEqResult(res);
     } catch (err) {
-      setErrMsg(err instanceof Error ? err.message : String(err));
+      if (request === revision.current) setErrMsg(err instanceof Error ? err.message : String(err));
     } finally {
-      setEqBusy(false);
+      if (request === revision.current) setBusy(false);
     }
   };
 
   const runStepsCheck = async () => {
-    if (stepsBusy || !stepsText.trim()) return;
-    setStepsBusy(true);
-    setErrMsg(null);
+    if (busy || !stepsText.trim()) return;
+    const request = resetVerification();
+    setBusy(true);
     try {
       const res = await verifyLabSteps({
         steps_text: stepsText.trim(),
         expected_answer: expectedAnswer.trim(),
         language: lang,
       });
-      setStepsResult({
-        all_valid: res.all_valid,
-        earliest_error_step: res.earliest_error_step,
-        socratic_followup: res.socratic_followup,
-      });
+      if (request === revision.current) setStepsResult(res);
     } catch (err) {
-      setErrMsg(err instanceof Error ? err.message : String(err));
+      if (request === revision.current) setErrMsg(err instanceof Error ? err.message : String(err));
     } finally {
-      setStepsBusy(false);
+      if (request === revision.current) setBusy(false);
     }
   };
 
@@ -122,7 +163,10 @@ export function OfflineSympyVerifierCard({
         <div className="inline-flex gap-1 rounded-lg bg-[var(--secondary)] p-0.5 text-xs">
           <button
             type="button"
-            onClick={() => setTab("equation")}
+            onClick={() => {
+              if (tab !== "equation") resetVerification();
+              setTab("equation");
+            }}
             className={`min-h-[30px] rounded-md px-2.5 py-0.5 font-medium ${
               tab === "equation"
                 ? "bg-[var(--card)] text-[var(--primary)]"
@@ -133,7 +177,10 @@ export function OfflineSympyVerifierCard({
           </button>
           <button
             type="button"
-            onClick={() => setTab("steps")}
+            onClick={() => {
+              if (tab !== "steps") resetVerification();
+              setTab("steps");
+            }}
             className={`min-h-[30px] rounded-md px-2.5 py-0.5 font-medium ${
               tab === "steps"
                 ? "bg-[var(--card)] text-[var(--primary)]"
@@ -151,7 +198,10 @@ export function OfflineSympyVerifierCard({
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
             <LabFormulaInput
               value={exprA}
-              onChange={setExprA}
+              onChange={(value) => {
+                resetVerification();
+                setExprA(value);
+              }}
               onCommit={() => void runEqCheck()}
               ariaLabel={t("lab.sympy.exprALabel")}
               placeholder={t("lab.sympy.exprALabel")}
@@ -164,7 +214,10 @@ export function OfflineSympyVerifierCard({
             </span>
             <LabFormulaInput
               value={exprB}
-              onChange={setExprB}
+              onChange={(value) => {
+                resetVerification();
+                setExprB(value);
+              }}
               onCommit={() => void runEqCheck()}
               ariaLabel={t("lab.sympy.exprBLabel")}
               placeholder={t("lab.sympy.exprBLabel")}
@@ -175,7 +228,7 @@ export function OfflineSympyVerifierCard({
             <button
               type="button"
               data-testid="lab-sympy-verify-eq-btn"
-              disabled={eqBusy}
+              disabled={busy || !exprA.trim() || !exprB.trim()}
               onClick={() => void runEqCheck()}
               className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)] disabled:opacity-50"
             >
@@ -212,7 +265,7 @@ export function OfflineSympyVerifierCard({
             <textarea
               ref={stepsTextareaRef}
               value={stepsText}
-              onChange={(e) => setStepsText(e.target.value)}
+              onChange={(e) => editSteps(e.target.value)}
               rows={4}
               spellCheck={false}
               aria-label={t("lab.sympy.stepsPlaceholder")}
@@ -222,14 +275,19 @@ export function OfflineSympyVerifierCard({
             <MathTextareaBar
               textareaRef={stepsTextareaRef}
               value={stepsText}
-              onChange={setStepsText}
+              onChange={editSteps}
               palettePlacement="above"
             />
             {stepPreviewLines.length > 0 && (
               <ol className="space-y-1 rounded-xl border border-border/80 bg-secondary/45 px-3 py-2 text-xs text-[var(--foreground)]">
                 {stepPreviewLines.map((line, i) => (
-                  <li key={i} className="flex items-baseline gap-2">
-                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--muted-foreground)]">
+                  <li
+                    key={i}
+                    className="flex items-baseline gap-2"
+                    data-step-status={verdict === "unverified" ? "unverified" : stepsResult?.steps?.[i]?.status}
+                    aria-current={verdict === "error" && stepsResult?.earliest_error_step === i + 1 ? "step" : undefined}
+                  >
+                    <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--muted-foreground)]">
                       {`${i + 1}.`}
                     </span>
                     <InlineMathText text={line} inlineDisplayMath />
@@ -242,7 +300,10 @@ export function OfflineSympyVerifierCard({
           <div className="flex flex-wrap items-center gap-2">
             <LabFormulaInput
               value={expectedAnswer}
-              onChange={setExpectedAnswer}
+              onChange={(value) => {
+                resetVerification();
+                setExpectedAnswer(value);
+              }}
               onCommit={() => void runStepsCheck()}
               ariaLabel={t("lab.sympy.expectedAnswerLabel")}
               placeholder={t("lab.sympy.expectedAnswerLabel")}
@@ -251,7 +312,7 @@ export function OfflineSympyVerifierCard({
             <button
               type="button"
               data-testid="lab-sympy-verify-steps-btn"
-              disabled={stepsBusy}
+              disabled={busy || !stepsText.trim()}
               onClick={() => void runStepsCheck()}
               className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-1 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--accent)] disabled:opacity-50"
             >
@@ -261,15 +322,19 @@ export function OfflineSympyVerifierCard({
           </div>
 
           {stepsResult && (
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-2.5 text-xs">
+            <div
+              role="status"
+              data-verification-tier={stepsResult.verification_tier}
+              className="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-2.5 text-xs"
+            >
               <p className="font-semibold text-[var(--foreground)]">
-                {stepsResult.all_valid
+                {verdict === "valid"
                   ? t("lab.sympy.stepsAllValid")
-                  : t("lab.sympy.stepsErrorAt", {
-                      step: stepsResult.earliest_error_step ?? 1,
-                    })}
+                  : verdict === "error"
+                    ? t("lab.sympy.stepsErrorAt", { step: stepsResult.earliest_error_step })
+                    : t("lab.sympy.verdictInconclusive")}
               </p>
-              {stepsResult.socratic_followup && (
+              {stepsResult.socratic_followup && (verdict !== "unverified" || stepsResult.earliest_error_step == null) && (
                 <p className="mt-1 leading-relaxed text-[var(--muted-foreground)]">
                   <InlineMathText text={stepsResult.socratic_followup} inlineDisplayMath />
                 </p>
@@ -281,6 +346,7 @@ export function OfflineSympyVerifierCard({
 
       {errMsg && (
         <p role="alert" className="text-xs text-[var(--danger-text)]">
+          {tab === "steps" && <strong>{t("lab.sympy.verdictInconclusive")} </strong>}
           {errMsg}
         </p>
       )}

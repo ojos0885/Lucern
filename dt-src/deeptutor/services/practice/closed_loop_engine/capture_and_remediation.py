@@ -22,6 +22,7 @@ from deeptutor.services.storage.sqlite_conn import open_sqlite
 
 from .diagnostics import (
     _build_remediation_math_lab,
+    _legacy_step_fallback,
     find_prerequisite_root_cause,
     list_active_blindspots,
 )
@@ -889,6 +890,8 @@ def get_cognitive_habit_ledger(
                         WHERE 1=1{eff_n_sql}""",  # nosec B608
                     eff_n_params,
                 ).fetchall():
+                    if _legacy_step_fallback(str(r["bug_tag"]), str(r["diagnosis"])):
+                        continue
                     tag_samples.append(f"{r['bug_tag']} {r['diagnosis']}")
                     buckets["step_algebra_sign"]["count"] += 1
 

@@ -323,12 +323,20 @@ async def diagnose_entry_derivation_steps(entry_id: int, payload: StepDiagnosePa
     entry = await _entry(entry_id)
     store = get_sqlite_session_store()
     try:
-        return await diagnose_derivation_steps(
+        result = await diagnose_derivation_steps(
             store.db_path,
             entry=entry,
             steps_text=payload.steps_text,
             language=payload.language,
         )
+        # The success schema requires a real step number. Older clients mark any 200 as a mistake.
+        if result.get("status") == "unverified":
+            raise HTTPException(503, detail={
+                "error_code": "unverified",
+                "retryable": True,
+                "message": result["diagnosis"],
+            })
+        return result
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 
@@ -1461,7 +1469,7 @@ class StepCheckResponse(BaseModel):
 async def check_derivation_steps_endpoint(payload: StepCheckRequest):
     """Round 67 P1.1 + SYN-02: ProcessBench Step-k verifier wired to Misconception Taxonomy & SymPy clearance."""
     from deeptutor.services.practice.misconceptions import record_step_k_misconception
-    from deeptutor.services.practice.step_verifier import verify_derivation_steps
+    from deeptutor.services.practice.step_verifier import is_step_number, verify_derivation_steps
 
     eff_subject_id = str(payload.subject_id or "").strip()
     eff_verifier_plugin = str(payload.verifier_plugin or "").strip()
@@ -1491,7 +1499,14 @@ async def check_derivation_steps_endpoint(payload: StepCheckRequest):
 
     persisted = False
     detected = res.get("detected_misconception")
-    if payload.entry_id and isinstance(detected, dict):
+    step = res.get("earliest_error_step")
+    if (
+        payload.entry_id
+        and isinstance(detected, dict)
+        and res.get("all_valid") is False
+        and is_step_number(step, len(res["steps"]))
+        and res["steps"][step - 1].get("status") == "error"
+    ):
         db_path = Path(get_sqlite_session_store().db_path)
         persisted = await asyncio.to_thread(
             record_step_k_misconception,

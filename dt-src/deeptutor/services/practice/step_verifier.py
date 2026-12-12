@@ -25,6 +25,7 @@ from typing import Any
 from deeptutor.services.practice.tutor_guard import detect_runtime_answer_leakage
 
 from .math_verifier import (
+    _ast_eval_const,
     _ast_to_sympy,
     _split_math_lhs,
     check_symbolic_equivalence,
@@ -37,7 +38,8 @@ _STEP_PREFIX_RE = re.compile(
     r"^\s*(?:(?:step|步骤|第)\s*\d+\s*[步:：.)）\-]*|\(\d+\)(?=\s)|\d+[.)）](?=\s)|\d+[、:：]|[-*](?=\s)|•)\s*",
     re.IGNORECASE,
 )
-_ARROW_SPLIT_RE = re.compile(r"\s*(?:\\Rightarrow|==>|<=>|=>|⟹|⇒)\s*")
+MAX_DERIVATION_STEPS = 16
+_ARROW_SPLIT_RE = re.compile(r"\s*(?:\\Rightarrow|\\rightarrow|==>|<=>|=>|⟹|⇒|->|→)\s*")
 _UNEVALUATED_CALCULUS_RE = re.compile(r"(?:\\int|∫|\\lim|\blim\b|\\sum|∑|\\frac\{d\}\{d[a-zA-Z]\})", re.IGNORECASE)
 _SUB_DU_RE = re.compile(
     r"u\s*=\s*([^,，;；\n]+?)\s*[,，;；\s]+(?:则\s*|所以\s*|可得\s*|so\s*|then\s*)?du\s*=\s*([^,，;；\n]+?)\s*d([a-zA-Z])\b",
@@ -143,7 +145,7 @@ def _strip_prose_around_math(step_raw: str) -> str:
 
 
 def split_derivation_steps(steps_text: str) -> list[str]:
-    """Split multi-line work or single-line ``=>`` chains into ordered atomic steps."""
+    """Keep explicit line numbers and expose every step, including overflow, to callers."""
     from deeptutor.utils.latex.macros import expand_macros
 
     raw = re.sub(r"\\(?:label|tag)\*?\{[^{}]*\}|\\(?:nonumber|notag)\b", "", steps_text or "")
@@ -176,9 +178,12 @@ def split_derivation_steps(steps_text: str) -> list[str]:
     multi_line = len(raw_lines) > 1
     out: list[str] = []
     for line in raw_lines:
-        # B8 fix: do NOT split `\Rightarrow` inside already-multiline explicit derivations
-        # (splitting mangled 1-based step indices and shifted `earliest_error_step`).
-        parts = [line] if multi_line else [p.strip() for p in _ARROW_SPLIT_RE.split(line) if p.strip()]
+        # A numbered line owns its index, even with an inline implication (B8).
+        # Arrows in a limit's subscript are not derivation boundaries.
+        if (multi_line and _STEP_PREFIX_RE.match(line)) or _LIMIT_STEP_RE.search(line):
+            parts = [line]
+        else:
+            parts = [p.strip() for p in _ARROW_SPLIT_RE.split(line) if p.strip()]
         for part in parts:
             had_explicit_prefix = bool(_STEP_PREFIX_RE.match(part))
             cleaned = _STEP_PREFIX_RE.sub("", part).strip()
@@ -206,7 +211,54 @@ def split_derivation_steps(steps_text: str) -> list[str]:
                         out.append(f"{eq_segs[idx]} = {eq_segs[idx + 1]}")
                     continue
             out.append(cleaned)
-    return out[:16]
+    return out
+
+
+def check_step_limit(steps: list[str], *, zh: bool) -> None:
+    if len(steps) > MAX_DERIVATION_STEPS:
+        raise ValueError(
+            f"每次最多核验 {MAX_DERIVATION_STEPS} 步，请分段提交。"
+            if zh else f"Split your derivation into sections of at most {MAX_DERIVATION_STEPS} steps."
+        )
+
+
+def is_step_number(value: Any, count: int) -> bool:
+    return type(value) is int and 1 <= value <= count
+
+
+def has_usable_confidence(data: dict[str, Any]) -> bool:
+    """Optional confidence must be a positive probability when supplied."""
+    value = data.get("confidence", 1.0)
+    return type(value) in (float, int) and 0 < value <= 1
+
+
+def valid_step_diagnosis(data: Any, count: int) -> bool:
+    """Only an explicit (null, complete) pair can certify an error-free derivation."""
+    if not isinstance(data, dict) or "earliest_error_step" not in data or count < 1:
+        return False
+    step = data["earliest_error_step"]
+    category = data.get("error_category")
+    if not isinstance(category, str):
+        return False
+    string_fields = ("step_hint", "socratic_followup", "earliest_error_text", "bug_tag")
+    if any(key in data and not isinstance(data[key], str) for key in string_fields):
+        return False
+    if not has_usable_confidence(data):
+        return False
+    if step is None:
+        return (
+            category == "complete"
+            and data.get("status", "complete") in ("valid", "complete")
+            and data.get("all_valid", True) is True
+            and not data.get("earliest_error_text")
+            and not data.get("bug_tag")
+        )
+    return (
+        is_step_number(step, count)
+        and category in {"reading_misread", "premise_misuse", "algebra_slip"}
+        and data.get("status", "error") == "error"
+        and data.get("all_valid", False) is False
+    )
 
 
 def _parse_sympy_expr(raw: str, sp: Any, sym_cache: dict[str, Any]) -> Any | None:
@@ -298,6 +350,41 @@ def _parse_single_inequality(step_text: str, sp: Any, sym_cache: dict[str, Any])
         return None
     rel_map = {"<": sp.Lt, ">": sp.Gt, "<=": sp.Le, ">=": sp.Ge}
     return rel_map[op](l_ex, r_ex), sym
+
+
+def has_substitution_bounds_error(question: str, steps: list[str]) -> bool:
+    """Prove a specific u-substitution contradiction before diagnosing without a model.
+
+    Only consider a single polynomial integral followed by u=g(x), du=g'(x) dx
+    and a bare integral of du. An unparsed expression supplies no evidence.
+    """
+    if len(steps) < 2 or not _SUB_DU_RE.search(steps[0]):
+        return False
+    integral = r"(?:\\int|∫)\s*_\{?(-?\d{1,6})\}?\s*\^\{?(-?\d{1,6})\}?\s+"
+    stem = re.fullmatch(
+        rf"(?:计算|求|evaluate|compute)?\s*(?:定积分)?\s*{integral}(.+?)\s*d([a-zA-Z])",
+        question.strip(" $。."), re.I,
+    )
+    substitution = _SUB_DU_RE.fullmatch(re.sub(r"^(?:令|设|let)\s*", "", steps[0].strip("$"), flags=re.I))
+    changed = re.fullmatch(rf"(?:(?:原式|I)?\s*=\s*)?{integral}du", steps[1].strip("$"))
+    if not stem or not substitution or not changed or substitution[3] != stem[4]:
+        return False
+    try:
+        import sympy as sp
+
+        symbols: dict[str, Any] = {}
+        u, du, integrand = (
+            _parse_sympy_expr(expr, sp, symbols) for expr in (substitution[1], substitution[2], stem[3])
+        )
+        x = symbols.get(stem[4])
+        if x is None or any(expr is None or expr.free_symbols - {x} for expr in (u, du, integrand)):
+            return False
+        if not u.is_polynomial(x) or sp.degree(u, x) > 8 or sp.diff(u, x) != du or du != integrand:
+            return False
+        delta = u.subs(x, int(stem[2])) - u.subs(x, int(stem[1]))
+        return delta.is_Rational is True and delta != int(changed[2]) - int(changed[1])
+    except (ImportError, TypeError, ValueError, ArithmeticError):
+        return False
 
 
 def _verify_definite_integral_step(clean: str, sp: Any, sym_cache: dict[str, Any]) -> bool | None:
@@ -412,22 +499,108 @@ def _resolve_step_verifier_timeout() -> float:
     return 14.0
 
 
+_NUMBER = r"(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?"
+_QUANTITY_RE = re.compile(
+    rf"[+-]?(?:\\[dt]?frac\s*\{{\s*[+-]?{_NUMBER}\s*\}}\s*\{{\s*[+-]?{_NUMBER}\s*\}}"
+    rf"|{_NUMBER}(?:\s*/\s*[+-]?{_NUMBER})?)(?:\\?%)?"
+)
+_REFERENCE_RE = re.compile(
+    r"(?:第|题号|行号|步骤|(?:step|line|question|exercise|item|page|Q)\b|#)\s*[:：#(（]?\s*$", re.I
+)
+_CONCLUSION_RE = re.compile(
+    r"(?:最终答案|答案|结果|结论|解得|可得|所以|因此|故|\\therefore|"
+    r"\b(?:answer|result|solution|therefore|thus|hence)\b)\s*(?:是|为|is|equals?)?\s*[:：=]?\s*",
+    re.I,
+)
+
+
+def _answer_value(raw: str) -> str:
+    value = raw.strip().strip("$").strip()
+    if (value.startswith(r"\(") and value.endswith(r"\)")) or (
+        value.startswith(r"\[") and value.endswith(r"\]")
+    ):
+        value = value[2:-2]
+    value = re.sub(r"\\(?:left|right|displaystyle|quad|qquad|[,;! ])|~", "", value)
+    value = re.sub(r"\\(?:text|mathrm|operatorname)\{([^{}]*)\}", r"\1", value)
+    value = _CONCLUSION_RE.sub("", value.strip()).strip(" \t\r\n。；;,，").rstrip(".")
+    wrapper = r"^(?:\\(?:boxed|fbox))?\{(.*)\}$"
+    value = re.sub(wrapper, r"\1", value)
+    value = re.split(r"=|≈|\\approx\b", value)[-1].strip()
+    value = re.sub(wrapper, r"\1", value)
+    return re.sub(r"\s+", "", value).replace(r"\%", "%").replace("−", "-")
+
+
+def _numeric_answer(value: str):
+    from .answers import _parse_numeric_equivalent
+
+    quantity = _QUANTITY_RE.match(value)
+    if quantity and (quantity.end() == len(value) or value[quantity.end():] in _SPOILER_UNITS):
+        raw = quantity[0]
+        number = _parse_numeric_equivalent(raw.lstrip("+-"), strip_lhs=False)
+        return -number if number is not None and raw.startswith("-") else number
+    if len(value) <= 128 and re.fullmatch(r"[\d()+*/.^-]+", value):
+        try:
+            return _ast_eval_const(ast.parse(value.replace("^", "**"), mode="eval"))
+        except (ValueError, SyntaxError, ArithmeticError):
+            pass
+    return None
+
+
 def _scrub_spoiler(text: str, expected_answer: str, *, zh: bool) -> str:
-    """Guarantee Socratic step feedback never leaks the final expected answer (without breaking `$...$`)."""
-    from deeptutor.utils.latex.text_safe import sub_outside_math
+    """Replace an answer-bearing span as a unit. Never edit inside a formula."""
+    from deeptutor.utils.latex.text_safe import iter_math_segments
 
     out = (text or "").strip()
-    exp = (expected_answer or "").strip().strip("$").strip()
-    mask = "（待你重算）" if zh else "(recompute)"
-    if exp and len(exp) >= 1:
-        _, exp_rhs = _split_math_lhs(exp)
-        for token in sorted({exp, exp_rhs}, key=len, reverse=True):
-            tok = token.strip()
-            if not tok or tok not in out:
-                continue
-            out = out.replace(f"$${tok}$$", mask).replace(f"${tok}$", mask)
-            out = sub_outside_math(re.escape(tok), mask, out)
-    return out
+    target = _answer_value(expected_answer or "")
+    if not target or not out:
+        return out
+    number = _numeric_answer(target)
+    probe = "这一步代回原式后还成立吗？" if zh else "Does this step still hold after substitution?"
+
+    def matches(value: str) -> bool:
+        normalized = _answer_value(value)
+        return normalized == target or (number is not None and _numeric_answer(normalized) == number)
+
+    # Match whole numbers (including fractions), never the final digit of 15 or part of a name.
+    token = _PROSE_QUANTITY if number is not None else re.escape(target)
+    pattern = re.compile(rf"(?<![A-Za-z0-9_.])(?:{token})(?![A-Za-z0-9_]|\.\d)")
+
+    def replace_prose(match: re.Match[str]) -> str:
+        before, after = match.string[:match.start()], match.string[match.end():]
+        if _REFERENCE_RE.search(before) or re.match(r"^\s*[)）]?\s*(?:行|题|步|页|章|节|项|号)", after):
+            return match[0]
+        if not before.strip() and re.match(r"^(?:[.、)）]\s*|[:：]\s+)\S", after):
+            return match[0]
+        if before.strip() in ("(", "（") and re.match(r"^[)）]\s*\S", after):
+            return match[0]
+        return probe if matches(match[0]) else match[0]
+
+    parts: list[str] = []
+    for is_math, segment in iter_math_segments(out):
+        if is_math:
+            # A multi-line display may contain several conclusions or an equality chain.
+            inner = segment[1:-1] if segment.startswith("$") and not segment.startswith("$$") else segment[2:-2]
+            inner = re.sub(r"\\(?:[,;!]|(?:begin|end)\{[a-zA-Z*]+\})", "", inner)
+            leak = matches(inner) or any(
+                matches(part) for part in re.split(r"\\\\|\n|[,，;；]|\\(?:Rightarrow|implies)|⇒", inner)
+            )
+            if leak:
+                segment = probe
+        else:
+            segment = pattern.sub(replace_prose, segment)
+        parts.append(segment)
+    cleaned = "".join(parts)
+    if probe in cleaned:
+        # Only remove a complete variable span or a whole name before a redacted value.
+        # Optional dollar signs independently would corrupt e.g. "$y=x$ = 5".
+        variable = r"(?:\$[A-Za-z]\$|\\\([A-Za-z]\\\)|(?<![A-Za-z0-9_])[A-Za-z])"
+        cleaned = re.sub(
+            rf"(?:{_CONCLUSION_RE.pattern})?(?:{variable}\s*=\s*)?{re.escape(probe)}[。.]?",
+            lambda _: probe,
+            cleaned,
+            flags=re.I,
+        )
+    return cleaned
 
 
 _CHEM_PHYS_SUBJECTS = frozenset({"j_chem", "h_chem", "j_phys", "h_phys"})
@@ -459,6 +632,9 @@ _UNAMBIGUOUS_UNIT_STRS = frozenset({
 })
 _CONTEXTUAL_SINGLE_UNITS = _SINGLE_LETTER_UNITS
 _ALL_ALLOWED_SI_UNITS = _UNAMBIGUOUS_UNIT_STRS | _CONTEXTUAL_SINGLE_UNITS
+_SPOILER_UNITS = _ALL_ALLOWED_SI_UNITS | {"米", "秒", "千克", "厘米", "牛顿", "米/秒"}
+_UNIT_PATTERN = "|".join(re.escape(unit) for unit in sorted(_SPOILER_UNITS, key=len, reverse=True))
+_PROSE_QUANTITY = rf"{_QUANTITY_RE.pattern}(?:\s*(?:{_UNIT_PATTERN}))?"
 _UNAMBIGUOUS_UNIT_RE = re.compile(
     r"(?:[\d\)\]]\s*(?:g/mol|mol/L|kJ/mol|g/cm\^?3|g/cm³|kg/m\^?3|kg/m³|km/h|m/s\^?2|m/s²|m/s|"
     r"mmol|kmol|mol|mg|kg|ug|μg|mL|ml|cc|cm|mm|dm|km|um|μm|nm|ms|us|μs|ns|min|hr|"
@@ -2450,29 +2626,24 @@ def _normalize_stem_step_result(
 ) -> dict[str, Any]:
     """Normalize plugin `dispatch_stem_steps` payloads to canonical ProcessBench + Track 0A/0C shape."""
     out = dict(stem_res)
-    raw_es = out.get("earliest_error_step")
-    es: int | None = None
-    if raw_es is not None:
-        try:
-            es_int = int(raw_es)
-            if 1 <= es_int <= len(steps):
-                es = es_int
-        except (TypeError, ValueError):
-            es = None
-    elif out.get("earliest_error_index") is not None:
-        try:
-            ei = int(out["earliest_error_index"])
-            if 0 <= ei < len(steps):
-                es = ei + 1
-        except (TypeError, ValueError):
-            es = None
+    es = out.get("earliest_error_step")
+    index = out.get("earliest_error_index")
+    if index is not None:
+        if type(index) is not int or not 0 <= index < len(steps):
+            return unverified_derivation(steps, zh=zh)
+        if "earliest_error_step" not in out:
+            es = index + 1
+        elif es != index + 1:
+            return unverified_derivation(steps, zh=zh)
+    if es is None:
+        if out.get("all_valid", out.get("verified_all")) is not True:
+            return unverified_derivation(steps, zh=zh)
+    elif not is_step_number(es, len(steps)) or out.get("all_valid", False) is not False:
+        return unverified_derivation(steps, zh=zh)
 
     out["earliest_error_step"] = es
     out["earliest_error_index"] = (es - 1) if es is not None else None
-    all_valid = out.get("all_valid")
-    if all_valid is None:
-        all_valid = es is None
-    out["all_valid"] = bool(all_valid) and es is None
+    out["all_valid"] = es is None
 
     tier = str(out.get("verification_tier") or "").strip()
     if tier == "partial_valid" or not tier:
@@ -2494,7 +2665,12 @@ def _normalize_stem_step_result(
     else:
         out["socratic_followup"] = _scrub_spoiler(str(out["socratic_followup"]), expected_answer, zh=zh)
 
-    if not isinstance(out.get("steps"), list):
+    if isinstance(out.get("steps"), list):
+        out["steps"] = [
+            {**item, "hint": _scrub_spoiler(str(item.get("hint") or ""), expected_answer, zh=zh)}
+            for item in out["steps"]
+        ]
+    else:
         err_map: dict[int, str] = {}
         for err in out.get("errors") or []:
             if isinstance(err, dict) and err.get("step_index") is not None:
@@ -2564,6 +2740,7 @@ async def verify_derivation_steps(
     steps = split_derivation_steps(steps_text)
     if not steps:
         raise ValueError("Please provide at least one derivation step to check.")
+    check_step_limit(steps, zh=zh)
 
     import asyncio
 
@@ -2707,17 +2884,19 @@ async def verify_derivation_steps(
             return _enrich_step_result_with_synergy(norm_res, question=question, language=language)
 
     if allow_llm:
-        from .closed_loop_engine import _call_llm_json
+        from .closed_loop_engine import PracticeModelError, _call_llm_json
 
         numbered = "\n".join(f"Step {i}: {s}" for i, s in enumerate(steps, start=1))
         sys_p = (
             "你是严格遵循 ProcessBench 标准的逐行推导诊断教练。\n"
             "任务：逐行核验学生的推导或代码步骤，找出**第一个出错的步骤编号** `earliest_error_step`（从 1 开始；若全部正确则为 null）。\n"
+            "全部正确时必须同时返回 null 和 error_category=complete。否则类别只能是 reading_misread、premise_misuse 或 algebra_slip。\n"
             "铁律：严禁泄露最终标准答案或替学生写出后续步骤 k+1..N！对出错的第 k 步只给 1 句苏格拉底式纠偏提示。\n"
             '严格只输出 JSON：{"earliest_error_step":2,"error_category":"premise_misuse",'
             '"step_hint":"针对第k步的1句不剧透提示","socratic_followup":"1句启发追问"}'
             if zh
             else "You are a ProcessBench step-level verifier. Identify the 1-indexed `earliest_error_step` (or null if all steps are valid). "
+            "Pair null only with error_category=complete. Otherwise use reading_misread, premise_misuse, or algebra_slip. "
             "NEVER reveal the final answer or solve steps k+1..N; give only a 1-sentence Socratic hint for step k.\n"
             'Return ONLY JSON: {"earliest_error_step":2,"error_category":"premise_misuse","step_hint":"...","socratic_followup":"..."}'
         )
@@ -2725,15 +2904,13 @@ async def verify_derivation_steps(
             f"题目：{question}\n参考答案（仅供后台比对，严禁在提示中写出）：{expected_answer}\n"
             f"学生分步推导：\n{numbered}"
         )
-        llm_res = await _call_llm_json(sys_p, usr_p, timeout_sec=_resolve_step_verifier_timeout())
-        if isinstance(llm_res, dict):
-            raw_es = llm_res.get("earliest_error_step")
-            es: int | None = None
-            if isinstance(raw_es, int) and 1 <= raw_es <= len(steps):
-                es = raw_es
-            raw_cat = str(llm_res.get("error_category") or "algebra_slip").strip().lower()
-            if raw_cat not in {"reading_misread", "premise_misuse", "algebra_slip", "complete"}:
-                raw_cat = "algebra_slip"
+        try:
+            llm_res = await _call_llm_json(sys_p, usr_p, timeout_sec=_resolve_step_verifier_timeout())
+        except (TimeoutError, PracticeModelError):
+            llm_res = None
+        if valid_step_diagnosis(llm_res, len(steps)):
+            es = llm_res["earliest_error_step"]
+            raw_cat = llm_res["error_category"]
             step_hint = _scrub_spoiler(str(llm_res.get("step_hint") or ""), expected_answer, zh=zh)
             followup = _scrub_spoiler(str(llm_res.get("socratic_followup") or step_hint), expected_answer, zh=zh)
             verdicts = []
@@ -2749,18 +2926,14 @@ async def verify_derivation_steps(
                         "status": "unverified",
                         "hint": f"待先修正第 {es} 步。" if zh else f"Fix Step {es} first.",
                     })
-            raw_conf = llm_res.get("confidence")
-            try:
-                llm_conf = max(0.2, min(0.95, float(raw_conf))) if raw_conf is not None else 0.78
-            except (TypeError, ValueError):
-                llm_conf = 0.78
+            llm_conf = min(0.95, llm_res.get("confidence", 0.78))
             return _enrich_step_result_with_synergy(
                 {
                     "steps": _with_confidence(verdicts, default_conf=llm_conf),
                     "earliest_error_step": es,
                     "earliest_error_index": (es - 1) if es is not None else None,
                     "earliest_error_text": steps[es - 1] if es else "",
-                    "error_category": "complete" if es is None else raw_cat,
+                    "error_category": raw_cat,
                     "socratic_followup": followup,
                     "all_valid": es is None,
                     "verification_tier": "processbench_llm",
@@ -2770,25 +2943,29 @@ async def verify_derivation_steps(
                 language=language,
             )
 
-    return _enrich_step_result_with_synergy(
-        {
-            "steps": [{"index": i, "text": s, "status": "unverified", "hint": "", "confidence": 0.0} for i, s in enumerate(steps, start=1)],
-            "earliest_error_step": None,
-            "earliest_error_index": None,
-            "earliest_error_text": "",
-            "error_category": "complete",
-            "socratic_followup": (
-                "暂无法在离线模式下自动判定非公式文本步骤，请对照关键前提逐行自检。"
-                if zh
-                else "Offline mode could not verify prose steps; review each premise line by line."
-            ),
-            "all_valid": False,
-            "verification_tier": "heuristic",
-            "protocol_version": "processbench_v1",
-        },
-        question=question,
-        language=language,
-    )
+    return unverified_derivation(steps, zh=zh)
+
+
+def unverified_derivation(steps: list[str], *, zh: bool) -> dict[str, Any]:
+    return {
+        "steps": [
+            {"index": i, "text": step, "status": "unverified", "hint": "", "confidence": 0.0}
+            for i, step in enumerate(steps, start=1)
+        ],
+        "earliest_error_step": None,
+        "earliest_error_index": None,
+        "earliest_error_text": "",
+        "error_category": "unverified",
+        "socratic_followup": (
+            "暂时无法核验这些步骤，请补充推导依据或稍后重试。"
+            if zh else "These steps could not be verified. Add the missing reasoning or try again."
+        ),
+        "all_valid": False,
+        "verification_tier": "heuristic",
+        "protocol_version": "processbench_v1",
+        "detected_misconception": None,
+        "recommended_isomorphic_variant": None,
+    }
 
 
 def _run_verify_derivation_steps_sync(
@@ -2853,27 +3030,19 @@ def diagnose_ink_lasso_handwriting(
     raw_err_step = audit.get("earliest_error_step")
     if raw_err_step is None:
         raw_err_step = audit.get("first_error_step")
-    first_err_step: int | None = None
-    if raw_err_step is not None:
-        try:
-            first_err_step = int(raw_err_step)
-        except (TypeError, ValueError):
-            first_err_step = None
+    first_err_step = raw_err_step if is_step_number(raw_err_step, len(audit.get("steps") or [])) else None
     all_valid = audit.get("all_valid")
     verif_tier = str(audit.get("verification_tier") or "")
     if verif_tier == "partial_valid":
         verif_tier = "heuristic"
         audit["verification_tier"] = verif_tier
-    has_step_error = bool(
-        first_err_step is not None
-        or (all_valid is False and verif_tier != "heuristic")
-    )
+    has_step_error = first_err_step is not None and all_valid is False
     first_err_text = str(audit.get("earliest_error_text") or audit.get("first_error_text") or "")
     first_err_cat = str(audit.get("error_category") or audit.get("first_error_category") or "")
 
     misconception: dict[str, str] = {}
     if has_step_error:
-        step_label = first_err_step or 1
+        step_label = first_err_step
         audit_mc = audit.get("detected_misconception")
         misconception = (
             dict(audit_mc)
@@ -2896,6 +3065,11 @@ def diagnose_ink_lasso_handwriting(
             if zh
             else f"Re-check Step {step_label} for algebraic/sign consistency ({cat_label}) before proceeding."
         )
+    elif all_valid is not True:
+        hint = (
+            "未检测到代数断裂，但现有信息不足以核验推导。请补充每步依据后重试。"
+            if zh else "No algebraic step break detected. The steps remain unverified. Add reasoning and try again."
+        )
     else:
         hint = (
             "目前手写推导各步未检测到代数断裂，可核对边界条件并尝试口述每步依据。"
@@ -2909,16 +3083,16 @@ def diagnose_ink_lasso_handwriting(
         if expected_answer.strip()
         else {"leaked": False}
     )
-    if leak_check.get("leaked"):
+    if has_step_error and leak_check.get("leaked"):
         hint = (
-            f"第 {first_err_step or 1} 步存在关键转换偏差，请核对等号两侧的运算法则后重新化简。"
+            f"第 {first_err_step} 步存在关键转换偏差，请核对等号两侧的运算法则后重新化简。"
             if zh
-            else f"Check the transformation rule at Step {first_err_step or 1} and simplify both sides again."
+            else f"Check the transformation rule at Step {first_err_step} and simplify both sides again."
         )
 
     staged_draft_id = ""
     if stage_to_inbox and db_path is not None and has_step_error:
-        step_label = first_err_step or 1
+        step_label = first_err_step
         staged = stage_card_to_inbox(
             db_path,
             question=(

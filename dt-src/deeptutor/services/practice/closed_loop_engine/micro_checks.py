@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import closing
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -23,6 +24,7 @@ from deeptutor.services.storage.sqlite_conn import open_sqlite
 
 from .diagnostics import (
     _build_extractive_cloze_from_text,
+    _legacy_step_fallback,
     list_active_blindspots,
     record_practice_cognitive_transition,
 )
@@ -35,7 +37,9 @@ from .llm_helpers import (
     _load_topic_source_excerpts,
     _shuffle_four_options,
     _tokenize_keywords,
+    _valid_step_report,
     _verify_mcq_with_blind_solver,
+    PracticeModelError,
 )
 from .pedagogy import (
     _OPTION_KEYS,
@@ -1419,19 +1423,31 @@ def _insert_step_diagnosis_sync(
     diagnosis: str,
     fix_guide: str,
     now: float,
-) -> None:
+) -> tuple[int, str, str, str, str] | None:
+    """Claim this draft or return the original report on a concurrent replay."""
     with open_sqlite(db_path, timeout=10) as conn:
         ensure_closed_loop_tables(conn)
-        conn.execute(
+        inserted = conn.execute(
             """
             INSERT INTO practice_step_diagnoses(
                 diag_id, entry_id, broken_step_number, broken_step_text,
                 bug_tag, diagnosis, fix_guide, created_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(diag_id) DO NOTHING
             """,
             (diag_id, entry_id, step_num, step_quote, bug_tag, diagnosis, fix_guide, now),
         )
         conn.commit()
+        if inserted.rowcount == 1:
+            return None
+        row = conn.execute(
+            """SELECT broken_step_number, broken_step_text, bug_tag, diagnosis, fix_guide
+               FROM practice_step_diagnoses WHERE diag_id = ?""",
+            (diag_id,),
+        ).fetchone()
+        if row is None:
+            raise LookupError("The saved diagnosis is no longer available.")
+        return tuple(row)
 
 
 async def diagnose_derivation_steps(
@@ -1443,26 +1459,35 @@ async def diagnose_derivation_steps(
 ) -> dict[str, Any]:
     """Pinpoint the exact first broken line in a learner's multi-step scratchpad derivation."""
     zh = language.lower().startswith("zh")
-    raw_lines = [ln.strip() for ln in re.split(r"[\r\n]+", (steps_text or "").strip()) if ln.strip()]
-    if len(raw_lines) == 1 and ("=>" in raw_lines[0] or "⇒" in raw_lines[0] or ";" in raw_lines[0]):
-        raw_lines = [seg.strip() for seg in re.split(r"(?:=>|⇒|;)", raw_lines[0]) if seg.strip()]
+    from ..step_verifier import (
+        _scrub_spoiler,
+        check_step_limit,
+        classify_step_k_misconception,
+        has_substitution_bounds_error,
+        split_derivation_steps,
+    )
+
+    draft = (steps_text or "").strip()
+    if "\n" not in draft and "\r" not in draft:
+        draft = re.sub(r"(?<!\\);", "\n", draft)
+    raw_lines = split_derivation_steps(draft)
     if not raw_lines:
         raise ValueError("Derivation steps must not be empty")
-
-    numbered = "\n".join(f"Step {idx + 1}: {ln}" for idx, ln in enumerate(raw_lines[:15]))
+    check_step_limit(raw_lines, zh=zh)
+    numbered = "\n".join(f"Step {idx + 1}: {ln}" for idx, ln in enumerate(raw_lines))
     orig_q = str(entry.get("question") or "")
     orig_ans = str(entry.get("correct_answer") or "")
     orig_exp = str(entry.get("explanation") or "")
 
     sys_p = (
         "你是专精步骤级排错的理工科/逻辑导师。请逐行审阅学生的演算草稿，精准找出 **第一个出现逻辑/代数/前提失误的步骤行号**，不要笼统批评。\n"
-        "严格只输出 JSON："
+        "没有明确错误或无法核实时返回 {}。不得透露标准答案。严格只输出 JSON："
         '{"broken_step_number":行号整数,"broken_step_text":"原样摘录出错那一步",'
         '"bug_tag":"4到14字步骤病灶标签","diagnosis":"一针见血指出这步为什么不等价或漏了什么条件",'
         '"fix_guide":"给出修正这一步的最小提示"}'
         if zh
         else "Inspect the learner's step-by-step work and locate the FIRST step where an algebraic, domain, or logical error occurs.\n"
-        "Return ONLY JSON: "
+        "Return {} if no error is established. Do not reveal the reference answer. Return ONLY JSON: "
         '{"broken_step_number":1,"broken_step_text":"exact step text","bug_tag":"short bug tag",'
         '"diagnosis":"why that step fails","fix_guide":"minimal correction hint"}'
     )
@@ -1471,46 +1496,55 @@ async def diagnose_derivation_steps(
         f"学生提交的演算步骤：\n{numbered}"
     )
 
-    llm_res = await _call_llm_json(sys_p, usr_p, timeout_sec=14.0)
-    step_num = min(len(raw_lines), max(1, len(raw_lines) // 2 + 1))
-    step_quote = raw_lines[step_num - 1]
-    bug_tag = ""
-    diagnosis = ""
-    fix_guide = ""
-
-    if llm_res:
-        try:
-            step_num = max(1, min(len(raw_lines), int(llm_res.get("broken_step_number", step_num))))
-        except (TypeError, ValueError):
-            pass
-        step_quote = str(llm_res.get("broken_step_text") or raw_lines[step_num - 1]).strip()
-        bug_tag = str(llm_res.get("bug_tag") or "").strip()[:32]
-        diagnosis = str(llm_res.get("diagnosis") or "").strip()
-        fix_guide = str(llm_res.get("fix_guide") or "").strip()
-
-    if not bug_tag or not diagnosis:
-        # Deterministic line heuristic: flag first transition with sign/limit/division/implication jump
-        suspect_idx = max(0, len(raw_lines) - 1)
-        for idx, ln in enumerate(raw_lines):
-            if idx > 0 and any(tok in ln for tok in ("=", "∫", "/", "-", "lim", "ln", "sqrt")):
-                suspect_idx = idx
-                break
-        step_num = suspect_idx + 1
-        step_quote = raw_lines[suspect_idx]
-        if zh:
-            bug_tag = bug_tag or f"第{step_num}步等价变形/边界失守"
-            diagnosis = (
-                f"从上一步过渡到第 {step_num} 步（`{step_quote[:60]}`）时出现了非等价变形或遗漏了限制条件（标准目标为 {orig_ans or '参考解析'}）。"
-            )
-            fix_guide = f"请单独核验第 {step_num} 步等号两端的定义域、正负号及代入边界是否严格一致。"
-        else:
-            bug_tag = bug_tag or f"Step {step_num} Non-Equivalent Transition"
-            diagnosis = f"Step {step_num} (`{step_quote[:60]}`) introduces an invalid transition or drops a domain constraint."
-            fix_guide = f"Re-verify signs, limits, and domain conditions specifically at Step {step_num}."
-
-    diag_id = "sd_" + uuid.uuid4().hex[:16]
     entry_id = int(entry["id"])
-    await asyncio.to_thread(
+    if await asyncio.to_thread(has_substitution_bounds_error, orig_q, raw_lines):
+        step_num = 2
+        bug_tag = "换元积分上下限" if zh else "Substitution bounds"
+        diagnosis = (
+            "换元后积分区间的长度与原端点代入换元式所得的差值不符。"
+            if zh else "The new interval does not match the difference of the transformed endpoints."
+        )
+        fix_guide = (
+            "把原积分的两个端点分别代入换元式，新上下限应如何确定？"
+            if zh else "What bounds do you get by applying the substitution to each original endpoint?"
+        )
+    else:
+        try:
+            llm_res = await _call_llm_json(sys_p, usr_p, timeout_sec=14.0)
+        except (TimeoutError, PracticeModelError):
+            llm_res = None
+        if not _valid_step_report(llm_res, raw_lines) or _legacy_step_fallback(
+            llm_res["bug_tag"], llm_res["diagnosis"]
+        ):
+            return {
+                "status": "unverified",
+                "retryable": True,
+                "confidence": 0.0,
+                "entry_id": entry_id,
+                "total_steps": len(raw_lines),
+                "broken_step_number": None,
+                "broken_step_text": "",
+                "bug_tag": "",
+                "diagnosis": (
+                    "暂时无法定位错步，请保留草稿，补充依据或稍后重试。"
+                    if zh else "No error could be verified. Keep your draft, add reasoning or try again."
+                ),
+                "fix_guide": "",
+                "diag_id": "",
+                "detected_misconception": None,
+                "misconception_persisted": False,
+                "recommended_isomorphic_variant": None,
+            }
+        step_num = llm_res["broken_step_number"]
+        bug_tag = _scrub_spoiler(llm_res["bug_tag"], orig_ans, zh=zh)[:32]
+        diagnosis = _scrub_spoiler(llm_res["diagnosis"], orig_ans, zh=zh)
+        fix_guide = _scrub_spoiler(llm_res["fix_guide"], orig_ans, zh=zh)
+
+    step_quote = raw_lines[step_num - 1]
+    # The existing primary key claims a submitted diagnosis once, even on concurrent retries.
+    evidence = json.dumps([entry_id, orig_q, orig_ans, raw_lines], ensure_ascii=False)
+    diag_id = "sd_" + hashlib.sha256(evidence.encode()).hexdigest()[:32]
+    previous = await asyncio.to_thread(
         _insert_step_diagnosis_sync,
         db_path,
         diag_id=diag_id,
@@ -1523,28 +1557,10 @@ async def diagnose_derivation_steps(
         now=time.time(),
     )
 
-    await asyncio.to_thread(
-        record_practice_observation,
-        db_path,
-        event_kind="step_diagnosis",
-        blindspot_tag=bug_tag,
-        material_id=str(entry.get("material_id") or ""),
-        question_text=orig_q,
-        passed=False,
-        source_id=diag_id,
-    )
-    await asyncio.to_thread(
-        record_practice_cognitive_transition,
-        concept_label=bug_tag or _clean_snippet(orig_q, 40),
-        epistemic_state="misconception",
-        summary=f"推导第 {step_num} 步定位病灶（{bug_tag}）：{diagnosis[:120]}",
-        surface="quiz",
-        evidence_ref=f"step_diag:{diag_id}",
-    )
-
     from deeptutor.services.practice.misconceptions import record_step_k_misconception
-    from deeptutor.services.practice.step_verifier import classify_step_k_misconception
 
+    if previous is not None:
+        step_num, step_quote, bug_tag, diagnosis, fix_guide = previous
     detected_misc = classify_step_k_misconception(
         orig_q,
         step_quote,
@@ -1552,7 +1568,27 @@ async def diagnose_derivation_steps(
         hint_text=diagnosis,
         language=language,
     )
-    persisted_misc = await asyncio.to_thread(record_step_k_misconception, db_path, entry_id, detected_misc)
+    persisted_misc = False
+    if previous is None:
+        await asyncio.to_thread(
+            record_practice_observation,
+            db_path,
+            event_kind="step_diagnosis",
+            blindspot_tag=bug_tag,
+            material_id=str(entry.get("material_id") or ""),
+            question_text=orig_q,
+            passed=False,
+            source_id=diag_id,
+        )
+        await asyncio.to_thread(
+            record_practice_cognitive_transition,
+            concept_label=bug_tag,
+            epistemic_state="misconception",
+            summary=f"推导第 {step_num} 步定位病灶（{bug_tag}）：{diagnosis[:120]}",
+            surface="quiz",
+            evidence_ref=f"step_diag:{diag_id}",
+        )
+        persisted_misc = await asyncio.to_thread(record_step_k_misconception, db_path, entry_id, detected_misc)
     return {
         "diag_id": diag_id,
         "entry_id": entry_id,

@@ -160,6 +160,8 @@ def test_lab_verify_equation_steps_and_runtime_status(lab_app: FastAPI):
     body = steps.json()
     assert body["all_valid"] is True
     assert body["earliest_error_step"] is None
+    assert body["error_category"] == "complete"
+    assert [item["status"] for item in body["steps"]] == ["valid"] * 3
 
     status = client.get("/api/lab/runtime-status")
     assert status.status_code == 200
@@ -167,6 +169,46 @@ def test_lab_verify_equation_steps_and_runtime_status(lab_app: FastAPI):
     assert st["pressure_level"] in {"NORMAL", "PRESSURE", "CRITICAL", "SUSPENDED"}
     assert isinstance(st["sympy_available"], bool)
     assert isinstance(st["local_pyodide_hint"], bool)
+
+
+@pytest.mark.parametrize("count", [15, 16, 17, 24])
+@pytest.mark.parametrize("layout", ["lines", "arrows", "mixed"])
+def test_step_limit_never_certifies_a_prefix(lab_app, count, layout, monkeypatch):
+    from deeptutor.services.lab import verifier
+
+    lines = ["x=2"] * (count - 1) + ["x=3"]
+    if layout == "mixed":
+        text = "\n".join(lines[:3]) + "\n" + " ⇒ ".join(lines[3:])
+    else:
+        text = ("\n" if layout == "lines" else " -> ").join(lines)
+    if count > 16:
+        monkeypatch.setattr(verifier, "verify_derivation_steps", lambda *a, **k: pytest.fail("checked prefix"))
+    response = TestClient(lab_app).post("/api/lab/verify-steps", json={"steps_text": text})
+    if count > 16:
+        assert response.status_code == 400
+        assert "16" in response.json()["detail"] and "分段" in response.json()["detail"]
+        return
+    assert response.status_code == 200
+    body = response.json()
+    assert not body["all_valid"] and body["earliest_error_step"] == count
+    assert [step["status"] for step in body["steps"]] == ["valid"] * (count - 1) + ["error"]
+    assert body["steps"][-1]["text"] == "x=3"
+
+
+@pytest.mark.parametrize("missing_engine", [False, True])
+def test_lab_unverified_has_no_invented_error(lab_app, monkeypatch, missing_engine):
+    import sys
+
+    if missing_engine:
+        monkeypatch.setitem(sys.modules, "sympy", None)
+    text = "x+1=3\nx=2" if missing_engine else "先观察条件\n再尝试归纳"
+    response = TestClient(lab_app).post("/api/lab/verify-steps", json={"steps_text": text})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["all_valid"] is False and body["earliest_error_step"] is None
+    assert body["error_category"] == "unverified"
+    assert body["verification_tier"] == "heuristic"
+    assert [step["status"] for step in body["steps"]] == ["unverified", "unverified"]
 
 
 @pytest.mark.asyncio

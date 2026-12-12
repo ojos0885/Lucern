@@ -300,6 +300,25 @@ async def _call_llm_json(
         return None
 
 
+def _valid_step_report(data: Any, steps: list[str]) -> bool:
+    """Require a grounded quote and the complete diagnostic payload before writing memory."""
+    from ..step_verifier import has_usable_confidence, is_step_number
+
+    if not isinstance(data, dict) or not is_step_number(data.get("broken_step_number"), len(steps)):
+        return False
+    if (
+        data.get("all_valid", False) is not False
+        or data.get("status", "error") != "error"
+        or data.get("error_category") in ("unverified", "complete", "valid")
+        or not has_usable_confidence(data)
+    ):
+        return False
+    required = ("broken_step_text", "bug_tag", "diagnosis", "fix_guide")
+    if not all(isinstance(data.get(key), str) and data[key].strip() for key in required):
+        return False
+    return data["broken_step_text"].strip() == steps[data["broken_step_number"] - 1]
+
+
 async def _call_blind_solver_json(
     system_prompt: str,
     user_prompt: str,
