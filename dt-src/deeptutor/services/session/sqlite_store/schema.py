@@ -286,6 +286,9 @@ class SQLiteSchemaMixin:
             self._migrate_notebook_entry_origins(conn)
             self._migrate_notebook_entries_add_suppress_fsrs(conn)
             self._migrate_notebook_entries_add_review_taxonomy(conn)
+            from deeptutor.services.practice.sync_identity import ensure_card_identity
+
+            ensure_card_identity(conn)
             self._migrate_assessment_attempt_origins(conn)
             self._migrate_assessment_attempt_link_state(conn)
             self._migrate_turn_runtime_columns(conn)

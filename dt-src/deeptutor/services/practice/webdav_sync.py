@@ -19,6 +19,7 @@ import json
 import logging
 import math
 import os
+import re
 from pathlib import Path
 import secrets
 import socket
@@ -31,7 +32,6 @@ import httpx
 from deeptutor.core.assessment import (
     ASSESSMENT_RESULTS,
     normalize_assessment_source,
-    normalize_origin_type,
 )
 from deeptutor.services.path_service import get_path_service
 from deeptutor.utils.pinned_http import pinned_async_client, routed_public_client
@@ -87,16 +87,58 @@ WEBDAV_PRESETS: dict[str, dict[str, str]] = {
 }
 
 
+def _owner_scope() -> dict[str, str]:
+    from deeptutor.multi_user.context import current_account_id
+    from deeptutor.services.deterministic_sync import current_sync_scope
+    from deeptutor.services.workspace.context import current_workspace_id
+
+    return current_sync_scope(current_account_id(), current_workspace_id())
+
+
+def _partition() -> str:
+    scope = _owner_scope()
+    if scope == {"owner_id": "local", "auth_mode": "local", "workspace_id": ""}:
+        return ""
+    return hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()[:32]
+
+
 def default_webdav_config_path() -> Path:
-    settings_dir = get_path_service().get_settings_dir()
-    settings_dir.mkdir(parents=True, exist_ok=True)
-    return settings_dir / "webdav_sync.json"
+    root = get_path_service().get_settings_dir()
+    partition = _partition()
+    if partition:
+        root = root / "webdav" / partition
+    root.mkdir(parents=True, exist_ok=True)
+    return root / "webdav_sync.json"
 
 
 def default_webdav_backup_dir() -> Path:
-    backup_dir = get_path_service().get_settings_dir() / "webdav_backups"
-    backup_dir.mkdir(parents=True, exist_ok=True)
-    return backup_dir
+    root = default_webdav_config_path().parent / "webdav_backups"
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+class WebDavConflict(RuntimeError):
+    """The client must refresh or explicitly resolve the conflict before retrying."""
+
+
+class RemoteSnapshotMissing(FileNotFoundError):
+    """Only a GET of the bound snapshot URL can grant conditional creation."""
+
+    def __init__(self, generation: str, round_id: str):
+        super().__init__("No remote Lucern snapshot exists yet.")
+        self.detail = {"code": "webdav_snapshot_missing", "generation": generation, "round_id": round_id}
+
+
+class BackupUnavailable(RuntimeError):
+    pass
+
+
+def _empty_history():
+    return {
+        "last_etag": "", "last_pull_at": None, "last_push_at": None, "last_sync_at": None,
+        "last_status": "", "last_round_status": "", "last_sha256": "",
+        "round_id": "", "remote_collections": [], "round_db": "", "round_object": "",
+    }
 
 
 def _is_allowed_webdav_ip(
@@ -260,10 +302,9 @@ def _default_raw_config() -> dict[str, Any]:
         "remote_folder": remote_folder,
         "username": "",
         "password": "",
-        "last_push_at": None,
-        "last_pull_at": None,
-        "last_sha256": "",
-        "last_status": "",
+        "scope": _owner_scope(),
+        "generation": "",
+        **_empty_history(),
     }
 
 
@@ -370,7 +411,15 @@ def load_webdav_config_raw(*, config_path: Path | None = None) -> dict[str, Any]
             disk = _stored_webdav(target)
         except (ValueError, UnicodeError):
             return cfg
+        if disk.get("scope", cfg["scope"]) != cfg["scope"]:
+            raise WebDavConflict("WebDAV configuration belongs to another account or workspace.")
         cfg.update(disk)
+        if "scope" not in disk or not disk.get("generation"):
+            # A pre-binding ETag never authorizes an overwrite.
+            cfg.update(_empty_history())
+            if cfg["enabled"] and disk:
+                cfg["generation"] = secrets.token_hex(16)
+                _save_raw_config({**_empty_history(), "generation": cfg["generation"]}, config_path=target)
         vault = get_vault()
         migrate = {}
         for name in ("password", "base_url"):
@@ -405,12 +454,18 @@ def load_webdav_config_raw(*, config_path: Path | None = None) -> dict[str, Any]
 
 
 def _save_raw_config(
-    changes: dict[str, Any], *, config_path: Path | None = None, clear_password: bool = False
+    changes: dict[str, Any], *, config_path: Path | None = None, clear_password: bool = False,
+    expected: dict[str, Any] | None = None,
 ) -> None:
     target = config_path or default_webdav_config_path()
     with credential_file_lock(target):
         disk = _stored_webdav(target)
-        updated = {**disk, **changes}
+        scope = _owner_scope()
+        if disk.get("scope", scope) != scope:
+            raise WebDavConflict("WebDAV scope changed.")
+        if expected is not None:
+            _check_binding(disk, expected)
+        updated = {**disk, **changes, "scope": scope}
         tx = CredentialWrite()
         for name in ("password", "base_url"):
             if name not in changes:
@@ -452,8 +507,6 @@ def load_webdav_config_public(
     has_pw = bool(str(raw.get("password") or "").strip())
     last_push = raw.get("last_push_at")
     last_pull = raw.get("last_pull_at")
-    sync_times = [float(x) for x in (last_push, last_pull) if isinstance(x, (int, float))]
-    last_sync_at = max(sync_times) if sync_times else None
     return {
         "enabled": bool(raw.get("enabled", False)),
         "auto_sync": bool(raw.get("auto_sync", True)),
@@ -467,7 +520,10 @@ def load_webdav_config_public(
         "has_password": has_pw,
         "last_push_at": last_push,
         "last_pull_at": last_pull,
-        "last_sync_at": last_sync_at,
+        "last_sync_at": raw["last_sync_at"],
+        "last_round_status": raw["last_round_status"],
+        "generation": raw["generation"],
+        "scope": raw["scope"],
         "last_sha256": str(raw.get("last_sha256") or ""),
         "last_status": str(raw.get("last_status") or ""),
         "presets": WEBDAV_PRESETS,
@@ -514,11 +570,19 @@ def save_webdav_config(
         pw = str(patch["password"] or "")
         if pw and pw not in {PASSWORD_MASK, REDACTED}:
             raw["password"] = pw
-    _save_raw_config(raw, config_path=config_path, clear_password=patch.get("clear_password") is True)
+    if not current_cfg["generation"] or any(
+        v != current_cfg.get(k) for k, v in raw.items() if k != "auto_sync"
+    ):
+        raw.update(_empty_history(), generation=secrets.token_hex(16))
+    _save_raw_config(raw, config_path=config_path, clear_password=patch.get("clear_password") is True,
+                     expected=current_cfg)
     return load_webdav_config_public(config_path=config_path, backup_dir=backup_dir)
 
 
-from .sync_identity import ensure_tombstones, mark_tombstone
+from .sync_identity import (
+    AmbiguousCard, card_maps, ensure_card_identity, ensure_tombstones, legacy_sync_key,
+    mark_tombstone, record_conflict, resolve_card,
+)
 from .sync_identity import entry_sync_key as _entry_sync_key
 
 
@@ -577,6 +641,7 @@ def export_sync_snapshot(
             ).fetchone()
             if has_ne:
                 initialize_practice(conn)
+                ensure_card_identity(conn)
                 ensure_tombstones(conn)
             if include_cognition:
                 from deeptutor.services.cognition.schema import ensure_cognition_schema
@@ -594,7 +659,7 @@ def export_sync_snapshot(
                 deleted_keys = [
                     dict(row)
                     for row in conn.execute(
-                        "SELECT sync_key, deleted_at, material_id FROM sync_card_tombstones WHERE (:unrestricted OR COALESCE(material_id, '')='' OR material_id IN (SELECT value FROM json_each(:permitted))) ORDER BY sync_seq",
+                        "SELECT sync_key, deleted_at, material_id FROM sync_card_tombstones WHERE restored=0 AND (:unrestricted OR COALESCE(material_id, '')='' OR material_id IN (SELECT value FROM json_each(:permitted))) ORDER BY sync_seq",
                         bindings,
                     )
                 ]
@@ -620,6 +685,9 @@ def export_sync_snapshot(
                     # Strip bulky user_answer_images_json to keep snapshot light for Jianguoyun quotas
                     card_payload: dict[str, Any] = {
                         "sync_key": skey,
+                        "entity_id": skey,
+                        "turn_id": rd.get("turn_id") or "",
+                        "restore_of": rd.get("sync_restore_of"),
                         "origin_type": rd.get("origin_type") or "external_import",
                         "origin_ref": rd.get("origin_ref") or "",
                         "question_id": rd.get("question_id") or skey,
@@ -898,6 +966,7 @@ def export_sync_snapshot(
 
     return {
         "schema_version": WEBDAV_SCHEMA_VERSION,
+        "scope": _owner_scope(),
         "schema": WEBDAV_SCHEMA_VERSION,
         "cognition": cognitive,
         "exported_at": ts,
@@ -947,15 +1016,28 @@ def create_rolling_backup(
     bdir.mkdir(parents=True, exist_ok=True)
     ts = float(now) if now is not None else time.time()
     stamp = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y%m%d-%H%M%S")
-    suffix = f"-{int((ts % 1) * 1000):03d}"
+    suffix = f"-{int((ts % 1) * 1000):03d}-{secrets.token_hex(6)}"
     target = bdir / f"pre-sync-{stamp}{suffix}.json.gz"
 
     snapshot = export_sync_snapshot(db_path, now=ts)
     gz_bytes, digest = pack_snapshot_gzip(snapshot)
-    target.write_bytes(gz_bytes)
+    pending = target.with_suffix(".part")
+    try:
+        with pending.open("xb") as stream:
+            stream.write(gz_bytes)
+            stream.flush()
+            os.fsync(stream.fileno())
+        content = pending.read_bytes()
+        if content != gz_bytes:
+            raise OSError("Rolling backup verification failed")
+        _verify_snapshot(unpack_snapshot_gzip(content))
+        pending.replace(target)
+    finally:
+        pending.unlink(missing_ok=True)
 
-    existing = sorted(bdir.glob("pre-sync-*.json.gz"), key=lambda p: p.stat().st_mtime, reverse=True)
-    for stale in existing[MAX_ROLLING_BACKUPS:]:
+    existing = sorted((p for p in bdir.glob("pre-sync-*.json.gz") if p != target),
+                      key=lambda p: p.stat().st_mtime, reverse=True)
+    for stale in existing[MAX_ROLLING_BACKUPS - 1:]:
         stale.unlink(missing_ok=True)
 
     return {
@@ -992,6 +1074,8 @@ def merge_sync_snapshot(
 
     from .storage import PracticeStore, ensure_review_sequence, initialize_practice
 
+    if "scope" in snapshot and snapshot["scope"] != _owner_scope():
+        raise WebDavConflict("WebDAV snapshot belongs to another account or workspace.")
     if connection is None:
         SQLiteSessionStore(db_path)
     elif not connection.in_transaction:
@@ -1017,13 +1101,43 @@ def merge_sync_snapshot(
             initialize_practice(conn)
             conn.execute("BEGIN IMMEDIATE")
         ensure_review_sequence(conn)
+        ensure_card_identity(conn)
         ensure_tombstones(conn)
+        conflicts = []
+        existing_rows = [dict(row) for row in conn.execute("SELECT * FROM notebook_entries")]
+        ids, keys = card_maps(existing_rows)
+        key_to_row = {ids[row["id"]]: row for row in existing_rows}
+
+        def canonical(key):
+            eid = resolve_card(keys, key)
+            return ids.get(eid, key)
+
+        # Resolve every supplied legacy reference before applying any delete.
+        entries = []
+        incoming_ids = {}
+        for entry in snapshot.get("entries") or []:
+            if not isinstance(entry, dict):
+                raise ValueError("Invalid WebDAV entry")
+            key = entry.get("entity_id") or entry.get("sync_key") or _entry_sync_key(entry)
+            if not isinstance(key, str) or not key or len(key) > 256:
+                raise ValueError("Invalid card identity")
+            if entry.get("entity_id") and key != _entry_sync_key(entry):
+                raise ValueError("Card source does not match its entity ID")
+            key = canonical(key)
+            stable = _entry_sync_key(entry)
+            if incoming_ids.setdefault(key, stable) != stable:
+                raise AmbiguousCard(key)
+            entries.append(dict(entry, sync_key=key))
+        events = [dict(ev, sync_key=canonical(str(ev.get("sync_key") or "")))
+                  for ev in snapshot.get("events") or []]
+        snapshot = {**snapshot, "entries": entries, "events": events}
         for record in records:
             item = record if isinstance(record, dict) else {"sync_key": record}
             key = item.get("sync_key")
             if not isinstance(key, str) or not key.strip() or len(key) > 256:
                 raise ValueError("Invalid card tombstone")
-            stamp = float(item.get("deleted_at") or snapshot.get("exported_at") or time.time())
+            key = canonical(key)
+            stamp = float(item.get("deleted_at", snapshot.get("exported_at", time.time())))
             if not math.isfinite(stamp) or stamp < 0:
                 raise ValueError("Invalid card deletion time")
             _require_source(allowed_ids, item.get("material_id"))
@@ -1032,45 +1146,60 @@ def merge_sync_snapshot(
             ).fetchone()
             if existing:
                 _require_source(allowed_ids, existing[0])
+            if key in key_to_row:
+                _require_source(allowed_ids, _card_material(key_to_row[key]))
             submitted_keys.add(key)
             mark_tombstone(
-                conn, key, stamp, str(item.get("material_id") or (existing[0] if existing else ""))
+                conn, key, stamp, str(_card_material(key_to_row.get(key, {})) or item.get("material_id")
+                                     or (existing[0] if existing else ""))
             )
-        tombstones = {
-            r[0]: r[1]
-            for r in conn.execute("SELECT sync_key, deleted_at FROM sync_card_tombstones")
-        }
-        existing_rows = conn.execute("SELECT * FROM notebook_entries").fetchall()
-        key_to_id: dict[str, int] = {}
-        key_to_row: dict[str, dict[str, Any]] = {}
-        for row in existing_rows:
-            rd = dict(row)
-            skey = _entry_sync_key(rd)
-            key_to_id[skey] = int(rd["id"])
-            key_to_row[skey] = rd
+        tombstones = {}
+        for key, stamp in conn.execute(
+            "SELECT sync_key, deleted_at FROM sync_card_tombstones WHERE restored=0"
+        ):
+            resolved = canonical(key)
+            tombstones[resolved] = max(stamp, tombstones.get(resolved, 0))
+            tombstones[key] = max(stamp, tombstones.get(key, 0))
 
-        # SYNC-H3: Apply deletion tombstones when tombstone timestamp >= local updated_at
+        key_to_id = {key: eid for eid, key in ids.items()}
         for del_key, del_ts in tombstones.items():
             local_id = key_to_id.get(del_key)
             if local_id is None:
                 continue
-            material = _card_material(key_to_row[del_key])
-            if (
-                del_key not in submitted_keys
-                and material
-                and allowed_ids is not None
-                and material not in allowed_ids
-            ):
+            local = key_to_row[del_key]
+            material = _card_material(local)
+            if (del_key not in submitted_keys and material and allowed_ids is not None
+                    and material not in allowed_ids):
                 continue
             _require_source(allowed_ids, material)
-            local_updated = float(key_to_row[del_key].get("updated_at") or 0.0)
-            if del_ts >= local_updated:
-                conn.execute("DELETE FROM practice_review_events WHERE entry_id = ?", (local_id,))
-                conn.execute("DELETE FROM practice_review_state WHERE entry_id = ?", (local_id,))
-                conn.execute("DELETE FROM notebook_entries WHERE id = ?", (local_id,))
-                key_to_id.pop(del_key, None)
-                key_to_row.pop(del_key, None)
-                deleted_cards += 1
+            if local.get("sync_restore_of") == del_ts:
+                conn.execute("UPDATE sync_card_tombstones SET restored=1 WHERE sync_key=? AND deleted_at=?",
+                             (del_key, del_ts))
+                continue
+            if float(local.get("updated_at") or 0) > del_ts:
+                conflicts.append(record_conflict(conn, "card", del_key, "deleted", local))
+            conn.execute("DELETE FROM practice_review_events WHERE entry_id=?", (local_id,))
+            conn.execute("DELETE FROM practice_review_state WHERE entry_id=?", (local_id,))
+            conn.execute("DELETE FROM notebook_entries WHERE id=?", (local_id,))
+            key_to_id.pop(del_key)
+            key_to_row.pop(del_key)
+            deleted_cards += 1
+
+        accepted = []
+        for entry in entries:
+            _require_source(allowed_ids, _card_material(entry))
+            skey = entry["sync_key"]
+            stable = _entry_sync_key(entry)
+            matches = {k: tombstones[k] for k in {skey, stable, legacy_sync_key(entry)} if k in tombstones}
+            if matches:
+                stamp = max(matches.values())
+                if entry.get("restore_of") != stamp or isinstance(entry.get("restore_of"), bool):
+                    conflicts.append(record_conflict(conn, "card", skey, "deleted", entry))
+                    continue
+                for key in matches:
+                    conn.execute("UPDATE sync_card_tombstones SET restored=1 WHERE sync_key=?", (key,))
+            accepted.append(entry)
+        snapshot["entries"] = accepted
 
         existing_states = {
             int(r["entry_id"]): dict(r)
@@ -1095,8 +1224,6 @@ def merge_sync_snapshot(
                 continue
             skey = str(entry.get("sync_key") or _entry_sync_key(entry))
             entry_updated = float(entry.get("updated_at") or 0.0)
-            if skey in tombstones and tombstones[skey] >= entry_updated:
-                continue
             _require_source(allowed_ids, _card_material(entry))
             if skey in key_to_row:
                 _require_source(allowed_ids, _card_material(key_to_row[skey]))
@@ -1111,10 +1238,7 @@ def merge_sync_snapshot(
             remote_tax_ts = float(entry.get("taxonomy_updated_at") or 0.0)
             if local_id is None:
                 mat_id = str(entry.get("material_id") or "")
-                norm_origin = normalize_origin_type(
-                    entry.get("origin_type") or "external_import",
-                    material_id=mat_id,
-                )
+                norm_origin = str(entry.get("origin_type") or "external_import")
                 norm_source = normalize_assessment_source(
                     entry.get("source"),
                     origin_type=norm_origin,
@@ -1133,19 +1257,21 @@ def merge_sync_snapshot(
                     cur = conn.execute(
                         """
                         INSERT INTO notebook_entries (
-                            session_id, origin_type, origin_ref, question_id, question,
+                            session_id, origin_type, origin_ref, turn_id, sync_restore_of, question_id, question,
                             question_type, options_json, correct_answer, explanation,
                             difficulty, source, material_id, material_title, section_id,
                             section_title, mastery_path_id, knowledge_point_id, is_correct, result,
                             suppress_fsrs, grade_band, subject_id, module_id,
                             taxonomy_source, taxonomy_updated_at,
                             created_at, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             None,
                             norm_origin,
                             str(entry.get("origin_ref") or ""),
+                            str(entry.get("turn_id") or ""),
+                            entry.get("restore_of"),
                             str(entry.get("question_id") or skey),
                             str(entry.get("question") or ""),
                             str(entry.get("question_type") or "short_answer"),
@@ -1176,17 +1302,19 @@ def merge_sync_snapshot(
                     cur = conn.execute(
                         """
                         INSERT INTO notebook_entries (
-                            session_id, origin_type, origin_ref, question_id, question,
+                            session_id, origin_type, origin_ref, turn_id, sync_restore_of, question_id, question,
                             question_type, options_json, correct_answer, explanation,
                             difficulty, source, material_id, material_title, section_id,
                             section_title, knowledge_point_id, is_correct, result,
                             created_at, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             None,
                             norm_origin,
                             str(entry.get("origin_ref") or ""),
+                            str(entry.get("turn_id") or ""),
+                            entry.get("restore_of"),
                             str(entry.get("question_id") or skey),
                             str(entry.get("question") or ""),
                             str(entry.get("question_type") or "short_answer"),
@@ -1631,8 +1759,6 @@ def merge_sync_snapshot(
                     continue
                 skey = str(entry.get("sync_key") or _entry_sync_key(entry))
                 entry_updated = float(entry.get("updated_at") or 0.0)
-                if skey in tombstones and tombstones[skey] >= entry_updated:
-                    continue
                 local_id = key_to_id.get(skey, 0)
                 if local_id <= 0 or local_id in cards_with_events_or_ckpts:
                     continue
@@ -1729,6 +1855,7 @@ def merge_sync_snapshot(
         "deleted_cards": deleted_cards,
         "updated_states": updated_states,
         "merged_events": merged_events,
+        "conflicts": conflicts,
     }
 
 
@@ -1747,8 +1874,14 @@ def rollback_from_backup(
     if bdir not in target.parents or not target.is_file():
         raise FileNotFoundError(f"Backup not found: {clean_name}")
     snapshot = unpack_snapshot_gzip(target.read_bytes())
+    _verify_snapshot(snapshot)
     merged = merge_sync_snapshot(db_path, snapshot, force_overwrite=True)
     return {"filename": clean_name, **merged}
+
+
+def _snapshot_name() -> str:
+    partition = _partition()
+    return f"{partition}-{SNAPSHOT_FILENAME}" if partition else SNAPSHOT_FILENAME
 
 
 def _resolve_target_urls(cfg: dict[str, Any]) -> tuple[str, str]:
@@ -1756,7 +1889,7 @@ def _resolve_target_urls(cfg: dict[str, Any]) -> tuple[str, str]:
     base = _validate_webdav_url(str(cfg.get("base_url") or ""), allow_lan_webdav=allow_lan)
     folder = _clean_remote_folder(str(cfg.get("remote_folder") or "Lucern"))
     folder_url = f"{base}{folder}/"
-    file_url = f"{folder_url}{SNAPSHOT_FILENAME}"
+    file_url = f"{folder_url}{_snapshot_name()}"
     return folder_url, file_url
 
 
@@ -1782,11 +1915,14 @@ async def _request_with_retry(
     *,
     max_retries: int = 2,
     retry_base_delay: float = 0.35,
+    before_send=None,
     **kwargs: Any,
 ) -> httpx.Response:
     """Execute a WebDAV HTTP request with bounded exponential retry on 429/503 throttling."""
     last_resp: httpx.Response | None = None
     for attempt in range(max_retries + 1):
+        if before_send:
+            before_send()
         resp = await client.request(method, url, **kwargs)
         last_resp = resp
         if resp.status_code in {429, 503} and attempt < max_retries:
@@ -1947,153 +2083,241 @@ async def test_webdav_connection(
     return {"ok": False, "status": "error", "http_status": resp.status_code}
 
 
-async def push_webdav_snapshot(
-    db_path: Path,
-    *,
-    config_path: Path | None = None,
-    transport: httpx.AsyncBaseTransport | None = None,
-) -> dict[str, Any]:
-    cfg = load_webdav_config_raw(config_path=config_path)
-    allow_lan = bool(cfg.get("allow_lan_webdav", False))
-    folder_url, file_url = _resolve_target_urls(cfg)
-    auth = _build_auth(cfg)
-    retry_delay = 0.0 if transport is not None else 0.35
+def _check_binding(disk, expected):
+    if (expected["scope"] != _owner_scope()
+            or disk.get("scope", expected["scope"]) != expected["scope"]
+            or any(disk.get(k, "") != expected[k] for k in ("generation", "round_id", "round_object"))):
+        raise WebDavConflict("WebDAV target or round changed. Pull again.")
 
-    snapshot = await asyncio.to_thread(export_sync_snapshot, db_path)
-    gz_bytes, digest = await asyncio.to_thread(pack_snapshot_gzip, snapshot)
-    last_etag = str(cfg.get("last_etag") or "").strip()
 
-    async with _webdav_http_client(
-        file_url, allow_lan_webdav=allow_lan, timeout=20.0, transport=transport
-    ) as client:
-        # Create target folder if absent (405/301/201/200 are all acceptable)
-        await _request_with_retry(
-            client, "MKCOL", folder_url, auth=auth, max_retries=1, retry_base_delay=retry_delay
-        )
-        put_headers = {
-            "Content-Type": "application/gzip",
-            "X-TARN-SHA256": digest,
-        }
-        if last_etag:
-            put_headers["If-Match"] = last_etag
-        put_resp = await _request_with_retry(
-            client,
-            "PUT",
-            file_url,
-            content=gz_bytes,
-            headers=put_headers,
-            auth=auth,
-            retry_base_delay=retry_delay,
-        )
-        # Concurrent-push protection: if another device pushed first (HTTP 412),
-        # automatically pull + merge remote state and retry PUT with the new ETag.
-        if put_resp.status_code == 412:
-            get_resp = await _request_with_retry(
-                client, "GET", file_url, auth=auth, retry_base_delay=retry_delay
+def _strong_etag(value: str) -> str:
+    # A weak validator, wildcard or list of alternatives cannot protect a replacement.
+    tag = value.strip()
+    if not re.fullmatch(r'"[!#-~\x80-\xff]+"', tag):
+        raise WebDavConflict("The remote snapshot has no strong ETag. Upload stopped.")
+    return tag
+
+
+def _verify_snapshot(snapshot, confirm_legacy=""):
+    scope = snapshot.get("scope")
+    if scope is None:
+        digest = hashlib.sha256(json.dumps(snapshot, sort_keys=True).encode()).hexdigest()
+        if confirm_legacy != digest:
+            raise WebDavConflict(
+                f"Unscoped legacy snapshot. Verify its owner and workspace before confirming SHA256 {digest}."
             )
-            if get_resp.status_code == 200:
-                # Create a rolling safety backup BEFORE merging remote conflict state
-                try:
-                    await asyncio.to_thread(create_rolling_backup, db_path)
-                except Exception:  # noqa: BLE001
-                    logger.debug("Rolling backup skipped prior to 412 merge", exc_info=True)
-                remote_snapshot = await asyncio.to_thread(unpack_snapshot_gzip, get_resp.content)
-                await asyncio.to_thread(
-                    merge_sync_snapshot, db_path, remote_snapshot, force_overwrite=False
-                )
-                snapshot = await asyncio.to_thread(export_sync_snapshot, db_path)
-                gz_bytes, digest = await asyncio.to_thread(pack_snapshot_gzip, snapshot)
-                retry_headers = {
-                    "Content-Type": "application/gzip",
-                    "X-TARN-SHA256": digest,
-                }
-                fresh_etag = str(get_resp.headers.get("ETag") or "").strip()
-                if fresh_etag:
-                    retry_headers["If-Match"] = fresh_etag
-                put_resp = await _request_with_retry(
-                    client,
-                    "PUT",
-                    file_url,
-                    content=gz_bytes,
-                    headers=retry_headers,
-                    auth=auth,
-                    retry_base_delay=retry_delay,
-                )
+    elif scope != _owner_scope():
+        raise WebDavConflict("WebDAV snapshot belongs to another account or workspace.")
+    for name in ("entries", "events", "cognition", "deleted_sync_keys"):
+        rows = snapshot.get(name, [])
+        if name == "deleted_sync_keys" and isinstance(rows, dict):
+            continue
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            raise ValueError(f"Invalid WebDAV {name} collection")
+    for count, name in (("card_count", "entries"), ("event_count", "events")):
+        if count in snapshot and snapshot[count] != len(snapshot.get(name, [])):
+            raise ValueError(f"Inconsistent WebDAV {count}")
 
-    if put_resp.status_code not in {200, 201, 204}:
-        if put_resp.status_code in {401, 403}:
-            raise PermissionError(_auth_error_message(str(cfg.get("base_url") or "")))
-        raise RuntimeError(f"WebDAV upload failed (HTTP {put_resp.status_code}).")
 
-    now_ts = time.time()
-    cfg["last_push_at"] = now_ts
-    cfg["last_sha256"] = digest
-    new_etag = str(put_resp.headers.get("ETag") or "").strip()
-    if new_etag:
-        cfg["last_etag"] = new_etag
-    cfg["last_status"] = "push_ok"
-    changed = {name: cfg[name] for name in ("last_push_at", "last_sha256", "last_status")}
-    if new_etag:
-        changed["last_etag"] = new_etag
-    _save_raw_config(changed, config_path=config_path)
-    return {
-        "ok": True,
-        "remote_file": SNAPSHOT_FILENAME,
-        "bytes_uploaded": len(gz_bytes),
-        "card_count": snapshot["card_count"],
-        "event_count": snapshot["event_count"],
-        "sha256": digest,
-        "pushed_at": now_ts,
-    }
+def _collections(snapshot):
+    return [name for name in ("entries", "events", "cognition", "deleted_sync_keys")
+            if snapshot.get(name)]
+
+
+def _check_empty(snapshot, remote_collections, confirm_empty):
+    missing = set(remote_collections) - set(_collections(snapshot))
+    if missing and not confirm_empty:
+        raise WebDavConflict(
+            "Empty replacement requires explicit confirmation: " + ", ".join(sorted(missing))
+        )
+
+
+def _object_binding(cfg):
+    parts = [cfg["scope"], cfg["base_url"], cfg["remote_folder"], cfg["username"], _snapshot_name()]
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
+
+
+def _begin_webdav(db_path, config_path, generation, round_id, phase):
+    target = config_path or default_webdav_config_path()
+    db_key = hashlib.sha256(str(db_path.resolve()).encode()).hexdigest()
+    with credential_file_lock(target):
+        cfg = load_webdav_config_raw(config_path=target)
+        if generation is not None and generation != cfg["generation"]:
+            raise WebDavConflict("WebDAV configuration changed. Refresh and pull again.")
+        if cfg["round_object"] and cfg["round_object"] != _object_binding(cfg):
+            raise WebDavConflict("WebDAV object changed. Re-save settings before syncing.")
+        if round_id is not None and (
+            not round_id or round_id != cfg["round_id"] or db_key != cfg["round_db"]
+            or cfg["last_status"] not in {"pull_ok", "remote_missing"}
+        ):
+            raise WebDavConflict("WebDAV pull receipt expired. Pull again.")
+        change = {
+            "generation": cfg["generation"] or secrets.token_hex(16),
+            "round_id": secrets.token_hex(16), "round_db": db_key, "round_object": _object_binding(cfg),
+            "last_status": phase, "last_round_status": "incomplete", "last_etag": "",
+        }
+        _save_raw_config(change, config_path=target, expected=cfg)
+        return target, cfg, {**cfg, **change}
+
+
+def _check_current(target, bound):
+    with credential_file_lock(target):
+        _check_binding(_stored_webdav(target), bound)
+
+
+def _finish(target, bound, **changes):
+    _save_raw_config(changes, config_path=target, expected=bound)
+
+
+def _protected_merge(db_path, backup_dir, target, bound, snapshot):
+    # Hold the same process/file lock used by settings publication through the local merge.
+    with credential_file_lock(target):
+        _check_current(target, bound)
+        try:
+            backup = create_rolling_backup(db_path, backup_dir=backup_dir)
+        except Exception as exc:
+            raise BackupUnavailable("Cannot verify a local pre-sync backup. Retry after fixing storage.") from exc
+        _check_current(target, bound)
+        try:
+            merged = merge_sync_snapshot(db_path, snapshot)
+        except AmbiguousCard as exc:
+            raise WebDavConflict(str(exc)) from exc
+        return backup, merged
+
+
+def _check_response(response, cfg, operation, accepted):
+    if response.status_code in {401, 403}:
+        raise PermissionError(_auth_error_message(cfg["base_url"]))
+    if response.status_code not in accepted:
+        raise RuntimeError(f"WebDAV {operation} failed (HTTP {response.status_code}).")
+
+
+async def _read_remote(client, url, cfg, delay, confirm_legacy):
+    response = await _request_with_retry(
+        client, "GET", url, auth=_build_auth(cfg), retry_base_delay=delay
+    )
+    if response.status_code == 404:
+        return None, ""
+    _check_response(response, cfg, "download", {200})
+    snapshot = await asyncio.to_thread(unpack_snapshot_gzip, response.content)
+    _verify_snapshot(snapshot, confirm_legacy)
+    return snapshot, response.headers.get("ETag", "").strip()
 
 
 async def pull_webdav_snapshot(
-    db_path: Path,
-    *,
-    config_path: Path | None = None,
-    backup_dir: Path | None = None,
-    transport: httpx.AsyncBaseTransport | None = None,
+    db_path: Path, *, config_path: Path | None = None, backup_dir: Path | None = None,
+    transport: httpx.AsyncBaseTransport | None = None, generation: str | None = None,
+    confirm_legacy: str = "",
 ) -> dict[str, Any]:
-    cfg = load_webdav_config_raw(config_path=config_path)
-    allow_lan = bool(cfg.get("allow_lan_webdav", False))
-    _, file_url = _resolve_target_urls(cfg)
-    auth = _build_auth(cfg)
-    retry_delay = 0.0 if transport is not None else 0.35
-
-    async with _webdav_http_client(
-        file_url, allow_lan_webdav=allow_lan, timeout=20.0, transport=transport
-    ) as client:
-        get_resp = await _request_with_retry(
-            client, "GET", file_url, auth=auth, retry_base_delay=retry_delay
+    target, _, bound = _begin_webdav(db_path, config_path, generation, None, "pulling")
+    receipt = {key: bound[key] for key in ("generation", "round_id")}
+    try:
+        _, url = _resolve_target_urls(bound)
+        async with _webdav_http_client(
+            url, allow_lan_webdav=bound["allow_lan_webdav"], timeout=20.0, transport=transport
+        ) as client:
+            remote, tag = await _read_remote(client, url, bound, 0 if transport else 0.35, confirm_legacy)
+        if remote is None:
+            _finish(target, bound, last_status="remote_missing", remote_collections=[])
+            raise RemoteSnapshotMissing(**receipt)
+        backup, merged = await asyncio.to_thread(
+            _protected_merge, db_path, backup_dir, target, bound, remote
         )
+        now = time.time()
+        _finish(target, bound, last_pull_at=now, last_status="pull_ok",
+                last_etag=tag, remote_collections=_collections(remote))
+        return {"ok": True, "backup": backup, "pulled_at": now, **receipt, **merged}
+    except RemoteSnapshotMissing:
+        raise
+    except Exception:
+        _finish(target, bound, last_status="pull_failed", last_round_status="failed")
+        raise
 
-    if get_resp.status_code == 404:
-        raise FileNotFoundError("No remote Lucern snapshot exists yet. Push from one device first.")
-    if get_resp.status_code in {401, 403}:
-        raise PermissionError(_auth_error_message(str(cfg.get("base_url") or "")))
-    if get_resp.status_code != 200:
-        raise RuntimeError(f"WebDAV download failed (HTTP {get_resp.status_code}).")
 
-    remote_snapshot = await asyncio.to_thread(unpack_snapshot_gzip, get_resp.content)
-    # Always write a local rolling backup BEFORE modifying SQLite!
-    backup_meta = await asyncio.to_thread(create_rolling_backup, db_path, backup_dir=backup_dir)
-    merged = await asyncio.to_thread(
-        merge_sync_snapshot, db_path, remote_snapshot, force_overwrite=False
-    )
-
-    now_ts = time.time()
-    cfg["last_pull_at"] = now_ts
-    pulled_etag = str(get_resp.headers.get("ETag") or "").strip()
-    if pulled_etag:
-        cfg["last_etag"] = pulled_etag
-    cfg["last_status"] = "pull_ok"
-    changed = {name: cfg[name] for name in ("last_pull_at", "last_status")}
-    if pulled_etag:
-        changed["last_etag"] = pulled_etag
-    _save_raw_config(changed, config_path=config_path)
-    return {
-        "ok": True,
-        "backup": backup_meta,
-        "pulled_at": now_ts,
-        **merged,
-    }
+async def push_webdav_snapshot(
+    db_path: Path, *, config_path: Path | None = None, backup_dir: Path | None = None,
+    transport: httpx.AsyncBaseTransport | None = None, generation: str | None = None,
+    round_id: str | None = None, confirm_empty: bool = False, confirm_legacy: str = "",
+) -> dict[str, Any]:
+    target, prior, bound = _begin_webdav(db_path, config_path, generation, round_id, "pushing")
+    try:
+        folder, url = _resolve_target_urls(bound)
+        auth = _build_auth(bound)
+        delay = 0.0 if transport is not None else 0.35
+        snapshot = await asyncio.to_thread(export_sync_snapshot, db_path)
+        async with _webdav_http_client(
+            url, allow_lan_webdav=bound["allow_lan_webdav"], timeout=20.0, transport=transport
+        ) as client:
+            # A receipt is single-use and pinned to this DB, target generation and GET.
+            # Standalone uploads with no baseline probe the exact object themselves.
+            create = False
+            tag = prior["last_etag"]
+            remote_collections = prior["remote_collections"]
+            baseline = prior["round_db"] in {"", bound["round_db"]}
+            if baseline and prior["last_status"] == "remote_missing":
+                create = True
+            elif baseline and prior["last_status"] == "pull_ok":
+                tag = _strong_etag(tag)
+            elif tag and not prior["last_status"]:
+                # A generation-bound, explicitly supplied CAS precondition has
+                # no collection manifest. Verify the object before attempting it.
+                tag = _strong_etag(tag)
+                remote, observed = await _read_remote(client, url, bound, delay, confirm_legacy)
+                if remote is None:
+                    raise WebDavConflict("The conditional target disappeared. Pull again.")
+                _strong_etag(observed)
+                remote_collections = _collections(remote)
+            else:
+                remote, tag = await _read_remote(client, url, bound, delay, confirm_legacy)
+                create = remote is None
+                if remote is not None:
+                    tag = _strong_etag(tag)
+                    remote_collections = _collections(remote)
+                    _check_empty(snapshot, remote_collections, confirm_empty)
+                    if not confirm_empty:
+                        await asyncio.to_thread(_protected_merge, db_path, backup_dir, target, bound, remote)
+                        snapshot = await asyncio.to_thread(export_sync_snapshot, db_path)
+            if create:
+                _check_current(target, bound)
+                made = await _request_with_retry(
+                    client, "MKCOL", folder, auth=auth, max_retries=1, retry_base_delay=delay
+                )
+                _check_response(made, bound, "create folder", {200, 201, 204, 405})
+                remote_collections = []
+            for attempt in range(2):
+                _check_empty(snapshot, remote_collections, confirm_empty)
+                data, digest = await asyncio.to_thread(pack_snapshot_gzip, snapshot)
+                condition = {"If-None-Match": "*"} if create else {"If-Match": _strong_etag(tag)}
+                response = await _request_with_retry(
+                    client, "PUT", url, content=data, auth=auth, retry_base_delay=delay,
+                    headers={"Content-Type": "application/gzip", "X-TARN-SHA256": digest, **condition},
+                    before_send=lambda: _check_current(target, bound),
+                )
+                if response.status_code != 412:
+                    _check_response(response, bound, "upload", {200, 201, 204})
+                    break
+                if attempt:
+                    raise WebDavConflict("Remote snapshot changed twice. Pull again.")
+                remote, tag = await _read_remote(client, url, bound, delay, confirm_legacy)
+                if remote is None:
+                    raise WebDavConflict("Remote snapshot disappeared during upload. Pull again.")
+                tag = _strong_etag(tag)
+                create = False
+                remote_collections = _collections(remote)
+                await asyncio.to_thread(_protected_merge, db_path, backup_dir, target, bound, remote)
+                snapshot = await asyncio.to_thread(export_sync_snapshot, db_path)
+        now = time.time()
+        completed = round_id is not None
+        _finish(target, bound, last_push_at=now, last_etag=response.headers.get("ETag", ""),
+                last_status="push_ok", last_sha256=digest, remote_collections=_collections(snapshot),
+                last_round_status="complete" if completed else "incomplete",
+                last_sync_at=now if completed else prior["last_sync_at"])
+        return {
+            "ok": True, "remote_file": _snapshot_name(), "bytes_uploaded": len(data),
+            "card_count": snapshot["card_count"], "event_count": snapshot["event_count"],
+            "sha256": digest, "pushed_at": now, "round_complete": completed,
+            "generation": bound["generation"],
+        }
+    except Exception:
+        _finish(target, bound, last_status="push_failed", last_round_status="failed")
+        raise

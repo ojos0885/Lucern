@@ -15,6 +15,7 @@ from fastapi import (
     APIRouter,
     HTTPException,
     Query,
+    Request,
     Response,
 )
 from pydantic import BaseModel, Field
@@ -599,10 +600,12 @@ async def get_webdav_sync_config_endpoint():
 async def update_webdav_sync_config_endpoint(payload: WebDavConfigUpdateRequest):
     """R76 Batch 3.2: Save WebDAV settings (Jianguoyun / Alist / Nextcloud)."""
     _assert_local_ecosystem_admin()
-    from deeptutor.services.practice.webdav_sync import save_webdav_config
+    from deeptutor.services.practice.webdav_sync import WebDavConflict, save_webdav_config
 
     try:
         return await asyncio.to_thread(save_webdav_config, payload.model_dump(exclude_none=True))
+    except WebDavConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -631,15 +634,26 @@ async def test_webdav_sync_endpoint(payload: WebDavTestRequest | None = None):
     response_model=practice_responses.PushWebdavSyncEndpointResponse,
     response_model_exclude_unset=True,
 )
-async def push_webdav_sync_endpoint():
+async def push_webdav_sync_endpoint(request: Request):
     """R76 Batch 3.2: Push compact gzipped FSRS snapshot to WebDAV."""
     _assert_local_ecosystem_admin()
     from pathlib import Path
-    from deeptutor.services.practice.webdav_sync import push_webdav_snapshot
+    from deeptutor.services.practice.webdav_sync import (
+        BackupUnavailable, WebDavConflict, push_webdav_snapshot,
+    )
 
     db_path = Path(get_sqlite_session_store().db_path)
     try:
-        return await push_webdav_snapshot(db_path)
+        return await push_webdav_snapshot(
+            db_path, generation=request.headers.get("X-Lucern-WebDAV-Generation"),
+            confirm_legacy=request.headers.get("X-Lucern-Confirm-Legacy", ""),
+            round_id=request.headers.get("X-Lucern-WebDAV-Round"),
+            confirm_empty=request.headers.get("X-Lucern-Confirm-Empty") == "true",
+        )
+    except WebDavConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except BackupUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc), headers={"Retry-After": "1"}) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except PermissionError as exc:
@@ -653,19 +667,30 @@ async def push_webdav_sync_endpoint():
     response_model=practice_responses.PullWebdavSyncEndpointResponse,
     response_model_exclude_unset=True,
 )
-async def pull_webdav_sync_endpoint():
+async def pull_webdav_sync_endpoint(request: Request):
     """R76 Batch 3.2: Write rolling local backup then pull & idempotently merge remote WebDAV snapshot."""
     _assert_local_ecosystem_admin()
     from pathlib import Path
-    from deeptutor.services.practice.webdav_sync import pull_webdav_snapshot
+    from deeptutor.services.practice.webdav_sync import (
+        BackupUnavailable, RemoteSnapshotMissing, WebDavConflict, pull_webdav_snapshot,
+    )
 
     db_path = Path(get_sqlite_session_store().db_path)
     try:
-        return await pull_webdav_snapshot(db_path)
+        return await pull_webdav_snapshot(
+            db_path, generation=request.headers.get("X-Lucern-WebDAV-Generation"),
+            confirm_legacy=request.headers.get("X-Lucern-Confirm-Legacy", ""),
+        )
+    except RemoteSnapshotMissing as exc:
+        raise HTTPException(status_code=404, detail=exc.detail) from exc
+    except WebDavConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except BackupUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc), headers={"Retry-After": "1"}) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail="Local WebDAV storage unavailable.") from exc
     except PermissionError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
@@ -713,11 +738,13 @@ async def rollback_webdav_sync_endpoint(payload: WebDavRollbackRequest):
     """R76 Batch 3.2: Restore FSRS state from one of the 5 local pre-sync rolling backups."""
     _assert_local_ecosystem_admin()
     from pathlib import Path
-    from deeptutor.services.practice.webdav_sync import rollback_from_backup
+    from deeptutor.services.practice.webdav_sync import WebDavConflict, rollback_from_backup
 
     db_path = Path(get_sqlite_session_store().db_path)
     try:
         return await asyncio.to_thread(rollback_from_backup, db_path, payload.filename)
+    except WebDavConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except FileNotFoundError as exc:

@@ -93,6 +93,8 @@ class PocketCaptureIn(BaseModel):
     updated_at: int | None = None
     lamport_ts: int = Field(default=0, ge=0)
     deleted: bool = False
+    restore_of: str | None = Field(default=None, max_length=64)
+    delete_version: str | None = Field(default=None, max_length=64)
 
 
 class UnifiedDeltaSyncRequest(BaseModel):
