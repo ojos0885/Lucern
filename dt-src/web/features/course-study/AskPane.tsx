@@ -95,7 +95,7 @@ function Result({ questions, materials, onJump }: Pick<AskProps, "questions" | "
     <section aria-label={t("study.lookup")} className="study-margin border-t border-border pt-4">
       <p className="study-meta">{t("study.searched", { names: asked.filter(Boolean).join(" / ") })}</p>
       <h3 className="my-2 font-semibold"><InlineMathText text={request.question} /></h3>
-      <p role="status" className="study-meta">{t(`study.status.${result.status}`)}</p>
+      <p role="status" className="study-meta">{t(result.stopped_by ? `study.stop.${result.stopped_by}` : `study.status.${result.status}`)}</p>
       {result.explanation && <div className="mt-2 whitespace-pre-wrap"><InlineMathText text={result.explanation} /></div>}
       {result.citations.length > 0 && <>
         <h4 className="mt-4 font-semibold">{t("study.cited")}</h4>
@@ -105,7 +105,7 @@ function Result({ questions, materials, onJump }: Pick<AskProps, "questions" | "
         {cited.size > 0 && <h4 className="mt-3 font-semibold">{t("study.otherMatches")}</h4>}
         <References entries={rest} materials={materials} onJump={onJump} />
       </>}
-      {request.explain && result.status !== "no_match" && <Meter usage={result.usage} complete={result.metering_complete} />}
+      {request.explain && result.status !== "no_match" && <Meter usage={result.usage} complete={result.metering_complete} stopped={result.stopped_by} />}
       {result.matches.length > 0 && <div className="mt-3">
         {saved ? <div className="flex flex-wrap items-center gap-x-2">
           <p role="status" className="flex min-h-11 items-center gap-2 text-primary">

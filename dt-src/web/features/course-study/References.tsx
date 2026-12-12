@@ -115,21 +115,25 @@ export function NoteList({ notes,onReview,...refs }: ReferenceProps & {
   );
 }
 
-export function Meter({ usage, complete }: {
-  usage?: readonly Schema["StudyUsage"][]; complete?: boolean;
+export function Meter({ usage, complete, stopped }: {
+  usage?: readonly Schema["StudyUsage"][]; complete?: boolean; stopped?: Schema["StudyLookup"]["stopped_by"];
 }) {
   const { t, i18n } = useTranslation();
-  const number = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 5 });
+  // Admission can stop a request before a single charge exists. If the
+  // provider did record an earlier call, keep that evidence visible.
+  if (stopped && !usage?.length) return null;
+  const number = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 8 });
   return (
-    <div className="study-meta">
+    <div className="study-meta tabular-nums">
       {usage?.map((charge, index) => {
         const { currency, cost_low: low, cost_high: high, tokens } = charge;
         const cost = currency && low != null && high != null
           ? `${currency} ${number.format(low)}${high !== low ? `–${number.format(high)}` : ""}`
-          : t("study.priceUnknown");
-        return <p key={index}>
-          {tokens == null ? t("study.tokensUnknown") : t(charge.estimated ? "study.estimated" : "study.tokens", { n: number.format(tokens) })}
-          {" · "}{cost}
+          : t(charge.has_price ? "study.costUnresolved" : "study.priceUnknown");
+        return <p key={index} className="flex flex-wrap gap-x-3">
+          {charge.local && <span>{t("study.localModel")}</span>}
+          <span>{tokens == null ? t("study.tokensUnknown") : t(charge.estimated ? "study.estimated" : "study.tokens", { n: tokens.toLocaleString(i18n.language) })}</span>
+          <span>{cost}</span>
         </p>;
       })}
       {(!usage?.length || !complete) && <p>{t("study.incomplete")}</p>}
@@ -141,15 +145,15 @@ export function ReceiptList({ receipts }: Pick<StudyView, "receipts">) {
   const { t, i18n } = useTranslation();
   return (
     <section className="study-margin">
-      <p className="study-meta mt-2">{t("study.meterHint")}</p>
+      <p className="study-meta mt-2">{t("study.usageHint")}</p>
       {!receipts?.length && <p className="py-4">{t("study.noUsage")}</p>}
       <ol>
         {receipts?.map(receipt => <li className="study-list-row" key={receipt.lookup_id}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <time>{new Date(receipt.created_at * 1000).toLocaleString(i18n.language)}</time>
-            <span>{t(`study.status.${receipt.status}`)}</span>
+            <span className="font-medium">{t(receipt.stopped_by ? `study.stop.${receipt.stopped_by}` : `study.status.${receipt.status}`)}</span>
           </div>
-          <Meter usage={receipt.usage} complete={receipt.metering_complete} />
+          <Meter usage={receipt.usage} complete={receipt.metering_complete} stopped={receipt.stopped_by} />
         </li>)}
       </ol>
     </section>

@@ -12856,5 +12856,14 @@
   "study.shelfOutlineEmpty": "可以粘贴大纲，也可以在研读时根据课件拟定。",
   "study.shelfOtherTools": "其他学习工具",
   "study.shelfChatsUnavailable": "暂时无法读取对话数量。",
-  "study.shelfReload": "刷新课程列表"
+  "study.shelfReload": "刷新课程列表",
+  "study.usageHint": "本课最近 30 次讲解请求。费用按已记录的价格和用量估算。查原文不调用模型。",
+  "study.localModel": "本地模型",
+  "study.costUnresolved": "用量不足以估算费用",
+  "study.stop.monthly_limit": "本次讲解会触及月度预算上限，已停止。",
+  "study.stop.operation_limit": "本次讲解超出单次预算，已停止。",
+  "study.stop.need_rate": "缺少单价，无法核对预算。已停止讲解。",
+  "study.stop.check_budget": "暂时无法核对预算，已停止讲解。",
+  "study.stop.provider_quota": "模型服务额度不足。",
+  "study.stop.rate_limited": "模型服务暂时限流，请稍后再试。"
 }

@@ -12856,5 +12856,14 @@
   "study.shelfOutlineEmpty": "Paste an outline here or draft one from your slides while reading.",
   "study.shelfOtherTools": "Other study tools",
   "study.shelfChatsUnavailable": "Conversation counts are unavailable.",
-  "study.shelfReload": "Refresh courses"
+  "study.shelfReload": "Refresh courses",
+  "study.usageHint": "The last 30 explanation requests. Costs use recorded rates and usage. Local text lookup makes no model call.",
+  "study.localModel": "Local model",
+  "study.costUnresolved": "Insufficient data to estimate cost",
+  "study.stop.monthly_limit": "Stopped at the monthly spending limit.",
+  "study.stop.operation_limit": "Stopped at the per-request spending limit.",
+  "study.stop.need_rate": "Stopped because the price is missing and the budget cannot be checked.",
+  "study.stop.check_budget": "Stopped because the budget could not be checked.",
+  "study.stop.provider_quota": "The model provider has no quota remaining.",
+  "study.stop.rate_limited": "The provider is limiting requests. Please try again later."
 }
