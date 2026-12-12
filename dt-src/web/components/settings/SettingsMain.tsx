@@ -18,6 +18,7 @@ import {
   NavigationHistoryButtons,
 } from '@/components/layout/NavigationHistoryButtons'
 import { registerNavigationGuard } from '@/lib/navigation-history'
+import { hydrateDesktopShellBridge } from '@/lib/studio-chrome'
 import Modal from '@/components/common/Modal'
 import { useSettings } from '@/features/settings/store/SettingsStore'
 import { useSettingsAccess } from '@/features/settings/navigation/SettingsAccessProvider'
@@ -55,6 +56,9 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
   const content = useRef<HTMLDivElement>(null)
   const priorPath = useRef(pathname)
   const pendingLeaveRef = useRef<(() => void) | null>(null)
+  // Settings can be loaded directly, outside the workspace AppShell.
+  useEffect(hydrateDesktopShellBridge, [])
+
   const section = pathname.split('/')[2] || 'general'
   const canonicalKey = resolveSettingsKey(section)
   const activeLeaf = visibleSettingsPages(access).find(item => item.key === canonicalKey)

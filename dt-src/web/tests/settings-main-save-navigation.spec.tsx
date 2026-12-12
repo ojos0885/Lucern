@@ -2,6 +2,7 @@ import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import SettingsMain from '@/components/settings/SettingsMain'
+import { resetStudioChromeForTest } from '@/lib/studio-chrome'
 const mocks = vi.hoisted(() => ({ save: vi.fn(), push: vi.fn(), setActiveSection: vi.fn() }))
 vi.mock('next/navigation', () => ({
   usePathname: () => '/settings/appearance',
@@ -58,3 +59,19 @@ it.each([null, true, false])(
     else expect(screen.queryByRole('alert')).toBeNull()
   }
 )
+
+it.each([true, false])('detects the native titlebar on a direct settings load (overlay %s)', overlay => {
+  resetStudioChromeForTest()
+  const setTitleBarTheme = vi.fn()
+  vi.stubGlobal('deeptutorDesktop', { hasTitleBarOverlay: overlay, setTitleBarTheme })
+  try {
+    const { container } = render(<SettingsMain>Appearance</SettingsMain>)
+    expect(container.querySelector('[data-desktop-titlebar="true"]')).toBeInTheDocument()
+    expect(document.documentElement.dataset.desktopShell).toBe('true')
+    expect(document.documentElement.dataset.desktopOverlay).toBe(overlay ? 'true' : undefined)
+    expect(setTitleBarTheme).toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+    resetStudioChromeForTest()
+  }
+})
