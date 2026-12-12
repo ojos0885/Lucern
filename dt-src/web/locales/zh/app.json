@@ -12787,5 +12787,10 @@
   "study.bindCurrent": "关联当前页",
   "study.askLesson": "预填本讲问题",
   "study.lessonPrompt": "请结合原文讲解「{{name}}」，先说要解决的问题，再用一个例子说明，最后指出最容易出错的条件。请区分原文和举例。",
-  "study.notReceived": "没有找到这次请求。问题已保留，如需讲解，请重新勾选使用模型。"
+  "study.notReceived": "没有找到这次请求。问题已保留，如需讲解，请重新勾选使用模型。",
+  "study.printQuestion": "打印题面",
+  "study.printSource": "原卷第 {{page}} 页 · 第 {{version}} 版",
+  "study.printMode": "请切换到「独立作答」后再打印题面。",
+  "study.printPending": "题图载入后可打印",
+  "study.answerSpace": "解答与验算"
 }

@@ -1,14 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ZoomIn } from 'lucide-react'
+import { ArrowLeft, Printer, ZoomIn } from 'lucide-react'
 import { InlineMathText } from '@/shared/ui/InlineMathText'
 import type { Material, Scope, Schema, Selection } from './api'
 import { original, type Paper } from './papers'
-import { getArea, isIndependent, type Attempt } from './attempts'
+import { getArea, isIndependent, questionLabel, type Attempt } from './attempts'
 import { studyError } from './core'
 import StudyDialog from './StudyDialog'
 import SourceReader from './SourceReader'
@@ -16,7 +17,19 @@ import PartSource from './PartSource'
 
 const StaticGraph = dynamic(() => import('./MappingLab').then(m => m.StaticGraph), { ssr: false })
 
-function Detail({ scope, id, area }: { scope: Scope; id: string; area: Schema['AttemptArea'] }) {
+type Figures = Readonly<Record<string, string>>
+
+function Detail({
+  scope,
+  id,
+  area,
+  onReady,
+}: {
+  scope: Scope
+  id: string
+  area: Schema['AttemptArea']
+  onReady?: (area: string, src: string) => void
+}) {
   const { t } = useTranslation()
   const [src, setSrc] = useState('')
   const [error, setError] = useState('')
@@ -57,7 +70,20 @@ function Detail({ scope, id, area }: { scope: Scope; id: string; area: Schema['A
       </p>
     )
   const image = (
-    <Image className="h-auto w-full" src={src} alt={label} unoptimized width={930} height={485} />
+    <Image
+      className="h-auto w-full"
+      src={src}
+      alt={label}
+      unoptimized
+      width={930}
+      height={485}
+      loading="eager"
+      onLoad={() => onReady?.(area.area_id, src)}
+      onError={() => {
+        setSrc('')
+        setError('study.noFigure')
+      }}
+    />
   )
   return (
     <>
@@ -97,11 +123,10 @@ export function Transcript({ text }: { text: string }) {
   )
 }
 
-function Prompt({ scope, attempt }: { scope: Scope; attempt: Attempt }) {
+function QuestionText({ q, printing = false }: { q: Attempt['question']; printing?: boolean }) {
   const { t } = useTranslation()
-  const q = attempt.question
   return (
-    <article data-practice-prompt="" className="study-prose dt-learning-prose mx-auto px-6 py-5">
+    <>
       {q.given.map((row, i) => (
         <div className="mb-5 border-b border-border pb-4" key={i}>
           <p className="study-meta mb-1">
@@ -115,7 +140,7 @@ function Prompt({ scope, attempt }: { scope: Scope; attempt: Attempt }) {
               <InlineMathText text={row.conditions} />
             </p>
           )}
-          {row.use === 'result' && (
+          {!printing && row.use === 'result' && (
             <p className="mt-3 text-primary">
               {row.carried ? (
                 <>
@@ -135,10 +160,90 @@ function Prompt({ scope, attempt }: { scope: Scope; attempt: Attempt }) {
         </p>
       )}
       {q.vertices && <StaticGraph points={q.vertices} />}
+    </>
+  )
+}
+
+function Prompt({
+  scope,
+  attempt,
+  onReady,
+}: {
+  scope: Scope
+  attempt: Attempt
+  onReady?: (area: string, src: string) => void
+}) {
+  const q = attempt.question
+  return (
+    <article data-practice-prompt="" className="study-prose dt-learning-prose mx-auto px-6 py-5">
+      <QuestionText q={q} />
       {q.areas.map(area => (
-        <Detail key={area.area_id} scope={scope} id={attempt.attempt_id} area={area} />
+        <Detail
+          key={area.area_id}
+          scope={scope}
+          id={attempt.attempt_id}
+          area={area}
+          onReady={onReady}
+        />
       ))}
     </article>
+  )
+}
+
+// Keep the printable surface outside the shell. Both Ctrl+P and the button
+// use this same projection. Never clone the work area, PDF or discussion.
+export function Worksheet({
+  question: q,
+  figures,
+  original,
+  version,
+}: {
+  question?: Attempt['question']
+  figures: Figures
+  original: boolean
+  version: number
+}) {
+  const { t } = useTranslation()
+  if (typeof document === 'undefined') return null
+  return createPortal(
+    <article className="dt-study study-worksheet" hidden>
+      {!q ? (
+        <p>{t('study.printMode')}</p>
+      ) : !q.areas.every(area => figures[area.area_id]) ? (
+        <p>{t('study.printPending')}</p>
+      ) : (
+        <>
+          <header>
+            <strong>{questionLabel(q.number, t)}</strong>
+            <span>
+              {original ? t('study.printSource', { page: q.page, version }) : t('study.generated')}
+            </span>
+          </header>
+          <div className="study-prose dt-learning-prose">
+            <QuestionText q={q} printing />
+          </div>
+          {q.areas.map(area => (
+            <figure key={area.area_id}>
+              <Image
+                unoptimized
+                loading="eager"
+                width={930}
+                height={485}
+                alt={t(`study.area.${area.kind}`)}
+                src={figures[area.area_id]}
+              />
+              <figcaption>
+                {t(`study.area.${area.kind}`)} · {t('study.page', { n: area.page })}
+              </figcaption>
+            </figure>
+          ))}
+          <section>
+            <h2>{t('study.answerSpace')}</h2>
+          </section>
+        </>
+      )}
+    </article>,
+    document.body
   )
 }
 
@@ -262,11 +367,23 @@ export default function PracticeSource({
     )
   const reveal = !isIndependent(attempt)
   const fromSource = attempt.variant === 'original'
+  const [figures, setFigures] = useState<Figures>({})
+  const printable = attempt.mode === 'independent'
+  function loaded(key: string, src: string) {
+    setFigures(previous => (previous[key] === src ? previous : { ...previous, [key]: src }))
+  }
+  const ready = attempt.question.areas.every(a => figures[a.area_id])
   return (
     <section
       className="practice-source flex min-h-0 min-w-0 flex-col bg-card"
       aria-label={t('study.stem')}
     >
+      <Worksheet
+        question={printable ? attempt.question : undefined}
+        figures={figures}
+        original={fromSource}
+        version={attempt.source.version}
+      />
       {target && reveal ? (
         <>
           <div className="border-b border-border px-2">
@@ -319,9 +436,20 @@ export default function PracticeSource({
               {t('study.page', { n: attempt.question.page })}
             </span>
           )}
+          {printable && (
+            <button
+              className="study-action"
+              type="button"
+              disabled={!ready}
+              onClick={() => window.print()}
+            >
+              <Printer aria-hidden size={15} />
+              {t(ready ? 'study.printQuestion' : 'study.printPending')}
+            </button>
+          )}
         </div>
         <div className={tab === 'text' ? 'study-scroll flex-1' : 'hidden'}>
-          <Prompt {...{ scope, attempt }} />
+          <Prompt {...{ scope, attempt }} onReady={printable ? loaded : undefined} />
         </div>
         {reveal && file && opened && (
           <div className={tab === 'paper' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>

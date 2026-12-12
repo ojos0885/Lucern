@@ -12787,5 +12787,10 @@
   "study.bindCurrent": "Link this location",
   "study.askLesson": "Draft a lesson question",
   "study.lessonPrompt": "Use the source to explain “{{name}}”. Start with the problem, give a worked example, and identify the condition that is easiest to miss. Distinguish your example from the source.",
-  "study.notReceived": "No request was found. Your question is still here. Select the model again to request an explanation."
+  "study.notReceived": "No request was found. Your question is still here. Select the model again to request an explanation.",
+  "study.printQuestion": "Print question",
+  "study.printSource": "Original page {{page}} · Revision {{version}}",
+  "study.printMode": "Open an independent attempt to print the question.",
+  "study.printPending": "Print when all figures have loaded",
+  "study.answerSpace": "Work and verification"
 }

@@ -124,3 +124,69 @@
     overscroll-behavior: auto;
   }
 }
+
+/* Print the independent question as a normal, paginated document. A body
+   sibling avoids fixed-height application panes and any overlays in portals. */
+@page study-sheet {
+  margin: 12mm;
+  background: Canvas;
+}
+@media print {
+  html:has(body > .study-worksheet),
+  body:has(> .study-worksheet) {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    --background: Canvas !important;
+    color-scheme: only light !important;
+    background: Canvas !important;
+    display: block !important;
+  }
+  body:has(> .study-worksheet) > :not(.study-worksheet) {
+    display: none !important;
+  }
+  body > .dt-study.study-worksheet[hidden] {
+    --foreground: CanvasText;
+    --muted-foreground: CanvasText;
+    --border: GrayText;
+    --card: Canvas;
+    display: block !important;
+    page: study-sheet;
+    padding: 2mm;
+    overflow-wrap: anywhere;
+  }
+  .study-worksheet header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1em;
+    justify-content: space-between;
+    margin-bottom: 5mm;
+    padding-block: 3mm;
+    border-bottom: 1pt solid currentColor;
+    break-after: avoid;
+  }
+  .study-worksheet figure {
+    margin-block: 4mm;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .study-worksheet img {
+    inline-size: auto;
+    block-size: auto;
+    max-block-size: 173mm;
+    max-inline-size: 100%;
+    margin-inline: auto;
+  }
+  .study-worksheet .study-prose {
+    max-inline-size: none;
+    widows: 2;
+    orphans: 2;
+  }
+  .study-worksheet section {
+    min-block-size: 43mm;
+    border-block-start: 1pt solid var(--border);
+    padding-block-start: 3mm;
+    margin-block-start: 5mm;
+    break-inside: avoid;
+  }
+}

@@ -4,7 +4,7 @@ import { useAttempt } from '@/features/course-study/useAttempt'
 import { getArea, isIndependent, openAttempt, type Attempt } from '@/features/course-study/attempts'
 import { useQuestions } from '@/features/course-study/useQuestions'
 import { consult } from '@/features/course-study/api'
-import { Transcript } from '@/features/course-study/PracticeSource'
+import { Transcript, Worksheet } from '@/features/course-study/PracticeSource'
 import PracticeGuide from '@/features/course-study/PracticeGuide'
 import { lessonMath, practiceContext } from '@/features/course-study/practiceContext'
 import MappingLab, { mapPoints } from '@/features/course-study/MappingLab'
@@ -362,4 +362,51 @@ it('remembers which graph and trial to reopen, without merging different attempt
   expect(ctx.location).toMatchObject({ id: view.attempt_id, tab: 'figure', trial })
   expect(ctx.step).toContain('f(3-2t)')
   expect(ctx.step).not.toContain('-1')
+})
+
+it('prints only an independent prompt, without carried work or incomplete figures', () => {
+  const question: Attempt['question'] = {
+    ...sample.question,
+    given: [
+      { number: '1', use: 'shared', prompt: 'Same premises', conditions: 'n>0' },
+      {
+        number: '2',
+        use: 'result',
+        prompt: 'Calculate earlier value',
+        conditions: '',
+        carried: 'old mistake',
+      },
+    ],
+    areas: [
+      { area_id: 'a', page: 9, kind: 'figure' },
+      { area_id: 'b', page: 10, kind: 'table' },
+    ],
+  }
+  const fig = 'data:image/png;base64,AA=='
+  const page = (q: Attempt['question'] | undefined, figures: Record<string, string>) => (
+    <Worksheet question={q} figures={figures} version={3} original />
+  )
+  const { rerender, unmount } = render(page(undefined, {}))
+  const sheet = () => document.body.querySelector('body > .study-worksheet')!
+  expect(sheet().textContent).toBe('study.printMode')
+  rerender(page(question, { a: fig }))
+  expect(sheet().textContent).toBe('study.printPending')
+  expect(sheet().querySelector('img')).toBeNull()
+  rerender(page(question, { b: fig, a: fig }))
+  expect(sheet().hasAttribute('hidden')).toBe(true)
+  expect(sheet().querySelectorAll('img')).toHaveLength(2)
+  expect(Array.from(sheet().querySelectorAll('img'), i => i.alt)).toEqual([
+    'study.area.figure',
+    'study.area.table',
+  ])
+  expect(sheet().querySelector('button,input,textarea,iframe,canvas')).toBeNull()
+  expect(sheet().textContent).toContain('Same premises')
+  expect(sheet().textContent).toContain('n>0')
+  expect(sheet().textContent).toContain('Calculate earlier value')
+  expect(sheet().textContent).toContain('x(t)')
+  expect(sheet().textContent).toContain('study.answerSpace')
+  expect(sheet().textContent).not.toContain('old mistake')
+  expect(api).not.toHaveBeenCalled()
+  unmount()
+  expect(sheet()).toBeNull()
 })

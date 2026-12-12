@@ -420,6 +420,7 @@ function PracticeSession({
       >
         <div className={showSource ? 'flex min-h-0 min-w-0 flex-col' : 'hidden'}>
           <PracticeSource
+            key={view.attempt_id}
             attempt={view}
             scope={scope}
             materials={sources}
