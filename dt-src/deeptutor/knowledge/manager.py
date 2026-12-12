@@ -1778,6 +1778,10 @@ class KnowledgeBaseManager:
         # and then raise "not found" on the now-empty config.
         self.config = self._load_config()
         config_kbs = self.config.get("knowledge_bases", {})
+        if not is_connected_kb(config_kbs.get(name, {})) and (
+            not name or Path(name).name != name or name in {".", ".."}
+        ):
+            raise ValueError("Invalid knowledge base name")
         if name not in config_kbs and not (self.base_dir / name).exists():
             raise ValueError(f"Knowledge base not found: {name}")
 
@@ -1785,7 +1789,6 @@ class KnowledgeBaseManager:
         # folder was already removed (e.g. manually rm-rf'd) we still want to
         # purge the orphaned entry from kb_config.json instead of failing.
         kb_dir = self.base_dir / name
-        dir_exists = kb_dir.exists()
 
         # Connected KBs (Obsidian vaults, linked indexes, subagent pointers)
         # reference the user's own external resource — or, for subagents, no
@@ -1793,8 +1796,6 @@ class KnowledgeBaseManager:
         # touch what it references, and don't warn about the "missing" folder.
         entry = config_kbs.get(name, {})
         connected = is_connected_kb(entry)
-        if connected:
-            dir_exists = False
         if not confirm:
             # Ask for confirmation in CLI
             print(f"⚠️  Warning: This will permanently delete the knowledge base '{name}'")
@@ -1804,8 +1805,27 @@ class KnowledgeBaseManager:
                 print("Deletion cancelled.")
                 return False
 
+        from deeptutor.knowledge.lifecycle import CleanupIncomplete, IndexingBusyError, deleting
+
+        if connected:
+            # Legacy pointer names may contain slashes. Do not resolve or lock a target.
+            return self._purge_kb_config(name)
+        try:
+            with deleting(kb_dir):
+                return self._remove_drained_kb(name, kb_dir)
+        except IndexingBusyError:
+            raise
+        except Exception as exc:
+            logger.exception("Incomplete deletion of knowledge base %s", name)
+            raise CleanupIncomplete(
+                "Knowledge base cleanup incomplete. Close open files and retry deletion."
+            ) from exc
+
+    def _remove_drained_kb(self, name: str, kb_dir: Path) -> bool:
         from deeptutor.services.rag.memory_governor import governor
 
+        self.config = self._load_config()
+        dir_exists = kb_dir.exists()
         governor.invalidate(directory=kb_dir)
 
         if Path(name).name == name and name not in {".", ".."}:
@@ -1822,10 +1842,7 @@ class KnowledgeBaseManager:
                     return
                 # On Windows (and some bind-mounted filesystems) a read-only bit
                 # or a stale handle from a failed RAG init can block removal.
-                # Clear the read-only bit and retry once; if it still fails, log
-                # and continue so the config entry gets cleaned up regardless —
-                # leaving the KB stuck in the list is worse than orphan files on
-                # disk (issue #370).
+                # Retry once. Keep the entry and tombstone for an explicit retry on failure.
                 try:
                     current_mode = os.stat(path).st_mode
                     writable_mode = current_mode | stat.S_IWRITE
@@ -1836,19 +1853,22 @@ class KnowledgeBaseManager:
                         writable_mode |= stat.S_IXUSR
                     os.chmod(path, writable_mode)
                     func(path)
+                except FileNotFoundError:
+                    return
                 except Exception as retry_exc:
-                    logger.warning(
-                        f"Could not remove '{path}' while deleting KB '{name}': "
-                        f"{retry_exc}. Continuing; orphan files may remain on disk."
-                    )
+                    raise OSError("Knowledge base file is still in use") from retry_exc
 
             shutil.rmtree(kb_dir, onerror=_on_rmtree_error)
-        elif not connected:
+            if kb_dir.exists():
+                raise OSError("Knowledge base directory was not fully removed")
+        else:
             logger.warning(
                 f"KB directory '{kb_dir}' missing on disk; cleaning up orphaned config entry."
             )
 
-        # Remove from config
+        return self._purge_kb_config(name)
+
+    def _purge_kb_config(self, name: str) -> bool:
         if name in self.config.get("knowledge_bases", {}):
             del self.config["knowledge_bases"][name]
 
@@ -2199,6 +2219,13 @@ class KnowledgeBaseManager:
     # ------------------------------------------------------------------
 
     def add_github_source(self, kb_name, repo, branch="main", path="", glob="*.md"):
+        from deeptutor.knowledge import lifecycle
+
+        kb = self.base_dir / kb_name
+        with lifecycle.writer(kb, lifecycle.generation(kb)):
+            return self._add_github_source(kb_name, repo, branch, path, glob)
+
+    def _add_github_source(self, kb_name, repo, branch="main", path="", glob="*.md"):
         """Register a GitHub repo as a document source for a KB."""
         if kb_name not in self.list_knowledge_bases():
             raise ValueError(f"Knowledge base not found: {kb_name}")
@@ -2218,8 +2245,11 @@ class KnowledgeBaseManager:
         for existing in sources:
             if existing.get("id") == source_id:
                 return existing
+        from uuid import uuid4
+
         source_info = {
             "id": source_id,
+            "config_version": uuid4().hex,
             "repo": repo_clean,
             "branch": branch,
             "path": path,
@@ -2234,10 +2264,17 @@ class KnowledgeBaseManager:
         }
         sources.append(source_info)
         metadata["github_sources"] = sources
-        atomic_write_json(metadata_file, metadata)
+        atomic_write_json(metadata_file, metadata, create_parent=False)
         return source_info
 
     def remove_github_source(self, kb_name, source_id):
+        from deeptutor.knowledge import lifecycle
+
+        kb = self.base_dir / kb_name
+        with lifecycle.writer(kb, lifecycle.generation(kb)):
+            return self._remove_github_source(kb_name, source_id)
+
+    def _remove_github_source(self, kb_name, source_id):
         """Remove a GitHub source from a KB."""
         if kb_name not in self.list_knowledge_bases():
             raise ValueError(f"Knowledge base not found: {kb_name}")
@@ -2248,7 +2285,7 @@ class KnowledgeBaseManager:
         if len(new_sources) == len(sources):
             return False
         metadata["github_sources"] = new_sources
-        atomic_write_json(metadata_file, metadata)
+        atomic_write_json(metadata_file, metadata, create_parent=False)
         return True
 
     def get_github_sources(self, kb_name):
@@ -2260,6 +2297,13 @@ class KnowledgeBaseManager:
         return metadata.get("github_sources", [])
 
     def update_github_source_state(self, kb_name, source_id, **fields):
+        from deeptutor.knowledge import lifecycle
+
+        kb = self.base_dir / kb_name
+        with lifecycle.writer(kb, lifecycle.generation(kb)):
+            return self._update_github_source_state(kb_name, source_id, **fields)
+
+    def _update_github_source_state(self, kb_name, source_id, **fields):
         """Persist sync state fields into a GitHub source entry."""
         if kb_name not in self.list_knowledge_bases():
             raise ValueError(f"Knowledge base not found: {kb_name}")
@@ -2269,7 +2313,7 @@ class KnowledgeBaseManager:
         for src in sources:
             if src.get("id") == source_id:
                 src.update(fields)
-                atomic_write_json(metadata_file, metadata)
+                atomic_write_json(metadata_file, metadata, create_parent=False)
                 return
 
     def get_all_github_sources(self):

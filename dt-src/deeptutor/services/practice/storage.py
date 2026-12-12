@@ -575,6 +575,45 @@ def _natural_key(label: str, index: int) -> tuple:
     return (0, tokens, index) if numbered else (1, index, label)
 
 
+class _ImportMatches:
+    """Use identical key precedence at preview time and inside the write transaction."""
+
+    def __init__(self, conn: sqlite3.Connection):
+        from deeptutor.services.practice.sync_identity import entry_sync_key
+
+        self.by_key = {}
+        self.by_guid = {}
+        self.by_import = {}
+        self.by_question = {}
+        for row in conn.execute(
+            "SELECT id, origin_type, origin_ref, turn_id, question_id, question FROM notebook_entries"
+        ):
+            external = (
+                row["origin_type"] == "external_import"
+                and row["origin_ref"] == "practice-import"
+                and not row["turn_id"]
+            )
+            self.add(row["id"], entry_sync_key(dict(row)), row["question_id"], external)
+
+    def add(self, entry_id: int, key: str, question_id: str, external: bool) -> None:
+        value = (entry_id, key)
+        self.by_key.setdefault(key, value)
+        self.by_guid.setdefault("lc_" + key[:16], value)
+        if question_id:
+            self.by_question.setdefault(question_id, value)
+            if external:
+                self.by_import.setdefault(question_id, value)
+
+    def lookup(self, question: dict) -> tuple[int, str] | None:
+        qid = question.get("question_id")
+        return (
+            self.by_key.get(question.get("lucern_sync_key"))
+            or self.by_guid.get(question.get("anki_guid"))
+            or self.by_import.get(qid)
+            or self.by_question.get(qid)
+        )
+
+
 class PracticeStore:
     def __init__(self, db_path: Path):
         self.db_path = db_path
@@ -3177,6 +3216,10 @@ class PracticeStore:
             for row in rows
         ]
 
+    def import_matcher(self):
+        with self.connect() as conn:
+            return _ImportMatches(conn).lookup
+
     def stage_import(
         self, filename: str, target: str, questions: list[dict], course_id: str = ""
     ) -> str:
@@ -3230,56 +3273,21 @@ class PracticeStore:
             from deeptutor.services.practice.learner_model import assign_canonical_kc_in_conn
             from deeptutor.services.practice.sync_identity import entry_sync_key
 
-            # Build 3-tier deduplication indices across all existing notebook entries
-            existing_nb_rows = conn.execute(
-                "SELECT id, origin_type, origin_ref, turn_id, question_id, question FROM notebook_entries"
-            ).fetchall()
-            sync_key_to_entry: dict[str, tuple[int, str]] = {}
-            lc_guid_to_entry: dict[str, tuple[int, str]] = {}
-            ext_qid_to_entry: dict[str, tuple[int, str]] = {}
-            any_qid_to_entry: dict[str, tuple[int, str]] = {}
-            for erow in existing_nb_rows:
-                erd = dict(erow)
-                eid = int(erd["id"])
-                skey = entry_sync_key(erd)
-                sync_key_to_entry.setdefault(skey, (eid, skey))
-                lc_guid_to_entry.setdefault("lc_" + skey[:16], (eid, skey))
-                qid_val = str(erd.get("question_id") or "")
-                if qid_val:
-                    any_qid_to_entry.setdefault(qid_val, (eid, skey))
-                    if (
-                        erd.get("origin_type") == "external_import"
-                        and erd.get("origin_ref") == origin_ref
-                        and not erd.get("turn_id")
-                    ):
-                        ext_qid_to_entry.setdefault(qid_val, (eid, skey))
-
+            matches = _ImportMatches(conn)
             anki_events_to_replay: list[dict[str, Any]] = []
             rating_map = {1: "again", 2: "hard", 3: "good", 4: "easy"}
 
             for question in questions:
-                # 3-tier deterministic match: lucern_sync_key -> anki_guid -> normalized question_id
-                q_sync_key = str(question.get("lucern_sync_key") or "").strip()
-                q_guid = str(question.get("anki_guid") or "").strip()
-                q_id = str(question.get("question_id") or "").strip()
-
-                matched: tuple[int, str] | None = None
-                if q_sync_key and q_sync_key in sync_key_to_entry:
-                    matched = sync_key_to_entry[q_sync_key]
-                elif q_guid and q_guid in lc_guid_to_entry:
-                    matched = lc_guid_to_entry[q_guid]
-                elif q_id and q_id in ext_qid_to_entry:
-                    matched = ext_qid_to_entry[q_id]
-                elif q_id and q_id in any_qid_to_entry:
-                    matched = any_qid_to_entry[q_id]
-
+                matched = matches.lookup(question)
                 if matched is not None:
                     entry_id, matched_sync_key = matched
                     skipped += 1
                     entry_ids.append(entry_id)
                 else:
-                    if question.get("_existing_match_only") or created >= MAX_ROWS:
-                        continue
+                    if question.get("_existing_match_only"):
+                        raise ValueError("A matched card has changed. Preview the deck again.")
+                    if created >= MAX_ROWS:
+                        raise ValueError(f"Preview exceeds the {MAX_ROWS} new card limit.")
                     kc_id = ""
                     try:
                         kc_id, _ = assign_canonical_kc_in_conn(
@@ -3335,10 +3343,7 @@ class PracticeStore:
                             "question": question["question"],
                         }
                     )
-                    sync_key_to_entry.setdefault(matched_sync_key, (entry_id, matched_sync_key))
-                    lc_guid_to_entry.setdefault("lc_" + matched_sync_key[:16], (entry_id, matched_sync_key))
-                    ext_qid_to_entry.setdefault(q_id, (entry_id, matched_sync_key))
-                    any_qid_to_entry.setdefault(q_id, (entry_id, matched_sync_key))
+                    matches.add(entry_id, matched_sync_key, question["question_id"], True)
                     entry_ids.append(entry_id)
 
                 if staged["target"] == "mistakes" and matched is None:

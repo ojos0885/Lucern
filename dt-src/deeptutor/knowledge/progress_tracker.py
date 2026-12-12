@@ -34,7 +34,6 @@ def _progress_write_lock(kb_dir: Path):
     callbacks from a settled worker. This short-lived file lock protects only
     the existing progress record; the task and indexing journal stay authoritative.
     """
-    kb_dir.mkdir(parents=True, exist_ok=True)
     with (kb_dir / ".progress.lock").open("a+b") as handle:
         handle.seek(0)
         if sys.platform == "win32":
@@ -98,7 +97,11 @@ class ProgressTracker:
     def __init__(self, kb_name: str, base_dir: Path):
         self.kb_name = kb_name
         self.base_dir = base_dir
+        from deeptutor.knowledge.lifecycle import generation
+
         self.kb_dir = base_dir / kb_name
+        self._generation = generation(self.kb_dir)
+        self._initial = not self._generation and not self.kb_dir.exists()
         self.progress_file = self.kb_dir / ".progress.json"
         self._callbacks: list = []  # Support multiple callbacks
         self._task_id: str | None = None
@@ -288,9 +291,17 @@ class ProgressTracker:
 
     def _save_progress(self, progress: dict):
         """Save progress to kb_config.json and local .progress.json file"""
+        from deeptutor.knowledge.lifecycle import IndexingCancelled, commit_guard
+
         try:
-            with _progress_write_lock(self.kb_dir):
-                return self._save_progress_locked(progress)
+            with commit_guard(self.kb_dir, self._generation, allow_initial=self._initial):
+                if self._initial:
+                    self.kb_dir.mkdir(exist_ok=True)
+                    self._initial = False
+                with _progress_write_lock(self.kb_dir):
+                    return self._save_progress_locked(progress)
+        except IndexingCancelled:
+            return False
         except OSError as exc:
             _logger_instance().warning("Could not lock progress for '%s': %s", self.kb_name, exc)
             return False
@@ -364,7 +375,7 @@ class ProgressTracker:
         # Persist the last seen progress snapshot so websocket subscribers and
         # page reloads can recover the live state without relying on in-memory callbacks.
         try:
-            atomic_write_json(self.progress_file, stored_progress)
+            atomic_write_json(self.progress_file, stored_progress, create_parent=False)
             self._previous_progress_owner = self.task_id
         except Exception as e:
             _logger_instance().warning(

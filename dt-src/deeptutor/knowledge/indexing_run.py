@@ -23,6 +23,8 @@ try:
 except ImportError:  # CLI-only installs need no process-monitor dependency.
     psutil = None
 
+from deeptutor.knowledge import lifecycle
+from deeptutor.knowledge.lifecycle import IndexingBusyError as IndexingBusyError
 from deeptutor.services.file_io import atomic_write_json, read_text
 from deeptutor.services.parsing.progress import (
     _CURRENT,
@@ -45,10 +47,6 @@ _RECOVERY_DESCRIPTION = (
     "Retry reuses validated parser outputs and resumable native document "
     "checkpoints. Uncheckpointed chunking and embedding work restarts."
 )
-
-
-class IndexingBusyError(RuntimeError):
-    pass
 
 
 def load_run(kb_dir: Path) -> dict[str, Any] | None:
@@ -75,6 +73,7 @@ def load_run(kb_dir: Path) -> dict[str, Any] | None:
         ) from exc
     value["cancel_requested"] = bool(
         isinstance(cancelled, dict) and cancelled.get("task_id") == value.get("task_id")
+        and cancelled.get("owner") == value.get("owner")
     )
     return value
 
@@ -154,6 +153,10 @@ class IndexingRun:
     ):
         self.kb_dir = Path(kb_dir)
         self.path = self.kb_dir / ".indexing-run.json"
+        self._generation = lifecycle.generation(self.kb_dir)
+        self._initial = not self._generation and not self.kb_dir.exists()
+        self._owner = uuid4().hex
+        self._writer = None
         self.task_id = task_id or f"index_{uuid4().hex}"
         self.action = action
         self.provider = provider
@@ -181,9 +184,11 @@ class IndexingRun:
             await asyncio.shield(future)
         except asyncio.CancelledError:
             await future
-            self.finish("cancelled")
-            self.active = False
-            self._release()
+            try:
+                self.finish("cancelled")
+            finally:
+                self.active = False
+                self._release()
             raise
         self._token = _CURRENT.set(self)
         return self
@@ -192,8 +197,15 @@ class IndexingRun:
         self.__exit__(kind, exc, traceback)
 
     def _start(self, bind_context=True):
-        self.kb_dir.mkdir(parents=True, exist_ok=True)
-        self._lock = (self.kb_dir / ".indexing.lock").open("a+b")
+        self._writer = lifecycle.writer(
+            self.kb_dir, self._generation, allow_initial=self._initial, bind=False
+        )
+        self._writer.__enter__()
+        try:
+            self._lock = (self.kb_dir / ".indexing.lock").open("a+b")
+        except BaseException:
+            self._writer.__exit__(None, None, None)
+            raise
         try:
             if sys.platform == "win32":
                 import msvcrt
@@ -210,6 +222,7 @@ class IndexingRun:
                 fcntl.flock(self._lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
             self._lock.close()
+            self._writer.__exit__(None, None, None)
             raise IndexingBusyError(
                 "An indexing worker still owns this knowledge base. Wait for it to settle before retrying."
             ) from exc
@@ -219,6 +232,8 @@ class IndexingRun:
             self.data = {
                 "schema": 1,
                 "task_id": self.task_id,
+                "owner": self._owner,
+                "generation": self._generation,
                 "action": self.action,
                 "provider": self.provider,
                 "pid": os.getpid(),
@@ -250,6 +265,7 @@ class IndexingRun:
             classification = FileTypeRouter.classify_files(candidates)
             unsupported = set(classification.unsupported)
             for name in candidates:
+                lifecycle.assert_current(self.kb_dir, self._generation)
                 source = Path(name)
                 key = self.source_key(source)
                 self._source_paths[key] = source
@@ -286,7 +302,7 @@ class IndexingRun:
             self.previous_run = previous
             if bind_context:
                 self._token = _CURRENT.set(self)
-            self._save()
+            self._save(initial=True)
             return self
         except BaseException:
             self.active = False
@@ -317,22 +333,19 @@ class IndexingRun:
             self._release()
 
     def _release(self):
-        if self._lock is not None and not self._lock.closed:
-            if sys.platform == "win32":
-                import msvcrt
-
-                self._lock.seek(0)
-                msvcrt.locking(self._lock.fileno(), msvcrt.LK_UNLCK, 1)
-            else:
-                import fcntl
-
-                fcntl.flock(self._lock.fileno(), fcntl.LOCK_UN)
-            self._lock.close()
+        try:
+            if self._lock is not None:
+                self._lock.close()
+        finally:
+            if self._writer is not None:
+                self._writer.__exit__(None, None, None)
+                self._writer = None
 
     def set_candidate_storage(self, storage_dir: Path) -> None:
-        """Record the unpublished output that a retry may resume."""
-        self.data["candidate_storage"] = str(storage_dir)
-        self._save()
+        with self._mutex:
+            self.check()
+            self.data["candidate_storage"] = str(storage_dir)
+            self._save()
 
     def source_key(self, source: Path) -> str:
         return indexing_source_key(self.kb_dir, source)
@@ -353,13 +366,19 @@ class IndexingRun:
                 digest.update(chunk)
         return digest.hexdigest()
 
-    def check(self):
+    def assert_owner(self):
         if not self.active:
             raise IndexingCancelled("This indexing worker no longer owns the run.")
+        lifecycle.assert_current(self.kb_dir, self._generation)
         stored = load_run(self.kb_dir)
-        if stored and stored.get("task_id") != self.task_id:
-            raise IndexingCancelled("A newer run owns the indexing journal.")
-        if stored and stored.get("cancel_requested"):
+        if (not stored or stored.get("task_id") != self.task_id
+                or stored.get("generation") != self._generation
+                or stored.get("owner") != self._owner):
+            raise IndexingCancelled("The indexing journal disappeared or changed owners.")
+        return stored
+
+    def check(self):
+        if self.assert_owner().get("cancel_requested"):
             self.data["cancel_requested"] = True
             raise IndexingCancelled(
                 "Cancellation reached a safe boundary; validated completed parsing remains reusable."
@@ -400,9 +419,7 @@ class IndexingRun:
         with self._mutex:
             if not self.active:
                 return
-            stored = load_run(self.kb_dir)
-            if stored and stored.get("task_id") != self.task_id:
-                return
+            self.check()
             key = self.source_key(source)
             doc = self.data["documents"].setdefault(key, {})
             doc.update({"status": status, "updated_at": time.time(), **details})
@@ -422,8 +439,9 @@ class IndexingRun:
         with self._mutex:
             if not self.active:
                 return
-            stored = load_run(self.kb_dir)
-            if stored and stored.get("task_id") != self.task_id:
+            try:
+                self.assert_owner()
+            except IndexingCancelled:
                 return
             for doc in self.data["documents"].values():
                 if doc.get("status") in {"pending", "parsing", "embedding", "parsed"}:
@@ -437,10 +455,23 @@ class IndexingRun:
                     "error": _redact(str(error)) if error else None,
                 }
             )
-            self._save()
+            try:
+                self._save(terminal=True)
+            except IndexingCancelled:
+                return
 
-    def _save(self):
-        atomic_write_json(self.path, self.data)
+    def _save(self, *, initial=False, terminal=False):
+        with lifecycle.commit_guard(self.kb_dir, self._generation):
+            if initial:
+                current = load_run(self.kb_dir) or {}
+                previous = self.previous_run or {}
+                if any(current.get(key) != previous.get(key) for key in ("task_id", "owner")):
+                    raise IndexingCancelled("Indexing journal changed during admission.")
+            elif terminal:
+                self.assert_owner()
+            else:
+                self.check()
+            atomic_write_json(self.path, self.data, create_parent=False)
         if self.reporter is not None:
             try:
                 self.reporter(dict(self.data))
@@ -450,10 +481,19 @@ class IndexingRun:
 
 
 def request_cancel(kb_dir: Path, task_id: str) -> bool:
-    value = load_run(kb_dir)
-    if value is None or value.get("task_id") != task_id or value.get("state") in _TERMINAL:
+    kb_dir = Path(kb_dir)
+    if not kb_dir.is_dir():
         return False
-    atomic_write_json(
-        Path(kb_dir) / ".indexing-cancel.json", {"task_id": task_id, "requested_at": time.time()}
-    )
-    return True
+    try:
+        with lifecycle.commit_guard(kb_dir, lifecycle.generation(kb_dir)):
+            value = load_run(kb_dir)
+            if not value or value.get("task_id") != task_id or value.get("state") in _TERMINAL:
+                return False
+            atomic_write_json(
+                kb_dir / ".indexing-cancel.json",
+                {"task_id": task_id, "owner": value.get("owner"), "requested_at": time.time()},
+                create_parent=False,
+            )
+            return True
+    except IndexingCancelled:
+        return False

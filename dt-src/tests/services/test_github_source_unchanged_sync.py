@@ -10,6 +10,7 @@ source current (#1489).
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -79,6 +80,10 @@ async def test_unchanged_source_is_marked_fresh_and_its_old_error_cleared(
         "files_synced": 7,
     }
 
+    (tmp_path / "kb").mkdir()
+    (tmp_path / "kb" / "metadata.json").write_text(
+        json.dumps({"github_sources": [source]}), encoding="utf-8"
+    )
     result = await sync_module.sync_source(
         "kb", source, base_dir=str(tmp_path), client=_Client("deadbeef")
     )

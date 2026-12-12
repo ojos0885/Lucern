@@ -87,10 +87,11 @@ def read_text(path: Path, *, max_retries: int = 5) -> str:
     )
 
 
-def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
+def atomic_write_json(path: Path, payload: dict[str, Any], *, create_parent: bool = True) -> None:
     """Write *payload* as UTF-8 JSON without exposing a partial target file."""
     path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    if create_parent:
+        path.parent.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(

@@ -31,6 +31,7 @@ else:  # pragma: no cover - optional dependency in lightweight envs
 class _FolderManager:
     def __init__(self, base_dir: Path) -> None:
         self.base_dir = base_dir
+        (base_dir / "kb").mkdir(parents=True, exist_ok=True)
         self.config = {
             "knowledge_bases": {
                 "kb": {

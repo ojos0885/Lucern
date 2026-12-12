@@ -37,9 +37,9 @@ class GitHubSourceSyncService(BaseSourceSyncService):
                 from deeptutor.knowledge.manager import KnowledgeBaseManager
 
                 manager = KnowledgeBaseManager(base_dir=base_dir)
-                return manager, manager.get_all_github_sources()
+                return manager.get_all_github_sources()
 
-            manager, all_sources = await asyncio.to_thread(configured_sources)
+            all_sources = await asyncio.to_thread(configured_sources)
             if not all_sources:
                 return
             from deeptutor.services.github_source.sync import (
@@ -62,12 +62,8 @@ class GitHubSourceSyncService(BaseSourceSyncService):
                         client=self._client,
                     )
                 except Exception as exc:
-                    manager.update_github_source_state(
-                        kb_name=kb_name,
-                        source_id=sid,
-                        last_sync_status="error",
-                        last_sync_error=redact_sync_error(exc),
-                    )
+                    # Only sync_source holds the source revision needed for a status write.
+                    logger.warning("GitHub sync failed for %s: %s", sid, redact_sync_error(exc))
         finally:
             reset_current_user(token)
 

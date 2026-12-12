@@ -213,11 +213,17 @@ async def import_preview(
     target: Literal["bank", "mistakes"] = Form("bank"),
     course_id: str = Form("", max_length=200),
 ):
-    await _course_session_ids(get_sqlite_session_store(), course_id)
+    session_store = get_sqlite_session_store()
+    await _course_session_ids(session_store, course_id)
+    store = PracticeStore(session_store.db_path)
+    is_apkg = (file.filename or "").lower().endswith(".apkg")
     try:
-        read_limit = MAX_APKG_BYTES if (file.filename or "").lower().endswith(".apkg") else MAX_BYTES
+        read_limit = MAX_APKG_BYTES if is_apkg else MAX_BYTES
         data = await file.read(read_limit + 1)
-        parsed = await asyncio.to_thread(preview, data, file.filename or "")
+        matcher = None
+        if is_apkg and 0 < len(data) <= read_limit:
+            matcher = await asyncio.to_thread(store.import_matcher)
+        parsed = await asyncio.to_thread(preview, data, file.filename or "", existing_match=matcher)
     except (ValueError, UnicodeError, OSError, zipfile.BadZipFile, KeyError, ParseError) as exc:
         raise HTTPException(422, str(exc)) from exc
     finally:
@@ -225,7 +231,7 @@ async def import_preview(
     token = None
     if not parsed["errors"]:
         token = await asyncio.to_thread(
-            PracticeStore(get_sqlite_session_store().db_path).stage_import,
+            store.stage_import,
             file.filename or "",
             target,
             parsed["questions"],
@@ -233,7 +239,8 @@ async def import_preview(
         )
     return {
         "token": token,
-        "total": len(parsed["questions"]) + len(parsed["errors"]),
+        **{key: value for key, value in parsed.items() if key not in {"questions", "errors"}},
+        "total": parsed.get("source_total", len(parsed["questions"]) + len(parsed["errors"])),
         "valid": len(parsed["questions"]),
         "errors": parsed["errors"],
         "samples": parsed["questions"][:5],

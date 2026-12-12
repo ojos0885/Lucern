@@ -84,8 +84,11 @@ class RAGService:
         provider = self._resolve_provider(kb_name)
         pipeline = self._get_pipeline(provider)
         operation = getattr(pipeline, method, None) or pipeline.initialize
-        if current_run() is not None:
-            return await operation(kb_name=kb_name, file_paths=file_paths, **kwargs)
+        if (outer := current_run()) is not None:
+            outer.check()
+            result = await operation(kb_name=kb_name, file_paths=file_paths, **kwargs)
+            outer.check()
+            return result
         task_id = kwargs.pop("task_id", "")
         # T16: a resumed run keeps the documents an interrupted run had already
         # finished, so the journal (and the UI's per-document list) stays the
@@ -101,6 +104,7 @@ class RAGService:
             seed_documents=seed_documents,
             resume_of=resume_of,
         ) as run:
+            run.check()
             receipt_callback = kwargs.get("indexed_file_callback")
 
             def indexed(paths):
@@ -128,7 +132,11 @@ class RAGService:
 
             kwargs["progress_callback"] = progress
             success = await operation(kb_name=kb_name, file_paths=file_paths, **kwargs)
-            if not run.data.get("usable_version"):
+            # Published providers can no longer honour a late user cancel,
+            # but deletion/replacement must always invalidate their receipts.
+            if run.data.get("usable_version"):
+                run.assert_owner()
+            else:
                 run.check()
             if not success:
                 return False

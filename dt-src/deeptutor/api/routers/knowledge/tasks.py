@@ -100,6 +100,23 @@ from .shared import (
 )
 
 
+def guard_index_job(worker, kb_dir: Path, task_id: str, *, epoch: str | None = None):
+    """Capture the generation at enqueue, not after a possibly delayed dispatch."""
+    from deeptutor.knowledge import lifecycle
+
+    expected = lifecycle.generation(kb_dir) if epoch is None else epoch
+
+    async def dispatch(*args, **kwargs):
+        try:
+            with lifecycle.writer(kb_dir, expected):
+                return await worker(*args, **kwargs)
+        except (lifecycle.IndexingBusyError, lifecycle.IndexingCancelled) as exc:
+            TaskIDManager.get_instance().update_task_status(task_id, "error", error=str(exc))
+            get_task_stream_manager().emit_failed(task_id, str(exc))
+
+    return dispatch
+
+
 async def run_initialization_task(
     initializer: KnowledgeBaseInitializer,
     task_id: str,
@@ -791,7 +808,7 @@ async def run_reindex_task(
                         metadata["last_indexed_action"] = "reindex"
                         if reindexed_hashes is not None:
                             metadata["file_hashes"] = reindexed_hashes
-                        atomic_write_json(metadata_file, metadata)
+                        atomic_write_json(metadata_file, metadata, create_parent=False)
                     except Exception:
                         raise
 

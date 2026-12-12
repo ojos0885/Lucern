@@ -10,6 +10,8 @@ but a downloader must enforce where it writes rather than trust the remote to.
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,6 +23,7 @@ from deeptutor.services.github_source import sync as sync_module
 @dataclass
 class _Entry:
     path: str
+    sha: str = hashlib.sha1(b"blob 8\0# owned\n", usedforsecurity=False).hexdigest()
 
 
 class _Client:
@@ -97,7 +100,7 @@ def test_removal_of_an_escaping_path_leaves_the_target_alone(tmp_path: Path) -> 
     assert victim.read_text(encoding="utf-8") == "keep me"
 
 
-def test_indexing_failure_propagates_and_retains_downloaded_raw_file(
+def test_indexing_failure_propagates_and_rolls_back_downloaded_raw_file(
     tmp_path: Path, monkeypatch
 ) -> None:
     raw_dir = tmp_path / "kb" / "raw"
@@ -124,7 +127,16 @@ def test_indexing_failure_propagates_and_retains_downloaded_raw_file(
             )
         )
 
-    assert (raw_dir / "guide.md").read_bytes() == b"# owned\n"
+    assert not (raw_dir / "guide.md").exists()
+
+
+def _registered_source(tmp_path):
+    source = {"id": "source-1", "repo": "owner/repo", "branch": "main"}
+    (tmp_path / "kb").mkdir()
+    (tmp_path / "kb" / "metadata.json").write_text(
+        json.dumps({"github_sources": [source]}), encoding="utf-8"
+    )
+    return source
 
 
 def test_failed_sync_does_not_advance_success_markers(tmp_path: Path, monkeypatch) -> None:
@@ -146,7 +158,7 @@ def test_failed_sync_does_not_advance_success_markers(tmp_path: Path, monkeypatc
 
     monkeypatch.setattr(sync_module, "_index_files", reject_indexing)
     monkeypatch.setattr("deeptutor.knowledge.manager.KnowledgeBaseManager", Manager)
-    source = {"id": "source-1", "repo": "owner/repo", "branch": "main"}
+    source = _registered_source(tmp_path)
 
     result = asyncio.run(
         sync_module.sync_source(
@@ -169,7 +181,7 @@ def test_failed_sync_does_not_advance_success_markers(tmp_path: Path, monkeypatc
     ]
     assert "last_synced_sha" not in Manager.calls[0]
     assert "last_synced_at" not in Manager.calls[0]
-    assert (tmp_path / "kb" / "raw" / "guide.md").is_file()
+    assert not (tmp_path / "kb" / "raw" / "guide.md").exists()
 
 
 def test_failed_sync_redacts_credentials_from_result_and_state(tmp_path: Path, monkeypatch) -> None:
@@ -196,7 +208,7 @@ def test_failed_sync_redacts_credentials_from_result_and_state(tmp_path: Path, m
     result = asyncio.run(
         sync_module.sync_source(
             "kb",
-            {"id": "source-1", "repo": "owner/repo", "branch": "main"},
+            _registered_source(tmp_path),
             base_dir=str(tmp_path),
             client=Client([_Entry("guide.md")]),
         )

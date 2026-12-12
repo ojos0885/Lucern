@@ -2,18 +2,24 @@
 
 from __future__ import annotations
 
+import asyncio
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import hashlib
+import json
 import logging
+import os
 from pathlib import Path
 import re
+import shutil
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit, urlunsplit
 
+from deeptutor.knowledge import lifecycle
 from deeptutor.knowledge.add_documents import DEFAULT_BASE_DIR
-from deeptutor.services.github_source.client import (
-    GitHubAPIError,
-    GitHubClient,
-)
+from deeptutor.services.file_io import read_text
+from deeptutor.services.github_source.client import GitHubClient
 
 logger = logging.getLogger(__name__)
 
@@ -165,182 +171,253 @@ def _filter_markdown_entries(entries, path_prefix, glob):
     return result
 
 
+def _revision(source):
+    return tuple(source.get(field) for field in (
+        "id", "repo", "branch", "path", "glob", "enabled", "added_at", "config_version",
+    ))
+
+
+def _current_source(kb, epoch, source):
+    lifecycle.assert_current(kb, epoch)
+    try:
+        metadata = json.loads(read_text(kb / "metadata.json"))
+    except FileNotFoundError:
+        metadata = {}
+    for row in metadata.get("github_sources", []):
+        if _revision(row) == _revision(source) and row.get("enabled", True):
+            return row
+    raise lifecycle.IndexingCancelled("GitHub source was removed, disabled or changed. Refresh and retry.")
+
+
+@asynccontextmanager
+async def _source_lease(kb, source_id):
+    # One file lock for both API and scheduler, even on different event loops.
+    key = hashlib.sha256(source_id.encode()).hexdigest()[:24]
+    path = lifecycle.control(kb).with_suffix(f".github-{key}")
+    deadline = asyncio.get_running_loop().time() + 30
+    while True:
+        lock = lifecycle.try_lease(path)
+        try:
+            lock.__enter__()
+            break
+        except lifecycle.IndexingBusyError:
+            if asyncio.get_running_loop().time() >= deadline:
+                raise
+            await asyncio.sleep(0.05)
+    try:
+        yield
+    finally:
+        lock.__exit__(None, None, None)
+
+
 async def sync_source(kb_name, source, *, base_dir=DEFAULT_BASE_DIR, client=None):
-    indexing_options: dict = {}
-    client = client or GitHubClient()
-    kb_dir = Path(base_dir) / kb_name
-    raw_dir = kb_dir / "raw"
-    raw_dir.mkdir(parents=True, exist_ok=True)
+    kb = Path(base_dir) / kb_name
+    epoch = lifecycle.generation(kb)
+    source = dict(source)
 
-    repo = source["repo"]
-    branch = source.get("branch") or "main"
-    path_prefix = source.get("path") or ""
-    glob = source.get("glob") or "*.md"
-    old_sha = source.get("last_synced_sha") or ""
+    def validate():
+        return _current_source(kb, epoch, source)
 
     try:
-        latest_sha = await client.get_latest_commit_sha(repo, branch)
-    except GitHubAPIError as exc:
-        error = redact_sync_error(exc)
-        _record_sync_failure(kb_name, source, base_dir, error)
-        return SyncResult(ok=False, error=error)
-    except Exception as exc:
-        error = f"Failed to fetch latest SHA: {redact_sync_error(exc)}"
-        _record_sync_failure(kb_name, source, base_dir, error)
-        return SyncResult(ok=False, error=error)
-
-    if old_sha and old_sha == latest_sha:
-        _record_sync_success(kb_name, source, base_dir, sha=latest_sha)
-        return SyncResult(ok=True, skipped=True)
-
-    try:
-        if not old_sha:
-            result = await _full_sync(
-                client,
-                kb_name,
-                raw_dir,
-                repo,
-                branch,
-                path_prefix,
-                glob,
-                latest_sha,
-                base_dir,
-                **indexing_options,
-            )
-        else:
-            result = await _incremental_sync(
-                client,
-                kb_name,
-                raw_dir,
-                repo,
-                branch,
-                path_prefix,
-                glob,
-                old_sha,
-                latest_sha,
-                base_dir,
-                **indexing_options,
-            )
-    except GitHubAPIError as exc:
-        error = redact_sync_error(exc)
-        _record_sync_failure(kb_name, source, base_dir, error)
-        return SyncResult(ok=False, error=error)
-    except Exception as exc:
-        error = redact_sync_error(exc)
-        _record_sync_failure(kb_name, source, base_dir, error)
-        return SyncResult(ok=False, error=error)
-
-    if not result.ok:
-        _record_sync_failure(kb_name, source, base_dir, result.error)
-        return result
-
-    _record_sync_success(
-        kb_name,
-        source,
-        base_dir,
-        sha=latest_sha,
-        files_synced=result.files_added + result.files_updated,
-    )
-    return result
-
-
-async def _full_sync(
-    client,
-    kb_name,
-    raw_dir,
-    repo,
-    branch,
-    path_prefix,
-    glob,
-    latest_sha,
-    base_dir,
-    *,
-    accepted_indexing_snapshot=None,
-):
-    tree = await client.get_tree(repo, branch, path_prefix=path_prefix, glob=glob)
-    entries = _filter_markdown_entries(tree, path_prefix, glob)
-    downloaded = []
-    for entry in entries:
-        rel = _raw_rel_path(entry.path, path_prefix)
-        dest = _contained_dest(raw_dir, rel)
-        if dest is None:
-            continue
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        content = await client.download_file(repo, entry.path, latest_sha)
-        dest.write_bytes(content)
-        downloaded.append(str(dest))
-    if downloaded:
-        await _index_files(
-            kb_name,
-            downloaded,
-            base_dir,
-            **(
-                {"accepted_indexing_snapshot": accepted_indexing_snapshot}
-                if accepted_indexing_snapshot is not None
-                else {}
-            ),
-        )
-    return SyncResult(ok=True, files_added=len(downloaded))
-
-
-async def _incremental_sync(
-    client,
-    kb_name,
-    raw_dir,
-    repo,
-    branch,
-    path_prefix,
-    glob,
-    old_sha,
-    new_sha,
-    base_dir,
-    *,
-    accepted_indexing_snapshot=None,
-):
-    all_changes = await client.compare_commits(repo, old_sha, new_sha)
-    changes = _filter_markdown_changes(all_changes, path_prefix, glob)
-    added_or_modified = []
-    removed = []
-    for ch in changes:
-        rel = _raw_rel_path(ch.path, path_prefix)
-        if ch.status == "removed":
-            removed.append(rel)
-        else:
-            added_or_modified.append(ch.path)
-    downloaded = []
-    for gh_path in added_or_modified:
-        rel = _raw_rel_path(gh_path, path_prefix)
-        dest = _contained_dest(raw_dir, rel)
-        if dest is None:
-            continue
-        content = await client.download_file(repo, gh_path, new_sha)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(content)
-        downloaded.append(str(dest))
-    if downloaded:
-        await _index_files(
-            kb_name,
-            downloaded,
-            base_dir,
-            **(
-                {"accepted_indexing_snapshot": accepted_indexing_snapshot}
-                if accepted_indexing_snapshot is not None
-                else {}
-            ),
-        )
-    removed_count = 0
-    for rel in removed:
-        target = _contained_dest(raw_dir, rel)
-        if target is not None and target.exists():
+        validate()
+        async with _source_lease(kb, source["id"]):
             try:
-                from deeptutor.knowledge.add_documents import remove_raw_document
+                current = validate()
+                old_sha = current.get("last_synced_sha") or ""
+                # A competing sync already published while we waited.
+                if old_sha and old_sha != (source.get("last_synced_sha") or ""):
+                    return SyncResult(ok=True, skipped=True)
+                client = client or GitHubClient()
+                repo = current["repo"]
+                branch = current.get("branch") or "main"
+                sha = await client.get_latest_commit_sha(repo, branch)
+                validate()
+                if not sha:
+                    raise ValueError("Missing GitHub commit")
+                if old_sha == sha:
+                    with lifecycle.writer(kb, epoch):
+                        validate()
+                        _record_sync_success(kb_name, source, base_dir, sha=sha)
+                    return SyncResult(ok=True, skipped=True)
 
-                kb_dir = Path(base_dir) / kb_name
-                remove_raw_document(kb_dir, target)
-                removed_count += 1
+                def publish(result):
+                    validate()
+                    _record_sync_success(
+                        kb_name, source, base_dir, sha=sha,
+                        files_synced=result.files_added + result.files_updated,
+                    )
+
+                args = (client, kb_name, kb / "raw", repo, branch,
+                        current.get("path") or "", current.get("glob") or "*.md")
+                options = dict(validate=validate, publish=publish)
+                if old_sha:
+                    return await _incremental_sync(*args, old_sha, sha, base_dir, **options)
+                return await _full_sync(*args, sha, base_dir, **options)
+            except (lifecycle.IndexingCancelled, lifecycle.IndexingBusyError):
+                raise
             except Exception as exc:
-                logger.warning("Failed to remove %s: %s", rel, exc)
-    return SyncResult(ok=True, files_added=len(downloaded), files_removed=removed_count)
+                error = redact_sync_error(exc) or type(exc).__name__
+                with lifecycle.writer(kb, epoch):
+                    validate()
+                    _record_sync_failure(kb_name, source, base_dir, error)
+                return SyncResult(ok=False, error=error)
+    except Exception as exc:
+        return SyncResult(ok=False, error=redact_sync_error(exc) or type(exc).__name__)
+
+
+def _copy_or_link(src, dest):
+    # Unchanged local and other-source files keep their data. Replaced files
+    # are always installed by rename, never by writing through a hard link.
+    try:
+        os.link(src, dest)
+    except OSError:
+        shutil.copy2(src, dest)
+
+
+def _prepare_mirror(raw, candidate, downloads, removals):
+    if raw.is_symlink():
+        raise ValueError("Cannot replace a linked raw directory")
+    if raw.exists():
+        shutil.copytree(raw, candidate, symlinks=True, copy_function=_copy_or_link)
+    else:
+        candidate.mkdir()
+    removed = []
+    for rel in removals:
+        dest = _contained_dest(candidate, rel)
+        if dest and dest.is_file():
+            dest.unlink()
+            removed.append(rel)
+    for rel, part in downloads.items():
+        dest = _contained_dest(candidate, rel)
+        if not dest:
+            raise ValueError("Invalid GitHub destination")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(part, dest)
+    return removed
+
+
+async def _stage_commit(client, kb_name, raw, repo, prefix, sha, entries, base_dir,
+                        *, validate, publish, accepted_indexing_snapshot):
+    kb = raw.parent
+    epoch = lifecycle.generation(kb)
+    validate()
+    downloads, removals = {}, []
+    seen = set()
+    with TemporaryDirectory(prefix=".github-sync-", dir=kb.parent) as scratch:
+        root = Path(scratch)
+        for item in entries:
+            rel = _raw_rel_path(item.path, prefix)
+            target = _contained_dest(raw, rel)
+            if not target:
+                continue
+            if target in seen:
+                raise ValueError("Overlapping GitHub destinations")
+            seen.add(target)
+            if getattr(item, "status", "") == "removed":
+                removals.append(rel)
+                continue
+            content = await client.download_file(repo, item.path, sha)
+            validate()
+            blob_id = getattr(item, "sha", "")
+            if not re.fullmatch(r"[0-9a-fA-F]{40}", blob_id or ""):
+                raise ValueError("Missing or invalid GitHub blob identifier")
+            actual = hashlib.sha1(
+                f"blob {len(content)}\0".encode() + content, usedforsecurity=False
+            ).hexdigest()
+            if actual != blob_id.lower():
+                raise ValueError("GitHub blob failed integrity verification")
+            part = root / str(len(downloads))
+            if part.write_bytes(content) != len(content):
+                raise OSError("Incomplete staging write")
+            downloads[rel] = part
+
+        # Source removal remains possible throughout downloads. Only the final
+        # publication and indexing interval excludes other writers/removal.
+        with lifecycle.writer(kb, epoch):
+            validate()
+            if not downloads and not removals:
+                result = SyncResult(ok=True)
+                if publish:
+                    publish(result)
+                return result
+            candidate = root / "candidate"
+            # Keep the recovery copy outside automatic cleanup if Windows
+            # refuses a rollback (e.g. a newly opened file handle).
+            backup = root.with_name(root.name + "-previous")
+            prepare = asyncio.create_task(asyncio.to_thread(
+                _prepare_mirror, raw, candidate, downloads, removals
+            ))
+            try:
+                removed = await asyncio.shield(prepare)
+            except asyncio.CancelledError:
+                await prepare
+                raise
+            with lifecycle.commit_guard(kb, epoch):
+                validate()
+                had_raw = raw.exists()
+                if had_raw:
+                    os.replace(raw, backup)
+                try:
+                    os.replace(candidate, raw)
+                except BaseException:
+                    if had_raw:
+                        os.replace(backup, raw)
+                    raise
+            try:
+                validate()
+                if downloads:
+                    options = ({"accepted_indexing_snapshot": accepted_indexing_snapshot}
+                               if accepted_indexing_snapshot is not None else {})
+                    await _index_files(kb_name, [str(raw / rel) for rel in downloads], base_dir, **options)
+                    validate()
+                if removed:
+                    from deeptutor.knowledge.add_documents import remove_raw_document
+
+                    for rel in removed:
+                        validate()
+                        remove_raw_document(kb, raw / rel)
+                updated = sum(getattr(e, "status", "") == "modified" for e in entries
+                              if _raw_rel_path(e.path, prefix) in downloads)
+                result = SyncResult(ok=True, files_added=len(downloads) - updated,
+                                    files_updated=updated, files_removed=len(removed))
+                if publish:
+                    publish(result)
+            except BaseException:
+                os.replace(raw, candidate)
+                if had_raw:
+                    os.replace(backup, raw)
+                raise
+            if had_raw:
+                await asyncio.to_thread(shutil.rmtree, backup)
+            return result
+
+
+async def _full_sync(client, kb_name, raw_dir, repo, branch, path_prefix, glob,
+                     latest_sha, base_dir, *, accepted_indexing_snapshot=None,
+                     validate=None, publish=None):
+    epoch = lifecycle.generation(raw_dir.parent)
+    check = validate or (lambda: lifecycle.assert_current(raw_dir.parent, epoch))
+    tree = await client.get_tree(repo, latest_sha, path_prefix=path_prefix, glob=glob)
+    check()
+    return await _stage_commit(
+        client, kb_name, raw_dir, repo, path_prefix, latest_sha,
+        _filter_markdown_entries(tree, path_prefix, glob), base_dir,
+        validate=check, publish=publish, accepted_indexing_snapshot=accepted_indexing_snapshot,
+    )
+
+
+async def _incremental_sync(client, kb_name, raw_dir, repo, branch, path_prefix, glob,
+                            old_sha, new_sha, base_dir, *, accepted_indexing_snapshot=None,
+                            validate=None, publish=None):
+    epoch = lifecycle.generation(raw_dir.parent)
+    check = validate or (lambda: lifecycle.assert_current(raw_dir.parent, epoch))
+    changes = await client.compare_commits(repo, old_sha, new_sha)
+    check()
+    return await _stage_commit(
+        client, kb_name, raw_dir, repo, path_prefix, new_sha,
+        _filter_markdown_changes(changes, path_prefix, glob), base_dir,
+        validate=check, publish=publish, accepted_indexing_snapshot=accepted_indexing_snapshot,
+    )
 
 
 async def _index_files(kb_name, file_paths, base_dir, *, accepted_indexing_snapshot=None):

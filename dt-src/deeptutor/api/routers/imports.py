@@ -86,6 +86,25 @@ async def import_chat_history(payload: ChatHistoryImportRequest) -> dict[str, An
             detail=f"Too many sessions in one request (max {_MAX_SESSIONS_PER_REQUEST})",
         )
 
+    # Preflight the entire batch before opening the store. A rejected later
+    # conversation must not leave a partially imported request behind.
+    for incoming in payload.sessions:
+        count = sum(bool(m.content.strip()) for m in incoming.messages)
+        if count > _MAX_MESSAGES_PER_SESSION:
+            raise HTTPException(
+                status_code=413,
+                detail={
+                    "code": "session_message_limit",
+                    "external_id": incoming.external_id,
+                    "actual": count,
+                    "limit": _MAX_MESSAGES_PER_SESSION,
+                    "message": (
+                        f"Session contains {count} non-empty messages (max "
+                        f"{_MAX_MESSAGES_PER_SESSION}). Split it into separate sessions."
+                    ),
+                },
+            )
+
     store = get_sqlite_session_store()
     imported = 0
     skipped = 0
@@ -101,8 +120,6 @@ async def import_chat_history(payload: ChatHistoryImportRequest) -> dict[str, An
                 {"external_id": incoming.external_id, "imported": False, "reason": "empty"}
             )
             continue
-        if len(messages) > _MAX_MESSAGES_PER_SESSION:
-            messages = messages[:_MAX_MESSAGES_PER_SESSION]
 
         session_id = make_imported_session_id(payload.source, incoming.external_id)
         import_meta: dict[str, Any] = {
