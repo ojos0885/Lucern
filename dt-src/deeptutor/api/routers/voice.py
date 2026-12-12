@@ -709,10 +709,12 @@ def get_local_voice_packs() -> LocalVoicePacksListResponse:
 
 
 @router.post("/local-packs/{pack_id}/install", response_model=LocalVoicePackItem)
-def install_local_voice_pack_endpoint(pack_id: str) -> LocalVoicePackItem:
+async def install_local_voice_pack_endpoint(pack_id: str) -> LocalVoicePackItem:
     """Start on-demand download + SHA-256 verification for a local offline voice pack."""
     try:
-        state = start_local_voice_pack_install(pack_id)
+        state = await start_local_voice_pack_install(pack_id)
+    except (OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="install_failed") from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return _to_pack_model(state)

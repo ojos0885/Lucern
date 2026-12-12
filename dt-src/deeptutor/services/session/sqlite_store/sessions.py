@@ -420,22 +420,15 @@ class SQLiteSessionsMixin:
             s.summary_up_to_msg_id,
             s.preferences_json,
             COUNT(CASE WHEN m.role != 'system' THEN 1 END) AS message_count,
-            COALESCE(
-                (SELECT t.status FROM turns t WHERE t.session_id = s.id
-                 ORDER BY t.updated_at DESC LIMIT 1),
-                'idle'
-            ) AS status,
+            COALESCE(latest.status, 'idle') AS status,
+            COALESCE(latest.id, '') AS latest_turn_id,
             COALESCE(
                 (SELECT t.id FROM turns t WHERE t.session_id = s.id
                     AND t.status IN ('queued', 'running', 'waiting_input')
                  ORDER BY t.updated_at DESC LIMIT 1),
                 ''
             ) AS active_turn_id,
-            COALESCE(
-                (SELECT t.capability FROM turns t WHERE t.session_id = s.id
-                 ORDER BY t.updated_at DESC LIMIT 1),
-                ''
-            ) AS capability,
+            COALESCE(latest.capability, '') AS capability,
             COALESCE(
                 (SELECT m2.content FROM messages m2
                  WHERE m2.session_id = s.id AND m2.role != 'system'
@@ -444,6 +437,12 @@ class SQLiteSessionsMixin:
                 ''
             ) AS last_message
         FROM sessions s
+        -- Keep terminal status and identity inseparable. active_turn_id
+        -- still names only unfinished work for clients that resume streams.
+        LEFT JOIN turns latest ON latest.id = (
+            SELECT t.id FROM turns t WHERE t.session_id = s.id
+            ORDER BY t.updated_at DESC, t.id DESC LIMIT 1
+        )
         LEFT JOIN messages m ON m.session_id = s.id
         {where}
         GROUP BY s.id

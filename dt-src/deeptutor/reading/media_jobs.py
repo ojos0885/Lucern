@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -32,8 +33,21 @@ from deeptutor.reading.models import ReadingError, ReadingUpgradeConflict
 from deeptutor.services.file_io import atomic_write_json
 from deeptutor.utils.subprocess_env import build_sanitized_env
 
-ACTIVE = {"queued", "downloading_audio", "downloading_model", "loading_model", "transcribing", "saving"}
+ACTIVE = {"receiving", "queued", "downloading_audio", "downloading_model", "loading_model", "transcribing", "saving"}
 _children: dict[int, subprocess.Popen] = {}
+_RECEIVING_TIMEOUT = 30 * 60
+
+
+def _digest(data: Any) -> str:
+    return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _chunk_ack(row, index):
+    return {
+        "job_id": row["id"], "material_id": row["material_id"], "chunk_index": index,
+        "received_chunks": row["received_chunks"], "total_chunks": row["total_chunks"],
+        "status": row["state"], "error": row.get("error"),
+    }
 
 
 def _shutdown():
@@ -159,9 +173,27 @@ class MediaJobService:
         except FileNotFoundError:
             return None
 
+    def chunks_dir(self, material, row):
+        nonce = row["run_nonce"]
+        if not re.fullmatch(r"[0-9a-f]{32}", nonce):
+            raise ReadingError("Invalid audio upload version")
+        return self.directory(material) / "audio_chunks" / nonce
+
+    def _receipt(self, material, upload_id):
+        return self.directory(material) / "receipts" / (_digest(upload_id) + ".json")
+
     def _write(self, material, row):
         row = {**row, "updated_at": time.time()}
         atomic_write_json(self.directory(material) / "job.json", row)
+        if row.get("mode") == "l3_pcm16" and row["state"] not in ACTIVE:
+            # Keep a small replay receipt, not the lecture. Never remove a sibling run.
+            if row.get("upload_id"):
+                keys = ("id", "material_id", "state", "error", "received_chunks",
+                        "total_chunks", "finalize_key")
+                atomic_write_json(self._receipt(material, row["upload_id"]),
+                                  {key: row.get(key) for key in keys})
+            if row.get("chunk_version") == 2:
+                shutil.rmtree(self.chunks_dir(material, row), ignore_errors=True)
         return row
 
     def source_url(self, material, manifest):
@@ -171,9 +203,20 @@ class MediaJobService:
 
     def _current(self, material):
         row = self._read(material)
+        if row and row["state"] not in ACTIVE and row.get("chunk_version") == 2:
+            # Retry after delayed handle release or interruption between commit and cleanup.
+            leftover = self.chunks_dir(material, row)
+            if leftover.is_dir():
+                shutil.rmtree(leftover, ignore_errors=True)
         if row and row["state"] in ACTIVE:
             parent_alive = _alive(row.get("parent_pid"), row.get("parent_created"))
             worker_alive = not row.get("pid") or _alive(row.get("pid"), row.get("created"))
+            if row.get("mode") == "l3_pcm16":
+                if row["state"] == "receiving":
+                    worker_alive = time.time() - row.get("updated_at", 0) < _RECEIVING_TIMEOUT
+                elif not row.get("pid"):
+                    code = next(iter(row.get("warnings") or []), "asr_worker_start_failed")
+                    return self._write(material, {**row, "state": "failed", "error": code})
             if not parent_alive or not worker_alive:
                 row = self._write(material, {**row, "state": "interrupted", "error": "video_interrupted"})
         return row
@@ -185,7 +228,7 @@ class MediaJobService:
                 raise ReadingError("A video or audio material is required")
             row = self._current(material)
             public = {k: v for k, v in (row or {}).items() if k not in {
-                "pid", "created", "parent_pid", "parent_created", "run_nonce", "input_signature",
+                "pid", "created", "parent_pid", "parent_created", "run_nonce", "input_signature", "finalize_key", "upload_id", "chunk_version",
             }}
             return {"job": public or None, "model_ready": model_ready(self.cache),
                     "dependencies_ready": dependencies_ready(), "download_bytes": MODEL_BYTES,
@@ -200,6 +243,8 @@ class MediaJobService:
                 raise ReadingError("A video or audio material is required")
             current = self._current(material)
             if current and current["state"] in ACTIVE:
+                if current["state"] == "receiving":
+                    raise ReadingUpgradeConflict("Finish or cancel the audio upload first.")
                 if current["language"] != language:
                     raise ReadingUpgradeConflict("Cancel the current transcription before changing its language")
                 return self.status(material)
@@ -240,10 +285,16 @@ class MediaJobService:
                 raise ReadingUpgradeConflict("A different transcription is now running")
             if row and row["state"] in ACTIVE:
                 (self.directory(material) / "cancel").touch()
-                self._write(material, {**row, "state": "cancelled"})
                 child = _children.get(row.get("pid"))
                 if child and child.poll() is None:
-                    child.terminate()
+                    try:
+                        child.terminate()
+                        # Windows may still hold the current .pcm open after terminate().
+                        child.wait(timeout=1)
+                    except (OSError, subprocess.TimeoutExpired):
+                        # The nonce and the marker also fence any late progress/save.
+                        pass
+                self._write(material, {**row, "state": "cancelled"})
             return self.status(material)
 
     def progress(self, material, nonce, stage, completed=0, total=None, unit="seconds", **extra):
@@ -295,6 +346,8 @@ class MediaJobService:
         total_chunks: int | None = None,
         finalize: bool = False,
         language: str = "auto",
+        upload_id: str | None = None,
+        estimated_total: bool = False,
     ) -> dict[str, Any]:
         """Persist a WebCodecs PCM16 chunk (L3) and trigger ``asr_onnx_worker`` on ``finalize=True``."""
         if int(chunk_index) < 0:
@@ -313,150 +366,115 @@ class MediaJobService:
         if not pcm16_bytes and not finalize:
             raise ReadingError("Empty audio chunk is not allowed before finalize")
 
+        if upload_id is not None and not re.fullmatch(r"[A-Za-z0-9_-]{1,96}", upload_id):
+            raise ReadingError("Invalid audio upload ID")
+        if total_chunks is None or not 0 <= chunk_index < total_chunks <= 1_000_000:
+            raise ReadingError("Invalid audio chunk index or total")
+        if chunk_start_ms < 0 or duration_ms < 0 or (estimated_total and finalize):
+            raise ReadingError("Invalid audio chunk parameters")
+        entry = {
+            "chunk_index": chunk_index, "sample_rate": sr, "channels": ch,
+            "chunk_start_ms": chunk_start_ms, "duration_ms": duration_ms,
+            "byte_length": len(pcm16_bytes), "sha256": hashlib.sha256(pcm16_bytes).hexdigest(),
+        }
+        final_key = _digest([entry, total_chunks, language])
         with self.store._locked(material):
             manifest = self.store.manifest(material)
             if manifest.render_mode not in {"video", "audio"}:
                 raise ReadingError("A video or audio material is required")
-
-            directory = self.directory(material)
-            chunks_dir = directory / "audio_chunks"
-            chunks_dir.mkdir(parents=True, exist_ok=True)
-            (directory / "cancel").unlink(missing_ok=True)
-
-            if pcm16_bytes:
-                chunk_path = chunks_dir / f"chunk_{int(chunk_index):06d}.pcm"
-                tmp_chunk = chunks_dir / f".chunk_{int(chunk_index):06d}.{uuid4().hex[:8]}.tmp"
-                try:
-                    tmp_chunk.write_bytes(pcm16_bytes)
-                    os.replace(tmp_chunk, chunk_path)
-                finally:
-                    tmp_chunk.unlink(missing_ok=True)
-
-            meta_path = chunks_dir / "chunks_meta.json"
-            try:
-                meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
-            except (OSError, ValueError):
-                meta = {}
-            if not isinstance(meta, dict):
-                meta = {}
-            chunks_map = meta.get("chunks")
-            if not isinstance(chunks_map, dict):
-                chunks_map = {}
-
-            if pcm16_bytes:
-                chunks_map[str(int(chunk_index))] = {
-                    "chunk_index": int(chunk_index),
-                    "sample_rate": sr,
-                    "channels": ch,
-                    "chunk_start_ms": max(0, int(chunk_start_ms)),
-                    "duration_ms": max(0, int(duration_ms)),
-                    "byte_length": len(pcm16_bytes),
-                }
-            if total_chunks is not None:
-                meta["total_chunks"] = max(1, int(total_chunks))
-            meta["chunks"] = chunks_map
-            atomic_write_json(meta_path, meta)
-
-            received_chunks = len(list(chunks_dir.glob("chunk_*.pcm")))
-            resolved_total = int(
-                total_chunks if total_chunks is not None else (meta.get("total_chunks") or received_chunks)
-            )
-            if finalize and received_chunks == 0:
-                raise ReadingError("No audio chunks were uploaded before finalize")
-
             current = self._current(material)
-            reuse_receiving = bool(
-                current and current.get("state") == "receiving" and current.get("mode") == "l3_pcm16"
-            )
-            job_id = str(current["id"]) if reuse_receiving and current else uuid4().hex
-            run_nonce = str(current["run_nonce"]) if reuse_receiving and current else uuid4().hex
-            process = psutil.Process()
-
-            if not finalize:
+            same = bool(current and current.get("mode") == "l3_pcm16"
+                        and current.get("upload_id") == upload_id)
+            if same and finalize and current.get("finalize_key") == final_key:
+                return _chunk_ack(current, chunk_index)
+            if upload_id:
+                try:
+                    receipt = json.loads(self._receipt(material, upload_id).read_bytes())
+                except FileNotFoundError:
+                    receipt = None
+                if receipt:
+                    if finalize and receipt.get("finalize_key") == final_key:
+                        return _chunk_ack(receipt, chunk_index)
+                    raise ReadingUpgradeConflict("Audio upload is closed. Start a new upload.")
+            if current and current["state"] in ACTIVE:
+                if not same or current["state"] != "receiving" or current.get("chunk_version") != 2:
+                    raise ReadingUpgradeConflict("Cancel the current upload or transcription first.")
+                row = current
+                if (row["base_revision"], row["language"], row["sample_rate"], row["channels"]) != (
+                    manifest.revision, language, sr, ch
+                ):
+                    raise ReadingUpgradeConflict("Audio upload parameters changed.")
+                if not row["estimated_total"] and (estimated_total or row["total_chunks"] != total_chunks):
+                    raise ReadingError("Audio chunk total changed")
+            else:
+                if not pcm16_bytes:
+                    raise ReadingError("No audio chunks were uploaded before finalize")
                 row = {
-                    "id": job_id,
-                    "run_nonce": run_nonce,
-                    "material_id": material,
+                    "id": uuid4().hex, "run_nonce": uuid4().hex, "material_id": material,
+                    "upload_id": upload_id, "chunk_version": 2, "state": "receiving",
+                    "mode": "l3_pcm16", "base_revision": manifest.revision,
                     "source_url": self.source_url(material, manifest),
-                    "state": "receiving",
-                    "mode": "l3_pcm16",
-                    "language": language,
-                    "base_revision": manifest.revision,
-                    "parent_pid": os.getpid(),
-                    "parent_created": process.create_time(),
-                    "pid": None,
-                    "created": None,
-                    "received_chunks": received_chunks,
-                    "total_chunks": resolved_total,
-                    "completed": received_chunks,
-                    "total": resolved_total,
-                    "unit": "chunks",
-                    "error": None,
-                    "created_at": float((current or {}).get("created_at") or time.time()),
-                    "warnings": [],
+                    "language": language, "sample_rate": sr, "channels": ch,
+                    "parent_pid": os.getpid(), "parent_created": psutil.Process().create_time(),
+                    "pid": None, "created": None, "error": None, "warnings": [],
+                    "created_at": time.time(),
                 }
-                self._write(material, row)
-                return {
-                    "job_id": job_id,
-                    "material_id": material,
-                    "chunk_index": int(chunk_index),
-                    "received_chunks": received_chunks,
-                    "total_chunks": resolved_total,
-                    "status": "receiving",
-                }
-
-            row = {
-                "id": job_id,
-                "run_nonce": run_nonce,
-                "material_id": material,
-                "source_url": self.source_url(material, manifest),
-                "state": "queued",
-                "mode": "l3_pcm16",
-                "language": language,
-                "base_revision": manifest.revision,
-                "input_signature": hashlib.sha256(
-                    json.dumps([manifest.source_hash, "l3_pcm16", received_chunks, language]).encode()
-                ).hexdigest(),
+                (self.directory(material) / "cancel").unlink(missing_ok=True)
+            chunks = self.chunks_dir(material, row)
+            chunks.mkdir(parents=True, exist_ok=True)
+            meta_path = chunks / "chunks_meta.json"
+            try:
+                parts = json.loads(meta_path.read_bytes())["chunks"]
+            except FileNotFoundError:
+                parts = {}
+            key = str(chunk_index)
+            if pcm16_bytes:
+                if key in parts and parts[key] != entry:
+                    raise ReadingUpgradeConflict("Conflicting replay of an audio chunk.")
+                dest = chunks / f"chunk_{chunk_index:06d}.pcm"
+                tmp = dest.with_suffix(".tmp")
+                try:
+                    tmp.write_bytes(pcm16_bytes)
+                    os.replace(tmp, dest)
+                finally:
+                    tmp.unlink(missing_ok=True)
+                parts[key] = entry
+            count = len(parts)
+            if not count:
+                raise ReadingError("No audio chunks were uploaded before finalize")
+            atomic_write_json(meta_path, {"total_chunks": total_chunks, "chunks": parts})
+            row = self._write(material, {
+                **row, "total_chunks": total_chunks, "estimated_total": estimated_total,
+                "received_chunks": count, "completed": count, "total": total_chunks, "unit": "chunks",
+            })
+            if not finalize:
+                return _chunk_ack(row, chunk_index)
+            if (count != total_chunks or any(str(i) not in parts for i in range(total_chunks))
+                    or sum(1 for _ in chunks.glob("chunk_*.pcm")) != total_chunks):
+                raise ReadingError("Incomplete audio upload. Send every missing chunk before finalize.")
+            for i in range(total_chunks):
+                path = chunks / f"chunk_{i:06d}.pcm"
+                if not path.is_file() or path.stat().st_size != parts[str(i)]["byte_length"]:
+                    raise ReadingError("Incomplete audio chunk on disk")
+            row = self._write(material, {
+                **row, "state": "queued", "finalize_key": final_key,
+                "input_signature": _digest([manifest.source_hash, parts, language]),
                 "model_revision": "sensevoice-small-int8-onnx",
-                "parent_pid": os.getpid(),
-                "parent_created": process.create_time(),
-                "pid": None,
-                "created": None,
-                "received_chunks": received_chunks,
-                "total_chunks": resolved_total,
-                "completed": 0,
-                "total": None,
-                "unit": "seconds",
-                "error": None,
-                "created_at": float((current or {}).get("created_at") or time.time()),
-                "warnings": [],
-            }
-            self._write(material, row)
-            final_status = "queued"
+                "completed": 0, "total": None, "unit": "seconds",
+            })
             try:
                 child = _spawn_asr_worker(self.store.root, material, row)
-                if child is not None:
-                    self._write(
-                        material,
-                        {
-                            **row,
-                            "pid": child.pid,
-                            "created": psutil.Process(child.pid).create_time(),
-                        },
-                    )
+                if child is None:
+                    code = ("onnxruntime_not_installed" if importlib.util.find_spec("onnxruntime") is None
+                            else "asr_pack_not_installed")
+                    row = self._write(material, {**row, "state": "failed", "error": code})
                 else:
-                    self._write(material, {**row, "warnings": ["asr_pack_not_installed"]})
+                    row = self._write(material, {
+                        **row, "pid": child.pid, "created": psutil.Process(child.pid).create_time(),
+                    })
             except Exception:
-                final_status = "failed"
-                self._write(material, {**row, "state": "failed", "error": "asr_worker_start_failed"})
-            return {
-                "job_id": job_id,
-                "material_id": material,
-                "chunk_index": int(chunk_index),
-                "received_chunks": received_chunks,
-                "total_chunks": resolved_total,
-                "status": final_status,
-            }
+                row = self._write(material, {**row, "state": "failed", "error": "asr_worker_start_failed"})
+            return _chunk_ack(row, chunk_index)
 
     def apply(self, material, cues, base_revision, engine, *, language=None):
         from deeptutor.reading.catalog_models import IngestionStatus

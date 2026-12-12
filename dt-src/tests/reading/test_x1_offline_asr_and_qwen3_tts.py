@@ -601,41 +601,26 @@ async def test_l3_append_audio_chunk_and_checkpoint_resume_and_mutex(
         finalize=True,
         language="zh",
     )
-    assert r1["status"] == "queued"
+    assert r1["status"] == "failed"
+    assert r1["error"] in {"asr_pack_not_installed", "onnxruntime_not_installed"}
+    assert service.status(mid)["job"]["state"] == "failed"
     assert r1["received_chunks"] == 2
     assert r1["job_id"] == r0["job_id"]
     assert len(spawned_rows) == 1
 
-    # Seed partial checkpoint with window 0 already completed + 1 torn trailing line
-    chunks_dir = service.directory(mid) / "audio_chunks"
-    ckpt_path = service.directory(mid) / asr_onnx_worker.CHECKPOINT_FILENAME
-    ckpt_path.write_text(
-        json.dumps(
-            {
-                "window_index": 0,
-                "start_sec": 0.0,
-                "end_sec": 2.0,
-                "tier": "L3_webcodecs_pcm16",
-                "cues": [
-                    {
-                        "start": 0.0,
-                        "end": 1.8,
-                        "text": "马尔可夫性质",
-                        "raw_text": "马尔科夫性质",
-                        "normalized_text": "马尔可夫性质",
-                        "formula_drafts": [],
-                        "corrections": [],
-                        "language": "zh",
-                    }
-                ],
-                "language": "zh",
-                "completed_at": 1.0,
-            },
-            ensure_ascii=False,
-        )
-        + "\n{torn_trailing_json",
-        encoding="utf-8",
+    assert not list((service.directory(mid) / "audio_chunks").glob("*/*.pcm"))
+    # A new upload can retry after installation. Use a living PID without spawning a model.
+    monkeypatch.setattr(
+        media_jobs, "_spawn_asr_worker", lambda *_: SimpleNamespace(pid=media_jobs.os.getpid())
     )
+    for index, data in enumerate([pcm_chunk_0, pcm_chunk_1]):
+        service.append_audio_chunk(
+            mid, chunk_index=index, pcm16_bytes=data, total_chunks=2,
+            chunk_start_ms=index * 2000, duration_ms=2000, language="zh",
+            upload_id="retry", finalize=index == 1,
+        )
+    chunks_dir = service.chunks_dir(mid, service._read(mid))
+    ckpt_path = service.directory(mid) / asr_onnx_worker.CHECKPOINT_FILENAME
 
     transcribed_windows: list[int] = []
 
@@ -656,6 +641,13 @@ async def test_l3_append_audio_chunk_and_checkpoint_resume_and_mutex(
     await mutex.acquire("local_qwen3_tts", 1800, lambda: evicted.append("qwen3"))
 
     monkeypatch.setattr(asr_onnx_worker, "WINDOW_SECONDS", 2)
+    await asr_onnx_worker.transcribe_audio_streaming(
+        chunks_dir=chunks_dir, checkpoint_path=ckpt_path, mode="l3",
+        language="zh", backend=MockAsrBackend(),
+    )
+    first = ckpt_path.read_text(encoding="utf-8").splitlines()[0]
+    ckpt_path.write_text(first + "\n{torn_trailing_json", encoding="utf-8")
+    transcribed_windows.clear()
     res = await asr_onnx_worker.transcribe_audio_streaming(
         chunks_dir=chunks_dir,
         checkpoint_path=ckpt_path,

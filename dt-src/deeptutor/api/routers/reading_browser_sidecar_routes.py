@@ -1115,19 +1115,17 @@ async def append_material_transcript_cues(
     from deeptutor.reading.fts_index import ReadingFtsIndex
     from deeptutor.services.rag.doc_fts import FTS_DB_FILENAME
     from deeptutor.video_learning.workbench.transcript_store import (
-        TRANSCRIPTS_DB_FILENAME,
-        append_transcript_cues,
+        append_material_cues,
     )
 
     reading_mod = _reading()
     try:
         reading_mod.assert_learning_material(material_id)
         store = reading_mod._store()
-        db_path = store.root / TRANSCRIPTS_DB_FILENAME
         fts = ReadingFtsIndex(store.root / FTS_DB_FILENAME)
         return await asyncio.to_thread(
-            append_transcript_cues,
-            db_path,
+            append_material_cues,
+            store,
             material_id,
             [c.model_dump() for c in payload.cues],
             stitch=payload.stitch,
@@ -1190,8 +1188,8 @@ async def transcribe_browser_sidecar_wav(
         transcribe_wav_bytes,
     )
     from deeptutor.video_learning.workbench.transcript_store import (
-        TRANSCRIPTS_DB_FILENAME,
-        append_transcript_cues,
+        append_material_cues,
+        transcript_parent,
     )
 
     reading_mod = _reading()
@@ -1205,6 +1203,11 @@ async def transcribe_browser_sidecar_wav(
             raise HTTPException(status_code=413, detail="Audio chunk exceeds 12 MB ceiling.")
         service = reading_mod._ingestion()
         reading_store = getattr(service, "reading_store", None) or getattr(service, "store", None)
+        parent = None
+        if material_id:
+            if reading_store is None:
+                raise HTTPException(status_code=404, detail="Transcript material not found.")
+            parent = await asyncio.to_thread(transcript_parent, reading_store, material_id)
         initial_prompt = (
             await asyncio.to_thread(
                 build_workspace_hotword_prompt,
@@ -1224,12 +1227,16 @@ async def transcribe_browser_sidecar_wav(
             initial_prompt=initial_prompt,
         )
         if material_id and result.get("ok") and result.get("segments") and reading_store is not None:
-            db_path = reading_store.root / TRANSCRIPTS_DB_FILENAME
+            import hashlib
+
+            digest = await asyncio.to_thread(hashlib.sha256, raw)
             await asyncio.to_thread(
-                append_transcript_cues,
-                db_path,
+                append_material_cues,
+                reading_store,
                 material_id,
                 result["segments"],
+                parent=parent,
+                chunk_key=f"wav:{round(start_seconds * 1000)}:{digest.hexdigest()}",
                 stitch=True,
             )
         return result
