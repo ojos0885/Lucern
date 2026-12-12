@@ -573,54 +573,16 @@ def _read_core_memory_card_text_readonly(
 ) -> str:
     """Read <=120-char CoreMemoryCard strictly read-only without creating any DB or directory."""
     try:
-        from contextlib import contextmanager
-
-        from deeptutor.multi_user.learning_access import assigned_reading_material_ids
-        from deeptutor.services.cognition.identity import scope_keys
-        from deeptutor.services.cognition.memory_prompt import compile_core_memory_card
         from deeptutor.services.memory.paths import memory_path_service
 
-        db_path = (
-            Path(memory_db_path)
-            if memory_db_path is not None
-            else Path(memory_path_service().get_chat_history_db())
-        )
-        if not db_path.is_file():
+        # No session DB means no profile. Avoid initializing a session store
+        # or evaluating the same module and material grants twice per turn.
+        if memory_db_path is None and not memory_path_service().get_chat_history_db().is_file():
             return ""
+        from deeptutor.services.cognition.memory_prompt import compile_core_memory_card
 
-        with closing(_connect_readonly(db_path)) as conn:
-            has_kc_tbl = conn.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='learner_kc_state'"
-            ).fetchone()
-            if has_kc_tbl is None:
-                return ""
-
-        user, workspace = scope_keys(None, None)
-        allowed = assigned_reading_material_ids()
-        allowed_set = frozenset(allowed) if allowed is not None else None
-
-        @dataclass(frozen=True)
-        class _ReadonlyMemoryScope:
-            user: str
-            workspace: str
-            database: Path
-            allowed_materials: frozenset[str] | None
-
-            @contextmanager
-            def connect(self):
-                with closing(_connect_readonly(self.database)) as ro_conn:
-                    yield ro_conn
-
-        ro_scope = _ReadonlyMemoryScope(
-            user=user,
-            workspace=workspace,
-            database=db_path,
-            allowed_materials=allowed_set,
-        )
         card = compile_core_memory_card(
-            scope=ro_scope,  # type: ignore[arg-type]
-            max_chars=120,
-            language=language,
+            max_chars=120, language=language, read_only=True, expected_database=memory_db_path,
         )
         if card.weak_spots or card.recent_breakthrough or card.pace_preference:
             return card.rendered_text

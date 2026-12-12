@@ -45,6 +45,7 @@ def _rows(cursor):
 
 
 def retention_and_mastery(row, now, weights=None):
+    """One pure live score for persisted snapshots, profile cards and topic routing."""
     from deeptutor.learning.scheduler import (
         DEFAULT_FSRS_WEIGHTS,
         fsrs_decay_for_weights,
@@ -115,26 +116,27 @@ def project(
     last_review = 0.0
     last_card_evidence = {}
     previous_edge = ""
+    pending_observation = False
+    last_error = None
+    seen_observations = set()
 
     def note_transition(event):
         nonlocal previous_edge
-        if on_transition is None or event["grading_tier"] not in {
-            "sympy",
-            "deterministic",
-            "rubric_verified",
-        }:
+        if on_transition is None:
             return
-        if state["pending_confirmation"]:
-            tier = "provisional"
-        elif state["fsrs_consecutive_lapses"] >= 2:
+        if state["fsrs_consecutive_lapses"] >= 2:
             tier = "misconception"
+        elif state["pending_confirmation"] or pending_observation:
+            tier = "provisional"
+        elif state["fsrs_consecutive_lapses"] or state["closed_book_pending"]:
+            tier = "fragile"
         elif unlocked and visuals.issuperset(required_visuals):
             tier = "mastered"
         elif state["verified_attempts"]:
             tier = "fragile"
         else:
             return
-        if previous_edge != tier:
+        if previous_edge != tier or event["event_kind"] == "micro_check":
             previous_edge = tier
             on_transition(event, tier)
 
@@ -160,34 +162,57 @@ def project(
             and independent
         ):
             visuals.add(event["visual_task_verified"])
-        if kind == "qualitative_rubric" and positive and independent:
+        if (kind == "qualitative_rubric" and positive and independent
+                and event["evidence_weight"] and event["grading_tier"] != "self_report"):
             state.update(
                 qualitative_status="provisional", pending_confirmation=1, fsrs_due_at=stamp + 86400
             )
             note_transition(event)
             continue
         if kind == "qualitative_rubric":
-            if not positive and state["qualitative_status"] == "provisional":
+            if confirmed and correct == 0 and state["qualitative_status"] == "provisional":
                 state["qualitative_status"] = "revoked"
                 state["pending_confirmation"] = 0
-            note_transition(event)
+                note_transition(event)
             continue
         if not confirmed or correct is None:
+            continue
+        if not event["evidence_weight"]:
             continue
         if not independent:
             if positive:
                 state["closed_book_pending"] = 1
+                if kind == "micro_check":
+                    pending_observation = True
+                    state["fsrs_due_at"] = stamp + 86400
+                note_transition(event)
             continue
-        if not event["evidence_weight"]:
+        # A tie is not evidence *after* an error. A low score cannot override
+        # a lapse merely because the source also supplied a positive flag.
+        if positive and (
+            (last_error is not None and stamp <= last_error)
+            or (event["score"] is not None and event["score"] < 0.75)
+        ):
             continue
+        if kind in {"micro_check", "transfer_challenge", "step_diagnosis"} and event.get("source_ref_id"):
+            source = (kind, event["material_id"], event["source_ref_id"])
+            if source in seen_observations:
+                continue
+            seen_observations.add(source)
         if kind == "fsrs_review" and event["entry_id"] is not None:
             previous = last_card_evidence.get(event["entry_id"])
             if previous is not None and stamp - previous < 60:
                 continue
             last_card_evidence[event["entry_id"]] = stamp
+        pending_observation = kind == "micro_check" and (
+            not state["verified_attempts"] or (not positive and not state["fsrs_consecutive_lapses"])
+        )
         state["verified_attempts"] += 1
         state["last_verified_at"] = stamp
         if not positive:
+            last_error = stamp
+            state["closed_book_passed_at"] = None
+            state["transfer_verified"] = 0
             if not state["first_lapse_event_id"]:
                 state["first_lapse_event_id"] = event["event_id"]
                 state["first_lapse_at"] = stamp
@@ -201,6 +226,8 @@ def project(
                 state.update(
                     closed_book_pending=0, pending_confirmation=0, closed_book_passed_at=stamp
                 )
+                if last_error is not None:
+                    unlocked = True
                 if state["qualitative_status"] == "provisional":
                     state["qualitative_status"] = "confirmed"
                     unlocked = True
@@ -247,7 +274,9 @@ def project(
         state["acquisition_score"] = (
             sum(v * w for v, w in attempts) / denominator if denominator else 0.0
         )
-        if len(attempts) == 5 and state["acquisition_score"] >= 0.9:
+        if pending_observation:
+            state["fsrs_due_at"] = stamp + 86400
+        if positive and len(attempts) == 5 and state["acquisition_score"] >= 0.9:
             unlocked = True
         if state["fsrs_consecutive_lapses"] >= 2:
             unlocked = False
@@ -260,9 +289,16 @@ def project(
     elif state["pending_confirmation"]:
         tier = "provisional_mastered"
     elif unlocked and set(required_visuals).issubset(visuals):
-        tier = "mastered_fresh"
+        # Preserve one-lapse hysteresis without advertising a fresh success.
+        tier = (
+            "mastered_decaying"
+            if state["fsrs_consecutive_lapses"] or state["closed_book_pending"]
+            else "mastered_fresh"
+        )
     else:
         tier = "learning" if state["total_attempts"] else "unseen"
+    if pending_observation:
+        state["pending_confirmation"] = 1
     state["epistemic_tier"] = tier
     return state
 
@@ -446,27 +482,9 @@ def _weights(conn):
         return DEFAULT_FSRS_WEIGHTS
     if best_weights is not None:
         return best_weights
-    if best_ts > 0.0:
-        # Newest profile ran a fit with active=0 (no holdout improvement) -> use defaults.
-        return DEFAULT_FSRS_WEIGHTS
-
-    try:
-        from deeptutor.services.practice.fsrs_optimizer_local import get_cached_personalized_weights
-
-        cached = get_cached_personalized_weights(candidate)
-        if cached:
-            return normalize_fsrs_weights(cached)
-        if db_file:
-            from deeptutor.services.path_service import get_path_service
-
-            chat_db = get_path_service().get_chat_history_db()
-            if chat_db:
-                cached_chat = get_cached_personalized_weights(Path(chat_db))
-                if cached_chat:
-                    return normalize_fsrs_weights(cached_chat)
-    except Exception:
-        pass
-
+    # Every active database has already been checked in this snapshot.
+    # A second lookup via the cache would re-enumerate the same workspaces
+    # and could resurrect weights just cleared by a reset.
     return DEFAULT_FSRS_WEIGHTS
 
 
@@ -649,9 +667,13 @@ def list_kc_snapshot(
     limit=20,
     include_paper_digests: bool = False,
     strict_material_scope: bool = False,
+    for_prompt: bool = False,
 ):
     user, workspace = scope_keys(user_id, workspace_id)
-    ensure_cognition_schema(conn)
+    # Read-only profile callers already hold a scoped connection. Replay the
+    # visible log even without an ACL so tombstones beat a stale cached row.
+    if not for_prompt:
+        ensure_cognition_schema(conn)
     weights = _weights(conn)
     now = time.time() if now is None else now
     result = []
@@ -669,8 +691,10 @@ def list_kc_snapshot(
     for row in _rows(
         conn.execute(
             """SELECT s.*,k.display_name,k.initial_prior FROM learner_kc_state s JOIN cognitive_kcs k ON s.kc_id=k.kc_id
-            WHERE s.user_id=? AND s.workspace_id=? AND k.status='active' AND k.deleted_at IS NULL ORDER BY s.last_evidence_at DESC,s.kc_id""",
-            (user, workspace),
+            WHERE s.user_id=? AND s.workspace_id=? AND k.status='active' AND k.deleted_at IS NULL
+            AND k.workspace_id=s.workspace_id AND (NOT ? OR k.user_id=s.user_id)
+            ORDER BY s.last_evidence_at DESC,s.kc_id""",
+            (user, workspace, for_prompt),
         )
     ):
         if not include_paper_digests and row["kc_id"] in excluded_paper_kcs:
@@ -684,7 +708,7 @@ def list_kc_snapshot(
                     "SELECT material_title, section_title FROM notebook_entries WHERE knowledge_point_id=? AND (material_title != '' OR section_title != '') LIMIT 1",
                     (row["kc_id"],),
                 ).fetchone()
-                if {"knowledge_point_id", "material_title", "section_title"}.issubset(nb_cols)
+                if not for_prompt and {"knowledge_point_id", "material_title", "section_title"}.issubset(nb_cols)
                 else None
             )
             row["display_name"] = humanize_machine_kc_label(
@@ -692,11 +716,12 @@ def list_kc_snapshot(
                 material_title=str(m_row[0] or "") if m_row else "",
                 section_title=str(m_row[1] or "") if m_row else "",
             )
-        if allowed_material_ids is not None:
+        if for_prompt or allowed_material_ids is not None:
             visible = [
                 e
                 for e in _events(conn, user, workspace, row["kc_id"])
-                if (e["material_id"] in allowed_material_ids)
+                if allowed_material_ids is None
+                or (e["material_id"] and e["material_id"] in allowed_material_ids)
                 or (not strict_material_scope and not e["material_id"])
             ]
             if not visible:
@@ -709,9 +734,13 @@ def list_kc_snapshot(
                     required_visuals=required_visual_tasks(conn, user, workspace, row["kc_id"]),
                 )
             )
-        row["card_count"], row["due_count"] = card_counts(
-            conn, row["kc_id"], now, allowed_material_ids
-        )
+        if for_prompt:
+            if not row["verified_attempts"] and not row["pending_confirmation"] and not row["closed_book_pending"]:
+                continue
+        else:
+            row["card_count"], row["due_count"] = card_counts(
+                conn, row["kc_id"], now, allowed_material_ids
+            )
         row["material_id"] = row["primary_material_id"]
         row["retrievability"], row["m_live"] = retention_and_mastery(row, now, weights)
         if row["epistemic_tier"] == "mastered_fresh" and row["m_live"] < 0.75:

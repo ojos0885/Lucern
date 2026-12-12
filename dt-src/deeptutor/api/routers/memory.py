@@ -1007,6 +1007,8 @@ async def post_temporal_cognition(payload: TemporalCognitiveRecordRequest):
     import asyncio
     from deeptutor.services.memory.temporal_cognition import record_cognitive_state
 
+    if payload.valid_from is not None and not payload.valid_from.strip():
+        raise HTTPException(status_code=400, detail="Invalid temporal evidence timestamp")
     try:
         return await asyncio.to_thread(
             record_cognitive_state,

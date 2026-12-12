@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from deeptutor.services.storage.sqlite_conn import connect_sqlite
 
-from .store import retention_and_mastery
+from .store import _weights, retention_and_mastery
 
 CognitiveBand = Literal["foundational", "undergrad_exam", "research_pro"]
 TopicMasteryLevel = Literal["novice", "intermediate", "proficient"]
@@ -345,6 +345,10 @@ def _query_kc_state(
                     for r in rows
                     if r.get("_bucket") in {"material", "atlas_target", "atlas_prereq"}
                 ]
+            if rows:
+                weights = _weights(conn)
+                for row in rows:
+                    row["_weights"] = weights
             return rows, has_other_proficient
     except sqlite3.OperationalError:
         return [], False
@@ -479,7 +483,7 @@ def estimate_topic_mastery(
         den = 0.0
         for row in target_rows:
             att = max(1, int(row.get("verified_attempts") or 0))
-            _, m_live = retention_and_mastery(row, now_ts)
+            _, m_live = retention_and_mastery(row, now_ts, row.get("_weights"))
             num += att * m_live
             den += att
         s_kc = num / den if den > 0 else m0
@@ -498,7 +502,7 @@ def estimate_topic_mastery(
             or int(r.get("fsrs_consecutive_lapses") or 0) >= 2
             or (
                 int(r.get("verified_attempts") or 0) > 0
-                and retention_and_mastery(r, now_ts)[1] < 0.40
+                and retention_and_mastery(r, now_ts, r.get("_weights"))[1] < 0.40
             )
             or float(r.get("bkt_p_known") or 0.5) < 0.40
             for r in atlas_prereq_rows

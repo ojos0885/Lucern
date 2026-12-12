@@ -318,6 +318,17 @@ def restore_dismissed_blindspot_tag(db_path: Path, tag: str) -> bool:
         return cur.rowcount > 0
 
 
+def record_verified_practice_observation(db_path, **observation):
+    """One scoped evidence event drives both KC state and temporal memory."""
+    from deeptutor.services.memory.recording import is_memory_recording_paused
+
+    if is_memory_recording_paused():
+        return []
+    from deeptutor.services.cognition.objectives import record_practice_observation
+
+    return record_practice_observation(db_path, **observation)
+
+
 def record_practice_cognitive_transition(
     *,
     concept_label: str,
@@ -327,11 +338,15 @@ def record_practice_cognitive_transition(
     evidence_ref: str = "",
     concept_key: str | None = None,
 ) -> dict[str, Any] | None:
-    """Write a bi-temporal cognitive edge into Graphiti-inspired temporal_cognition."""
+    """Legacy narrative observations have no independent verification."""
     from deeptutor.services.memory.recording import is_memory_recording_paused
 
     if is_memory_recording_paused():
         return None
+    if evidence_ref.startswith(("micro_check:", "transfer:", "step_diag:")):
+        # The event writer already projects these sources. A second free-text
+        # edge could neither be revoked with the event nor prove its material.
+        return {"skipped": True, "source": "cognitive_evidence_log", "evidence_ref": evidence_ref}
     label = " ".join(str(concept_label or "").split()).strip()
     if not label:
         return None
@@ -340,7 +355,7 @@ def record_practice_cognitive_transition(
 
         return record_cognitive_state(
             concept_label=label[:120],
-            epistemic_state=epistemic_state,
+            epistemic_state="fragile" if epistemic_state == "fragile" else "provisional",
             summary=summary,
             surface=surface,
             concept_key=concept_key,

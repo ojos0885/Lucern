@@ -23,9 +23,11 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import logging
+import math
 from pathlib import Path
 import re
 import threading
+import unicodedata
 from typing import TYPE_CHECKING, Any, Literal
 
 from deeptutor.services.cognition.memory_claims import MemoryScope
@@ -60,6 +62,11 @@ class TemporalCognitiveEdge:
     superseded_by: str | None = None
     supersedes: str | None = None
     source_event_id: str | None = None
+    recorded_at: str | None = None
+    review_due_at: str | None = None
+    needs_verification: bool = False
+    legacy_alias: str | None = None
+    kc_id: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -84,11 +91,12 @@ class TemporalCognitiveEdge:
             invalid_at=str(raw["invalid_at"]) if raw.get("invalid_at") else None,
             superseded_by=str(raw["superseded_by"]) if raw.get("superseded_by") else None,
             supersedes=str(raw["supersedes"]) if raw.get("supersedes") else None,
+            recorded_at=raw.get("recorded_at"),
         )
 
 
 def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def _parse_iso_dt(value: str | None) -> datetime | None:
@@ -102,7 +110,7 @@ def _parse_iso_dt(value: str | None) -> datetime | None:
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
         return dt.astimezone(timezone.utc)
-    except ValueError:
+    except (OverflowError, ValueError):
         return None
 
 
@@ -114,26 +122,29 @@ def _max_iso(a: str, b: str) -> str:
     return a if a >= b else b
 
 
-def _iso_is_strictly_after(candidate: str, reference: str) -> bool:
-    dt_c = _parse_iso_dt(candidate)
-    dt_r = _parse_iso_dt(reference)
-    if dt_c is not None and dt_r is not None:
-        return dt_c > dt_r
-    return candidate > reference
+def _ts_to_iso(ts: float) -> str:
+    try:
+        return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat().replace("+00:00", "Z")
+    except (OSError, OverflowError, ValueError) as exc:
+        raise ValueError("Invalid temporal evidence timestamp") from exc
 
 
-def _ts_to_iso(ts: float | None) -> str:
-    if ts is None or ts <= 0:
-        return _utc_now_iso()
-    return (
-        datetime.fromtimestamp(float(ts), tz=timezone.utc)
-        .replace(microsecond=0)
-        .isoformat()
-        .replace("+00:00", "Z")
-    )
+def normalize_concept_key(concept_label: str, explicit_key: str | None = None, *, scope=None) -> str:
+    scope = scope or MemoryScope.current()
+    raw = unicodedata.normalize("NFC", (explicit_key or "").strip())
+    if not raw:
+        raw = " ".join(unicodedata.normalize("NFC", concept_label).split()).casefold()
+
+    def signed(value):
+        seed = json.dumps([scope.user, scope.workspace, value], ensure_ascii=False).encode()
+        return value + "#" + hashlib.sha256(seed).hexdigest()[:32]
+
+    # The API accepts a previously returned key as well as the original key.
+    prefix, sep, _ = raw.rpartition("#")
+    return raw if sep and signed(prefix) == raw else signed(raw)
 
 
-def normalize_concept_key(concept_label: str, explicit_key: str | None = None) -> str:
+def _legacy_concept_key(concept_label: str, explicit_key: str | None = None) -> str:
     candidate = (explicit_key or "").strip().lower()
     if candidate:
         slug = re.sub(r"[^a-z0-9_:\-]+", "_", candidate).strip("_")
@@ -147,11 +158,9 @@ def normalize_concept_key(concept_label: str, explicit_key: str | None = None) -
     return f"concept_{digest}"
 
 
-def _mint_edge_id(concept_key: str, state: str, valid_from: str, salt: int = 0) -> str:
-    from deeptutor.services.cognition.identity import scope_keys
-
-    seed = f"{scope_keys(None, None)}|{concept_key}|{state}|{valid_from}|{salt}".encode("utf-8")
-    return f"tc_{hashlib.sha1(seed, usedforsecurity=False).hexdigest()[:12]}"
+def _mint_edge_id(concept_key: str, *identity: Any) -> str:
+    seed = json.dumps([concept_key, *identity], ensure_ascii=False).encode()
+    return "tc_" + hashlib.sha256(seed).hexdigest()[:32]
 
 
 def temporal_file() -> Path:
@@ -181,7 +190,7 @@ def _repair_corrupted_edges(
     seen_ids: set[str] = set()
 
     for c_key in concept_order:
-        raw_chain = grouped[c_key]
+        raw_chain = sorted(grouped[c_key], key=lambda e: (_edge_stamp(e.valid_from), e.edge_id))
         # 1. Deduplicate identical (state, valid_from, evidence_ref) oscillation entries
         deduped: list[TemporalCognitiveEdge] = []
         seen_signatures: dict[tuple[str, str, str], int] = {}
@@ -191,13 +200,6 @@ def _repair_corrupted_edges(
                 kept = deduped[seen_signatures[sig]]
                 if edge.summary and not kept.summary:
                     kept.summary = edge.summary
-                continue
-            if deduped and deduped[-1].epistemic_state == edge.epistemic_state:
-                kept = deduped[-1]
-                if edge.summary:
-                    kept.summary = edge.summary
-                if edge.evidence_ref:
-                    kept.evidence_ref = edge.evidence_ref
                 continue
             seen_signatures[sig] = len(deduped)
             deduped.append(TemporalCognitiveEdge.from_dict(edge.to_dict()))
@@ -254,25 +256,61 @@ def _merge_sql_edges(conn, scope, edges, *, import_only=False):
         # Projections and narrative edges share a table. Replaying an imported
         # document never mutates the fields owned by quantitative evidence.
         found = conn.execute(
-            "SELECT user_id,workspace_id,source_event_id FROM cognitive_bitemporal_edges WHERE edge_id=?",
+            """SELECT user_id,workspace_id,source_event_id,invalid_at,supersedes_edge_id,
+            superseded_by_edge_id FROM cognitive_bitemporal_edges WHERE edge_id=?""",
             (edge.edge_id,),
         ).fetchone()
         if found and (tuple(found[:2]) != (scope.user, scope.workspace) or found[2] or import_only):
             continue
+        if found:
+            # Stored identities and evidence are immutable. Only relink intervals.
+            links = (
+                _edge_stamp(edge.invalid_at) if edge.invalid_at else None,
+                edge.supersedes, edge.superseded_by,
+            )
+            if links != tuple(found[3:]):
+                conn.execute(
+                    """UPDATE cognitive_bitemporal_edges SET invalid_at=?, supersedes_edge_id=?,
+                    superseded_by_edge_id=? WHERE edge_id=? AND source_event_id IS NULL""",
+                    (*links, edge.edge_id),
+                )
+            continue
+        raw = edge.concept_key if import_only else edge.concept_key.rsplit("#", 1)[0]
         path_id, objective_id = "", ""
-        if edge.concept_key.startswith("kp:"):
-            parts = edge.concept_key.split(":", 2)
-            if len(parts) == 3:
-                _, path_id, objective_id = parts
-        kc = resolve_or_mint_kc(
-            conn,
-            workspace_id=scope.workspace,
-            user_id=scope.user,
-            label=edge.concept_label,
-            path_id=path_id,
-            objective_id=objective_id,
-            origin_kind="bootstrap" if import_only else "practice",
-        )
+        if raw.startswith("kp:") and raw.count(":") >= 2:
+            _, path_id, objective_id = raw.split(":", 2)
+        # Exact temporal identities win over fuzzy or same-display-name matches.
+        previous = conn.execute(
+            """SELECT kc_id FROM cognitive_bitemporal_edges
+            WHERE user_id=? AND workspace_id=? AND concept_key=? AND source_event_id IS NULL
+            ORDER BY valid_from,edge_id LIMIT 1""",
+            (scope.user, scope.workspace, edge.concept_key),
+        ).fetchone()
+        if previous:
+            kc = previous[0]
+        else:
+            domain = "" if import_only else "temporal:" + edge.concept_key.rsplit("#", 1)[-1]
+            kc = resolve_or_mint_kc(
+                conn, workspace_id=scope.workspace, user_id=scope.user,
+                label=edge.concept_label, path_id=path_id, objective_id=objective_id,
+                domain_tag=domain, origin_kind="bootstrap" if import_only else "practice",
+            )
+            # A legacy alias or a global label can match two different explicit
+            # keys. Keep the original KC untouched and mint a disjoint identity.
+            if domain and conn.execute(
+                """SELECT 1 FROM cognitive_bitemporal_edges WHERE user_id=? AND workspace_id=?
+                AND kc_id=? AND source_event_id IS NULL AND concept_key!=?""",
+                (scope.user, scope.workspace, kc, edge.concept_key),
+            ).fetchone():
+                kc = resolve_or_mint_kc(
+                    conn, workspace_id=scope.workspace, user_id=scope.user,
+                    label=domain, domain_tag=domain,
+                )
+                conn.execute(
+                    "UPDATE cognitive_kcs SET display_name=? WHERE kc_id=? AND domain_tag=?",
+                    (edge.concept_label, kc, domain),
+                )
+        edge.kc_id = kc
         stamp = _edge_stamp(edge.valid_from)
         conn.execute(
             """INSERT OR IGNORE INTO kc_aliases
@@ -297,9 +335,7 @@ def _merge_sql_edges(conn, scope, edges, *, import_only=False):
         conn.execute(
             """INSERT INTO cognitive_bitemporal_edges(edge_id,user_id,workspace_id,kc_id,concept_key,surface,
             epistemic_state,summary,evidence_ref,valid_from,invalid_at,recorded_at,supersedes_edge_id,superseded_by_edge_id)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(edge_id) DO UPDATE SET summary=excluded.summary,
-            evidence_ref=excluded.evidence_ref,invalid_at=excluded.invalid_at,supersedes_edge_id=excluded.supersedes_edge_id,
-            superseded_by_edge_id=excluded.superseded_by_edge_id""",
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 edge.edge_id,
                 scope.user,
@@ -312,7 +348,7 @@ def _merge_sql_edges(conn, scope, edges, *, import_only=False):
                 edge.evidence_ref,
                 _edge_stamp(edge.valid_from),
                 _edge_stamp(edge.invalid_at) if edge.invalid_at else None,
-                _edge_stamp(edge.valid_from),
+                _edge_stamp(edge.recorded_at or _utc_now_iso()),
                 edge.supersedes,
                 edge.superseded_by,
             ),
@@ -358,27 +394,47 @@ def _import_legacy(conn, scope):
 def _edge_transaction(*, write=False):
     scope = MemoryScope.current()
     with _LOCK, scope.connect() as conn:
-        if write or (scope.workspace == "default" and temporal_file().is_file()):
+        from deeptutor.services.memory.recording import is_memory_recording_paused
+
+        if is_memory_recording_paused():
+            if write:
+                raise ValueError("Memory recording is paused")
+        elif write or (scope.workspace == "default" and temporal_file().is_file()):
             conn.execute("BEGIN IMMEDIATE")
             conn.execute("PRAGMA defer_foreign_keys=ON")
             _import_legacy(conn, scope)
         yield conn, scope
 
 
-def _read_sql_edges(conn, scope):
+def _read_sql_edges(conn, scope, *, active_only=False):
     acl = scope.allowed_materials
     rows = conn.execute(
         """SELECT e.*,k.display_name FROM cognitive_bitemporal_edges e
         JOIN cognitive_kcs k ON k.kc_id=e.kc_id AND k.user_id=e.user_id AND k.workspace_id=e.workspace_id
         LEFT JOIN cognitive_evidence_log v ON v.event_id=e.source_event_id AND v.voided_at IS NULL
+          AND v.user_id=e.user_id AND v.workspace_id=e.workspace_id AND v.event_kind!='undo_reversal'
+          AND (v.kc_id=e.kc_id OR EXISTS (
+            SELECT 1 FROM cognitive_kcs m WHERE m.kc_id=v.kc_id AND m.merged_into_kc_id=e.kc_id
+            AND m.status='merged' AND m.user_id=e.user_id AND m.workspace_id=e.workspace_id))
         WHERE e.user_id=? AND e.workspace_id=? AND k.status='active' AND k.deleted_at IS NULL
-          AND (e.source_event_id IS NULL OR v.event_id IS NOT NULL)
-          AND (? IS NULL OR (v.event_id IS NOT NULL AND
-            (v.material_id='' OR v.material_id IN (SELECT value FROM json_each(?)))))
-        ORDER BY e.valid_from,e.recorded_at,e.edge_id""",
-        (scope.user, scope.workspace, None if acl is None else 1, json.dumps(sorted(acl or ()))),
+          AND (NOT ? OR e.invalid_at IS NULL)
+          AND (e.source_event_id IS NULL OR (
+            v.event_id IS NOT NULL AND v.evidence_weight > 0 AND v.is_correct IS NOT NULL
+            AND (v.grading_tier IN ('sympy','deterministic','rubric_verified')
+              OR (v.event_kind='qualitative_rubric' AND e.epistemic_state='provisional'))
+          ))
+          AND (? IS NULL OR (v.material_id!='' AND v.material_id IN (SELECT value FROM json_each(?))
+            AND NOT EXISTS (SELECT 1 FROM cognitive_evidence_log other
+              WHERE other.user_id=e.user_id AND other.workspace_id=e.workspace_id
+              AND other.kc_id=e.kc_id AND other.voided_at IS NULL AND other.event_kind!='undo_reversal'
+              AND other.observed_at<=e.valid_from AND (other.material_id=''
+                OR other.material_id NOT IN (SELECT value FROM json_each(?))))))
+          AND NOT (e.edge_id GLOB 'tl_*' AND e.invalid_at IS e.valid_from AND e.superseded_by_edge_id IS NULL)
+        ORDER BY e.valid_from,e.edge_id""",
+        (scope.user, scope.workspace, active_only, None if acl is None else 1,
+         json.dumps(sorted(acl or ())), json.dumps(sorted(acl or ()))),
     )
-    return [
+    edges = [
         TemporalCognitiveEdge(
             row["edge_id"],
             row["concept_key"] or row["kc_id"],
@@ -392,9 +448,50 @@ def _read_sql_edges(conn, scope):
             row["superseded_by_edge_id"],
             row["supersedes_edge_id"],
             row["source_event_id"],
+            _ts_to_iso(row["recorded_at"]),
+            _ts_to_iso(row["valid_from"] + 86400) if row["epistemic_state"] == "provisional" else None,
+            kc_id=row["kc_id"],
         )
         for row in rows
     ]
+    return _resolve_read_aliases(edges, scope)
+
+
+def _resolve_read_aliases(edges, scope):
+    """Do not write through old lossy aliases, even when currently unambiguous."""
+    aliases = {}
+    projected = set()
+    legacy = []
+    for edge in edges:
+        if edge.source_event_id:
+            continue
+        key = edge.concept_key
+        if key != normalize_concept_key(edge.concept_label, key, scope=scope):
+            legacy.append(edge)
+            continue
+        raw = key.rsplit("#", 1)[0]
+        alias = _legacy_concept_key(edge.concept_label, raw)
+        edge.legacy_alias = alias
+        aliases.setdefault(alias, set()).add(key)
+        if raw == edge.concept_label.casefold():
+            aliases.setdefault(_legacy_concept_key(edge.concept_label), set()).add(key)
+        if edge.edge_id.startswith("tl_"):
+            projected.add((key, edge.concept_label))
+
+    shadowed = set()
+    for edge in legacy:
+        matches = aliases.get(edge.concept_key, set())
+        if len(matches) == 1:
+            key = next(iter(matches))
+            if (key, edge.concept_label) in projected and key.rsplit("#", 1)[0] == edge.concept_key:
+                # The current path projection replaced the same legacy path.
+                # Keep the old SQL row immutable, including on reversal.
+                shadowed.add(edge.edge_id)
+                continue
+        if matches or edge.concept_key.endswith(":"):
+            edge.needs_verification = True
+            edge.epistemic_state = "provisional"
+    return [e for e in edges if e.edge_id not in shadowed]
 
 
 def load_temporal_edges(*, persist_repair: bool = True) -> list[TemporalCognitiveEdge]:
@@ -412,6 +509,7 @@ def _record_cognitive_state_in_memory(
     concept_key: str | None = None,
     evidence_ref: str = "",
     valid_from: str | None = None,
+    scope=None,
 ) -> tuple[dict[str, Any], bool]:
     label = " ".join(str(concept_label or "").split()).strip()
     if not label:
@@ -419,78 +517,47 @@ def _record_cognitive_state_in_memory(
     if epistemic_state not in VALID_EPISTEMIC_STATES:
         raise ValueError(f"Unsupported epistemic_state: {epistemic_state!r}")
     resolved_surface: Surface = surface if surface in SURFACES else "quiz"  # type: ignore[assignment]
-    key = normalize_concept_key(label, concept_key)
-    effective_from = (valid_from or "").strip() or _utc_now_iso()
-    clean_summary = " ".join(str(summary or label).split()).strip()[:360]
+    key = normalize_concept_key(label, concept_key, scope=scope)
+    recorded = _utc_now_iso()
+    start = _ts_to_iso(_edge_stamp(valid_from if valid_from is not None else recorded))
+    clean_summary = " ".join(str(summary or label).split())[:360]
     clean_evidence = str(evidence_ref or "")[:160]
+    chain = [e for e in edges if e.concept_key == key and not e.source_event_id]
+    identity = _mint_edge_id(key, start, epistemic_state, resolved_surface, clean_evidence, clean_summary)
+    for existing in chain:
+        if existing.edge_id == identity or (
+            valid_from is None and existing.invalid_at is None
+            and existing.epistemic_state == epistemic_state
+            and existing.evidence_ref == clean_evidence and existing.summary == clean_summary
+        ):
+            return {"edge": existing.to_dict(), "superseded_edge": None, "transitioned": False}, False
 
-    active_prior: TemporalCognitiveEdge | None = None
-    for edge in reversed(edges):
-        if edge.concept_key == key and edge.invalid_at is None:
-            active_prior = edge
-            break
-
-    # Idempotent update if epistemic state has not changed
-    if active_prior is not None and active_prior.epistemic_state == epistemic_state:
-        changed = False
-        if clean_summary and clean_summary != active_prior.summary:
-            active_prior.summary = clean_summary
-            changed = True
-        if clean_evidence and clean_evidence != active_prior.evidence_ref:
-            active_prior.evidence_ref = clean_evidence
-            changed = True
-        return (
-            {
-                "edge": active_prior.to_dict(),
-                "superseded_edge": None,
-                "transitioned": False,
-            },
-            changed,
-        )
-
-    transition_ts = (
-        _max_iso(effective_from, active_prior.valid_from)
-        if active_prior is not None
-        else effective_from
+    edge = TemporalCognitiveEdge(
+        edge_id=identity, concept_key=key, concept_label=label[:120],
+        surface=resolved_surface, epistemic_state=epistemic_state,
+        summary=clean_summary, evidence_ref=clean_evidence, valid_from=start,
+        recorded_at=recorded,
+        legacy_alias=_legacy_concept_key(label, key.rsplit("#", 1)[0]),
+        review_due_at=_ts_to_iso(_edge_stamp(start) + 86400) if epistemic_state == "provisional" else None,
     )
+    chain.append(edge)
+    edges.append(edge)
+    _relink(chain)
+    prior = next((e for e in chain if e.edge_id == edge.supersedes), None)
+    return {
+        "edge": edge.to_dict(),
+        "superseded_edge": prior.to_dict() if prior else None,
+        "transitioned": bool(prior and prior.epistemic_state != edge.epistemic_state),
+    }, True
 
-    existing_ids = {edge.edge_id for edge in edges}
-    salt = 0
-    new_id = _mint_edge_id(key, epistemic_state, transition_ts, salt)
-    while new_id in existing_ids:
-        salt += 1
-        new_id = _mint_edge_id(key, epistemic_state, transition_ts, salt)
 
-    superseded_dict: dict[str, Any] | None = None
-    supersedes_id: str | None = None
-    if active_prior is not None:
-        active_prior.invalid_at = transition_ts
-        active_prior.superseded_by = new_id
-        supersedes_id = active_prior.edge_id
-        superseded_dict = active_prior.to_dict()
-
-    new_edge = TemporalCognitiveEdge(
-        edge_id=new_id,
-        concept_key=key,
-        concept_label=label[:120],
-        surface=resolved_surface,
-        epistemic_state=epistemic_state,
-        summary=clean_summary,
-        evidence_ref=clean_evidence,
-        valid_from=transition_ts,
-        invalid_at=None,
-        superseded_by=None,
-        supersedes=supersedes_id,
-    )
-    edges.append(new_edge)
-    return (
-        {
-            "edge": new_edge.to_dict(),
-            "superseded_edge": superseded_dict,
-            "transitioned": active_prior is not None,
-        },
-        True,
-    )
+def _relink(chain):
+    chain.sort(key=lambda e: (_edge_stamp(e.valid_from), e.edge_id))
+    for i, current in enumerate(chain):
+        successor = chain[i + 1] if i + 1 < len(chain) else None
+        current.supersedes = chain[i - 1].edge_id if i else None
+        current.superseded_by = successor.edge_id if successor else None
+        current.invalid_at = successor.valid_from if successor else None
 
 
 def record_cognitive_state(
@@ -515,9 +582,13 @@ def record_cognitive_state(
             "superseded_edge": None,
         }
     with _edge_transaction(write=True) as (conn, scope):
-        edges = _read_sql_edges(conn, scope)
+        if scope.allowed_materials is not None:
+            raise ValueError("Unattributed observations require an unrestricted scope")
+        key = normalize_concept_key(concept_label, concept_key, scope=scope)
+        edges = [e for e in _read_sql_edges(conn, scope)
+                 if e.concept_key == key and not e.source_event_id]
         result, changed = _record_cognitive_state_in_memory(
-            edges,
+            edges, scope=scope,
             concept_label=concept_label,
             epistemic_state=epistemic_state,
             summary=summary,
@@ -528,7 +599,97 @@ def record_cognitive_state(
         )
         if changed:
             _merge_sql_edges(conn, scope, edges)
-        return result
+            result["edge"] = edges[-1].to_dict()
+        return {"paused": False, "skipped": False, **result}
+
+
+def _learning_transitions(errors, evidence):
+    """Replay dated observations only. Workflow flags and mastery levels are not events."""
+    events = []
+    blocked = set()
+    for ev in evidence:
+        if (
+            ev.hints_used or ev.assessment_type == "qualitative"
+            or ev.visual_context.get("independent") is False
+            or any(ev.visual_context.get(k) for k in ("assisted", "answer_revealed", "after_direct_explanation"))
+            or ev.fire_source_question_id or ev.fire_source_kp_id
+            or ev.source in {"fire_implicit", "self_report", "llm_unconfirmed"}
+            or (ev.result == "correct" and ev.quality is not None and not 0.75 <= ev.quality <= 1)
+            or (ev.result == "correct" and ev.attempt_count > 1 and ev.quality is None)
+        ):
+            blocked.add((ev.question_id, ev.timestamp))
+            continue
+        if ev.result in {"correct", "incorrect"}:
+            ref = ev.evidence_id or ev.question_id
+            if ref:
+                events.append((ev.timestamp, ref, ev.result == "correct", ev.question_id or ref))
+    for err in errors:
+        # Synthetic outbox mirrors are already represented by source_event_id.
+        if err.id.startswith("rev_lapse_"):
+            continue
+        question = err.question_id or err.id
+        if (question, err.created_at) not in blocked:
+            events.append((err.created_at, err.id, False, question))
+        for retry in err.retry_history:
+            if retry.timestamp <= err.created_at or (question, retry.timestamp) in blocked:
+                continue
+            if not retry.is_correct or err.status == "graduated":
+                ref = f"{err.id}:retry:{retry.attempt_number}"
+                events.append((retry.timestamp, ref, retry.is_correct, question))
+
+    error_times = {stamp for stamp, _, passed, _ in events if not passed}
+    failed = set()
+    successes = set()
+    last_error = None
+    seen = set()
+    for stamp, ref, passed, question in sorted(events):
+        if passed and stamp in error_times:
+            continue
+        if not math.isfinite(stamp) or stamp <= 0 or (stamp, question, passed) in seen:
+            continue
+        seen.add((stamp, question, passed))
+        if not passed:
+            successes.clear()
+            last_error = stamp
+            failed.add(question)
+            tier = "misconception" if len(failed) >= 2 else "provisional"
+        elif last_error is not None and stamp <= last_error:
+            continue
+        else:
+            successes.add(question)
+            failed.clear()
+            tier = "mastered" if last_error is not None or len(successes) >= 5 else "provisional"
+        yield stamp, ref, tier
+
+
+def _path_observations(progress, path_id, scope):
+    names = {kp.id: kp.name for mod in progress.modules for kp in mod.knowledge_points}
+    errors, evidence = {}, {}
+    for err in progress.error_records:
+        errors.setdefault(err.knowledge_point_id, []).append(err)
+    for ev in progress.learning_evidence:
+        evidence.setdefault(ev.knowledge_point_id, []).append(ev)
+    for kp_id in sorted(names.keys() | errors.keys() | evidence.keys()):
+        label = names.get(kp_id) or kp_id
+        key = normalize_concept_key(label, f"kp:{path_id}:{kp_id}", scope=scope)
+        yield key, label, _learning_transitions(errors.get(kp_id, ()), evidence.get(kp_id, ()))
+
+
+def _learning_edges(key, label, transitions):
+    """Emit each distinct path observation once, then link the entire chain in one sort."""
+    summaries = {
+        "provisional": "单次观察，待独立复核。",
+        "misconception": "连续独立核验失误，需针对性复习。",
+        "mastered": "已通过独立核验。",
+    }
+    for stamp, ref, tier in transitions:
+        start = _ts_to_iso(stamp)
+        identity = "tl_" + _mint_edge_id(key, start, tier, ref)[3:]
+        yield TemporalCognitiveEdge(
+            edge_id=identity, concept_key=key, concept_label=label[:120], surface="mastery",
+            epistemic_state=tier, summary=summaries[tier], evidence_ref=f"quiz:{ref}",
+            valid_from=start, review_due_at=_ts_to_iso(stamp + 86400) if tier == "provisional" else None,
+        )
 
 
 def sync_temporal_cognition_from_learning(
@@ -536,12 +697,12 @@ def sync_temporal_cognition_from_learning(
     *,
     persist: bool = True,
 ) -> list[TemporalCognitiveEdge]:
-    """Materialize bi-temporal cognitive transitions from durable Mastery Path history.
+    """Rebuild only derived path observations, never manual or event-owned history."""
+    from deeptutor.services.memory.recording import is_memory_recording_paused
 
-    Holds ``_LOCK`` once for an atomic in-memory idempotent merge and writes to disk
-    at most once (only when new transitions occurred and ``persist=True``).
-    """
-    candidates: list[dict[str, Any]] = []
+    scope = MemoryScope.current()
+    if scope.allowed_materials is not None or is_memory_recording_paused():
+        return load_temporal_edges()
     try:
         if learning_store is None:
             from deeptutor.learning.storage import LearningStore
@@ -550,175 +711,64 @@ def sync_temporal_cognition_from_learning(
         path_ids = learning_store.list_all()
     except Exception:
         logger.debug("Skipping learning store sync for temporal cognition", exc_info=True)
-        return load_temporal_edges(persist_repair=persist)
+        return load_temporal_edges()
 
+    observations = {}
+    loaded_paths = set()
     for path_id in path_ids[:30]:
         try:
             progress = learning_store.load(path_id)
         except Exception:
             continue
-        if progress is None:
-            continue
+        if progress is not None:
+            loaded_paths.add(path_id)
+            for key, label, transitions in _path_observations(progress, path_id, scope):
+                observations[key] = (label, list(transitions))
 
-        kp_names: dict[str, str] = {}
-        for mod in progress.modules:
-            for kp in mod.knowledge_points:
-                kp_names[kp.id] = kp.name
-
-        errors_by_kp: dict[str, list[Any]] = {}
-        for err in progress.error_records:
-            errors_by_kp.setdefault(err.knowledge_point_id, []).append(err)
-
-        evidence_by_kp: dict[str, list[Any]] = {}
-        for ev in progress.learning_evidence:
-            evidence_by_kp.setdefault(ev.knowledge_point_id, []).append(ev)
-
-        candidate_kps = sorted(
-            set(errors_by_kp.keys())
-            | {
-                kp_id
-                for kp_id, score in progress.mastery_levels.items()
-                if score >= 0.8 or progress.qualitative_mastery.get(kp_id)
-            }
-        )
-
-        for kp_id in candidate_kps:
-            label = kp_names.get(kp_id) or kp_id
-            c_key = f"kp:{path_id}:{kp_id}"
-            kp_errors = sorted(errors_by_kp.get(kp_id, []), key=lambda item: item.created_at)
-            kp_evs = sorted(evidence_by_kp.get(kp_id, []), key=lambda item: item.timestamp)
-            mastered = (
-                progress.mastery_levels.get(kp_id, 0.0) >= 0.75
-                or bool(progress.qualitative_mastery.get(kp_id))
-                or any(err.status in {"review", "graduated"} for err in kp_errors)
-            )
-            candidates.append(
-                {
-                    "path_id": path_id,
-                    "kp_id": kp_id,
-                    "label": label,
-                    "concept_key": c_key,
-                    "kp_errors": kp_errors,
-                    "kp_evs": kp_evs,
-                    "mastered": mastered,
-                    "updated_at": progress.updated_at,
-                }
-            )
-
-    with _edge_transaction(write=persist) as (conn, scope):
+    with _edge_transaction(write=persist) as (conn, current):
+        if current != scope:
+            return []
         edges = _read_sql_edges(conn, scope)
-        dirty = False
-
-        for item in candidates:
-            path_id = item["path_id"]
-            kp_id = item["kp_id"]
-            label = item["label"]
-            c_key = item["concept_key"]
-            kp_errors = item["kp_errors"]
-            kp_evs = item["kp_evs"]
-            mastered = item["mastered"]
-
-            norm_key = normalize_concept_key(label, c_key)
-            existing_for_key = [e for e in edges if e.concept_key == norm_key]
-            active_for_key = next((e for e in reversed(existing_for_key) if e.invalid_at is None), None)
-            known_refs = {e.evidence_ref for e in existing_for_key if e.evidence_ref}
-
-            if kp_errors:
-                first_err = kp_errors[0]
-                latest_err = kp_errors[-1]
-                err_reason = (
-                    first_err.ai_confirmation
-                    or first_err.self_attribution
-                    or f"练习中曾出现 {first_err.error_type.value} 型认知偏差"
+        grouped = {}
+        retained = []
+        for edge in edges:
+            if (edge.edge_id.startswith("tl_") and edge.concept_key.startswith("kp:")
+                    and edge.concept_key.split(":", 2)[1] in loaded_paths):
+                observations.setdefault(edge.concept_key, (edge.concept_label, []))
+        for edge in edges:
+            if edge.source_event_id or edge.concept_key not in observations:
+                retained.append(edge)
+            else:
+                grouped.setdefault(edge.concept_key, []).append(edge)
+        for key, (label, transitions) in observations.items():
+            original = grouped.get(key, [])
+            derived = {e.edge_id: e for e in original if e.edge_id.startswith("tl_")}
+            if not derived and not transitions:
+                retained.extend(original)
+                continue
+            chain = [e for e in original if e.edge_id not in derived]
+            chain.extend(_learning_edges(key, label, transitions))
+            _relink(chain)
+            for edge in chain:
+                prior = derived.pop(edge.edge_id, None)
+                if prior:
+                    edge.recorded_at = prior.recorded_at
+                    edge.kc_id = prior.kc_id
+            if persist:
+                # Reversals retire only this projector's rows. A restored event
+                # can reactivate its original id without losing recorded_at.
+                conn.executemany(
+                    """UPDATE cognitive_bitemporal_edges SET invalid_at=valid_from,
+                    supersedes_edge_id=NULL,superseded_by_edge_id=NULL WHERE edge_id=?
+                    AND user_id=? AND workspace_id=? AND source_event_id IS NULL""",
+                    [(eid, scope.user, scope.workspace) for eid in derived],
                 )
-                first_err_iso = _ts_to_iso(first_err.created_at)
-                latest_err_iso = _ts_to_iso(latest_err.created_at)
-                latest_err_ref = f"quiz:{latest_err.question_id or latest_err.id}"
-
-                if not existing_for_key:
-                    _, ch = _record_cognitive_state_in_memory(
-                        edges,
-                        concept_label=label,
-                        concept_key=c_key,
-                        epistemic_state="misconception",
-                        summary=f"{label}：{err_reason}",
-                        surface="quiz",
-                        evidence_ref=f"quiz:{first_err.question_id or first_err.id}",
-                        valid_from=first_err_iso,
-                    )
-                    dirty = dirty or ch
-                    active_for_key = edges[-1] if edges else None
-                elif (
-                    active_for_key is not None
-                    and active_for_key.epistemic_state == "mastered"
-                    and not mastered
-                    and latest_err_ref not in known_refs
-                    and _iso_is_strictly_after(latest_err_iso, active_for_key.valid_from)
-                ):
-                    latest_reason = (
-                        latest_err.ai_confirmation
-                        or latest_err.self_attribution
-                        or f"练习中再次出现 {latest_err.error_type.value} 型认知偏差"
-                    )
-                    _, ch = _record_cognitive_state_in_memory(
-                        edges,
-                        concept_label=label,
-                        concept_key=c_key,
-                        epistemic_state="misconception",
-                        summary=f"{label}：{latest_reason}",
-                        surface="quiz",
-                        evidence_ref=latest_err_ref,
-                        valid_from=latest_err_iso,
-                    )
-                    dirty = dirty or ch
-                    active_for_key = edges[-1] if edges else None
-
-                if mastered and (active_for_key is None or active_for_key.epistemic_state != "mastered"):
-                    retry_ts = max(
-                        (
-                            r.timestamp
-                            for err in kp_errors
-                            for r in err.retry_history
-                            if r.is_correct
-                        ),
-                        default=0.0,
-                    )
-                    correct_ev_ts = max(
-                        (ev.timestamp for ev in kp_evs if ev.result == "correct"),
-                        default=0.0,
-                    )
-                    resolved_ts = max(retry_ts, correct_ev_ts, first_err.created_at + 60.0)
-                    _, ch = _record_cognitive_state_in_memory(
-                        edges,
-                        concept_label=label,
-                        concept_key=c_key,
-                        epistemic_state="mastered",
-                        summary=f"已攻克「{label}」旧误区并建立稳固理解",
-                        surface="quiz",
-                        evidence_ref=f"quiz:{path_id}:{kp_id}",
-                        valid_from=_ts_to_iso(resolved_ts),
-                    )
-                    dirty = dirty or ch
-            elif mastered and (active_for_key is None or active_for_key.epistemic_state != "mastered"):
-                mastered_ts = max(
-                    (ev.timestamp for ev in kp_evs if ev.result == "correct"),
-                    default=item["updated_at"],
-                )
-                _, ch = _record_cognitive_state_in_memory(
-                    edges,
-                    concept_label=label,
-                    concept_key=c_key,
-                    epistemic_state="mastered",
-                    summary=f"已稳固掌握概念「{label}」",
-                    surface="quiz",
-                    evidence_ref=f"quiz:{path_id}:{kp_id}",
-                    valid_from=_ts_to_iso(mastered_ts),
-                )
-                dirty = dirty or ch
-
-        if dirty and persist:
-            _merge_sql_edges(conn, scope, edges)
-        return list(edges)
+                _merge_sql_edges(conn, scope, chain)
+            retained.extend(chain)
+        if persist:
+            return _read_sql_edges(conn, scope)
+        retained.sort(key=lambda e: (_edge_stamp(e.valid_from), e.edge_id))
+        return _resolve_read_aliases(retained, scope)
 
 
 def compute_temporal_stats(edges: list[TemporalCognitiveEdge]) -> dict[str, int]:
@@ -765,7 +815,17 @@ def get_temporal_cognition_snapshot(
 
 def format_temporal_cognition_for_prompt(*, limit: int = 6, language: str = "en") -> str:
     """Format bi-temporal cognitive breakthroughs & active misconceptions for L3 context."""
-    edges = load_temporal_edges()
+    from deeptutor.modules.catalog import module_enabled
+    from deeptutor.services.cognition.memory_prompt import _untrusted
+
+    if not module_enabled("memory"):
+        return ""
+    edges = [
+        edge for edge in load_temporal_edges()
+        if not edge.needs_verification and (
+            edge.source_event_id or not edge.evidence_ref.startswith(("micro_check:", "transfer:", "step_diag:"))
+        )
+    ]
     if not edges:
         return ""
 
@@ -782,7 +842,7 @@ def format_temporal_cognition_for_prompt(*, limit: int = 6, language: str = "en"
         if not edge.source_event_id:
             return edge.summary
         return {
-            "provisional": "定性评估已通过，待闭卷确认。",
+            "provisional": "单次观察，待独立复核。",
             "mastered": "经核验的练习表明可以独立运用。",
             "misconception": "多次经核验的错误表明该误解仍存在。",
             "fragile": "目前的练习证据表明仍需巩固。",
@@ -818,7 +878,7 @@ def format_temporal_cognition_for_prompt(*, limit: int = 6, language: str = "en"
     active_gaps = [
         e
         for e in reversed(edges)
-        if e.invalid_at is None and e.epistemic_state in {"misconception", "fragile"}
+        if e.invalid_at is None and e.epistemic_state in {"misconception", "fragile", "provisional"}
     ]
     for gap in active_gaps[: max(1, limit - len(lines))]:
         if zh:
@@ -834,9 +894,8 @@ def format_temporal_cognition_for_prompt(*, limit: int = 6, language: str = "en"
     if not lines:
         return ""
 
-    return ("# 认知演变\n\n" if zh else "# Cognitive Evolution (Bi-Temporal)\n\n") + "\n".join(
-        lines
-    )
+    heading = "# 认知演变" if zh else "# Cognitive Evolution (Bi-Temporal)"
+    return _untrusted(heading + "\n\n" + "\n".join(lines), 1800)
 
 
 __all__ = [

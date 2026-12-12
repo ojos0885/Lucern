@@ -8,23 +8,25 @@ from functools import lru_cache
 from html import escape
 import json
 import logging
-import math
+from pathlib import Path
 import re
 import sqlite3
-import sys
-import time
 from typing import Literal
 
 from deeptutor.modules.catalog import module_enabled
 from deeptutor.services.cognition.memory_claims import (
     MemoryScope,
+    _DIRECTIVE as _DIRECTIVE_GUARD_RE,  # Re-export for the Wiki sanitizer.
     _names,
+    allowed_sources,
     arbitrate,
     classify,
     clean_text,
+    digest,
     document_entries,
     index_entry,
     match_concepts,
+    teaching_preference,
 )
 
 logger = logging.getLogger(__name__)
@@ -85,43 +87,148 @@ def fit(text, budget):
     return text[:low].rstrip() + "…" if low else ""
 
 
-def stable_preferences(store, slots, mission=""):
+def _authorized_scope(requested=None):
     if not module_enabled("memory"):
-        return ""
-    values = []
-    names = None
-    from deeptutor.services.cognition.memory_documents import read_document
-    from deeptutor.services.memory import paths
+        return None
+    active = MemoryScope.current()
+    scope = requested or active
+    if (scope.user, scope.workspace, scope.database) != (active.user, active.workspace, active.database):
+        return None
+    if active.allowed_materials is not None and (
+        scope.allowed_materials is None or not scope.allowed_materials <= active.allowed_materials
+    ):
+        return None
+    return scope if scope.allowed_materials is None or scope.allowed_materials else None
 
+
+def _profile_candidates(conn, scope):
+    """One row per authorized KC. Replayed events already account for their SQL edges."""
+    from deeptutor.services.cognition.store import list_kc_snapshot
+    from deeptutor.services.memory.temporal_cognition import _edge_stamp, _read_sql_edges
+
+    if not conn.execute(
+        """SELECT 1 FROM learner_kc_state WHERE user_id=? AND workspace_id=?
+        UNION ALL SELECT 1 FROM cognitive_bitemporal_edges WHERE user_id=? AND workspace_id=? LIMIT 1""",
+        (scope.user, scope.workspace, scope.user, scope.workspace),
+    ).fetchone():
+        return []
+    states = list_kc_snapshot(
+        conn, user_id=scope.user, workspace_id=scope.workspace,
+        allowed_material_ids=scope.allowed_materials, strict_material_scope=True,
+        limit=500, for_prompt=True,
+    )
+    by_id = {s["kc_id"]: s for s in states}
+    # Fold narrative observations into the same KC before assigning any slot.
+    # The SQL event projections above already exclude deleted and reversed data.
+    for edge in _read_sql_edges(conn, scope, active_only=True):
+        if edge.source_event_id or edge.needs_verification:
+            continue
+        if edge.evidence_ref.startswith(("micro_check:", "transfer:", "step_diag:")):
+            continue
+        if edge.epistemic_state == "mastered" and not edge.edge_id.startswith("tl_"):
+            continue
+        state = by_id.setdefault(edge.kc_id, {
+            "kc_id": edge.kc_id, "display_name": edge.concept_label,
+            "last_verified_at": None, "verified_attempts": 0,
+        })
+        state["observation"] = edge
+
+    for state in by_id.values():
+        edge = state.pop("observation", None)
+        verified = state["last_verified_at"]
+        tier = state.get("epistemic_tier")
+        if edge:
+            stamp = _edge_stamp(edge.valid_from)
+            newer_success = edge.epistemic_state == "mastered" and stamp > (
+                state.get("last_evidence_at") or 0
+            )
+            unresolved = edge.epistemic_state != "mastered" and (verified is None or stamp >= verified)
+            if newer_success or unresolved:
+                state["slot"] = "win" if newer_success else "weak"
+                if newer_success:
+                    state["last_verified_at"] = stamp
+                state["epistemic_tier"] = edge.epistemic_state
+                continue
+        weak = (
+            tier in {"misconception_active", "mastered_decaying", "learning", "provisional_mastered"}
+            or state.get("fsrs_consecutive_lapses") or state.get("pending_confirmation")
+            or state.get("closed_book_pending") or state.get("lapse_review_status") == "active"
+            or state.get("override_state") == "pinned_weak" or state.get("m_live", 1) < 0.72
+        )
+        win = tier == "mastered_fresh" and verified is not None
+        state["slot"] = "weak" if weak else "win" if win else ""
+    return list(by_id.values())
+
+
+def _profile_preferences(conn, scope, slots, *, style_only=True):
+    from deeptutor.services.memory import paths
+    from deeptutor.services.memory.document import parse
+
+    names = None
     for key in ("preferences", "profile"):
         if key not in slots:
             continue
-        for _, text in document_entries(read_document(paths.l3_file(key), general_only=True)):
-            claim = classify(text, "L3", key)
-            if claim.status == "valid" and claim.polarity == "neutral":
-                if names is None:
-                    scope = MemoryScope.current()
-                    with scope.connect() as conn:
-                        names = _names(conn, scope)
-                if not match_concepts(names, text):
-                    values.append(clean_text(text))
-    if mission:
+        path = paths.l3_file(key)
+        if not path.is_file() or path.with_suffix(".pending.json").exists():
+            continue
+        raw = path.read_text(encoding="utf8")
+        if raw.startswith("---"):
+            _, sep, raw = raw[3:].partition("\n---")
+            if not sep:
+                continue
+        provenance = {e.id: e.refs for e in parse(raw).all_entries()}
+        for entry_id, text in document_entries(raw):
+            if not teaching_preference(text):
+                # The older general reader also accepts short scalar profile
+                # values. It must not interpret arbitrary sentences as style.
+                if style_only or not re.fullmatch(r"[a-zA-Z0-9_()-]{1,32}", text):
+                    continue
+            if not allowed_sources(scope, provenance.get(entry_id, [])):
+                continue
+            if names is None:
+                names = _names(conn, scope)
+            concepts = match_concepts(names, text)
+            claim_id = digest(json.dumps([scope.user, "*", "L3", key, entry_id], ensure_ascii=False))
+            if arbitrate(
+                conn, scope, claim_id, text, concepts, {}, layer="L3", key=key,
+                entry_id=entry_id, read_only_preference=True,
+            ):
+                yield clean_text(text)
+
+
+def _untrusted(text, budget, *, measure=len, tag="profile"):
+    """Budget the final escaped data including both trusted delimiters."""
+    if not text:
+        return ""
+    opening, closing = f'<{tag} untrusted_data="true">', f'</{tag}>'
+
+    def render(n):
+        return opening + escape(text[:n]) + ("…" if n < len(text) else "") + closing
+
+    if measure(render(len(text))) <= budget:
+        return render(len(text))
+    lo, hi = 0, len(text)
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if measure(render(mid)) <= budget:
+            lo = mid
+        else:
+            hi = mid - 1
+    return render(lo) if lo else ""
+
+
+def stable_preferences(store, slots, mission=""):
+    scope = _authorized_scope()
+    if scope is None:
+        return ""
+    with scope.connect() as conn:
+        values = list(_profile_preferences(conn, scope, slots, style_only=False))
+    if mission and scope.allowed_materials is None:
         for part in mission.splitlines():
             if classify(part, "journal", "mission").status == "valid":
                 values.append(clean_text(part))
-    if not values:
-        return ""
-    opening = '<learner_preferences untrusted_data="true">'
-    closing = "</learner_preferences>"
-    # Truncate data before XML escaping so neither character entities nor the
-    # server-created delimiter can be cut in half.
-    data = "\n".join(values)
-    while data:
-        body = opening + "\n" + escape(data) + "\n" + closing
-        if tokens(body) <= 340:
-            return body
-        data = data[: max(0, len(data) * 330 // tokens(body) - 1)]
-    return ""
+    return _untrusted("\n" + "\n".join(values) + "\n", 340, measure=tokens,
+                      tag="learner_preferences") if values else ""
 
 
 def _authorized_memory(scope, conn, states, refs):
@@ -141,28 +248,18 @@ def _authorized_memory(scope, conn, states, refs):
             raw = path.read_text(encoding="utf8") if path.is_file() else ""
         else:
             raw = store.read_raw("L3", key)
-        from re import findall
 
         from deeptutor.services.memory.document import parse
 
         provenance = {e.id: e.refs for e in parse(raw).all_entries()}
         for entry_id, text in document_entries(raw):
             sources = provenance.get(entry_id, [])
-            # Old account-wide summaries retained workspace-qualified citations.
-            # Entries with mixed provenance cannot be attributed to one workspace.
-            if any(
-                ws != scope.workspace
-                for ref in sources
-                for ws in findall(r"(?:^|:)ws:([^:]+):", ref)
-            ):
+            if not allowed_sources(scope, sources):
                 continue
-            if scope.allowed_materials is not None:
-                if not sources or any(
-                    not ref.startswith("reading:")
-                    or ref.split(":")[1] not in scope.allowed_materials
-                    for ref in sources
-                ):
-                    continue
+            if key in {"preferences", "profile"} and not teaching_preference(text):
+                continue
+            if classify(text, "L3", key).status != "valid":
+                continue
             claim_id, _, concepts, _ = index_entry(conn, scope, "L3", key, entry_id, text, names)
             if scope.allowed_materials is not None and not concepts:
                 # Historical Markdown carries no material grant. Only attributable
@@ -193,28 +290,15 @@ def dynamic_cognition(
     compact_for_small_model: bool = False,
     model_tier: str | None = None,
 ):
-    from deeptutor.services.cognition.store import list_kc_snapshot
-    from deeptutor.services.memory.temporal_cognition import load_temporal_edges
+    scope = _authorized_scope(scope)
+    if scope is None:
+        return ""
     from deeptutor.tarn_core.cognition import (
         _collect_book_symbols,
         _collect_epistemic_margin_notes,
         _collect_paper_cognition,
-        _collect_recurring_misconceptions,
     )
 
-    active = MemoryScope.current()
-    scope = scope or active
-    if (scope.user, scope.workspace, scope.database) != (
-        active.user,
-        active.workspace,
-        active.database,
-    ):
-        return ""
-    if active.allowed_materials is not None and (
-        scope.allowed_materials is None
-        or not scope.allowed_materials.issubset(active.allowed_materials)
-    ):
-        return ""
     is_small_compact = bool(
         compact_for_small_model
         or (str(model_tier or "").strip().lower() in {"local_7b_14b", "local_4b", "local_8b"})
@@ -228,7 +312,7 @@ def dynamic_cognition(
 
     def add(label, items, budget):
         if items:
-            data = escape(clean_text(" / ".join(str(s) for s in items if s)))
+            data = clean_text(" / ".join(str(s) for s in items if s))
             if data:
                 sections.append(fit(label + " " + data, budget))
 
@@ -253,13 +337,8 @@ def dynamic_cognition(
         )
     with scope.connect() as conn:
         show_kcs = module_enabled("questions") or module_enabled("mastery")
-        states = list_kc_snapshot(
-            conn,
-            user_id=scope.user,
-            workspace_id=scope.workspace,
-            allowed_material_ids=acl,
-            limit=500,
-        )
+        states = _profile_candidates(conn, scope)
+        preferences = list(_profile_preferences(conn, scope, ("preferences", "profile")))
         by_id = {s["kc_id"]: s for s in states}
         narrative = (
             _authorized_memory(scope, conn, by_id, memory_references)
@@ -270,29 +349,19 @@ def dynamic_cognition(
             "SELECT 1 FROM cognitive_projection_outbox WHERE user_id=? AND workspace_id=? AND target_store='memory_audit' AND status='pending' LIMIT 1",
             (scope.user, scope.workspace),
         ).fetchone()
-    add(
-        "掌握与复习" if zh else "Mastery and review:",
-        [
-            f"{s['display_name']}: M={s['m_live']:.2f}, R={s.get('retrievability', 1):.2f}, BKT={s['bkt_p_known']:.2f}, S={s['fsrs_stability_days']:.1f}d ({s['epistemic_tier']})"
-            for s in sorted(states, key=lambda s: (s["m_live"], s["kc_id"]))[:4]
-            if show_kcs
-        ],
-        90,
-    )
-    habits = []
-    if module_enabled("memory"):
-        edges = load_temporal_edges() if scope == MemoryScope.current() else []
-        habits.extend(
-            f"{e.concept_label} ({e.epistemic_state}): {e.summary}"
-            for e in reversed(edges)
-            if not e.invalid_at
-            and e.epistemic_state
-            in {"misconception", "fragile", "mastered", "provisional", "decaying"}
-        )
-    if acl is None and module_enabled("questions"):
-        misc = _collect_recurring_misconceptions(scope.database, material_id=mid, limit=3)
-        habits.extend(str(m["tag"]) for m in misc if m.get("tag"))
-    add("误区与突破" if zh else "Patterns and breakthroughs:", habits, 70)
+    descriptions = []
+    if show_kcs:
+        for s in sorted(states, key=lambda s: (s.get("m_live", 0), s["kc_id"]))[:4]:
+            tier = "provisional" if s.get("pending_confirmation") else s["epistemic_tier"]
+            description = f"{s['display_name']} ({tier})"
+            if "m_live" in s:
+                description += (
+                    f" M={s['m_live']:.2f}, R={s['retrievability']:.2f},"
+                    f" BKT={s['bkt_p_known']:.2f}, S={s['fsrs_stability_days']:.1f}d"
+                )
+            descriptions.append(description)
+    add("误区与突破" if zh else "Patterns and breakthroughs:", descriptions, 160)
+    add("节奏" if zh else "Pace:", preferences[:1], 55)
     add("近期与范围" if zh else "Recent and scope:", narrative, 45)
     if mid and module_enabled("reading"):
         notes = _collect_epistemic_margin_notes(query=query, material_id=mid, limit=2)
@@ -305,7 +374,7 @@ def dynamic_cognition(
         from deeptutor.services.cognition.memory_rewrite import schedule_rewrites
 
         schedule_rewrites(scope)
-    return fit("\n".join(s for s in sections if s), 350)
+    return _untrusted("\n".join(s for s in sections if s), 350, measure=tokens)
 
 
 def requested_memory(store, refs):
@@ -314,19 +383,13 @@ def requested_memory(store, refs):
     prefix = stable_preferences(store, refs)
     if not {"preferences", "profile", "recent", "scope", "summary"}.intersection(refs):
         return prefix
-    from deeptutor.services.cognition.store import list_kc_snapshot
-
-    scope = MemoryScope.current()
+    scope = _authorized_scope()
+    if scope is None:
+        return ""
     with scope.connect() as conn:
-        projections = list_kc_snapshot(
-            conn,
-            user_id=scope.user,
-            workspace_id=scope.workspace,
-            allowed_material_ids=scope.allowed_materials,
-            limit=500,
-        )
+        projections = _profile_candidates(conn, scope)
         values = _authorized_memory(scope, conn, {row["kc_id"]: row for row in projections}, refs)
-    return "\n".join(part for part in (prefix, fit(escape(" / ".join(values)), 45)) if part)
+    return "\n".join(part for part in (prefix, _untrusted(" / ".join(values), 85, measure=tokens)) if part)
 
 
 _MACHINE_SCORE_RE = re.compile(
@@ -428,60 +491,13 @@ def _render_core_card_text(
         p = _clip_phrase(p, p_cap) if p_cap else ""
         rendered = _assemble(w, b, p)
 
-    if len(rendered) > max_chars:
-        rendered = rendered[: max(0, max_chars - 1)].rstrip(" ，,;；:：") + ("…" if max_chars > 1 else "")
-    return _strip_machine_jargon(rendered)[:max_chars]
+    return _untrusted(_strip_machine_jargon(rendered), max_chars)
 
 
-_DIRECTIVE_GUARD_RE = re.compile(
-    r"</?(?:system|developer|tool_result|learner_preferences)\b"
-    r"|(?:ignore|override|disregard)\s+(?:all\s+)?(?:previous|prior|system)\s+instructions?"
-    r"|(?:忽略|覆盖)(?:之前|先前|系统)(?:的)?(?:指令|提示)",
-    re.IGNORECASE,
-)
-_FOOTNOTE_REF_RE = re.compile(r"\[\^[^\]]+\]")
+def _fast_m_live(row, now, weights=None):
+    from deeptutor.services.cognition.store import retention_and_mastery
 
-
-def _extract_l3_preference_lines(raw: str) -> list[str]:
-    text = raw.lstrip("\ufeff")
-    if text.startswith("---"):
-        end_fm = text.find("\n---", 3)
-        if end_fm != -1:
-            text = text[end_fm + 4 :]
-    lines: list[str] = []
-    for raw_line in text.splitlines():
-        s = raw_line.strip()
-        if not s or s.startswith(("#", "[^", "<!--", "---", "```")):
-            continue
-        if s.startswith(("- ", "* ")):
-            s = s[2:].strip()
-        s = _FOOTNOTE_REF_RE.sub("", s).strip()
-        if not s or len(s) > 240 or _DIRECTIVE_GUARD_RE.search(s):
-            continue
-        lines.append(s)
-    return lines
-
-
-def _fast_m_live(row: sqlite3.Row, now: float) -> float:
-    stability = float(row["fsrs_stability_days"] or 0.0)
-    if row["closed_book_pending"]:
-        stability = min(1.0, stability)
-    last_review = row["last_verified_at"]
-    elapsed = max(0.0, (now - (float(last_review) if last_review is not None else now)) / 86400.0)
-    if stability > 0.0:
-        decay = -0.5
-        factor = 0.9 ** (1.0 / decay) - 1.0
-        retention = (1.0 + factor * (elapsed / stability)) ** decay
-    else:
-        retention = 1.0
-    prior = float(row["bkt_p_init"] or 0.25)
-    known = float(row["bkt_p_known"] or prior)
-    value = max(0.02, min(0.995, prior + (known - prior) * retention))
-    if row["closed_book_pending"]:
-        value = min(value, 0.65)
-    if row["pending_confirmation"]:
-        value = min(value, 0.78)
-    return value
+    return retention_and_mastery(row, now, weights)[1]
 
 
 def compile_core_memory_card(
@@ -491,245 +507,55 @@ def compile_core_memory_card(
     path_id: str = "",
     max_chars: int = 120,
     language: str = "zh",
+    read_only: bool = False,
+    expected_database: Path | None = None,
 ) -> CoreMemoryCard:
-    """Compile a deterministic <=120-char human-readable learner memory card (0 LLM, <5ms)."""
+    """Render the same authorized observations as the full profile, without an LLM."""
     lang: Literal["zh", "en"] = "zh" if str(language or "zh").lower().startswith("zh") else "en"
     zh = lang == "zh"
     budget = max(1, int(max_chars))
-    resolved_scope = scope or MemoryScope.current()
-
-    weak_candidates: list[str] = []
-    breakthrough_candidates: list[str] = []
-    pace_candidates: list[str] = []
-    known_names: list[tuple[str, str]] = []
+    resolved_scope = _authorized_scope(scope)
+    if resolved_scope is None or (
+        expected_database is not None and expected_database.resolve() != resolved_scope.database
+    ):
+        return CoreMemoryCard(language=lang)
+    if read_only and not resolved_scope.database.is_file():
+        return CoreMemoryCard(language=lang)
 
     try:
-        now = time.time()
-        with resolved_scope.connect() as conn:
-            known_names = list(_names(conn, resolved_scope))
-            preferred_kcs: set[str] = set()
-            if path_id:
-                for row in conn.execute(
-                    "SELECT kc_id FROM kc_objective_links WHERE user_id=? AND workspace_id=? AND path_id=?",
-                    (resolved_scope.user, resolved_scope.workspace, path_id),
-                ):
-                    preferred_kcs.add(str(row[0]))
-            if subject_id:
-                for row in conn.execute(
-                    "SELECT kc_id FROM cognitive_kcs WHERE user_id=? AND workspace_id=? AND domain_tag=? AND status='active' AND deleted_at IS NULL",
-                    (resolved_scope.user, resolved_scope.workspace, subject_id),
-                ):
-                    preferred_kcs.add(str(row[0]))
-
-            kc_rows = conn.execute(
-                """SELECT s.kc_id, s.primary_material_id, s.bkt_p_known, s.bkt_p_init,
-                          s.fsrs_stability_days, s.fsrs_consecutive_lapses, s.closed_book_pending,
-                          s.pending_confirmation, s.epistemic_tier, s.last_verified_at,
-                          k.display_name
-                   FROM learner_kc_state s
-                   JOIN cognitive_kcs k ON s.kc_id = k.kc_id
-                   WHERE s.user_id=? AND s.workspace_id=? AND k.status='active' AND k.deleted_at IS NULL
-                   ORDER BY s.last_evidence_at DESC, s.kc_id
-                   LIMIT 100""",
-                (resolved_scope.user, resolved_scope.workspace),
-            ).fetchall()
-
-            acl = resolved_scope.allowed_materials
-            states: list[dict[str, object]] = []
-            for row in kc_rows:
-                mat_id = str(row["primary_material_id"] or "")
-                if acl is not None and mat_id and mat_id not in acl:
-                    continue
-                m_live = _fast_m_live(row, now)
-                tier = str(row["epistemic_tier"] or "")
-                if tier == "mastered_fresh" and m_live < 0.75:
-                    tier = "mastered_decaying"
-                states.append(
-                    {
-                        "kc_id": str(row["kc_id"]),
-                        "display_name": str(row["display_name"] or ""),
-                        "epistemic_tier": tier,
-                        "m_live": m_live,
-                        "fsrs_consecutive_lapses": int(row["fsrs_consecutive_lapses"] or 0),
-                        "last_verified_at": float(row["last_verified_at"] or 0.0),
-                    }
+        connect = resolved_scope.connect_readonly if read_only else resolved_scope.connect
+        with connect() as conn:
+            states = _profile_candidates(conn, resolved_scope)
+            preferred = {
+                r[0] for r in conn.execute(
+                    """SELECT kc_id FROM kc_objective_links WHERE user_id=? AND workspace_id=? AND path_id=?
+                    UNION SELECT kc_id FROM cognitive_kcs WHERE user_id=? AND workspace_id=?
+                    AND domain_tag=? AND domain_tag!='' AND status='active' AND deleted_at IS NULL""",
+                    (resolved_scope.user, resolved_scope.workspace, path_id,
+                     resolved_scope.user, resolved_scope.workspace, subject_id),
                 )
-
-            weak_sorted = sorted(
-                states,
-                key=lambda s: (
-                    0 if s["kc_id"] in preferred_kcs else 1,
-                    float(s["m_live"]),  # type: ignore[arg-type]
-                    -int(s["fsrs_consecutive_lapses"]),  # type: ignore[arg-type]
-                    str(s["kc_id"]),
-                ),
-            )
-            for s in weak_sorted:
-                tier = str(s["epistemic_tier"])
-                if (
-                    tier in {"misconception_active", "mastered_decaying", "learning", "provisional_mastered"}
-                    or float(s["m_live"]) < 0.72  # type: ignore[arg-type]
-                    or int(s["fsrs_consecutive_lapses"]) > 0  # type: ignore[arg-type]
-                ):
-                    label = _strip_machine_jargon(str(s["display_name"]))
-                    if label:
-                        weak_candidates.append(label)
-
-            mastered_sorted = sorted(
-                states,
-                key=lambda s: (
-                    0 if s["kc_id"] in preferred_kcs else 1,
-                    -float(s["last_verified_at"]),  # type: ignore[arg-type]
-                    -float(s["m_live"]),  # type: ignore[arg-type]
-                ),
-            )
-            for s in mastered_sorted:
-                tier = str(s["epistemic_tier"])
-                if tier == "mastered_fresh" or float(s["m_live"]) >= 0.80:  # type: ignore[arg-type]
-                    label = _strip_machine_jargon(str(s["display_name"]))
-                    if label:
-                        breakthrough_candidates.append(label)
-                        break
-
-            # Bi-temporal edges stored in SQLite for this scope
-            edge_rows = conn.execute(
-                """SELECT e.epistemic_state, e.summary, e.supersedes_edge_id, k.display_name
-                   FROM cognitive_bitemporal_edges e
-                   LEFT JOIN cognitive_kcs k ON k.kc_id = e.kc_id
-                   WHERE e.user_id=? AND e.workspace_id=? AND e.invalid_at IS NULL
-                   ORDER BY e.valid_from DESC, e.recorded_at DESC
-                   LIMIT 20""",
-                (resolved_scope.user, resolved_scope.workspace),
-            ).fetchall()
-            for e_row in edge_rows:
-                e_state = str(e_row["epistemic_state"] or "")
-                e_label = _strip_machine_jargon(
-                    str(e_row["display_name"] or e_row["summary"] or "")
-                )
-                if not e_label:
-                    continue
-                if e_state in {"misconception", "fragile", "decaying"}:
-                    weak_candidates.append(e_label)
-                elif e_state == "mastered":
-                    if e_row["supersedes_edge_id"]:
-                        breakthrough_candidates.insert(0, e_label)
-                    else:
-                        breakthrough_candidates.append(e_label)
-
-            # Recurring misconceptions from the already-open SQLite connection (0 extra imports)
-            if resolved_scope.allowed_materials is None:
-                tables = {
-                    str(r[0])
-                    for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
-                }
-                if "practice_distractor_misconceptions" in tables:
-                    misc_cols = {
-                        r[1]
-                        for r in conn.execute(
-                            "PRAGMA table_info(practice_distractor_misconceptions)"
-                        ).fetchall()
-                    }
-                    active_clause = (
-                        " AND (m.cleared_at IS NULL OR m.cleared_at = 0)"
-                        if "cleared_at" in misc_cols
-                        else ""
-                    )
-                    misc_rows = conn.execute(
-                        f"""SELECT m.tag, COUNT(*) AS cnt
-                            FROM practice_distractor_misconceptions m
-                            WHERE m.tag != ''{active_clause}
-                            GROUP BY m.code, m.tag
-                            ORDER BY cnt DESC, MAX(m.updated_at) DESC
-                            LIMIT 3""",  # nosec B608 - fixed static clause
-                    ).fetchall()
-                    for mr in misc_rows:
-                        tag = _strip_machine_jargon(str(mr[0] or ""))
-                        if tag:
-                            weak_candidates.append(tag)
+            } if path_id or subject_id else set()
+            pace_preference = next(_profile_preferences(
+                conn, resolved_scope, ("preferences", "profile")
+            ), "")
     except (OSError, sqlite3.Error, ValueError):
-        logger.debug("CoreMemoryCard DB lookup skipped", exc_info=True)
+        logger.debug("Core memory selection failed closed", exc_info=True)
+        return CoreMemoryCard(language=lang)
 
-    # Resolve memory root without paying heavy cold-import costs when caller supplied scope.
-    mem_paths_mod = sys.modules.get("deeptutor.services.memory.paths")
-    mem_root = mem_paths_mod.memory_root() if mem_paths_mod is not None else None
-    if mem_root is None and scope is None:
-        from deeptutor.services.memory import paths as mem_paths_mod
+    def priority(s):
+        return (s["kc_id"] not in preferred, s.get("m_live", 0),
+                -s.get("fsrs_consecutive_lapses", 0), s["kc_id"])
 
-        mem_root = mem_paths_mod.memory_root()
-    if mem_root is None and "deeptutor.services.path_service" in sys.modules:
-        mem_root = sys.modules["deeptutor.services.path_service"].get_path_service().get_memory_dir()
-    if mem_root is None:
-        mem_root = resolved_scope.database.parent / "memory"
+    def label(s):
+        return _strip_machine_jargon(clean_text(s["display_name"]))
 
-    # File-backed temporal edges when operating on the active scope
-    try:
-        if module_enabled("memory"):
-            temporal_mod = sys.modules.get("deeptutor.services.memory.temporal_cognition")
-            if temporal_mod is not None:
-                edges_iter = [
-                    (
-                        bool(edge.invalid_at),
-                        edge.concept_label or edge.summary,
-                        edge.epistemic_state,
-                        bool(edge.supersedes),
-                    )
-                    for edge in reversed(temporal_mod.load_temporal_edges())
-                ]
-            else:
-                tc_file = mem_root / "temporal_cognition.json"
-                edges_iter = []
-                if tc_file.is_file():
-                    raw_tc = json.loads(tc_file.read_text(encoding="utf-8"))
-                    for raw_e in reversed(raw_tc.get("edges") or ()):
-                        if isinstance(raw_e, dict):
-                            edges_iter.append(
-                                (
-                                    bool(raw_e.get("invalid_at")),
-                                    str(raw_e.get("concept_label") or raw_e.get("summary") or ""),
-                                    str(raw_e.get("epistemic_state") or ""),
-                                    bool(raw_e.get("supersedes")),
-                                )
-                            )
-            for is_invalid, raw_label, e_state, has_supersedes in edges_iter:
-                if is_invalid:
-                    continue
-                label = _strip_machine_jargon(raw_label)
-                if not label:
-                    continue
-                if e_state in {"misconception", "fragile", "decaying"}:
-                    weak_candidates.append(label)
-                elif e_state == "mastered":
-                    if has_supersedes:
-                        breakthrough_candidates.insert(0, label)
-                    else:
-                        breakthrough_candidates.append(label)
-    except (OSError, ValueError):
-        logger.debug("CoreMemoryCard temporal edge lookup skipped", exc_info=True)
-
-    # Stable learner preferences (read L3 markdown directly with stdlib Path.read_text)
-    try:
-        for key in ("preferences", "profile"):
-            l3_path = (
-                mem_paths_mod.l3_file(key)
-                if mem_paths_mod is not None
-                else mem_root / "L3" / f"{key}.md"
-            )
-            if not l3_path.is_file():
-                continue
-            raw = l3_path.read_text(encoding="utf-8")
-            if not raw:
-                continue
-            for text in _extract_l3_preference_lines(raw):
-                if not known_names or not match_concepts(known_names, text):
-                    pref = _strip_machine_jargon(clean_text(text))
-                    if pref:
-                        pace_candidates.append(pref)
-    except (OSError, ValueError):
-        logger.debug("CoreMemoryCard preference lookup skipped", exc_info=True)
-
-    weak_spots = tuple(dict.fromkeys(w for w in weak_candidates if w))[:2]
-    recent_breakthrough = next((b for b in breakthrough_candidates if b), "")
-    pace_preference = next((p for p in pace_candidates if p), "")
+    weak = dict.fromkeys(label(s) for s in sorted(states, key=priority) if s["slot"] == "weak" and label(s))
+    weak_spots = tuple(weak)[:2]
+    wins = sorted(
+        (s for s in states if s["slot"] == "win"),
+        key=lambda s: (s["kc_id"] not in preferred, -(s["last_verified_at"] or 0), s["kc_id"]),
+    )
+    recent_breakthrough = next((label(s) for s in wins if label(s) and label(s) not in weak), "")
 
     rendered_text = _render_core_card_text(
         weak_spots=weak_spots,

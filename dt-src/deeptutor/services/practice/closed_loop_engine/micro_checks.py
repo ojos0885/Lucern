@@ -20,6 +20,7 @@ from deeptutor.learning.pending import (
     is_chem_subject,
 )
 from deeptutor.services.cognition.objectives import record_practice_observation
+from deeptutor.services.memory.recording import is_memory_recording_paused
 from deeptutor.services.storage.sqlite_conn import open_sqlite
 
 from .diagnostics import (
@@ -27,6 +28,7 @@ from .diagnostics import (
     _legacy_step_fallback,
     list_active_blindspots,
     record_practice_cognitive_transition,
+    record_verified_practice_observation,
 )
 from .llm_helpers import (
     _call_llm_json,
@@ -635,7 +637,7 @@ def _persist_micro_check_commit_sync(
                 ),
             ),
         )
-        if pending_confirmation:
+        if pending_confirmation and not is_memory_recording_paused():
             from deeptutor.services.cognition.identity import scope_keys
             from deeptutor.services.cognition.practice import record_review
 
@@ -647,7 +649,7 @@ def _persist_micro_check_commit_sync(
                 entry={"id": entry_id, **entry_payload},
                 request_id=check_id,
                 rating="good",
-                outcome={"correct": True},
+                outcome={"correct": True, "pending_confirmation": True},
                 now=now,
                 kind="qualitative_rubric",
             )
@@ -856,37 +858,22 @@ async def commit_turn_micro_check(
             entry_payload=entry_payload,
         )
 
+    from deeptutor.services.practice.grading import DETERMINISTIC_TIERS
+
     synced_kps: list[str] = []
-    if not pending_confirmation:
+    if grade_verdict is not None and grading_tier in DETERMINISTIC_TIERS:
         synced_kps = await asyncio.to_thread(
-            record_practice_observation,
+            record_verified_practice_observation,
             store.db_path,
             event_kind="micro_check",
-            blindspot_tag=blindspot_tag,
+            blindspot_tag=(
+                rec_kp_id if rec_kp_id.startswith("kc_") else blindspot_tag or rec_kp_id
+            ),
             material_id=str(record["material_id"] or ""),
             question_text=str(record["question"] or ""),
             passed=is_correct,
             source_id=check_id,
         )
-    await asyncio.to_thread(
-        record_practice_cognitive_transition,
-        concept_label=blindspot_tag or _clean_snippet(str(record["question"] or ""), 40),
-        epistemic_state=(
-            "fragile" if pending_confirmation else ("mastered" if is_correct else "misconception")
-        ),
-        summary=(
-            f"微测 AI 判分通过（待延迟复核）：{blindspot_tag}"
-            if pending_confirmation
-            else (
-                f"微测当堂验真通过：{blindspot_tag}"
-                if is_correct
-                else f"微测暴露流利度错觉并入错题闭环：{blindspot_tag}"
-            )
-        ),
-        surface="reading" if str(record["material_id"] or "").strip() else "chat",
-        evidence_ref=f"micro_check:{check_id}",
-    )
-
     distractor_misc: dict[str, str] | None = None
     if q_mode == "choice" and not is_correct:
         from deeptutor.services.practice.misconceptions import (
@@ -1373,7 +1360,7 @@ def verify_transfer_challenge(
         now=now,
     )
 
-    synced_kps = record_practice_observation(
+    synced_kps = record_verified_practice_observation(
         db_path,
         event_kind="transfer_challenge",
         blindspot_tag=entry_kc or str(record["diagnosis_tag"] or ""),
@@ -1382,22 +1369,6 @@ def verify_transfer_challenge(
         passed=passed,
         source_id=challenge_id,
     )
-    record_practice_cognitive_transition(
-        concept_label=str(record["diagnosis_tag"] or _clean_snippet(entry_question, 40)),
-        epistemic_state="mastered" if passed else "misconception",
-        summary=(
-            f"同构迁移验真通过（彻底攻克旧盲点）：{record['diagnosis_tag']}"
-            if passed
-            else (
-                f"原题答对但同构变式拦截出「假会」：{record['diagnosis_tag']}"
-                if verdict == "illusion_caught"
-                else f"同构变式仍受阻，需强化补根：{record['diagnosis_tag']}"
-            )
-        ),
-        surface="quiz",
-        evidence_ref=f"transfer:{challenge_id}",
-    )
-
     return {
         "challenge_id": challenge_id,
         "entry_id": entry_id,
@@ -1569,7 +1540,7 @@ async def diagnose_derivation_steps(
         language=language,
     )
     persisted_misc = False
-    if previous is None:
+    if previous is None and not is_memory_recording_paused():
         await asyncio.to_thread(
             record_practice_observation,
             db_path,
@@ -1583,7 +1554,7 @@ async def diagnose_derivation_steps(
         await asyncio.to_thread(
             record_practice_cognitive_transition,
             concept_label=bug_tag,
-            epistemic_state="misconception",
+            epistemic_state="fragile",
             summary=f"推导第 {step_num} 步定位病灶（{bug_tag}）：{diagnosis[:120]}",
             surface="quiz",
             evidence_ref=f"step_diag:{diag_id}",

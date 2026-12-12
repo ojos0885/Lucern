@@ -132,9 +132,13 @@ class TemporalCognitionTests(unittest.TestCase):
             with memory_path_service_override(ps):
                 edges = sync_temporal_cognition_from_learning(learning_store)
                 self.assertEqual(len(edges), 2)
-                old_edge = next(e for e in edges if e.epistemic_state == "misconception")
+                old_edge = next(e for e in edges if e.epistemic_state == "provisional")
                 new_edge = next(e for e in edges if e.epistemic_state == "mastered")
-                self.assertIsNotNone(old_edge.invalid_at)
+                self.assertIsNotNone(old_edge.review_due_at)
+                self.assertEqual(old_edge.invalid_at, new_edge.valid_from)
+                from datetime import datetime
+
+                self.assertEqual(datetime.fromisoformat(new_edge.valid_from).timestamp(), 1_795_005_600.0)
                 self.assertEqual(old_edge.superseded_by, new_edge.edge_id)
                 self.assertEqual(new_edge.supersedes, old_edge.edge_id)
 

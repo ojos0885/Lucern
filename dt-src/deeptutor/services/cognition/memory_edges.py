@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 
 _SUMMARIES = {
-    "provisional": "Qualitative assessment passed. Closed-book confirmation is pending.",
+    "provisional": "Observation pending independent confirmation within one day.",
     "mastered": "Verified exercises demonstrate independent application.",
     "misconception": "Repeated verified errors indicate a current misconception.",
     "fragile": "Observed practice is still developing.",
@@ -53,7 +53,7 @@ def project_evidence_edges(conn, *, user_id, workspace_id, kc_id, transitions):
                 event["event_id"],
                 event["source_ref_id"],
                 event["observed_at"],
-                event["observed_at"],
+                event["recorded_at"],
             ),
         )
     for i, (edge, _, _, _, _) in enumerate(edges):
