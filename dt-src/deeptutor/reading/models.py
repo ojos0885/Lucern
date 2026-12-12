@@ -143,6 +143,17 @@ class OutlineEntry:
     source_anchor: str = ""
     printed_page: int | None = None
 
+    def verified_locator(self, unit_count: int, toc_source: str, offset: int | None) -> bool:
+        """Also check old visual outlines that may contain clamped or guessed locators."""
+        if self.synthesised or not 1 <= self.locator <= unit_count:
+            return False
+        if toc_source != "vision_smart_toc":
+            return True
+        return (
+            type(offset) is int and type(self.printed_page) is int and self.printed_page > 0
+            and self.printed_page + offset == self.locator
+        )
+
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "locator": self.locator,

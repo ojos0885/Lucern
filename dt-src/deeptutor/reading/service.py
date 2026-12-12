@@ -43,6 +43,7 @@ class RenderedUnits:
     truncated: bool
     unit: str
     partial_locator: int | None = None
+    ocr_candidates: tuple[int, ...] = ()
 
     @property
     def is_empty(self) -> bool:
@@ -112,6 +113,7 @@ def render_units(
     spec: str | int | Sequence[int],
     *,
     max_chars: int = MAX_READ_CHARS,
+    identify_scans: bool = False,
 ) -> RenderedUnits:
     """Read the requested units and render them with locator headers.
 
@@ -137,8 +139,16 @@ def render_units(
     stamps = unit_timestamps(store, manifest) if media_all else {}
     label = manifest.unit.capitalize()
     blocks: list[str] = []
+    pending = []
+    if identify_scans and manifest.render_mode == "pdf":
+        from .page_snapshots import capture_ocr_base
+
+        pending = [
+            loc for loc, _ in rows if capture_ocr_base(store, material_id, loc).candidate
+        ]
     for locator, text in rows:
-        body = text.strip()
+        # Keep the locator for diagnostics without citing a broken text layer.
+        body = "" if locator in pending else text.strip()
         blocks.append(
             f"[{stamps.get(locator, str(locator))}] (segment {locator}) {body}" if media_all else
             f"--- {label} {locator} ---\n{body}" if body else f"--- {label} {locator} ---\n(empty)"
@@ -158,6 +168,7 @@ def render_units(
         text=rendered,
         partial_locator=partial_locator,
         locators=tuple(locator for locator, _ in rows),
+        ocr_candidates=tuple(pending),
         truncated=truncated,
         unit=manifest.unit,
     )

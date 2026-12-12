@@ -19,6 +19,9 @@ TOKENIZER_SPEC = {
 
 _CJK = "\\u3400-\\u4dbf\\u4e00-\\u9fff\\U00020000-\\U0002fa1f"
 _PARTS = re.compile(rf"\\[A-Za-z]+|[{_CJK}]+|[A-Za-z]+|[0-9]+(?:\.[0-9]+)*|[\u0370-\u03ff]|[∑∏∫∞√]")
+_CJK_WORD = re.compile(rf"[{_CJK}]+")
+_CHAPTER_REFERENCE = re.compile(r"第\s*([0-9]+(?:\.[0-9]+)*)\s*(章|节)")
+_EXERCISE_REFERENCE = re.compile(r"(?:习题|例题|例)\s*([0-9]+(?:\.[0-9]+)*)")
 _FORMAT = {
     "left",
     "right",
@@ -68,7 +71,7 @@ def tokenize_lexical(text: str) -> list[str]:
     unigrams: set[str] = set()
     for match in _PARTS.finditer(normalized):
         value = match.group()
-        if re.fullmatch(rf"[{_CJK}]+", value):
+        if _CJK_WORD.fullmatch(value):
             for character in value:
                 if character not in unigrams:
                     tokens.append("c1:" + character)
@@ -95,15 +98,16 @@ def tokenize_lexical(text: str) -> list[str]:
     canonical = normalized.replace("\\mid", "|").replace("\\vert", "|")
     canonical = canonical.replace("\\left", "").replace("\\right", "")
     canonical = canonical.replace("\\{", "{").replace("\\}", "}")
-    for command, symbol in _GREEK.items():
-        canonical = re.sub(r"\\" + command + r"\b", lambda unused, value=symbol: value, canonical)
+    if "\\" in canonical:
+        for command, symbol in _GREEK.items():
+            canonical = re.sub(r"\\" + command + r"\b", lambda unused, value=symbol: value, canonical)
     for match in _FUNCTION.finditer(canonical):
         body = re.sub(r"\s+", "", match[2]).replace("−", "-")
         if body:
             tokens.append(f"expr:{match[1]}({body})")
-    for match in re.finditer(r"第\s*([0-9]+(?:\.[0-9]+)*)\s*(章|节)", normalized):
+    for match in _CHAPTER_REFERENCE.finditer(normalized):
         tokens.append("reference:" + match[2] + ":" + match[1])
-    for match in re.finditer(r"(?:习题|例题|例)\s*([0-9]+(?:\.[0-9]+)*)", normalized):
+    for match in _EXERCISE_REFERENCE.finditer(normalized):
         tokens.append("reference:exercise:" + match[1])
     return tokens
 

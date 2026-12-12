@@ -290,6 +290,26 @@ def _block_image_placeholder(block: dict[str, Any]) -> str:
     return f"[image: {label}]" if label else "[image omitted]"
 
 
+def has_image_payload(messages: list[dict[str, Any]]) -> bool:
+    """A required image must survive preparation on the current user turn."""
+    for msg in reversed(messages):
+        if msg.get("role") != "user":
+            continue
+        content = msg.get("content")
+        if not isinstance(content, list):
+            return False
+        for block in content:
+            if not isinstance(block, dict) or block.get("type") not in _IMAGE_BLOCK_TYPES:
+                continue
+            src = block.get("image_url") or block.get("source")
+            value = (src.get("url") or src.get("data")) if isinstance(src, dict) else src
+            if isinstance(value, str) and value.strip():
+                if not value.startswith("data:") or value.partition(",")[2].strip():
+                    return True
+        return False
+    return False
+
+
 def has_image_parts(messages: list[dict[str, Any]]) -> bool:
     """Return True when any message content contains image blocks."""
     for msg in messages:

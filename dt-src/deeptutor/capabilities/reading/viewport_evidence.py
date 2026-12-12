@@ -61,7 +61,11 @@ def viewport_evidence(
     numbers = set(_SECTION_NUMBER.findall(question))
     section = None
     if len(numbers) == 1:
-        section = _chapter_section(store.outline(material_id), locator, next(iter(numbers)))
+        outline = [
+            entry for entry in store.outline(material_id)
+            if entry.verified_locator(manifest.unit_count, manifest.toc_source, manifest.printed_page_offset)
+        ]
+        section = _chapter_section(outline, locator, next(iter(numbers)))
         if section and page_window and not page_window[0] <= section[1].locator <= page_window[1]:
             section = None
     locators = [locator]

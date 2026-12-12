@@ -796,6 +796,11 @@ class DocumentHub:
             ):
                 metadata[key] = tuple(metadata.get(key, ()))
             count = self._page_count(conn, doc, row["active_rev"])
+            if metadata.get("toc_source") == "vision_smart_toc":
+                metadata["outline"] = tuple(
+                    e for e in metadata["outline"]
+                    if e.verified_locator(count, metadata["toc_source"], metadata.get("printed_page_offset"))
+                )
             metadata["native_units"] = tuple(
                 r[0]
                 for r in conn.execute(

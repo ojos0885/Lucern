@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 from dataclasses import replace
 from datetime import datetime
-import hashlib
 import json
 import logging
 from pathlib import Path
@@ -26,7 +25,7 @@ from deeptutor.reading.catalog_store import ReadingCatalogStore
 from deeptutor.reading.extract import extract_material
 from deeptutor.reading.material_lock import material_lock
 from deeptutor.reading.models import OutlineEntry, ReadingError
-from deeptutor.reading.smart_toc import extract_smart_toc, is_scanned_without_toc
+from deeptutor.reading.smart_toc import SmartTocResult, extract_smart_toc, is_scanned_without_toc
 from deeptutor.reading.store import ReadingStore, _safe_filename
 from deeptutor.services.config.knowledge_base_config import KnowledgeBaseConfigService
 from deeptutor.services.doc_hub.catalog import DocumentHub, compute_searchable_text_ratio
@@ -199,7 +198,10 @@ def _outline_to_smart_entries(
     *,
     existing_ir_rows: list[dict[str, Any]] | None = None,
 ) -> list[SmartTocEntryPayload]:
-    real_rows = [entry for entry in outline if not entry.synthesised and entry.title.strip()]
+    real_rows = [
+        entry for entry in outline
+        if not entry.synthesised and entry.title.strip() and 1 <= entry.locator <= unit_count
+    ]
     if not real_rows:
         return []
 
@@ -212,14 +214,14 @@ def _outline_to_smart_entries(
 
     sorted_rows = sorted(
         enumerate(real_rows),
-        key=lambda item: (max(1, min(unit_count or 1, int(item[1].locator))), int(item[1].level), item[0]),
+        key=lambda item: (item[1].locator, int(item[1].level), item[0]),
     )
 
     entries: list[SmartTocEntryPayload] = []
     stack: list[tuple[int, str]] = []
     max_page = max(1, unit_count)
     for idx, (_orig_idx, entry) in enumerate(sorted_rows):
-        start_p = max(1, min(max_page, int(entry.locator)))
+        start_p = entry.locator
         level_raw = int(entry.level or 1)
         level: Literal[1, 2, 3] = 1 if level_raw <= 1 else (2 if level_raw == 2 else 3)
         ir_match = by_key.get((start_p, entry.title.strip()))
@@ -228,7 +230,7 @@ def _outline_to_smart_entries(
             end_p = max(start_p, min(max_page, int(ir_match["end_page"])))
         else:
             for _, later in sorted_rows[idx + 1 :]:
-                later_start = max(1, min(max_page, int(later.locator)))
+                later_start = later.locator
                 later_level = max(1, min(3, int(later.level or 1)))
                 if later_level <= level and later_start > start_p:
                     end_p = later_start - 1
@@ -257,6 +259,17 @@ def _outline_to_smart_entries(
     return entries
 
 
+def _project_smart_toc(result: SmartTocResult, unit_count: int):
+    """Only physical rows may enter IR, the reader outline and the typed preview."""
+    outline = tuple(
+        row for entry in result.entries
+        if (row := entry.to_outline_entry()) is not None
+        and row.verified_locator(unit_count, result.toc_source, result.printed_page_offset)
+    )
+    hints = [entry.to_dict() for entry in result.entries if not entry.calibrated]
+    return outline, _outline_to_smart_entries(outline, unit_count), hints
+
+
 def _persist_smart_toc_to_hub(
     hub: DocumentHub,
     doc_id: str,
@@ -267,6 +280,7 @@ def _persist_smart_toc_to_hub(
     printed_page_offset: int | None,
     readiness_state: DocReadinessState,
     global_reading_book: bool = False,
+    navigation_hints: list[dict[str, Any]] | None = None,
 ) -> None:
     with material_lock(hub.root, doc_id), hub.connect() as conn:
         row = conn.execute(
@@ -276,7 +290,7 @@ def _persist_smart_toc_to_hub(
             return
         rev = int(row["active_rev"])
         conn.execute("BEGIN IMMEDIATE")
-        if smart_entries:
+        if toc_source == "vision_smart_toc":
             conn.execute("DELETE FROM ir_outline WHERE doc_id=? AND rev=?", (doc_id, rev))
             conn.executemany(
                 "INSERT INTO ir_outline VALUES(?,?,?,?,?,?,?)",
@@ -297,7 +311,9 @@ def _persist_smart_toc_to_hub(
             "SELECT metadata_json FROM ir_source_meta WHERE doc_id=?", (doc_id,)
         ).fetchone()
         meta = json.loads(meta_row[0]) if meta_row else {}
-        if outline_entries:
+        if navigation_hints is not None:
+            meta["smart_toc_hints"] = navigation_hints
+        if toc_source == "vision_smart_toc":
             meta["outline"] = [entry.to_dict() for entry in outline_entries]
         meta["toc_source"] = toc_source
         meta["printed_page_offset"] = printed_page_offset
@@ -651,15 +667,20 @@ async def unified_book_ingest(
     toc_source: TocSource = "none"
     printed_page_offset: int | None = None
     smart_entries: list[SmartTocEntryPayload] = []
+    navigation_hints = None
 
     if (
         already_in_hub
         and existing_meta.get("toc_source") == "vision_smart_toc"
-        and extraction.outline
+        and (extraction.outline or vision_client is None)
     ):
         toc_source = "vision_smart_toc"
         raw_off = existing_meta.get("printed_page_offset")
-        printed_page_offset = int(raw_off) if isinstance(raw_off, int) else None
+        printed_page_offset = raw_off if type(raw_off) is int else None
+        extraction = replace(extraction, outline=tuple(
+            e for e in extraction.outline
+            if e.verified_locator(len(extraction.units), toc_source, printed_page_offset)
+        ))
         smart_entries = _outline_to_smart_entries(
             extraction.outline, len(extraction.units), existing_ir_rows=existing_ir_rows
         )
@@ -678,20 +699,10 @@ async def unified_book_ingest(
         if smart_res is not None and smart_res.entries:
             toc_source = "vision_smart_toc"
             printed_page_offset = smart_res.printed_page_offset
-            outline_tuple = tuple(entry.to_outline_entry() for entry in smart_res.entries)
+            outline_tuple, smart_entries, navigation_hints = _project_smart_toc(
+                smart_res, len(extraction.units)
+            )
             extraction = replace(extraction, outline=outline_tuple)
-            smart_entries = [
-                SmartTocEntryPayload(
-                    node_id=entry.node_id,
-                    parent_id=entry.parent_id,
-                    level=entry.level,
-                    title=entry.title,
-                    printed_page=entry.printed_page,
-                    start_page=entry.start_page,
-                    end_page=entry.end_page,
-                )
-                for entry in smart_res.entries
-            ]
     elif extraction.outline and any(not e.synthesised for e in extraction.outline):
         toc_source = "parse_cache" if parse_cache_reused else "pdf_bookmarks"
 
@@ -725,6 +736,7 @@ async def unified_book_ingest(
         printed_page_offset=printed_page_offset,
         readiness_state=readiness_state,
         global_reading_book=is_global_reading,
+        navigation_hints=navigation_hints,
     )
 
     # 3. Resolve target global KB name & account:kb:<name>
@@ -757,7 +769,7 @@ async def unified_book_ingest(
             printed_page_offset=printed_page_offset,
             kb_id=kb_id,
         )
-        if toc_source == "vision_smart_toc" and extraction_with_title.outline:
+        if toc_source == "vision_smart_toc":
             manifest = target_store.update_outline(
                 material_id,
                 extraction_with_title.outline,
@@ -1020,7 +1032,11 @@ async def extract_smart_toc_for_target(
         extraction = await asyncio.to_thread(extract_material, pdf_path)
 
     searchable_text_ratio = compute_searchable_text_ratio(extraction.units)
-    real_existing = tuple(e for e in (extraction.outline or ()) if not e.synthesised and e.title.strip())
+    real_existing = tuple(
+        e for e in (extraction.outline or ()) if e.title.strip() and e.verified_locator(
+            len(extraction.units), existing_meta.get("toc_source", ""), existing_meta.get("printed_page_offset")
+        )
+    )
     if real_existing and not force:
         toc_src_raw = str(existing_meta.get("toc_source") or "pdf_bookmarks")
         toc_source: TocSource = (
@@ -1100,21 +1116,10 @@ async def extract_smart_toc_for_target(
             message=err_msg,
         )
 
-    outline_tuple = tuple(entry.to_outline_entry() for entry in smart_res.entries)
-    smart_entries = [
-        SmartTocEntryPayload(
-            node_id=entry.node_id,
-            parent_id=entry.parent_id,
-            level=entry.level,
-            title=entry.title,
-            printed_page=entry.printed_page,
-            start_page=entry.start_page,
-            end_page=entry.end_page,
-        )
-        for entry in smart_res.entries
-    ]
+    outline_tuple, smart_entries, hints = _project_smart_toc(smart_res, len(extraction.units))
     readiness_state: DocReadinessState = (
-        "full_text_ready" if searchable_text_ratio >= 0.05 else "smart_toc_ready"
+        "full_text_ready" if searchable_text_ratio >= 0.05 else
+        "smart_toc_ready" if smart_entries else "scan_unindexed"
     )
 
     if resolved_doc_id and hub.db_path.is_file():
@@ -1127,6 +1132,7 @@ async def extract_smart_toc_for_target(
             toc_source="vision_smart_toc",
             printed_page_offset=smart_res.printed_page_offset,
             readiness_state=readiness_state,
+            navigation_hints=hints,
         )
 
     def _sync_stores_and_kbs() -> None:
@@ -1164,7 +1170,10 @@ async def extract_smart_toc_for_target(
         outline_count=len(smart_entries),
         outline_preview=smart_entries[:50],
         vision_required=False,
-        message=f"已成功识别 {len(smart_entries)} 条章节目录。",
+        message=(
+            f"已校准 {len(smart_entries)} 条章节目录。"
+            + (f"另有 {len(hints)} 条未校准，仅供导航。" if hints else "")
+        ),
     )
 
 

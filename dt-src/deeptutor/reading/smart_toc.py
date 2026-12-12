@@ -33,15 +33,20 @@ _IMAGE_PLACEHOLDER_RE = re.compile(r"\[图片\s*\d+(?::[^\]]*)?\]")
 
 @dataclass(frozen=True, slots=True)
 class SmartTocEntry:
-    """One calibrated chapter/section node extracted from a scanned PDF's printed TOC."""
+    """A printed label is a navigation hint until its physical page is verified."""
 
     node_id: str
     parent_id: str | None
     level: Literal[1, 2, 3]
     title: str
     printed_page: int | None
-    start_page: int
-    end_page: int
+    start_page: int | None
+    end_page: int | None
+    printed_label: str | None = None
+
+    @property
+    def calibrated(self) -> bool:
+        return self.start_page is not None and self.end_page is not None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -50,11 +55,16 @@ class SmartTocEntry:
             "level": self.level,
             "title": self.title,
             "printed_page": self.printed_page,
+            "printed_label": self.printed_label,
+            "calibrated": self.calibrated,
+            "navigation_only": not self.calibrated,
             "start_page": self.start_page,
             "end_page": self.end_page,
         }
 
-    def to_outline_entry(self) -> OutlineEntry:
+    def to_outline_entry(self) -> OutlineEntry | None:
+        if self.start_page is None or not self.calibrated:
+            return None
         return OutlineEntry(
             locator=self.start_page,
             title=self.title,
@@ -341,6 +351,8 @@ async def _invoke_vlm(
                 temperature=0.1,
                 max_tokens=max_tokens,
                 max_retries=0,
+                require_image=True,
+                allow_image_fallback=False,
             )
         elif hasattr(client, "complete"):
             call_result = client.complete(
@@ -350,6 +362,8 @@ async def _invoke_vlm(
                 temperature=0.1,
                 max_tokens=max_tokens,
                 max_retries=0,
+                require_image=True,
+                allow_image_fallback=False,
             )
         else:
             raise TypeError("Vision client does not expose complete_messages() or complete()")
@@ -370,11 +384,8 @@ def _coerce_positive_int(value: Any) -> int | None:
         return iv if iv >= 1 else None
     if isinstance(value, str):
         cleaned = value.strip()
-        if not cleaned or cleaned.startswith("-") or re.search(r"(?:^|\s)-\s*\d+", cleaned):
-            return None
-        match = re.search(r"\d+", cleaned)
-        if match:
-            iv = int(match.group(0))
+        if re.fullmatch(r"[0-9]{1,9}", cleaned):
+            iv = int(cleaned)
             return iv if iv >= 1 else None
     return None
 
@@ -399,13 +410,11 @@ def _parse_toc_entries_json(raw: str) -> list[dict[str, Any]]:
         if isinstance(item, (list, tuple)) and len(item) >= 2:
             raw_level = _coerce_positive_int(item[0]) or 1
             title = " ".join(str(item[1] or "").split()).strip()
-            printed_page = _coerce_positive_int(item[2]) if len(item) >= 3 else None
-            start_page = _coerce_positive_int(item[3]) if len(item) >= 4 else None
+            label = item[2] if len(item) >= 3 else None
         elif isinstance(item, dict):
             title = " ".join(str(item.get("title") or "").split()).strip()
             raw_level = _coerce_positive_int(item.get("level")) or 1
-            printed_page = _coerce_positive_int(item.get("printed_page"))
-            start_page = _coerce_positive_int(item.get("start_page"))
+            label = item.get("printed_page")
         else:
             continue
         if not title:
@@ -417,8 +426,8 @@ def _parse_toc_entries_json(raw: str) -> list[dict[str, Any]]:
             {
                 "level": level,
                 "title": title[:160],
-                "printed_page": printed_page,
-                "start_page": start_page,
+                "printed_page": _coerce_positive_int(label),
+                "printed_label": str(label).strip() if label is not None else None,
             }
         )
         if len(out) >= 400:
@@ -584,37 +593,39 @@ async def calibrate_printed_page_offset(
 def _finalize_entries(
     raw_entries: list[dict[str, Any]],
     *,
-    offset: int,
+    offset: int | None,
     unit_count: int,
 ) -> tuple[SmartTocEntry, ...]:
     if not raw_entries or unit_count <= 0:
         return ()
 
-    positioned: list[tuple[int, int, int, str, int | None]] = []
-    for idx, row in enumerate(raw_entries):
-        printed = row.get("printed_page")
-        raw_start = row.get("start_page")
-        if isinstance(printed, int):
-            start_p = max(1, min(unit_count, printed + offset))
-        elif isinstance(raw_start, int):
-            start_p = max(1, min(unit_count, raw_start))
+    # Preserve printed order. A restart of Arabic numbering needs a separate
+    # calibration; a Roman preface does not consume the body offset.
+    positioned = []
+    last_verified = 0
+    for row in raw_entries:
+        printed = _coerce_positive_int(row.get("printed_page"))
+        label = row.get("printed_label", row.get("printed_page"))
+        start_p = printed + offset if printed and type(offset) is int else None
+        if start_p is not None and 1 <= start_p <= unit_count:
+            if start_p < last_verified:
+                offset = start_p = None
+            else:
+                last_verified = start_p
         else:
-            start_p = 1
-        level = int(row["level"])
-        title = str(row["title"])
-        positioned.append((start_p, level, idx, title, printed if isinstance(printed, int) else None))
-
-    positioned.sort(key=lambda item: (item[0], item[1], item[2]))
+            start_p = None
+        positioned.append((start_p, int(row["level"]), str(row["title"]), printed, label))
 
     finalized: list[SmartTocEntry] = []
     stack: list[tuple[int, str]] = []
-    for i, (start_p, level, _orig_idx, title, printed) in enumerate(positioned):
-        end_p = unit_count
-        for later_start, later_level, *_ in positioned[i + 1 :]:
-            if later_level <= level and later_start > start_p:
-                end_p = later_start - 1
-                break
-        end_p = max(start_p, min(unit_count, end_p))
+    for i, (start_p, level, title, printed, label) in enumerate(positioned):
+        end_p = None
+        if start_p is not None:
+            end_p = unit_count
+            for later_start, later_level, *_ in positioned[i + 1 :]:
+                if later_start is not None and later_level <= level and later_start > start_p:
+                    end_p = later_start - 1
+                    break
         while stack and stack[-1][0] >= level:
             stack.pop()
         parent_id = stack[-1][1] if stack else None
@@ -627,6 +638,7 @@ def _finalize_entries(
                 level=clamped_level,
                 title=title,
                 printed_page=printed,
+                printed_label=str(label) if label is not None else None,
                 start_page=start_p,
                 end_page=end_p,
             )
@@ -718,7 +730,7 @@ async def extract_smart_toc(
         "You extract structured Table of Contents entries from textbook page images. "
         "Output ONLY compact valid JSON with key 'entries' as a list of 3-item arrays "
         "[level, title, printed_page], where level is 1 (chapter/part), 2 (section), or 3 (subsection), "
-        "and printed_page is an integer or null. Example: "
+        "and printed_page is the exact printed label (including Roman numerals) or null. Example: "
         "{\"entries\":[[1,\"第1章 概率论的基本概念\",1],[2,\"§1 随机试验\",1]]}. "
         "If none of the images contain a Table of Contents, return {\"entries\":[]}."
     )
@@ -762,12 +774,12 @@ async def extract_smart_toc(
 
     def _merge_parsed_responses(responses: list[Any]) -> list[dict[str, Any]]:
         merged: list[dict[str, Any]] = []
-        seen_keys: set[tuple[int, str, int | None]] = set()
+        seen_keys: set[tuple[int, str, str | None]] = set()
         for res in responses:
             if isinstance(res, Exception):
                 continue
             for row in _parse_toc_entries_json(str(res or "")):
-                dedup_key = (int(row["level"]), str(row["title"]), row.get("printed_page"))
+                dedup_key = (int(row["level"]), str(row["title"]), row.get("printed_label"))
                 if dedup_key not in seen_keys:
                     seen_keys.add(dedup_key)
                     merged.append(row)
@@ -902,8 +914,7 @@ async def extract_smart_toc(
         offset_probe_fn=offset_probe_fn,
     )
 
-    # Keep the legacy outline preview while publishing the unknown offset as null.
-    entries = _finalize_entries(raw_entries, offset=offset or 0, unit_count=unit_count)
+    entries = _finalize_entries(raw_entries, offset=offset, unit_count=unit_count)
     if not entries:
         return empty
 

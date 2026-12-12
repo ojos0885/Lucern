@@ -289,7 +289,6 @@ def test_pdf_ingestion_preserves_native_text_and_fills_only_blank_pages(tmp_path
         "book.pdf",
     )
     monkeypatch.setattr(subject, "cached_pdf_pages", lambda path, page_count: result)
-    monkeypatch.setattr(extract, "_pdf_pages_with_image_markers", lambda units, source: (units, ()))
     actual = extract.extract_material(source)
     assert actual.units == (
         "Native text must remain unchanged.\n",
@@ -314,7 +313,6 @@ def test_fully_textual_pdf_never_looks_up_other_sources(tmp_path, monkeypatch):
         pytest.fail("Native PDF must not need a KB/cache lookup")
 
     monkeypatch.setattr(subject, "cached_pdf_pages", forbidden)
-    monkeypatch.setattr(extract, "_pdf_pages_with_image_markers", lambda units, source: (units, ()))
     assert extract.extract_material(source).extractor == "pdfbackend"
 
 

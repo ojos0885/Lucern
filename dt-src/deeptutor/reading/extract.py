@@ -281,13 +281,19 @@ def _extract_pdf(source: Path) -> Extraction:
         raise ReadingError(f"{source.name}: failed to read PDF ({safe_reason})") from exc
 
     extractor = "pdfbackend"
-    if any(not unit.strip() for unit in units):
+    from deeptutor.reading.ocr_evidence import needs_page_ocr, usable_ocr
+
+    missing = {
+        index for index, unit in enumerate(units)
+        if needs_page_ocr(unit, flagged=page_has_images[index])
+    }
+    if missing:
         from deeptutor.reading.cached_ocr import cached_pdf_pages
 
         cached = cached_pdf_pages(source, page_count=len(units))
         if cached is not None:
             supplemented = tuple(
-                native if native.strip() else cached.pages[index]
+                cached.pages[index] if index in missing and usable_ocr(cached.pages[index]) else native
                 for index, native in enumerate(units)
             )
             if supplemented != units:
@@ -327,6 +333,8 @@ def _extract_pdf(source: Path) -> Extraction:
             raw_text_before_repair=raw_pre_text,
             page_signals=sig,
         )
+        if need == "clean" and page - 1 in missing and needs_page_ocr(unit_text, flagged=has_img):
+            need = "garbled_text" if unit_text.strip() else "scan_empty"
         if need != "clean":
             buckets[need].append(page)
 

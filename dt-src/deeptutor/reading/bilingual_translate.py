@@ -121,25 +121,6 @@ class _BilingualPageCache:
         except ValueError:
             return None
 
-    def get_bilingual_any(
-        self, material_id: str, locator: int, target_lang: str
-    ) -> dict[str, Any] | None:
-        """<1ms 0-token cache lookup by (material_id, locator, target_lang) for instant page-turn hydration."""
-        with closing(self._connect()) as conn:
-            row = conn.execute(
-                """SELECT payload_json FROM page_bilingual_cache
-                   WHERE material_id=? AND locator=? AND target_lang=?
-                   ORDER BY created_at DESC LIMIT 1""",
-                (material_id, int(locator), target_lang),
-            ).fetchone()
-        if row is None:
-            return None
-        try:
-            data = json.loads(str(row["payload_json"]))
-            return data if isinstance(data, dict) else None
-        except ValueError:
-            return None
-
     def put_bilingual(
         self,
         material_id: str,
@@ -265,10 +246,11 @@ def _extract_reading_order_paragraphs(
     store: ReadingStore, material_id: str, locator: int
 ) -> list[str]:
     """Extract clean reading-order paragraphs (two-column safe on PDFs via PdfBackend)."""
+    from deeptutor.reading.page_snapshots import page_edit_id
     from deeptutor.utils.document_extractor import safe_pdf_blocks
 
     manifest = store.manifest(material_id)
-    if manifest.render_mode == "pdf":
+    if manifest.render_mode == "pdf" and not page_edit_id(store, material_id, manifest, locator):
         pdf_path = store.raw_path(material_id)
         if pdf_path is not None and pdf_path.is_file():
             try:
@@ -445,53 +427,38 @@ async def translate_reading_page_bilingual(
 ) -> dict[str, Any]:
     """Viewport-lazy formula-safe bilingual translation with SQLite permanent cache."""
     del graph_cache  # Preserved in signature for backward compatibility.
-    await asyncio.to_thread(store.manifest, material_id)
+    manifest = await asyncio.to_thread(store.manifest, material_id)
+    selection = selection_text.strip()
+    source_mode = "selection" if selection else "pdf_columns"
+    # Use the active snapshot even for selections. A recent row for the same
+    # locator can refer to a different source revision, language or selection.
+    text = await asyncio.to_thread(store.revision_unit_text, material_id, manifest.revision, locator)
+    key = ("v3", source_mode, manifest.source_hash, manifest.revision, text, selection, target_lang)
+    page_hash = hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
     wb_cache = cache if cache is not None else await asyncio.to_thread(_BilingualPageCache)
-
-    # Zero-click, 0-token, 0-network cache hydration when flipping pages in Bilingual tab
-    if cache_only and not selection_text.strip():
-        cached_any = await asyncio.to_thread(
-            wb_cache.get_bilingual_any, material_id, locator, target_lang
+    if cache_only or not force:
+        hit = await asyncio.to_thread(
+            wb_cache.get_bilingual, material_id, locator, page_hash, target_lang
         )
-        if cached_any is not None:
-            return {**cached_any, "cached": True, "cache_miss": False}
+        if hit is not None and hit.get("source_mode") == source_mode:
+            return {**hit, "cached": True, "cache_miss": False}
+    if cache_only:
         return {
-            "material_id": material_id,
-            "locator": locator,
-            "target_lang": target_lang,
-            "source_mode": "cache_only",
-            "cached": False,
-            "cache_miss": True,
-            "pairs": [],
+            "material_id": material_id, "locator": locator, "target_lang": target_lang,
+            "source_mode": source_mode, "cached": False, "cache_miss": True, "pairs": [],
         }
 
-    if selection_text.strip():
-        paragraphs = [selection_text.strip()[:2400]]
-        source_mode = "selection"
+    if selection:
+        paragraphs = [selection[:2400]]
     else:
         paragraphs = await asyncio.to_thread(
             _extract_reading_order_paragraphs, store, material_id, locator
         )
-        source_mode = "pdf_columns"
-
     if not paragraphs:
         return {
-            "material_id": material_id,
-            "locator": locator,
-            "target_lang": target_lang,
-            "source_mode": source_mode,
-            "cached": False,
-            "pairs": [],
+            "material_id": material_id, "locator": locator, "target_lang": target_lang,
+            "source_mode": source_mode, "cached": False, "pairs": [],
         }
-
-    joined_key = "\n---\n".join(paragraphs)
-    page_hash = hashlib.sha256(f"v2|{source_mode}|{joined_key}".encode("utf-8")).hexdigest()[:24]
-    if not force:
-        hit = await asyncio.to_thread(
-            wb_cache.get_bilingual, material_id, locator, page_hash, target_lang
-        )
-        if hit is not None:
-            return {**hit, "cached": True}
 
     protected_items: list[tuple[str, str, list[str]]] = []
     for orig in paragraphs:

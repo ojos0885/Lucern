@@ -556,7 +556,8 @@ async def ingest_kb_sources(
                 kb_dir / _RECEIPT, dict(schema="lucern.doc-ir.v1", ready=False, documents=[])
             )
     hub = DocumentHub.for_kb(kb_dir)
-    from deeptutor.services.parsing import cache as parse_cache, get_parse_service
+    from deeptutor.services.parsing import cache as parse_cache
+    from deeptutor.services.parsing import get_parse_service
     from deeptutor.services.parsing.progress import IndexingCancelled, _redact, failure_code
 
     parser = get_parse_service()
@@ -674,12 +675,14 @@ async def ingest_kb_sources(
             _emit_step(file_idx, source, "page_evidence", 40)
             if source.suffix.lower() == ".pdf":
                 try:
-                    from deeptutor.core.book_contracts import SmartTocEntryPayload
                     from deeptutor.reading.smart_toc import (
                         extract_smart_toc,
                         is_scanned_without_toc,
                     )
-                    from deeptutor.services.doc_hub.unified_book import _persist_smart_toc_to_hub
+                    from deeptutor.services.doc_hub.unified_book import (
+                        _persist_smart_toc_to_hub,
+                        _project_smart_toc,
+                    )
 
                     doc_ext = await asyncio.to_thread(hub.extraction, doc)
                     if is_scanned_without_toc(doc_ext):
@@ -713,21 +716,9 @@ async def ingest_kb_sources(
                             on_progress=_on_toc_progress,
                         )
                         if smart_res.entries:
-                            outline_tuple = tuple(
-                                entry.to_outline_entry() for entry in smart_res.entries
+                            outline_tuple, smart_payloads, hints = _project_smart_toc(
+                                smart_res, len(doc_ext.units)
                             )
-                            smart_payloads = [
-                                SmartTocEntryPayload(
-                                    node_id=entry.node_id,
-                                    parent_id=entry.parent_id,
-                                    level=entry.level,
-                                    title=entry.title,
-                                    printed_page=entry.printed_page,
-                                    start_page=entry.start_page,
-                                    end_page=entry.end_page,
-                                )
-                                for entry in smart_res.entries
-                            ]
                             await asyncio.to_thread(
                                 _persist_smart_toc_to_hub,
                                 hub,
@@ -736,7 +727,8 @@ async def ingest_kb_sources(
                                 outline_tuple,
                                 toc_source="vision_smart_toc",
                                 printed_page_offset=smart_res.printed_page_offset,
-                                readiness_state="smart_toc_ready",
+                                readiness_state="smart_toc_ready" if smart_payloads else "scan_unindexed",
+                                navigation_hints=hints,
                             )
                         _emit_step(file_idx, source, "document_ready", 80)
                 except (IndexingCancelled, asyncio.CancelledError):
