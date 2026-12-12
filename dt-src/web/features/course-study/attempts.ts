@@ -9,7 +9,7 @@ export type Step = Schema['StudyAttemptStep']
 export type Check = Schema['AttemptCheck']
 export type Result = Schema['StudyAttemptResult']
 export type Start = Schema['BeginStudyAttempt']
-export type Target = { id: string } | { start: Start }
+export type Target = { id: string } | { start: Start; focus?: number }
 export type Decision = Schema['ReviewStudyAttempt']['decision']
 
 export function attemptKey(target: Target) {
@@ -68,6 +68,9 @@ export async function writeAttempt(
     case 'save':
       return apiRequest('put', '/api/courses/{course_id}/study/attempts/{attempt_id}/draft', {
         ...p,
+        // A small final edit may still be in flight when a native tab closes.
+        // The browser's keepalive pool is limited and shared across requests.
+        keepalive: !change.check && new Blob([JSON.stringify(change.work)]).size < 48 * 1024,
         body: { ...base, work: change.work, check_step: change.check },
       })
     case 'hint':

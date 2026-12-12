@@ -11,6 +11,8 @@ import AskPane from "./AskPane";
 import { NoteList, ReceiptList } from "./References";
 import SourceReader from "./SourceReader";
 import StudyDialog from "./StudyDialog";
+import type { Progress } from "./progress";
+import { useReadingPoint } from "./useProgress";
 import { readingContext, useQuestions } from "./useQuestions";
 
 export type ReadingHandle = { openSource: (target: Selection) => void; pause: () => void };
@@ -20,6 +22,8 @@ type Props = {
   view: StudyView;
   scope: Scope;
   active: boolean;
+  progress?: Progress;
+  onRestore: () => void;
   lesson: Lesson | null;
   compact: boolean;
   marginOpen: boolean;
@@ -36,17 +40,25 @@ type Place = {
 };
 type Panel = "question" | "notes" | "usage";
 const tabs: Panel[] = ["question", "notes", "usage"];
-const first = (item: Material): Place => ({
-  material: item.material_id, locator: 1, zoom: 1, jump: { nonce: 1, locator: 1 },
-});
+export function firstPage(materials: Material[], progress?: Progress, lesson?: Lesson | null): Place {
+  const point = lesson?.source ?? progress?.reading;
+  const match = point && materials.find(m => m.material_id === point.material_id && m.revision === point.revision);
+  const file = match ?? materials.find(item => item.role === "lecture" || item.role === "textbook") ?? materials[0];
+  const locator = match ? Math.max(1,Math.min(match.unit_count,point?.locator ?? 1)) : 1;
+  return {
+    material:file.material_id,locator,zoom:match ? progress?.reading?.zoom ?? 1 : 1,
+    jump:{nonce:1,locator},
+  };
+}
 
 export default function ReadingRoom({
-  ref, scope, view, active, lesson, compact, marginOpen, openMargin, closeMargin, onNote, onRefresh,
+  ref, scope, view, active, lesson: opened, progress, onRestore, compact, marginOpen, openMargin, closeMargin, onNote, onRefresh,
 }: Props) {
   const { t } = useTranslation();
   const materials = useMemo(() => view.materials.filter(item => item.status === "ready"), [view.materials]);
-  const [current, setCurrent] = useState(() =>
-    first(materials.find(item => item.role === "lecture" || item.role === "textbook") ?? materials[0]));
+  const [current, setCurrent] = useState(() => firstPage(materials, progress, opened));
+  const [restored] = useState(() => view.outline.lessons?.find(row => row.id === progress?.reading?.lesson_id));
+  const lesson = opened ?? restored;
   const [panel, setPanel] = useState<Panel>("question");
   const [back, setBack] = useState<Selection | null>(null);
   const [fixed, setFixed] = useState<Selection | null>(null);
@@ -54,6 +66,11 @@ export default function ReadingRoom({
   const { forContext, selectPassage, stopAll } = useQuestions(scope, onNote);
   const file = materials.find(item => item.material_id === current.material) ?? materials[0];
   const here = selection(file, current.locator);
+  const savedPage = useReadingPoint(scope, progress, {
+    material_id:file.material_id, revision:file.revision, locator:current.locator,
+    zoom:current.zoom, lesson_id:lesson?.id,
+  }, active);
+  const flush = savedPage.flush;
   const anchor = fixed ?? here;
   const questions = forContext(readingContext(anchor));
   const context = materials.find(item => item.material_id === anchor.material_id);
@@ -84,6 +101,7 @@ export default function ReadingRoom({
 
   useImperativeHandle(ref, () => ({
     pause() {
+      void flush?.();
       stopAll();
       setCurrent(prev => prev.locator === prev.jump.locator ? prev : {
         ...prev, jump: { locator: prev.locator, nonce: prev.jump.nonce + 1 },
@@ -94,7 +112,7 @@ export default function ReadingRoom({
       setBack(null);
       setFixed(null);
     },
-  }), [navigate, stopAll]);
+  }), [navigate, stopAll, flush]);
 
   function turn(n: number) {
     navigate(selection(file, n));
@@ -156,6 +174,12 @@ export default function ReadingRoom({
   return (
     <div className="study-grid" data-folded={!marginOpen || compact}>
       <section className="flex min-h-0 min-w-0 flex-col" aria-label={t("study.original")}>
+        {savedPage.error && <div className="study-margin flex flex-wrap items-center justify-between gap-x-2 border-b border-border px-4" role="alert">
+          <span>{t(savedPage.error)}</span>
+          <button type="button" className="study-action text-primary" onClick={savedPage.error === "study.pageNotSaved" ? savedPage.retry : onRestore}>
+            {t(savedPage.error === "study.pageNotSaved" ? "Retry" : "study.restoreSaved")}
+          </button>
+        </div>}
         {lesson && <p className="study-meta px-4 py-2">{lesson.title}
           {!lesson.source && <span> · {t("study.goalOnly")}</span>}</p>}
         <div className="min-h-0 min-w-0 flex-1">

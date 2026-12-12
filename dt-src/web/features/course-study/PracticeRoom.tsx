@@ -59,10 +59,11 @@ function PracticeSession({
   onBack,
   onStart,
   questions,
+  target,
   initial,
 }: Props & { initial: Attempt }) {
   const { t, i18n } = useTranslation()
-  const practice = useAttempt(scope, initial)
+  const practice = useAttempt(scope, initial, 'start' in target ? target.focus : undefined)
   const { view, work, edit, dirty, send, error, busy, flush } = practice
   const independent = isIndependent(view)
   const guided = view.status === 'working' && view.mode === 'guided'

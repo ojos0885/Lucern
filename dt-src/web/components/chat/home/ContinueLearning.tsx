@@ -18,6 +18,7 @@ import {
 import { readClientCache } from "@/lib/client-cache";
 import { recoveryPrincipal, RECOVERY_PRINCIPAL_CHANGED } from "@/lib/recovery-principal";
 import { subscribeSessionChanges } from "@/lib/session-events";
+const StudyResume = dynamic(() => import("@/features/course-study/StudyResume"), { ssr: false });
 const CognitiveBandOnboardingStrip = dynamic(
   () =>
     import("@/features/pedagogy/components/CognitiveBandOnboardingStrip").then(
@@ -117,16 +118,16 @@ function ContinueLearningForOwner({
       : resume?.progress === undefined && resume?.saved_at != null &&
           (!resume.material.render_mode || resume.material.render_mode === "pdf")
         ? resume.material.page : 0;
-    if (!resume?.workspace_id || !resume.material.material_id || hidden ||
-        status !== "ready" || !Number.isSafeInteger(page) || page <= 0) return null;
-    return (
-      <Link className="inline-flex min-h-9 max-w-full items-center gap-2 text-sm text-primary hover:underline pointer-coarse:min-h-11"
+    const fallback = !resume?.workspace_id || !resume.material.material_id || hidden ||
+        status !== "ready" || !Number.isSafeInteger(page) || page <= 0 ? null : (
+      <Link className="inline-flex min-h-11 max-w-full items-center gap-2 text-sm text-primary hover:underline pointer-coarse:min-h-11"
         href={bookHref} data-resume-reading="">
         <BookOpen size={15} aria-hidden="true" className="shrink-0" />
         <span className="min-w-0 truncate">{t("home.continueBook", { title: resume.material.title })}</span>
         <span className="shrink-0 tabular-nums">{t("Page {{page}}", { page })}</span>
       </Link>
     );
+    return owner ? <StudyResume fallback={fallback} newerThan={resume?.saved_at ?? 0} /> : fallback;
   }
   if (compact) {
     return (
@@ -148,6 +149,7 @@ function ContinueLearningForOwner({
             </Link>
           </div>
         </div>
+        {owner && <StudyResume />}
         {showCompactStatusBox && status !== "loading" ? (
           <div className="mt-1.5 flex flex-col justify-center rounded-xl bg-[var(--secondary)] px-3.5 py-2">
             {status === "error" ? (

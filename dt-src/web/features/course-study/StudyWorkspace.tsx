@@ -6,6 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, BookMarked, Files, ListTree, PanelRight, RefreshCw } from "lucide-react";
+import { readSubjectFocusScope } from "@/hooks/useSubjectFocusScope";
+import { recoveryPrincipal } from "@/lib/recovery-principal";
+import { rememberCourse } from "./pointer";
 import { invalidateClientCache } from "@/lib/client-cache";
 import { scopedUrl } from "@/lib/workspace-scope";
 import { SegmentedChoice } from "@/shared/ui/SegmentedChoice";
@@ -14,6 +17,7 @@ import { studyError } from "./core";
 import ReadingRoom, { type ReadingHandle } from "./ReadingRoom";
 import StudyDialog from "./StudyDialog";
 import { attemptKey, type Target } from "./attempts";
+import { useProgress } from "./useProgress";
 import { useQuestions } from "./useQuestions";
 import "./study.css";
 
@@ -30,9 +34,10 @@ function Retry({ error, retry }: { error: string; retry: () => void }) {
   </div>;
 }
 
-export default function StudyWorkspace({ courseId, workspaceId, startMode }: Scope & { startMode: Mode }) {
+export default function StudyWorkspace({ courseId, workspaceId, startMode, resume }: Scope & { startMode: Mode; resume?: string }) {
   const { t } = useTranslation();
   const scope = useMemo(() => ({ courseId, workspaceId }), [courseId, workspaceId]);
+  const [openedUnder] = useState(() => readSubjectFocusScope(workspaceId));
   const [view, setView] = useState<StudyView>();
   const [error, setError] = useState("");
   const [dialog, setDialog] = useState<"materials" | "outline" | null>(null);
@@ -104,20 +109,28 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode }: Sco
   const openMargin = useCallback(() => setMargin(true), []);
   const closeMargin = useCallback(() => setMargin(false), []);
   const marginOpen = margin ?? !compact;
-  const [target, setTarget] = useState<Target>();
+  const [target, setTarget] = useState<Target | undefined>(() => resume ? { id: resume } : undefined);
   const questions = useQuestions(scope, addNote);
   const active = view?.active_attempt_id;
-  const attempt = useMemo(() => target ?? (active ? { id: active } : undefined), [target,active]);
+  const recovery = active && !view?.materials.length;
+  const attempt = useMemo(() => recovery && active ? { id: active } : target, [target,active,recovery]);
   const locked = view?.strict || !!attempt;
   function openPractice(next: Target) {
     questions.stopAll();
+    if(active) setView(prev => prev && ({...prev, active_attempt_id: null}));
     setTarget(next);
   }
   function returnToPapers() {
     questions.stopAll();
     setTarget(undefined);
     setMode("exam");
-    if(active)setView(undefined);
+    if (resume) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("resume");
+      url.searchParams.set("mode","exam");
+      window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);
+    }
+    if(!view?.materials.length)setView(undefined);
     void refresh();
   }
   const courseUrl = scopedUrl(`/courses/${encodeURIComponent(courseId)}`, workspaceId);
@@ -128,6 +141,18 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode }: Sco
     setMode(value);
   }
   const ready = view?.materials.some(file => file.status === "ready");
+  const progress = useProgress(scope,view?.version,!!ready && !locked);
+  const mayRemember = view?.course_id === courseId && !view.strict && (!!ready || !!active);
+  useEffect(() => {
+    const owner = recoveryPrincipal();
+    if (owner && mayRemember) rememberCourse(owner, scope, openedUnder);
+  }, [mayRemember, scope, openedUnder]);
+  const [restores,setRestores] = useState(0);
+  function restore() {
+    setLesson(null);
+    setRestores(value=>value+1);
+    progress.reset();
+  }
 
   return (
     <div ref={main} className="dt-study flex h-full min-h-0 flex-col" data-course-study="">
@@ -180,10 +205,14 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode }: Sco
         </div>
       ) : (
         <>
-        <ReadingRoom ref={room} key={`read-${view.version}`} scope={scope} view={view} lesson={lesson}
+        {mode === "reading" && !attempt && progress.error && <Retry error={progress.error} retry={restore}/>}
+        {mode === "reading" && !attempt && !progress.data && progress.busy &&
+          <p role="status" className="study-meta p-6">{t("study.restoring")}</p>}
+        {(progress.data || (!progress.busy && progress.error)) && <ReadingRoom ref={room} key={`read-${view.version}-${restores}`}
+          scope={scope} view={view} lesson={lesson} progress={progress.data} onRestore={restore}
           compact={compact} marginOpen={marginOpen} openMargin={openMargin} closeMargin={closeMargin}
-          onNote={addNote} onRefresh={refresh} active={mode === "reading" && !attempt} />
-        {mode === "exam" && !attempt && <ExamRoom onStart={openPractice} key={view.version} {...{ scope, view }}
+          onNote={addNote} onRefresh={refresh} active={mode === "reading" && !attempt} />}
+        {mode === "exam" && !attempt && <ExamRoom onStart={openPractice} key={view.version} {...{ scope, view, progress }}
           onManage={showMaterials} onBusy={setDirty} />}
         </>
       ))}

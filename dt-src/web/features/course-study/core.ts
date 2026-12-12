@@ -43,6 +43,8 @@ export function studyError(error: unknown, fallback = "study.failed") {
     case "variant_unavailable": return "study.unsupported";
     case "strict_lock": return "study.locked";
     case "independent_attempt": return "study.independent";
+    case "plan_changed": return "study.planChanged";
+    case "lesson_changed": return "study.lessonChanged";
     case "version_conflict": return "study.conflict";
     case "selection_not_found": return "study.badQuote";
     case "duplicate_question": return "study.issue.duplicate";

@@ -263,3 +263,55 @@ it('lifts a short item heading without interpreting a formula or a line of the q
   rerender(<Transcript text={'1. x[n] = 1\nfind y[n].'} />)
   expect(screen.queryByRole('heading')).toBeNull()
 })
+
+it('records a requested wrong step before any typing and refuses a focus on an independent sheet', async () => {
+  const guided: Attempt = {
+    ...sample,
+    mode: 'guided',
+    guide: {
+      distinguish: '',
+      goal: '',
+      method: '',
+      principle: '',
+      variants: [],
+      steps: ['a', 'b', 'c'].map(step_id => ({ step_id, prompt: '', hints: [] })),
+    },
+  }
+  const saved = { ...guided, version: 2, work: { focus: 2 } }
+  api.mockResolvedValueOnce(saved)
+  const view = renderHook(() => useAttempt(scope, guided, 2))
+  expect(view.result.current.work.focus).toBe(2)
+  expect(view.result.current.dirty).toBe(true)
+  await act(async () => {
+    await view.result.current.flush()
+  })
+  expect(api.mock.calls[0][2]).toMatchObject({
+    keepalive: true,
+    body: { base_version: 1, work: { focus: 2 } },
+  })
+  expect(view.result.current.dirty).toBe(false)
+  view.unmount()
+  const off = renderHook(() => useAttempt(scope, sample, 2))
+  expect(off.result.current.work.focus).toBeUndefined()
+  expect(off.result.current.dirty).toBe(false)
+})
+
+it('waits for an unsent practice draft before a workspace switch and blocks the switch on error', async () => {
+  api.mockRejectedValueOnce(new Error('lost connection'))
+  const view = renderHook(() => useAttempt(scope, sample))
+  act(() => view.result.current.edit({ reasoning: 'a line still being typed' }))
+  const tasks: Promise<void>[] = []
+  await act(async () => {
+    window.dispatchEvent(new CustomEvent('deeptutor:before-workspace-switch', { detail: tasks }))
+    expect(tasks).toHaveLength(1)
+    await expect(tasks[0]).rejects.toThrow('unsaved_study_work')
+  })
+  expect(view.result.current.dirty).toBe(true)
+  expect(view.result.current.error).toBe('study.writeProblem')
+  api.mockResolvedValueOnce({ ...sample, work: view.result.current.work, version: 2 })
+  await act(async () => {
+    await view.result.current.retry()
+  })
+  expect(api.mock.calls[0]).toEqual(api.mock.calls[1])
+  expect(view.result.current.dirty).toBe(false)
+})

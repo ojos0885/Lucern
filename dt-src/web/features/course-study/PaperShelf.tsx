@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronRight, FilePlus2, FileSearch, PanelsLeftRight } from 'lucide-react'
 import { methodGroups } from './partRules'
@@ -10,6 +10,7 @@ export type PickOrigin = { file: Count; origin: Origin }
 
 type Props = {
   index: Index
+  review?: ReactNode
   onManage: () => void
   onOpen: (file: Count, item?: string) => void
   onCompare: (parts: PickOrigin[]) => void
@@ -189,7 +190,7 @@ function MethodRow({
   )
 }
 
-export default function PaperShelf({ index, onManage, onOpen, onCompare, onPractice }: Props) {
+export default function PaperShelf({ index, review, onManage, onOpen, onCompare, onPractice }: Props) {
   const { t } = useTranslation()
   const methods = useMemo(() => methodGroups(index), [index])
   const [filter, setFilter] = useState('')
@@ -219,33 +220,13 @@ export default function PaperShelf({ index, onManage, onOpen, onCompare, onPract
 
   return (
     <div className="study-scroll flex-1" data-paper-shelf="">
-      <div className="mx-auto max-w-6xl px-6 py-7">
-        <header className="mb-5">
+      <div className="mx-auto max-w-6xl px-6 py-5">
+        <header className="mb-3">
           <h2 className="study-heading">
             {t(methods.length ? 'study.methods' : 'study.inspectFirst')}
           </h2>
-          <p className="study-margin mt-2">
-            {index.paper_count
-              ? t('study.paperCounts', {
-                  papers: index.paper_count,
-                  origins: index.ready_count,
-                  unique: index.unique_count,
-                  held: index.held_count,
-                })
-              : methods.length
-                ? t('study.noExamCount')
-                : t('study.inspectAdvice')}
-          </p>
-          {index.paper_count > 0 && (
-            <p className="study-meta mt-2">
-              {t('study.dated', {
-                n: index.dated_count,
-                total: index.paper_count,
-                years: index.years.join(', ') || '—',
-              })}
-            </p>
-          )}
         </header>
+        {review}
         <div className="study-shelf" data-indexed={methods.length > 0}>
           {methods.length > 0 && (
             <section aria-label={t('study.methods')}>
@@ -277,7 +258,28 @@ export default function PaperShelf({ index, onManage, onOpen, onCompare, onPract
             {index.papers.map(file => (
               <PaperRow key={file.material_id} {...{ file, onOpen, onManage }} />
             ))}
-            <p className="study-meta mt-3">{t('study.originalOnly')}</p>
+            <p className="study-meta mt-3">
+              {index.paper_count
+                ? t('study.paperCounts', {
+                    papers: index.paper_count,
+                    origins: index.ready_count,
+                    unique: index.unique_count,
+                    held: index.held_count,
+                  })
+                : methods.length
+                  ? t('study.noExamCount')
+                  : t('study.inspectAdvice')}
+            </p>
+            {index.paper_count > 0 && (
+              <p className="study-meta mt-2">
+                {t('study.dated', {
+                  n: index.dated_count,
+                  total: index.paper_count,
+                  years: index.years.join(', ') || '—',
+                })}
+              </p>
+            )}
+            <p className="study-meta mt-2">{t('study.originalOnly')}</p>
           </section>
         </div>
       </div>

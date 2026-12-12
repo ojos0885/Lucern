@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useDeparture } from './useDeparture'
+import { recoveryPrincipalVersion } from '@/lib/recovery-principal'
 import { randomUuid } from '@/lib/random-uuid'
 import type { Scope } from './api'
 import { studyError } from './core'
@@ -8,15 +10,29 @@ type Job = { change: Command; key: string }
 
 // Serialize updates on a single attempt. Work typed while an older save is
 // in flight belongs to the next revision. A retry reuses its original receipt.
-export function useAttempt(scope: Scope, initial: Attempt) {
+export function useAttempt(scope: Scope, initial: Attempt, requestedStep?: number) {
   const [view, setView] = useState(initial)
-  const [work, setWork] = useState(initial.work)
+  const [work, setWork] = useState<Work>(() => {
+    if (
+      initial.mode !== 'guided' ||
+      initial.status !== 'working' ||
+      !initial.guide ||
+      requestedStep === undefined ||
+      !Number.isInteger(requestedStep) ||
+      requestedStep < 0 ||
+      requestedStep >= initial.guide.steps.length ||
+      requestedStep === (initial.work.focus ?? 0)
+    )
+      return initial.work
+    return { ...initial.work, focus: requestedStep }
+  })
+  const [identity] = useState(recoveryPrincipalVersion)
   const [count, setCount] = useState(0)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(initial.work)
   const pending = useRef<Promise<boolean>>(Promise.resolve(true))
   const failed = useRef<Job | null>(null)
-  const latest = useRef(initial.work)
+  const latest = useRef(work)
   const server = useRef(initial)
   const acknowledged = useRef(initial.work)
   const scheduled = useRef<Work | null>(null)
@@ -29,7 +45,7 @@ export function useAttempt(scope: Scope, initial: Attempt) {
       const { change, key } = job
       setCount(n => n + 1)
       const run = async () => {
-        if (failed.current && !retry) return false
+        if (identity !== recoveryPrincipalVersion() || (failed.current && !retry)) return false
         if (change.action === 'save' && !change.check && change.work === acknowledged.current)
           return true
         try {
@@ -55,7 +71,7 @@ export function useAttempt(scope: Scope, initial: Attempt) {
       })
       return pending.current
     },
-    [scope]
+    [scope, identity]
   )
   const send = useCallback((change: Command) => enqueue({ change, key: randomUuid() }), [enqueue])
   const flush = useCallback(() => {
@@ -70,6 +86,7 @@ export function useAttempt(scope: Scope, initial: Attempt) {
     scheduled.current = draft
     return send({ action: 'save', work: draft })
   }, [send])
+  useDeparture(flush)
   const dirty = saved !== work && view.status === 'working'
   useEffect(() => {
     if (!dirty || count || error) return

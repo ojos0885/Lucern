@@ -84,6 +84,7 @@ const CreateTopicWizard = dynamic(
   { ssr: false },
 );
 
+const StudyResume = dynamic(() => import("@/features/course-study/StudyResume"), { ssr: false });
 const WhiteboardLectureStage = dynamic(
   () =>
     import("@/features/whiteboard/components/WhiteboardLectureStage").then(
@@ -660,6 +661,7 @@ function MasteryPathRoute() {
           </button>
         }
       >
+        <StudyResume exam />
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <div
             ref={filterGroupRef}

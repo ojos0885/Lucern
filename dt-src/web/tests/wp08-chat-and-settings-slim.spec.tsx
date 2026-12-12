@@ -209,3 +209,18 @@ describe("WP-08 /chat Purification & 6-Core Settings Consolidation", () => {
     expect(broken).toEqual([]);
   });
 });
+
+it("keeps the course resume link visible offline and reopens setup on request", async () => {
+  const reopen = vi.fn();
+  const { rerender } = render(
+    <ChatWelcomeStage needsModelSetup returningStudent wizardDismissed showReadingHistory onReopenWizard={reopen} />,
+  );
+  expect(await screen.findByTestId("continue-learning-stub")).toBeInTheDocument();
+  expect(screen.queryByTestId("first-run-launchpad-stub")).toBeNull();
+  expect(screen.queryByTestId("quickstart-sample-pack-stub")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /connect a model to ask questions/i }));
+  expect(reopen).toHaveBeenCalledOnce();
+  rerender(<ChatWelcomeStage needsModelSetup returningStudent wizardDismissed={false} />);
+  expect(await screen.findByTestId("first-run-launchpad-stub")).toBeInTheDocument();
+  expect(screen.queryByTestId("continue-learning-stub")).toBeNull();
+});

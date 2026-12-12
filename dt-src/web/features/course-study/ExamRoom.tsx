@@ -11,6 +11,8 @@ import PaperShelf, { type PickOrigin } from './PaperShelf'
 import PartSource from './PartSource'
 import type { Target } from './attempts'
 import PracticeLauncher from './PracticeLauncher'
+import ReviewStrip from './ReviewStrip'
+import type { ProgressFeed } from './useProgress'
 
 const PaperReview = dynamic(() => import('./PaperReview'), { ssr: false })
 
@@ -18,12 +20,13 @@ type OpenReview = { paper: Paper; target?: string }
 type Props = {
   scope: Scope
   view: StudyView
+  progress: ProgressFeed
   onManage: () => void
   onBusy: (value: boolean) => void
   onStart: (target: Target) => void
 }
 
-export default function ExamRoom({ scope, view, onManage, onBusy, onStart }: Props) {
+export default function ExamRoom({ scope, view, progress, onManage, onBusy, onStart }: Props) {
   const [part, setPart] = useState<PickOrigin>()
   const { t, i18n } = useTranslation()
   const [index, setIndex] = useState<Index>()
@@ -161,6 +164,7 @@ export default function ExamRoom({ scope, view, onManage, onBusy, onStart }: Pro
         onBack={back}
         onSaved={paper => {
           back()
+          progress.refresh()
           setMessage(t('study.reviewSaved', { title: paper.title, n: paper.ready_count, version: paper.version }))
           void load()
         }}
@@ -173,8 +177,9 @@ export default function ExamRoom({ scope, view, onManage, onBusy, onStart }: Pro
           {message}
         </p>
       )}
-      <PaperShelf {...{ index, onManage }} onOpen={open} onCompare={compare} onPractice={setPart} />
-      {part && <PracticeLauncher part={part} onStart={onStart} onClose={() => setPart(undefined)} />}
+      <PaperShelf {...{ index, onManage }} onOpen={open} onCompare={compare} onPractice={setPart}
+        review={<ReviewStrip {...{scope,index,progress,onStart}}/>} />
+      {part && <PracticeLauncher part={part} scope={scope} progress={progress.data} onStart={onStart} onClose={() => setPart(undefined)} />}
     </>
   )
 }

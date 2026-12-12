@@ -16,9 +16,10 @@ export function courseParams({ courseId, workspaceId }: Scope) {
   return { workspaceId, path: { course_id: courseId } };
 }
 
-export function getStudy(scope: Scope, signal?: AbortSignal) {
+export function getStudy(scope: Scope, signal?: AbortSignal, overview = false) {
   return apiRequest("get", "/api/courses/{course_id}/study", {
     ...courseParams(scope), cache: "no-store", signal,
+    ...(overview ? { query: { overview } } : {}),
   });
 }
 
