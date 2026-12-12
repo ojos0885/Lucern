@@ -15,7 +15,8 @@ import {
   manageFamilyProfiles,
 } from "@/features/family-profiles/transport/family-profiles-client";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
-import type { FamilyProfileSummary } from "@/lib/auth";
+import { changeFamilyPrincipal } from "@/lib/recovery-principal";
+import { notifyAuthPrincipalChanged, type FamilyProfileSummary } from "@/lib/auth";
 
 const AVATAR_COLOR_IDS = [
   "terracotta",
@@ -145,7 +146,7 @@ export function FamilyProfilesSettingsCard() {
     return null;
   }
 
-  const activeId = activeFamilyProfileId || userId || "local-admin";
+  const activeId = activeFamilyProfileId || userId;
 
   function openCreate() {
     setError(null);
@@ -182,10 +183,10 @@ export function FamilyProfilesSettingsCard() {
     setError(null);
     setBusy(true);
     try {
-      await manageFamilyProfiles({
+      await changeFamilyPrincipal(() => manageFamilyProfiles({
         action: "switch",
         profile_id: profileId,
-      });
+      }), notifyAuthPrincipalChanged);
     } catch (err) {
       setError(formatFamilyProfileError(err, t, t("familyProfiles.cardTitle")));
     } finally {
@@ -245,13 +246,16 @@ export function FamilyProfilesSettingsCard() {
     setError(null);
     setBusy(true);
     try {
-      await manageFamilyProfiles({
+      await changeFamilyPrincipal(() => manageFamilyProfiles({
         action: "delete",
         profile_id: profileId,
         ...(guardianPinSet ? { guardian_pin: deletePin.trim() } : {}),
-      });
+      }), notifyAuthPrincipalChanged);
       setConfirmDeleteId(null);
       setDeletePin("");
+      setEditingId(null);
+      setEditName("");
+      setEditPin("");
     } catch (err) {
       setError(formatFamilyProfileError(err, t, t("familyProfiles.deleteBtn")));
     } finally {

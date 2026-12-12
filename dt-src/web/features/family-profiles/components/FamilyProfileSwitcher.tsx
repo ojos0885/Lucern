@@ -6,7 +6,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { manageFamilyProfiles } from "@/features/family-profiles/transport/family-profiles-client";
 import { useAuthStatus } from "@/hooks/useAuthStatus";
-import type { FamilyProfileSummary } from "@/lib/auth";
+import { changeFamilyPrincipal } from "@/lib/recovery-principal";
+import { notifyAuthPrincipalChanged, type FamilyProfileSummary } from "@/lib/auth";
 import { notify } from "@/lib/notifications";
 import { useMenuPopover } from "@/shared/ui/useMenuPopover";
 
@@ -84,11 +85,11 @@ export function FamilyProfileSwitcher() {
   const [switchingId, setSwitchingId] = useState<string | null>(null);
   const menuRef = useMenuPopover<HTMLDivElement>(open, setOpen);
 
-  if (enabled || loading || !familyProfiles || familyProfiles.length < 2) {
+  const activeId = activeFamilyProfileId || userId;
+  if (enabled || loading || !familyProfiles?.length || (activeId && familyProfiles.length < 2)) {
     return null;
   }
 
-  const activeId = activeFamilyProfileId || userId || "local-admin";
   const activeProfile: FamilyProfileSummary =
     familyProfiles.find((profile) => profile.id === activeId) ??
     familyProfiles[0];
@@ -101,10 +102,10 @@ export function FamilyProfileSwitcher() {
     }
     setSwitchingId(profile.id);
     try {
-      await manageFamilyProfiles({
+      await changeFamilyPrincipal(() => manageFamilyProfiles({
         action: "switch",
         profile_id: profile.id,
-      });
+      }), notifyAuthPrincipalChanged);
       setOpen(false);
     } catch (error) {
       const message =
@@ -134,10 +135,10 @@ export function FamilyProfileSwitcher() {
           className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[12px] font-semibold leading-none"
           style={activeTone}
         >
-          {profileInitial(activeProfile.name)}
+          {activeId ? profileInitial(activeProfile.name) : "?"}
         </span>
         <span className="truncate text-[12.5px] font-medium">
-          {activeProfile.name}
+          {activeId ? activeProfile.name : t("familyProfiles.switcherLabel")}
         </span>
         <ChevronDown
           size={13}

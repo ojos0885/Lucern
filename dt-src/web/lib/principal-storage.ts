@@ -1,40 +1,22 @@
-/**
- * Principal-scoped localStorage helpers (RT-10 / RT-28b).
- *
- * Prevents multi-user leakage on shared browsers:
- * - Authenticated multi-user accounts (`user:<id>`) read & write strictly inside
- *   `<baseKey>::user:<id>` and never fall back to unscoped legacy keys.
- * - Single-user local deployments (`single-user`) migrate seamlessly by falling
- *   back to the legacy unscoped key on read while writing only to the scoped key.
- * - Explicitly signed-out sessions (`principal === null` after auth status has
- *   resolved, i.e. `recoveryPrincipalVersion() > 0`) neither read nor write.
- */
-
-import { recoveryPrincipal, recoveryPrincipalVersion } from "@/lib/recovery-principal";
+/** Private keys are bound to the server identity and this tab's workspace.
+ * Unowned single-user data is left in place, never migrated by inference. */
+import { legacyLocalPreferences, recoveryPrincipal } from "@/lib/recovery-principal";
+import { activeWorkspaceId } from "@/lib/workspace-scope";
 import { browserStorage } from "@/shared/storage";
 
 export function principalStorageKey(baseKey: string): string | null {
-  const principal = recoveryPrincipal();
-  if (principal) {
-    return `${baseKey}::${principal}`;
-  }
-  if (recoveryPrincipalVersion() > 0) {
-    return null;
-  }
-  return `${baseKey}::single-user`;
+  const owner = recoveryPrincipal();
+  return owner ? `${baseKey}::${owner}::workspace:${encodeURIComponent(activeWorkspaceId())}` : null;
 }
 
 export function readPrincipalLocal(baseKey: string): string | null {
-  const principal = recoveryPrincipal();
-  if (principal && principal.startsWith("user:")) {
-    return browserStorage.readRaw("local", `${baseKey}::${principal}`);
+  const key = principalStorageKey(baseKey);
+  if (key) return browserStorage.readRaw("local", key);
+  // RT-10 retained one unscoped, read-only display preference for old servers.
+  if (legacyLocalPreferences() && baseKey === "dt.examTriage.prefs") {
+    return browserStorage.readRaw("local", baseKey);
   }
-  if (principal === null && recoveryPrincipalVersion() > 0) {
-    return null;
-  }
-  const scoped = browserStorage.readRaw("local", `${baseKey}::single-user`);
-  if (scoped !== null) return scoped;
-  return browserStorage.readRaw("local", baseKey);
+  return null;
 }
 
 export function writePrincipalLocal(baseKey: string, value: string): void {
