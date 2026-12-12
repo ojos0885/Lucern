@@ -15,6 +15,8 @@ import {
   getServerLiveOwnedSessionIds,
   hasCompletedBackgroundTask,
   isKnowledgePageMounted,
+  isLiveSession,
+  registerBackgroundTask,
   rekeyBackgroundTask,
   removeBackgroundTask,
   resolveLiveSessionHref,
@@ -28,9 +30,22 @@ import { masteryTopicRoute } from "@/lib/learning-routes";
 import { MasteryTopicSocket } from "@/lib/mastery-ws";
 import { knowledgeBaseRoute } from "@/lib/resource-routes";
 import { listAllSessions, sessionWorkspaceId, type SessionSummary } from "@/lib/session-api";
-import { navigateTask } from "@/lib/workspace-scope";
+import { activeWorkspaceId, navigateTask, workspaceIdOf } from "@/lib/workspace-scope";
 
 const DETACHED_POLL_MS = 3000;
+
+function ownsTask(owned: ReadonlySet<string>, task: BackgroundTask): boolean {
+  return isLiveSession(owned, task.id, task) ||
+    Boolean(task.meta?.boundFromKey && isLiveSession(owned, task.meta.boundFromKey, task));
+}
+
+function turnMatches(task: BackgroundTask, session: SessionSummary): boolean {
+  const turnId = session.latest_turn_id || session.active_turn_id;
+  if (turnId && task.meta?.activeTurnId) return turnId === task.meta.activeTurnId;
+  // Older servers clear active_turn_id on completion. Never guess between turns.
+  return !task.meta?.activeTurnId || (!("latest_turn_id" in session) &&
+    getBackgroundTask(task.id, { workspaceId: task.workspaceId }) === task);
+}
 
 function matchesDraftToSession(
   task: BackgroundTask,
@@ -39,6 +54,7 @@ function matchesDraftToSession(
   if (task.meta?.knownSessionIds?.includes(session.session_id)) {
     return false;
   }
+  if (!turnMatches(task, session)) return false;
   const prefs = session.preferences;
   const expectedMode =
     task.meta?.workspaceMode ||
@@ -112,6 +128,8 @@ export default function BackgroundTaskMonitor() {
   const searchStr = searchParams?.toString() || "";
   const currentPathRef = useRef(pathname);
   currentPathRef.current = pathname;
+  const workspaceRef = useRef("");
+  workspaceRef.current = workspaceIdOf(new URLSearchParams(searchStr)) ?? activeWorkspaceId();
 
   const tasks = useSyncExternalStore(
     subscribeBackgroundTasks,
@@ -133,6 +151,8 @@ export default function BackgroundTaskMonitor() {
   useEffect(() => {
     const cleanPath = decodeTaskPathname(pathname);
     dismissCompletedTaskToasts((taskId, href) => {
+      const workspace = workspaceIdOf(new URL(href, window.location.origin).searchParams);
+      if (workspace !== null && workspace !== workspaceRef.current) return false;
       const targetPath = decodeTaskPathname(href);
       if (!targetPath) return false;
       if (cleanPath === targetPath) return true;
@@ -155,11 +175,7 @@ export default function BackgroundTaskMonitor() {
         (task.kind === "mastery" &&
           !task.id.startsWith("mastery:") &&
           !task.id.startsWith("mastery-ws:"))) &&
-      !liveOwnedSessionIds.has(task.id) &&
-      !(
-        task.meta?.boundFromKey &&
-        liveOwnedSessionIds.has(task.meta.boundFromKey)
-      ),
+      !ownsTask(liveOwnedSessionIds, task),
   );
   const hasDetachedSessionTasks = detachedSessionTasks.length > 0;
   const detachedTasksRef = useRef(detachedSessionTasks);
@@ -182,36 +198,39 @@ export default function BackgroundTaskMonitor() {
         });
         if (cancelled) return;
         const currentOwned = getLiveOwnedSessionIds();
-        for (const task of snapshot) {
-          if (
-            currentOwned.has(task.id) ||
-            (task.meta?.boundFromKey && currentOwned.has(task.meta.boundFromKey))
-          ) {
-            continue;
-          }
-          let matched = sessions.find((s) => s.session_id === task.id);
+        for (const original of snapshot) {
+          // A new turn or a reattached runtime can supersede an in-flight poll.
+          if (getBackgroundTask(original.id, original) !== original || ownsTask(currentOwned, original)) continue;
+          let task = original;
+          const workspaceId = task.workspaceId ?? "";
+          let matched = sessions.find((s) =>
+            s.session_id === task.id && sessionWorkspaceId(s) === workspaceId,
+          );
           if (!matched && task.id.startsWith("draft_")) {
             const candidates = sessions
               .filter(
                 (s) =>
-                  !currentOwned.has(s.session_id) &&
-                  !getBackgroundTask(s.session_id) &&
+                  !isLiveSession(currentOwned, s.session_id, {
+                    workspaceId, meta: { activeTurnId: s.latest_turn_id || s.active_turn_id },
+                  }) &&
+                  !getBackgroundTask(s.session_id, { workspaceId }) &&
                   matchesDraftToSession(task, s),
               )
               .sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
             const candidate =
               candidates.find(
-                (s) => !hasCompletedBackgroundTask(s.session_id),
+                (s) => !hasCompletedBackgroundTask(s.session_id, workspaceId),
               ) ?? candidates[0];
             if (candidate) {
-              if (hasCompletedBackgroundTask(candidate.session_id)) {
+              if (hasCompletedBackgroundTask(candidate.session_id, workspaceId)) {
                 if (
                   wasTaskRegisteredBeforeCompletion(
                     task.id,
                     candidate.session_id,
+                    task,
                   )
                 ) {
-                  removeBackgroundTask(task.id);
+                  removeBackgroundTask(task.id, task);
                 }
                 continue;
               }
@@ -224,11 +243,28 @@ export default function BackgroundTaskMonitor() {
               rekeyBackgroundTask(task.id, candidate.session_id, {
                 label: candidate.title?.trim() || task.label,
                 href: nextHref,
+                workspaceId,
               });
+              const bound = getBackgroundTask(candidate.session_id, task);
+              if (!bound) continue;
+              task = bound;
             }
           }
-          if (!matched || currentOwned.has(matched.session_id)) continue;
-          if (matched.status && matched.status !== "running") {
+          if (!matched || !turnMatches(task, matched) || ownsTask(currentOwned, task)) continue;
+          const activeTurnId = matched.latest_turn_id || matched.active_turn_id;
+          if (activeTurnId && !task.meta?.activeTurnId) {
+            registerBackgroundTask({ ...task, meta: { ...task.meta, activeTurnId } });
+            const bound = getBackgroundTask(task.id, { workspaceId, meta: { activeTurnId } });
+            if (!bound || ownsTask(currentOwned, bound)) continue;
+            task = bound;
+          }
+          if (matched.status === "cancelled") {
+            removeBackgroundTask(task.id, task);
+            continue;
+          }
+          // Queued, running, waiting_input, idle and unknown states are not outcomes.
+          const failed = matched.status === "failed" || matched.status === "rejected";
+          if (matched.status === "completed" || failed) {
             const targetHref = resolveLiveSessionHref(
               matched.session_id,
               matched,
@@ -244,19 +280,17 @@ export default function BackgroundTaskMonitor() {
               matched.title?.trim() || task.label || fallbackTitle;
             const targetPath = decodeTaskPathname(targetHref);
             const cleanCurrent = decodeTaskPathname(currentPathRef.current);
-            const failed =
-              matched.status === "failed" || matched.status === "rejected";
             completeBackgroundTask(matched.session_id, {
               status: failed ? "error" : "completed",
               label: displayTitle,
               href: targetHref,
-              message: t("studio.taskCompletedNotice", {
+              message: t(failed ? "studio.taskFailedNotice" : "studio.taskCompletedNotice", {
                 title: displayTitle,
               }),
               actionLabel: t("studio.taskCompletedReturnBtn"),
-              isViewing: Boolean(targetPath && cleanCurrent === targetPath),
+              isViewing: Boolean(targetPath && cleanCurrent === targetPath && workspaceRef.current === workspaceId),
               onNavigate: (href) => navigateTask(href, router.push),
-            });
+            }, task);
           }
         }
       } catch {

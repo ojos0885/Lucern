@@ -8,6 +8,7 @@ import {
   getActiveBackgroundTasks,
   hasCompletedBackgroundTask,
   isChatRuntimeMounted,
+  liveSessionKeys,
   mountChatRuntime,
   registerBackgroundTask,
   rekeyBackgroundTask,
@@ -17,7 +18,7 @@ import {
   setLiveRuntimeTaskIds,
   unmountChatRuntime,
 } from "@/lib/background-tasks";
-import { resetNotificationsForTest } from "@/lib/notifications";
+import { resetNotificationsForTest, subscribeNotifications } from "@/lib/notifications";
 import {
   audioBriefCacheKey,
   markAudioBriefModalOpen,
@@ -150,10 +151,116 @@ describe("Cross-Workspace Background Tasks & Reading Capsule", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     unregisterNav?.();
     unregisterNav = null;
     cleanup();
     (globalThis as unknown as { WebSocket: typeof WebSocket }).WebSocket = origWebSocket;
+  });
+
+  function track(workspaceId: string, activeTurnId: string) {
+    registerBackgroundTask({
+      id: "shared", workspaceId, kind: "chat", label: "Question",
+      href: "/chat/shared?dt_workspace=" + workspaceId, startedAt: Date.now(),
+      meta: { activeTurnId },
+    });
+  }
+
+  function summary(workspace: string, turn: string, status: string) {
+    return {
+      session_id: "shared", content_workspace_id: workspace, title: "Result " + workspace,
+      status, latest_turn_id: turn,
+      active_turn_id: ["running", "queued", "waiting_input"].includes(status) ? turn : "",
+    };
+  }
+
+  it("isolates identical session and turn ids, including ownership and the return link", async () => {
+    mocks.pathname = "/chat/shared";
+    mocks.search = "dt_workspace=b";
+    track("a", "t");
+    track("b", "t");
+    setLiveRuntimeTaskIds("live-b", liveSessionKeys("shared", { workspaceId: "b", activeTurnId: "t" }));
+    mocks.listAllSessions.mockResolvedValue([summary("b", "t", "cancelled"), summary("a", "t", "completed")]);
+    const notice = vi.fn();
+    const stop = subscribeNotifications(notice);
+    render(<><BackgroundTaskMonitor /><ToastViewport /></>);
+    fireEvent.click(await screen.findByRole("button", { name: "Return to view" }));
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/chat/shared?dt_workspace=a"));
+    expect(getActiveBackgroundTasks().map((t) => t.workspaceId)).toEqual(["b"]);
+    act(() => clearLiveRuntimeTaskIds("live-b"));
+    await waitFor(() => expect(getActiveBackgroundTasks()).toHaveLength(0));
+    expect(hasCompletedBackgroundTask("shared", "b")).toBe(false);
+    expect(notice).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("resolves only the named turn when two turns share a session", async () => {
+    vi.useFakeTimers();
+    track("a", "one");
+    track("a", "two");
+    const notice = vi.fn();
+    const stop = subscribeNotifications(notice);
+    const legacy = { session_id: "shared", content_workspace_id: "a", status: "completed", active_turn_id: "" };
+    mocks.listAllSessions.mockResolvedValue([legacy]);
+    await act(async () => { render(<BackgroundTaskMonitor />); });
+    expect(notice).not.toHaveBeenCalled();
+    expect(getActiveBackgroundTasks()).toHaveLength(2);
+    mocks.listAllSessions.mockResolvedValue([summary("a", "two", "completed")]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(6000); });
+    expect(getActiveBackgroundTasks().map((t) => t.meta?.activeTurnId)).toEqual(["one"]);
+    expect(notice).toHaveBeenCalledTimes(1);
+    mocks.listAllSessions.mockResolvedValue([summary("a", "one", "cancelled")]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    expect(getActiveBackgroundTasks()).toHaveLength(0);
+    expect(notice).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("waits through queued, waiting_input and running and ignores a different turn", async () => {
+    vi.useFakeTimers();
+    track("a", "mine");
+    const notice = vi.fn();
+    const stop = subscribeNotifications(notice);
+    mocks.listAllSessions.mockResolvedValue([summary("a", "mine", "queued")]);
+    await act(async () => { render(<BackgroundTaskMonitor />); });
+    for (const row of [
+      summary("a", "mine", "waiting_input"), summary("a", "mine", "running"),
+      summary("a", "other", "completed"), summary("b", "mine", "failed"),
+      summary("a", "mine", "idle"),
+    ]) {
+      mocks.listAllSessions.mockResolvedValue([row]);
+      await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+      expect(getActiveBackgroundTasks()).toHaveLength(1);
+      expect(notice).not.toHaveBeenCalled();
+    }
+    mocks.listAllSessions.mockResolvedValue([summary("a", "mine", "completed")]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(9000); });
+    expect(getActiveBackgroundTasks()).toHaveLength(0);
+    expect(notice).toHaveBeenCalledTimes(1);
+    expect(notice.mock.calls[0][0].tone).toBe("success");
+    stop();
+  });
+
+  it.each(["failed", "rejected", "cancelled"])("handles %s after the sidebar drops ownership", async (status) => {
+    mocks.sessionStatuses = { shared: { workspaceId: "a", activeTurnId: "mine", status: "running" } };
+    const notice = vi.fn();
+    const stop = subscribeNotifications(notice);
+    const tree = () => <><WorkspaceSidebar /><BackgroundTaskMonitor /></>;
+    const view = render(tree());
+    await waitFor(() => expect(getActiveBackgroundTasks()).toHaveLength(1));
+    mocks.sessionStatuses = {};
+    view.rerender(tree());
+    await act(async () => {});
+    expect(notice).not.toHaveBeenCalled();
+    expect(getActiveBackgroundTasks()).toHaveLength(1);
+    mocks.listAllSessions.mockResolvedValue([summary("a", "mine", status)]);
+    view.rerender(tree());
+    await waitFor(() => expect(getActiveBackgroundTasks()).toHaveLength(0));
+    expect(notice).toHaveBeenCalledTimes(status === "cancelled" ? 0 : 1);
+    if (status !== "cancelled") {
+      expect(notice.mock.calls[0][0]).toMatchObject({ tone: "error", message: expect.stringMatching(/failed/) });
+    }
+    stop();
   });
 
   it("preserves readingWorkspaceId/readingMaterialId across STREAM_START -> BIND_SERVER_SESSION and resolves readingSessionRoute", () => {
@@ -682,15 +789,22 @@ describe("Cross-Workspace Background Tasks & Reading Capsule", () => {
     const { rerender } = render(
       <>
         <WorkspaceSidebar />
+        <BackgroundTaskMonitor />
         <ToastViewport />
       </>,
     );
     await waitFor(() => expect(getActiveBackgroundTasks()).toHaveLength(1));
 
+    mocks.listAllSessions.mockResolvedValue([{
+      session_id: "sess-read-untitled", content_workspace_id: "ws-1", title: "",
+      status: "completed", latest_turn_id: "t-r1",
+      preferences: { workspace_mode: "immersive_reading", reading_workspace_id: "rw-1" },
+    }]);
     mocks.sessionStatuses = {};
     rerender(
       <>
         <WorkspaceSidebar />
+        <BackgroundTaskMonitor />
         <ToastViewport />
       </>,
     );
@@ -915,6 +1029,12 @@ describe("Cross-Workspace Background Tasks & Reading Capsule", () => {
     await waitFor(() => expect(getActiveBackgroundTasks().some((t) => t.id === "sess-a1")).toBe(true));
 
     // Session finishes while the user is actively viewing /chat/sess-a1
+    mocks.search = "dt_workspace=ws-a";
+    mocks.listAllSessions.mockResolvedValue([{
+      session_id: "sess-a1", content_workspace_id: "ws-a", status: "completed",
+      latest_turn_id: "turn-a1", title: "Session A1 Title",
+      created_at: now / 1000, updated_at: now / 1000,
+    }]);
     mocks.sessionStatuses = {};
     view.rerender(
       <>

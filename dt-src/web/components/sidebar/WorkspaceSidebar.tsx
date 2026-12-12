@@ -4,15 +4,13 @@ import { activeWorkspaceId, navigateTask } from "@/lib/workspace-scope";
 import { sessionWorkspaceId } from "@/lib/session-api";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { LayoutSidebarShell } from "@/features/ui-layout/slots";
-import { dismissNotification } from "@/lib/notifications";
 import {
   clearLiveRuntimeTaskIds,
-  completeBackgroundTask,
-  decodeTaskPathname,
   getBackgroundTask,
+  liveSessionKeys,
   registerBackgroundTask,
   rekeyBackgroundTask,
   resolveLiveSessionHref,
@@ -51,7 +49,6 @@ function readCachedSessions(): SessionSummary[] | undefined {
 export default function WorkspaceSidebar() {
   const { t } = useTranslation();
   const router = useRouter();
-  const pathname = usePathname();
   const {
     newSession,
     configureSession,
@@ -137,9 +134,11 @@ export default function WorkspaceSidebar() {
   const liveSessions = useMemo(
     () =>
       sessions.map((session) => {
-        const runtime = sessionStatuses[session.session_id];
+        const entry = sessionStatuses[session.session_id];
+        const runtime = entry && (entry.workspaceId ?? activeWorkspaceId()) === sessionWorkspaceId(session)
+          ? entry : undefined;
         const liveTitle = (
-          sessionTitles[session.session_id] ??
+          (entry && !runtime ? undefined : sessionTitles[session.session_id]) ??
           runtime?.title ??
           ""
         ).trim();
@@ -168,16 +167,8 @@ export default function WorkspaceSidebar() {
     [sessionStatuses],
   );
 
-  // Track which sessions finished while the reader was elsewhere. This lives
-  // here rather than in a list component because the lists unmount as the
-  // reader moves between surfaces, and because this is where the runtime
-  // status map — the only honest source for "still running" — is held.
-  const prevLiveIdsRef = useRef<Set<string> | null>(null);
-  const runningMetaRef = useRef<
-    Map<string, { title: string; href: string; kind?: BackgroundTaskKind }>
-  >(new Map());
-  const completionToastIdsRef = useRef<Map<string, number>>(new Map());
-
+  // Live ownership suppresses polling. Only the monitor may infer a
+  // terminal outcome from the server after this runtime detaches.
   useEffect(() => {
     reconcileUnread(liveSessionIds, selectedSessionId);
   }, [liveSessionIds, selectedSessionId]);
@@ -185,10 +176,7 @@ export default function WorkspaceSidebar() {
   useEffect(() => {
     const owned: string[] = [];
     for (const [id, entry] of Object.entries(sessionStatuses)) {
-      owned.push(id);
-      if (entry && "boundFromKey" in entry && entry.boundFromKey && entry.boundFromKey !== id) {
-        owned.push(entry.boundFromKey);
-      }
+      owned.push(...liveSessionKeys(id, entry));
     }
     setLiveRuntimeTaskIds(sidebarOwnerId, owned);
   }, [sessionStatuses, sidebarOwnerId]);
@@ -203,12 +191,15 @@ export default function WorkspaceSidebar() {
     const activeIds = Array.from(liveSessionIds);
     for (const id of activeIds) {
       const statusMeta = sessionStatuses[id];
-      const matched = sessions.find((item) => item.session_id === id);
-      const existing = runningMetaRef.current.get(id);
+      const workspaceId = statusMeta?.workspaceId ?? activeWorkspaceId();
+      const matched = sessions.find((item) =>
+        item.session_id === id && sessionWorkspaceId(item) === workspaceId,
+      );
+      const existing = getBackgroundTask(id, { workspaceId, meta: statusMeta });
       const prevBoundMeta = statusMeta?.boundFromKey
-        ? runningMetaRef.current.get(statusMeta.boundFromKey)
+        ? getBackgroundTask(statusMeta.boundFromKey, { workspaceId })
         : undefined;
-      const href = resolveLiveSessionHref(id, matched, statusMeta);
+      const href = resolveLiveSessionHref(id, matched, { ...statusMeta, workspaceId });
       const resolvedHref =
         matched || statusMeta?.workspaceMode
           ? href
@@ -216,8 +207,8 @@ export default function WorkspaceSidebar() {
       const title =
         matched?.title?.trim() ||
         statusMeta?.title?.trim() ||
-        existing?.title ||
-        prevBoundMeta?.title ||
+        existing?.label ||
+        prevBoundMeta?.label ||
         "";
       const kind: BackgroundTaskKind =
         statusMeta?.workspaceMode === "immersive_reading"
@@ -225,7 +216,6 @@ export default function WorkspaceSidebar() {
           : statusMeta?.workspaceMode === "mastery_path"
             ? "mastery"
             : "chat";
-      runningMetaRef.current.set(id, { title, href: resolvedHref, kind });
       const fallbackLabel =
         kind === "reading"
           ? t("studio.taskReadingFallbackTitle", {
@@ -233,12 +223,12 @@ export default function WorkspaceSidebar() {
             })
           : t("studio.taskCompletedFallbackTitle");
 
-      if (statusMeta?.boundFromKey && statusMeta.boundFromKey !== id) {
+      if (prevBoundMeta && statusMeta?.boundFromKey && statusMeta.boundFromKey !== id) {
         rekeyBackgroundTask(statusMeta.boundFromKey, id, {
           kind,
           label: title || fallbackLabel,
           href: resolvedHref,
-          workspaceId: statusMeta.workspaceId ?? activeWorkspaceId() ?? null,
+          workspaceId,
           meta: {
             activeTurnId: statusMeta.activeTurnId,
             workspaceMode: statusMeta.workspaceMode ?? null,
@@ -248,22 +238,21 @@ export default function WorkspaceSidebar() {
           },
         });
       } else {
-        const existingTask = getBackgroundTask(id);
         const knownSessionIds =
           id.startsWith("draft_") &&
-          !existingTask?.meta?.knownSessionIds &&
+          !existing?.meta?.knownSessionIds &&
           hasLoadedSessionsRef.current
-            ? sessions.map((item) => item.session_id)
+            ? sessions.filter((item) => sessionWorkspaceId(item) === workspaceId).map((item) => item.session_id)
             : undefined;
         registerBackgroundTask({
           id,
           kind,
           label: title || fallbackLabel,
           href: resolvedHref,
-          workspaceId: statusMeta?.workspaceId ?? activeWorkspaceId() ?? null,
+          workspaceId,
           startedAt: statusMeta?.updatedAt || Date.now(),
           meta: {
-            activeTurnId: statusMeta?.activeTurnId ?? null,
+            activeTurnId: statusMeta?.activeTurnId || existing?.meta?.activeTurnId || null,
             workspaceMode: statusMeta?.workspaceMode ?? null,
             readingWorkspaceId: statusMeta?.readingWorkspaceId ?? null,
             readingMaterialId: statusMeta?.readingMaterialId ?? null,
@@ -274,83 +263,6 @@ export default function WorkspaceSidebar() {
       }
     }
   }, [liveSessionIds, sessionStatuses, sessions, t]);
-
-  // Notify the user with a persistent floating card + 1-click return action
-  // whenever a background AI reasoning task completes while they are viewing
-  // another page or another conversation.
-  useEffect(() => {
-    const currentPath = decodeTaskPathname(pathname || "");
-    const isViewingSession = (sessionId: string, href: string) => {
-      const targetPath = decodeTaskPathname(href);
-      if (currentPath.startsWith("/chat") && selectedSessionId === sessionId) {
-        return true;
-      }
-      return Boolean(targetPath && currentPath === targetPath);
-    };
-
-    // Auto-dismiss any completion alert once the user navigates back to that task.
-    for (const [sid, toastId] of Array.from(completionToastIdsRef.current.entries())) {
-      const meta = runningMetaRef.current.get(sid);
-      const href = meta?.href || `/chat/${encodeURIComponent(sid)}`;
-      if (isViewingSession(sid, href)) {
-        dismissNotification(toastId);
-        completionToastIdsRef.current.delete(sid);
-      }
-    }
-
-    const prev = prevLiveIdsRef.current;
-    prevLiveIdsRef.current = new Set(liveSessionIds);
-    if (!prev) return;
-
-    const rekeyedOldKeys = new Set(
-      Object.values(sessionStatuses)
-        .map((entry) => entry.boundFromKey)
-        .filter((value): value is string => Boolean(value)),
-    );
-
-    for (const finishedId of prev) {
-      if (liveSessionIds.has(finishedId) || rekeyedOldKeys.has(finishedId)) {
-        continue;
-      }
-      const matched = sessions.find((item) => item.session_id === finishedId);
-      const cached = runningMetaRef.current.get(finishedId);
-      const targetHref = matched
-        ? resolveLiveSessionHref(finishedId, matched, null)
-        : cached?.href || `/chat/${encodeURIComponent(finishedId)}`;
-      const rawTitle = (matched?.title || cached?.title || "").trim();
-      const isReading =
-        matched?.preferences?.workspace_mode === "immersive_reading" ||
-        cached?.kind === "reading" ||
-        getBackgroundTask(finishedId)?.kind === "reading";
-      const fallbackTitle = isReading
-        ? t("studio.taskReadingFallbackTitle", {
-            defaultValue: "Reading conversation",
-          })
-        : t("studio.taskCompletedFallbackTitle");
-      const displayTitle = rawTitle || fallbackTitle;
-      const viewing = isViewingSession(finishedId, targetHref);
-      const noticeText = t("studio.taskCompletedNotice", { title: displayTitle });
-
-      const toastId = completeBackgroundTask(finishedId, {
-        status: "completed",
-        label: displayTitle,
-        href: targetHref,
-        message: noticeText,
-        actionLabel: t("studio.taskCompletedReturnBtn"),
-        isViewing: viewing,
-        onNavigate: (href) => {
-          completionToastIdsRef.current.delete(finishedId);
-          runningMetaRef.current.delete(finishedId);
-          navigateTask(href, router.push);
-        },
-      });
-      if (viewing) {
-        runningMetaRef.current.delete(finishedId);
-      } else if (toastId) {
-        completionToastIdsRef.current.set(finishedId, toastId);
-      }
-    }
-  }, [liveSessionIds, pathname, router, selectedSessionId, sessionStatuses, sessions, t]);
 
   // Starting a new chat must NOT touch whatever else is running.
   //

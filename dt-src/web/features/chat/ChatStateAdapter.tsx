@@ -23,6 +23,7 @@ import { readFailedSubmissions } from "@/lib/failed-submissions";
 import {
   clearLiveRuntimeTaskIds,
   mountChatRuntime,
+  liveSessionKeys,
   setLiveRuntimeTaskIds,
   unmountChatRuntime,
 } from "@/lib/background-tasks";
@@ -271,10 +272,7 @@ export function ChatStateAdapterProvider({
   useEffect(() => {
     const owned: string[] = [];
     for (const [id, entry] of Object.entries(settings.sessionStatuses)) {
-      owned.push(id);
-      if (entry.boundFromKey && entry.boundFromKey !== id) {
-        owned.push(entry.boundFromKey);
-      }
+      owned.push(...liveSessionKeys(id, entry));
     }
     setLiveRuntimeTaskIds(runtimeOwnerId, owned);
   }, [runtimeOwnerId, settings.sessionStatuses]);

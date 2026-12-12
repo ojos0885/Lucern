@@ -12074,5 +12074,14 @@
   "learning.chooseCourse": "Choose this course",
   "learning.courseIntro": "Start with the course outline",
   "library.importAndRead": "Import and read",
-  "library.openingBook": "Opening reader…"
+  "library.openingBook": "Opening reader…",
+  "reading.asr.installPack": "Install the SenseVoice pack in Settings, then import the audio again.",
+  "reading.asr.installRuntime": "Install ONNX Runtime for local transcription, then retry.",
+  "reading.asr.startFailed": "Transcription could not start. Check the local speech components and retry.",
+  "reading.asr.jobChanged": "A different transcription is active. Reopen the material to check its progress.",
+  "reading.asr.cancelFailed": "Cancellation could not be confirmed. Check the transcription status and retry.",
+  "reading.asr.pollFailed": "Unable to check transcription progress. Retrying automatically.",
+  "reading.asr.liveFailed": "Transcription failed at {{time}} s. Replay that section to retry.",
+  "reading.asr.liveGap": "Transcription fell behind. Replay the missing section at {{time}} s.",
+  "studio.taskFailedNotice": "The response to “{{title}}” failed."
 }

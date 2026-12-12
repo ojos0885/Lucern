@@ -18,6 +18,8 @@ import {
   LECTURE_AUDIO_ACCEPT,
   importLectureAudioWithWorker,
   ingestLectureSegmentToWiki,
+  cancelLocalTranscription,
+  startFallbackLocalTranscription,
   uploadAudioChunksSerially,
 } from "@/features/reading-asr/transport/asr-upload-client";
 import { LectureAudioImportCard } from "@/features/reading-asr/components/LectureAudioImportCard";
@@ -243,6 +245,11 @@ describe("Batch X1 Track T4 — WebCodecs Streaming Worker, ASR Client & Pack UI
     expect(progressUpdates).toEqual([1, 2]);
 
     const secondCallForm = mocks.apiFetch.mock.calls[3]?.[1]?.body as FormData;
+    const uploadId = secondCallForm.get("upload_id");
+    expect(uploadId).toBeTruthy();
+    for (const [, init] of mocks.apiFetch.mock.calls) {
+      expect(init.body.get("upload_id")).toBe(uploadId);
+    }
     expect(secondCallForm.get("chunk_index")).toBe("1");
     expect(secondCallForm.get("total_chunks")).toBe("2");
     expect(secondCallForm.get("sample_rate")).toBe("16000");
@@ -301,6 +308,18 @@ describe("Batch X1 Track T4 — WebCodecs Streaming Worker, ASR Client & Pack UI
         }),
       }),
     );
+  });
+
+  it("rejects missing or failed fallback jobs and cancels the exact acknowledged job", async () => {
+    mocks.apiFetch.mockResolvedValueOnce({ ok: false, status: 503 });
+    await expect(startFallbackLocalTranscription("m", 2)).rejects.toMatchObject({ status: 503 });
+    for (const result of [{}, { job: { state: "queued" } }, { job: { id: "j", state: "failed", error: "asr_pack_not_installed" } }]) {
+      mocks.apiFetch.mockResolvedValueOnce({ ok: true, json: async () => result });
+      await expect(startFallbackLocalTranscription("m", 2)).rejects.toThrow();
+    }
+    mocks.apiFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ job: { id: "j", state: "cancelled" } }) });
+    await cancelLocalTranscription("m", "j");
+    expect(mocks.apiFetch).toHaveBeenLastCalledWith("/api/reading/materials/m/local-transcription/j/cancel", { method: "POST" });
   });
 
   it("renders LectureAudioImportCard with supported extensions, #t=mm:ss jumps, non-destructive formula_drafts KaTeX toggle, and Wiki ingest", async () => {

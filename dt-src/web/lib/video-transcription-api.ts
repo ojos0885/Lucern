@@ -57,6 +57,7 @@ export async function cloudTranscribeVideoMaterial(
 
 export async function transcribeLectureWavChunk(payload: {
   wavBlob: Blob;
+  signal?: AbortSignal;
   startSeconds: number;
   language?: string;
   workspaceId?: string;
@@ -77,6 +78,7 @@ export async function transcribeLectureWavChunk(payload: {
   const res = await apiFetch(apiUrl('/api/reading/browser-sidecar/transcribe-wav'), {
     method: 'POST',
     body: form,
+    signal: payload.signal,
   });
   if (res.status === 503) {
     return {

@@ -154,6 +154,10 @@ export interface SessionPreferences {
   archived?: boolean;
 }
 
+export type SessionStatus =
+  | "idle" | "queued" | "running" | "waiting_input"
+  | "completed" | "failed" | "cancelled" | "rejected";
+
 export interface SessionSummary {
   /** Authoritative storage scope, supplied by the account navigation index. */
   content_workspace_id?: string;
@@ -164,9 +168,10 @@ export interface SessionSummary {
   updated_at: number;
   message_count: number;
   last_message: string;
-  status?:
-    "idle" | "running" | "completed" | "failed" | "cancelled" | "rejected";
+  status?: SessionStatus;
   active_turn_id?: string;
+  /** Turn owning status, including after active_turn_id is cleared. */
+  latest_turn_id?: string;
   preferences?: SessionPreferences;
 }
 
@@ -189,7 +194,7 @@ export interface ActiveTurnSummary {
   turn_id: string;
   session_id: string;
   capability: string;
-  status: "running" | "completed" | "failed" | "cancelled" | "rejected";
+  status: Exclude<SessionStatus, "idle">;
   error: string;
   created_at: number;
   updated_at: number;
@@ -203,8 +208,7 @@ export interface SessionDetail {
   title: string;
   created_at: number;
   updated_at: number;
-  status?:
-    "idle" | "running" | "completed" | "failed" | "cancelled" | "rejected";
+  status?: SessionStatus;
   active_turn_id?: string;
   compressed_summary?: string;
   summary_up_to_msg_id?: number | string;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { transcribeLectureWavChunk } from "../api";
 import type { LectureSegment } from "@/lib/learning-browser";
 
@@ -130,6 +131,7 @@ export function useLiveAudioAsr({
   onSegments,
   onStatus,
 }: UseLiveAudioAsrOptions) {
+  const { t } = useTranslation();
   const [activeBusy, setActiveBusy] = useState(false);
   const [activeTier, setActiveTier] = useState<"idle" | "tier1_tab" | "tier2_loopback">("idle");
   const [activeSilentWarning, setActiveSilentWarning] = useState(false);
@@ -166,7 +168,11 @@ export function useLiveAudioAsr({
       return;
     }
 
+    const controller = new AbortController();
     let cancelled = false;
+    setActiveBusy(false);
+    setActiveTier("idle");
+    setActiveSilentWarning(false);
     let audioCtx: AudioContext | null = null;
     let mediaStream: MediaStream | null = null;
     let processor: ScriptProcessorNode | null = null;
@@ -186,6 +192,7 @@ export function useLiveAudioAsr({
         setActiveBusy(true);
         void transcribeLectureWavChunk({
           wavBlob: next.blob,
+          signal: controller.signal,
           startSeconds: next.startSec,
           language,
           workspaceId,
@@ -200,10 +207,16 @@ export function useLiveAudioAsr({
             if (res.ok && res.segments.length > 0) {
               onSegmentsRef.current(res.segments);
             } else if (!res.ok && res.engine === "unconfigured") {
-              onStatusRef.current(res.message || "unconfigured");
+              onStatusRef.current("unconfigured");
+            } else if (!res.ok) {
+              onStatusRef.current(t("reading.asr.liveFailed", { time: Math.floor(next.startSec) }));
             }
           })
-          .catch(() => {})
+          .catch(() => {
+            if (!cancelled) {
+              onStatusRef.current(t("reading.asr.liveFailed", { time: Math.floor(next.startSec) }));
+            }
+          })
           .finally(() => {
             inFlight = Math.max(0, inFlight - 1);
             if (!cancelled && inFlight === 0 && queue.length === 0) setActiveBusy(false);
@@ -219,7 +232,8 @@ export function useLiveAudioAsr({
       }
       const mode: "tab" | "loopback" = allowLoopbackFallback ? "loopback" : "tab";
       const armed = await armCapture(mode);
-      if (cancelled || !armed) {
+      if (cancelled) return;
+      if (!armed) {
         onStatusRef.current("capture_not_armed");
         return;
       }
@@ -290,7 +304,10 @@ export function useLiveAudioAsr({
             if (vad.voiced) {
               const wavBlob = encodeWavBlob(slice);
               if (queue.length >= MAX_QUEUED) {
-                queue.shift(); // Drop oldest unsent chunk under weak network to bound RAM
+                const missing = queue.shift();
+                if (missing) {
+                  onStatusRef.current(t("reading.asr.liveGap", { time: Math.floor(missing.startSec) }));
+                }
               }
               queue.push({ blob: wavBlob, startSec: sliceStartSec });
               pumpQueue();
@@ -305,12 +322,16 @@ export function useLiveAudioAsr({
       }
     };
 
-    void start();
+    void start().catch(() => {
+      if (!cancelled) onStatusRef.current("audio_capture_failed");
+    });
     return () => {
       cancelled = true;
+      controller.abort();
+      queue.length = 0;
       stopResources(audioCtx, mediaStream, processor);
     };
-  }, [allowLoopbackFallback, armCapture, enabled, language, materialId, stopResources, workspaceId]);
+  }, [allowLoopbackFallback, armCapture, enabled, language, materialId, stopResources, t, workspaceId]);
 
   return {
     busy: enabled ? activeBusy : false,
