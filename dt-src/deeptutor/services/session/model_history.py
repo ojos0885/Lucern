@@ -270,19 +270,31 @@ def replay_history(
 
 def complete_tool_results(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Close calls interrupted before their results could be admitted."""
-    result = deepcopy(messages)
+    return close_pending_tool_groups(deepcopy(messages))
+
+
+def close_pending_tool_groups(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Close each interrupted group before any next message, including a nudge."""
+    result = []
     pending: dict[str, None] = {}
-    for message in result:
-        for call in message.get("tool_calls") or []:
-            pending[call["id"]] = None
-        if message.get("role") == "tool":
-            pending.pop(message.get("tool_call_id"), None)
-    for call_id in pending:
-        result.append(
-            {
+
+    def close_pending() -> None:
+        for call_id in pending:
+            result.append({
                 "role": "tool",
                 "tool_call_id": call_id,
                 "content": "The turn was interrupted before this tool result was available. Do not assume it succeeded.",
-            }
-        )
+            })
+        pending.clear()
+
+    for message in messages:
+        if message.get("role") == "tool":
+            pending.pop(message.get("tool_call_id"), None)
+        else:
+            if pending:
+                close_pending()
+            for call in message.get("tool_calls") or []:
+                pending[call["id"]] = None
+        result.append(message)
+    close_pending()
     return result

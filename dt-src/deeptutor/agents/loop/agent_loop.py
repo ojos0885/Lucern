@@ -60,6 +60,7 @@ from deeptutor.agents.loop.loop_state import (
     AgentLoopState,
     LLMCallResult,
     LoopOutcome,
+    _answer_complete,
     _assistant_round_message,
     _join_answer_parts,
     _provider_response_state,
@@ -83,6 +84,7 @@ from deeptutor.services.llm import (
     supports_streaming,
 )
 from deeptutor.services.llm import finish_was_truncated as _finish_was_truncated
+from deeptutor.services.llm.exceptions import ProviderContextWindowError
 from deeptutor.services.llm.image_replay import deduplicate_user_images
 from deeptutor.services.llm.multimodal import (
     has_image_parts,
@@ -580,7 +582,7 @@ class AgentLoop:
                 tool_schemas=None,  # tools disabled so the model must finish
                 defer_visible_output=self._answer_review,
             )
-        except LLMProviderTransportError:
+        except (LLMProviderTransportError, ProviderContextWindowError):
             # Preserve the structured retryable error. Treating an unavailable
             # provider as a successful empty answer hides the real failure and
             # prevents callers from offering an accurate retry action.
@@ -597,9 +599,10 @@ class AgentLoop:
             # The salvage call itself failed (e.g. the provider is still
             # returning unusable data). Don't bubble up and lose the turn —
             # emit the graceful fallback answer instead.
-            logger.warning("forced-finish LLM call failed: %s", exc)
+            logger.warning("forced-finish LLM call failed: %s", type(exc).__name__)
             return await self._finalize_finish(
                 "",
+                completed=False,
                 continued_answer_parts=continued_answer_parts,
             )
         state.rounds += 1
@@ -610,6 +613,7 @@ class AgentLoop:
         # it. Everything else that reasoned without answering is a softer
         # miss: the turn still ends, but it says which kind of empty it was
         # rather than reporting an opaque model failure.
+        output_budget = getattr(result, "requested_max_tokens", None) or output_budget
         if _reasoning_budget_exhausted(result, output_budget):
             message = self.pipeline._t(
                 "notices.reasoning_budget_exhausted",
@@ -633,14 +637,19 @@ class AgentLoop:
             result.text.strip() and not self._clean(result.text)
         )
         if self._answer_review:
-            if self._clean(result.text):
+            if _answer_complete(result, self._clean(result.text)):
                 result = await self._review_answer(messages, result, continued_answer_parts or [])
             else:
                 await self._discard_deferred_output(result)
+                raise LLMProviderTransportError(self.pipeline._t(
+                    "grounded_answer_review.failed",
+                    default="The textbook answer check did not complete. Please retry.",
+                ))
             continued_answer_parts = []
         await self._release_deferred_output(result)
         messages.append(_assistant_round_message(result))
-        if not self._answer_review and self._clean(result.text):
+        completed = _answer_complete(result, self._clean(result.text))
+        if not self._answer_review and completed:
             await self._run_post_answer_audit(
                 answer_text=_join_answer_parts(
                     continued_answer_parts or [], self._clean(result.text)
@@ -648,6 +657,7 @@ class AgentLoop:
             )
         return await self._finalize_finish(
             result.text,
+            completed=completed,
             visible_text=result.visible_text,
             continued_answer_parts=continued_answer_parts,
             empty_response_kind=("reasoning_only" if reasoning_without_answer else None),
@@ -829,8 +839,7 @@ class AgentLoop:
                 float(lat.get("review_ms") or 0.0) + (monotonic() - review_t0) * 1000.0,
                 2,
             )
-        if (reviewed.tool_calls or not self._clean(reviewed.text)
-                or _finish_was_truncated(reviewed.finish_reason)
+        if (not _answer_complete(reviewed, self._clean(reviewed.text))
                 or formula_absence_conflicts(self._clean(reviewed.text))):
             await self._discard_deferred_output(reviewed)
             raise LLMProviderTransportError(failure)
@@ -856,6 +865,7 @@ class AgentLoop:
         visible_text: str | None = None,
         continued_answer_parts: list[str] | None = None,
         allow_empty: bool = False,
+        completed: bool = True,
         empty_response_kind: str | None = None,
         provider_response_state: dict[str, Any] | None = None,
     ) -> LoopOutcome:
@@ -868,6 +878,7 @@ class AgentLoop:
         else:
             final_text = cleaned_text
         if not final_text and not allow_empty:
+            completed = False
             # The finish round produced no usable text; nothing streamed to
             # the user, so emit a fallback answer here.
             if empty_response_kind == "reasoning_only":
@@ -889,8 +900,8 @@ class AgentLoop:
             await self.pipeline._emit_protocol_fallback_final_response(self.stream, final_text)
         return LoopOutcome(
             final_text=final_text,
-            completed=True,
-            provider_response_state=provider_response_state,
+            completed=completed,
+            provider_response_state=provider_response_state if completed else None,
         )
 
     async def _release_deferred_output(self, result: LLMCallResult) -> None:
@@ -951,26 +962,34 @@ class AgentLoop:
         project = getattr(self.pipeline, "project_model_request", None)
         if project is not None:
             request_messages = project(request_messages)
-        projected_messages = deduplicate_user_images(
-            [
+        from deeptutor.services.session.model_history import close_pending_tool_groups
+
+        projected_messages = close_pending_tool_groups(request_messages)
+        page_references = self.context.extension("kb_lookup").get("page_references")
+
+        def project_request(retained: list[dict[str, Any]]) -> list[dict[str, Any]]:
+            projected = deduplicate_user_images([
                 {
                     key: value
                     for key, value in message.items()
                     if key not in {"_context_snapshot", "_lesson_packet", "_ephemeral_turn"}
                 }
-                for message in request_messages
-            ]
-        )
-        await self.pipeline._guard_context_window(
-            projected_messages, self.stream, tool_schemas=tool_schemas
-        )
-        page_references = self.context.extension("kb_lookup").get("page_references")
-        if page_references or self._rag_tool_references:
-            from deeptutor.services.rag.pipelines.native.source_context import (
-                compact_repeated_page_text,
-            )
+                for message in retained
+            ])
+            if page_references or self._rag_tool_references:
+                from deeptutor.services.rag.pipelines.native.source_context import (
+                    compact_repeated_page_text,
+                )
 
-            compact_repeated_page_text(projected_messages, page_references or {}, self._rag_tool_references)
+                compact_repeated_page_text(projected, page_references or {}, self._rag_tool_references)
+            return projected
+
+        cap = await self.pipeline._guard_context_window(
+            projected_messages, self.stream, tool_schemas=tool_schemas,
+            max_tokens=max_tokens, project=project_request,
+        )
+        if cap is not None:
+            max_tokens = cap
         stage = self.stage
         call_id = new_call_id(f"{self.source}-{stage}")
         # Runtime-only invocation identity: reviewed mutations can require a
@@ -1202,6 +1221,7 @@ class AgentLoop:
                 enabled=bool(text_schemas)
                 and call_kind == "agent_loop_round"
                 and tool_choice != "none",
+                suppress_invalid=True,
             )
             visible_text_parts: list[str] = []
             output_emitted = False
@@ -1767,11 +1787,11 @@ class AgentLoop:
 
         # Commit once, after native deltas and the response terminal have
         # arrived. Never re-scan the raw transcript with a looser parser.
-        if dsml_filter.calls:
+        if dsml_filter.calls or dsml_filter.invalid_arguments:
             text = text.strip()
             if not native_seen:
                 tool_calls = dsml_filter.calls
-                arguments_complete = not dsml_filter.invalid_arguments
+                arguments_complete = arguments_complete and not dsml_filter.invalid_arguments
         if native_seen:
             arguments_complete = arguments_complete and all(
                 part.get("name") and complete_tool_arguments(part.get("arguments"))
@@ -1817,7 +1837,7 @@ class AgentLoop:
                 }
             ]
 
-        truncated_round = call_kind == "agent_loop_round" and _finish_was_truncated(finish_reason)
+        truncated_round = _finish_was_truncated(finish_reason)
         visible_text = "".join(visible_text_parts)
         reasoning_budget_exhausted = bool(
             call_kind == "agent_loop_round"
@@ -1914,6 +1934,7 @@ class AgentLoop:
             tool_call_chars=tool_call_chars,
             finish_reason=finish_reason,
             tool_arguments_complete=arguments_complete,
+            requested_max_tokens=max_tokens,
             aborted_for_budget=aborted_for_budget,
             completion_metadata=completion_event_metadata,
             deferred_chunk_metadata=chunk_meta if defer_visible_output else None,

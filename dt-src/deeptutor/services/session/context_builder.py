@@ -16,6 +16,7 @@ from deeptutor.services.llm.context_window import (
     coerce_positive_int,
     resolve_effective_context_window,
 )
+from deeptutor.services.llm.exceptions import ProviderContextWindowError
 from deeptutor.services.llm.image_replay import deduplicate_user_images
 from deeptutor.services.llm.types import StreamOutcome
 from deeptutor.services.prompt import get_prompt_manager
@@ -176,6 +177,40 @@ def _count_projected_model_tokens(replay: list[dict[str, Any]]) -> int:
             projected_tokens,
         )
     return projected_tokens
+
+
+class RequestContextExceeded(ProviderContextWindowError):
+    """A local admission failure. A retry with the same input cannot help."""
+
+    error_code = "context_length_exceeded"
+    retryable = False
+
+
+def request_window(config: Any, model: str) -> int:
+    """Respect a smaller deployment/probed limit, including after rerouting."""
+    metadata = getattr(config, "metadata", None)
+    metadata = metadata if isinstance(metadata, dict) else {}
+    window = resolve_effective_context_window(
+        model=model,
+        context_window=getattr(config, "context_window", None) or metadata.get("context_window"),
+    )
+    effective = coerce_positive_int(metadata.get("effective_num_ctx"))
+    return min(window, effective) if effective else window
+
+
+def fit_request_output(window: int, used: int, requested: int, language: str = "en") -> int:
+    """Keep the loop's minimum useful answer allowance, or a smaller explicit cap."""
+    remaining = window - used
+    if remaining < min(256, requested):
+        raise RequestContextExceeded(
+            f"当前问题、必需材料和工具约需 {used} 个词元，模型窗口为 {window}，"
+            "无法留出回答空间。请缩短输入、减少附件或选择更大上下文的模型。"
+            if language.lower().startswith("zh") else
+            f"The request needs about {used} input tokens and leaves too little room for an "
+            f"answer in the {window}-token context window. Shorten the input, remove attachments "
+            "or select a model with a larger context window."
+        )
+    return min(remaining, requested)
 
 
 def trim_incomplete_tail(text: str) -> str:

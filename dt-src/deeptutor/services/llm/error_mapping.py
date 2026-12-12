@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import logging
 import math
+import re
+from typing import Any
 
 # Import unified exceptions from exceptions.py
 from .exceptions import (
@@ -18,12 +20,36 @@ from .exceptions import (
     LLMAuthenticationError,
     LLMConfigError,
     LLMError,
+    LLMProviderTransportError,
     LLMRateLimitError,
     LLMTimeoutError,
     ProviderContextWindowError,
 )
 
 logger = logging.getLogger(__name__)
+RETRYABLE_HTTP_STATUSES = frozenset({408, 429, 500, 502, 503, 504})
+
+
+def rejection_body(exc: Exception) -> str:
+    """Internal classifier input only. An unread streaming body may raise on access."""
+    body = getattr(exc, "body", None) or getattr(exc, "doc", None)
+    if not body:
+        try:
+            body = getattr(getattr(exc, "response", None), "text", None)
+        except RuntimeError:
+            return ""
+    return str(body).strip() if body else ""
+
+
+def http_status(exc: Exception) -> int | None:
+    """Read actual HTTP status fields, never numbers echoed in a body."""
+    for obj in (exc, getattr(exc, "response", None)):
+        value = getattr(obj, "status_code", None)
+        if isinstance(value, str) and re.fullmatch(r"[1-5][0-9]{2}", value.strip()):
+            return int(value)
+        if isinstance(value, int) and 100 <= value <= 599:
+            return int(value)
+    return None
 
 
 ErrorClassifier = Callable[[Exception], bool]
@@ -66,7 +92,10 @@ def parse_retry_after_seconds(
     if isinstance(value, bool) or value is None:
         return None
     if isinstance(value, (int, float)):
-        seconds = float(value)
+        try:
+            seconds = float(value)
+        except OverflowError:
+            return None
     elif isinstance(value, str):
         normalized = value.strip()
         if not normalized:
@@ -101,14 +130,78 @@ def retry_after_seconds(
     value = getattr(exc, "retry_after", None)
     if value is None:
         response = getattr(exc, "response", None)
-        headers = getattr(response, "headers", None)
+        headers = getattr(response, "headers", None) or getattr(exc, "headers", None)
         get_header = getattr(headers, "get", None)
         if callable(get_header):
             value = get_header("Retry-After")
             if value is None:
                 value = get_header("retry-after")
 
-    return parse_retry_after_seconds(value, now=now)
+    from .rate_limit_evidence import MAX_RETRY_AFTER_SECONDS
+
+    if isinstance(value, str):
+        if len(value) > 128 or not value.isascii() or not value.isprintable():
+            return None
+        # Preserve gateways' fractional seconds, but reject trailing junk
+        # accepted by email date parsers, signs, exponents and control bytes.
+        if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value.strip()):
+            from .rate_limit_evidence import upstream_rate_limit_evidence
+
+            current = now or datetime.now(timezone.utc)
+            if current.tzinfo is None:
+                current = current.replace(tzinfo=timezone.utc)
+            evidence = upstream_rate_limit_evidence(value, observed_at=current.timestamp())
+            return (evidence or {}).get("retry_after_seconds")
+    seconds = parse_retry_after_seconds(value, now=now)
+    return seconds if seconds is not None and seconds <= MAX_RETRY_AFTER_SECONDS else None
+
+
+def provider_error_fields(exc: Exception) -> dict[str, Any]:
+    """Only bounded retry evidence may cross the provider response boundary."""
+    fields: dict[str, Any] = {}
+    status = http_status(exc)
+    retryable = getattr(exc, "retryable", None)
+    if status is not None:
+        fields["status_code"] = status
+        retryable = status in RETRYABLE_HTTP_STATUSES and retryable is not False
+    elif isinstance(exc, TimeoutError) or type(exc).__name__ in {
+        "APITimeoutError", "ConnectTimeout", "ReadTimeout", "WriteTimeout", "PoolTimeout",
+    }:
+        fields["transport_error"] = "timeout"
+        retryable = retryable is not False
+    elif isinstance(exc, ConnectionError) or type(exc).__name__ in {"APIConnectionError", "ConnectError"}:
+        fields["transport_error"] = "connection"
+        retryable = retryable is not False
+    for key in ("partial_response", "stream_opened"):
+        if getattr(exc, key, False):
+            fields[key] = True
+            retryable = False
+    if isinstance(retryable, bool):
+        fields["retryable"] = retryable
+    delay = retry_after_seconds(exc)
+    if delay is not None:
+        fields["retry_after"] = delay
+    return fields
+
+
+def map_response_error(
+    response: Any, provider: str | None = None, *, interrupted: bool = False
+) -> LLMError:
+    """Reconstruct the failure without trusting arbitrary provider metadata."""
+    fields = getattr(response, "provider_specific_fields", None) or {}
+    message = response.content or "LLM request failed"
+    kind = fields.get("transport_error")
+    error = {"timeout": TimeoutError, "connection": ConnectionError}.get(kind, RuntimeError)(message)
+    for key in ("status_code", "retryable", "retry_after", "stream_opened", "partial_response"):
+        if key in fields:
+            setattr(error, key, fields[key])
+    if not interrupted:
+        return map_error(error, provider)
+    failure = LLMProviderTransportError("The model stream ended without a successful terminal frame.")
+    failure.provider = provider
+    for key, value in provider_error_fields(error).items():
+        setattr(failure, key, value)
+    return failure
 
 
 def _rate_limit_error(exc: Exception, provider: str | None) -> LLMRateLimitError:
@@ -173,15 +266,30 @@ def map_error(exc: Exception, provider: str | None = None) -> LLMError:
             exc.provider = provider
         return exc
 
-    # Heuristic check for status codes before rules
-    status_code = getattr(exc, "status_code", None)
-    if status_code == 401:
-        return LLMAuthenticationError(str(exc), provider=provider)
-    if status_code == 429:
-        return _rate_limit_error(exc, provider)
-
-    for rule in _GLOBAL_RULES:
-        if rule.classifier(exc):
-            return rule.factory(exc, provider)
-
-    return LLMAPIError(str(exc), status_code=status_code, provider=provider)
+    fields = provider_error_fields(exc)
+    status = fields.get("status_code")
+    if status in (401, 403):
+        mapped = LLMAuthenticationError(str(exc), provider=provider)
+    elif status == 429:
+        mapped = _rate_limit_error(exc, provider)
+    elif status in (400, 413, 422) and _message_contains(
+        "context length", "maximum context", "context_length_exceeded"
+    )(exc):
+        mapped = ProviderContextWindowError(str(exc), provider=provider)
+    elif status is not None:
+        mapped = LLMAPIError(str(exc), status_code=status, provider=provider)
+    elif fields.get("transport_error") == "connection":
+        mapped = LLMProviderTransportError("Provider connection failed.")
+        mapped.provider = provider
+    elif fields.get("transport_error") == "timeout":
+        mapped = LLMTimeoutError(str(exc) or "Request timed out", provider=provider)
+    else:
+        for rule in _GLOBAL_RULES:
+            if rule.classifier(exc):
+                mapped = rule.factory(exc, provider)
+                break
+        else:
+            mapped = LLMAPIError(str(exc), provider=provider)
+    for key, value in fields.items():
+        setattr(mapped, key, value)
+    return mapped

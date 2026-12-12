@@ -11,6 +11,7 @@ import httpx
 import json_repair
 from loguru import logger
 
+from deeptutor.services.llm.exceptions import LLMOperationPaused
 from deeptutor.services.llm.provider_core.base import LLMResponse, ToolCallRequest
 from deeptutor.services.llm.types import complete_tool_arguments
 from deeptutor.services.llm.usage_frame import usage_breakdown
@@ -158,93 +159,143 @@ def _response_usage(response: Any) -> dict[str, int]:
     )
 
 
+def _wire_arguments(value: Any) -> str:
+    if value is None:
+        return ""
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+
+
+def _matches_arguments(prefix: str, final: str) -> bool:
+    """Strict prefix completion, or equal JSON objects despite wire formatting."""
+    if prefix == final:
+        return True  # Malformed but unchanged input still fails _build_tool_call.
+    if not complete_tool_arguments(final):
+        return False
+    if final.startswith(prefix):
+        return True
+    try:
+        # Python equality treats true and 1 as equal, JSON does not.
+        return json.dumps(json.loads(prefix), sort_keys=True, allow_nan=False) == json.dumps(
+            json.loads(final), sort_keys=True, allow_nan=False
+        )
+    except (ValueError, RecursionError):
+        return False
+
+
 @dataclass(slots=True)
 class _ToolCallBuffer:
-    """Arguments accumulated for one streamed Responses API function call."""
+    """All three argument events describe one immutable proposal."""
 
     call_id: str
     item_id: str
-    name: str
-    arguments: str
+    name: str = ""
+    arguments: str = ""
+    sealed: bool = False
+    finished: bool = False
+
+    def reconcile(self, value: Any) -> None:
+        final = _wire_arguments(value)
+        # Some gateways omit output_item.done.arguments after sending
+        # complete deltas or arguments.done. Never replace them with {}.
+        if not final:
+            return
+        if self.arguments and not _matches_arguments(self.arguments, final):
+            raise LLMOperationPaused("Responses tool argument conflict")
+        self.arguments = final
 
 
 class _ToolCallBuffers:
-    """Resolve stream events by either call ID or output-item ID.
+    """One correlation and validation path for SDK events and raw SSE."""
 
-    OpenAI-compatible providers are not consistent about which identity they
-    put on argument delta events. Keeping the aliases here lets both the raw
-    SSE and SDK consumers share the same correlation rules.
-    """
-
-    #: Stands in for the output-item id when a provider omits one. It is not an
-    #: identity — several calls in one response can carry it — so it is never
-    #: registered as a lookup key (see :meth:`add`).
     PLACEHOLDER_ITEM_ID = "fc_0"
 
     def __init__(self) -> None:
         self._by_identity: dict[str, _ToolCallBuffer] = {}
 
-    def add(
-        self,
-        *,
-        call_id: str,
-        item_id: str | None,
-        name: str,
-        arguments: str,
-    ) -> None:
-        buffer = _ToolCallBuffer(call_id, item_id or self.PLACEHOLDER_ITEM_ID, name, arguments)
-        self._by_identity[call_id] = buffer
-        # Only a real id becomes an alias. Aliasing the placeholder would let
-        # the *next* call that omits its item id resolve to this buffer and be
-        # dispatched under this call's tool name, with this call's arguments.
-        if item_id and item_id != self.PLACEHOLDER_ITEM_ID:
-            self._by_identity[item_id] = buffer
-
     def get(
-        self,
-        *,
-        call_id: str | None = None,
-        item_id: str | None = None,
+        self, *, call_id: str | None = None, item_id: str | None = None,
     ) -> _ToolCallBuffer | None:
-        for identity in (call_id, item_id):
-            if identity and identity in self._by_identity:
-                return self._by_identity[identity]
-        return None
+        by_call = self._by_identity.get(call_id or "")
+        by_item = self._by_identity.get(item_id or "")
+        buffer = by_call or by_item
+        if buffer is not None and (
+            (by_call and by_item and by_call is not by_item)
+            or (call_id and buffer.call_id and buffer.call_id != call_id)
+            or (item_id and buffer.item_id and buffer.item_id != item_id)
+        ):
+            raise LLMOperationPaused("Responses tool identity conflict")
+        return buffer
 
-    def append(
-        self,
-        value: str,
-        *,
-        call_id: str | None = None,
-        item_id: str | None = None,
-    ) -> None:
-        if buffer := self.get(call_id=call_id, item_id=item_id):
-            buffer.arguments += value
+    def _bind(
+        self, call_id: str | None, item_id: str | None, name: str = "",
+    ) -> _ToolCallBuffer:
+        buffer = self.get(call_id=call_id, item_id=item_id) or _ToolCallBuffer("", "")
+        if name and buffer.name and buffer.name != name:
+            raise LLMOperationPaused("Responses tool name conflict")
+        buffer.name = name or buffer.name
+        if call_id:
+            buffer.call_id = call_id
+            self._by_identity[call_id] = buffer
+        if item_id:
+            buffer.item_id = item_id
+            self._by_identity[item_id] = buffer
+        return buffer
 
-    def close_batch(self, calls: list[ToolCallRequest]) -> None:
-        """An unfinished sibling vetoes the batch and still needs a receipt."""
+    def add(self, item: Any) -> None:
+        buffer = self._bind(
+            _response_field(item, "call_id"), _response_field(item, "id"),
+            _response_field(item, "name") or "",
+        )
+        buffer.reconcile(_response_field(item, "arguments"))
+
+    def append(self, value: str, *, call_id: str | None, item_id: str | None) -> None:
+        buffer = self._bind(call_id, item_id)
+        if buffer.sealed and value.strip():
+            raise LLMOperationPaused("Responses tool delta after arguments.done")
+        buffer.arguments += value
+
+    def replace(self, value: Any, *, call_id: str | None, item_id: str | None) -> None:
+        buffer = self._bind(call_id, item_id)
+        buffer.reconcile(value)
+        buffer.sealed = True
+
+    def finish(self, item: Any, calls: list[ToolCallRequest]) -> None:
+        buffer = self._bind(
+            _response_field(item, "call_id"), _response_field(item, "id"),
+            _response_field(item, "name") or "",
+        )
+        buffer.reconcile(_response_field(item, "arguments"))
+        if buffer.finished or not buffer.call_id:
+            return
+        buffer.sealed = buffer.finished = True
+        calls.append(_build_tool_call(
+            call_id=buffer.call_id,
+            item_id=buffer.item_id or self.PLACEHOLDER_ITEM_ID,
+            name=buffer.name,
+            arguments=buffer.arguments,
+        ))
+
+    def close_batch(self, calls: list[ToolCallRequest], response: Any) -> None:
+        """A changed terminal item or unfinished sibling vetoes the batch."""
+        for item in _response_field(response, "output") or []:
+            if _response_field(item, "type") == "function_call":
+                buffer = self.get(
+                    call_id=_response_field(item, "call_id"), item_id=_response_field(item, "id")
+                )
+                if buffer:
+                    self.add(item)
         finished = {call.id.partition("|")[0] for call in calls}
         for buf in self._by_identity.values():
-            if buf.call_id not in finished:
+            if buf.call_id and buf.call_id not in finished:
                 finished.add(buf.call_id)
                 calls.append(
                     ToolCallRequest(
-                        id=f"{buf.call_id}|{buf.item_id}",
+                        id=f"{buf.call_id}|{buf.item_id or self.PLACEHOLDER_ITEM_ID}",
                         name=buf.name,
                         arguments={},
                         arguments_complete=False,
                     )
                 )
-
-    def replace(
-        self,
-        value: str,
-        *,
-        call_id: str | None = None,
-        item_id: str | None = None,
-    ) -> None:
-        if buffer := self.get(call_id=call_id, item_id=item_id):
-            buffer.arguments = value
 
 
 def _looks_truncated(arguments: Any) -> bool:
@@ -430,15 +481,7 @@ async def consume_sse(
         if event_type == "response.output_item.added":
             item = event.get("item") or {}
             if item.get("type") == "function_call":
-                call_id = item.get("call_id")
-                if not call_id:
-                    continue
-                tool_call_buffers.add(
-                    call_id=call_id,
-                    item_id=item.get("id"),
-                    name=item.get("name") or "",
-                    arguments=item.get("arguments") or "",
-                )
+                tool_call_buffers.add(item)
         elif event_type == "response.output_text.delta":
             delta_text = event.get("delta") or ""
             content += delta_text
@@ -463,7 +506,7 @@ async def consume_sse(
                 )
         elif event_type == "response.function_call_arguments.done":
             tool_call_buffers.replace(
-                event.get("arguments") or "",
+                event.get("arguments"),
                 call_id=event.get("call_id"),
                 item_id=event.get("item_id"),
             )
@@ -478,22 +521,7 @@ async def consume_sse(
                         on_provider_event("output_item", dict(item))
                 continue
             if item.get("type") == "function_call":
-                call_id = item.get("call_id")
-                if not call_id:
-                    continue
-                # Look up by the ids this item actually carries; the
-                # placeholder is only a fallback for the id we report back.
-                raw_item_id = item.get("id")
-                buf = tool_call_buffers.get(call_id=call_id, item_id=raw_item_id)
-                tool_calls.append(
-                    _build_tool_call(
-                        call_id=call_id,
-                        item_id=(buf.item_id if buf else raw_item_id)
-                        or _ToolCallBuffers.PLACEHOLDER_ITEM_ID,
-                        name=(buf.name if buf else "") or item.get("name") or "",
-                        arguments=(buf.arguments if buf else "") or item.get("arguments"),
-                    )
-                )
+                tool_call_buffers.finish(item, tool_calls)
         elif event_type in {"response.refusal.delta", "response.refusal.done"}:
             refused = True
         elif event_type in {"response.completed", "response.incomplete"}:
@@ -503,7 +531,7 @@ async def consume_sse(
             status = "incomplete" if event_type == "response.incomplete" else (
                 _response_field(response, "status") or "completed"
             )
-            tool_call_buffers.close_batch(tool_calls)
+            tool_call_buffers.close_batch(tool_calls, response)
             finish_reason = _terminal_reason(response, status, refused=refused)
             usage = _response_usage(response)
             if usage and on_provider_event:
@@ -634,15 +662,7 @@ async def consume_sdk_stream(
         if event_type == "response.output_item.added":
             item = getattr(event, "item", None)
             if item and getattr(item, "type", None) == "function_call":
-                call_id = getattr(item, "call_id", None)
-                if not call_id:
-                    continue
-                tool_call_buffers.add(
-                    call_id=call_id,
-                    item_id=getattr(item, "id", None),
-                    name=getattr(item, "name", None) or "",
-                    arguments=getattr(item, "arguments", None) or "",
-                )
+                tool_call_buffers.add(item)
         elif event_type == "response.output_text.delta":
             delta_text = getattr(event, "delta", "") or ""
             content += delta_text
@@ -667,13 +687,15 @@ async def consume_sdk_stream(
                 )
         elif event_type == "response.function_call_arguments.done":
             tool_call_buffers.replace(
-                getattr(event, "arguments", "") or "",
+                getattr(event, "arguments", None),
                 call_id=getattr(event, "call_id", None),
                 item_id=getattr(event, "item_id", None),
             )
         elif event_type == "response.output_item.done":
             item = getattr(event, "item", None)
             refused = refused or _is_refusal(item)
+            if _response_field(item, "type") == "function_call":
+                tool_call_buffers.finish(item, tool_calls)
             item_dict = _dump_model(item) if item is not None else None
             if (
                 isinstance(item_dict, dict)
@@ -686,22 +708,6 @@ async def consume_sdk_stream(
                 if item_id and item_id not in seen_web_search_items:
                     seen_web_search_items.add(item_id)
                 continue
-            if item and getattr(item, "type", None) == "function_call":
-                call_id = getattr(item, "call_id", None)
-                if not call_id:
-                    continue
-                raw_item_id = getattr(item, "id", None)
-                buf = tool_call_buffers.get(call_id=call_id, item_id=raw_item_id)
-                tool_calls.append(
-                    _build_tool_call(
-                        call_id=call_id,
-                        item_id=(buf.item_id if buf else raw_item_id)
-                        or _ToolCallBuffers.PLACEHOLDER_ITEM_ID,
-                        name=(buf.name if buf else "") or getattr(item, "name", None) or "",
-                        arguments=(buf.arguments if buf else "")
-                        or getattr(item, "arguments", None),
-                    )
-                )
         elif event_type in {
             "response.reasoning_summary_text.delta",
             "response.reasoning_text.delta",
@@ -714,8 +720,6 @@ async def consume_sdk_stream(
             refused = True
         elif event_type in {"response.completed", "response.incomplete"}:
             if getattr(event, "recovered", False):
-                from deeptutor.services.llm.exceptions import LLMOperationPaused
-
                 recovered = parse_response_output(getattr(event, "response"))
                 refused = refused or recovered.finish_reason == "refusal"
                 final_content = recovered.content or ""
@@ -737,11 +741,11 @@ async def consume_sdk_stream(
                     item = raw_calls.get(buf.call_id)
                     if (
                         item is None
-                        or (buf.item_id != _ToolCallBuffers.PLACEHOLDER_ITEM_ID
+                        or (buf.item_id
                             and _response_field(item, "id") != buf.item_id)
                         or _response_field(item, "name") != buf.name
-                        or not str(_response_field(item, "arguments") or "").startswith(
-                            buf.arguments
+                        or not _matches_arguments(
+                            buf.arguments, _wire_arguments(_response_field(item, "arguments"))
                         )
                     ):
                         raise LLMOperationPaused("retrieved tool identity or arguments changed")
@@ -771,7 +775,7 @@ async def consume_sdk_stream(
                 status = "incomplete"
             elif status is None:
                 status = "completed"
-            tool_call_buffers.close_batch(tool_calls)
+            tool_call_buffers.close_batch(tool_calls, response)
             finish_reason = _terminal_reason(
                 response, status, refused=refused, fields=terminal_fields if tool_calls else None
             )

@@ -10,6 +10,7 @@ from typing import Any
 
 from deeptutor.core.capability_protocol import CapabilityPrerequisiteError
 from deeptutor.services.llm import LLMProviderTransportError
+from deeptutor.services.llm.exceptions import ProviderContextWindowError
 
 
 async def run_loop(host: Any, config: dict[str, int]) -> dict[str, int]:
@@ -54,7 +55,7 @@ async def run_loop(host: Any, config: dict[str, int]) -> dict[str, int]:
             result = await invoke("call_round", settling=settling, first=state["rounds"] == 0)
         except Exception as exc:
             if (
-                isinstance(exc, CapabilityPrerequisiteError)
+                isinstance(exc, (CapabilityPrerequisiteError, ProviderContextWindowError))
                 or state["rounds"] == 0
                 or (isinstance(exc, LLMProviderTransportError) and exc.partial_response)
             ):

@@ -6,6 +6,8 @@ It runs inside the originating Python task to preserve account/workspace scopes.
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
+import json
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -35,6 +37,54 @@ if TYPE_CHECKING:
     from .agent_loop import AgentLoop
 
 _MATERIAL_LOOKUPS = {"read_material", "search_material", "material_outline"}
+
+
+def _arguments(call: dict[str, Any]) -> dict[str, Any]:
+    raw = call.get("arguments")
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except (ValueError, RecursionError):
+            return {}
+    return raw if isinstance(raw, dict) else {}
+
+
+@dataclass
+class _ReadingLookup:
+    """Evidence for one bound material revision, never a turn-wide ban."""
+
+    material: str
+    revision: int | None
+    complete: bool = False
+    pages: set[int] = field(default_factory=set)
+    misses: set[str] = field(default_factory=set)
+    unit_count: int | None = None
+
+    def duplicates(self, calls: list[dict[str, Any]]) -> set[int]:
+        from deeptutor.reading.models import ReadingError
+        from deeptutor.reading.service import parse_locators
+
+        repeated = set()
+        seen = self.pages.copy()
+        for i, call in enumerate(calls):
+            name = call.get("name")
+            if name not in _MATERIAL_LOOKUPS:
+                continue
+            args = _arguments(call)
+            if self.complete:
+                repeated.add(i)
+            elif name == "search_material":
+                if str(args.get("query") or "").strip().casefold() in self.misses:
+                    repeated.add(i)
+            elif name == "read_material":
+                try:
+                    pages = parse_locators(args.get("locators"), self.unit_count or 2**31)
+                except (ReadingError, TypeError, ValueError):
+                    continue  # Let the tool report a correctable locator error.
+                if seen.issuperset(pages):
+                    repeated.add(i)
+                seen.update(pages)
+        return repeated
 
 
 def _int_page(value: Any) -> int | None:
@@ -167,7 +217,8 @@ class AgentLoopHost:
         self.next_round_max_tokens: int | None = None
         self.next_round_reasoning_effort: str | None = None
         self._r1_pending_local_slot: bool = False
-        self.completed_reading_lookup = False
+        self._reading_lookup: _ReadingLookup | None = None
+        self._skipped_lookups: set[int] = set()
         self.repeated_reading_lookup = False
 
     async def invoke(self, operation: str, args: dict[str, Any], state: dict[str, Any]) -> Any:
@@ -251,7 +302,7 @@ class AgentLoopHost:
                 inputs.append(item)
         if not inputs:
             return
-        self.completed_reading_lookup = False
+        self._reading_lookup = None
         if (
             self._initial_user is None
             and len(self.messages) == self.checkpoint_boundary
@@ -323,6 +374,7 @@ class AgentLoopHost:
                 self.result = await self.loop._call_llm(**call_kwargs)
         else:
             self.result = await self.loop._call_llm(**call_kwargs)
+        self.round_max_tokens = self.result.requested_max_tokens or self.round_max_tokens
         if str(self.result.finish_reason or "").strip().lower() == CONTEXT_LENGTH_EXCEEDED_FINISH:
             # The input context is full, so resuming (``continue_truncated``) would
             # resend the same history. Finish the round and tell the reader why.
@@ -339,10 +391,25 @@ class AgentLoopHost:
         )
         if rejected:
             await self.loop._discard_deferred_output(self.result)
-        self.repeated_reading_lookup = bool(
-            self.completed_reading_lookup and self.result.tool_calls
-            and all(call.get("name") in _MATERIAL_LOOKUPS for call in self.result.tool_calls)
-        )
+        self._skipped_lookups = set()
+        calls = self.result.tool_calls
+        if any(call.get("name") == "reading_switch_tab" for call in calls):
+            # Rebinding runs before every sibling in the dispatcher.
+            self._reading_lookup = None
+        if (calls and not rejected and any(c.get("name") in _MATERIAL_LOOKUPS for c in calls)
+                and self.result.tool_arguments_complete and finish_allows_tools(self.result.finish_reason)):
+            material, revision = self._reading_scope()
+            lookup = self._reading_lookup
+            if lookup and ((material and material != lookup.material)
+                           or (revision is not None and revision != lookup.revision)):
+                lookup = self._reading_lookup = None
+            if not lookup and material:
+                # Also suppress exact duplicate pages in the first batch.
+                # No evidence persists until dispatch returns a receipt.
+                lookup = _ReadingLookup(material, revision)
+            if lookup:
+                self._skipped_lookups = lookup.duplicates(calls)
+        self.repeated_reading_lookup = bool(calls and len(self._skipped_lookups) == len(calls))
         if self.repeated_reading_lookup:
             # Some compatible providers emit text-encoded tool calls even when
             # their schemas are absent. Finish without dispatching another lookup.
@@ -365,7 +432,7 @@ class AgentLoopHost:
         return {
             "recoveryRejected": rejected,
             "hasTools": bool(self.result.tool_calls),
-            "hasText": bool(self.loop._clean(self.result.text)),
+            "hasText": bool(self.loop._clean(self.result.text)) and self.result.tool_arguments_complete,
             "truncated": finish_was_truncated(self.result.finish_reason),
             "reasoningBudgetExhausted": values._reasoning_budget_exhausted(
                 self.result, self.round_max_tokens
@@ -519,6 +586,17 @@ class AgentLoopHost:
 
     async def recover_empty(self, *, force: bool) -> None:
         assert self.result is not None
+        if not self.result.tool_arguments_complete:
+            # A damaged text call without a native ID has no tool group
+            # to close. Use the bounded empty-round correction path.
+            self.loop._append_loop_instruction(
+                self.messages,
+                "工具未执行。请用完整的 JSON 对象重新提交参数，没有参数时使用 {}。"
+                if str(self.context.language).lower().startswith("zh")
+                else "Tool not executed. Re-emit arguments as a complete JSON object, "
+                "using {} for no arguments.",
+            )
+            return
         await self.warning(
             "notices.empty_finish_nudged",
             "The round produced only internal reasoning; asked the model to continue.",
@@ -619,6 +697,7 @@ class AgentLoopHost:
             )
         self.outcome = await self.loop._finalize_finish(
             self.loop._clean(result.text),
+            completed=values._answer_complete(result, self.loop._clean(result.text)),
             visible_text=result.visible_text,
             continued_answer_parts=self.continued,
             provider_response_state=values._provider_response_state(
@@ -673,7 +752,7 @@ class AgentLoopHost:
             reason = (
                 "output limit truncated the batch. Retry the complete call."
                 if finish_was_truncated(result.finish_reason)
-                else "response or tool arguments were not complete."
+                else "response or tool arguments were not complete. Supply a complete JSON object."
             )
             self.dispatch = DispatchOutcome(
                 tool_messages=[
@@ -693,13 +772,24 @@ class AgentLoopHost:
                 )
         else:
             tool_t0 = time.perf_counter()
+            active = [
+                call for i, call in enumerate(result.tool_calls) if i not in self._skipped_lookups
+            ]
             self.dispatch = await self.pipeline._dispatch_tool_calls(
-                tool_calls=result.tool_calls,
+                tool_calls=active,
                 context=self.context,
                 stream=self.stream,
                 iteration_index=self.state.tool_steps,
                 stage=self.loop.stage,
             )
+            if self._skipped_lookups:
+                # Keep a closed, ordered group including suppressed siblings.
+                for i in sorted(self._skipped_lookups):
+                    call = result.tool_calls[i]
+                    self.dispatch.tool_messages.insert(i, {
+                        "role": "tool", "tool_call_id": call["id"], "name": call["name"],
+                        "content": "Lookup not repeated. Use the earlier receipt for this material.",
+                    })
             tool_dt_ms = (time.perf_counter() - tool_t0) * 1000.0
             lat = self.context.extension("turn_latency")
             lat.setdefault("schema", "lucern.turn_latency.v1")
@@ -707,9 +797,9 @@ class AgentLoopHost:
                 float(lat.get("tool_rounds_ms") or 0.0) + tool_dt_ms, 2
             )
             lat["tool_calls_count"] = int(lat.get("tool_calls_count") or 0) + len(
-                result.tool_calls
+                active
             )
-            _record_dispatch_evidence(self.context, result.tool_calls, self.dispatch)
+            _record_dispatch_evidence(self.context, active, self.dispatch)
         self.state.sources.extend(self.dispatch.sources)
         self.messages.extend(self.dispatch.tool_messages)
         if self.loop._answer_review and self.context.knowledge_bases:
@@ -732,6 +822,46 @@ class AgentLoopHost:
             self.outcome = values.LoopOutcome(final_text="", completed=False)
         return resumed
 
+    def _reading_scope(self) -> tuple[str, int | None]:
+        binding = self.context.extension("reading").get("tool_binding") or {}
+        meta = self.context.metadata or {}
+        material = binding.get("material_id") or meta.get("reading_material_id")
+        revision = binding.get("material_revision")
+        if revision is None and material == meta.get("reading_material_id"):
+            revision = meta.get("reading_material_revision")
+        return str(material or ""), revision
+
+    def _remember_lookups(self, calls: list[dict[str, Any]]) -> bool:
+        assert self.dispatch is not None
+        short = self.context.extension("reading").get("short_lookup")
+        current, revision = self._reading_scope()
+        newly_complete = False
+        for call in calls:
+            row = self.dispatch.tool_metadata_by_id.get(call.get("id"))
+            if (not row or call.get("name") not in _MATERIAL_LOOKUPS
+                    or row.get("render_mode") in {"audio", "video"}):
+                continue
+            material = str(row.get("material_id") or current)
+            observed = row.get("material_revision", revision)
+            if (current and material != current) or (revision is not None and revision != observed):
+                continue
+            lookup = self._reading_lookup
+            if not lookup or (lookup.material, lookup.revision) != (material, observed):
+                lookup = self._reading_lookup = _ReadingLookup(material, observed)
+            lookup.unit_count = _int_page(row.get("unit_count")) or lookup.unit_count
+            if not lookup.complete and (
+                (short and short == material) or row.get("no_further_page_reads") is True
+            ):
+                lookup.complete = newly_complete = True
+            if call.get("name") == "search_material" and row.get("hits") == []:
+                lookup.misses.add(str(_arguments(call).get("query") or "").strip().casefold())
+            failed = row.get("page_failures") or {}
+            checked = row.get("locators") if not row.get("truncated") else None
+            for value in [*(checked or ()), *failed]:
+                if page := _int_page(value):
+                    lookup.pages.add(page)
+        return newly_complete
+
     async def after_tools(self) -> dict[str, bool]:
         assert self.dispatch is not None
         if self.outcome is not None:
@@ -739,20 +869,7 @@ class AgentLoopHost:
         # Stop repeated text lookups on this material. Navigation, annotations,
         # explicit external sources and other requested tool actions remain available.
         calls = self.result.tool_calls if self.result else []
-        was_completed = self.completed_reading_lookup
-        if any(call.get("name") == "reading_switch_tab" for call in calls):
-            self.completed_reading_lookup = False
-        elif calls and all(call.get("name") in _MATERIAL_LOOKUPS for call in calls):
-            receipts = self.dispatch.tool_metadata_by_id
-            short_id = self.context.extension("reading").get("short_lookup")
-            searched = [receipts.get(call.get("id"), {}) for call in calls if call.get("name") == "search_material"]
-            self.completed_reading_lookup = (
-                bool(short_id and any(row.get("material_id") == short_id for row in receipts.values()))
-                or bool(searched and all(
-                    row.get("hits") == [] and row.get("render_mode") not in {"audio", "video"} for row in searched
-                ))
-            )
-        if self.completed_reading_lookup and not was_completed:
+        if self._remember_lookups(calls):
             directive = (
                 "已获取当前阅读材料的完整/检索结果，请勿再次调用 read_material、search_material 或 material_outline；请直接基于已读文本作答。"
                 if str(self.context.language).lower().startswith("zh")

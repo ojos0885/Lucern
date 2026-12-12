@@ -23,6 +23,7 @@ silently takes a tool away. A loop that wants a narrower surface overrides
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from copy import deepcopy
 import logging
 from pathlib import Path
@@ -2364,50 +2365,78 @@ class AgenticLoopPipeline:
         messages: list[dict[str, Any]],
         stream: StreamBus,
         tool_schemas: list[dict[str, Any]] | None = None,
-    ) -> None:
-        try:
-            window = resolve_effective_context_window(
-                context_window=getattr(self.llm_config, "context_window", None),
-                model=str(self.model or ""),
-                max_tokens=getattr(self.llm_config, "max_tokens", None),
-            )
-        except Exception:
-            return
-        if not window or window <= 0:
-            return
-        budget = int(window * CONTEXT_WINDOW_GUARD_RATIO)
-        # Each message is counted once; the running total moves as tool results are snipped.
-        counts = [self._request_message_tokens(msg) for msg in messages]
-        total = sum(counts) + self._tool_schema_tokens(tool_schemas)
-        if total <= budget:
-            return
-        marker = self._tool_result_snip_marker()
-        snipped = False
-        for index, msg in enumerate(messages):
-            if msg.get("role") != "tool" or msg.get("content") == marker:
-                continue
-            msg["content"] = marker
-            snipped = True
-            after = self._request_message_tokens(msg)
-            total += after - counts[index]
-            counts[index] = after
-            if total <= budget:
-                break
+        *,
+        max_tokens: int | None = None,
+        project: Callable[[list[dict[str, Any]]], list[dict[str, Any]]] | None = None,
+    ) -> int:
+        """Fit the actual projection. Never cut a tool group or the current question."""
+        from deeptutor.agents.loop.context_budget import historical_exchanges
+        from deeptutor.services.session.context_builder import fit_request_output, request_window
+
+        window = request_window(self.llm_config, str(self.model or ""))
+        requested = max_tokens or self.loop_max_tokens
+        hard_budget = window - min(requested, 256)
+        budget = min(int(window * CONTEXT_WINDOW_GUARD_RATIO), hard_budget)
+        schemas = self._tool_schema_tokens(tool_schemas)
+        original = [dict(m) for m in messages]
+        omitted: set[int] = set()
+
+        def measure() -> tuple[list[int], int]:
+            # Reproject after removing an anchor: a repeated image or passage
+            # may have to become the first verbatim copy in the shorter prefix.
+            indices = [i for i in range(len(original)) if i not in omitted]
+            retained = [original[i] for i in indices]
+            messages[:] = project(retained) if project else retained
+            counts = [0] * len(original)
+            for index, message in zip(indices, messages, strict=True):
+                counts[index] = self._request_message_tokens(message)
+            return counts, sum(counts) + schemas
+
+        counts, total = measure()
+        changed = False
         if total > budget:
-            logger.warning(
-                "Context-window guard: request is about %d tokens against a %d-token budget "
-                "(window %d) and no tool results are left to trim; sending it as-is",
-                total,
-                budget,
-                window,
-            )
-        if snipped:
+            marker = self._tool_result_snip_marker()
+            for index, msg in enumerate(original):
+                if msg.get("role") != "tool" or msg.get("content") == marker:
+                    continue
+                after = self._request_message_tokens({**msg, "content": marker})
+                if after >= counts[index]:
+                    continue
+                msg["content"] = marker
+                changed = True
+                total += after - counts[index]
+                if total <= budget:
+                    counts, total = measure()
+                    if total <= budget:
+                        break
+            if changed and total > budget:
+                counts, total = measure()
+
+        if total > hard_budget:
+            # The boundary excludes fresh supplemental input, reviews and
+            # in-turn tool calls. Keep snapshots even in the older prefix.
+            boundary = getattr(self, "_model_turn_start", 0)
+            for group in historical_exchanges(original, boundary):
+                omitted.update(group)
+                total -= sum(counts[i] for i in group)
+                if total <= hard_budget:
+                    counts, total = measure()
+                    if total <= hard_budget:
+                        break
+            if omitted:
+                if total > hard_budget:
+                    _, total = measure()
+                changed = True
+
+        cap = fit_request_output(window, total, requested, self.language)
+        if changed:
             await stream.progress(
                 self._t("notices.context_window_guard"),
                 source=self.event_source,
                 stage=self.event_stage,
                 metadata={"trace_kind": "warning"},
             )
+        return cap
 
     def measure_context_budget(self, request: LLMRequestSnapshot) -> dict[str, Any] | None:
         """Break the turn's last real request down for the composer's chip.

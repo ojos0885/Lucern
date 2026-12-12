@@ -8,10 +8,13 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 import uuid
 
-from openai import AsyncOpenAI
-from deeptutor.services.llm.openai_model_policy import apply_gpt6_request_policy, gpt6_family, openai_reasoning_effort
-
+from deeptutor.services.llm.error_mapping import provider_error_fields
 from deeptutor.services.llm.openai_http_client import openai_client_kwargs
+from deeptutor.services.llm.openai_model_policy import (
+    apply_gpt6_request_policy,
+    gpt6_family,
+    openai_reasoning_effort,
+)
 from deeptutor.services.llm.provider_core.base import LLMProvider, LLMResponse
 from deeptutor.services.llm.provider_core.openai_responses import (
     adapt_chat_kwargs_to_responses,
@@ -70,6 +73,13 @@ def normalize_azure_base_url(api_base: str) -> str:
             break
 
     return urlunsplit((parsed.scheme, parsed.netloc, f"{path}/openai/v1/", "", ""))
+
+
+def AsyncOpenAI(**kwargs: Any) -> Any:
+    """Construct the optional SDK client only for an active Azure route."""
+    from openai import AsyncOpenAI as Client
+
+    return Client(**kwargs)
 
 
 class AzureOpenAIProvider(LLMProvider):
@@ -162,11 +172,7 @@ class AzureOpenAIProvider(LLMProvider):
 
     @staticmethod
     def _handle_error(exc: Exception) -> LLMResponse:
-        response = getattr(exc, "response", None)
-        body = getattr(exc, "body", None) or getattr(response, "text", None)
-        body_text = str(body).strip() if body is not None else ""
-        message = f"Error: {body_text[:500]}" if body_text else f"Error calling Azure OpenAI: {exc}"
-        return LLMResponse(content=message, finish_reason="error")
+        return LLMResponse.from_error(exc)
 
     async def chat(
         self,
@@ -280,8 +286,8 @@ class AzureOpenAIProvider(LLMProvider):
                     reasoning_content="".join(seen_reasoning) or None,
                     finish_reason="interrupted",
                     provider_specific_fields={
-                        "stream_opened": True,
-                        "interruption": type(exc).__name__,
+                        **provider_error_fields(exc), "stream_opened": True,
+                        "retryable": False, "interruption": type(exc).__name__,
                     },
                 )
         return LLMResponse(

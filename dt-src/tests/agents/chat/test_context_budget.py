@@ -416,6 +416,11 @@ def _tool_call_chunk(name: str, arguments: str = "{}") -> SimpleNamespace:
 async def _stream(chunks: list[SimpleNamespace]):
     for chunk in chunks:
         yield chunk
+    # Budget assertions require a completed stream, never a bare EOF.
+    has_tools = any(c.delta.tool_calls for chunk in chunks for c in chunk.choices)
+    yield SimpleNamespace(choices=[SimpleNamespace(
+        finish_reason="tool_calls" if has_tools else "stop", delta=SimpleNamespace(),
+    )])
 
 
 @pytest.mark.asyncio

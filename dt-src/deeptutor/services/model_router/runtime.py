@@ -82,16 +82,16 @@ def _level():
 def _transient(exc):
     import httpx
 
+    from deeptutor.services.llm.error_mapping import http_status
     from deeptutor.services.llm.exceptions import LLMProviderTransportError
 
-    status = getattr(exc, "status_code", None)
-    if status is None:
-        status = getattr(getattr(exc, "response", None), "status_code", None)
-    return not getattr(exc, "partial_response", False) and (
-        isinstance(exc, (TimeoutError, httpx.TimeoutException, LLMProviderTransportError))
-        or status == 429
-        or (type(status) is int and 500 <= status < 600)
-    )
+    if (getattr(exc, "partial_response", False) or getattr(exc, "stream_opened", False)
+            or getattr(exc, "retryable", None) is False):
+        return False
+    status = http_status(exc)
+    if status is not None:
+        return status in (408, 429) or 500 <= status < 600
+    return isinstance(exc, (TimeoutError, httpx.TimeoutException, LLMProviderTransportError))
 
 
 def _extract_retry_after(exc: Exception) -> float | None:

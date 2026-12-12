@@ -8,6 +8,7 @@ import re
 
 import httpx
 
+from .error_mapping import http_status, rejection_body
 from .exceptions import LLMProviderTransportError, LLMTimeoutError
 
 
@@ -51,19 +52,25 @@ def logged_error_text(exc: Exception) -> str:
 
 def error_text(exc: Exception) -> str:
     """Return the best available lowercase provider error body."""
-    response = getattr(exc, "response", None)
-    body = (
-        getattr(exc, "body", None)
-        or getattr(exc, "doc", None)
-        or getattr(response, "text", None)
-        or getattr(exc, "message", None)
-        or str(exc)
-    )
+    body = rejection_body(exc) or getattr(exc, "message", None) or str(exc)
     return str(body).lower()
+
+
+def _request_was_rejected(exc: Exception, statuses: tuple[int, ...] = (400, 422)) -> bool:
+    """A compatibility rewrite needs a refusal before the first stream frame."""
+    for error in _exception_chain(exc):
+        status = http_status(error)
+        if ((status is not None and status not in statuses)
+                or getattr(error, "partial_response", False)
+                or getattr(error, "stream_opened", False)):
+            return False
+    return True
 
 
 def is_stream_options_unsupported(exc: Exception) -> bool:
     """Whether a provider rejected OpenAI's ``stream_options`` parameter."""
+    if not _request_was_rejected(exc):
+        return False
     text = error_text(exc)
     return any(
         marker in text
@@ -79,41 +86,61 @@ def is_stream_options_unsupported(exc: Exception) -> bool:
     )
 
 
-def is_response_format_unsupported(exc: Exception) -> bool:
-    """Whether a provider rejected OpenAI's ``response_format`` parameter.
-
-    Seen from LM Studio + Gemma (``'response_format.type' must be 'json_schema'
-    or 'text'``) and DashScope (``'json_object' is not supported by this
-    model``). One predicate for every execution path, so the graceful
-    drop-and-retry behaves the same wherever the request was made.
-    """
-    text = error_text(exc)
-    # Value-specific markers name a response_format value directly, so they
-    # stand on their own — DashScope's rejection ("'json_object' is not
-    # supported by this model") never mentions ``response_format`` itself.
-    if any(
-        marker in text
-        for marker in (
-            "json_object",
-            "json_schema",
-            "must be 'json_schema' or 'text'",
-            "specified for 'response_format.type' is not valid",
-        )
-    ):
-        return True
-    # Generic markers ("unsupported", "not valid") are gated behind an explicit
-    # response_format mention so an unrelated unsupported-parameter error (e.g.
-    # stream_options) does not spuriously drop response_format.
-    if "response_format" not in text and "response format" not in text:
+def is_response_format_unsupported(
+    exc: Exception, *, mode: str | None = None, ollama: bool = False
+) -> bool:
+    """Only downgrade the rejected wire field/value, never invalid schema content."""
+    if not _request_was_rejected(exc):
         return False
-    return any(
-        marker in text
-        for marker in (
-            "not supported",
-            "unsupported",
-            "not valid",
-        )
-    )
+    text = re.sub(r"""["'\x60]""", "", error_text(exc))
+    text = " ".join(text.split())
+    if re.search(
+        r"\b(?:401|403|429|unauthorized|forbidden|authentication|permission denied|"
+        r"invalid (?:api[ _-]?)?key|rate[ _-]?limit(?:ed)?|quota|insufficient_quota|"
+        r"image(?:s|_url)?|vision|multimodal|context[ _-]?(?:length|window)(?:_exceeded)?|"
+        r"max(?:imum)?[ _-]?tokens?|too many tokens|input too long)\b|"
+        r"\b(?:invalid schema|invalid json[ _]schema|schema validation|"
+        r"additionalproperties|unsupported (?:schema )?keyword|schema\.properties)\b",
+        text,
+    ):
+        return False
+
+    # Ollama native uses "format" rather than "response_format". Its short
+    # rejection has no field path. Keep that exception local to this dialect.
+    if ollama:
+        if mode in ("ollama_format_schema", "json_schema") and re.fullmatch(
+            r"(?:\{error:\s*)?invalid format schema[.}]?", text
+        ):
+            return True
+        if re.search(r"\b(?:json format (?:is )?(?:unsupported|not supported)|"
+                     r"(?:unknown|unsupported) (?:parameter: )?format)\b", text):
+            return True
+
+    if mode == "llama_cpp_gbnf":
+        target = r"(?:grammar|gbnf)"
+    else:
+        # LM Studio lists json_schema as an *allowed* alternative. It
+        # rejects json_object, so never mark json_schema as unavailable.
+        if re.search(r"\bresponse[ _]format\.type must be json_schema or text\b", text):
+            return mode in (None, "json_object")
+        if "specified for response_format.type is not valid" in text:
+            return True
+        value = {
+            "json_schema": "json_schema", "ollama_format_schema": "json_schema",
+            "json_object": "json_object",
+        }.get(mode, r"json_(?:schema|object)")
+        target = rf"(?:response[ _]format(?:\.type)?|{value})"
+    # Keep the rejection and its subject adjacent. A request dump can name
+    # every mode even when the only rejected parameter was temperature.
+    subject = rf"\b{target}\b(?!\.\w)"
+    return bool(re.search(
+        rf"{subject} (?:parameter |mode |value )?(?:is |are )?(?:not supported|unsupported|not available)\b|"
+        rf"\b(?:unsupported|unknown|unrecognized|unexpected) "
+        rf"(?:(?:parameter|field|argument|keyword argument|request argument|value)[: ]+)?{subject}|"
+        rf"\b(?:does not support|doesnt support|cannot use) (?:the )?{subject}|"
+        rf"\bresponse[ _]format(?:\.type)? is not valid\b",
+        text,
+    ))
 
 
 async def close_rejected_response(exc: Exception) -> None:
@@ -143,10 +170,7 @@ def is_forced_tool_choice_unsupported(exc: Exception) -> bool:
     cannot deserialize is a bug on our side to fix, not a capability to
     degrade around.
     """
-    status = getattr(exc, "status_code", None) or getattr(getattr(exc, "response", None), "status_code", None)
-    if status is not None and status not in (400, 422):
-        return False
-    if any(getattr(error, "partial_response", False) for error in _exception_chain(exc)):
+    if not _request_was_rejected(exc):
         return False
     text = error_text(exc)
     if "tool_choice" not in text and "tool choice" not in text:
@@ -174,6 +198,8 @@ def is_tool_schema_unsupported(exc: Exception) -> bool:
     in prose with no tools (#708). Keep markers tied to schema/parameter
     rejections; ``logged_error_text`` already captures unknowns for follow-up.
     """
+    if not _request_was_rejected(exc, (400, 404, 422)):
+        return False
     text = error_text(exc)
     rejected_schema = any(
         marker in text
@@ -216,6 +242,8 @@ def is_tool_schema_unsupported(exc: Exception) -> bool:
 
 def is_image_input_unsupported(exc: Exception) -> bool:
     """Whether a provider or model rejected multimodal message content."""
+    if not _request_was_rejected(exc, (400, 415, 422)):
+        return False
     text = error_text(exc)
     # GLM's dotted-path validation only indicates unsupported image content
     # when the message content type explicitly permits text and nothing else.
@@ -247,9 +275,16 @@ def is_transient_transport_error(exc: Exception) -> bool:
     intentionally excluded. OpenAI-compatible clients wrap httpx/httpcore
     failures, so the complete exception chain is inspected.
     """
-    if getattr(exc, "retryable", None) is False:
+    chain = list(_exception_chain(exc))
+    if any(
+        getattr(error, "retryable", None) is False
+        or getattr(error, "partial_response", False)
+        or getattr(error, "stream_opened", False)
+        or (http_status(error) is not None and not isinstance(error, LLMTimeoutError))
+        for error in chain
+    ):
         return False
-    for current in _exception_chain(exc):
+    for current in chain:
         if isinstance(
             current,
             (

@@ -79,6 +79,16 @@ def _join_answer_parts(parts: list[str], final_text: str) -> str:
     return "".join([*parts, final_text])
 
 
+def _answer_complete(result: "LLMCallResult", cleaned: str) -> bool:
+    """A visible prefix or a fallback notice is not a completed answer."""
+    return bool(
+        cleaned.strip()
+        and not result.tool_calls
+        and not _finish_was_truncated(result.finish_reason)
+        and str(result.finish_reason or "").strip().lower() in {"stop", "end_turn"}
+    )
+
+
 @dataclass(slots=True)
 class AgentLoopState:
     """Turn-level counters shared across the loop's rounds."""
@@ -108,6 +118,7 @@ class LLMCallResult:
     finish_reason: str = ""
     aborted_for_budget: bool = False
     tool_arguments_complete: bool = True
+    requested_max_tokens: int | None = None
     # Completion metadata describes the round; it never revokes public text.
     # Deferred metadata is reserved for unpublished structured protocol output.
     completion_metadata: dict[str, Any] | None = None
@@ -120,9 +131,8 @@ class LoopOutcome:
     """Result of running the turn's loop.
 
     ``final_text`` is the user-facing answer (the finish round's text, or a
-    terminator tool's content). ``completed`` is False only when the turn
-    halted on an unresolved ``ask_user`` pause — the pending question is then
-    the turn's final artefact.
+    terminator tool's content). ``completed`` is false on an unresolved pause,
+    rejected protocol, incomplete prefix or empty-answer fallback.
     """
 
     final_text: str = ""

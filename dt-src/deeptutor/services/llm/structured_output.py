@@ -36,10 +36,7 @@ from deeptutor.services.llm.portable_gbnf import (
     compile_json_schema_to_gbnf,
     is_portable_gbnf_eligible,
 )
-from deeptutor.services.llm.request_compat import (
-    error_text,
-    is_response_format_unsupported,
-)
+from deeptutor.services.llm.request_compat import is_response_format_unsupported
 from deeptutor.utils.json_parser import parse_json_response
 
 logger = logging.getLogger(__name__)
@@ -240,18 +237,12 @@ def _mode_request_kwargs(
     return {}
 
 
-def _is_constrained_400_error(exc: Exception) -> bool:
-    if is_response_format_unsupported(exc):
-        return True
-    status = getattr(exc, "status_code", None) or getattr(
-        getattr(exc, "response", None), "status_code", None
+def _is_constrained_400_error(
+    exc: Exception, *, mode: str | None = None, binding: str | None = None
+) -> bool:
+    return is_response_format_unsupported(
+        exc, mode=mode, ollama=(binding or "").lower() == "ollama",
     )
-    txt = error_text(exc)
-    if status == 400 and any(
-        tok in txt for tok in ("response_format", "json_schema", "json_object", "grammar", "format", "schema")
-    ):
-        return True
-    return "grammar" in txt and ("unsupported" in txt or "invalid" in txt or "not supported" in txt)
 
 
 def _validate_parsed(
@@ -450,7 +441,7 @@ async def generate_structured_json(
             break
         except Exception as exc:  # noqa: BLE001
             last_error = str(exc)
-            if mode != "prompt_only" and _is_constrained_400_error(exc):
+            if mode != "prompt_only" and _is_constrained_400_error(exc, mode=mode, binding=binding):
                 cache_mode = "json_schema" if mode == "ollama_format_schema" else mode
                 disable_response_format_at_runtime(
                     binding, model, mode=cache_mode, base_url=base_url

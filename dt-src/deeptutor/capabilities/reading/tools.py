@@ -322,6 +322,8 @@ class SearchMaterialTool(_ReadingToolBase):
                             "material_revision": manifest.revision,
                             "hits": [],
                             "render_mode": manifest.render_mode,
+                            "unit_count": manifest.unit_count,
+                            "locators": [probe_loc],
                             "scanned_pdf_no_text_layer": True,
                             "no_further_page_reads": bridge.no_further_page_reads,
                             "stop_loss_triggered": bridge.stop_loss_triggered,
@@ -339,6 +341,10 @@ class SearchMaterialTool(_ReadingToolBase):
                         "material_revision": manifest.revision,
                         "hits": [],
                         "render_mode": manifest.render_mode,
+                        "unit_count": manifest.unit_count,
+                        # A lexical miss says nothing about the readability
+                        # of a page the learner identified explicitly.
+                        "no_further_page_reads": False,
                     },
                 )
 
@@ -483,6 +489,8 @@ class ReadMaterialTool(_ReadingToolBase):
                         "material_id": material_id,
                         "material_revision": manifest.revision,
                         "locators": list(rendered.locators),
+                        "unit_count": manifest.unit_count,
+                        "render_mode": manifest.render_mode,
                         "scanned_pdf_no_text_layer": True,
                         "no_further_page_reads": bridge.no_further_page_reads,
                         "stop_loss_triggered": bridge.stop_loss_triggered,
@@ -572,6 +580,8 @@ class ReadMaterialTool(_ReadingToolBase):
                 "material_id": material_id,
                 "material_revision": manifest.revision,
                 "locators": list(rendered.locators),
+                "unit_count": manifest.unit_count,
+                "render_mode": manifest.render_mode,
                 "truncated": rendered.truncated,
                 **({"ocr_bridge_engine": bridge_engine} if bridge_engine else {}),
                 **({"page_failures": page_failures} if page_failures else {}),

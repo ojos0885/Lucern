@@ -46,7 +46,6 @@ from deeptutor.runtime.agentic.tool_arg_guard import (
 )
 from deeptutor.runtime.registry.tool_registry import get_tool_registry
 from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.utils.json_parser import parse_json_response
 
 logger = logging.getLogger(__name__)
 
@@ -266,10 +265,11 @@ async def dispatch_tool_calls(
     # Me rows/cards during the live turn.
     # Searches coalesce after each caller's authorization and validation. Keep
     # one result and one call ID per request, including exact duplicates.
+    invalid = {i for i, args in enumerate(raw_args) if args is None}
     duplicate_of = {
-        i: primary for i, primary in _detect_duplicate_calls(prepared).items()
+        i: primary for i, primary in _detect_duplicate_calls(prepared, invalid).items()
         if context.active_capability not in (None, "", "chat", "deep_research")
-        or _resolve_tool_request(registry, prepared[i][1], raw_args[i])[0] != "web_search"
+        or _resolve_tool_request(registry, prepared[i][1], raw_args[i] or {})[0] != "web_search"
     }
     suppress_ui_indices = {idx for idx in duplicate_of if prepared[idx][1] in PAUSE_LAST_TOOLS}
     per_tool_trace_meta = _build_per_tool_trace_meta(
@@ -317,6 +317,23 @@ async def dispatch_tool_calls(
     round_tainted = bool(context.runtime.trust.turn_tainted_by_untrusted_data)
 
     async def _execute_one(tool_index: int) -> dict[str, Any]:
+        original = raw_args[tool_index]
+        if original is None:
+            message = (
+                "Tool not executed: arguments must be a complete JSON object. "
+                "Correct the arguments and re-emit the call (use {} for no arguments)."
+            )
+            await stream.progress(
+                "", source=source, stage=stage,
+                metadata=derive_trace_metadata(
+                    per_tool_trace_meta[tool_index], trace_kind="call_status",
+                    call_state="error", error=message,
+                ),
+            )
+            return {
+                "result_text": message, "success": False, "sources": [],
+                "metadata": {"error": "invalid_tool_arguments"},
+            }
         primary_idx = duplicate_of.get(tool_index)
         if primary_idx is not None:
             primary_call_id = prepared[primary_idx][0]
@@ -325,7 +342,7 @@ async def dispatch_tool_calls(
                 tool_name=prepared[tool_index][1],
             )
         _tcid, tool_name, exec_args = prepared[tool_index]
-        canonical, args = _resolve_tool_request(registry, tool_name, raw_args[tool_index])
+        canonical, args = _resolve_tool_request(registry, tool_name, original)
         tool = _tool_for_metadata(registry, canonical)
         trust = context.runtime.trust
         if round_tainted and _requires_untrusted_confirmation(
@@ -444,7 +461,10 @@ async def dispatch_tool_calls(
             await _publish_tool_result(
                 result, prepared[index][1], per_tool_trace_meta[index], stream, source, stage
             )
-        canonical, _ = _resolve_tool_request(registry, prepared[index][1], raw_args[index])
+        original = raw_args[index]
+        if original is None:
+            return result
+        canonical, _ = _resolve_tool_request(registry, prepared[index][1], original)
         tool = _tool_for_metadata(registry, canonical)
         if (
             result.get("success")
@@ -465,13 +485,14 @@ async def dispatch_tool_calls(
         if kwarg_augmenter is None:
             return
         for index in indices:
-            if duplicate_of.get(index) is not None:
+            original = raw_args[index]
+            if original is None or duplicate_of.get(index) is not None:
                 continue
             call_id, name, _stale = prepared[index]
             canonical_name, resolved_args = _resolve_tool_request(
                 registry,
                 name,
-                raw_args[index],
+                original,
             )
             prepared[index] = (
                 call_id,
@@ -542,6 +563,7 @@ async def dispatch_tool_calls(
 
 def _detect_duplicate_calls(
     prepared: list[tuple[str, str, dict[str, Any]]],
+    invalid: set[int],
 ) -> dict[int, int]:
     """Map duplicate-call indices to their primary occurrence.
 
@@ -557,6 +579,8 @@ def _detect_duplicate_calls(
     seen: dict[tuple[str, str], int] = {}
     first_pause_idx: int | None = None
     for idx, (_tcid, tool_name, exec_args) in enumerate(prepared):
+        if idx in invalid:
+            continue
         if tool_name in PAUSE_LAST_TOOLS:
             if first_pause_idx is not None:
                 duplicate_of[idx] = first_pause_idx
@@ -709,24 +733,29 @@ def _prepare_tool_args(
     kwarg_augmenter: KwargAugmenter | None,
     *,
     registry: ToolLookup | None = None,
-) -> tuple[list[tuple[str, str, dict[str, Any]]], list[dict[str, Any]]]:
+) -> tuple[list[tuple[str, str, dict[str, Any]]], list[dict[str, Any] | None]]:
     """Bind each call's execution args, keeping the model's originals.
 
     The originals are what a deferred re-bind starts from, so re-binding is
     exactly as idempotent as the first bind (see :data:`PAUSE_LAST_TOOLS`).
     """
     prepared: list[tuple[str, str, dict[str, Any]]] = []
-    raw_args: list[dict[str, Any]] = []
+    raw_args: list[dict[str, Any] | None] = []
     for tc in tool_calls:
         tool_name = str(tc.get("name") or "").strip()
         tool_call_id = str(tc.get("id") or "").strip()
-        tool_args = parse_json_response(
-            tc.get("arguments") or "{}",
-            logger_instance=logger,
-            fallback={},
-        )
+        tool_args = tc.get("arguments")
+        if isinstance(tool_args, str):
+            try:
+                tool_args = json.loads(tool_args)
+            except (ValueError, RecursionError):
+                tool_args = None
         if not isinstance(tool_args, dict):
-            tool_args = {}
+            # Preserve its place and ID for the failed receipt. Neither
+            # alias defaults nor an augmenter may turn damage into a call.
+            prepared.append((tool_call_id, tool_name, {}))
+            raw_args.append(None)
+            continue
         canonical_name, resolved_args = _resolve_tool_request(registry, tool_name, tool_args)
         exec_args = (
             kwarg_augmenter(canonical_name, resolved_args, context)

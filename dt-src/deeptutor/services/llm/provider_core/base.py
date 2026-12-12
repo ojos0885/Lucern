@@ -13,6 +13,13 @@ from typing import Any
 
 from loguru import logger
 
+from deeptutor.services.llm.error_mapping import (
+    RETRYABLE_HTTP_STATUSES,
+    http_status,
+    provider_error_fields,
+    rejection_body,
+)
+
 
 @dataclass
 class ToolCallRequest:
@@ -59,6 +66,15 @@ class LLMResponse:
     provider_specific_fields: dict[str, Any] = field(default_factory=dict)
     reported_model: str | None = None
 
+    @classmethod
+    def from_error(cls, exc: Exception, message: str | None = None) -> LLMResponse:
+        if message is None:
+            body = rejection_body(exc)
+            message = f"Error: {body[:500]}" if body else f"Error calling LLM: {exc}"
+        return cls(
+            content=message, finish_reason="error", provider_specific_fields=provider_error_fields(exc),
+        )
+
     @property
     def has_tool_calls(self) -> bool:
         """Check if response contains tool calls."""
@@ -91,7 +107,7 @@ class LLMProvider(ABC):
         "server error",
         "temporarily unavailable",
     )
-    _RETRYABLE_HTTP_STATUS_CODES = frozenset({408, 429, 500, 502, 503, 504})
+    _RETRYABLE_HTTP_STATUS_CODES = RETRYABLE_HTTP_STATUSES
     _HTTP_STATUS_PATTERNS = (
         re.compile(r"\bHTTP(?:/\d+(?:\.\d+)?)?\s+(?P<code>[1-5]\d{2})\b", re.IGNORECASE),
         re.compile(
@@ -285,22 +301,7 @@ class LLMProvider(ABC):
             await on_content_delta(response.content)
         return response
 
-    @classmethod
-    def _status_code_from_exception(cls, exc: Exception) -> int | None:
-        """Return an HTTP status carried by the exception or its response."""
-        response = getattr(exc, "response", None)
-        for value in (getattr(exc, "status_code", None), getattr(response, "status_code", None)):
-            if isinstance(value, bool):
-                continue
-            if isinstance(value, int):
-                status_code = value
-            elif isinstance(value, str) and value.strip().isdigit():
-                status_code = int(value.strip())
-            else:
-                continue
-            if 100 <= status_code <= 599:
-                return status_code
-        return None
+    _status_code_from_exception = staticmethod(http_status)
 
     @classmethod
     def _status_code_from_message(cls, content: str) -> int | None:
@@ -387,7 +388,6 @@ class LLMProvider(ABC):
 
         while True:
             attempt += 1
-            status_code = None
             caught_exception = None
             try:
                 response = await measured_call(
@@ -405,12 +405,8 @@ class LLMProvider(ABC):
             except Exception as exc:
                 if getattr(exc, "retryable", None) is False:
                     raise
-                status_code = self._status_code_from_exception(exc)
                 caught_exception = exc
-                response = LLMResponse(
-                    content=f"Error calling LLM: {exc}",
-                    finish_reason="error",
-                )
+                response = LLMResponse.from_error(exc, f"Error calling LLM: {exc}")
 
             if response.finish_reason != "error":
                 return response
@@ -418,13 +414,19 @@ class LLMProvider(ABC):
             # Replaying an already visible stream duplicates text/tool arguments
             # and can repeat billable work. Preserve the partial response and let
             # the caller expose its normal retry action instead.
-            if stream_output or (getattr(response, "provider_specific_fields", None) or {}).get("stream_opened"):
+            fields = response.provider_specific_fields
+            if stream_output or fields.get("stream_opened") or fields.get("partial_response"):
+                fields["retryable"] = False
+                if stream_output:
+                    fields["partial_response"] = True
                 return response
 
+            status_code = fields.get("status_code")
             error_text = (response.content or "").lower()
             effective_status = status_code or self._status_code_from_message(error_text)
             transport_failure = effective_status is None and (
-                isinstance(caught_exception, (TimeoutError, ConnectionError))
+                fields.get("transport_error")
+                or isinstance(caught_exception, (TimeoutError, ConnectionError))
                 or any(marker in error_text for marker in ("timeout", "timed out", "connection", "stalled"))
             )
             if transport_failure:
@@ -432,16 +434,21 @@ class LLMProvider(ABC):
                 # 9-attempt schedule could silently sleep for over 8 minutes.
                 delays = tuple(min(delay, 2.0) for delay in delays[:1])
 
-            if not self._is_transient_error(
-                response.content,
-                status_code=status_code,
-                exception=caught_exception,
-            ):
+            retryable = fields.get("retryable")
+            if retryable is None or (status_code is not None and retryable is not False):
+                retryable = self._is_transient_error(
+                    response.content, status_code=status_code, exception=caught_exception,
+                )
+            if not retryable:
                 # Stage-2 vision fallback: only degrade to text-only when the
                 # caller opted in (model is *not* in the known-vision
                 # allowlist). For allowlisted models we trust the images and
                 # let the real error surface rather than masking it.
-                if allow_image_fallback and has_image_parts(messages):
+                from deeptutor.services.llm.request_compat import is_image_input_unsupported
+
+                if (allow_image_fallback and has_image_parts(messages)
+                        and effective_status in (None, 400, 415, 422)
+                        and is_image_input_unsupported(RuntimeError(error_text))):
                     logger.warning(
                         "Non-transient LLM error with image content; model is not"
                         " known vision-capable, retrying once without images"
@@ -465,12 +472,16 @@ class LLMProvider(ABC):
                 return response
 
             delay = delays[attempt - 1]
+            hint = fields.get("retry_after")
+            if type(hint) in (int, float) and hint > delay:
+                # Preserve long cooldowns for the router; never sleep beyond
+                # the factory's per-attempt ceiling or retry ahead of the hint.
+                if hint > 120:
+                    return response
+                delay = hint
             logger.warning(
-                "LLM transient error (attempt {}/{}), retrying in {}s: {}",
-                attempt,
-                len(delays) + 1,
-                delay,
-                (response.content or "")[:120].lower(),
+                "LLM transient error (attempt {}/{}), retrying in {}s (status={})",
+                attempt, len(delays) + 1, delay, effective_status,
             )
             await asyncio.sleep(delay)
 

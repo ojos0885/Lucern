@@ -15,7 +15,7 @@ import json
 from types import SimpleNamespace
 from typing import Any
 
-from deeptutor.services.config import load_system_settings
+from deeptutor.services.config import load_system_settings as load_system_settings
 from deeptutor.services.keypool import KeyPool, primary_api_key
 from deeptutor.services.llm import get_token_limit_kwargs, supports_tools
 from deeptutor.services.llm.capabilities import (
@@ -260,12 +260,12 @@ class _KeyRotatingCompletions:
             try:
                 return await self._clients[api_key].chat.completions.create(**kwargs)
             except Exception as exc:
-                status = getattr(exc, "status_code", None) or getattr(
-                    getattr(exc, "response", None), "status_code", None
-                )
-                if status != 429:
+                from deeptutor.services.llm.error_mapping import http_status, retry_after_seconds
+
+                if (http_status(exc) != 429 or getattr(exc, "retryable", None) is False
+                        or getattr(exc, "stream_opened", False) or getattr(exc, "partial_response", False)):
                     raise
-                self._key_pool.mark_429(api_key)
+                self._key_pool.mark_429(api_key, retry_after_s=retry_after_seconds(exc))
                 if attempt == attempts - 1:
                     raise
         raise RuntimeError("LLM key rotation exhausted")
@@ -321,6 +321,18 @@ def build_openai_client(config: LLMClientConfig) -> Any:
             )
             request = dict(kwargs)
             tokens = request.pop("max_tokens", None) or request.pop("max_completion_tokens", None)
+            # A fallback can have a smaller window than the admitted route.
+            # Never mutate the first request or silently drop its evidence.
+            from deeptutor.services.session.context_builder import (
+                _count_model_context_tokens,
+                fit_request_output,
+                request_window,
+            )
+
+            used = sum(_count_model_context_tokens(m) for m in request.get("messages") or [])
+            if request.get("tools"):
+                used += _count_model_context_tokens(request["tools"])
+            tokens = fit_request_output(request_window(selected, view.model or ""), used, tokens or 4096)
             request.pop("reasoning_effort", None)
             old_extra = build_provider_extra_kwargs(
                 binding=config.binding, model=config.model, reasoning_effort=config.reasoning_effort
@@ -338,7 +350,7 @@ def build_openai_client(config: LLMClientConfig) -> Any:
             resolved_params = build_completion_kwargs(
                 temperature=request.pop("temperature", None),
                 model=view.model,
-                max_tokens=tokens or 4096,
+                max_tokens=tokens,
                 binding=view.binding,
                 reasoning_effort=view.reasoning_effort,
             )
@@ -376,6 +388,7 @@ def _build_anthropic_adapter(config: LLMClientConfig, spec: Any) -> Any:
         llm_network=config.llm_network,
         supports_prompt_caching=spec.supports_prompt_caching,
         binding=spec.name,
+        respect_output_limit=True,
     )
     return _ProviderOpenAIAdapter(anthropic_provider)
 
@@ -447,6 +460,15 @@ class _ProviderOpenAIAdapter:
         model = kwargs.pop("model", None)
         tools = kwargs.pop("tools", None)
         tool_choice = kwargs.pop("tool_choice", None)
+        if isinstance(tool_choice, dict) and tool_choice.get("type") == "none":
+            tool_choice = "none"
+        if tool_choice == "none" and isinstance(kwargs.get("extra_body"), dict):
+            # Extra wire options must not re-enable tools in a review.
+            kwargs["extra_body"] = {
+                k: v for k, v in kwargs["extra_body"].items() if k not in {"tools", "tool_choice"}
+            }
+            if not kwargs["extra_body"]:
+                kwargs.pop("extra_body")
         temperature = kwargs.pop("temperature", 0.7)
         max_tokens = kwargs.pop("max_completion_tokens", None)
         if max_tokens is None:
@@ -489,6 +511,10 @@ class _ProviderOpenAIAdapter:
             tool_choice=tool_choice,
             **kwargs,
         )
+        if response.finish_reason == "error":
+            from deeptutor.services.llm.error_mapping import map_response_error
+
+            raise map_response_error(response)
         return SimpleNamespace(
             choices=[
                 SimpleNamespace(
@@ -575,6 +601,7 @@ class _ProviderOpenAIStream:
         self._task: asyncio.Task[None] | None = None
         self._emitted_content = False
         self._emitted_reasoning = False
+        self._emitted_tool_args = False
 
     def __aiter__(self) -> "_ProviderOpenAIStream":
         if self._queue is None:
@@ -617,6 +644,16 @@ class _ProviderOpenAIStream:
         """
         if str(getattr(response, "finish_reason", "") or "") != "error":
             return
+        fields = getattr(response, "provider_specific_fields", None) or {}
+        emitted = self._emitted_content or self._emitted_reasoning or self._emitted_tool_args
+        if any(k in fields for k in ("status_code", "retryable", "retry_after", "stream_opened", "partial_response")):
+            from deeptutor.services.llm.error_mapping import map_response_error
+
+            failure = map_response_error(response, interrupted=emitted)
+            if emitted:
+                failure.partial_response = True
+                failure.retryable = False
+            raise failure
         message = str(getattr(response, "content", "") or "").strip()
         detail = message or "The model provider returned an error."
         # A provider may narrow the marker list; fall back to the shared one
@@ -628,7 +665,7 @@ class _ProviderOpenAIStream:
 
             is_transient = LLMProvider._is_transient_error
         if is_transient(message):
-            raise LLMProviderTransportError(detail, partial_response=self._emitted_content)
+            raise LLMProviderTransportError(detail, partial_response=emitted)
         raise LLMProviderError(detail)
 
     async def _run(self) -> None:
@@ -645,6 +682,7 @@ class _ProviderOpenAIStream:
                 await self._queue.put(_openai_stream_chunk(reasoning_content=text))
 
         async def _on_tool_args_delta(call_id: str, name: str, arguments: str) -> None:
+            self._emitted_tool_args = True
             # A side channel, not the call itself: the finished tool call is
             # still queued whole below. Consumers that do not know the field
             # see an ordinary chunk with an empty delta and skip it, so this

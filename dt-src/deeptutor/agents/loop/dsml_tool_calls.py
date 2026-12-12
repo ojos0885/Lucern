@@ -68,6 +68,8 @@ _PREFIX = r"(?:[｜|]+DSML[｜|]+)?"
 _WRAPPER = re.compile(rf"<(/?){_PREFIX}tool_calls\s*>", re.I)
 _INVOKE = re.compile(rf'<{_PREFIX}invoke\s+name\s*=\s*"([^"]+)"[^>]*>', re.I)
 _INVOKE_END = re.compile(rf"</{_PREFIX}invoke\s*>", re.I)
+_PARAM_OPEN = re.compile(rf"<{_PREFIX}parameter\b[^>]*>", re.I)
+_PARAM_END = re.compile(rf"</{_PREFIX}parameter\s*>", re.I)
 _QUOTE = re.compile(r"<(/?)(?:blockquote|q|pre|code|example)\b[^>]*>", re.I)
 
 
@@ -75,9 +77,11 @@ class DSMLStreamFilter:
     """One incremental lexer for display and dispatch. Payloads are opaque."""
 
     def __init__(
-        self, tool_schemas: Iterable[dict[str, Any]] | None = None, *, enabled: bool = True
+        self, tool_schemas: Iterable[dict[str, Any]] | None = None, *,
+        enabled: bool = True, suppress_invalid: bool = False,
     ) -> None:
         self._enabled = enabled
+        self._suppress_invalid = suppress_invalid
         self._schemas = _parameter_schemas(tool_schemas)
         self._tail = ""
         self._fence = ""
@@ -95,8 +99,32 @@ class DSMLStreamFilter:
         self._wrapped_call = False
         self._pending: list[str] = []
         self._end: re.Pattern[str] | None = None
+        self._offset = self._start = 0
+        self._in_string = self._escaped = self._in_parameter = False
+        self.spans: list[tuple[int, int]] = []
         self.calls: list[dict[str, Any]] = []
         self.invalid_arguments = False
+
+    def _ends_action(self, token: str) -> bool:
+        """A tag inside a JSON string or an invoke parameter is data."""
+        assert self._end is not None
+        if self._end is _INVOKE_END:
+            if self._in_parameter:
+                self._in_parameter = not _PARAM_END.fullmatch(token)
+                return False
+            self._in_parameter = bool(_PARAM_OPEN.fullmatch(token))
+        elif self._in_string or '"' in token:
+            # The lexer can split an escape pair or group several quotes
+            # inside a literal angle tag. Carry both bits across chunks.
+            for char in token:
+                if self._escaped:
+                    self._escaped = False
+                elif char == "\\" and self._in_string:
+                    self._escaped = True
+                elif char == '"':
+                    self._in_string = not self._in_string
+            return False
+        return bool(self._end.fullmatch(token))
 
     def _literal(self, token: str) -> str:
         if token == "\n":
@@ -112,17 +140,22 @@ class DSMLStreamFilter:
         return token
 
     def _consume(self, token: str) -> str:
+        self._offset += len(token)
         if self._end is not None:
             self._pending.append(token)
-            if not self._end.fullmatch(token):
+            if not self._ends_action(token):
                 return ""
             block = "".join(self._pending)
             self._pending.clear()
             self._end = None
-            call = _parse_action(block, self._schemas, len(self.calls))
+            # One forward scan across dialects. An open span owns its
+            # entire payload, so nested markers cannot reserve an ID.
+            overlap = self.spans and self._start < self.spans[-1][1]
+            call = None if overlap else _parse_action(block, self._schemas, len(self.calls))
             if call is None:
                 self.invalid_arguments = True
-                return self._literal(block)
+                return "" if self._suppress_invalid else self._literal(block)
+            self.spans.append((self._start, self._offset))
             self.calls.append(call)
             self._adjacent = True
             self._line_start = False
@@ -196,6 +229,8 @@ class DSMLStreamFilter:
             elif _LLAMA_OPEN_TAG_RE.fullmatch(token):
                 self._end = _LLAMA_CLOSE_TAG_RE
             if self._end is not None:
+                self._start = self._offset - len(token)
+                self._in_string = self._escaped = self._in_parameter = False
                 self._pending = [token]
                 return ""
         return self._literal(token)
@@ -240,7 +275,8 @@ class DSMLStreamFilter:
         if final:
             if self._end is not None:
                 self.invalid_arguments = True
-            visible.append(self._wrapper + "".join(self._pending))
+            if not (self._suppress_invalid and self.invalid_arguments):
+                visible.append(self._wrapper + "".join(self._pending))
             self._wrapper = ""
             self._pending.clear()
             self._end = None
@@ -345,8 +381,6 @@ def _parameter_schemas(
 
 def _parse_json_object_lenient(raw: str) -> dict[str, Any] | None:
     text = str(raw or "").strip()
-    if not text:
-        return {}
     # Strip optional ```json ... ``` wrapper emitted by local Qwen/Llama checkpoints
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
@@ -354,7 +388,7 @@ def _parse_json_object_lenient(raw: str) -> dict[str, Any] | None:
     try:
         parsed = json.loads(text)
         return parsed if isinstance(parsed, dict) else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
         return None
 
 
@@ -376,8 +410,8 @@ def _parse_action(
         payload = _parse_json_object_lenient(match["body"])
         if not payload:
             return None
-        name = str(payload.get("name") or "").strip()
-        args = payload.get("arguments", {})
+        name = payload["name"].strip() if isinstance(payload.get("name"), str) else ""
+        args = payload.get("arguments")
         if isinstance(args, str):
             args = _parse_json_object_lenient(args)
         prefix = "qwen_tc"
