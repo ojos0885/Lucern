@@ -12875,5 +12875,10 @@
   "study.wholeLesson": "This lesson links to a whole file. No starting position has been set.",
   "study.returnFile": "Back to lesson file",
   "study.unlinkedEditor": "Check the titles and order. You can link each lesson to a page after adding a slide deck or textbook.",
-  "traceTools.examWeightAnalyzer": "Comparing past exam questions"
+  "traceTools.examWeightAnalyzer": "Comparing past exam questions",
+  "study.waitSeconds": "Waiting {{n}} seconds",
+  "study.importCloseHint": "The file may still appear in your library after you close this window. Save links separately to use it in this course.",
+  "study.importTimedOut": "The request timed out. Check the library to see if the import finished.",
+  "study.checkLibrary": "Check library",
+  "study.importUnconfirmed": "The connection was interrupted. The import could not be confirmed."
 }

@@ -12875,5 +12875,10 @@
   "study.wholeLesson": "本讲关联了整份资料，还没有指定起始位置。",
   "study.returnFile": "返回本讲资料",
   "study.unlinkedEditor": "先核对讲次与标题。添加课件或教材后，可以为每讲关联原文。",
-  "traceTools.examWeightAnalyzer": "正在对照历年试题"
+  "traceTools.examWeightAnalyzer": "正在对照历年试题",
+  "study.waitSeconds": "已等待 {{n}} 秒",
+  "study.importCloseHint": "关闭后，文件仍可能进入资料库。本课的选择需要另行保存。",
+  "study.importTimedOut": "等待超时，暂时无法确认导入结果。请先核对资料库。",
+  "study.checkLibrary": "核对资料库",
+  "study.importUnconfirmed": "连接中断，暂时无法确认文件是否已导入。"
 }
