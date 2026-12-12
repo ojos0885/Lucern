@@ -46,16 +46,17 @@ def inspect_provider_index(
     if path is None:
         return ProviderIndexProbe(resolved, None, False, "No storage path recorded.")
     if path.name == _NATIVE_RECEIPT:
-        from deeptutor.services.doc_hub.ingest import ready_documents
+        from deeptutor.services.doc_hub.ingest import read_publication
 
-        documents = ready_documents(path.parent)
+        publication = read_publication(path.parent)
+        documents = publication.documents
         return ProviderIndexProbe(
             resolved,
             str(path),
             bool(documents),
             "" if documents else "No published documents in the document index.",
             doc_count=len(documents),
-            diagnostics={"mode": "document_ir"},
+            diagnostics={"mode": "document_ir", "receipt_state": publication.state},
         )
     if resolved == PAGEINDEX_OSS_PROVIDER:
         return _inspect_pageindex(path, resolved)
@@ -92,8 +93,10 @@ def inspect_kb_versions(kb_dir: str | Path, provider: str | None) -> list[dict[s
     try:
         modified = receipt.stat().st_mtime
     except OSError:
-        pass
-    else:
+        from deeptutor.services.doc_hub.ingest import read_publication
+
+        modified = 0 if read_publication(root).state == "damaged" else None
+    if modified is not None:
         timestamp = datetime.fromtimestamp(modified, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
         entries.append(
             {
@@ -143,7 +146,7 @@ def has_ready_provider_index(kb_dir: str | Path, provider: str | None) -> bool:
 def requires_legacy_append(kb_dir: str | Path, provider: str | None) -> bool:
     """Preserve the old corpus until an explicit full-source native rebuild."""
     receipt = Path(kb_dir) / _NATIVE_RECEIPT
-    if receipt.is_file() and inspect_provider_index(provider, receipt).ready:
+    if inspect_provider_index(provider, receipt).ready:
         return False
     for entry in inspect_kb_versions(kb_dir, provider):
         if entry.get("layout") == "document_ir" or not version_matches_provider(entry, provider):

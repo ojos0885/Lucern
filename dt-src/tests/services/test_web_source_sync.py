@@ -296,10 +296,10 @@ async def test_removed_page_is_purged_before_full_index_rebuild(tmp_path: Path):
         new_callable=AsyncMock,
         return_value=crawl,
     ):
-        with patch(
-            "deeptutor.services.rag.service.RAGService.initialize",
-            new_callable=AsyncMock,
-            return_value=True,
+        from deeptutor.services.rag.service import RAGService
+
+        with patch.object(
+            RAGService, "initialize", autospec=True, side_effect=RAGService.initialize,
         ) as rebuild:
             outcome = await sync_source("kb", source, base_dir=base_dir)
 
@@ -307,6 +307,7 @@ async def test_removed_page_is_purged_before_full_index_rebuild(tmp_path: Path):
     assert outcome.pages_removed == 1
     assert not old_path.exists()
     assert rebuild.await_count == 1
+    assert callable(rebuild.await_args.kwargs["indexed_file_callback"])
     rebuilt_paths = rebuild.await_args.kwargs["file_paths"]
     assert all(old_name not in path for path in rebuilt_paths)
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))

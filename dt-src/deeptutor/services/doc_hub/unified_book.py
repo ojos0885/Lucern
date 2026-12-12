@@ -34,6 +34,9 @@ from deeptutor.services.doc_hub.ingest import (
     _ensure_source_meta_ratio,
     _publish,
 )
+from deeptutor.services.doc_hub.ingest import (
+    ready_documents as _ready_documents,
+)
 from deeptutor.services.file_io import atomic_write_json
 from deeptutor.services.parsing import cache as parse_cache
 from deeptutor.services.rag.vector_retrieval import index_native_vectors
@@ -145,24 +148,6 @@ def _sanitize_kb_candidate(raw: str, *, fallback_doc_id: str) -> str:
     if len(cleaned) > 100:
         cleaned = cleaned[:100].rstrip(". ")
     return cleaned or f"book-{fallback_doc_id[:8]}"
-
-
-def _ready_documents(kb_dir: Path) -> set[str]:
-    receipt = kb_dir / "doc-ir-index.json"
-    if not receipt.is_file():
-        return set()
-    try:
-        payload = json.loads(receipt.read_text(encoding="utf-8"))
-        if (
-            isinstance(payload, dict)
-            and payload.get("schema") == "lucern.doc-ir.v1"
-            and payload.get("ready") is True
-            and isinstance(payload.get("documents"), list)
-        ):
-            return {str(d) for d in payload["documents"] if isinstance(d, str)}
-    except (OSError, ValueError):
-        pass
-    return set()
 
 
 def _resolve_kb_name(

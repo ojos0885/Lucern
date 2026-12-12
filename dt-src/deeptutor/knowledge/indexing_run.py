@@ -8,6 +8,7 @@ queue or a second parsing cache.
 from __future__ import annotations
 
 import asyncio
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
@@ -117,7 +118,7 @@ def visible_run(kb_dir: Path) -> dict[str, Any] | None:
         key: {
             **doc,
             "status": "unknown"
-            if doc.get("status") in {"pending", "parsing", "embedding"}
+            if doc.get("status") in {"pending", "parsing", "embedding", "prepared"}
             else doc.get("status"),
         }
         for key, doc in value["documents"].items()
@@ -318,7 +319,7 @@ class IndexingRun:
                     "partial"
                     if self.data.get("usable_version")
                     else "cancelled"
-                    if isinstance(exc, IndexingCancelled)
+                    if isinstance(exc, (IndexingCancelled, asyncio.CancelledError))
                     or (load_run(self.kb_dir) or {}).get("cancel_requested")
                     else "failed",
                     version=self.data.get("usable_version"),
@@ -426,10 +427,17 @@ class IndexingRun:
             self.data["last_progress_at"] = time.time()
             self._save()
 
+    @contextmanager
+    def publication(self):
+        """Serialize the last cancellation/ownership check with publication."""
+        with lifecycle.commit_guard(self.kb_dir, self._generation):
+            self.check()
+            yield
+
     def verify_sources(self):
         self.check()
         for key, doc in self.data["documents"].items():
-            if doc.get("status") in {"parsed", "embedding", "completed"}:
+            if doc.get("status") in {"parsed", "embedding", "prepared", "completed"}:
                 if self._hash(self._source_paths[key]) != doc.get("source_hash"):
                     raise RuntimeError(
                         f"Source changed during indexing: {key}. Retry with the current source."
@@ -444,7 +452,7 @@ class IndexingRun:
             except IndexingCancelled:
                 return
             for doc in self.data["documents"].values():
-                if doc.get("status") in {"pending", "parsing", "embedding", "parsed"}:
+                if doc.get("status") in {"pending", "parsing", "embedding", "prepared", "parsed"}:
                     doc["status"] = "unknown"
             self.data.update(
                 {

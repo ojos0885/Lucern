@@ -149,6 +149,21 @@ def lookup(cache_root: Path, source_hash: str, sig_hash: str) -> Optional[Path]:
     return target if is_ready(target) else None
 
 
+def may_have_entry(doc_id: str) -> bool:
+    """Cheap negative probe only. All reads still require lookup_best_ready."""
+    from deeptutor.multi_user.paths import ADMIN_WORKSPACE_ROOT
+    from deeptutor.services.path_service import get_account_parse_cache_root, get_path_service
+
+    if not re.fullmatch("[0-9a-f]{16}", doc_id):
+        return True
+    roots = {
+        get_path_service().get_parse_cache_root(),
+        get_account_parse_cache_root(),
+        ADMIN_WORKSPACE_ROOT / "parse_cache",
+    }
+    return any((root / doc_id[:2] / doc_id).is_dir() for root in roots)
+
+
 def lookup_best_ready(
     source_digest: str,
     *,

@@ -15,8 +15,10 @@ import shutil
 import tempfile
 from typing import Any
 
-from deeptutor.knowledge.add_documents import DEFAULT_BASE_DIR
+from deeptutor.knowledge.add_documents import DEFAULT_BASE_DIR, PartialIndex
 from deeptutor.knowledge.staging import content_hash
+from deeptutor.reading.material_lock import material_lock
+from deeptutor.services.doc_hub.ingest import _publish, read_publication
 from deeptutor.services.file_io import atomic_write_json
 from deeptutor.services.web_source.crawler import (
     DEFAULT_MAX_DEPTH,
@@ -136,10 +138,7 @@ async def _stage_index(
         raise RuntimeError("Candidate snapshot changed before indexing")
     if not files:
         # Removing the final page must also withdraw its published receipt.
-        atomic_write_json(
-            candidate / "doc-ir-index.json",
-            {"schema": "lucern.doc-ir.v1", "ready": True, "documents": []},
-        )
+        _publish(candidate, set(), replace=True)
         return {}
     # Reserve the previous high-water mark so versioned providers allocate
     # a fresh generation instead of overwriting version-1.
@@ -152,7 +151,9 @@ async def _stage_index(
         base_dir=str(candidate.parent),
         staged_rebuild=True,
     )
-    if indexed != len(files) or _snapshot(raw) != files:
+    if indexed != len(files) or set(diff.pages_removed).intersection(files):
+        raise PartialIndex(files, (), "coverage mismatch")
+    if _snapshot(raw) != files:
         raise RuntimeError("Incomplete index or changed candidate files")
     return files
 
@@ -168,7 +169,9 @@ def _manifest(
     path = candidate / "metadata.json"
     metadata = json.loads(path.read_bytes())
     source = _source(metadata, source_id)
+    source.pop("pending_index", None)
     source.update(
+        page_documents={key: digest[:16] for key, digest in diff.saved_hashes.items()},
         page_hashes=diff.page_hashes,
         saved_hashes=diff.saved_hashes,
         page_urls=diff.page_urls,
@@ -228,7 +231,7 @@ def _switch(kb: Path, candidate: Path, diff: CrawlDiff, undo: ExitStack) -> None
             if (kb / version.name).exists():
                 raise StalePublication("Index generation changed")
             plan.append((Path(version.name), False))
-    for name in ("visual_assets", "doc-ir-index.json", ".indexing-run.json", "metadata.json"):
+    for name in ("visual_assets", ".doc-ir-confirmed.json", "doc-ir-index.json", ".indexing-run.json", "metadata.json"):
         if (candidate / name).exists():
             plan.append((Path(name), False))
         elif name == ".indexing-run.json" and (candidate / "doc-ir-index.json").exists():
@@ -300,13 +303,14 @@ async def sync_source(
             check_cancelled()
 
     def verify() -> None:
-        if path.read_bytes() != original:
+        if path.read_bytes() != original or read_publication(kb) != initial_publication:
             raise StalePublication("Knowledge base changed during web synchronization")
 
     original = None
     diff = None
     phase = "Crawl"
     try:
+        initial_publication = read_publication(kb).writable()
         original = path.read_bytes()
         metadata = json.loads(original)
         current = _source(metadata, source["id"])
@@ -352,7 +356,7 @@ async def sync_source(
                 if (diff.changed_names or diff.pages_removed) and _snapshot(raw) != snapshot:
                     raise StalePublication("Raw documents changed during indexing")
                 async with bind_staged_documents(kb, candidate, files):
-                    with ExitStack() as undo:
+                    with material_lock(kb, "doc-ir-publish"), ExitStack() as undo:
                         with repo.publication(lease, check_cancelled=check) as connection:
                             verify()
                             repo.replace_pairings(connection, key, diff.pairings)
@@ -374,6 +378,7 @@ async def sync_source(
     except StalePublication as exc:
         return WebSyncResult(ok=False, error=str(exc))
     except Exception as exc:
+        partial = isinstance(exc, PartialIndex)
         error = f"{phase} failed: {exc}"
         logger.warning("Web source %s: %s", source["id"], error)
         if original:
@@ -382,15 +387,19 @@ async def sync_source(
                 state = _source(failure, source["id"])
                 state.update(
                     last_synced_at=_utcnow_iso(),
-                    last_sync_status="error",
+                    last_sync_status="partial" if partial else "error",
                     last_sync_error=error,
                 )
+                if partial and diff:
+                    state["pending_index"] = {
+                        **exc.details, "changed": diff.changed_names, "removed": diff.pages_removed,
+                    }
                 if diff:
                     state.update(last_crawl_outcomes=diff.outcomes, last_crawl_exhausted=False)
                 with tempfile.TemporaryDirectory(dir=kb, prefix=".web-") as tmp:
                     staged = Path(tmp) / "error.json"
                     atomic_write_json(staged, failure)
-                    with _publication_lock(kb), ExitStack() as undo:
+                    with _publication_lock(kb), material_lock(kb, "doc-ir-publish"), ExitStack() as undo:
                         with repo.publication(lease, check_cancelled=check):
                             verify()
                             _install(path, staged, Path(tmp) / "old.json", False, undo)
@@ -399,7 +408,10 @@ async def sync_source(
                 pass
             except Exception:
                 logger.exception("Failed to persist web-source sync failure state")
-        return WebSyncResult(ok=False, error=error, outcomes=diff.outcomes if diff else {})
+        return WebSyncResult(
+            ok=False, partial=partial, error=error, warnings=[error] if partial else [],
+            outcomes=diff.outcomes if diff else {},
+        )
 
 
 # Navigation helpers live in navigation.py now.

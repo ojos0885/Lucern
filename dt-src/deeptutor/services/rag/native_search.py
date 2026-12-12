@@ -35,16 +35,13 @@ from .document_router import DocumentRetrievalRouter
 
 
 def _published(hub, base, kb):
-    receipt = base / kb / "doc-ir-index.json"
-    if receipt.is_file():
-        try:
-            data = json.loads(receipt.read_text(encoding="utf8"))
-        except (ValueError, OSError):
-            return set()
-        if data.get("schema") != "lucern.doc-ir.v1" or data.get("ready") is not True:
-            return set()
-        return set(data.get("documents") or ()) & hub.collection_ids(kb)
-    return hub.collection_ids(kb) or None
+    from deeptutor.services.doc_hub.ingest import read_publication
+
+    receipt = read_publication(base / kb)
+    if receipt.state == "missing":
+        # Pre-receipt libraries have neither a publication nor a history file.
+        return hub.collection_ids(kb) or None
+    return receipt.documents & hub.collection_ids(kb)
 
 
 def _lowest_non_thinking_effort(binding: str, model: str) -> str | None:

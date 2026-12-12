@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import contextlib
 import asyncio
+import contextlib
 import importlib
 import logging
 import os
@@ -144,7 +144,7 @@ class RAGService:
             if version is None:
                 raise RuntimeError("Index output did not pass the provider readiness check.")
             partial = any(
-                doc.get("status") in {"failed", "unknown", "pending", "parsing"}
+                doc.get("status") in {"failed", "unknown", "pending", "parsing", "embedding", "prepared"}
                 for doc in run.data["documents"].values()
             )
             run.finish("partial" if partial else "completed", version=version.get("version"))
