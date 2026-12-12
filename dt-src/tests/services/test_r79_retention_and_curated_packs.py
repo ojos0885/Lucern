@@ -58,12 +58,12 @@ def test_fsrs6_21_param_forgetting_curve_short_term_saturation_and_19_weight_com
     assert s_high_next >= 30.0
     assert (s_low_next / 1.0) >= (s_high_next / 30.0)
 
-    # Legacy 19-weight FSRS-5 vectors remain accepted and resolve decay=-0.5
+    # Direct calls and stored FSRS-5 vectors share the FSRS-6 migration.
     legacy_19 = DEFAULT_FSRS_WEIGHTS[:19]
-    assert fsrs_decay_for_weights(legacy_19) == -0.5
+    assert fsrs_decay_for_weights(legacy_19) == -DEFAULT_FSRS_WEIGHTS[20]
     sched = FSRSScheduler(weights=legacy_19)
-    assert len(sched.weights) == 19
-    assert sched._decay == -0.5
+    assert sched.weights == DEFAULT_FSRS_WEIGHTS
+    assert sched._decay == -DEFAULT_FSRS_WEIGHTS[20]
 
 
 @pytest.mark.asyncio

@@ -31,6 +31,7 @@ from .scheduler import (
     day_bounds,
     load_study_target,
     schedule,
+    validate_review_time,
 )
 
 # Legacy correct or manually mastered questions start with a three-day interval.
@@ -654,7 +655,7 @@ class PracticeStore:
         allowed_material_ids: set[str] | None = None,
         scope_filter: Any | None = None,
     ) -> dict:
-        now = time.time() if now is None else now
+        now = time.time() if now is None else validate_review_time(now)
         start, end = day_bounds(timezone, now)
         with self.connect() as conn:
             scope, params = self._scope(
@@ -707,7 +708,8 @@ class PracticeStore:
             effective_mid = notebook_entry_material_sql("n")
             due_rows = conn.execute(
                 f"""
-                SELECT ({effective_mid}) AS material_id, {_DUE_AT_SQL} AS effective_due, r.interval_days, r.stability, r.difficulty, r.card_state, r.last_review_at, r.review_count
+                SELECT ({effective_mid}) AS material_id, {_DUE_AT_SQL} AS effective_due, r.interval_days, r.stability, r.difficulty, r.card_state, r.last_review_at,
+                       r.effective_anchor_at, COALESCE(r.review_count, 0) AS review_count
                 FROM notebook_entries n LEFT JOIN sessions s ON s.id = n.session_id
                 LEFT JOIN practice_review_state r ON r.entry_id = n.id
                 WHERE (NOT {_IS_UNSEEN_BANK_SQL})
@@ -744,7 +746,10 @@ class PracticeStore:
         extra_new_today = int(target.get("extra_new_today", 0))
         days_to_exam = target["days_to_exam"]
         if active_due_rows:
-            r_values = [compute_card_retrievability(drow, now) for drow in active_due_rows]
+            from .fsrs_optimizer_local import get_active_fsrs_weights
+
+            weights = get_active_fsrs_weights(self.db_path)
+            r_values = [compute_card_retrievability(drow, now, weights=weights) for drow in active_due_rows]
             avg_r = round(sum(r_values) / len(r_values), 3)
             # Rescuing up to `daily_budget` highest-retrievability due cards lifts their retention to ~96%.
             rescued_n = min(len(r_values), daily_budget)
@@ -824,7 +829,7 @@ class PracticeStore:
         "暂缓到明天" must move the *due* rows only: a card that is not due yet
         keeps its own schedule. Returns how many rows moved.
         """
-        now = time.time() if now is None else now
+        now = time.time() if now is None else validate_review_time(now)
         with self.connect() as conn:
             scope, params = self._scope(session_ids, allowed_material_ids, conn=conn)
             rows = conn.execute(
@@ -904,7 +909,7 @@ class PracticeStore:
         scope_filter: Any | None = None,
     ) -> list[int]:
         """Round 69 P0.1 (Q3): Return paced unseen bank items interleaved across fine-grained KCs."""
-        now = time.time() if now is None else now
+        now = time.time() if now is None else validate_review_time(now)
         ov = self.overview(
             timezone,
             session_ids=session_ids,
@@ -988,7 +993,7 @@ class PracticeStore:
         allowed_material_ids: set[str] | None = None,
         scope_filter: Any | None = None,
     ) -> list[int]:
-        now = time.time() if now is None else now
+        now = time.time() if now is None else validate_review_time(now)
         day_bounds(timezone, now)
         overview_only_mids: set[str] = set()
         active_exam_mids: set[str] = set()
@@ -1017,7 +1022,8 @@ class PracticeStore:
                        COALESCE(n.material_id, '') AS material_id,
                        {_DUE_AT_SQL} AS effective_due,
                        r.interval_days, r.stability, r.difficulty, r.card_state,
-                       r.last_review_at, r.is_mistake, r.lapses, r.review_count
+                       r.last_review_at, r.effective_anchor_at, r.is_mistake, r.lapses,
+                       COALESCE(r.review_count, 0) AS review_count
                 FROM notebook_entries n LEFT JOIN sessions s ON s.id=n.session_id
                 LEFT JOIN practice_review_state r ON r.entry_id=n.id
                 WHERE (NOT {_IS_UNSEEN_BANK_SQL})
@@ -1033,6 +1039,9 @@ class PracticeStore:
         #         near the forgetting cliff (`-round(r_val, 4)`).
         # Tier 1: Active unreviewed due items (`review_count == 0`, e.g. lesson / auto-enqueued cards)
         #         so unreviewed R=1.0 cards NEVER starve real decaying FSRS reviews!
+        from .fsrs_optimizer_local import get_active_fsrs_weights
+
+        weights = get_active_fsrs_weights(self.db_path)
         ranked: list[tuple[int, float, float, int, str]] = []
         for row in rows:
             item = dict(row)
@@ -1049,7 +1058,7 @@ class PracticeStore:
                     continue
             rev_cnt = int(item.get("review_count") or 0)
             tier = 0 if rev_cnt > 0 else 1
-            r_val = compute_card_retrievability(item, now)
+            r_val = compute_card_retrievability(item, now, weights=weights)
             topic_key = (
                 str(item.get("knowledge_point_id") or "").strip()
                 or str(item.get("section_title") or "").strip()
@@ -1947,7 +1956,7 @@ class PracticeStore:
         cram_only: bool = False,
         misconception_code: str = "",
     ) -> dict:
-        now = time.time() if now is None else now
+        now = time.time() if now is None else validate_review_time(now)
         clean_token = (grade_token or "").strip()
         clean_session_run_id = str(session_run_id or "").strip()[:80]
         clean_mc_arg = str(misconception_code or "").strip()[:64]
@@ -2237,9 +2246,12 @@ class PracticeStore:
                     cbm_quadrant = "calibrated_miss"
 
             # Round 65 P0.2: Capture pre-review FSRS predicted recall & local per-KC A/B arm
+            from .fsrs_optimizer_local import get_active_fsrs_weights
+
+            active_weights = get_active_fsrs_weights(self.db_path)
             predicted_r: float | None = None
             if not self_report and state.get("last_review_at") is not None:
-                predicted_r = compute_card_retrievability(state, now)
+                predicted_r = compute_card_retrievability(state, now, weights=active_weights)
             kc_for_ab = (
                 str(entry_snapshot.get("knowledge_point_id") or "").strip()
                 or str(entry_snapshot.get("section_title") or "").strip()
@@ -2251,10 +2263,6 @@ class PracticeStore:
             except Exception:
                 ab_assignments = {}
 
-            from .fsrs_optimizer_local import (
-                get_active_fsrs_weights,
-            )
-
             hint_row = conn.execute(
                 "SELECT * FROM practice_hint_state WHERE entry_id=?", (entry_id,)
             ).fetchone()
@@ -2262,7 +2270,6 @@ class PracticeStore:
             hint_used_at = hint_row["hint_used_at"] if hint_row else None
             answer_revealed = int(hint_row["answer_revealed"]) if hint_row else 0
 
-            active_weights = get_active_fsrs_weights(self.db_path)
             target_pace_ms = compute_target_pace_ms(entry_snapshot)
             fluency_modulated = False
             fluency_state: str | None = None
@@ -2367,6 +2374,8 @@ class PracticeStore:
                 )
                 next_state["interval_days"] = bal_ivl
                 next_state["due_at"] = bal_due
+            if validate_review_time(next_state["due_at"]) <= now:
+                raise ValueError("Review due_at must be later than now")
             _ensure_review_state_columns(conn)
             mistake = bool(state.get("is_mistake")) or effective_rating == "again"
             if superseded_by_high_trust:
@@ -2619,10 +2628,15 @@ class PracticeStore:
                     question=str(entry_snapshot.get("question") or ""),
                     expected_answer=str(entry_snapshot.get("correct_answer") or ""),
                     hints_used=max(hint_level, int(bool(answer_revealed))),
+                    solve_event_id=request_id,
                     now_ts=now,
                 )
                 outcome["closed_book_retest_id"] = gate["retest_id"]
-                outcome["due_at"] = min(float(outcome["due_at"]), gate["due_at"])
+                updated = conn.execute(
+                    "SELECT version, stability, due_at FROM practice_review_state WHERE entry_id=?",
+                    (entry_id,),
+                ).fetchone()
+                outcome.update(version=updated[0], stability=updated[1], due_at=updated[2])
                 outcome["mastered"] = False
 
             from deeptutor.services.cognition.practice import record_review
@@ -2743,7 +2757,7 @@ class PracticeStore:
     ) -> dict:
         """Round 69 P1 (Q6): 1-click user override (`按正常间隔记录`) restoring the normal `good`
         FSRS schedule when an interrupted attempt triggered slow-response modulation."""
-        now = time.time() if now is None else now
+        now = time.time() if now is None else validate_review_time(now)
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             from deeptutor.services.cognition.practice import assert_entry_accessible
@@ -2862,7 +2876,7 @@ class PracticeStore:
         behind it, and restoring them would rewrite history the learner can
         still see in the log.
         """
-        now = time.time() if now is None else now
+        now = time.time() if now is None else validate_review_time(now)
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             from deeptutor.services.cognition.practice import assert_entry_accessible

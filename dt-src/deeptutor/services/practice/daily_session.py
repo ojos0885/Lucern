@@ -438,6 +438,7 @@ def _select_targeted_entry_ids(
     3) unseen in scope (`_IS_UNSEEN_BANK_SQL`)
     4) consolidation cards in scope sorted by R ASC
     """
+    from .fsrs_optimizer_local import get_active_fsrs_weights
     from .scheduler import compute_card_retrievability
     from .storage import _DUE_AT_SQL, _IS_UNSEEN_BANK_SQL, PracticeStore
 
@@ -456,7 +457,7 @@ def _select_targeted_entry_ids(
                    CASE WHEN {_IS_UNSEEN_BANK_SQL} THEN 1 ELSE 0 END AS is_unseen,
                    {_DUE_AT_SQL} AS effective_due,
                    r.interval_days, r.stability, r.difficulty, r.card_state,
-                   r.last_review_at, COALESCE(r.is_mistake, 0) AS is_mistake,
+                   r.last_review_at, r.effective_anchor_at, COALESCE(r.is_mistake, 0) AS is_mistake,
                    COALESCE(r.lapses, 0) AS lapses, COALESCE(r.review_count, 0) AS review_count
             FROM notebook_entries n
             LEFT JOIN sessions s ON s.id = n.session_id
@@ -469,6 +470,7 @@ def _select_targeted_entry_ids(
             scope_params,
         ).fetchall()
 
+    weights = get_active_fsrs_weights(db_path)
     tier0: list[tuple[float, float, int]] = []
     tier1: list[tuple[int, float, int]] = []
     tier2: list[tuple[float, int]] = []
@@ -478,7 +480,7 @@ def _select_targeted_entry_ids(
         eid = int(rd["id"])
         is_unseen = bool(rd["is_unseen"])
         eff_due = float(rd["effective_due"] or 0.0)
-        r_val = compute_card_retrievability(rd, now)
+        r_val = compute_card_retrievability(rd, now, weights=weights)
         if not is_unseen and eff_due <= now:
             tier0.append((r_val, eff_due, eid))
         elif int(rd["is_mistake"] or 0) == 1 or int(rd["lapses"] or 0) >= 1 or rd.get("is_correct") == 0:
@@ -844,7 +846,9 @@ async def prepare_daily_learning_session(
 
     from .modality import classify_entry_modality
     from .scheduler import enrich_state_with_fsrs
+    from .fsrs_optimizer_local import get_active_fsrs_weights
 
+    weights = get_active_fsrs_weights(db_path)
     ws_id = current_workspace_id()
 
     async def _hydrate(id_list: list[int]) -> list[dict[str, Any]]:
@@ -884,7 +888,7 @@ async def prepare_daily_learning_session(
         interleaved.append(
             {
                 "entry": ent,
-                "state": enrich_state_with_fsrs(r["state"], moment, interleaved=is_interleaved),
+                "state": enrich_state_with_fsrs(r["state"], moment, interleaved=is_interleaved, weights=weights),
                 "assessment_modality": classify_entry_modality(ent).modality,
                 "content_workspace_id": ws_id,
             }

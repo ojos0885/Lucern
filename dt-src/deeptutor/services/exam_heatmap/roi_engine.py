@@ -123,12 +123,13 @@ def _load_cognition_kc_states(
     out: dict[str, dict[str, Any]] = {}
     try:
         from deeptutor.learning.scheduler import (
-            DEFAULT_FSRS_WEIGHTS,
             fsrs_decay_for_weights,
             fsrs_power_forgetting_curve,
         )
 
-        decay = fsrs_decay_for_weights(DEFAULT_FSRS_WEIGHTS)
+        from deeptutor.services.practice.fsrs_optimizer_local import get_active_fsrs_weights
+
+        decay = fsrs_decay_for_weights(get_active_fsrs_weights(cognition_db_path))
         with read_database(cognition_db_path) as conn:
             conn.row_factory = sqlite3.Row
             tbl = conn.execute(
@@ -272,6 +273,7 @@ def compute_exam_overlay(
     from deeptutor.learning.atlas.loader import get_atlas_registry
 
     reg = get_atlas_registry()
+    filtered_by_track = False
     if scope_kind == "custom_path":
         target_kc_ids = list(dict.fromkeys(path_kp_ids))
         kc_unit_map = dict(path_unit_map)
@@ -281,7 +283,8 @@ def compute_exam_overlay(
         subj_kcs = reg.iter_subject_kcs(scope_id)
         for kc in subj_kcs:
             if clean_track and kc.kaoyan_tracks and clean_track not in kc.kaoyan_tracks:
-                pass
+                filtered_by_track = True
+                continue
             target_kc_ids.append(kc.atlas_kc_id)
             kc_unit_map[kc.atlas_kc_id] = getattr(kc, "unit_id", "") or kc.module_id
             kc_name_map[kc.atlas_kc_id] = str(kc.name_zh or kc.atlas_kc_id)
@@ -309,6 +312,14 @@ def compute_exam_overlay(
             kc_ids_filter=set(target_kc_ids) if target_kc_ids else None,
             pack=pack,
         )
+
+        # A rollup without corresponding scored questions is not recommendation evidence.
+        off_scores = {
+            kid: score for kid, score in off_scores.items()
+            if math.isfinite(score) and score > 0 and any(
+                math.isfinite(ev["points"]) and ev["points"] > 0 for ev in off_evidence.get(kid, ())
+            )
+        }
 
     # User-uploaded Exam Paper Set
     user_set_meta: dict[str, Any] | None = None
@@ -346,6 +357,8 @@ def compute_exam_overlay(
                 if target_kc_ids and kid not in kc_unit_map:
                     continue
                 pts = float(ev.get("points") or 0.0)
+                if not math.isfinite(pts) or pts <= 0:
+                    continue
                 ev_pages = {int(ev["page_1based"]), *(int(p) for p in (ev.get("continuation_pages") or []))}
                 matched_ocr = {(str(ev["source_doc_id"]), p) for p in ev_pages if (str(ev["source_doc_id"]), p) in ocr_page_set}
                 ocr_flag = bool(matched_ocr)
@@ -372,7 +385,7 @@ def compute_exam_overlay(
                     }
                 )
 
-    if not target_kc_ids:
+    if not target_kc_ids and not filtered_by_track and scope_kind != "custom_path":
         target_kc_ids = sorted(set(off_scores.keys()) | set(usr_scores.keys()))
         for kid in target_kc_ids:
             parts = kid.split(".")

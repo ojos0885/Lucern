@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import math
 from typing import Any, Literal
 
 ExamSourceMode = Literal["official_only", "user_set_only", "blended"]
@@ -49,16 +50,21 @@ def heat_level_from_weight(exam_weight: float) -> int:
 
 
 def normalize_bbox_01(bbox: list[float] | tuple[float, ...] | None) -> list[float] | None:
-    if not bbox or len(bbox) != 4:
+    if not isinstance(bbox, (tuple, list)) or len(bbox) != 4:
         return None
     try:
-        x0, y0, x1, y1 = (max(0.0, min(1.0, float(v))) for v in bbox)
+        coords = [float(v) for v in bbox]
+        if not all(math.isfinite(v) and 0 <= v <= 1 for v in coords):
+            return None
+        x0, y0, x1, y1 = coords
     except (TypeError, ValueError):
         return None
     if x1 < x0:
         x0, x1 = x1, x0
     if y1 < y0:
         y0, y1 = y1, y0
+    if round(x0 * 1000) >= round(x1 * 1000) or round(y0 * 1000) >= round(y1 * 1000):
+        return None
     return [round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4)]
 
 
@@ -78,8 +84,8 @@ def build_exam_evidence_pdf_anchor(
     content_workspace_id: str = "default",
     reading_workspace_id: str | None = None,
 ) -> dict[str, Any]:
-    norm = normalize_bbox_01(bbox_norm) or [0.0, 0.0, 1.0, 1.0]
-    grid = bbox_01_to_grid_1000(norm) or [0, 0, 1000, 1000]
+    norm = normalize_bbox_01(bbox_norm)
+    grid = bbox_01_to_grid_1000(norm)
     ws_id = str(content_workspace_id or "").strip() or "default"
     clean_quote = " ".join(str(quote or "").split())[:200]
     return {
@@ -87,7 +93,7 @@ def build_exam_evidence_pdf_anchor(
         "material_id": str(material_id),
         "content_workspace_id": ws_id,
         "reading_workspace_id": reading_workspace_id,
-        "page_1based": max(1, int(page_1based)),
+        "page_1based": max(0, int(page_1based or 0)),
         "bbox_norm": norm,
         "bbox_grid_1000": grid,
         "bbox_space": "normalised",

@@ -879,6 +879,9 @@ class SQLiteQuestionBankMixin:
                 conn.execute(
                     "DELETE FROM practice_transfer_challenges WHERE entry_id = ?", (entry_id,)
                 )
+            from deeptutor.services.practice.closed_book import cancel_entry_retests
+
+            cancel_entry_retests(conn, entry_id, time.time())
             cur = conn.execute("DELETE FROM notebook_entries WHERE id=?", (entry_id,))
             conn.commit()
         if cur.rowcount > 0:

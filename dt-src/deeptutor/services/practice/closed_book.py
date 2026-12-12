@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+import hashlib
+import json
 from pathlib import Path
 import re
 import sqlite3
@@ -12,7 +14,7 @@ import uuid
 
 from deeptutor.learning.pending import derive_subject_id, is_chem_subject
 from deeptutor.services.practice.grading import GradeResult, grade_deterministic
-from deeptutor.services.practice.scheduler import DAY
+from deeptutor.services.practice.scheduler import DAY, validate_review_time
 from deeptutor.services.practice.step_verifier import (
     classify_step_k_misconception,
     verify_derivation_steps,
@@ -98,6 +100,7 @@ def register_hint_assisted_solve(
     hints_used: int,
     misconception_code: str = "",
     material_id: str = "",
+    solve_event_id: str | None = None,
     retest_delay_hours: float = 24.0,
     now_ts: float | None = None,
 ) -> dict[str, Any]:
@@ -107,6 +110,7 @@ def register_hint_assisted_solve(
     """
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(db_path, timeout=8)) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
         return register_in_transaction(
             conn,
             entry_id=entry_id,
@@ -116,6 +120,7 @@ def register_hint_assisted_solve(
             hints_used=hints_used,
             misconception_code=misconception_code,
             material_id=material_id,
+            solve_event_id=solve_event_id,
             retest_delay_hours=retest_delay_hours,
             now_ts=now_ts,
         )
@@ -131,24 +136,64 @@ def register_in_transaction(
     hints_used: int,
     misconception_code: str = "",
     material_id: str = "",
+    solve_event_id: str | None = None,
     retest_delay_hours: float = 24.0,
     now_ts: float | None = None,
 ) -> dict[str, Any]:
-    now = float(now_ts if now_ts is not None else time.time())
+    now = validate_review_time(now_ts if now_ts is not None else time.time())
     hints = max(0, int(hints_used))
+    kc_id, material_id = kc_id.strip(), material_id.strip()
+    question, expected_answer = question.strip(), expected_answer.strip()
+    ensure_closed_book_tables(conn)
+    if not conn.in_transaction:
+        conn.execute("BEGIN IMMEDIATE")
     if hints <= 0:
+        blocked = _mastery_blocked(conn, kc_id, material_id)
         return {
             "synergy_id": "SYN-34",
             "gate_triggered": False,
-            "mastery_cap_status": "unrestricted",
+            "blocked": blocked,
+            "mastery_cap_status": "provisional_hinted" if blocked else "unrestricted",
             "reason": "Solved independently with 0 hints.",
         }
 
-    delay_sec = max(24.0, float(retest_delay_hours)) * 3600.0
-    due_at = now + delay_sec
-    retest_id = f"cb_{uuid.uuid4().hex[:12]}"
+    # The API access check precedes this transaction. A concurrent delete must
+    # not resurrect a gate after the source row and its retests were retired.
+    if entry_id > 0 and conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE name='notebook_entries'"
+    ).fetchone() and not conn.execute(
+        "SELECT 1 FROM notebook_entries WHERE id=?", (entry_id,),
+    ).fetchone():
+        raise LookupError("Question not found")
 
-    ensure_closed_book_tables(conn)
+    delay = validate_review_time(retest_delay_hours)
+    due_at = validate_review_time(now + max(24.0, delay) * 3600.0)
+    event = (solve_event_id or "").strip()
+    if event:
+        identity = json.dumps([entry_id, kc_id, material_id, question, expected_answer, event])
+        retest_id = "cb_" + hashlib.sha256(identity.encode()).hexdigest()[:40]
+        prior = conn.execute(
+            "SELECT retest_id,due_at,hints_used,status FROM practice_closed_book_retests WHERE retest_id=?",
+            (retest_id,),
+        ).fetchone()
+    else:
+        retest_id = f"cb_{uuid.uuid4().hex[:12]}"
+        prior = conn.execute(
+            """SELECT retest_id,due_at,hints_used,status FROM practice_closed_book_retests
+               WHERE entry_id=? AND kc_id=? AND material_id=? AND question=? AND expected_answer=?
+                 AND status IN ('pending','failed') ORDER BY triggered_at DESC LIMIT 1""",
+            (entry_id, kc_id, material_id, question, expected_answer),
+        ).fetchone()
+    if prior:
+        blocked = _mastery_blocked(conn, kc_id, material_id)
+        return {
+            "synergy_id": "SYN-34", "gate_triggered": prior[3] in ("pending", "failed"),
+            "retest_id": prior[0], "entry_id": entry_id, "kc_id": kc_id,
+            "due_at": prior[1], "hints_used": prior[2], "blocked": blocked,
+            "mastery_cap_status": "provisional_hinted" if blocked else "unrestricted",
+            "stability_cap_days": CLOSED_BOOK_STABILITY_CAP_DAYS if blocked else None,
+            "mastery_ceiling": CLOSED_BOOK_MASTERY_CAP if blocked else None,
+        }
     conn.execute(
         """
         INSERT INTO practice_closed_book_retests(
@@ -162,8 +207,8 @@ def register_in_transaction(
             int(entry_id),
             (kc_id or "").strip(),
             (material_id or "").strip(),
-            (question or "").strip()[:2000],
-            (expected_answer or "").strip()[:600],
+            question,
+            expected_answer,
             (misconception_code or "").strip()[:80],
             hints,
             now,
@@ -183,7 +228,7 @@ def register_in_transaction(
             """
             UPDATE practice_review_state
             SET stability = MIN(COALESCE(stability, 1.0), ?),
-                due_at = MIN(COALESCE(due_at, ?), ?)
+                due_at = MIN(COALESCE(due_at, ?), ?), version = version + 1
             WHERE entry_id = ?
             """,
             (CLOSED_BOOK_STABILITY_CAP_DAYS, due_at, due_at, int(entry_id)),
@@ -192,6 +237,7 @@ def register_in_transaction(
     return {
         "synergy_id": "SYN-34",
         "gate_triggered": True,
+        "blocked": True,
         "retest_id": retest_id,
         "entry_id": int(entry_id),
         "kc_id": (kc_id or "").strip(),
@@ -841,7 +887,7 @@ def list_due_closed_book_retests(
     """List pending closed-book retests due now (strictly read-only — zero DDL on cold DB, never leaks expected_answer)."""
     if not db_path.exists():
         return []
-    now = float(now_ts if now_ts is not None else time.time())
+    now = validate_review_time(now_ts if now_ts is not None else time.time())
     safe_cols = (
         "retest_id, entry_id, kc_id, material_id, question, hints_used, "
         "misconception_code, triggered_at, due_at, status, stability_cap_days, "
@@ -855,16 +901,21 @@ def list_due_closed_book_retests(
         ).fetchone()
         if not has_tbl:
             return []
+        has_entries = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='notebook_entries'"
+        ).fetchone()
+        bound = ("(entry_id=0 OR EXISTS (SELECT 1 FROM notebook_entries n WHERE n.id=entry_id))"
+                 if has_entries else "entry_id=0")
         if include_upcoming:
             rows = conn.execute(
                 f"""SELECT {safe_cols} FROM practice_closed_book_retests
-                   WHERE status IN ('pending', 'failed')
+                   WHERE {bound} AND status IN ('pending', 'failed')
                    ORDER BY due_at ASC"""  # nosec B608 - fixed constant column list
             ).fetchall()
         else:
             rows = conn.execute(
                 f"""SELECT {safe_cols} FROM practice_closed_book_retests
-                   WHERE status IN ('pending', 'failed') AND due_at <= ?
+                   WHERE {bound} AND status IN ('pending', 'failed') AND due_at <= ?
                    ORDER BY due_at ASC""",  # nosec B608 - fixed constant column list
                 (now,),
             ).fetchall()
@@ -882,7 +933,7 @@ def submit_closed_book_retest(
     now_ts: float | None = None,
 ) -> dict[str, Any]:
     """WP-P2.2 / SYN-34: Grade a 24h closed-book retest; enforces due_at window (H01) & hints_used == 0."""
-    now = float(now_ts if now_ts is not None else time.time())
+    now = validate_review_time(now_ts if now_ts is not None else time.time())
     zh = (language or "zh").lower().startswith("zh")
     if not db_path.exists():
         raise LookupError(f"Closed-book retest not found: {retest_id}")
@@ -900,19 +951,23 @@ def submit_closed_book_retest(
             "SELECT * FROM practice_closed_book_retests WHERE retest_id = ?",
             (retest_id,),
         ).fetchone()
-        if row is None:
+        if row is None or row["status"] == "cancelled":
             raise LookupError(f"Closed-book retest not found: {retest_id}")
 
         due_at = float(row["due_at"] or 0.0)
         entry_id = int(row["entry_id"] or 0)
         kc_id = str(row["kc_id"] or "")
+        material_id = str(row["material_id"] or "")
         if row["status"] == "passed":
+            blocked = _mastery_blocked(conn, kc_id, material_id)
             return {
+                "synergy_id": "SYN-34", "is_correct": True, "hints_used": 0,
+                "blocked": blocked,
                 "retest_id": retest_id,
                 "entry_id": entry_id,
                 "kc_id": kc_id,
                 "closed_book_passed": True,
-                "mastery_unlocked": True,
+                "mastery_unlocked": not blocked,
                 "already_passed": True,
                 "attempts": int(row["attempts"]),
                 "reason": "Already passed.",
@@ -934,6 +989,7 @@ def submit_closed_book_retest(
                 "closed_book_passed": False,
                 "mastery_unlocked": False,
                 "early_submission_blocked": True,
+                "blocked": True,
                 "due_at": due_at,
                 "remaining_seconds": remaining_seconds,
                 "remaining_hours": remaining_hours,
@@ -1069,21 +1125,25 @@ def submit_closed_book_retest(
                 """,
                 (now, attempts, retest_id),
             )
-            if entry_id > 0 and has_prs:
+            other = conn.execute(
+                "SELECT MIN(due_at) FROM practice_closed_book_retests "
+                "WHERE entry_id=? AND status IN ('pending','failed')", (entry_id,),
+            ).fetchone()[0]
+            if entry_id > 0 and has_prs and other is None:
                 conn.execute(
                     """
                     UPDATE practice_review_state
                     SET stability = MAX(COALESCE(stability, 1.0), 2.5),
-                        due_at = ?
+                        due_at = ?, version = version + 1
                     WHERE entry_id = ?
                     """,
-                    (now + 2.5 * DAY, entry_id),
+                    (validate_review_time(now + 2.5 * DAY), entry_id),
                 )
             verdict_reason = (
                 "Passed 24h closed-book verification with 0 hints; mastery ceiling lifted."
             )
         else:
-            next_due = now + DAY
+            next_due = validate_review_time(now + DAY)
             err_code = (
                 "hint_dependency_persisted"
                 if used_hint_again
@@ -1105,7 +1165,7 @@ def submit_closed_book_retest(
                     """
                     UPDATE practice_review_state
                     SET stability = MIN(COALESCE(stability, 1.0), ?),
-                        due_at = ?
+                        due_at = ?, version = version + 1
                     WHERE entry_id = ?
                     """,
                     (CLOSED_BOOK_STABILITY_CAP_DAYS, next_due, entry_id),
@@ -1132,7 +1192,12 @@ def submit_closed_book_retest(
                 )
             )
 
-        refresh_materialized_gate(conn, kc_id, str(row["material_id"] or ""), now)
+        blocked = refresh_materialized_gate(conn, kc_id, material_id, now)
+        if passed and blocked:
+            verdict_reason = (
+                "本题已通过，同一知识点还有待完成的闭卷复测。" if zh
+                else "This question passed. Other closed-book retests are still pending."
+            )
 
     return {
         "synergy_id": "SYN-34",
@@ -1145,7 +1210,8 @@ def submit_closed_book_retest(
         "earliest_error_step": earliest_error_step,
         "hints_used": int(hints_used or 0),
         "closed_book_passed": passed,
-        "mastery_unlocked": passed,
+        "mastery_unlocked": passed and not blocked,
+        "blocked": blocked,
         "attempts": attempts,
         "misconception_code": detected_misconception,
         "detected_misconception": detected_misconception,
@@ -1154,13 +1220,77 @@ def submit_closed_book_retest(
     }
 
 
-def refresh_materialized_gate(conn, kc_id: str, material_id: str, now: float) -> None:
-    still_blocked = conn.execute(
+def _gate_blocked(conn, kc_id: str, material_id: str) -> bool:
+    return conn.execute(
         "SELECT 1 FROM practice_closed_book_retests WHERE kc_id=? AND material_id=? "
         "AND status IN ('pending', 'failed') LIMIT 1",
         (kc_id, material_id),
-    ).fetchone()
-    _materialize_gate(conn, kc_id, material_id, bool(still_blocked), now)
+    ).fetchone() is not None
+
+
+def _mastery_blocked(conn, kc_id: str, material_id: str) -> bool:
+    """The KC projection spans materials. Unlabelled questions share no global KC."""
+    if not kc_id:
+        return _gate_blocked(conn, kc_id, material_id)
+    return conn.execute(
+        "SELECT 1 FROM practice_closed_book_retests WHERE kc_id=? "
+        "AND status IN ('pending', 'failed') LIMIT 1", (kc_id,),
+    ).fetchone() is not None
+
+
+def refresh_materialized_gate(conn, kc_id: str, material_id: str, now: float) -> bool:
+    blocked = _mastery_blocked(conn, kc_id, material_id)
+    if blocked and not _gate_blocked(conn, kc_id, material_id):
+        # Another material is still pending. Retire only this scope's cap, without
+        # emitting a global pass or attributing a new failure to that other material.
+        _retire_gate_markers(conn, kc_id, material_id, now)
+    else:
+        _materialize_gate(conn, kc_id, material_id, blocked, now)
+    return blocked
+
+
+def cancel_entry_retests(conn: sqlite3.Connection, entry_id: int, now: float) -> None:
+    """Cancel in the caller's delete transaction. Cancellation is not a passing grade."""
+    if entry_id <= 0 or not conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE name='practice_closed_book_retests'"
+    ).fetchone():
+        return
+    affected = conn.execute(
+        """UPDATE practice_closed_book_retests SET status='cancelled', last_error_code='source_deleted'
+           WHERE entry_id=? AND status IN ('pending','failed') RETURNING kc_id,material_id""",
+        (entry_id,),
+    ).fetchall()
+    if not affected or not conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE name='cognitive_evidence_log'"
+    ).fetchone():
+        return
+    for kc, mid in {(r[0], r[1]) for r in affected}:
+        if kc and not _gate_blocked(conn, kc, mid):
+            _retire_gate_markers(conn, kc, mid, now)
+
+
+def _retire_gate_markers(conn, kc: str, mid: str, now: float) -> None:
+    from deeptutor.services.cognition.identity import scope_keys
+    from deeptutor.services.cognition.practice import scoped_event_id
+    from deeptutor.services.cognition.store import append_cognitive_evidence
+
+    user, workspace = scope_keys(None, None)
+    markers = conn.execute(
+        """SELECT event_id,kc_id FROM cognitive_evidence_log
+           WHERE user_id=? AND workspace_id=? AND source_brain='closed_book'
+           AND source_ref_id=? AND material_id=? AND event_kind='closed_book_retest'
+           AND hint_level>0 AND voided_at IS NULL""",
+        (user, workspace, kc, mid),
+    ).fetchall()
+    for event_id, canonical in markers:
+        append_cognitive_evidence(
+            conn, user_id=user, workspace_id=workspace,
+            event={
+                "event_id": scoped_event_id(user, workspace, "retest-retire", (event_id,)),
+                "kc_id": canonical, "material_id": mid, "reverses": event_id,
+                "source_brain": "closed_book", "event_kind": "undo_reversal", "observed_at": now,
+            },
+        )
 
 
 def _materialize_gate(conn, kc_id: str, material_id: str, blocked: bool, now: float) -> None:

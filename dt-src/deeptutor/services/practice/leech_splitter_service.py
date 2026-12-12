@@ -7,11 +7,12 @@ import hmac
 import json
 from pathlib import Path
 import secrets
+import sqlite3
 import time
 
 from deeptutor.services.storage.sqlite_conn import open_sqlite
 
-from .card_inbox import _card_fingerprint
+from .card_inbox import _card_fingerprint, _find_active_card, _record_source
 from .card_quality import audit_card_candidate
 from .closed_loop_engine.llm_helpers import PracticeModelError, _call_llm_json
 from .closed_loop_engine.pedagogy import ensure_closed_loop_tables
@@ -189,11 +190,11 @@ def commit_leech_split(
         if receipt:
             return json.loads(receipt[0])
         children = []
+        conn.row_factory = sqlite3.Row
+        material_id = original.get("material_id") or ""
         for c in claims["cards"]:
-            if conn.execute(
-                "SELECT 1 FROM practice_staged_cards WHERE fingerprint=? AND status!='discarded'",
-                (c["fingerprint"],),
-            ).fetchone():
+            fp = _card_fingerprint(c["question"], c["answer"], material_id, "leech_split")
+            if _find_active_card(conn, fp, material_id, "fill_in_blank") is not None:
                 raise ValueError("A proposed card already exists")
             draft_id = "inbox_" + secrets.token_hex(7)
             conn.execute(
@@ -213,9 +214,14 @@ def commit_leech_split(
                     c["answer"],
                     now,
                     c["score"],
-                    c["fingerprint"],
+                    fp,
                 ),
             )
+            _record_source(conn, draft_id, {
+                "source_kind": "leech_split", "session_id": original.get("session_id"),
+                "material_id": material_id, "material_title": original.get("material_title"),
+                "locator": original.get("locator"), "created_at": now,
+            })
             children.append({"draft_id": draft_id, "question": c["question"]})
         if suspend_original:
             conn.execute(
