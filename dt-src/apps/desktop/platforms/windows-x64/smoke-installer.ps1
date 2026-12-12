@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $desktop = (Resolve-Path "$PSScriptRoot/../..").Path
 $installer = @(Get-ChildItem "$desktop/out/*-Setup.exe")
 if ($installer.Count -ne 1) { throw 'Expected exactly one Windows installer' }
-$root = Join-Path $env:TEMP "DeepTutor 安装 smoke $([guid]::NewGuid())"
+$root = Join-Path $env:TEMP "DeepTutor 安装 smoke $([guid]::NewGuid().ToString('N').Substring(0, 8))"
 $install = Join-Path $root 'installed app'
 $userRoot = Join-Path $root 'user data'
 New-Item -ItemType Directory -Path $install, $userRoot -Force | Out-Null
@@ -16,8 +16,13 @@ $appProcess = $null
 $log = Join-Path $userRoot 'logs/runtime.log'
 try {
     Write-Host 'Installing into a path containing spaces and Chinese characters...'
+    $failDiag = Join-Path $env:TEMP 'lucern-install-error.txt'
+    if (Test-Path -LiteralPath $failDiag) { Remove-Item -LiteralPath $failDiag -Force -ErrorAction SilentlyContinue }
     $setup = Start-Process $installer[0].FullName -ArgumentList @('/S', "/D=$install") -Wait -PassThru
-    if ($setup.ExitCode -ne 0) { throw "Installer exited with $($setup.ExitCode)" }
+    if ($setup.ExitCode -ne 0) {
+        $diag = if (Test-Path -LiteralPath $failDiag) { Get-Content -LiteralPath $failDiag -Raw } else { '(no diagnostic written)' }
+        throw "Installer exited with $($setup.ExitCode); diag=$diag"
+    }
     $exe = Join-Path $install 'Lucern.exe'
     if (!(Test-Path $exe) -or !(Test-Path $sentinel)) { throw 'Install did not preserve the destination' }
     $sumsPath = Join-Path $desktop 'out/SHA256SUMS.txt'

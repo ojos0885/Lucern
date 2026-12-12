@@ -20,6 +20,7 @@ OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\Programs\${APP}"
 InstallDirRegKey HKCU "${REG}" "InstallDir"
 RequestExecutionLevel user
+ManifestLongPathAware true
 SetCompressor /SOLID lzma
 BrandingText "Lucern for Windows v${VERSION}"
 
@@ -52,6 +53,7 @@ Var StageDir
 Var BackupDir
 Var RestoreFailed
 Var ExistingApp
+Var FailStep
 LangString RESTORE_FAILED ${LANG_ENGLISH} "Close other programs. Files still in use could not be restored. The backup is in $BackupDir."
 LangString RESTORE_FAILED ${LANG_SIMPCHINESE} "部分文件仍被占用，未能自动还原。请关闭其他程序。原文件备份位于 $BackupDir。"
 LangString UN_DATA_TITLE ${LANG_ENGLISH} "Learning Data Options"
@@ -292,11 +294,13 @@ Function .onInstFailed
 FunctionEnd
 
 Section
+  StrCpy $FailStep "mutex"
   ; Avoid competing switch journals, including two silent update processes.
   System::Call 'kernel32::CreateMutexW(p 0, i 0, w "Local\Lucern-Install") p .r0 ?e'
   Pop $1
   StrCmp $0 0 install_failed
   StrCmp $1 183 install_failed
+  StrCpy $FailStep "protect_workspace"
   GetFullPathName $0 "$INSTDIR"
   protect_workspace:
     StrCmp $0 "$LOCALAPPDATA\Lucern\workspace" install_failed
@@ -306,6 +310,7 @@ Section
     StrCmp $0 $1 install_failed
     StrCmp $0 "" 0 protect_workspace
 
+  StrCpy $FailStep "stage_dir"
   ClearErrors
   SetOutPath "$INSTDIR"
   IfErrors install_failed
@@ -314,20 +319,23 @@ Section
   Delete "$0"
   IfErrors install_failed
   StrCpy $TransactionDir "$0"
-  StrCpy $StageDir "$TransactionDir\stage"
-  StrCpy $BackupDir "$TransactionDir\backup"
+  StrCpy $StageDir "$TransactionDir\s"
+  StrCpy $BackupDir "$TransactionDir\b"
   CreateDirectory "$BackupDir"
   IfErrors install_failed
   SetOutPath "$StageDir"
   IfErrors install_failed
   SetOverwrite on
   DetailPrint "Installing ${APP} v${VERSION}..."
+  StrCpy $FailStep "extract_files"
   ClearErrors
   File /r "${SOURCE}\*"
   IfErrors install_failed
   SetOutPath "$INSTDIR"
+  StrCpy $FailStep "check_payload_stage"
   !insertmacro CheckPayload "$StageDir" install_failed
 
+  StrCpy $FailStep "check_existing"
   ReadRegStr $0 HKCU "${REG}" "InstallDir"
   ${If} $0 == "$INSTDIR"
   ${AndIf} ${FileExists} "$INSTDIR\${EXE}"
@@ -336,19 +344,27 @@ Section
   ${Else}
     IfFileExists "$INSTDIR\Uninstall ${APP}.exe" install_failed
   ${EndIf}
+  StrCpy $FailStep "check_entry"
   !insertmacro Payload CheckEntry
+  StrCpy $FailStep "graceful_stop"
   !insertmacro GracefulStopLucern
 
+  StrCpy $FailStep "backup_entry"
   Push ""
   !insertmacro Payload BackupEntry
   !insertmacro BackupEntry "Uninstall ${APP}.exe"
+  StrCpy $FailStep "publish_entry"
   Push ""
   !insertmacro Payload PublishEntry
+  StrCpy $FailStep "check_payload_inst"
   !insertmacro CheckPayload "$INSTDIR" rollback_new
+  StrCpy $FailStep "write_uninstaller"
   ClearErrors
   WriteUninstaller "$StageDir\Uninstall ${APP}.exe"
   IfErrors rollback_new
+  StrCpy $FailStep "publish_uninstaller"
   !insertmacro PublishEntry "Uninstall ${APP}.exe"
+  StrCpy $FailStep "shortcuts_and_reg"
   ClearErrors
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
   CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}"
@@ -395,6 +411,11 @@ Section
     Goto rollback_old
   install_failed:
     Call CleanupTransaction
+    FileOpen $0 "$TEMP\lucern-install-error.txt" w
+    IfErrors _skip_fail_log
+      FileWrite $0 "$FailStep|$INSTDIR"
+      FileClose $0
+    _skip_fail_log:
     ${If} $RestoreFailed == "1"
       DetailPrint "$(RESTORE_FAILED)"
       MessageBox MB_OK|MB_ICONSTOP "$(RESTORE_FAILED)" /SD IDOK
