@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { constants, createReadStream } from 'node:fs';
+import { constants, createReadStream, lstatSync, realpathSync } from 'node:fs';
 import { copyFile, cp, lstat, mkdir, open, readFile, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -10,9 +10,31 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const isHash = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const suffixes = kind => kind === 'sqlite' ? ['', '-wal', '-shm', '-journal'] : [''];
 
+function expandWin32ShortPath(resolved) {
+  if (!resolved.includes('~')) return resolved;
+  let cur = resolved;
+  const tail = [];
+  while (true) {
+    try {
+      const info = lstatSync(cur);
+      if (info.isSymbolicLink()) return resolved;
+      for (let p = path.dirname(cur); p !== path.dirname(p); p = path.dirname(p)) {
+        if (lstatSync(p).isSymbolicLink()) return resolved;
+      }
+      const native = realpathSync.native(cur);
+      return tail.length ? path.join(native, ...tail.reverse()) : native;
+    } catch {
+      const parent = path.dirname(cur);
+      if (parent === cur) return resolved;
+      tail.push(path.basename(cur));
+      cur = parent;
+    }
+  }
+}
+
 export function targetKey(file) {
   const normalized = path.resolve(file);
-  return process.platform === 'win32' ? normalized.toLowerCase() : normalized;
+  return process.platform === 'win32' ? expandWin32ShortPath(normalized).toLowerCase() : normalized;
 }
 
 function child(root, relative) {

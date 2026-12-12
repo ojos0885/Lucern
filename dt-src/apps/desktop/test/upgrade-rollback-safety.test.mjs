@@ -15,8 +15,19 @@ import { BackupOrchestrator } from '../src/backup-orchestrator.mjs';
 import { gcUpgradeBackups } from '../src/disk-gc.mjs';
 
 const dt = fileURLToPath(new URL('../../../', import.meta.url));
-const python = process.env.WP09_TEST_PYTHON ||
-  path.join(dt, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+function detectPython() {
+  const venvPy = path.join(dt, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+  for (const candidate of [process.env.WP09_TEST_PYTHON, venvPy, 'python', 'python3'].filter(Boolean)) {
+    try {
+      execFileSync(candidate, ['-c', 'import sqlite3'], { stdio: 'ignore' });
+      return candidate;
+    } catch {
+      // try next
+    }
+  }
+  return venvPy;
+}
+const python = detectPython();
 const py = (script, ...args) => execFileSync(python, ['-B', '-c', script, ...args], { encoding: 'utf8' }).trim();
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = file => readFile(file, 'utf8');
