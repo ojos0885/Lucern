@@ -8,6 +8,7 @@ cause workspace hash drift or leak credentials into persisted state.
 from __future__ import annotations
 
 import hashlib
+import math
 from pathlib import Path
 import re
 import sqlite3
@@ -321,6 +322,7 @@ def upsert_lecture_checkpoint(
     provider: str = "trusted",
     episode: int | None = None,
     current_seconds: float = 0.0,
+    position_verified: bool = False,
     playback_rate: float = 1.0,
     scroll_y: float = 0.0,
     workspace_id: str = "",
@@ -336,7 +338,6 @@ def upsert_lecture_checkpoint(
     if legacy_disk_root(provider, clean_url):
         raise LectureIdentityError("Select a specific netdisk file before saving.")
     tab_id = checkpoint_tab_id(provider, clean_url, episode or 1)
-    now = time.time()
     sec = max(0.0, min(86400.0, float(current_seconds or 0.0)))
     rate = max(0.5, min(3.0, float(playback_rate or 1.0)))
     sy = max(0.0, float(scroll_y or 0.0))
@@ -344,7 +345,16 @@ def upsert_lecture_checkpoint(
 
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with open_sqlite(db_path, timeout=15.0, row_factory=sqlite3.Row) as conn:
+        conn.execute("BEGIN IMMEDIATE")
         ensure_lecture_checkpoints_table(conn)
+        latest = conn.execute("SELECT MAX(updated_at) FROM lecture_session_checkpoints").fetchone()[0]
+        now = max(time.time(), math.nextafter(float(latest or 0), math.inf))
+        if sec == 0 and not position_verified:
+            previous = conn.execute(
+                "SELECT current_seconds FROM lecture_session_checkpoints WHERE tab_id=?", (tab_id,)
+            ).fetchone()
+            if previous is not None:
+                sec = previous[0]
         conn.execute(
             """
             INSERT INTO lecture_session_checkpoints(
@@ -383,7 +393,7 @@ def upsert_lecture_checkpoint(
             DELETE FROM lecture_session_checkpoints
             WHERE tab_id NOT IN (
                 SELECT tab_id FROM lecture_session_checkpoints
-                ORDER BY updated_at DESC
+                ORDER BY updated_at DESC, rowid DESC
                 LIMIT ?
             )
             """,
@@ -415,7 +425,7 @@ def list_lecture_checkpoints(db_path: Path, *, limit: int = 6) -> list[dict[str,
             SELECT tab_id, canonical_url, title, provider, episode,
                    current_seconds, playback_rate, scroll_y, workspace_id, material_id, updated_at
             FROM lecture_session_checkpoints
-            ORDER BY updated_at DESC
+            ORDER BY updated_at DESC, rowid DESC
             LIMIT ?
             """,
             (max(1, min(20, int(limit))),),

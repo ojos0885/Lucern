@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import re
 from typing import Any
 
@@ -278,6 +279,38 @@ def compile_deterministic_mermaid_dag(
     }
 
 
+def _compile_candidate(graph: dict, title: str, max_ts: float) -> dict:
+    """Reject malformed nodes and edges before the tolerant compiler can drop them."""
+    nodes = graph["nodes"]
+    edges = graph.get("edges", [])
+    if not isinstance(nodes, list) or not nodes or not isinstance(edges, list):
+        raise ValueError("Invalid graph")
+    ids = set()
+    for node in nodes:
+        key = node["id"]
+        stamp = node.get("timestamp_seconds", 0)
+        if (not _VALID_NODE_ID_RE.fullmatch(key) or key[0].isdigit() or key in ids
+                or key.strip("_") != key or not isinstance(node.get("label"), str)
+                or not node["label"].strip() or type(stamp) not in (int, float)
+                or not math.isfinite(stamp) or not 0 <= stamp <= max_ts):
+            raise ValueError("Invalid graph node")
+        ids.add(key)
+    root = {"id": "root", "label": title or "Lecture", "kind": "root", "timestamp_seconds": 0}
+    nodes = [root, *(node for node in nodes if node["id"] != "root")]
+    if len(nodes) < 2 or len(nodes) > 28 or len(edges) > 40:
+        raise ValueError("Invalid graph size")
+    ids.add("root")
+    for edge in edges:
+        if edge["source"] not in ids or edge["target"] not in ids:
+            raise ValueError("Unknown graph reference")
+    compiled = compile_deterministic_mermaid_dag(
+        title, nodes, edges, max_timestamp_seconds=max_ts, max_nodes=28, max_edges=40
+    )
+    if len(compiled["nodes"]) != len(nodes) or len(compiled["edges"]) != len(edges):
+        raise ValueError("Graph contained a cycle or duplicate")
+    return compiled
+
+
 async def build_lecture_digest_v2(
     *,
     title: str,
@@ -356,6 +389,9 @@ async def build_lecture_digest_v2(
             )
             dag_edges.append({"source": cid, "target": kid})
 
+    concept_map = compile_deterministic_mermaid_dag(
+        title, dag_nodes, dag_edges, max_timestamp_seconds=max_ts, max_nodes=28, max_edges=40,
+    )
     generation_mode = "deterministic_fallback"
     llm_enhanced = False
 
@@ -396,46 +432,36 @@ async def build_lecture_digest_v2(
             )
             raw_out = await asyncio.wait_for(complete(prompt, temperature=0.2, max_tokens=1100), timeout=20.0)
             parsed = _extract_json_block(raw_out or "")
-            if isinstance(parsed, dict):
-                if isinstance(parsed.get("executive_summary"), str) and parsed["executive_summary"].strip():
-                    executive_summary = parsed["executive_summary"].strip()[:500]
-                if isinstance(parsed.get("key_takeaways"), list):
-                    tk = [str(x).strip()[:220] for x in parsed["key_takeaways"] if str(x).strip()]
-                    if tk:
-                        key_takeaways = tk[:6]
-                if isinstance(parsed.get("chapters"), list):
-                    by_idx = {
-                        int(item["index"]): item
-                        for item in parsed["chapters"]
-                        if isinstance(item, dict) and str(item.get("index", "")).isdigit()
-                    }
-                    for ch in chapters:
-                        patch = by_idx.get(ch["index"])
-                        if patch:
-                            if isinstance(patch.get("title"), str) and patch["title"].strip():
-                                ch["title"] = patch["title"].strip()[:80]
-                            if isinstance(patch.get("summary"), str) and patch["summary"].strip():
-                                ch["summary"] = patch["summary"].strip()[:260]
-                cg = parsed.get("concept_graph")
-                if isinstance(cg, dict) and isinstance(cg.get("nodes"), list) and len(cg["nodes"]) >= 2:
-                    llm_nodes = [{"id": "root", "label": title or "Lecture", "kind": "root", "timestamp_seconds": 0}]
-                    llm_nodes.extend(n for n in cg["nodes"] if isinstance(n, dict) and n.get("id") != "root")
-                    llm_edges = list(cg.get("edges") or [])
-                    dag_nodes = llm_nodes
-                    dag_edges = llm_edges
-                llm_enhanced = True
-                generation_mode = "llm_structured"
+            if isinstance(parsed, dict) and parsed:
+                summary = parsed.get("executive_summary", "").strip()[:500] or executive_summary
+                items = parsed.get("key_takeaways", [])
+                if not isinstance(items, list):
+                    raise ValueError("Invalid takeaways")
+                takeaways = [x.strip()[:220] for x in items if isinstance(x, str) and x.strip()][:6] or key_takeaways
+                proposed = [dict(ch) for ch in chapters]
+                by_idx = {ch["index"]: ch for ch in proposed}
+                for patch in parsed.get("chapters", []):
+                    chapter = by_idx[patch["index"]]
+                    for field in ("start_seconds", "end_seconds", "timestamp_seconds"):
+                        if field in patch:
+                            value = patch[field]
+                            if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= max_ts:
+                                raise ValueError("Invalid chapter time")
+                    for field, size in (("title", 80), ("summary", 260)):
+                        value = patch.get(field, "").strip()
+                        if value:
+                            chapter[field] = value[:size]
+                graph = concept_map
+                if "concept_graph" in parsed:
+                    graph = _compile_candidate(parsed["concept_graph"], title, max_ts)
+                candidate = (summary, takeaways, proposed, graph)
+                if candidate != (executive_summary, key_takeaways, chapters, concept_map):
+                    executive_summary, key_takeaways, chapters, concept_map = candidate
+                    llm_enhanced = True
+                    generation_mode = "llm_structured"
         except Exception as exc:  # noqa: BLE001
-            logger.debug("Digest V2 LLM polish fell back to deterministic mode: %s", exc)
+            logger.debug("Digest enhancement rejected (%s)", type(exc).__name__)
 
-    concept_map = compile_deterministic_mermaid_dag(
-        title,
-        dag_nodes,
-        dag_edges,
-        max_timestamp_seconds=max_ts,
-        max_nodes=28,
-        max_edges=40,
-    )
     return {
         "title": title,
         "provider": provider,

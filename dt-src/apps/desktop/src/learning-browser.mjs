@@ -51,7 +51,7 @@ const transientErrors = new Set([
 ]);
 
 // Cross-frame probe script: traverses document + open shadow roots to score visible <video> elements.
-const FRAME_VIDEO_PROBE_SCRIPT = `(() => {
+function probePrimaryVideo(withElement = false) {
   const seen = new Set();
   const videos = [];
   const walk = (root) => {
@@ -107,7 +107,7 @@ const FRAME_VIDEO_PROBE_SCRIPT = `(() => {
         index: i,
         score,
         playing: !v.paused,
-        currentTime: Number(v.currentTime) || 0,
+        currentTime: Number.isFinite(v.currentTime) ? v.currentTime : null,
         duration,
         playbackRate: Number(v.playbackRate) || 1,
         readyState: Number(v.readyState) || 0,
@@ -131,10 +131,160 @@ const FRAME_VIDEO_PROBE_SCRIPT = `(() => {
   }
   return {
     best,
+    ...(withElement && best ? { element: videos[best.index] } : {}),
     subtitleText: (biliSub || ytSub || trackCue || genericSub || '').slice(0, 360),
     scrollY: Number(window.scrollY) || 0,
   };
-})()`;
+}
+
+const FRAME_VIDEO_PROBE_SCRIPT = '(' + probePrimaryVideo.toString() + ')()';
+
+// This whole function runs in one frame. Never reacquire a different <video>
+// for verification, even when the primary video is inside a shadow root.
+export function seekPrimaryVideo(probe, seconds, relative, waitMs) {
+  const video = probe(true)?.element;
+  if (!video) return Promise.resolve({ ok: false, reason: 'not_ready' });
+  const page = location.href;
+  let source = video.currentSrc;
+  let applied = false, accepted = false, finished = false, timer, check;
+  const current = () => video.isConnected && location.href === page &&
+    (!source || video.currentSrc === source) && probe(true)?.element === video;
+  const measured = () => Number.isFinite(video.currentTime) ? video.currentTime : undefined;
+  return new Promise((resolve) => {
+    const finish = (reason) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      clearTimeout(check);
+      video.removeEventListener('loadedmetadata', apply);
+      video.removeEventListener('canplay', apply);
+      window.removeEventListener('pagehide', changed);
+      resolve({ ok: !reason, ...(reason ? { reason } : {}), seconds: measured() });
+    };
+    const changed = () => finish('target_changed');
+    const apply = () => {
+      if (applied || finished) return;
+      if (!current()) return changed();
+      if (video.readyState < 1 || measured() == null) return;
+      applied = true;
+      source = video.currentSrc;
+      const target = Math.max(0, relative ? measured() + seconds : seconds);
+      try {
+        video.currentTime = target;
+        void video.play?.()?.catch(() => {});
+      } catch {
+        return finish('not_ready');
+      }
+      const close = () => measured() != null && Math.abs(measured() - target) <= 1.5;
+      accepted = close();
+      const verify = () => {
+        if (!current()) return changed();
+        if (!video.seeking && close()) return finish();
+        if (accepted && !close()) return finish('user_scrubbed');
+        accepted ||= close();
+        check = setTimeout(verify, 80);
+      };
+      check = setTimeout(verify, 250);
+    };
+    timer = setTimeout(() => finish(!current() ? 'target_changed' : applied ? 'timeout' : 'not_ready'), waitMs);
+    window.addEventListener('pagehide', changed);
+    video.addEventListener('loadedmetadata', apply);
+    video.addEventListener('canplay', apply);
+    apply();
+  });
+}
+
+export async function seekInView(resolveFrame, isCurrent, seconds, waitMs, relative = false) {
+  const deadline = Date.now() + waitMs;
+  let timer;
+  const changed = { ok: false, reason: 'target_changed' };
+  const work = async () => {
+    const { frame, probe } = await resolveFrame();
+    if (!isCurrent()) return changed;
+    if (!frame || !probe?.best || !Number.isFinite(seconds)) return { ok: false, reason: 'not_ready' };
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return { ok: false, reason: 'timeout' };
+    const script = '(' + seekPrimaryVideo.toString() + ')(' + probePrimaryVideo.toString() +
+      ', ' + seconds + ', ' + Boolean(relative) + ', ' + remaining + ')';
+    const result = await frame.executeJavaScript(script, true);
+    if (!isCurrent() || frame.isDestroyed?.()) return changed;
+    if (!result?.ok) return result || { ok: false, reason: 'not_ready' };
+    return Number.isFinite(result.seconds) ? result : { ok: false, reason: 'not_ready' };
+  };
+  try {
+    return await Promise.race([work(), new Promise((resolve) => {
+      timer = setTimeout(() => resolve(isCurrent() ? { ok: false, reason: 'timeout' } : changed), waitMs + 100);
+    })]);
+  } catch {
+    return isCurrent() ? { ok: false, reason: 'not_ready' } : changed;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// The session is shared by windows. Only the most recent installer owns its handler.
+const displayHandlers = new WeakMap();
+
+export function createCaptureScope(target) {
+  let grant = null;
+  let boundSession = null;
+  let handler = null;
+  function clear() {
+    grant = null;
+    if (boundSession && displayHandlers.get(boundSession) === handler) {
+      displayHandlers.delete(boundSession);
+      boundSession.setDisplayMediaRequestHandler(null);
+    }
+    boundSession = null;
+  }
+  function consume(request, callback, token) {
+    if (grant !== token) return callback({});
+    const arm = grant;
+    grant = null;
+    const { owner, guest, navigationId, visible } = target();
+    if (!arm || !visible || Date.now() >= arm.expiresAt ||
+        displayHandlers.get(boundSession) !== handler ||
+        owner !== arm.owner || owner.isDestroyed() || owner.session !== boundSession ||
+        request.frame !== arm.frame || owner.mainFrame !== arm.frame ||
+        guest !== arm.guest || guest.isDestroyed() || guest.mainFrame !== arm.video ||
+        navigationId !== arm.navigationId) return callback({});
+    if (arm.mode === 'loopback') return callback({ video: arm.video, audio: 'loopback' });
+    callback({ video: arm.video, audio: arm.video, enableLocalEcho: true });
+  }
+  function arm(options) {
+    clear();
+    const { owner, guest, navigationId, visible } = target();
+    if (!visible || !owner || owner.isDestroyed() || !guest || guest.isDestroyed() ||
+        !owner.mainFrame || !guest.mainFrame || !owner.session?.setDisplayMediaRequestHandler) return null;
+    const mode = options?.mode === 'loopback' && options.confirmedLoopback === true ? 'loopback' : 'tab';
+    boundSession = owner.session;
+    const token = { mode, owner, guest, navigationId, frame: owner.mainFrame, video: guest.mainFrame,
+      expiresAt: Date.now() + 5000 };
+    grant = token;
+    handler = (request, callback) => consume(request, callback, token);
+    boundSession.setDisplayMediaRequestHandler(handler);
+    displayHandlers.set(boundSession, handler);
+    return mode;
+  }
+  return { arm, clear };
+}
+
+const previousMute = new WeakMap();
+export function setVisibilityMute(wc, hidden) {
+  if (!wc || wc.isDestroyed()) return;
+  if (hidden) {
+    if (!previousMute.has(wc)) previousMute.set(wc, wc.isAudioMuted());
+    wc.setAudioMuted(true);
+  } else if (previousMute.has(wc)) {
+    wc.setAudioMuted(previousMute.get(wc));
+    previousMute.delete(wc);
+  }
+}
+
+export function sampledSeconds(best) {
+  return best?.readyState >= 1 && Number.isFinite(best.currentTime) && best.currentTime >= 0
+    ? best.currentTime : undefined;
+}
 
 /** Only the app-owned learning route can operate this sandboxed, account-specific view. */
 export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
@@ -147,45 +297,12 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
   let pendingSsoUrl = '';
   let cachedPrimaryFrame = null; // { frame, expiresAt }
   let qrAuthWindow = null;
-  // §2.1 One-time 5s display-media audio capture arm token (Tier 1 single-tab or opt-in Tier 2 loopback)
-  let audioCaptureArm = null; // { mode: 'tab' | 'loopback', expiresAt: number }
-  let displayMediaBoundSession = null;
-
-  function ensureDisplayMediaHandler() {
-    const owner = getOwner();
-    const ownerSession = owner?.session;
-    if (!ownerSession || displayMediaBoundSession === ownerSession) return;
-    if (typeof ownerSession.setDisplayMediaRequestHandler !== 'function') return;
-    displayMediaBoundSession = ownerSession;
-    ownerSession.setDisplayMediaRequestHandler((request, callback) => {
-      const curOwner = getOwner();
-      const arm = audioCaptureArm;
-      audioCaptureArm = null; // One-time token: immediately consumed
-      if (
-        !arm ||
-        Date.now() > arm.expiresAt ||
-        !curOwner ||
-        curOwner.isDestroyed() ||
-        request.frame !== curOwner.mainFrame ||
-        !view ||
-        view.webContents.isDestroyed()
-      ) {
-        callback({});
-        return;
-      }
-      if (arm.mode === 'loopback') {
-        // D-VID-1: Opt-in Tier 2 system loopback (user explicitly checked yellow warning)
-        callback({ video: view.webContents.mainFrame, audio: 'loopback' });
-        return;
-      }
-      // Tier 1 primary: Electron 45 single-tab WebFrameMain mirror + local echo (zero TCC, zero bleed)
-      callback({
-        video: view.webContents.mainFrame,
-        audio: view.webContents.mainFrame,
-        enableLocalEcho: true,
-      });
-    });
-  }
+  let powerSuspended = false;
+  const captureScope = createCaptureScope(() => ({
+    owner: getOwner(), guest: view?.webContents, navigationId,
+    visible: shown && surfaceVisible && !powerSuspended && !navigating && !window.isDestroyed() &&
+      !window.isMinimized() && resourceGuardLevel !== 'SUSPENDED' && onRoute(),
+  }));
 
   const videoBreaker = new CrashLoopBreaker({
     windowMs: 120_000,
@@ -238,6 +355,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
   }
 
   function beginNavigation() {
+    captureScope.clear();
     navigating = true;
     navigationId++;
     cachedPrimaryFrame = null;
@@ -246,6 +364,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
   }
 
   function commitNavigation() {
+    captureScope.clear();
     // A new document may have the same URL (reload, history traversal).
     navigationId++;
     navigating = false;
@@ -548,77 +667,11 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
     return { x, y, width: w, height: h };
   }
 
-  async function verifiedSeek(wc, targetSec, { verify = true, maxWaitMs = 10000 } = {}) {
-    const sec = Math.max(0, Math.min(14400, Number(targetSec) || 0));
-    const started = Date.now();
-    let attempts = 0;
-    while (Date.now() - started < maxWaitMs && attempts < 3) {
-      if (!view || view.webContents !== wc || wc.isDestroyed()) return { ok: false, seconds: sec };
-      const { frame } = await resolvePrimaryVideoFrame(wc);
-      if (!frame) {
-        await new Promise((r) => setTimeout(r, 400));
-        continue;
-      }
-      const seekRes = await frame
-        .executeJavaScript(
-          `new Promise((resolve) => {
-            const seen = new Set();
-            const videos = [];
-            const walk = (root) => {
-              if (!root || seen.has(root)) return;
-              seen.add(root);
-              if (root.querySelectorAll) {
-                root.querySelectorAll('video').forEach(v => videos.push(v));
-                const all = root.querySelectorAll('*');
-                for (let i = 0; i < all.length && seen.size < 200; i += 1) {
-                  if (all[i]?.shadowRoot) walk(all[i].shadowRoot);
-                }
-              }
-            };
-            walk(document);
-            const v = videos.find(el => { const r = el.getBoundingClientRect(); return r.width >= 120 && r.height >= 90; }) || videos[0];
-            if (!v) return resolve({ found: false, ready: false, currentTime: 0 });
-            const apply = () => {
-              try { v.currentTime = ${sec}; void v.play?.().catch(() => {}); } catch {}
-              resolve({ found: true, ready: true, currentTime: Number(v.currentTime) || 0 });
-            };
-            if (v.readyState >= 1) return apply();
-            let done = false;
-            const finish = () => { if (done) return; done = true; v.removeEventListener('loadedmetadata', finish); v.removeEventListener('canplay', finish); apply(); };
-            v.addEventListener('loadedmetadata', finish, { once: true });
-            v.addEventListener('canplay', finish, { once: true });
-            setTimeout(() => { if (!done) { done = true; resolve({ found: true, ready: false, currentTime: Number(v.currentTime) || 0 }); } }, 1500);
-          })`,
-          true,
-        )
-        .catch(() => ({ found: false, ready: false, currentTime: 0 }));
-
-      if (!seekRes?.found || !seekRes?.ready) {
-        await new Promise((r) => setTimeout(r, 400));
-        continue;
-      }
-      attempts += 1;
-      if (!verify) return { ok: true, seconds: sec };
-      await new Promise((r) => setTimeout(r, 800));
-      if (!view || view.webContents !== wc || wc.isDestroyed()) return { ok: false, seconds: sec };
-      const check = await frame
-        .executeJavaScript(
-          `(() => {
-            const v = document.querySelector('video');
-            return v ? Number(v.currentTime) || 0 : -1;
-          })()`,
-          false,
-        )
-        .catch(() => -1);
-      if (check >= 0 && Math.abs(check - sec) <= 2.5) {
-        return { ok: true, seconds: check };
-      }
-      // If user dragged far away (>5s after initial jump had succeeded >2s), abort retries
-      if (check > 5 && Math.abs(check - sec) > 5 && Math.abs(seekRes.currentTime - sec) <= 2.5) {
-        return { ok: true, seconds: check };
-      }
-    }
-    return { ok: true, seconds: sec };
+  async function verifiedSeek(wc, seconds, waitMs = 10000, relative = false) {
+    const epoch = navigationId;
+    const isCurrent = () => wc === view?.webContents && !wc.isDestroyed() && shown &&
+      !navigating && epoch === navigationId;
+    return seekInView(() => resolvePrimaryVideoFrame(wc), isCurrent, Number(seconds), waitMs, relative);
   }
 
   function layout() {
@@ -626,11 +679,15 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
     const box = clipBounds(rect, window.getContentBounds(), getOwner()?.getZoomFactor() || 1, header);
     const visible = !!box && shown && !failedURL && onRoute() && !window.isMinimized();
     if (!visible && surfaceVisible) {
+      captureScope.clear();
       invalidateBoard();
       emit();
     }
     surfaceVisible = visible;
     view.setVisible(visible);
+    if (visible && !powerSuspended && resourceGuardLevel !== 'SUSPENDED') {
+      setVisibilityMute(view.webContents, false);
+    }
     if (visible) {
       view.setBounds(box);
       if (!navigating && resourceGuardLevel === 'NORMAL' && autoBoardWatcher.isEnabled()) {
@@ -714,6 +771,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
   }
 
   function hide() {
+    captureScope.clear();
     generation++;
     shown = false;
     surfaceVisible = false;
@@ -725,7 +783,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
     clearTimeout(statsTimer);
     if (view && !view.webContents.isDestroyed()) {
       view.setVisible(false);
-      view.webContents.setAudioMuted(true);
+      setVisibilityMute(view.webContents, true);
       void runInStudyWorld('document.querySelectorAll("video,audio").forEach(media=>media.pause())').catch(() => {});
       scheduleRetentionDispose();
     }
@@ -751,6 +809,12 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
     if (!['NORMAL', 'PRESSURE', 'CRITICAL', 'SUSPENDED'].includes(normalized)) return;
     const changed = normalized !== resourceGuardLevel;
     resourceGuardLevel = normalized;
+    if (normalized === 'SUSPENDED') {
+      captureScope.clear();
+      setVisibilityMute(view?.webContents, true);
+    } else if (!powerSuspended && surfaceVisible) {
+      setVisibilityMute(view?.webContents, false);
+    }
     if (normalized !== 'NORMAL') {
       invalidateBoard();
     } else if (autoBoardWatcher.isEnabled() && surfaceVisible) {
@@ -770,14 +834,18 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
   }
 
   function onPowerSuspend() {
+    powerSuspended = true;
+    captureScope.clear();
     if (view && !view.webContents.isDestroyed()) {
-      view.webContents.setAudioMuted(true);
+      setVisibilityMute(view.webContents, true);
       void runInStudyWorld('document.querySelectorAll("video,audio").forEach(media=>media.pause())').catch(() => {});
     }
     emitEvent({ type: 'power-suspend' });
   }
 
   function onPowerResume() {
+    powerSuspended = false;
+    layout();
     if (account) {
       const ses = session.fromPartition('persist:learning-video-' + account);
       void ses.closeAllConnections?.().catch(() => {});
@@ -858,20 +926,9 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         .catch(() => null);
       emitShortcut({ action: 'toggle-play', player: res });
     } else if (action === 'seek-delta') {
-      const delta = Number(payload.delta) || 0;
-      const res = await frame
-        .executeJavaScript(
-          `(() => {
-            const v = document.querySelector('video');
-            if (!v) return null;
-            const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 14400;
-            v.currentTime = Math.max(0, Math.min(dur, (Number(v.currentTime) || 0) + ${delta}));
-            return { playing: !v.paused, currentTime: Number(v.currentTime) || 0, duration: Number(v.duration) || 0 };
-          })()`,
-          true,
-        )
-        .catch(() => null);
-      emitShortcut({ action: 'seek-delta', delta, player: res });
+      const delta = Number(payload.delta);
+      const res = await verifiedSeek(wc, delta, 10000, true);
+      emitShortcut({ action: 'seek-delta', delta, ...res });
     } else if (action === 'adjust-rate') {
       const delta = Number(payload.delta) || 0;
       const res = await frame
@@ -1299,7 +1356,6 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
       failedURL = '';
       beginNavigation();
     }
-    wc.setAudioMuted(false);
     update({
       network: route.mode,
       activeRoute: route.active_route || route.mode || '',
@@ -1605,31 +1661,13 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
               .catch(() => ({ ok: false, playing: false, currentTime: 0, duration: 0 }))
           : { ok: false, playing: false, currentTime: 0, duration: 0 };
         return { ok: true, player: res, state };
-      } else if (action === 'seek') {
-        const res = await verifiedSeek(view.webContents, payload?.seconds, {
-          verify: payload?.verify !== false,
-          maxWaitMs: Math.min(15000, Math.max(1000, Number(payload?.maxWaitMs) || 10000)),
-        });
-        return { ok: true, seconds: res.seconds, state };
-      } else if (action === 'seek-delta') {
-        const delta = Number(payload?.delta) || 0;
-        const { frame } = await resolvePrimaryVideoFrame(view.webContents);
-        let nextSec = 0;
-        if (frame) {
-          nextSec = await frame
-            .executeJavaScript(
-              `(() => {
-                const v = document.querySelector('video');
-                if (!v) return 0;
-                const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 14400;
-                v.currentTime = Math.max(0, Math.min(dur, (Number(v.currentTime) || 0) + ${delta}));
-                return Number(v.currentTime) || 0;
-              })()`,
-              true,
-            )
-            .catch(() => 0);
-        }
-        return { ok: true, seconds: nextSec, state };
+      } else if (action === 'seek' || action === 'seek-delta') {
+        const relative = action === 'seek-delta';
+        const res = await verifiedSeek(
+          view.webContents, relative ? payload?.delta : payload?.seconds,
+          Math.min(15000, Math.max(1000, Number(payload?.maxWaitMs) || 10000)), relative,
+        );
+        return { ...res, state };
       } else if (action === 'set-rate') {
         const rate = Math.max(0.5, Math.min(3.0, Number(payload?.rate) || 1.0));
         const { frame } = await resolvePrimaryVideoFrame(view.webContents);
@@ -1643,9 +1681,11 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         const epoch = navigationId;
         const { probe } = await resolvePrimaryVideoFrame(view.webContents);
         if (epoch !== navigationId || navigating) throw new Error('browser_video_changed');
+        const seconds = sampledSeconds(probe?.best);
+        if (seconds == null) return { ok: false, reason: 'not_ready', state };
         const player = {
-          playing: Boolean(probe?.best?.playing),
-          currentTime: Number(probe?.best?.currentTime) || 0,
+          playing: Boolean(probe.best.playing),
+          currentTime: seconds,
           duration: Number(probe?.best?.duration) || 0,
           playbackRate: Number(probe?.best?.playbackRate) || 1,
           subtitleText: String(probe?.subtitleText || ''),
@@ -1666,9 +1706,8 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
         emit();
         return { ok: true, state };
       } else if (action === 'arm-audio-capture') {
-        ensureDisplayMediaHandler();
-        const mode = payload?.mode === 'loopback' && payload?.confirmedLoopback === true ? 'loopback' : 'tab';
-        audioCaptureArm = { mode, expiresAt: Date.now() + 5000 };
+        const mode = captureScope.arm(payload);
+        if (!mode) return { ok: false, error: 'browser_not_open', state };
         return { ok: true, mode, state };
       } else if (action === 'capture-audio-chunk') {
         const epoch = navigationId;
@@ -1723,6 +1762,7 @@ export function attachLearningBrowser(window, getOwner, { header = 0 } = {}) {
   ipcMain.handle('learning-browser:command', command);
   window.on('resize', layout);
   window.on('minimize', () => {
+    captureScope.clear();
     invalidateBoard();
     surfaceVisible = false;
     emit();

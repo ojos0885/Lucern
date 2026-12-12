@@ -39,6 +39,13 @@ from deeptutor.video_learning.canonical_url import (
     upsert_lecture_checkpoint,
 )
 
+from deeptutor.video_learning.lecture_workbench import (
+    SIDECAR_MESSAGES,
+    SIDECAR_NOTES,
+    SIDECAR_TRANSCRIPT_CHARS,
+    SidecarQuotaError,
+)
+
 router = APIRouter()
 
 
@@ -127,6 +134,9 @@ class LectureTranscribeChunkRequest(BaseModel):
 
 
 class LectureDigestRequest(BaseModel):
+    include_saved: bool = False
+    workspace_id: str = Field(default="", max_length=160)
+    expected_updated_at: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     title: str = Field(default="", max_length=300)
     provider: LectureProvider = "bilibili"
     material_id: str = Field(default="", max_length=160)
@@ -166,6 +176,8 @@ class LectureBlackboardToCardRequest(BaseModel):
 
 
 class LectureSaveToLibraryRequest(BaseModel):
+    include_saved: bool = False
+    expected_updated_at: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     title: str = Field(default="", max_length=300)
     source_url: str = Field(default="", max_length=2048)
     provider: LectureProvider = "bilibili"
@@ -188,11 +200,11 @@ class LectureSidecarStateSaveRequest(BaseModel):
     expected_updated_at: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     workspace_id: str = Field(min_length=1, max_length=160)
     material_id: str = Field(min_length=1, max_length=160)
-    notes: list[dict[str, Any]] = Field(default_factory=list, max_length=150)
+    notes: list[dict[str, Any]] = Field(default_factory=list, max_length=SIDECAR_NOTES)
     subtitles: list[dict[str, Any]] = Field(default_factory=list, max_length=500)
-    messages: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    messages: list[dict[str, Any]] = Field(default_factory=list, max_length=SIDECAR_MESSAGES)
     digest: dict[str, Any] | None = None
-    raw_transcript: str = Field(default="", max_length=150000)
+    raw_transcript: str = Field(default="", max_length=SIDECAR_TRANSCRIPT_CHARS)
 
 
 @router.post(
@@ -491,6 +503,22 @@ def _sse_event(name: str, payload: dict[str, Any]) -> str:
     return f"event: {name}\ndata: {_json.dumps(payload, ensure_ascii=False)}\n\n"
 
 
+def _retrieval_progress(mode: str, stats: dict, hits: list[str], zh: bool) -> dict[str, str]:
+    if mode == "off":
+        return {"status": "skipped", "detail": "检索已关闭" if zh else "Retrieval disabled"}
+    if stats.get("timed_out"):
+        detail = "检索超时，已降级为仅使用当前上下文" if zh else "Retrieval timed out. Using current context only."
+    elif stats.get("degraded") == "busy":
+        detail = "检索繁忙，已降级为仅使用当前上下文" if zh else "Retrieval busy. Using current context only."
+    else:
+        for key, label in (("transcript_hits", "字幕" if zh else "transcript"),
+                           ("margin_note_hits", "批注" if zh else "notes")):
+            if stats.get(key):
+                hits.append(f"{stats[key]} {label}")
+        return {"status": "done", "detail": " · ".join(hits) or ("无匹配资料" if zh else "No matching sources")}
+    return {"status": "skipped", "detail": detail}
+
+
 @router.post("/browser-sidecar/ask/stream")
 async def ask_browser_sidecar_stream(
     payload: BrowserSidecarAskRequest,
@@ -660,11 +688,7 @@ async def ask_browser_sidecar_stream(
             detail_bits.append(
                 f"{rag_stats['weakness_hits']} 条薄弱项" if zh else f"{rag_stats['weakness_hits']} weak KCs"
             )
-        if payload.rag_mode == "off":
-            steps[2]["status"] = "skipped"
-        else:
-            steps[2]["status"] = "done"
-            steps[2]["detail"] = " · ".join(detail_bits)
+        steps[2].update(_retrieval_progress(payload.rag_mode, rag_stats, detail_bits, zh))
         steps[3]["status"] = "in_progress"
         yield _snap()
 
@@ -793,6 +817,78 @@ async def transcribe_browser_sidecar_chunk(
         raise reading_mod._http_error(exc) from exc
 
 
+def _lecture_inputs(
+    payload: LectureDigestRequest | LectureSaveToLibraryRequest, material_id: str,
+) -> dict[str, Any]:
+    """Freeze the authorized note revision and read all cue pages in one SQLite snapshot."""
+    from deeptutor.services.session import get_sqlite_session_store
+    from deeptutor.services.storage.sqlite_conn import open_sqlite
+    from deeptutor.video_learning.lecture_workbench import SidecarReadError, load_lecture_sidecar_state
+    from deeptutor.video_learning.workbench.transcript_store import TRANSCRIPTS_DB_FILENAME
+
+    segments = [s.model_dump() for s in payload.segments]
+    notes = [n.model_dump() for n in payload.blackboard_notes]
+    raw = payload.raw_transcript
+    if not payload.include_saved:
+        return {"segments": segments, "blackboard_notes": notes, "raw_transcript": raw}
+    if not material_id:
+        raise HTTPException(status_code=422, detail="A material is required for saved lecture data.")
+    reading = _reading()
+    reading.assert_learning_material(material_id)
+    if payload.workspace_id:
+        workspace = reading._ingestion().catalog.get_workspace(payload.workspace_id)
+        if not workspace or not any(tab.material.material_id == material_id for tab in workspace.tabs):
+            raise HTTPException(status_code=403, detail="Lecture workspace mismatch.")
+        try:
+            saved = load_lecture_sidecar_state(
+                get_sqlite_session_store().db_path,
+                workspace_id=payload.workspace_id, material_id=material_id,
+            )
+        except SidecarReadError as exc:
+            raise HTTPException(status_code=503, detail="Could not read saved lecture.") from exc
+        if (payload.expected_updated_at is not None
+                and payload.expected_updated_at != (saved["updated_at"] or 0)):
+            raise HTTPException(status_code=409, detail="Lecture changed. Reload before continuing.")
+        raw = raw or saved["raw_transcript"]
+        stored = [
+            {**note, "timestamp_seconds": note.get("seconds", note.get("timestamp_seconds", 0))}
+            for note in saved["notes"]
+        ]
+        known = {(n["timestamp_seconds"], n.get("text", "")) for n in stored}
+        notes = stored + [n for n in notes if (n["timestamp_seconds"], n["text"]) not in known]
+        segments.extend(
+            {"start": row.get("seconds", 0), "text": row.get("text", ""), "source": row.get("source")}
+            for row in saved["subtitles"]
+        )
+
+    path = reading._store().root / TRANSCRIPTS_DB_FILENAME
+    frozen: list[dict[str, Any]] = []
+    try:
+        path.stat()
+    except FileNotFoundError:
+        pass
+    else:
+        with open_sqlite(path.resolve(strict=True).as_uri() + "?mode=ro", uri=True, timeout=5) as conn:
+            cursor = conn.execute(
+                "SELECT start_ms, end_ms, text, source FROM media_transcript_cues "
+                "WHERE material_id=? ORDER BY start_ms, seq", (material_id,),
+            )
+            while page := cursor.fetchmany(1000):
+                frozen.extend(
+                    {"start": start / 1000, "end": end / 1000, "text": text, "source": source}
+                    for start, end, text, source in page
+                )
+    # A cached subtitle can be the same cue with its time rounded to seconds.
+    seen = {(int(row["start"]), row["text"].strip()) for row in frozen}
+    for row in segments:
+        key = (int(row["start"]), row["text"].strip())
+        if key not in seen:
+            frozen.append(row)
+            seen.add(key)
+    frozen.sort(key=lambda row: row["start"])
+    return {"segments": frozen, "blackboard_notes": notes, "raw_transcript": raw}
+
+
 @router.post(
     "/browser-sidecar/digest",
     response_model=library_responses.BuildBrowserSidecarDigestResponse,
@@ -814,16 +910,17 @@ async def build_browser_sidecar_digest(payload: LectureDigestRequest) -> dict[st
                 board_ts = [float(it.get("timestamp") or 0.0) for it in kf.get("items") or []]
             except Exception:
                 board_ts = []
+        inputs = await asyncio.to_thread(_lecture_inputs, payload, payload.material_id)
         return await build_lecture_digest_v2(
             title=payload.title or "Video Lecture",
             provider=payload.provider,
-            segments=[s.model_dump() for s in payload.segments],
-            raw_transcript=payload.raw_transcript,
-            blackboard_notes=[n.model_dump() for n in payload.blackboard_notes],
+            **inputs,
             board_timestamps=board_ts,
             language=payload.language,
             enhance_with_llm=payload.enhance_with_llm,
         )
+    except HTTPException:
+        raise
     except Exception as exc:
         raise reading_mod._http_error(exc) from exc
 
@@ -912,6 +1009,7 @@ async def save_browser_sidecar_to_library(
     try:
         reading_mod.assert_learning_material(payload.source_material_id or "", upload=True)
         service = reading_mod._ingestion()
+        inputs = await asyncio.to_thread(_lecture_inputs, payload, payload.source_material_id)
         return await asyncio.to_thread(
             archive_lecture_guide_idempotent,
             title=payload.title or "Video Lecture",
@@ -919,9 +1017,7 @@ async def save_browser_sidecar_to_library(
             provider=payload.provider,
             source_material_id=payload.source_material_id,
             chapters=payload.chapters,
-            segments=[s.model_dump() for s in payload.segments],
-            raw_transcript=payload.raw_transcript,
-            blackboard_notes=[n.model_dump() for n in payload.blackboard_notes],
+            **inputs,
             concept_map=payload.concept_map,
             reading_store=getattr(service, "reading_store", None) or getattr(service, "store", None),
             catalog=service.catalog,
@@ -930,6 +1026,8 @@ async def save_browser_sidecar_to_library(
         )
     except LectureIdentityError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except HTTPException:
+        raise
     except GuideArchiveError as exc:
         raise HTTPException(status_code=503, detail={
             "stage": exc.stage, "guide_id": exc.guide_id,
@@ -1037,6 +1135,8 @@ async def put_browser_sidecar_state(
                 "raw_transcript": payload.raw_transcript,
             },
         )
+    except SidecarQuotaError as exc:
+        raise HTTPException(status_code=413, detail={"code": "sidecar_quota", "limit": str(exc)}) from exc
     except (SidecarConflict, LectureIdentityError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except SidecarReadError as exc:
@@ -1046,6 +1146,7 @@ async def put_browser_sidecar_state(
 
 
 class LectureCheckpointUpsertRequest(BaseModel):
+    position_verified: bool = False
     canonical_url: str = Field(min_length=4, max_length=2048)
     title: str = Field(default="", max_length=240)
     provider: LectureProvider = "trusted"
@@ -1099,6 +1200,7 @@ async def put_browser_sidecar_checkpoint(
             provider=payload.provider,
             episode=payload.episode if "episode" in payload.model_fields_set else None,
             current_seconds=payload.current_seconds,
+            position_verified=payload.position_verified,
             playback_rate=payload.playback_rate,
             scroll_y=payload.scroll_y,
             workspace_id=payload.workspace_id,

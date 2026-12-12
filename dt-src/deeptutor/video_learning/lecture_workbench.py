@@ -1445,39 +1445,41 @@ def ensure_lecture_sidecar_table(conn: sqlite3.Connection) -> None:
     )
 
 
-def _sanitize_sidecar_state(state: dict[str, Any] | None) -> dict[str, Any]:
-    raw = state if isinstance(state, dict) else {}
-    notes = raw.get("notes") if isinstance(raw.get("notes"), list) else []
-    subtitles = raw.get("subtitles") if isinstance(raw.get("subtitles"), list) else []
-    messages = raw.get("messages") if isinstance(raw.get("messages"), list) else []
-    digest = raw.get("digest") if isinstance(raw.get("digest"), dict) else None
-    raw_transcript = str(raw.get("raw_transcript") or "")[:120000]
+SIDECAR_NOTES = 150
+SIDECAR_MESSAGES = 100
+SIDECAR_TRANSCRIPT_CHARS = 150_000
+SIDECAR_FRAME_CHARS = 260_000
 
-    # Strip large data:image URLs above 250KB per note/msg so SQLite stays lean and fast
-    clean_notes = []
-    for n in notes[:120]:
-        if not isinstance(n, dict):
-            continue
-        item = dict(n)
-        if isinstance(item.get("frameUrl"), str) and len(item["frameUrl"]) > 260_000:
-            item["frameUrl"] = ""
-        clean_notes.append(item)
 
-    clean_messages = []
-    for m in messages[-80:]:
-        if not isinstance(m, dict):
-            continue
-        item = dict(m)
-        if isinstance(item.get("frameUrl"), str) and len(item["frameUrl"]) > 260_000:
-            item["frameUrl"] = ""
-        clean_messages.append(item)
+class SidecarQuotaError(ValueError):
+    """Reject the whole edit before opening a write transaction."""
 
+
+def _sanitize_sidecar_state(state: dict[str, Any] | None, *, writing: bool = False) -> dict[str, Any]:
+    raw = state or {}
+    notes = raw.get("notes", [])
+    messages = raw.get("messages", [])
+    transcript = raw.get("raw_transcript", "")
+    if writing:
+        for key, value, limit in (
+            ("notes", notes, SIDECAR_NOTES),
+            ("messages", messages, SIDECAR_MESSAGES),
+            ("raw_transcript", transcript, SIDECAR_TRANSCRIPT_CHARS),
+        ):
+            if len(value) > limit:
+                raise SidecarQuotaError(f"{key} exceeds {limit}")
+        for item in [*notes, *messages]:
+            frame = item.get("frameUrl")
+            if frame is not None and (not isinstance(frame, str) or len(frame) > SIDECAR_FRAME_CHARS):
+                raise SidecarQuotaError(f"frameUrl exceeds {SIDECAR_FRAME_CHARS}")
+    # Only the subtitle preview is a bounded cache. Existing inline images,
+    # including legacy oversized ones, remain readable without mutation.
     return {
-        "notes": clean_notes,
-        "subtitles": [s for s in subtitles[-400:] if isinstance(s, dict)],
-        "messages": clean_messages,
-        "digest": digest,
-        "raw_transcript": raw_transcript,
+        "notes": notes,
+        "subtitles": raw.get("subtitles", [])[-400:],
+        "messages": messages,
+        "digest": raw.get("digest"),
+        "raw_transcript": transcript,
     }
 
 
@@ -1557,7 +1559,7 @@ def save_lecture_sidecar_state(
     if not ws or not mat:
         raise ValueError("workspace_id and material_id are required.")
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    sanitized = _sanitize_sidecar_state(state)
+    sanitized = _sanitize_sidecar_state(state, writing=True)
     payload_str = json.dumps(sanitized, ensure_ascii=False)
     with open_sqlite(db_path, timeout=10) as conn:
         conn.execute("BEGIN IMMEDIATE")

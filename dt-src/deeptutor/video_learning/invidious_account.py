@@ -151,19 +151,22 @@ def _scopes_include_required(scopes: Any) -> bool:
     return set(ACCOUNT_SCOPES).issubset(set(scopes))
 
 
-def _stored_token_is_usable(token: Any) -> bool:
+def _token_state(token: Any) -> str:
     if not isinstance(token, dict):
-        return False
-    session = token.get("session")
-    signature = token.get("signature")
+        return "unreadable"
+    for field in ("session", "signature"):
+        if not isinstance(token.get(field), str) or not token[field].strip():
+            return "unreadable"
     expire = token.get("expire")
-    if not isinstance(session, str) or not session:
-        return False
-    if not isinstance(signature, str) or not signature:
-        return False
-    if expire is not None and (not isinstance(expire, int) or expire <= 0):
-        return False
-    return not (isinstance(expire, int) and expire <= datetime.now(timezone.utc).timestamp())
+    if expire is not None:
+        if type(expire) is not int or expire <= 0:
+            return "unreadable"
+        if expire <= datetime.now(timezone.utc).timestamp():
+            return "expired"
+    return "valid"
+
+
+AccountUnavailable = _storage.AccountUnavailable
 
 
 async def complete_invidious_account_authorization(
@@ -190,20 +193,38 @@ async def complete_invidious_account_authorization(
     return invidious_account_status(owner_id)
 
 
-def invidious_account_status(owner_id: str) -> dict[str, Any]:
-    payload = _storage.read_account(owner_id)
-    token = payload.get("token")
+def invidious_account_status(owner_id: str, *, strict: bool = False) -> dict[str, Any]:
+    return _account_status(_storage.read_account(owner_id), strict=strict)
+
+
+def _record_state(payload: dict[str, Any]) -> str:
+    if not payload:
+        return "missing"
+    base = payload.get("api_base_url")
+    when = payload.get("connected_at")
+    scopes = payload.get("scopes")
+    if (payload.get("version") != 1 or not isinstance(base, str) or not base.strip()
+            or not isinstance(when, str) or not when.strip() or not isinstance(scopes, list)
+            or not all(isinstance(scope, str) for scope in scopes)):
+        return "unreadable"
+    return _token_state(payload.get("token"))
+
+
+def _account_status(payload: dict[str, Any], *, strict: bool) -> dict[str, Any]:
     base = payload.get("api_base_url")
     scopes = payload.get("scopes")
     connected_at = payload.get("connected_at")
-    if not _stored_token_is_usable(token) or not isinstance(base, str) or not base:
+    state = _record_state(payload)
+    if state in {"missing", "expired"}:
+        return {"connected": False}
+    if state != "valid":
+        if strict:
+            raise AccountUnavailable()
         return {"connected": False}
     if not _scopes_include_required(scopes):
         return {"connected": False, "needs_reauthorization": True}
     if base != load_video_learning_settings()["invidious"]["api_base_url"]:
         return {"connected": False, "needs_reauthorization": True}
-    if not isinstance(connected_at, str) or not connected_at:
-        return {"connected": False}
     return {
         "connected": True,
         "api_base_url": base,
@@ -213,11 +234,18 @@ def invidious_account_status(owner_id: str) -> dict[str, Any]:
 
 
 async def disconnect_invidious_account(*, owner_id: str) -> dict[str, Any]:
-    payload = _storage.read_account(owner_id)
+    snapshot = _storage.account_snapshot(owner_id)
+    if snapshot is None:
+        return {"connected": False}
+    payload = snapshot.payload
     token = payload.get("token")
     base = payload.get("api_base_url")
-    if not _stored_token_is_usable(token) or not isinstance(base, str) or not base:
-        _storage.forget_account(owner_id)
+    state = _record_state(payload)
+    if state in {"unreadable", "missing"}:
+        raise AccountUnavailable()
+    if state == "expired":
+        if not _storage.forget_account(owner_id, revision=snapshot.revision):
+            raise AccountUnavailable()
         return {"connected": False}
 
     try:
@@ -231,7 +259,8 @@ async def disconnect_invidious_account(*, owner_id: str) -> dict[str, Any]:
         # so would leave a valid token registered upstream with no local revoke.
         raise
 
-    _storage.forget_account(owner_id)
+    if not _storage.forget_account(owner_id, revision=snapshot.revision):
+        raise AccountUnavailable()
     return {"connected": False}
 
 
@@ -262,9 +291,10 @@ async def browse_invidious(
         path = "/api/v1/search"
         params = {"q": query, "page": page, "type": "video"}
     else:
-        if not invidious_account_status(owner_id).get("connected"):
+        payload = _storage.read_account(owner_id)
+        if not _account_status(payload, strict=True).get("connected"):
             raise TimedMediaError("Reconnect your Invidious account to browse your videos.")
-        token = _storage.read_account(owner_id).get("token")
+        token = payload["token"]
         if kind == "feed":
             path, params = "/api/v1/auth/feed", {"page": page, "max_results": 24}
         elif kind == "playlists":

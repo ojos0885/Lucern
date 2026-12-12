@@ -109,6 +109,10 @@ class VideoLearningSettingsRequest(BaseModel):
 
 
 def _http_error(exc: Exception) -> HTTPException:
+    if isinstance(exc, invidious_account.AccountUnavailable):
+        return HTTPException(status_code=503, detail={
+            "code": "invidious_account_unavailable", "retryable": True,
+        })
     if isinstance(exc, HTTPException):
         return exc
     if isinstance(exc, PermissionError):
@@ -226,7 +230,10 @@ async def browse_invidious(
     response_model_exclude_unset=True,
 )
 def get_invidious_account_status() -> dict[str, Any]:
-    return invidious_account.invidious_account_status(current_owner_id())
+    try:
+        return invidious_account.invidious_account_status(current_owner_id(), strict=True)
+    except invidious_account.AccountUnavailable as exc:
+        raise _http_error(exc) from exc
 
 
 @router.post(
