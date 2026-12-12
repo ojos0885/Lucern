@@ -9,13 +9,33 @@ import { WINDOWS } from './platform.mjs';
 
 const require = createRequire(import.meta.url);
 
-/** Windows has no process groups or POSIX signals; taskkill ends a process and all its descendants. */
-export function killTree(pid, log = () => {}) {
+export function liveChild(child) {
+  if (!child?.pid || child.exitCode !== null || child.signalCode !== null) return false;
+  // ChildProcess.kill(0) checks the retained libuv process handle on Windows.
+  try { return child.kill(0); } catch { return false; }
+}
+
+export function killTree(child, log = () => {}) {
+  if (!liveChild(child)) return false;
+  // Closing the wrapper handle tree releases its kill-on-close Job. Avoid
+  // resolving a numeric PID again when the owner has a process handle.
+  if (child.ownsJob) return child.kill('SIGKILL');
   const { spawnSync } = require('node:child_process');
   const taskkill = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe');
-  const result = spawnSync(taskkill, ['/PID', String(pid), '/T', '/F'], { windowsHide: true, encoding: 'utf8' });
-  // 128: the process already exited.
-  if (result.status !== 0 && result.status !== 128) log(`${result.stderr || result.error?.message || 'taskkill failed'}\n`);
+  const result = spawnSync(taskkill, ['/PID', String(child.pid), '/T', '/F'], {
+    windowsHide: true, encoding: 'utf8', timeout: 4000,
+  });
+  if (result.status !== 0) log('Could not confirm taskkill completion\n');
+  return result.status === 0;
+}
+
+export async function waitForExit(done, timeout = 5000) {
+  let timer;
+  try {
+    return await Promise.race([done, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Process ownership release was not confirmed')), timeout);
+    })]);
+  } finally { clearTimeout(timer); }
 }
 
 export class ProcessGroup {
@@ -32,6 +52,9 @@ export class ProcessGroup {
       command = this.jobPython;
     }
     const { stdinFrame, ...spawnOptions } = options;
+    if (WINDOWS && this.jobPython) {
+      spawnOptions.env = { ...(spawnOptions.env ?? process.env), LUCERN_SUPERVISOR_PID: String(process.pid) };
+    }
     let child;
     try {
       child = spawn(command, args, { ...spawnOptions, detached: !WINDOWS, windowsHide: true,
@@ -46,6 +69,7 @@ export class ProcessGroup {
       child.stdin.once('error', wipe);
       child.stdin.end(stdinFrame, wipe);
     }
+    child.ownsJob = Boolean(WINDOWS && this.jobPython);
     this.children.add(child);
     child.on('error', error => { child.failure = error; });
     // Keep each pipe independent when chunks from multiple children interleave.
@@ -56,8 +80,13 @@ export class ProcessGroup {
       pipe.once('close', () => writer.flush());
     }
     child.done = new Promise(resolve => {
-      child.once('error', error => resolve({ error }));
-      child.once('exit', (code, signal) => resolve({ code, signal }));
+      child.once('error', error => {
+        if (!child.pid) { this.children.delete(child); resolve({ error }); }
+      });
+      child.once('exit', (code, signal) => {
+        if (WINDOWS || !this.running(child)) this.children.delete(child);
+        resolve({ code, signal });
+      });
     });
     return child;
   }
@@ -78,17 +107,18 @@ export class ProcessGroup {
   }
 
   signal(child, signal) {
-    if (!child.pid) return;
-    if (WINDOWS) return void killTree(child.pid, this.log);
+    if (!child?.pid || !this.children.has(child)) return;
+    if (WINDOWS) return void killTree(child, this.log);
     try { process.kill(-child.pid, signal); }
     catch (error) { if (error.code !== 'ESRCH') this.log(`${error.message}\n`); }
   }
 
   running(child) {
-    try { process.kill(WINDOWS ? child.pid : -child.pid, 0); return true; } catch { return false; }
+    if (WINDOWS) return this.children.has(child) && liveChild(child);
+    try { process.kill(-child.pid, 0); return true; } catch { return false; }
   }
 
-  alive(child) { return !child.failure && child.exitCode === null && child.signalCode === null; }
+  alive(child) { return Boolean(child) && !child.failure && child.exitCode === null && child.signalCode === null; }
 
   async stop() {
     if (this.stopPromise) return this.stopPromise;
@@ -103,7 +133,8 @@ export class ProcessGroup {
         await delay(100);
       }
       for (const child of children) this.signal(child, 'SIGKILL');
-      await Promise.all(children.map(child => child.done));
+      await waitForExit(Promise.all(children.map(child => child.done)));
+      if (children.some(child => this.running(child))) throw new Error('A desktop service is still running');
       this.children.clear();
     })();
     return this.stopPromise;
@@ -183,4 +214,39 @@ export async function waitReady(url, { signal, alive = () => true, timeout = 180
     await delay(70, undefined, { signal });
   }
   throw new Error(`Timed out waiting for ${url}`);
+}
+
+export async function abortable(task, signal) {
+  if (!signal) return task;
+  signal.throwIfAborted();
+  let cancel;
+  const aborted = new Promise((_, reject) => {
+    cancel = () => reject(signal.reason);
+    signal.addEventListener('abort', cancel, { once: true });
+  });
+  try { return await Promise.race([task, aborted]); }
+  finally { signal.removeEventListener('abort', cancel); }
+}
+
+// Probe the same byte lock as DesktopRuntimeLock. Only ENOENT is an idle
+// result on open failure. A helper error must never authorize a data swap.
+export async function assertRuntimeIdle(python, home) {
+  const { execFile } = require('node:child_process');
+  const check = [
+    'import os, sys',
+    'try: fd = os.open(sys.argv[1], os.O_RDWR)',
+    'except FileNotFoundError: sys.exit(0)',
+    'if os.name == "nt":',
+    '    import msvcrt',
+    '    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)',
+    'else:',
+    '    import fcntl',
+    '    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)',
+    'os.close(fd)',
+  ].join('\n');
+  const lock = path.join(home, 'data', 'user', '.runtime', 'desktop-runtime.lock');
+  await new Promise((resolve, reject) => {
+    execFile(python, ['-I', '-S', '-c', check, lock], { windowsHide: true, timeout: 5000 }, error =>
+      error ? reject(new Error('Desktop runtime lock release not confirmed')) : resolve());
+  });
 }

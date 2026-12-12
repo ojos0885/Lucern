@@ -1023,6 +1023,18 @@ async def health_ready(request: Request):
             status_code=503,
             content={"status": "not_ready", "reason": "coordination_unavailable"},
         )
+    # The supervisor can authenticate a newly bound port without presenting
+    # its maintenance token to an unknown listener.
+    nonce = request.headers.get("x-lucern-health-challenge", "")
+    instance = os.environ.get("DEEPTUTOR_DESKTOP_INSTANCE", "")
+    if (instance and request.client and request.client.host in {"127.0.0.1", "::1"}
+            and len(nonce) == 36 and nonce.isascii()):
+        import hmac
+
+        proof = hmac.digest(instance.encode(), b"lucern-health-v1:" + nonce.encode(), "sha256")
+        return JSONResponse({"status": "ready"}, headers={
+            "X-Lucern-Health-Proof": proof.hex(), "Cache-Control": "no-store",
+        })
     if _owns_desktop_instance(request):
         from deeptutor.services.auth import AUTH_ENABLED
 

@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
+import { privateDirectory, checkedDirectory } from './private-paths.mjs';
 import { lstat, mkdir, open, readdir, readFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -75,6 +76,48 @@ async function ensureSafeAncestors(root, relative) {
     await inspect(current);
   }
 }
+async function localOwners(root) {
+  const users = path.join(root, 'users');
+  if (!(await inspect(users))?.isDirectory()) return [''];
+  const owners = [''];
+  for (const name of await readdir(users)) {
+    if ((await inspect(path.join(users, name)))?.isDirectory()) owners.push('users/' + name + '/');
+  }
+  return owners.sort();
+}
+
+async function registryStamp(root) {
+  const hash = createHash('sha256').update(JSON.stringify(await localOwners(root)));
+  for (const name of ['system/auth/users.json', 'user/auth_users.json']) {
+    await ensureSafeAncestors(root, name);
+    const file = path.join(root, name);
+    if ((await inspect(file))?.isFile()) {
+      hash.update(name);
+      for await (const bytes of createReadStream(file)) hash.update(bytes);
+    }
+  }
+  return hash.digest('hex');
+}
+
+// Only locally enumerated fixed store names may move. Never accept paths
+// supplied by an archive, read the credential payload, or copy a KEK.
+async function transferPrivate(from, to, restoring = false) {
+  if (!(await inspect(from))?.isDirectory()) return;
+  for (const owner of await localOwners(from)) {
+    for (const store of ['user-secrets', 'user-mcp']) {
+      const relative = owner + 'system/' + store;
+      await ensureSafeAncestors(from, relative);
+      const source = path.join(from, relative);
+      if (!(await inspect(source))?.isDirectory()) continue;
+      const target = path.join(to, relative);
+      await checkedDirectory(path.dirname(target));
+      if (restoring && await inspect(target)) continue;
+      await mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
+      await move(source, target);
+    }
+  }
+}
+
 async function transferRuntime(from, to) {
   for (const rel of PRESERVED) {
     await ensureSafeAncestors(from, rel);
@@ -178,6 +221,7 @@ async function sweepOrphans(parentDir, journalPath, now, freeBytes) {
 export class BackupOrchestrator {
   constructor(host) {
     this.host = host;
+    this.generation = 0;
     this.data = path.resolve(host.dataDir);
     if (path.basename(this.data) !== 'data') throw new Error('Expected the managed data directory.');
     this.parent = path.dirname(this.data);
@@ -214,6 +258,11 @@ export class BackupOrchestrator {
   async complete(tx, phase) {
     await this.journalPhase(tx, phase);
     if (phase === 'committed') {
+      if (!tx.preservePrivate && tx.summary.private_impact?.local_stores?.length) {
+        const isolation = path.join(this.host.profileDir, 'isolated-private', tx.id);
+        await privateDirectory(isolation);
+        await transferPrivate(this.paths(tx.id).previous, isolation);
+      }
       const entries = await readdir(this.parent, { withFileTypes: true });
       const old = [];
       for (const ent of entries) {
@@ -244,59 +293,99 @@ export class BackupOrchestrator {
     await this.journalPhase(tx, 'rolling_back');
     await this.host.detach();
     await this.host.stop();
+    await this.host.assertIdle?.();
     if (await inspect(locations.previous)) {
       if (await inspect(this.data)) await tryMove(this.data, locations.failed);
       if (tx.summary.profile === 'full' && (await inspect(locations.failed)))
         await transferRuntime(locations.failed, locations.previous);
       if (tx.summary.profile === 'full' && (await inspect(locations.stage)))
         await transferRuntime(locations.stage, locations.previous);
+      if (tx.preservePrivate) {
+        await transferPrivate(locations.failed, locations.previous, true);
+        await transferPrivate(locations.stage, locations.previous, true);
+      }
       await tryMove(locations.previous, this.data);
     }
-    await this.host.start();
-    await this.host.checkHealth();
-    await this.host.attach();
+    await this.restartRecoveredHost();
     await rm(locations.stage, { force: true, recursive: true });
     await this.complete(tx, 'rolled_back');
   }
+  async restartRecoveredHost() {
+    try {
+      await this.launchAndVerify();
+    } catch (error) {
+      await this.host.detach();
+      await this.host.stop();
+      await this.host.assertIdle?.();
+      throw error;
+    }
+  }
+  async launchAndVerify(expected = 0) {
+    const generation = ++this.generation;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const check = () => {
+      signal.throwIfAborted();
+      if (generation !== this.generation) throw new Error('Restore launch superseded');
+    };
+    let timer;
+    const operation = (async () => {
+      check();
+      await this.host.start(signal);
+      check();
+      const health = await this.host.checkHealth(signal, expected);
+      check();
+      if (expected && (!health?.ok || !Number.isSafeInteger(health.databases) || health.databases < expected)) {
+        throw new Error('Restored database count is below the expected minimum.');
+      }
+      await this.host.attach(signal);
+      check();
+    })();
+    const deadline = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        this.generation++;
+        const reason = new Error('Restore startup timed out');
+        controller.abort(reason);
+        reject(reason);
+      }, this.host.startTimeoutMs ?? 30000);
+    });
+    try { await Promise.race([operation, deadline]); }
+    catch (error) {
+      controller.abort(error);
+      // Never begin rollback while the previous owner can still fork.
+      let drainTimer;
+      try {
+        await Promise.race([operation.catch(() => {}), new Promise((_, reject) => {
+          drainTimer = setTimeout(() => reject(Object.assign(
+            new Error('Restore startup cancellation unconfirmed. Recovery journal retained.'),
+            { pendingLaunch: true },
+          )), this.host.drainTimeoutMs ?? 5000);
+        })]);
+      } finally { clearTimeout(drainTimer); }
+      throw error;
+    } finally { clearTimeout(timer); }
+  }
+
   async verifyBoot(tx, locations, recovering = false) {
     await this.journalPhase(tx, 'verifying_boot');
     try {
-      const controller = new AbortController();
-      let timer;
-      try {
-        await Promise.race([
-          (async () => {
-            // On crash recovery an empty directory must not get a chance to
-            // manufacture fresh databases during startup and pass the count.
-            if (!(await inspect(this.data))?.isDirectory()) throw new Error('Missing restored data.');
-            for (const rel of tx.summary.required_databases ?? []) {
-              if (typeof rel !== 'string' || rel.split('/').some(p => !p || p === '.' || p === '..' || /[\\:]/.test(p))) {
-                throw new Error('Invalid restore manifest path.');
-              }
-              await ensureSafeAncestors(this.data, rel);
-              if (!(await inspect(path.join(this.data, rel)))?.isFile()) throw new Error('Missing restored database.');
-            }
-            await this.host.start(controller.signal);
-            controller.signal.throwIfAborted();
-            const expected = Math.max(tx.summary.files > 0 ? 1 : 0, tx.summary.required_databases?.length ?? 0);
-            const health = await this.host.checkHealth(controller.signal, expected);
-            if (expected && (!health?.ok || !Number.isSafeInteger(health.databases) || health.databases < expected)) {
-              throw new Error('Restored database count is below the expected minimum.');
-            }
-          })(),
-          new Promise((_, reject) => {
-            timer = setTimeout(() => {
-              const reason = new Error('Restored host did not become ready in 30 seconds.');
-              controller.abort(reason);
-              reject(reason);
-            }, 30000);
-          }),
-        ]);
-      } finally {
-        clearTimeout(timer);
+      // On crash recovery an empty directory must not get a chance to
+      // manufacture fresh databases during startup and pass the count.
+      if (!(await inspect(this.data))?.isDirectory()) throw new Error('Missing restored data.');
+      for (const rel of tx.summary.required_databases ?? []) {
+        if (typeof rel !== 'string' || rel.split('/').some(p => !p || p === '.' || p === '..' || /[\\:]/.test(p))) {
+          throw new Error('Invalid restore manifest path.');
+        }
+        await ensureSafeAncestors(this.data, rel);
+        if (!(await inspect(path.join(this.data, rel)))?.isFile()) throw new Error('Missing restored database.');
       }
-      await this.host.attach();
+      const expected = Math.max(tx.summary.files > 0 ? 1 : 0, tx.summary.required_databases?.length ?? 0);
+      await this.launchAndVerify(expected);
     } catch (error) {
+      if (error.pendingLaunch) {
+        await this.host.stop();
+        throw error;
+      }
       await this.rollback(tx, locations);
       if (recovering) return;
       throw error;
@@ -315,19 +404,28 @@ export class BackupOrchestrator {
       const file = await this.host.chooseArchive();
       if (!file) return { canceled: true };
       await this.journalPhase(tx, 'preparing');
+      const before = await registryStamp(this.data);
       const summary = await this.host.prepare(file, locations.stage);
       tx.summary = summary;
       const digest = await stageDigest(locations.stage, summary);
-      if (!(await this.host.confirm(summary))) return { canceled: true };
+      const choice = await this.host.confirm(summary);
+      if (!choice) return { canceled: true };
+      tx.preservePrivate = choice === 'preserve' && summary.private_impact?.can_preserve === true;
       if (!(await inspect(locations.stage))?.isDirectory()) throw new Error('Missing restore stage.');
       await this.journalPhase(tx, 'draining');
       try {
         await this.host.detach();
         await this.host.stop();
+        await this.host.assertIdle?.();
         if ((await stageDigest(locations.stage, summary)) !== digest) throw new Error('Restore stage changed.');
+        if (tx.preservePrivate) {
+          await this.host.checkBinding();
+          if (await registryStamp(this.data) !== before) throw new Error('Account registry changed during restore');
+        }
         await this.journalPhase(tx, 'swapping');
         await tryMove(this.data, locations.previous);
         if (summary.profile === 'full') await transferRuntime(locations.previous, locations.stage);
+        if (tx.preservePrivate) await transferPrivate(locations.previous, locations.stage);
         await tryMove(locations.stage, this.data);
         await this.journalPhase(tx, 'swapped');
       } catch (error) {
@@ -378,9 +476,7 @@ export class BackupOrchestrator {
         await this.verifyBoot(tx, locations, true);
         return true;
       case 'committed':
-        await this.host.start();
-        await this.host.checkHealth();
-        await this.host.attach();
+        await this.restartRecoveredHost();
         await this.complete(tx, 'committed');
         return true;
       default:

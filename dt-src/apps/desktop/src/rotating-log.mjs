@@ -1,6 +1,17 @@
 import { createWriteStream } from 'node:fs';
 import { rename, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+
+async function retrySharing(operation) {
+  for (let retry = 0; ; retry++) {
+    try { return await operation(); }
+    catch (error) {
+      if (retry >= 3 || !['EPERM', 'EBUSY'].includes(error.code)) throw error;
+      await delay(25 * 2 ** retry);
+    }
+  }
+}
 import { redactText } from './log-redactor.mjs';
 import { privateDirectory, privateFile } from './private-paths.mjs';
 
@@ -18,6 +29,7 @@ export class RotatingLogWriter {
       maxBytes = DEFAULT_MAX_BYTES,
       maxFiles = DEFAULT_MAX_FILES,
       redact = redactText,
+      renameFile = rename,
       hardenFile = privateFile,
       hardenDir = privateDirectory,
       onError = () => {},
@@ -27,16 +39,35 @@ export class RotatingLogWriter {
     this.maxBytes = Math.max(1024, Number(maxBytes) || DEFAULT_MAX_BYTES);
     this.maxFiles = Math.max(1, Number(maxFiles) || DEFAULT_MAX_FILES);
     this.redact = typeof redact === 'function' ? redact : (value => String(value ?? ''));
+    this.renameFile = renameFile;
     this.hardenFile = hardenFile;
     this.hardenDir = hardenDir;
     this.onError = onError;
     this.stream = null;
     this.currentSize = 0;
     this.closed = false;
+    this.degraded = false;
+    this.tail = Buffer.alloc(0);
     this.queue = Promise.resolve();
   }
 
+  _degrade(error) {
+    if (this.degraded) return;
+    this.degraded = true;
+    this.onError(error);
+  }
+
+  _remember(safe) {
+    const bytes = Buffer.concat([this.tail, Buffer.from(safe)]);
+    this.tail = Buffer.from(bytes.subarray(-65536));
+  }
+
   async open() {
+    try { return await this._open(); }
+    catch (error) { this._degrade(error); return this; }
+  }
+
+  async _open() {
     await this.hardenDir(path.dirname(this.filePath));
     await this.hardenFile(this.filePath, { create: true });
     this.currentSize = await stat(this.filePath).then(info => info.size).catch(() => 0);
@@ -50,7 +81,7 @@ export class RotatingLogWriter {
 
   _openStream() {
     this.stream = createWriteStream(this.filePath, { flags: 'a', mode: 0o600 });
-    this.stream.on('error', error => this.onError(error));
+    this.stream.on('error', error => this._degrade(error));
   }
 
   async _closeStream() {
@@ -58,21 +89,21 @@ export class RotatingLogWriter {
     this.stream = null;
     if (!active || active.destroyed) return;
     await new Promise(resolve => {
-      active.once('error', resolve);
-      active.end(resolve);
+      active.once('close', resolve);
+      active.end();
     });
   }
 
   async _rotate() {
     await this._closeStream();
     const oldest = `${this.filePath}.${this.maxFiles}`;
-    await unlink(oldest).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    await retrySharing(() => unlink(oldest)).catch(error => { if (error.code !== 'ENOENT') throw error; });
     for (let index = this.maxFiles - 1; index >= 1; index -= 1) {
       const from = `${this.filePath}.${index}`;
       const to = `${this.filePath}.${index + 1}`;
-      await rename(from, to).catch(error => { if (error.code !== 'ENOENT') throw error; });
+      await retrySharing(() => this.renameFile(from, to)).catch(error => { if (error.code !== 'ENOENT') throw error; });
     }
-    await rename(this.filePath, `${this.filePath}.1`).catch(error => {
+    await retrySharing(() => this.renameFile(this.filePath, `${this.filePath}.1`)).catch(error => {
       if (error.code !== 'ENOENT') throw error;
     });
     await this.hardenFile(this.filePath, { create: true });
@@ -87,8 +118,8 @@ export class RotatingLogWriter {
     const bytes = Buffer.byteLength(safe, 'utf8');
     this.queue = this.queue
       .then(async () => {
-        if (this.closed) return;
-        if (!this.stream) await this.open();
+        if (!this.degraded && !this.stream) await this.open();
+        if (this.degraded) return this._remember(safe);
         if (this.currentSize > 0 && this.currentSize + bytes > this.maxBytes) {
           await this._rotate();
         }
@@ -100,7 +131,10 @@ export class RotatingLogWriter {
           await this._rotate();
         }
       })
-      .catch(error => this.onError(error));
+      .catch(error => {
+        this._degrade(error);
+        this._remember(safe);
+      });
     return this.queue;
   }
 

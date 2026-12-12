@@ -53,7 +53,7 @@ export function attachedDiagnosticsOrigin(services, message = 'The local diagnos
   return 'http://127.0.0.1:' + port;
 }
 
-export async function exportDesktopDiagnostics({ origin, session, logPath, chooseFile, assertTrusted = () => {} }, options = {}) {
+export async function exportDesktopDiagnostics({ origin, session, logPath, memoryTail, chooseFile, assertTrusted = () => {} }, options = {}) {
   assertTrusted();
   if (!options || typeof options !== 'object' || Array.isArray(options) ||
       Object.keys(options).some(key => !['include_beta_telemetry', 'include_logs'].includes(key) || typeof options[key] !== 'boolean')) {
@@ -81,7 +81,10 @@ export async function exportDesktopDiagnostics({ origin, session, logPath, choos
   assertTrusted();
   const includeLogs = options.include_logs ?? true;
   const body = { include_beta_telemetry: options.include_beta_telemetry ?? true, include_logs: includeLogs };
-  if (includeLogs && logPath) body.desktop_log_tail = await desktopLogTail(logPath);
+  if (includeLogs && logPath) {
+    const tail = await memoryTail?.();
+    body.desktop_log_tail = tail ? redactText(tail) : await desktopLogTail(logPath);
+  }
   const url = api + 'export';
   const response = await session.fetch(url, { ...fetchOptions, method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/zip' },
     body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });

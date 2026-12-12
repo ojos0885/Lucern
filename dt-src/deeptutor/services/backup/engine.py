@@ -29,6 +29,8 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
+import base64
+import hmac
 import hashlib
 import json
 import ntpath
@@ -963,6 +965,72 @@ def _refill_fields(manifest, home, current_kid):
     return []
 
 
+_PRIVATE_STORES = ("user-secrets", "user-mcp")
+
+
+def _local_private_stores(root: Path) -> list[str]:
+    owners = [root]
+    accounts = _no_links(root / "users")
+    if accounts.is_dir():
+        owners.extend(_no_links(p) for p in accounts.iterdir() if p.is_dir())
+    return sorted({
+        name for name in _PRIVATE_STORES
+        if any(_no_links(owner / "system" / name).is_dir() for owner in owners)
+    })
+
+
+def _binding_digest(root: Path, manifest: dict, kid: str) -> bytes:
+    # Bind the entire validated file manifest to this installation, vault and
+    # account registry. No credentials, KEK, or reusable signing key are exported.
+    digest = hashlib.sha256(b"lucern-local-preserve-v1\0")
+    digest.update(machine_fingerprint().encode())
+    digest.update(kid.encode("ascii"))
+    digest.update(str(root.resolve()).encode())
+    for name in ("system/auth/users.json", "user/auth_users.json"):
+        registry = _no_links(root / name)
+        if registry.is_file():
+            digest.update(name.encode())
+            digest.update(sha256(registry).encode())
+    accounts = _no_links(root / "users")
+    if accounts.is_dir():
+        digest.update(json.dumps(sorted(p.name for p in accounts.iterdir() if p.is_dir())).encode())
+    body = {k: v for k, v in manifest.items() if k != "local_binding"}
+    digest.update(json.dumps(body, sort_keys=True, separators=(",", ":")).encode())
+    return digest.digest()
+
+
+def _local_binding(root: Path, manifest: dict, kid: str | None, *, verify=False):
+    if os.name != "nt" or not kid or not re.fullmatch(r"[0-9a-f]{8}", kid):
+        return None
+    if any(other != kid for other in manifest.get("source_vault_kids", [])):
+        return None
+    from deeptutor.utils.secret_box import SecretUnavailable, dpapi
+
+    try:
+        digest = _binding_digest(root, manifest, kid)
+        if verify:
+            encoded = manifest.get("local_binding")
+            if not isinstance(encoded, str) or not encoded or len(encoded) > 4096:
+                return False
+            protected = base64.b64decode(encoded, validate=True)
+            return hmac.compare_digest(dpapi(protected, decrypt=True), digest)
+        return base64.b64encode(dpapi(digest, decrypt=False)).decode("ascii")
+    except (OSError, ValueError, SecretUnavailable):
+        return None
+
+
+def _private_impact(root: Path, manifest: dict, unlocked_kid: str | None) -> dict:
+    stores = _local_private_stores(root)
+    return {
+        "redacted": manifest.get("redacted_fields", manifest.get("redacted", [])),
+        "machine_bound": sorted(set(manifest.get("dpapi_bound_fields", [])) |
+                                set(manifest.get("vault_bound_fields", []))),
+        "excluded": list(_PRIVATE_STORES),
+        "local_stores": stores,
+        "can_preserve": bool(stores and _local_binding(root, manifest, unlocked_kid, verify=True)),
+    }
+
+
 def cmd_export(args) -> int:
     home = home_root(getattr(args, "home", None))
     root = data_root(home)
@@ -1076,6 +1144,7 @@ def cmd_export(args) -> int:
                     "profile": profile,
                     "min_reader_version": DATA_READER,
                     "source_machine_fingerprint": machine_fingerprint(),
+                    "excluded_private_stores": list(_PRIVATE_STORES),
                     "dpapi_bound_fields": sorted(bound),
                     "vault_bound_fields": sorted(vault_fields),
                     "source_vault_kids": sorted(source_kids),
@@ -1093,6 +1162,9 @@ def cmd_export(args) -> int:
                     "redacted": redacted, "files": manifest_files, "minimum_data_reader": DATA_READER,
                     "total_bytes": sum(item["size"] for item in manifest_files),
                 }
+                proof = _local_binding(root, manifest, getattr(args, "vault_kid", None))
+                if proof:
+                    manifest["local_binding"] = proof
                 archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
                 archive.writestr("README.txt", "DeepTutor learning-data backup\n"
                     "Includes account grants, managed workspaces and their catalog, partner groups, archives, quality reviews, audit usage history and consistent SQLite snapshots.\n"
@@ -1241,6 +1313,9 @@ def _validate_archive(archive: zipfile.ZipFile) -> tuple[dict, dict[str, zipfile
         if not name.startswith("data/"):
             raise BackupValidationError(f"Manifest path is outside data/: {name}")
         relative = _path_key(name[5:])
+        if (_skip_private_artifact(relative.split("/")[-1]) or
+                re.search(r"(?:^|/)system/user-(?:secrets|mcp)(?:/|$)", relative)):
+            raise BackupValidationError("Private local state cannot be restored from an archive.")
         if any(relative == _path_key(p) or relative.startswith(_path_key(p) + "/") or _path_key(p).startswith(relative + "/") for p in PRESERVE):
             raise BackupValidationError(f"Archive targets preserved runtime data: {name}")
         key = _path_key(name)
@@ -1677,6 +1752,10 @@ def cmd_restore(args) -> int:
             _check_restore_compatibility(staged_data, manifest, home)
             links = document_views(staged_data, manifest["files"])
             if args.apply:
+                impact = _private_impact(data_root(home), manifest, None)
+                print("Credential refill summary: "
+                      f"{len(impact['redacted'])} redacted, {len(impact['machine_bound'])} machine-bound. "
+                      "Private user credentials and MCP stores are excluded and isolated in the local rollback snapshot.")
                 if services_running(home):
                     raise BackupValidationError("Services are running; stop DeepTutor before applying a restore.")
                 if not args.force and input(f"Replace {target}? Type RESTORE: ").strip() != "RESTORE":
@@ -1769,6 +1848,7 @@ def cmd_prepare_restore(args) -> int:
                 "Legacy per-user archives can be restored into an isolated folder using restore --into."
             )
         refill = _refill_fields(manifest, home, current_kid)
+        impact = _private_impact(live, manifest, current_kid if getattr(args, "vault_unlocked", False) else None)
         if shutil.disk_usage(stage.parent).free < (manifest["total_bytes"] * 3 + 1) // 2:
             raise BackupValidationError("Insufficient free space to stage this restore.")
         stage.mkdir()
@@ -1802,6 +1882,7 @@ def cmd_prepare_restore(args) -> int:
                 ],
                 "rebuild_fts": bool(manifest.get("rebuild_fts_on_restore")),
                 "refill_fields": refill,
+                "private_impact": impact,
             }
         )
     )
@@ -1819,6 +1900,7 @@ def main(*, default_home: Path | None = None) -> int:
     e.add_argument("--snapshot", help=argparse.SUPPRESS)
     e.add_argument("--out", help="output directory (default: <home>/backups)")
     e.add_argument("--no-secrets", action="store_true", help="redact API keys / password hashes")
+    e.add_argument("--vault-kid", help=argparse.SUPPRESS)
     e.set_defaults(func=cmd_export)
 
     v = sub.add_parser("verify", help="verify a backup zip (read-only)")
@@ -1836,6 +1918,7 @@ def main(*, default_home: Path | None = None) -> int:
     prep.add_argument("zip")
     prep.add_argument("--stage", required=True)
     prep.add_argument("--vault-kid", help="Current public eight-character vault key identifier")
+    prep.add_argument("--vault-unlocked", action="store_true", help=argparse.SUPPRESS)
     prep.set_defaults(func=cmd_prepare_restore)
     args = ap.parse_args()
     return args.func(args)

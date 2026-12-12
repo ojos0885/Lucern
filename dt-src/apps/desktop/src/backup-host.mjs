@@ -20,7 +20,7 @@ const operations = new Set([
   'memory-pressure',
 ]);
 
-export async function maintenanceRequest(connection, operation, payload = {}) {
+export async function maintenanceRequest(connection, operation, payload = {}, signal) {
   if (
     !operations.has(operation) ||
     !connection?.instance ||
@@ -33,7 +33,7 @@ export async function maintenanceRequest(connection, operation, payload = {}) {
   const response = await fetch(base + '/internal/maintenance/' + operation, {
     method: 'POST',
     redirect: 'error',
-    signal: AbortSignal.timeout(20000),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000),
     headers: { 'Content-Type': 'application/json', 'X-DeepTutor-Instance': connection.instance },
     body: JSON.stringify(payload),
   });
@@ -42,17 +42,24 @@ export async function maintenanceRequest(connection, operation, payload = {}) {
   return raw ? JSON.parse(raw) : {};
 }
 
-export function supervisorRequest(child, operation, payload = {}) {
-  if (!child?.connected || (!operations.has(operation) && operation !== 'runtime-health'))
+export function supervisorRequest(child, operation, payload = {}, signal) {
+  if (signal?.aborted) return Promise.reject(signal.reason);
+  if (!child?.connected || (!operations.has(operation) && !['runtime-health', 'log-tail'].includes(operation)))
     return Promise.reject(new Error('Desktop service is offline.'));
   return new Promise((resolve, reject) => {
     const id = randomUUID();
     const finish = (fn, value) => {
       clearTimeout(timer);
+      signal?.removeEventListener('abort', cancel);
       child.removeListener('exit', gone);
       child.removeListener('message', received);
       fn(value);
     };
+    const cancel = () => {
+      if (child.connected) child.send({ type: 'cancel-maintenance', id }, () => {});
+      finish(reject, signal.reason);
+    };
+    signal?.addEventListener('abort', cancel, { once: true });
     const gone = () => finish(reject, new Error('Desktop service stopped.'));
     const received = (message) => {
       if (message.type === 'maintenance-result' && message.id === id) {
@@ -87,9 +94,35 @@ export function credentialRefillLabels(fields, language) {
   return [...groups];
 }
 
+export function privateImpactLabels(summary, language) {
+  const zh = language?.startsWith('zh');
+  const impact = summary.private_impact ?? {};
+  const labels = (fields) => credentialRefillLabels(fields ?? [], language).join(zh ? '、' : ', ');
+  const redacted = labels(impact.redacted);
+  const bound = labels(impact.machine_bound);
+  const refill = labels(summary.refill_fields);
+  return [
+    redacted && (zh ? '已脱敏 · ' : 'Redacted · ') + redacted,
+    bound && (zh ? '机器绑定 · ' : 'Machine-bound · ') + bound,
+    refill && (zh ? '需要重新输入 · ' : 'Re-enter · ') + refill,
+    zh ? '未纳入备份 · 本机用户凭据库、MCP 连接及密钥库主密钥' :
+      'Excluded · local user credentials, MCP connections and the vault master key',
+    impact.local_stores?.length && (impact.can_preserve
+      ? (zh ? '已验证本机账户和密钥库。可选择保留本机凭据库和 MCP 连接。' :
+        'Local account and vault verified. You can retain the local credential and MCP stores.')
+      : (zh ? '本机私有配置将单独隔离。请在恢复后检查密钥库并重新配置连接。' :
+        'Local private stores will stay isolated. Check the vault and reconnect services after restore.')),
+  ].filter(Boolean);
+}
+
 export function createBackupHost(options) {
   const { home, profileDir, dialog, getWindow, rpc, language } = options;
   const copy = (en, zh) => (language?.() === 'zh' ? zh : en);
+  let verifiedKid;
+  async function unlockedKid() {
+    const status = options.vaultStatus?.();
+    return status?.status === 'unlocked' && /^[a-f0-9]{8}$/.test(status.kid) ? status.kid : null;
+  }
   async function engine(...args) {
     const { pythonPath, sourcePath } = options.config();
     return (
@@ -130,16 +163,21 @@ export function createBackupHost(options) {
       let kid;
       try { kid = await options.vaultKid?.(); } catch { kid = null; }
       if (kid != null && !/^[a-f0-9]{8}$/.test(kid)) throw new Error('Invalid vault identifier.');
-      return JSON.parse(await engine('prepare-restore', file, '--stage', stage, ...(kid ? ['--vault-kid', kid] : [])));
+      verifiedKid = await unlockedKid();
+      return JSON.parse(await engine('prepare-restore', file, '--stage', stage, ...(kid ? ['--vault-kid', kid] : []),
+        ...(kid && verifiedKid === kid ? ['--vault-unlocked'] : [])));
+    },
+    async checkBinding() {
+      if (!verifiedKid || await unlockedKid() !== verifiedKid || await options.vaultKid?.() !== verifiedKid) {
+        throw new Error('Local vault changed during restore.');
+      }
     },
     async confirm(summary) {
       const detail = [
         copy('Files: ', '文件数：') + summary.files,
         copy('Bytes: ', '字节数：') + summary.total_bytes,
         summary.profile,
-        summary.refill_fields.length
-          ? copy('Some saved credentials need to be entered again.', '部分凭据需要重新输入。')
-          : '',
+        ...privateImpactLabels(summary, language?.()),
       ]
         .filter(Boolean)
         .join('\n');
@@ -147,17 +185,21 @@ export function createBackupHost(options) {
         type: 'warning',
         message: copy('Restore this archive?', '恢复此备份？'),
         detail,
-        buttons: [copy('Cancel', '取消'), copy('Restore', '恢复')],
+        buttons: [
+          copy('Cancel', '取消'), copy('Restore and isolate local stores', '恢复并隔离本机配置'),
+          ...(summary.private_impact?.can_preserve ? [copy('Restore and retain local stores', '恢复并保留本机配置')] : []),
+        ],
         defaultId: 0,
         cancelId: 0,
       });
+      if (choice.response === 2 && summary.private_impact?.can_preserve) return 'preserve';
       return choice.response === 1;
     },
     async checkHealth(signal = AbortSignal.timeout(30000), expected = 0) {
       for (;;) {
         signal.throwIfAborted();
         try {
-          const health = await rpc('health-summary', { expected_databases: expected });
+          const health = await rpc('health-summary', { expected_databases: expected }, signal);
           if (health.ok || (expected > 0 && health.databases < expected)) return health;
         } catch (error) {
           if (signal.aborted) throw error;
@@ -188,7 +230,9 @@ export function createBackupHost(options) {
       if (!/^[0-9a-f]{32}$/.test(result.snapshot_epoch_id) || path.resolve(result.stage_dir) !== stage)
         throw new Error('Unexpected capture location.');
       try {
-        await engine('export', '--no-secrets', '--profile', profile, '--snapshot', stage);
+        const kid = await unlockedKid();
+        await engine('export', '--no-secrets', '--profile', profile, '--snapshot', stage,
+          ...(kid ? ['--vault-kid', kid] : []));
         return { created: true };
       } finally {
         await rm(stage, { recursive: true, force: true });

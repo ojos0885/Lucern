@@ -6,25 +6,38 @@ import { SourceRuntime } from './runtime.mjs';
 let runtime;
 let log;
 let stopping = false;
+const requests = new Map();
 function send(value) { if (process.connected) process.send(value); }
 
 async function stop() {
   if (stopping) return;
   stopping = true;
-  await runtime?.stop();
-  await log?.close();
-  process.exit(0);
+  try {
+    await runtime?.stop();
+    await log?.close();
+    if (process.connected) await new Promise(resolve => process.send({ type: 'services-stopped' }, resolve));
+    process.exit(0);
+  } catch { process.exit(1); }
 }
 
 process.on('message', async message => {
+  if (message.type === 'cancel-maintenance') return requests.get(message.id)?.abort();
   if (message.type === 'maintenance' && !stopping) {
+    if (message.operation === 'log-tail') {
+      const value = log?.degraded ? '[Runtime logging paused. Redacted memory tail follows.]\n' + log.tail.toString() : null;
+      send({ type: 'maintenance-result', id: message.id, value });
+      return;
+    }
+    const controller = new AbortController();
+    requests.set(message.id, controller);
     if (message.operation === 'vault-unlock') registerLogSecret(message.payload?.kek_b64);
     try {
       const value = message.operation === 'runtime-health'
         ? await runtime.runtimeHealth()
-        : await maintenanceRequest(runtime?.settlement, message.operation, message.payload);
+        : await maintenanceRequest(runtime?.settlement, message.operation, message.payload, controller.signal);
       send({type:'maintenance-result', id:message.id, value});
     } catch (error) { send({type:'maintenance-result', id:message.id, error:redactText(error.message)}); }
+    finally { requests.delete(message.id); }
     return;
   }
   if (message.type === 'stop') return void stop();
@@ -39,7 +52,7 @@ process.on('message', async message => {
       maxBytes: 10 * 1024 * 1024,
       maxFiles: 3,
       redact: redactText,
-      onError: error => { send({ phase: 'error', message: redactText(error.message) }); void stop(); },
+      onError: () => send({ type: 'log-degraded', message: 'Runtime logging paused. Retaining a redacted 64 KiB memory tail.' }),
     });
     await log.open();
     if (stopping) return;
@@ -47,6 +60,7 @@ process.on('message', async message => {
     registerLogSecret(message.vaultBootstrap?.frame?.kek_b64);
     runtime = new SourceRuntime({ log: chunk => void log.write(chunk) });
     runtime.on('status', state => send(state.message ? { ...state, message: redactText(state.message) } : state));
+    runtime.on('frontend-recovered', generation => send({ type: 'frontend-recovered', generation }));
     runtime.on('backend-ready', () => send({type:'backend-ready'}));
     await runtime.start(message.config, message.cachePath, message.vaultBootstrap, message.launchOptions);
   } catch (error) {

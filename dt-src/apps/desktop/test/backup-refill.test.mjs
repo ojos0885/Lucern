@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { credentialRefillLabels } from '../src/backup-host.mjs';
+import { credentialRefillLabels, privateImpactLabels } from '../src/backup-host.mjs';
 
 test('refill notices show localized modules once without exposing archive pointers', () => {
   const fields = [
@@ -20,4 +20,16 @@ test('refill notices show localized modules once without exposing archive pointe
     '模型 API 密钥与服务商凭据', '文档解析令牌', '外部知识库 API 密钥', '登录凭据与签名密钥', '其他已保存的凭据',
   ]);
   assert.deepEqual(credentialRefillLabels([], 'en'), []);
+});
+
+test('pre-confirmation groups redacted, bound and excluded stores even without refill fields', () => {
+  const detail = privateImpactLabels({ refill_fields: [], private_impact: {
+    redacted: ['users/alice/user/settings/model_catalog.json#key'],
+    machine_bound: ['system/auth/auth_secret'], local_stores: ['user-mcp'],
+  } }, 'zh').join('\n');
+  assert.match(detail, /已脱敏.*模型/);
+  assert.match(detail, /机器绑定.*登录/);
+  assert.match(detail, /未纳入.*MCP/);
+  assert.match(detail, /隔离/);
+  assert.doesNotMatch(detail, /alice|auth_secret|#key/);
 });

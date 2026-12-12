@@ -176,3 +176,79 @@ test('B1 missing stage and zero database boot never commit', async t => {
   assert.equal(await flow.recover(), false);
   assert.equal(await current(), 'original');
 });
+
+test('restore cancellation drains a delayed start before rollback and ignores late health and attach', async t => {
+  for (const phase of ['start', 'checkHealth', 'attach']) {
+    const { flow, host, current, events } = await fixture(t);
+    host.startTimeoutMs = 45;
+    let active = false;
+    const original = host[phase];
+    host[phase] = async signal => {
+      if (await current() === 'original') return original();
+      active = true;
+      await new Promise(resolve => signal.addEventListener('abort', () => setTimeout(resolve, 15), { once: true }));
+      active = false;
+      signal.throwIfAborted();
+      assert.fail('expired owner proceeded');
+    };
+    host.assertIdle = async () => { assert.equal(active, false); events.push('idle'); };
+    await assert.rejects(flow.restore(), /timed out/);
+    assert.equal(await current(), 'original');
+    assert.equal(events.filter(e => e === 'idle').length, 2);
+    assert.equal(events.filter(e => e === 'start').length, phase === 'start' ? 1 : 2);
+  }
+});
+
+test('restore refuses a swap and retains the journal when the runtime lock is unconfirmed', async t => {
+  const { flow, host, current, events, profileDir } = await fixture(t);
+  host.assertIdle = async () => { throw new Error('lock held'); };
+  await assert.rejects(flow.restore(), /lock held/);
+  assert.equal(await current(), 'original');
+  assert.ok(!events.includes('start'));
+  assert.equal(JSON.parse(await readFile(path.join(profileDir, 'restore-transaction.json'))).phase, 'rolling_back');
+});
+
+test('only verified explicit consent retains local private stores across both restore profiles', async t => {
+  for (const profile of ['full', 'compact-learning']) for (const verified of [false, true]) {
+    const { flow, host, dataDir, profileDir } = await fixture(t);
+    const dir = 'users/fixture/system/user-mcp';
+    await mkdir(path.join(dataDir, dir), { recursive: true });
+    await writeFile(path.join(dataDir, dir, 'test'), 'synthetic');
+    const prepare = host.prepare;
+    host.prepare = async (...args) => ({
+      ...await prepare(...args), profile, private_impact: { local_stores: ['user-mcp'], can_preserve: verified },
+    });
+    host.confirm = async () => 'preserve';
+    host.checkBinding = async () => assert.equal(verified, true);
+    await flow.restore();
+    const file = path.join(dataDir, dir, 'test');
+    if (verified) assert.equal(await readFile(file, 'utf8'), 'synthetic');
+    else {
+      await assert.rejects(readFile(file), { code: 'ENOENT' });
+      const { readdir } = await import('node:fs/promises');
+      const root = path.join(profileDir, 'isolated-private');
+      const [id] = await readdir(root);
+      assert.equal(await readFile(path.join(root, id, dir, 'test'), 'utf8'), 'synthetic');
+    }
+  }
+});
+
+test('a non-cooperative startup leaves recovery evidence and never starts rollback concurrently', async t => {
+  const { flow, host, events, current, profileDir } = await fixture(t);
+  host.startTimeoutMs = 20;
+  host.drainTimeoutMs = 20;
+  const gate = Promise.withResolvers();
+  host.start = async signal => {
+    events.push('start');
+    await gate.promise;
+    signal.throwIfAborted();
+    events.push('fork');
+  };
+  await assert.rejects(flow.restore(), /cancellation unconfirmed/);
+  gate.resolve();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(events.filter(e => e === 'start').length, 1);
+  assert.ok(!events.includes('fork'));
+  assert.equal(await current(), 'restored');
+  assert.equal(JSON.parse(await readFile(path.join(profileDir, 'restore-transaction.json'))).phase, 'verifying_boot');
+});

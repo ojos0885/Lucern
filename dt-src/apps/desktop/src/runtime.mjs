@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { request } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 import { EventEmitter } from 'node:events';
@@ -10,7 +10,7 @@ import { CrashLoopBreaker } from './crash-breaker.mjs';
 import { registerLogSecret } from './log-redactor.mjs';
 import { withoutVaultEnv } from './vault-kek.mjs';
 import { validateConfig } from './config.mjs';
-import { ProcessGroup, availablePort, closeProbeAgent, waitReady, probe } from './processes.mjs';
+import { ProcessGroup, availablePort, closeProbeAgent, waitReady, waitForExit, probe } from './processes.mjs';
 import { WINDOWS, runtimePath } from './platform.mjs';
 
 export function validatePreflightReport(report) {
@@ -122,7 +122,10 @@ export class SourceRuntime extends EventEmitter {
     this.suspended = false;
     this.suspendedAt = 0;
     this.resumeGraceUntil = 0;
-    this.restartingChild = false;
+    this.services = {
+      backend: { generation: 0, pending: false, recovering: false, healthy: false },
+      frontend: { generation: 0, pending: false, recovering: false, healthy: false },
+    };
     this.backendBreaker = new CrashLoopBreaker({
       windowMs: 180_000,
       maxFailures: 4,
@@ -154,7 +157,7 @@ export class SourceRuntime extends EventEmitter {
   onPowerSuspend() {
     this.suspended = true;
     this.suspendedAt = Date.now();
-    this.misses = 0;
+    this.services.backend.misses = this.services.frontend.misses = 0;
     this._sendPowerEvent({ state: 'suspend' });
   }
 
@@ -170,7 +173,7 @@ export class SourceRuntime extends EventEmitter {
     const sleepDurationMs = this.suspendedAt ? Math.max(0, Date.now() - this.suspendedAt) : 0;
     this.suspended = false;
     this.suspendedAt = 0;
-    this.misses = 0;
+    this.services.backend.misses = this.services.frontend.misses = 0;
     this.resumeGraceUntil = Date.now() + 30000;
     if (this.state.phase === 'ready' && this.backend && !this.group.alive(this.backend)) {
       void this._recoverChild('backend');
@@ -351,92 +354,102 @@ export class SourceRuntime extends EventEmitter {
       this.update({ phase: 'ready', step: 'ready', coreVersion, url, owned: true });
       this._watchChild('backend', this.backend);
       this._watchChild('frontend', this.frontend);
-      this.monitor = setInterval(async () => {
-        if (this.checking || this.restartingChild || this.state.phase !== 'ready') return;
-        if (this.suspended || Date.now() < this.resumeGraceUntil) return;
-        if (!this.group.alive(this.backend)) {
-          await this._recoverChild('backend');
-          return;
-        }
-        this.checking = true;
-        try {
-          const healthy = await probe(`${backendURL}/health/ready`);
-          this.misses = healthy ? 0 : (this.misses ?? 0) + 1;
-          if (healthy) {
-            this.backendBreaker.checkHealthyReset();
-            this.frontendBreaker.checkHealthyReset();
-          }
-          // R73 P0-4 / ADR-A2 §6.2: Tolerate 6x5s (30s) pauses before tiered backend recovery.
-          if (this.misses >= 6 && this.state.phase === 'ready') {
-            this.misses = 0;
-            this.group.signal(this.backend, 'SIGTERM');
-            await this._recoverChild('backend');
-          }
-        } finally { this.checking = false; }
-      }, 5000);
+      this.services.backend.healthy = this.services.frontend.healthy = true;
+      this.monitor = setInterval(() => void this._monitorServices(), 5000);
     } catch (error) {
       if (this.state.phase !== 'stopping' && this.state.phase !== 'stopped') await this.fail(error);
     }
   }
 
+  async _monitorServices() {
+    if (this.checking || this.suspended || Date.now() < this.resumeGraceUntil || this.state.phase !== 'ready') return;
+    this.checking = true;
+    try {
+      await Promise.all(['backend', 'frontend'].map(async role => {
+        const state = this.services[role];
+        if (state.recovering) return;
+        const child = this[role];
+        if (!this.group.alive(child)) return this._recoverChild(role);
+        const healthy = role === 'backend' ? await this.ownedBackendReady() : await probe(this.frontendLaunchSpec.entryURL);
+        if (this[role] !== child || state.recovering || this.state.phase !== 'ready') return;
+        state.healthy = healthy;
+        state.misses = healthy ? 0 : (state.misses ?? 0) + 1;
+        if (healthy) this[role + 'Breaker'].checkHealthyReset();
+        if (state.misses >= 6) {
+          state.misses = 0;
+          this.group.signal(child, 'SIGTERM');
+          await this._recoverChild(role);
+        }
+      }));
+    } finally { this.checking = false; }
+  }
+
   _watchChild(role, child) {
+    const state = this.services[role];
+    const generation = ++state.generation;
     child.done.then(() => {
-      if (this.state.phase !== 'ready' || this.restartingChild) return;
-      if ((role === 'backend' && this.backend !== child) || (role === 'frontend' && this.frontend !== child)) return;
+      if (this.state.phase !== 'ready' || generation !== state.generation || this[role] !== child) return;
       void this._recoverChild(role);
     });
   }
 
   async _recoverChild(role) {
-    if (this.restartingChild || this.state.phase !== 'ready') return;
-    const breaker = role === 'backend' ? this.backendBreaker : this.frontendBreaker;
-    const decision = breaker.recordFailure();
-    if (!decision.allowRestart) {
-      await this.fail(new Error(`The core ${role} process tripped its crash-loop breaker. Restart or roll back the core.`));
-      return;
-    }
-    this.restartingChild = true;
+    if (this.state.phase !== 'ready') return;
+    const state = this.services[role];
+    state.pending = true;
+    state.healthy = false;
+    if (state.recovering) return;
+    state.recovering = true;
+    const breaker = this[role + 'Breaker'];
     try {
-      this.group.log(`Recovering ${role} process after ${decision.delayMs}ms backoff (attempt ${decision.failuresInWindow})\n`);
-      await delay(decision.delayMs, undefined, { signal: this.controller.signal });
-      if (this.state.phase !== 'ready') return;
-      if (role === 'backend' && this.backendLaunchSpec) {
-        const restartEnv = { ...this.backendLaunchSpec.env };
-        delete restartEnv.DEEPTUTOR_PREFLIGHT_DONE;
-        // On independent restart, stdin vault bootstrap is not replayed; backend falls back to locked/keychain unlock.
-        delete restartEnv.DEEPTUTOR_VAULT_STDIN;
+      while (state.pending && this.state.phase === 'ready') {
+        state.pending = false;
+        const decision = breaker.recordFailure();
+        if (!decision.allowRestart) throw new Error(`The core ${role} process tripped its crash-loop breaker.`);
+        this.group.log(`Recovering ${role} process after ${decision.delayMs}ms backoff\n`);
+        await waitForExit(this[role].done);
+        await delay(decision.delayMs, undefined, { signal: this.controller.signal });
+        if (this.state.phase !== 'ready') return;
+        const spec = this[role + 'LaunchSpec'];
+        const backend = role === 'backend';
+        const env = { ...spec.env };
+        if (backend) {
+          delete env.DEEPTUTOR_PREFLIGHT_DONE;
+          delete env.DEEPTUTOR_VAULT_STDIN;
+          const instance = randomUUID();
+          registerLogSecret(instance);
+          env.DEEPTUTOR_DESKTOP_INSTANCE = instance;
+          this.settlement = { ...this.settlement, instance };
+          if (this.warmup) this.warmup = this.settlement;
+        }
         breaker.markStarted();
-        this.backend = this.group.spawn(this.config.pythonPath, this.backendLaunchSpec.args, {
-          cwd: this.config.runtimeHome,
-          env: restartEnv,
-        });
-        await waitReady(this.backendLaunchSpec.backendURL + '/health/ready', {
-          signal: this.controller.signal,
-          alive: () => this.group.alive(this.backend),
-          timeout: 60000,
-        });
-        this._watchChild('backend', this.backend);
-        this.emit('backend-ready');
-      } else if (role === 'frontend' && this.frontendLaunchSpec) {
-        breaker.markStarted();
-        this.frontend = this.group.spawn(this.config.nodePath, this.frontendLaunchSpec.args, {
-          cwd: this.frontendLaunchSpec.cwd,
-          env: this.frontendLaunchSpec.env,
-        });
-        await waitReady(this.frontendLaunchSpec.entryURL, {
-          signal: this.controller.signal,
-          alive: () => this.group.alive(this.frontend),
-          timeout: 120000,
-        });
-        this._watchChild('frontend', this.frontend);
+        const child = this.group.spawn(backend ? this.config.pythonPath : this.config.nodePath, spec.args,
+          { cwd: backend ? this.config.runtimeHome : spec.cwd, env });
+        this[role] = child;
+        this._watchChild(role, child);
+        try {
+          await waitReady(backend ? spec.backendURL + '/health/ready' : spec.entryURL, {
+            signal: this.controller.signal, alive: () => this.group.alive(child), timeout: backend ? 60000 : 120000,
+          });
+          if (backend && !await this.ownedBackendReady()) throw new Error('The backend instance changed');
+        } catch (error) {
+          if (!this.group.alive(child)) { state.pending = true; continue; }
+          throw error;
+        }
+        if (this.state.phase !== 'ready' || this[role] !== child) return;
+        if (!this.group.alive(child) || state.pending) { state.pending = true; continue; }
+        state.healthy = true;
+        state.misses = 0;
+        if (backend) this.emit('backend-ready');
+        else this.pendingPageCheck = state.generation;
+        if (this.pendingPageCheck && this.services.backend.healthy && this.services.frontend.healthy) {
+          this.emit('frontend-recovered', this.pendingPageCheck);
+          this.pendingPageCheck = null;
+        }
       }
     } catch (error) {
-      if (this.state.phase === 'ready') {
-        await this.fail(error instanceof Error ? error : new Error(String(error)));
-      }
-    } finally {
-      this.restartingChild = false;
-    }
+      if (this.state.phase === 'ready') await this.fail(error);
+    } finally { state.recovering = false; }
   }
 
   async fail(error) {
@@ -450,15 +463,28 @@ export class SourceRuntime extends EventEmitter {
     const child = this.backend;
     if (!owner || !this.group.alive(child)) return false;
     try {
-      const response = await fetch(`http://127.0.0.1:${owner.port}/health/ready`, {
-        headers: { 'x-deeptutor-instance': owner.instance }, redirect: 'error',
-        signal: AbortSignal.any([this.controller.signal, AbortSignal.timeout(2500)]),
+      const nonce = randomUUID();
+      const url = `http://127.0.0.1:${owner.port}/health/ready`;
+      const signal = AbortSignal.any([this.controller.signal, AbortSignal.timeout(2500)]);
+      const response = await fetch(url, {
+        headers: { 'x-lucern-health-challenge': nonce }, redirect: 'error', signal,
       });
-      if (!response.ok) return false;
-      const data = await response.json();
-      // auth_enabled is returned only when the backend recognized this instance.
-      return data.status === 'ready' && typeof data.auth_enabled === 'boolean' &&
-        this.settlement === owner && child === this.backend && this.group.alive(child);
+      if (!response.ok || (await response.json()).status !== 'ready') return false;
+      const proof = response.headers.get('x-lucern-health-proof');
+      if (proof) {
+        const expected = createHmac('sha256', owner.instance).update('lucern-health-v1:' + nonce).digest('hex');
+        if (proof !== expected) return false;
+        this.instanceProof = true;
+      } else {
+        // Only a first boot of a legacy core may negotiate its older private
+        // response. Never downgrade after a challenge or on a replacement port.
+        if (this.instanceProof || this.services.backend.recovering) return false;
+        const legacy = await fetch(url, {
+          headers: { 'x-deeptutor-instance': owner.instance }, redirect: 'error', signal,
+        });
+        if (!legacy.ok || typeof (await legacy.json()).auth_enabled !== 'boolean') return false;
+      }
+      return this.settlement === owner && child === this.backend && this.group.alive(child);
     } catch { return false; }
   }
 

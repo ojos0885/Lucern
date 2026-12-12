@@ -255,3 +255,17 @@ export async function handoffDesktopPage({ preload, navigate, paint, health, run
   try { return await Promise.race([handoff(), deadline]); }
   finally { expired = true; clearTimeout(timer); preload?.dispose(); }
 }
+
+export async function recoverFrontendPage({ content, origin, entry, current, inspect, navigate }) {
+  if (!current()) return;
+  const url = content && !content.isDestroyed() ? content.getURL() : '';
+  const local = url.startsWith(origin + '/');
+  const usable = local && await inspect(content, 2500);
+  if (!current()) return;
+  if (usable && !content.isDestroyed()) {
+    // Reconnect subscriptions without replacing the learner's live document.
+    await content.executeJavaScript("window.dispatchEvent(new Event('online'))").catch(() => {});
+  } else {
+    await navigate(local ? url : entry);
+  }
+}

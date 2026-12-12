@@ -371,3 +371,95 @@ def test_old_backup_refill_metadata_is_compatible():
     old = {"options": {"no_secrets": True}, "dpapi_bound_fields": ["settings/file.json#token"],
            "redacted": ["settings/file.json"]}
     assert engine._refill_fields(old, None, None) == ["settings/file.json", "settings/file.json#token"]
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows Job Object lifetime")
+def test_wrapper_closes_job_when_supervisor_dies_without_touching_stdin(tmp_path):
+    import psutil
+
+    interpreter = sys._base_executable
+    marker = tmp_path / "owned.pid"
+    child = (
+        "import os,sys,pathlib,time;"
+        "assert sys.stdin.readline().strip()=='fixture';"
+        "pathlib.Path(sys.argv[1]).write_text(str(os.getpid()));time.sleep(30)"
+    )
+    # A real intermediate supervisor exits abruptly, leaving its wrapper alive.
+    supervisor = subprocess.Popen(
+        [interpreter, "-c",
+         "import os,subprocess,sys,time;"
+         "os.environ['LUCERN_SUPERVISOR_PID']=str(os.getpid());"
+         "p=subprocess.Popen(sys.argv[1:],stdin=subprocess.PIPE);"
+         "p.stdin.write(b'fixture\\n');p.stdin.close();print(p.pid,flush=True);time.sleep(30)",
+         interpreter, "-S", "-m", "deeptutor.runtime.owned_process",
+         interpreter, "-c", child, str(marker)],
+        stdout=subprocess.PIPE, text=True,
+        env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2])},
+        cwd=tmp_path, creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    leaf = wrapper = None
+    try:
+        wrapper = psutil.Process(int(supervisor.stdout.readline()))
+        end = time.monotonic() + 10
+        while not marker.exists() and time.monotonic() < end and wrapper.is_running():
+            time.sleep(0.05)
+        leaf = psutil.Process(int(marker.read_text()))
+        supervisor.kill()
+        supervisor.wait(5)
+        wrapper.wait(5)
+        leaf.wait(5)
+    finally:
+        if supervisor.poll() is None:
+            supervisor.kill()
+            supervisor.wait(5)
+        for process in (wrapper, leaf):
+            if process and process.is_running():
+                process.kill()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows account binding")
+@pytest.mark.parametrize("profile", ["full", "compact-learning"])
+def test_private_restore_requires_same_account_unlocked_vault_and_untampered_manifest(tmp_path, profile):
+    root = tmp_path / "data"
+    registry = root / "system/auth/users.json"
+    registry.parent.mkdir(parents=True)
+    registry.write_text('{"user":"synthetic"}')
+    store = root / "system/user-secrets"
+    store.mkdir()
+    (store / "token").write_text("excluded-fixture")
+    (root / "user/settings").mkdir(parents=True)
+    (root / "user/settings/kek.json").write_text("never-export")
+    kid = "1234abcd"
+    engine.cmd_export(SimpleNamespace(home=tmp_path, profile=profile, no_secrets=True, vault_kid=kid, out=None))
+    with ZipFile(next((tmp_path / "backups").glob("*.zip"))) as z:
+        manifest = json.loads(z.read("manifest.json"))
+        assert all("kek.json" not in name and "user-secrets" not in name for name in z.namelist())
+        assert "excluded-fixture" not in str(manifest)
+    impact = engine._private_impact(root, manifest, kid)
+    assert impact["local_stores"] == ["user-secrets"] and impact["can_preserve"]
+    assert not engine._private_impact(root, manifest, None)["can_preserve"]
+    assert not engine._private_impact(root, manifest, "abcdef12")["can_preserve"]
+    assert not engine._private_impact(root, {**manifest, "profile": "tampered"}, kid)["can_preserve"]
+    assert not engine._private_impact(root, {}, kid)["can_preserve"]
+    registry.write_text('{"user":"different"}')
+    assert not engine._private_impact(root, manifest, kid)["can_preserve"]
+
+
+@pytest.mark.asyncio
+async def test_desktop_ready_proves_instance_for_one_loopback_challenge(monkeypatch):
+    import hmac
+    from unittest.mock import AsyncMock
+
+    from deeptutor.api.main import health_ready
+
+    monkeypatch.setenv("DEEPTUTOR_DESKTOP_INSTANCE", "fixture-instance")
+    nonce = str(uuid4())
+    state = SimpleNamespace(ready=True, application_container=SimpleNamespace(
+        coordinator=SimpleNamespace(health=AsyncMock(return_value=True))))
+    request = SimpleNamespace(app=SimpleNamespace(state=state), client=SimpleNamespace(host="127.0.0.1"),
+                              headers={"x-lucern-health-challenge": nonce})
+    result = await health_ready(request)
+    expected = hmac.digest(b"fixture-instance", b"lucern-health-v1:" + nonce.encode(), "sha256").hex()
+    assert result.headers["x-lucern-health-proof"] == expected
+    request.client.host = "192.0.2.1"
+    assert await health_ready(request) == {"status": "ready"}

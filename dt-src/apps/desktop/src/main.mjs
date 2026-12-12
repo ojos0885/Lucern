@@ -1,5 +1,5 @@
 import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-brand-splash.mjs';
-import { handoffDesktopPage, prepareDesktopPage, safeLoadDesktopURL } from './desktop-navigation.mjs';
+import { handoffDesktopPage, prepareDesktopPage, recoverFrontendPage, safeLoadDesktopURL } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
 import { createBackupHost, supervisorRequest } from './backup-host.mjs';
 import { exportDesktopDiagnostics } from './diagnostics-export.mjs';
@@ -30,7 +30,7 @@ import { afterDesktopContentPaint } from './content-ready.mjs';
 import { openExternalHttps, protectLearningLinks } from './window-links.mjs';
 import { resolveLanguage, translate } from './i18n.mjs';
 import { WINDOWS, agentMarker, edition, resolveDesktopUserRoot, targetId } from './platform.mjs';
-import { closeProbeAgent, killTree } from './processes.mjs';
+import { abortable, assertRuntimeIdle, closeProbeAgent, killTree, waitForExit } from './processes.mjs';
 import { attachCloseChoices } from './window-lifecycle.mjs';
 import { DESKTOP_PALETTES, normalizePaletteId, resolveDesktopThemePalette } from './theme-palettes.mjs';
 import { attachContentLayout } from './content-layout.mjs';
@@ -398,24 +398,25 @@ function createContent(url) {
   return content;
 }
 
-async function openContent(url, runtimeId = worker?.runtimeId) {
+async function openContent(url, runtimeId = worker?.runtimeId, signal) {
+  signal?.throwIfAborted();
   const owner = worker;
   const shellWindow = window;
   const preload = preparedPage?.owner === owner && preparedPage?.url === url ? preparedPage : undefined;
   const content = preload ? view.webContents : createContent(url);
   const generation = ++contentGeneration;
-  const current = () => generation === contentGeneration && owner === worker && owner?.connected &&
+  const current = () => !signal?.aborted && generation === contentGeneration && owner === worker && owner?.connected &&
     owner.runtimeId === runtimeId && window === shellWindow && !window?.isDestroyed() &&
     view?.webContents === content && !content.isDestroyed() && !quitting;
   const check = () => { if (!current()) throw new Error('Desktop handoff superseded'); };
   preload?.release(true);
   preparedPage = undefined;
   try {
-    await handoffDesktopPage({
+    await abortable(handoffDesktopPage({
       preload, runtimeId, current,
       navigate: () => safeLoadDesktopURL(content, url),
       paint: () => { layout(); return afterDesktopContentPaint(content, 24000); },
-      health: () => supervisorRequest(owner, 'runtime-health'),
+      health: () => supervisorRequest(owner, 'runtime-health', {}, signal),
       mount: async assertCurrent => {
         view.setVisible?.(true);
         layout();
@@ -424,7 +425,7 @@ async function openContent(url, runtimeId = worker?.runtimeId) {
         content.setBackgroundThrottling?.(true);
         window.webContents.setBackgroundThrottling?.(true);
       },
-    });
+    }), signal);
     check();
     owner.send({ type: 'content-ready' });
     void markStartup('paint').catch(() => {});
@@ -454,20 +455,55 @@ function trustedShell(event) {
   if ((!fromMain && !fromSplash) || !isShellURL(event.senderFrame.url)) throw new Error('Untrusted desktop IPC caller');
 }
 
-async function stopWorker() {
-  if (stoppingWorker) return stoppingWorker;
+let launchGeneration = 0;
+let unconfirmedStop = false;
+async function stopWorker({ requireRelease = false } = {}) {
+  if (stoppingWorker) await stoppingWorker;
+  launchGeneration++;
   const previous = worker;
   worker = undefined;
-  if (!previous || previous.exitCode !== null || previous.signalCode !== null) return;
-  stoppingWorker = new Promise(resolve => {
-    // Windows cannot signal the worker, so a stuck worker is ended with its services.
-    const force = () => { if (WINDOWS) killTree(previous.pid); else previous.kill('SIGTERM'); };
-    const timer = setTimeout(force, 39000);
-    previous.once('exit', () => { clearTimeout(timer); resolve(); });
-    if (previous.connected) previous.send({ type: 'stop' });
-    else force();
-  }).finally(() => { stoppingWorker = undefined; });
-  return stoppingWorker;
+  if (previous) unconfirmedStop = true;
+  if (previous && previous.exitCode === null && previous.signalCode === null) {
+    stoppingWorker = (async () => {
+      let stopped = false;
+      const acknowledge = message => { if (message.type === 'services-stopped') stopped = true; };
+      previous.on('message', acknowledge);
+      const exited = new Promise(resolve => previous.once('exit', resolve));
+      try {
+        if (previous.connected) previous.send({ type: 'stop' }, () => {});
+        try { await waitForExit(exited, previous.connected ? 39000 : 1); }
+        catch {
+          if (WINDOWS) killTree(previous);
+          else previous.kill('SIGTERM');
+          await waitForExit(exited);
+        }
+        unconfirmedStop = !stopped || previous.exitCode !== 0;
+      } finally { previous.removeListener('message', acknowledge); }
+    })().finally(() => { stoppingWorker = undefined; });
+    await stoppingWorker;
+  }
+  if (requireRelease && unconfirmedStop) throw new Error('Service shutdown could not be confirmed. Recovery files retained.');
+}
+
+async function checkRecoveredPage(owner, generation) {
+  if (!Number.isSafeInteger(generation) || generation <= (owner.pageGeneration ?? 0)) return;
+  owner.pageGeneration = generation;
+  const content = view?.webContents;
+  const current = () => owner === worker && owner.connected && owner.pageGeneration === generation &&
+    content === view?.webContents && !quitting && !busy && state.phase === 'ready';
+  if (!current()) return;
+  if (!window?.isVisible()) {
+    window?.once('show', () => {
+      if (!current()) return;
+      owner.pageGeneration--;
+      void checkRecoveredPage(owner, generation).catch(logStartupFailure);
+    });
+    return;
+  }
+  await recoverFrontendPage({
+    content, current, origin: state.url, entry: state.entryURL ?? state.url,
+    inspect: afterDesktopContentPaint, navigate: openContent,
+  });
 }
 
 const useWin32BrandSplash = isWindowsBrandSplashEnabled();
@@ -480,21 +516,33 @@ function finishBrandSplash() {
 }
 if (useWin32BrandSplash) app.once('will-quit', finishBrandSplash);
 
-async function launchRuntime(installed, launchOptions = {}) {
+async function launchRuntime(installed, launchOptions = {}, signal) {
+  signal?.throwIfAborted();
+  const generation = ++launchGeneration;
+  const check = () => {
+    signal?.throwIfAborted();
+    if (generation !== launchGeneration || quitting) throw new Error('Desktop launch superseded');
+  };
   lastLaunchOptions = launchOptions || {};
   const config = bundleConfig(installed.destination, runtimeHome, installed.manifest.runtimeId);
-  await appReadyPromise;
+  await abortable(appReadyPromise, signal);
+  check();
   const vaultFile = path.join(userRoot, 'vault', 'kek.json');
   const helper = envelopeHelper(config, vaultFile);
   if (!desktopVault) desktopVault = new DesktopVault({ file: vaultFile, safeStorage, helper });
   else desktopVault.helper = helper;
-  await desktopVault.perform(() => desktopVault.resolveDesktopVault());
+  await abortable(desktopVault.perform(() => {
+    check();
+    return desktopVault.resolveDesktopVault();
+  }), signal);
+  check();
   if (WINDOWS && useWin32BrandSplash && !brandFinished) void app.whenReady().then(() => {
-    if (quitting || handoffDone || brandFinished || closeBrand) return;
+    if (generation !== launchGeneration || signal?.aborted || quitting || handoffDone || brandFinished || closeBrand) return;
     closeBrand = startWindowsBrandSplash(config.pythonPath, path.join(sourceDirectory, '../assets/icon.ico'), () => {
       if (!brandFinished) void markStartup('splash', 'win32-brand').catch(() => {});
     });
   });
+  check();
   const child = fork(path.join(sourceDirectory, 'supervisor.mjs'), [], {
     execPath: config.nodePath, stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
     env: {
@@ -505,19 +553,29 @@ async function launchRuntime(installed, launchOptions = {}) {
   });
   child.runtimeId = installed.manifest.runtimeId;
   worker = child;
+  state = { ...state, loggingDegraded: false };
   supervisorBreaker.markStarted();
   const stderr = createRedactingWriter(line => process.stderr.write(line));
   child.stderr.on('data', chunk => stderr.write(chunk));
   child.stderr.once('end', () => stderr.flush());
   child.stderr.once('close', () => stderr.flush());
-  return new Promise((resolve, reject) => {
+  return abortable(new Promise((resolve, reject) => {
     let ready = false;
     child.on('message', next => {
-      if (worker !== child || quitting) return;
-      if (next.type === 'maintenance-result') return;
+      if (generation !== launchGeneration || signal?.aborted || worker !== child || quitting) return;
+      if (next.type === 'maintenance-result' || next.type === 'services-stopped') return;
+      if (next.type === 'log-degraded') {
+        console.warn(next.message);
+        state = { ...state, loggingDegraded: true };
+        return;
+      }
+      if (next.type === 'frontend-recovered') {
+        void checkRecoveredPage(child, next.generation).catch(logStartupFailure);
+        return;
+      }
       if (next.step === 'preparingUi' && next.url && next.backendURL && config.mode === 'bundled' && !handoffDone) {
         void nativeShellReady.then(() => {
-          if (worker !== child || quitting || preparedPage || state.phase !== 'starting') return;
+          if (signal?.aborted || generation !== launchGeneration || worker !== child || quitting || preparedPage || state.phase !== 'starting') return;
           const entry = next.entryURL ?? next.url;
           const content = createContent(entry);
           const page = prepareDesktopPage(content, entry, next.backendURL, ipcMain);
@@ -531,18 +589,18 @@ async function launchRuntime(installed, launchOptions = {}) {
     });
     child.once('error', reject);
     child.once('exit', code => {
-      if (worker !== child || quitting) return;
+      if (generation !== launchGeneration || signal?.aborted || worker !== child || quitting) return;
+      unconfirmedStop = true;
       if (!ready) {
         status({ phase: 'error', step: null, message: t('workerExited', { code }) });
         reject(new Error(state.message));
         return;
       }
-      if (WINDOWS && child.pid) killTree(child.pid);
       const decision = supervisorBreaker.recordFailure();
       if (decision.allowRestart && active && !busy) {
         status({ phase: 'starting', step: 'starting' });
         setTimeout(() => {
-          if (!quitting && !busy && active) {
+          if (!quitting && !busy && active && worker === child) {
             void launchRuntime(active, { ...lastLaunchOptions, preflightDone: false })
               .then(nextReady => openContent(nextReady.entryURL ?? nextReady.url))
               .catch(err => status({ phase: 'error', step: null, message: redactText(err.message) }));
@@ -565,7 +623,13 @@ async function launchRuntime(installed, launchOptions = {}) {
       delete frame.kek_b64;
       if (error) reject(new Error('Could not start the desktop service.'));
     });
-  });
+  }), signal);
+}
+
+async function requireIdle(installed) {
+  if (unconfirmedStop || worker) throw new Error('Desktop services have not stopped');
+  const config = bundleConfig(installed.destination, runtimeHome, installed.manifest.runtimeId);
+  await assertRuntimeIdle(config.pythonPath, runtimeHome);
 }
 
 async function recoverInterruptedUpgrade() {
@@ -573,6 +637,15 @@ async function recoverInterruptedUpgrade() {
   if (!transaction || transaction.phase !== 'testing') return;
   status({ phase: 'starting', step: 'recovering' });
   if (transaction.backup) {
+    const candidate = verifyManifest(transaction.candidate, publicKey);
+    let recovery = active;
+    if (!recovery) {
+      const bundled = path.join(process.resourcesPath, 'runtime');
+      if (app.isPackaged && existsSync(bundled)) recovery = { manifest: candidate, destination: bundled };
+      else recovery = await installBundle(path.join(userRoot, 'runtimes', candidate.runtimeId, 'installed.json'),
+        userRoot, publicKey, undefined, candidate);
+    }
+    await requireIdle(recovery);
     const manifestPath = path.join(transaction.backup, 'backup-manifest.json');
     const v2Manifest = await readJSON(manifestPath).catch(() => null);
     if (v2Manifest?.formatVersion === 2 && v2Manifest?.kind === 'core-state-v2') {
@@ -706,10 +779,12 @@ async function resolveSafeModePreflight(installed, report) {
 
 let restoredReady;
 const desktopBackup = createBackupHost({
+  vaultStatus: () => desktopVault?.status(),
   vaultKid: () => desktopVault?.perform(() => desktopVault.publicKid()),
   home:runtimeHome, profileDir:userRoot, dialog, getWindow:() => window, language:() => ui.language,
   config:() => bundleConfig(active.destination, runtimeHome, active.manifest.runtimeId),
-  rpc:(op, body) => supervisorRequest(worker, op, body),
+  rpc:(op, body, signal) => supervisorRequest(worker, op, body, signal),
+  assertIdle: () => requireIdle(active),
   async detach() {
     if (view?.webContents) await view.webContents.session.flushStorageData();
     hideContent();
@@ -719,14 +794,23 @@ const desktopBackup = createBackupHost({
     await session.defaultSession.flushStorageData();
   },
   async stop() {
-    await stopWorker();
+    restoredReady = undefined;
+    await stopWorker({ requireRelease: true });
   },
   async start(signal) {
-    const ready = await launchRuntime(active);
+    const ready = await launchRuntime(active, {}, signal);
     signal?.throwIfAborted();
-    restoredReady = ready;
+    restoredReady = { ready, owner: worker };
   },
-  async attach() { watchInterface(); await refreshInterface(); await openContent(restoredReady.entryURL ?? restoredReady.url); },
+  async attach(signal) {
+    signal?.throwIfAborted();
+    const { ready, owner } = restoredReady;
+    watchInterface();
+    await abortable(refreshInterface(), signal);
+    signal?.throwIfAborted();
+    if (owner !== worker) throw new Error('Restored service was replaced');
+    await openContent(ready.entryURL ?? ready.url, active.manifest.runtimeId, signal);
+  },
 });
 
 function resolveTrustedUpdateDownloadPath(rawPath) {
@@ -833,6 +917,7 @@ async function boot() {
       let backup;
       if (existsSync(runtimeHome)) {
         status({ phase: 'starting', step: 'updating' });
+        await requireIdle(active);
         const safe = await backupForUpgrade(active);
         backup = safe.backup;
       }
@@ -925,7 +1010,8 @@ async function installUpdate() {
     const next = await installBundle(choice.filePaths[0], userRoot, publicKey);
     if (next.manifest.runtimeId === active.manifest.runtimeId) return;
     status({ phase: 'starting', step: 'updating' });
-    await stopWorker();
+    await stopWorker({ requireRelease: true });
+    await requireIdle(active);
     const { backup } = await backupForUpgrade(next);
     transaction = { phase: 'testing', previous: active.manifest, candidate: next.manifest, backup };
     await writeJSON(transactionFile, transaction);
@@ -936,7 +1022,15 @@ async function installUpdate() {
     publish();
   } catch (error) {
     await stopWorker();
-    if (transaction) await recoverInterruptedUpgrade();
+    if (transaction) {
+      try { await recoverInterruptedUpgrade(); }
+      catch (recoveryError) {
+        status({ phase: 'error', step: null, message: redactText(recoveryError.message) });
+        await logStartupFailure(recoveryError);
+        await revealMainWindow();
+        return;
+      }
+    }
     await dialog.showMessageBox(window, { type: 'error', message: t('updateFailed'), detail: redactText(error.message), buttons: [t('reopen')] });
     busy = false;
     await boot();
@@ -951,6 +1045,7 @@ function desktopDiagnostics(localSession, options, check = () => {}) {
   };
   return exportDesktopDiagnostics({
     session: localSession, origin, logPath, assertTrusted,
+    memoryTail: () => state.loggingDegraded ? supervisorRequest(owner, 'log-tail') : null,
     chooseFile: name => dialog.showSaveDialog(window, { defaultPath: name, filters: [{ name: 'ZIP', extensions: ['zip'] }] }),
   }, options);
 }
@@ -1344,7 +1439,13 @@ if (singleInstanceAction === 'exit-immediately') {
     pathPicker.assertTrustedContent(event);
     if (busy || quitting) throw new Error('Desktop maintenance is busy.');
     busy = true;
-    return desktopBackup.perform(...args).finally(() => { busy = false; });
+    return desktopBackup.perform(...args).catch(async error => {
+      if (!view && !quitting) {
+        status({ phase: 'error', step: null, message: redactText(error.message) });
+        await revealMainWindow();
+      }
+      throw error;
+    }).finally(() => { busy = false; });
   });
   ipcMain.handle('desktop:pick-directory', (event, title) => pathPicker.pickDirectory(event, title));
   ipcMain.handle('desktop:pick-file', (event, options) => pathPicker.pickFile(event, options));
