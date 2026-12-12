@@ -99,26 +99,16 @@ class _BilingualOverlayCache:
         pdf_sha256: str,
         page_1based: int,
         target_lang: str,
-        layout_hash: str | None = None,
+        layout_hash: str,
     ) -> dict[str, Any] | None:
         with closing(self._connect()) as conn:
-            if layout_hash is not None:
-                row = conn.execute(
-                    """SELECT pdf_sha256, page_1based, target_lang, layout_source,
-                              layout_hash, blocks_json, created_at, updated_at
-                       FROM page_bilingual_overlay_cache
-                       WHERE pdf_sha256=? AND page_1based=? AND target_lang=? AND layout_hash=?""",
-                    (pdf_sha256, int(page_1based), target_lang, layout_hash),
-                ).fetchone()
-            else:
-                row = conn.execute(
-                    """SELECT pdf_sha256, page_1based, target_lang, layout_source,
-                              layout_hash, blocks_json, created_at, updated_at
-                       FROM page_bilingual_overlay_cache
-                       WHERE pdf_sha256=? AND page_1based=? AND target_lang=?
-                       ORDER BY updated_at DESC LIMIT 1""",
-                    (pdf_sha256, int(page_1based), target_lang),
-                ).fetchone()
+            row = conn.execute(
+                """SELECT pdf_sha256, page_1based, target_lang, layout_source,
+                          layout_hash, blocks_json, created_at, updated_at
+                   FROM page_bilingual_overlay_cache
+                   WHERE pdf_sha256=? AND page_1based=? AND target_lang=? AND layout_hash=?""",
+                (pdf_sha256, int(page_1based), target_lang, layout_hash),
+            ).fetchone()
         if row is None:
             return None
         try:
@@ -522,6 +512,32 @@ def _clean_block_source_text(text: str) -> str:
     return re.sub(r"\s*\n\s*", " ", cleaned).strip()
 
 
+def _current_layout(store, material_id, manifest, page_no, raw_path, pdf_sha256):
+    """Only read cached parse artifacts or the local PDF. No model preparation."""
+    primary = pdf_sha256 if len(pdf_sha256) == 64 else str(manifest.source_hash or pdf_sha256)
+    layout = extract_mineru_layout_blocks(primary, page_no)
+    if layout is None and manifest.source_hash and manifest.source_hash.lower() != primary.lower():
+        layout = extract_mineru_layout_blocks(manifest.source_hash, page_no)
+    source = "mineru_middle"
+    if layout is None:
+        source = "pdf_backend_fallback"
+        if raw_path is None or not raw_path.is_file() or manifest.render_mode != "pdf":
+            return source, [], ""
+        from deeptutor.services.pdf_backend import extract_pdfium_layout_blocks
+
+        layout = extract_pdfium_layout_blocks(raw_path, page_no)
+    if not layout or layout.get("scan_only") or not layout.get("blocks"):
+        return source, [], ""
+    clipped = clip_translatable_blocks_against_protected(list(layout["blocks"]))
+    if not clipped:
+        return source, [], ""
+    text = store.revision_unit_text(material_id, manifest.revision, page_no)
+    # Identical PDF copies share a cache only when both layout and page text match.
+    key = ("v3", source, manifest.revision, text, clipped)
+    digest = hashlib.sha256(json.dumps(key, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+    return source, clipped, digest
+
+
 async def translate_page_bilingual_overlay(
     store: ReadingStore,
     material_id: str,
@@ -541,144 +557,45 @@ async def translate_page_bilingual_overlay(
             f"{manifest.unit} {page_no} is out of range — this material has {manifest.unit_count}."
         )
 
-    raw_path = await asyncio.to_thread(store.raw_path, material_id)
-    if raw_path is not None and raw_path.is_file():
-        pdf_sha256 = await asyncio.to_thread(source_digest_from_path, raw_path)
-    else:
-        pdf_sha256 = str(manifest.source_hash or material_id)
-
-    ov_cache = cache if cache is not None else await asyncio.to_thread(_BilingualOverlayCache)
-
-    if cache_only:
-        hit = await asyncio.to_thread(ov_cache.get_overlay, pdf_sha256, page_no, target_lang)
-        if hit is not None:
-            cached_blocks = hit["blocks"]
-            any_rec = any(
-                isinstance(b, dict) and b.get("formula_integrity") == "recovered"
-                for b in cached_blocks
-            )
-            return {
-                "material_id": material_id,
-                "locator": page_no,
-                "pdf_sha256": pdf_sha256,
-                "target_lang": target_lang,
-                "layout_source": hit["layout_source"],
-                "layout_hash": hit["layout_hash"],
-                "cached": True,
-                "cache_miss": False,
-                "scan_only": False,
-                "needs_model_config": False,
-                "formula_integrity": "recovered" if any_rec else "exact",
-                "blocks": cached_blocks,
-            }
-        return {
-            "material_id": material_id,
-            "locator": page_no,
-            "pdf_sha256": pdf_sha256,
-            "target_lang": target_lang,
-            "layout_source": "mineru_middle",
-            "layout_hash": "",
-            "cached": False,
-            "cache_miss": True,
-            "scan_only": False,
-            "needs_model_config": False,
-            "formula_integrity": "exact",
-            "blocks": [],
-        }
-
-    # Path A: MinerU *_middle.json from parse_cache
-    primary_digest = pdf_sha256 if len(pdf_sha256) == 64 else str(manifest.source_hash or pdf_sha256)
-    layout = await asyncio.to_thread(extract_mineru_layout_blocks, primary_digest, page_no)
-    if (
-        layout is None
-        and manifest.source_hash
-        and str(manifest.source_hash).strip().lower() != primary_digest.lower()
-    ):
-        layout = await asyncio.to_thread(
-            extract_mineru_layout_blocks, str(manifest.source_hash), page_no
+    pdf_sha256 = str(manifest.source_hash or material_id)
+    layout_source = "pdf_backend_fallback"
+    layout_hash = ""
+    try:
+        raw_path = await asyncio.to_thread(store.raw_path, material_id)
+        if raw_path is not None and raw_path.is_file():
+            pdf_sha256 = await asyncio.to_thread(source_digest_from_path, raw_path)
+        layout_source, clipped, layout_hash = await asyncio.to_thread(
+            _current_layout, store, material_id, manifest, page_no, raw_path, pdf_sha256
         )
+    except Exception:
+        if not cache_only:
+            raise
+        logger.debug("Could not verify page layout for cache lookup", exc_info=True)
 
-    if layout is not None:
-        layout_source: Literal["mineru_middle", "pdf_backend_fallback"] = "mineru_middle"
-    else:
-        # Path B: Clean-room PDFium layout fallback
-        if raw_path is None or not raw_path.is_file() or manifest.render_mode != "pdf":
-            return {
-                "material_id": material_id,
-                "locator": page_no,
-                "pdf_sha256": pdf_sha256,
-                "target_lang": target_lang,
-                "layout_source": "pdf_backend_fallback",
-                "layout_hash": "",
-                "cached": False,
-                "cache_miss": False,
-                "scan_only": True,
-                "needs_model_config": False,
-                "formula_integrity": "exact",
-                "blocks": [],
-            }
-        from deeptutor.services.pdf_backend import extract_pdfium_layout_blocks
-
-        layout = await asyncio.to_thread(extract_pdfium_layout_blocks, raw_path, page_no)
-        layout_source = "pdf_backend_fallback"
-
-    if layout.get("scan_only") or not layout.get("blocks"):
-        return {
-            "material_id": material_id,
-            "locator": page_no,
-            "pdf_sha256": pdf_sha256,
-            "target_lang": target_lang,
-            "layout_source": layout_source,
-            "layout_hash": "",
-            "cached": False,
-            "cache_miss": False,
-            "scan_only": True,
-            "needs_model_config": False,
-            "formula_integrity": "exact",
-            "blocks": [],
-        }
-
-    clipped = clip_translatable_blocks_against_protected(list(layout["blocks"]))
-    hash_input = [
-        {
-            "block_type": b.get("block_type"),
-            "bbox_norm_01": b.get("bbox_norm_01"),
-            "protected_zone": bool(b.get("protected_zone")),
-            "text": "" if b.get("protected_zone") else _clean_block_source_text(str(b.get("text") or "")),
-        }
-        for b in clipped
-    ]
-    layout_hash = hashlib.sha256(
-        (
-            f"v2|{layout_source}|"
-            + json.dumps(hash_input, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
-        ).encode("utf-8")
-    ).hexdigest()[:24]
-
-    if not force:
+    empty = {
+        "material_id": material_id, "locator": page_no, "pdf_sha256": pdf_sha256,
+        "target_lang": target_lang, "layout_source": layout_source, "layout_hash": layout_hash,
+        "cached": False, "cache_miss": cache_only, "scan_only": not layout_hash,
+        "needs_model_config": False, "formula_integrity": "exact", "blocks": [],
+    }
+    if not layout_hash:
+        return empty
+    ov_cache = cache if cache is not None else await asyncio.to_thread(_BilingualOverlayCache)
+    if cache_only or not force:
         hit = await asyncio.to_thread(
             ov_cache.get_overlay, pdf_sha256, page_no, target_lang, layout_hash=layout_hash
         )
-        if hit is not None:
-            cached_blocks = hit["blocks"]
-            any_rec = any(
-                isinstance(b, dict) and b.get("formula_integrity") == "recovered"
-                for b in cached_blocks
+        if hit is not None and hit["layout_hash"] == layout_hash:
+            blocks = hit["blocks"]
+            recovered = any(
+                isinstance(b, dict) and b.get("formula_integrity") == "recovered" for b in blocks
             )
             return {
-                "material_id": material_id,
-                "locator": page_no,
-                "pdf_sha256": pdf_sha256,
-                "target_lang": target_lang,
-                "layout_source": hit["layout_source"],
-                "layout_hash": hit["layout_hash"],
-                "cached": True,
-                "cache_miss": False,
-                "scan_only": False,
-                "needs_model_config": False,
-                "formula_integrity": "recovered" if any_rec else "exact",
-                "blocks": cached_blocks,
+                **empty, "cached": True, "cache_miss": False, "blocks": blocks,
+                "formula_integrity": "recovered" if recovered else "exact",
             }
+    if cache_only:
+        return empty
 
     translatable_indices = [
         idx

@@ -33,7 +33,11 @@ from uuid import uuid4
 from weakref import WeakValueDictionary
 
 from deeptutor.reading.models import ReadingError
-from deeptutor.reading.page_snapshots import apply_page_text
+from deeptutor.reading.ocr_evidence import (
+    is_garbled_vertical_cjk_ocr as is_garbled_vertical_cjk_ocr,
+)
+from deeptutor.reading.ocr_evidence import usable_ocr
+from deeptutor.reading.page_snapshots import OcrPageBase, apply_page_text, capture_ocr_base
 from deeptutor.services.storage.store_registry import SQLiteStoreRegistry, read_database
 
 logger = logging.getLogger(__name__)
@@ -56,21 +60,6 @@ def get_vlm_page_semaphore() -> asyncio.Semaphore:
 
 
 VisionCaller = Callable[[bytes, str, str], Awaitable[tuple[str, str]]]
-
-
-_IMAGE_MARKER_RE = re.compile(r"\[图片\s*\d+[^\]]*\]")
-_CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
-_ISOLATED_CJK_CHAR_RE = re.compile(r"(?<![\u4e00-\u9fff])[\u4e00-\u9fff](?![\u4e00-\u9fff])")
-
-
-def is_garbled_vertical_cjk_ocr(text: str) -> bool:
-    """Detect broken vertical/woodblock OCR layers composed primarily of isolated single CJK chars."""
-    cleaned = _IMAGE_MARKER_RE.sub("", text or "").strip()
-    cjk_total = len(_CJK_CHAR_RE.findall(cleaned))
-    if cjk_total < 12:
-        return False
-    isolated_cjk = len(_ISOLATED_CJK_CHAR_RE.findall(cleaned))
-    return (isolated_cjk / cjk_total) >= 0.70
 
 
 def page_needs_vision_ocr(text: str, *, has_images: bool) -> bool:
@@ -282,7 +271,7 @@ def lookup_cached_page_ocr(
     if row is None:
         return None
     markdown = str(row["ocr_markdown"] or "").strip()
-    if not markdown:
+    if not usable_ocr(markdown, str(row["model_used"])):
         return None
     return {
         "ocr_markdown": markdown,
@@ -337,7 +326,13 @@ async def _default_vision_call(
     """Invoke configured VLM client. Returns ``None`` when no VLM is configured."""
     from deeptutor.services.llm.vision_bridge import resolve_vision_client
 
-    client, source_tag = resolve_vision_client()
+    if not png_bytes:
+        return None
+    try:
+        client, source_tag = resolve_vision_client()
+    except Exception:
+        logger.debug("Vision client unavailable", exc_info=True)
+        return None
     if client is None:
         return None
     b64 = base64.b64encode(png_bytes).decode("ascii")
@@ -352,35 +347,59 @@ async def _default_vision_call(
             ],
         },
     ]
-    text = await asyncio.wait_for(
-        client.complete_messages(messages, temperature=0.1, max_tokens=3000),
-        timeout=60.0,
-    )
+    try:
+        text = await asyncio.wait_for(
+            client.complete_messages(
+                messages, temperature=0.1, max_tokens=3000,
+                require_image=True, allow_image_fallback=False,
+            ),
+            timeout=60.0,
+        )
+    except Exception:
+        logger.debug("Image transcription unavailable", exc_info=True)
+        return None
     model_name = str(getattr(getattr(client, "config", None), "model", "") or source_tag)
     return (text or "").strip(), model_name
 
 
-def _commit_page_markdown(store: Any, material_id: str, locator: int, markdown: str) -> int:
-    """Atomically write full-page OCR text into ReadingStore and return new revision."""
-    manifest = store.manifest(material_id)
-    current_text = store.revision_unit_text(material_id, manifest.revision, locator)
-    if current_text.strip() == markdown.strip() and locator not in manifest.needs_vision_ocr_pages:
-        return manifest.revision
-    res = apply_page_text(
-        store,
-        material_id,
-        locator=locator,
-        text=markdown,
-        expected_revision=manifest.revision,
-        repair_id=uuid4().hex,
-    )
-    return int(res.get("revision") or manifest.revision)
+def _commit_page_markdown(
+    store: Any, material_id: str, base: OcrPageBase, markdown: str, *, force: bool = False
+) -> dict[str, Any]:
+    """Rebase only across independent page edits, under the publication lock."""
+    with store._locked(material_id):
+        manifest = store.manifest(material_id)
+        conflict = {
+            "ok": False, "applied": False, "conflict": True, "revision": manifest.revision,
+            "markdown": markdown, "reason": "revision_conflict",
+        }
+        if (manifest.source_hash != base.source_hash or manifest.revision < base.revision
+                or base.locator > manifest.unit_count or manifest.render_mode != "pdf"):
+            return conflict
+        current = capture_ocr_base(store, material_id, base.locator)
+        if current.page_text_hash != base.page_text_hash or current.edit_id != base.edit_id:
+            return conflict
+        digest = hashlib.sha256(markdown.encode()).hexdigest()
+        if digest == current.page_text_hash and base.locator not in manifest.needs_vision_ocr_pages:
+            return {"applied": True, "revision": current.revision}
+        # Force can replace an edit known at launch, never one made in flight.
+        if base.edit_id and not force:
+            return {**conflict, "reason": "page_already_revised"}
+        if not current.candidate and re.fullmatch(r"\s*\$\$(?:(?!\$\$).)+\$\$\s*", markdown, re.S):
+            return {
+                "ok": False, "applied": False, "reason": "region_required", "revision": current.revision,
+                "markdown": markdown,
+            }
+        res = apply_page_text(
+            store, material_id, locator=base.locator, text=markdown,
+            expected_revision=current.revision, repair_id=uuid4().hex,
+        )
+        return {"applied": True, "revision": res["revision"]}
 
 
 async def _recognize_page_core(
     store: Any,
     material_id: str,
-    locator: int,
+    base: OcrPageBase,
     *,
     bbox: Sequence[float] | None = None,
     force: bool = False,
@@ -389,13 +408,16 @@ async def _recognize_page_core(
     vision_caller: VisionCaller | None = None,
     semaphore: asyncio.Semaphore | None = None,
 ) -> dict[str, Any]:
-    manifest = store.manifest(material_id)
-    if manifest.render_mode != "pdf" or not 1 <= locator <= manifest.unit_count:
-        raise ReadingError("Visual OCR requires a valid PDF page locator.")
-
+    locator = base.locator
     norm_bbox = _normalize_bbox(bbox)
     base_bkey = _bbox_key(norm_bbox)
-    content_id = manifest.source_hash or manifest.material_id
+    if mode == "formula" and norm_bbox is None:
+        return {
+            "ok": False, "cached": False, "vision_required": False,
+            "region_required": True, "locator": locator, "bbox_key": base_bkey,
+            "markdown": "", "model_used": "", "message": "Select a formula region first.",
+        }
+    content_id = base.source_hash or material_id
     raw_pdf = store.raw_path(material_id)
     png_bytes = await asyncio.to_thread(
         render_pdf_page_png,
@@ -407,13 +429,19 @@ async def _recognize_page_core(
     page_hash = hashlib.sha256(png_bytes).hexdigest()
     cache = _cache_for_store(store)
 
+    if not png_bytes:
+        return {
+            "ok": False, "cached": False, "vision_required": True,
+            "locator": locator, "bbox_key": base_bkey, "page_hash": page_hash,
+            "markdown": "", "model_used": "", "message": "No page image was rendered.",
+        }
     if mode != "vlm" and vision_caller is None:
-        if mode == "formula":
-            offline_order: tuple[str, ...] = ("formula_onnx", "umi_ocr")
+        if norm_bbox is None:
+            offline_order: tuple[str, ...] = ("umi_ocr",)
         elif mode == "text":
             offline_order = ("umi_ocr", "formula_onnx")
         else:
-            offline_order = ("formula_onnx", "umi_ocr") if norm_bbox is not None else ("umi_ocr", "formula_onnx")
+            offline_order = ("formula_onnx", "umi_ocr")
 
         for engine_name in offline_order:
             engine_bkey = f"{engine_name}:{base_bkey}"
@@ -425,7 +453,7 @@ async def _recognize_page_core(
                     bbox_key=engine_bkey,
                     page_hash=page_hash,
                 )
-                if hit is not None:
+                if hit and usable_ocr(hit["ocr_markdown"], hit["model_used"], crop=norm_bbox is not None):
                     return {
                         "ok": True,
                         "cached": True,
@@ -447,7 +475,7 @@ async def _recognize_page_core(
                     if is_local_formula_ocr_available():
                         ocr_res = await recognize_formula_png(png_bytes)
                         md = str(ocr_res.get("markdown") or "").strip()
-                        if ocr_res.get("ok") and md:
+                        if ocr_res.get("ok") and usable_ocr(md, crop=True):
                             model_tag = str(ocr_res.get("engine") or "rapid_latex_onnx")
                             await asyncio.to_thread(
                                 cache.put,
@@ -481,7 +509,7 @@ async def _recognize_page_core(
                     if probe.get("available"):
                         ocr_res = await recognize_image_via_umi_ocr(png_bytes)
                         md = str(ocr_res.get("markdown") or "").strip()
-                        if ocr_res.get("ok") and md:
+                        if ocr_res.get("ok") and usable_ocr(md, crop=norm_bbox is not None):
                             await asyncio.to_thread(
                                 cache.put,
                                 content_id=content_id,
@@ -513,7 +541,7 @@ async def _recognize_page_core(
             bbox_key=bkey,
             page_hash=page_hash,
         )
-        if hit is not None:
+        if hit and usable_ocr(hit["ocr_markdown"], hit["model_used"], crop=norm_bbox is not None):
             return {
                 "ok": True,
                 "cached": True,
@@ -533,7 +561,7 @@ async def _recognize_page_core(
         else:
             called = await _default_vision_call(png_bytes, sys_p, usr_p)
 
-    if called is None:
+    if called is None or not usable_ocr(*called, crop=norm_bbox is not None):
         zh = (language or "zh").lower().startswith("zh")
         return {
             "ok": False,
@@ -545,17 +573,14 @@ async def _recognize_page_core(
             "model_used": "",
             "page_hash": page_hash,
             "message": (
-                "尚未配置支持视觉理解的模型（VLM）。请前往「设置 → 模型与视觉」绑定视觉模型后再试。"
+                "未获得可用的图像转写。请重试或在「设置 → 模型与视觉」检查视觉模型。"
                 if zh
-                else "No vision-capable model (VLM) is configured yet. Configure one in Settings -> Models & Vision."
+                else "No usable image transcription. Retry or check the vision model in Settings."
             ),
         }
 
     markdown, model_used = called
     markdown = (markdown or "").strip()
-    if not markdown:
-        raise ReadingError("Vision model returned empty OCR text for this page.")
-
     await asyncio.to_thread(
         cache.put,
         content_id=content_id,
@@ -591,10 +616,11 @@ async def ocr_pdf_page(
     semaphore: asyncio.Semaphore | None = None,
 ) -> dict[str, Any]:
     """Run lazy OCR on a single PDF page (or bbox crop) with engine-namespaced SQLite cache."""
+    base = await asyncio.to_thread(capture_ocr_base, store, material_id, locator)
     result = await _recognize_page_core(
         store,
         material_id,
-        locator,
+        base,
         bbox=bbox,
         force=force,
         language=language,
@@ -608,14 +634,12 @@ async def ocr_pdf_page(
     fts_reindexed = False
     glossary_entry_count = 0
     if result["ok"] and apply_to_store and bbox is None:
-        revision = await asyncio.to_thread(
-            _commit_page_markdown,
-            store,
-            material_id,
-            locator,
-            result["markdown"],
+        commit = await asyncio.to_thread(
+            _commit_page_markdown, store, material_id, base, result["markdown"], force=force
         )
-        applied = True
+        result.update(commit)
+        revision, applied = commit["revision"], commit["applied"]
+    if applied:
         try:
             from deeptutor.reading.fts_index import ReadingFtsIndex
 
@@ -690,19 +714,21 @@ async def ocr_pdf_batch(
         }
 
     sem = semaphore or get_vlm_page_semaphore()
-    # Step 1: Run VLM calls concurrently (bounded by Semaphore(2)) with no store mutation conflicts.
+    bases = await asyncio.to_thread(
+        lambda: [capture_ocr_base(store, material_id, loc) for loc in targets]
+    )
     raw_results = await asyncio.gather(
         *(
             _recognize_page_core(
                 store,
                 material_id,
-                loc,
+                base,
                 force=force,
                 language=language,
                 vision_caller=vision_caller,
                 semaphore=sem,
             )
-            for loc in targets
+            for base in bases
         )
     )
 
@@ -712,23 +738,19 @@ async def ocr_pdf_batch(
     cache_hits = 0
     vision_required = False
     revision = manifest.revision
-    for item in raw_results:
+    for base, item in zip(bases, raw_results, strict=True):
         if item.get("vision_required"):
             vision_required = True
         if item.get("cached"):
             cache_hits += 1
-        applied = False
+        commit = {"applied": False, "revision": revision}
         if item.get("ok"):
-            succeeded += 1
-            revision = await asyncio.to_thread(
-                _commit_page_markdown,
-                store,
-                material_id,
-                int(item["locator"]),
-                str(item["markdown"]),
+            commit = await asyncio.to_thread(
+                _commit_page_markdown, store, material_id, base, item["markdown"], force=force
             )
-            applied = True
-        pages_out.append({**item, "applied": applied, "revision": revision})
+            revision = commit["revision"]
+            succeeded += int(commit["applied"])
+        pages_out.append({**item, **commit})
 
     fts_reindexed = False
     glossary_entry_count = 0
@@ -829,6 +851,35 @@ def _run_rapidocr_on_png(png_bytes: bytes) -> str:
     return "\n".join(lines).strip()
 
 
+async def _local_page(
+    store: Any, material_id: str, loc: int, *, cache: VisionOcrCache,
+    caller: LocalOcrCaller, dpi: int, force: bool,
+) -> dict[str, Any]:
+    base = await asyncio.to_thread(capture_ocr_base, store, material_id, loc)
+    png_bytes = await asyncio.to_thread(
+        render_pdf_page_png, store.raw_path(material_id), loc, dpi=max(120, min(220, int(dpi)))
+    )
+    key = {
+        "content_id": base.source_hash or material_id, "page_no": loc,
+        "bbox_key": f"local_ocr:{int(dpi)}:full", "page_hash": hashlib.sha256(png_bytes).hexdigest(),
+    }
+    hit = None if force else await asyncio.to_thread(cache.get, **key)
+    cached = bool(hit and usable_ocr(hit["ocr_markdown"], hit["model_used"]))
+    markdown = hit["ocr_markdown"] if cached else (await asyncio.to_thread(caller, png_bytes) or "").strip()
+    result = {
+        "ok": False, "applied": False, "cached": cached, "revision": base.revision,
+        "locator": loc, "model_used": "rapidocr-onnx",
+    }
+    if png_bytes and usable_ocr(markdown):
+        if not cached:
+            await asyncio.to_thread(cache.put, **key, ocr_markdown=markdown, model_used="rapidocr-onnx")
+        commit = await asyncio.to_thread(
+            _commit_page_markdown, store, material_id, base, markdown, force=force
+        )
+        result.update(commit, ok=commit["applied"])
+    return result
+
+
 async def local_ocr_pdf_batch(
     store: Any,
     material_id: str,
@@ -896,10 +947,7 @@ async def local_ocr_pdf_batch(
             "pages": [],
         }
 
-    raw_pdf = store.raw_path(material_id)
-    content_id = manifest.source_hash or manifest.material_id
     cache = _cache_for_store(store)
-    bkey = f"local_ocr:{int(dpi)}:full"
     caller = local_ocr_caller or _run_rapidocr_on_png
 
     pages_out: list[dict[str, Any]] = []
@@ -908,61 +956,13 @@ async def local_ocr_pdf_batch(
     revision = manifest.revision
 
     for loc in targets:
-        png_bytes = await asyncio.to_thread(
-            render_pdf_page_png,
-            raw_pdf,
-            loc,
-            dpi=max(120, min(220, int(dpi))),
+        item = await _local_page(
+            store, material_id, loc, cache=cache, caller=caller, dpi=dpi, force=force
         )
-        page_hash = hashlib.sha256(png_bytes).hexdigest()
-        markdown = ""
-        cached = False
-        if not force:
-            hit = await asyncio.to_thread(
-                cache.get,
-                content_id=content_id,
-                page_no=loc,
-                bbox_key=bkey,
-                page_hash=page_hash,
-            )
-            if hit is not None:
-                markdown = str(hit["ocr_markdown"] or "").strip()
-                cached = bool(markdown)
-                if cached:
-                    cache_hits += 1
-        if not markdown:
-            markdown = (await asyncio.to_thread(caller, png_bytes) or "").strip()
-            if markdown:
-                await asyncio.to_thread(
-                    cache.put,
-                    content_id=content_id,
-                    page_no=loc,
-                    bbox_key=bkey,
-                    page_hash=page_hash,
-                    ocr_markdown=markdown,
-                    model_used="rapidocr-onnx",
-                )
-        applied = False
-        if markdown:
-            revision = await asyncio.to_thread(
-                _commit_page_markdown,
-                store,
-                material_id,
-                loc,
-                markdown,
-            )
-            applied = True
-            succeeded += 1
-        pages_out.append(
-            {
-                "ok": bool(markdown),
-                "cached": cached,
-                "applied": applied,
-                "locator": loc,
-                "model_used": "rapidocr-onnx",
-                "revision": revision,
-            }
-        )
+        revision = item["revision"]
+        succeeded += int(item["applied"])
+        cache_hits += int(item["cached"])
+        pages_out.append(item)
 
     if succeeded > 0:
         try:
@@ -1164,6 +1164,7 @@ def _snapshot_job(state: dict[str, Any]) -> dict[str, Any]:
         "cache_hits": int(state.get("cache_hits", 0)),
         "revision": int(state.get("revision", 0)),
         "message": str(state.get("message", "")),
+        "unapplied": dict(state.get("unapplied", {})),
         "started_at": float(state.get("started_at", 0.0)),
         "updated_at": float(state.get("updated_at", 0.0)),
     }
@@ -1268,10 +1269,7 @@ async def start_local_ocr_job(
     if not targets:
         return _snapshot_job(state)
 
-    raw_pdf = store.raw_path(material_id)
-    content_id = manifest.source_hash or manifest.material_id
     cache = _cache_for_store(store)
-    bkey = f"local_ocr:{int(dpi)}:full"
     caller = local_ocr_caller or _run_rapidocr_on_png
     completed_pages: list[int] = []
     _persist_local_ocr_job(
@@ -1298,48 +1296,14 @@ async def start_local_ocr_job(
                     )
                     await get_resource_guard().wait_background_slot()
                     state["status"] = "running"
-                png_bytes = await asyncio.to_thread(
-                    render_pdf_page_png,
-                    raw_pdf,
-                    loc,
-                    dpi=max(120, min(220, int(dpi))),
+                item = await _local_page(
+                    store, material_id, loc, cache=cache, caller=caller, dpi=dpi, force=force
                 )
-                page_hash = hashlib.sha256(png_bytes).hexdigest()
-                markdown = ""
-                if not force:
-                    hit = await asyncio.to_thread(
-                        cache.get,
-                        content_id=content_id,
-                        page_no=loc,
-                        bbox_key=bkey,
-                        page_hash=page_hash,
-                    )
-                    if hit is not None:
-                        markdown = str(hit["ocr_markdown"] or "").strip()
-                        if markdown:
-                            state["cache_hits"] += 1
-                if not markdown:
-                    markdown = (await asyncio.to_thread(caller, png_bytes) or "").strip()
-                    if markdown:
-                        await asyncio.to_thread(
-                            cache.put,
-                            content_id=content_id,
-                            page_no=loc,
-                            bbox_key=bkey,
-                            page_hash=page_hash,
-                            ocr_markdown=markdown,
-                            model_used="rapidocr-onnx",
-                        )
-                if markdown:
-                    rev = await asyncio.to_thread(
-                        _commit_page_markdown,
-                        store,
-                        material_id,
-                        loc,
-                        markdown,
-                    )
-                    state["revision"] = rev
-                    state["succeeded"] += 1
+                state["revision"] = item["revision"]
+                state["succeeded"] += int(item["applied"])
+                state["cache_hits"] += int(item["cached"])
+                if item.get("reason"):
+                    state.setdefault("unapplied", {})[loc] = item
                 completed_pages.append(loc)
                 state["processed"] += 1
                 state["updated_at"] = time.time()

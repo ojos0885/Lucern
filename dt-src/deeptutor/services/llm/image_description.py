@@ -47,15 +47,21 @@ class _ImageDescriptionClient(LLMClient):
         """
         return True
 
+    async def complete_messages(
+        self, messages: list[dict[str, Any]], **kwargs: Any
+    ) -> str:
+        # Keep the same resolved profile and mandatory image policy on both APIs.
+        return await self.complete("", history=messages, **kwargs)
+
     async def complete(
         self,
         prompt: str,
         system_prompt: str | None = None,
-        history: list[dict[str, str]] | None = None,
+        history: list[dict[str, Any]] | None = None,
         **kwargs: Any,
     ) -> str:
         # The caption batcher passes this flag too; the validated verdict wins.
-        kwargs.pop("allow_image_fallback", None)
+        kwargs.update(allow_image_fallback=False, require_image=True)
         config = self.config
         if "reasoning_effort" in kwargs:
             effort = kwargs.pop("reasoning_effort")
@@ -68,9 +74,6 @@ class _ImageDescriptionClient(LLMClient):
             prompt=prompt,
             system_prompt=system_prompt or "You are a helpful assistant.",
             messages=history or None,
-            # The validated selection decided images are supported; the factory
-            # would otherwise strip them for the model it detects on its own.
-            allow_image_fallback=False,
             **kwargs,
         )
 

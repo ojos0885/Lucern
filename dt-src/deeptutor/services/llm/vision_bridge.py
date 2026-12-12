@@ -232,11 +232,15 @@ async def transcribe_image_with_vision_bridge(
                     temperature=0.1,
                     max_tokens=2000,
                     max_retries=0,
+                    require_image=True,
+                    allow_image_fallback=False,
                 ),
                 timeout=timeout_sec,
             )
         text = str(raw or "").strip()
-        if text:
+        from deeptutor.reading.ocr_evidence import usable_ocr
+
+        if usable_ocr(text, model_name, crop=True):
             return {
                 "ok": True,
                 "vision_required": False,
@@ -313,6 +317,8 @@ async def describe_image_with_vlm(
                     temperature=0.1,
                     max_tokens=2000,
                     max_retries=0,
+                    require_image=True,
+                    allow_image_fallback=False,
                 ),
                 timeout=timeout_sec,
             )

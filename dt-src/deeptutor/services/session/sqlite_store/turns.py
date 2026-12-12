@@ -9,6 +9,7 @@ import time
 from typing import Any
 import uuid
 
+from deeptutor.services.session.admission import finish_admission_write
 from deeptutor.services.session.protocol import (
     SUBMISSION_ASSISTANT_FIELD,
     SUBMISSION_PREVIOUS_TURN_FIELD,
@@ -174,7 +175,7 @@ class SQLiteTurnsMixin:
         submission_id: str | None = None,
         retry_terminal: bool = True,
     ) -> dict[str, Any]:
-        return await self._run(
+        write = self._run(
             self._begin_turn_sync,
             session_id,
             capability,
@@ -184,6 +185,10 @@ class SQLiteTurnsMixin:
             submission_id,
             retry_terminal,
         )
+        # The preparer can fence rollback by its preallocated turn id.
+        if turn_id is not None:
+            return await finish_admission_write(write)
+        return await write
 
     async def create_turn(
         self, session_id: str, capability: str = "", *, submission_id: str | None = None,

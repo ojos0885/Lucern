@@ -332,6 +332,8 @@ def test_formula_onnx_missing_pack_delimiters_and_lifecycle(
     reset_heavy_engine_mutex()
 
     # Point at empty dir -> must return False / pack_not_installed without FileNotFoundError
+    # The simulated engine below needs the runtime-present branch even on lean CI hosts.
+    monkeypatch.setattr(formula_onnx, "is_onnxruntime_available", lambda: True)
     empty_dir = tmp_path / "no_pack"
     monkeypatch.setenv("LUCERN_OCR_FORMULA_DIR", str(empty_dir))
     monkeypatch.setattr(formula_onnx, "_candidate_pack_dirs", lambda: [empty_dir])

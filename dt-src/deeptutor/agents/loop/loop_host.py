@@ -21,7 +21,11 @@ from deeptutor.services.llm.model_tier import (
     load_local_compact_prompts,
     resolve_model_tier,
 )
-from deeptutor.services.llm.types import CONTEXT_LENGTH_EXCEEDED_FINISH
+from deeptutor.services.llm.types import (
+    CONTEXT_LENGTH_EXCEEDED_FINISH,
+    complete_tool_arguments,
+    finish_allows_tools,
+)
 from deeptutor.services.model_selection.reasoning import supported_reasoning_efforts
 
 from . import loop_state as values
@@ -147,6 +151,9 @@ class AgentLoopHost:
         self.messages = messages
         self.state = state
         self.checkpoint_boundary = checkpoint_boundary
+        # Project the original commands, never a model-authored summary of them.
+        self._step_inputs: dict[str, str] = {}
+        self._initial_user: dict[str, Any] | None = None
         self.continued: list[str] = []
         self.result: values.LLMCallResult | None = None
         self.dispatch: DispatchOutcome | None = None
@@ -236,19 +243,25 @@ class AgentLoopHost:
         trace row puts the message in the transcript where it was read.
         """
         drain = self.context.runtime.drain_user_inputs
-        inputs = drain() if drain is not None else []
+        inputs = []
+        for item in drain() if drain is not None else ():
+            command_id = item["command_id"]
+            if command_id not in self._step_inputs:
+                self._step_inputs[command_id] = str(item["content"])
+                inputs.append(item)
         if not inputs:
             return
         self.completed_reading_lookup = False
-        lead = self.pipeline._t(
-            "loop.user_sent_while_working",
-            default=(
-                "[The user sent this while you were working. Take it into account from "
-                "here on: answer it, or adjust what you are doing.]"
-            ),
-        )
-        said = "\n\n".join(str(item["content"]) for item in inputs)
-        self.loop._append_loop_instruction(self.messages, f"{lead}\n{said}")
+        if (
+            self._initial_user is None
+            and len(self.messages) == self.checkpoint_boundary
+            and self.messages
+            and self.messages[-1].get("role") == "user"
+        ):
+            # The first drain can merge into the original question. Restore
+            # that question before folding so the command isn't copied twice.
+            self._initial_user = self.messages[-1].copy()
+        self._append_user_inputs([str(item["content"]) for item in inputs])
         await self.stream.progress(
             "",
             source=self.loop.source,
@@ -261,6 +274,17 @@ class AgentLoopHost:
                 ],
             },
         )
+
+    def _append_user_inputs(self, contents: list[str]) -> None:
+        lead = self.pipeline._t(
+            "loop.user_sent_while_working",
+            default=(
+                "[The user sent this while you were working. Take it into account from "
+                "here on: answer it, or adjust what you are doing.]"
+            ),
+        )
+        said = "\n\n".join(contents)
+        self.loop._append_loop_instruction(self.messages, f"{lead}\n{said}")
 
     async def call_round(self, *, settling: bool, first: bool) -> dict[str, bool]:
         self.override_after_tools = False
@@ -620,7 +644,8 @@ class AgentLoopHost:
         policy = self.pipeline._capability_tool_round_output_policy(
             self.context, self.loop._clean(result.text), tool_names
         )
-        if policy == "discard" or self.loop._answer_review:
+        discard = policy == "discard" or self.loop._answer_review
+        if discard:
             await self.loop._discard_deferred_output(result)
         else:
             await self.loop._release_deferred_output(result)
@@ -638,20 +663,34 @@ class AgentLoopHost:
         self.messages.append(assistant)
         if self.loop._answer_review:
             self.loop._withheld_tool_messages.append(assistant)
-        if finish_was_truncated(result.finish_reason):
-            # Keep one protocol receipt per call, even for syntactically valid
-            # siblings: a truncated batch is not a complete operation.
+        if not (
+            finish_allows_tools(result.finish_reason)
+            and result.tool_arguments_complete
+            and all(complete_tool_arguments(call.get("arguments")) for call in result.tool_calls)
+        ):
+            # Reject the entire batch, including well-formed siblings. Keep
+            # the original IDs so the next request has a closed tool group.
+            reason = (
+                "output limit truncated the batch. Retry the complete call."
+                if finish_was_truncated(result.finish_reason)
+                else "response or tool arguments were not complete."
+            )
             self.dispatch = DispatchOutcome(
                 tool_messages=[
                     {
                         "role": "tool",
                         "tool_call_id": call["id"],
                         "name": call["name"],
-                        "content": "Tool not executed: output limit truncated the batch. Retry the complete call.",
+                        "content": f"Tool not executed: {reason}",
                     }
                     for call in result.tool_calls
                 ]
             )
+            if not finish_was_truncated(result.finish_reason):
+                # A denied or malformed action must not prompt a second attempt.
+                self.outcome = values.LoopOutcome(
+                    final_text="" if discard else result.visible_text, completed=False
+                )
         else:
             tool_t0 = time.perf_counter()
             self.dispatch = await self.pipeline._dispatch_tool_calls(
@@ -695,6 +734,8 @@ class AgentLoopHost:
 
     async def after_tools(self) -> dict[str, bool]:
         assert self.dispatch is not None
+        if self.outcome is not None:
+            return {"override": False, "terminate": True}
         # Stop repeated text lookups on this material. Navigation, annotations,
         # explicit external sources and other requested tool actions remain available.
         calls = self.result.tool_calls if self.result else []
@@ -718,17 +759,25 @@ class AgentLoopHost:
                 else "Material lookup for this source is complete. Do not call read_material, search_material, or material_outline again; answer directly from the retrieved passages."
             )
             self.loop._append_loop_instruction(self.messages, directive)
+        previous_boundary = self.checkpoint_boundary
         self.checkpoint_boundary = self.loop._fold_context_checkpoint(
             messages=self.messages,
             dispatch=self.dispatch,
             checkpoint_boundary=self.checkpoint_boundary,
         )
+        if self.checkpoint_boundary != previous_boundary and self._step_inputs:
+            if self._initial_user is not None:
+                self.messages[previous_boundary - 1] = self._initial_user
+                self._initial_user = None
+            self._append_user_inputs(list(self._step_inputs.values()))
         self.override = self.pipeline._capability_final_text_override(self.context, "")
         self.override_after_tools = True
         return {"override": self.override is not None, "terminate": self.dispatch.terminate}
 
     async def terminate(self) -> None:
         assert self.dispatch is not None
+        if self.outcome is not None:
+            return
         payload = self.dispatch.terminate_payload or {}
         await self.pipeline._emit_terminator_final_response(self.stream, payload)
         self.outcome = values.LoopOutcome(

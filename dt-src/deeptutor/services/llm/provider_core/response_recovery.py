@@ -8,6 +8,7 @@ of a remote operation. Unsupported/uncertain outcomes stop at the turn owner.
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from types import SimpleNamespace
 
@@ -18,6 +19,52 @@ PROGRESS_DEADLINE_S = 300.0
 RECOVERY_ALLOWANCE_S = 30.0
 LOOKUP_TIMEOUT_S = 8.0
 CLOSE_TIMEOUT_S = 2.0
+
+
+logger = logging.getLogger(__name__)
+
+
+def responses_owner(client, fallback_base=None):
+    """Private equality token, never serialized or logged."""
+    from deeptutor.multi_user.paths import get_account_path_service
+    from deeptutor.services.workspace.context import current_workspace_id
+
+    return (
+        str(get_account_path_service().get_user_root()),
+        current_workspace_id(),
+        id(client),
+        str(getattr(client, "base_url", fallback_base)),
+        getattr(client, "api_key", None),
+    )
+
+
+class _SemanticProgress:
+    """Separates event arrival from meaningful output so guarded_responses can bound stalled streams."""
+
+    def __init__(self) -> None:
+        self._last_output = time.monotonic()
+        self._last_event: str | None = None
+        self._reported = False
+
+    def note_output(self) -> None:
+        self._last_output = time.monotonic()
+        self._reported = False
+
+    def note_event(self, event_type: str | None) -> None:
+        self._last_event = event_type
+
+    def report_if_silent(self, window_s: float) -> None:
+        if self._reported:
+            return
+        silent_for = time.monotonic() - self._last_output
+        if silent_for < window_s:
+            return
+        self._reported = True
+        logger.warning(
+            f"LLM stream has produced no content, reasoning or tool output for "
+            f"{silent_for:.0f}s while events keep arriving (last: "
+            f"{self._last_event or 'unknown'})."
+        )
 
 
 async def bounded(awaitable, seconds):
@@ -71,7 +118,11 @@ async def guarded_responses(stream, *, progress, retrieve=None, owner=lambda: No
                 raise LLMOperationPaused(
                     "the original response is failed, cancelled or unavailable"
                 )
-            await asyncio.sleep(min(1.0, max(0, until - time.monotonic())))
+            # A short final sleep can wake early on coarse event-loop clocks.
+            # Never turn the last few milliseconds into a burst of lookups.
+            if until - time.monotonic() <= 1.0:
+                break
+            await asyncio.sleep(1.0)
         raise LLMOperationPaused("the original response is still pending")
 
     while not terminal:

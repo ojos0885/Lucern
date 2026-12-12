@@ -236,8 +236,11 @@ def resolve_adaptive_vision_client() -> tuple[Any | None, str, str]:
                 else None
             )
             if model_accepts_vision(binding, model_name, declared_vision=declared_vision):
-                if primary_client.supports_multimodal_images():
+                if declared_vision is True or primary_client.supports_multimodal_images():
                     logger.info("Adaptive vision using vision-capable primary_llm=%s", model_name)
+                    # Scope mandatory images to this use. Never mutate the shared chat client.
+                    if isinstance(cfg, llm_config_mod.LLMConfig):
+                        primary_client = image_desc_mod._ImageDescriptionClient(cfg, configure_env=False)
                     return primary_client, "primary_llm", model_name
     except Exception as exc:  # noqa: BLE001
         logger.debug("Primary LLM vision check skipped (%s): %s", type(exc).__name__, exc)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncGenerator, Mapping
 import contextlib
+from copy import deepcopy
 from types import SimpleNamespace
 from typing import Any, TypedDict
 
@@ -23,7 +24,7 @@ from .attribution import attribution_for_config, call_attribution_scope
 from .capabilities import supports_response_format, supports_vision
 from .config import LLMConfig, get_llm_config
 from .error_mapping import map_error
-from .multimodal import prepare_multimodal_messages
+from .multimodal import has_image_payload, prepare_multimodal_messages
 from .provider_core.base import LLMProvider
 from .provider_factory import build_isolated_provider, get_runtime_provider
 from .types import StreamOutcome
@@ -384,6 +385,12 @@ async def _complete_with_resolved_config(
     provider = provider or get_runtime_provider(config)
     capability_binding = _capability_binding(config, provider_spec)
     request_messages = _build_messages(prompt, system_prompt, messages)
+    # Consume this policy locally, on each routed attempt. Never send it on the wire.
+    kwargs = dict(kwargs)
+    require_image = kwargs.pop("require_image", False)
+    if require_image:
+        request_messages = deepcopy(request_messages)
+        allow_image_fallback = False
     request_messages = _apply_inline_image_data(
         request_messages,
         binding=capability_binding,
@@ -392,6 +399,8 @@ async def _complete_with_resolved_config(
         image_mime_type=str(image_mime_type or "image/png"),
         image_filename=str(image_filename or "image.png"),
     )
+    if require_image and not has_image_payload(request_messages):
+        raise ValueError("Vision completion requires an image on the current turn.")
     retry_delays = _build_retry_delays(max_retries, retry_delay, exponential_backoff)
     extra_kwargs = _sanitize_call_kwargs(
         binding=capability_binding, model=config.model, kwargs=kwargs
@@ -415,6 +424,8 @@ async def _complete_with_resolved_config(
     except Exception as exc:
         raise map_error(exc, provider=config.provider_name) from exc
 
+    if require_image and response.finish_reason in {"length", "content_filter", "incomplete"}:
+        raise ValueError("Incomplete vision completion.")
     if response.finish_reason == "error":
         raise map_error(
             RuntimeError(response.content or "LLM request failed"), provider=config.provider_name
@@ -483,7 +494,7 @@ async def complete(
             kwargs=kwargs,
         )
 
-    return await run_routed(config, invoke, require_vision=bool(image_data))
+    return await run_routed(config, invoke, require_vision=bool(image_data or kwargs.get("require_image")))
 
 
 async def complete_with_config(

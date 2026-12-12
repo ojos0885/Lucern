@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
+import json
 import logging
 
 from pydantic import BaseModel, Field
@@ -17,6 +18,21 @@ TRUNCATED_FINISH_REASONS = frozenset({"length", "max_tokens", "max_output_tokens
 #: Canonical finish reason for a response cut off because the context window
 #: was full (distinct from the output-cap reasons in ``TRUNCATED_FINISH_REASONS``).
 CONTEXT_LENGTH_EXCEEDED_FINISH = "context_length_exceeded"
+
+
+def finish_allows_tools(reason: str | None) -> bool:
+    """A tool item is only a proposal until the whole response succeeds."""
+    return str(reason or "").strip().lower() in {"stop", "tool_calls"}
+
+
+def complete_tool_arguments(raw: object) -> bool:
+    """Check the original payload, before history normalization or JSON repair."""
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except (ValueError, RecursionError):
+            return False
+    return isinstance(raw, dict)
 
 
 def finish_was_truncated(reason: str | None) -> bool:
@@ -92,5 +108,7 @@ __all__ = [
     "StreamOutcome",
     "TutorResponse",
     "TutorStreamChunk",
+    "complete_tool_arguments",
+    "finish_allows_tools",
     "finish_was_truncated",
 ]

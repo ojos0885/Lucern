@@ -466,6 +466,7 @@ class AnthropicProvider(LLMProvider):
                         id=block.id,
                         name=block.name,
                         arguments=block.input if isinstance(block.input, dict) else {},
+                        arguments_complete=isinstance(block.input, dict),
                     )
                 )
             elif block.type == "thinking":
@@ -488,7 +489,7 @@ class AnthropicProvider(LLMProvider):
             "model_context_window_exceeded": CONTEXT_LENGTH_EXCEEDED_FINISH,
             "refusal": "content_filter",
         }
-        finish_reason = stop_map.get(response.stop_reason or "", response.stop_reason or "stop")
+        finish_reason = stop_map.get(response.stop_reason, response.stop_reason or "interrupted")
 
         usage: dict[str, int] = {}
         if response.usage:
@@ -509,6 +510,7 @@ class AnthropicProvider(LLMProvider):
             reported_model=getattr(response, "model", None),
             tool_calls=tool_calls,
             finish_reason=finish_reason,
+            provider_specific_fields={"raw_finish_reason": response.stop_reason},
             usage=usage,
             # ``thinking_blocks`` keeps the signed blocks this provider needs
             # to replay; ``reasoning_content`` is the plain text every

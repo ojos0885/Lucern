@@ -15,7 +15,7 @@ from deeptutor.services.file_io import atomic_write_json
 
 from . import page_index
 from .models import ReadingError, ReadingUpgradeConflict
-from .page_snapshots import PageRepairCancelled, apply_page_text
+from .page_snapshots import PageRepairCancelled, apply_page_text, page_view
 
 WORKING = {"queued", "extracting", "loading_index", "embedding", "writing_index", "verifying_index"}
 
@@ -54,7 +54,7 @@ def render_page(store, material_id, locator, view=None):
     manifest = store.manifest(material_id)
     if manifest.render_mode != "pdf" or not 1 <= locator <= manifest.unit_count:
         raise ReadingError("A PDF page is required")
-    view = validate_view(view or {})
+    view = validate_view(page_view(store, material_id, locator) if view is None else view)
     with open_pdf(store.raw_path(material_id)) as document:
         page = document[locator - 1]
         crop = unrotated_norm_to_visual_rect(PdfRect(*view["crop"]), page.rotation)
@@ -115,7 +115,7 @@ class PageRepairService:
             return {
                 k: v
                 for k, v in row.items()
-                if k not in {"pid", "process_started_at", "fingerprint"}
+                if k not in {"pid", "process_started_at", "fingerprint", "inherit_view"}
             }
 
     def list(self, material, locator=None):
@@ -143,7 +143,7 @@ class PageRepairService:
         view=None,
         source_revision=None,
     ):
-        view = validate_view(view or {})
+        inherit_view = view is None
         if engine not in {"native", "configured", "manual", "restore"}:
             raise ReadingError("Unsupported extraction option")
         if text is not None and (not isinstance(text, str) or len(text) > 64000):
@@ -171,7 +171,10 @@ class PageRepairService:
                 "locator": locator,
                 "base_revision": base_revision,
                 "engine": engine,
-                "view": view,
+                "view": validate_view(
+                    page_view(self.store, material, locator) if inherit_view else view
+                ),
+                "inherit_view": inherit_view,
                 "text": text,
                 "source_revision": source_revision,
             }
@@ -332,7 +335,7 @@ class PageRepairService:
                     text=task["text"],
                     expected_revision=task["base_revision"],
                     repair_id=identity,
-                    view=task["view"],
+                    view=None if self._read(material, identity).get("inherit_view") else task["view"],
                 )
             self._update(material, identity, state="applied", applied_revision=result["revision"])
         return self.get(material, identity)

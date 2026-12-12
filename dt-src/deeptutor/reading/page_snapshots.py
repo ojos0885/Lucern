@@ -6,7 +6,7 @@ never renames its directory or raw PDF, so concurrent source reads stay valid.
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 import hashlib
 import json
 import os
@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING
 from deeptutor.services.file_io import atomic_write_json
 
 from .models import Annotation, ReadingError, ReadingUpgradeConflict
+from .ocr_evidence import needs_page_ocr
 
 if TYPE_CHECKING:
     from .store import ReadingStore
@@ -79,11 +80,72 @@ def project_annotations(store, material_id, manifest, rows):
     return result
 
 
+@dataclass(frozen=True)
+class OcrPageBase:
+    source_hash: str
+    locator: int
+    revision: int
+    page_text_hash: str
+    edit_id: str
+    candidate: bool
+
+
+def page_edit_id(store: ReadingStore, material_id: str, manifest, locator: int) -> str:
+    """Pre-existing snapshots recorded a view key even for edits without a view."""
+    if not manifest.page_repair_id:
+        return ""
+    snapshot = _snapshot_dir(store, material_id, manifest)
+    edit_id = _json(snapshot / "page-edit-ids.json", {}).get(str(locator), "")
+    if not edit_id and str(locator) in _json(snapshot / "page-views.json", {}):
+        return "legacy"
+    return edit_id
+
+
+def capture_ocr_base(store: ReadingStore, material_id: str, locator: int) -> OcrPageBase:
+    """Pin the page before rendering or consulting a cache, including an empty edit."""
+    with store._locked(material_id):
+        manifest = store.manifest(material_id)
+        if manifest.render_mode != "pdf" or not 1 <= locator <= manifest.unit_count:
+            raise ReadingError("Visual OCR requires a valid PDF page locator.")
+        text = store.revision_unit_text(material_id, manifest.revision, locator)
+        edit_id = page_edit_id(store, material_id, manifest, locator)
+        return OcrPageBase(
+            manifest.source_hash, locator, manifest.revision,
+            hashlib.sha256(text.encode()).hexdigest(), edit_id,
+            not edit_id and needs_page_ocr(text, flagged=locator in manifest.needs_vision_ocr_pages),
+        )
+
+
 def page_view(store, material_id: str, locator: int) -> dict:
     manifest = store.manifest(material_id)
     return _json(_snapshot_dir(store, material_id, manifest) / "page-views.json", {}).get(
         str(locator), {}
     )
+
+
+def page_identity(store, material_id: str, revision: int, locator: int) -> dict[str, str]:
+    """Read a published page under the material lock, never an orphan candidate."""
+    current = store.manifest(material_id)
+    if revision == current.revision:
+        directory = _snapshot_dir(store, material_id, current)
+        manifest = current.to_dict()
+    elif 0 < revision < current.revision:
+        directory = store._dir(material_id) / "revisions" / f"{revision:06d}"
+        manifest = _json(directory / "manifest.json", {})
+    else:
+        raise ReadingUpgradeConflict("Unknown page revision")
+    if manifest.get("revision") != revision:
+        raise ReadingUpgradeConflict("The page archive is unavailable")
+    views = _json(directory / "page-views.json", {})
+    view = json.dumps(views.get(str(locator), {}), sort_keys=True)
+    edit = _json(directory / "page-edit-ids.json", {}).get(str(locator))
+    text = store.revision_unit_text(material_id, revision, locator)
+    return {
+        "source": manifest.get("source_hash") or manifest["material_id"],
+        "edit": edit or ("legacy" if str(locator) in views else ""),
+        "text": hashlib.sha256(text.encode()).hexdigest(),
+        "view": hashlib.sha256(view.encode()).hexdigest(),
+    }
 
 
 def _annotation_inputs(store, material_id):
@@ -214,9 +276,13 @@ def apply_page_text(
             previous_views = _json(
                 _snapshot_dir(store, material_id, current) / "page-views.json", {}
             )
+            saved_view = previous_views.get(str(locator), {}) if view is None else view
             atomic_write_json(
-                stage / "page-views.json", {**previous_views, str(locator): view or {}}
+                stage / "page-views.json", {**previous_views, str(locator): saved_view}
             )
+            # A same-text review must also invalidate an in-flight OCR candidate.
+            previous_ids = _json(_snapshot_dir(store, material_id, current) / "page-edit-ids.json", {})
+            atomic_write_json(stage / "page-edit-ids.json", {**previous_ids, str(locator): repair_id})
             # Snapshot metadata addresses its own flat units, never another revision.
             atomic_write_json(
                 stage / "manifest.json", replace(next_manifest, text_revision=0).to_dict()
@@ -261,6 +327,7 @@ def apply_page_text(
                         [row.to_dict() for row in visible],
                     )
                 atomic_write_json(archive_stage / "page-views.json", previous_views)
+                atomic_write_json(archive_stage / "page-edit-ids.json", previous_ids)
                 atomic_write_json(
                     archive_stage / "manifest.json", replace(current, text_revision=0).to_dict()
                 )
@@ -278,9 +345,10 @@ def apply_page_text(
             if final.exists():
                 # Failed publication left a complete immutable candidate. Reuse
                 # only after comparing its text and snapshot identity.
-                if _json(final / "manifest.json") != _json(stage / "manifest.json") or (
-                    (final / "units" / f"{locator:04d}.txt").read_text("utf8") != text
-                ):
+                if any(
+                    _json(final / name) != _json(stage / name)
+                    for name in ("manifest.json", "page-views.json", "page-edit-ids.json")
+                ) or (final / "units" / f"{locator:04d}.txt").read_text("utf8") != text:
                     raise ReadingUpgradeConflict(
                         "Candidate identity was reused with different content"
                     )
@@ -289,6 +357,9 @@ def apply_page_text(
                 os.replace(stage, final)
             if cancelled():
                 raise PageRepairCancelled("Page repair cancelled")
+            latest = store.manifest(material_id)
+            if latest.revision != current.revision or latest.source_hash != current.source_hash:
+                raise ReadingUpgradeConflict("The page changed while preparing its revision.")
             atomic_write_json(directory / "manifest.json", next_manifest.to_dict())
             _publish_document_page(store, material_id, locator, text)
             return {

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Awaitable, Callable
 import re
 from typing import Any
@@ -21,6 +20,12 @@ from deeptutor.services.llm.provider_core.openai_responses import (
     convert_tool_choice,
     convert_tools,
     parse_response_output,
+)
+from deeptutor.services.llm.provider_core.openai_stream import managed_openai_stream
+from deeptutor.services.llm.provider_core.response_recovery import (
+    _SemanticProgress,
+    guarded_responses,
+    responses_owner,
 )
 
 _ENDPOINT_SUFFIXES = (
@@ -215,40 +220,78 @@ class AzureOpenAIProvider(LLMProvider):
         body.update(adapt_chat_kwargs_to_responses(extra_kwargs))
         body["stream"] = True
         apply_gpt6_request_policy(body, model or self.default_model, responses=True)
-        idle_timeout_s = 90
+        # The SDK exposes retrieve even on stateless endpoints. Never turn on
+        # storage just to enable recovery, or create a replacement operation.
+        from deeptutor.services.llm.exceptions import LLMOperationPaused
+        from deeptutor.services.llm.request_compat import is_transient_transport_error
 
+        owner = responses_owner(self._client)
+        responses = self._client.responses
+        retrieve = getattr(responses, "retrieve", None) if body.get("store") is True else None
         try:
-            stream = await self._client.responses.create(**body)
-
-            async def _timed_stream():
-                stream_iter = stream.__aiter__()
-                while True:
-                    try:
-                        yield await asyncio.wait_for(
-                            stream_iter.__anext__(), timeout=idle_timeout_s
-                        )
-                    except StopAsyncIteration:
-                        break
-
-            content, tool_calls, finish_reason, usage, reasoning_content = await consume_sdk_stream(
-                _timed_stream(),
-                on_content_delta,
-                on_reasoning_delta=on_reasoning_delta,
-            )
-            return LLMResponse(
-                content=content or None,
-                tool_calls=tool_calls,
-                finish_reason=finish_reason,
-                usage=usage,
-                reasoning_content=reasoning_content,
-            )
-        except asyncio.TimeoutError:
-            return LLMResponse(
-                content=f"Error calling Azure OpenAI: stream stalled for more than {idle_timeout_s} seconds",
-                finish_reason="error",
-            )
+            stream = await responses.create(**body)
         except Exception as exc:
+            if is_transient_transport_error(exc):
+                raise LLMOperationPaused("the create outcome is unknown") from None
             return self._handle_error(exc)
+
+        seen_text: list[str] = []
+        seen_reasoning: list[str] = []
+        terminal_fields: dict[str, Any] = {}
+        progress = _SemanticProgress()
+
+        async def emit_text(delta: str) -> None:
+            seen_text.append(delta)
+            progress.note_output()
+            if on_content_delta:
+                await on_content_delta(delta)
+
+        async def emit_reasoning(delta: str) -> None:
+            seen_reasoning.append(delta)
+            progress.note_output()
+            if on_reasoning_delta:
+                await on_reasoning_delta(delta)
+
+        async def note_arguments(_call_id: str, _name: str, arguments: str) -> None:
+            if arguments:
+                progress.note_output()
+
+        async with managed_openai_stream(stream):
+            try:
+                if responses_owner(self._client) != owner:
+                    raise LLMOperationPaused("operation owner changed")
+                content, tools_out, finish, usage, reasoning = await consume_sdk_stream(
+                    guarded_responses(
+                        stream,
+                        progress=progress,
+                        retrieve=retrieve,
+                        owner=lambda: responses_owner(self._client),
+                    ),
+                    emit_text,
+                    on_reasoning_delta=emit_reasoning,
+                    on_tool_args_delta=note_arguments,
+                    terminal_fields=terminal_fields,
+                )
+            except Exception as exc:
+                # Preserve only observed deltas. In particular an item.done
+                # preceding a broken response is never an executable call.
+                return LLMResponse(
+                    content="".join(seen_text) or None,
+                    reasoning_content="".join(seen_reasoning) or None,
+                    finish_reason="interrupted",
+                    provider_specific_fields={
+                        "stream_opened": True,
+                        "interruption": type(exc).__name__,
+                    },
+                )
+        return LLMResponse(
+            content=content or None,
+            tool_calls=tools_out,
+            finish_reason=finish,
+            usage=usage,
+            reasoning_content=reasoning,
+            provider_specific_fields=terminal_fields,
+        )
 
     def get_default_model(self) -> str:
         return self.default_model

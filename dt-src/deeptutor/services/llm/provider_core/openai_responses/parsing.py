@@ -12,6 +12,7 @@ import json_repair
 from loguru import logger
 
 from deeptutor.services.llm.provider_core.base import LLMResponse, ToolCallRequest
+from deeptutor.services.llm.types import complete_tool_arguments
 from deeptutor.services.llm.usage_frame import usage_breakdown
 
 FINISH_REASON_MAP = {
@@ -94,19 +95,53 @@ def map_finish_reason(
     uses it for content filtering.  The nested reason is therefore part of the
     mapping instead of treating every incomplete response as ``length``.
     """
-    normalized_status = str(status or "completed").strip().lower()
+    normalized_status = str(status or "interrupted").strip().lower()
     normalized_reason = str(incomplete_reason or "").strip().lower()
     if normalized_status == "incomplete":
-        if normalized_reason == "content_filter":
-            return "content_filter"
-        return "length"
-    return FINISH_REASON_MAP.get(normalized_status, "stop")
+        if normalized_reason in {"", "max_output_tokens", "max_tokens", "length"}:
+            return "length"
+        # Even a contradictory detail such as "stop" cannot complete an
+        # explicitly incomplete response.
+        if normalized_reason in {"stop", "tool_calls"}:
+            return "incomplete"
+        return normalized_reason
+    return FINISH_REASON_MAP.get(normalized_status, normalized_status)
+
+
+def _terminal_reason(
+    response: Any,
+    status: str | None,
+    *,
+    refused: bool = False,
+    fields: dict[str, Any] | None = None,
+) -> str:
+    """Preserve wire details separately from the chat finish vocabulary."""
+    detail = _incomplete_reason(response)
+    reason = map_finish_reason(status, detail)
+    if reason in {"stop", "tool_calls"}:
+        if detail and detail.strip().lower() in {"content_filter", "refusal"}:
+            reason = detail.strip().lower()
+        elif refused or any(
+            _is_refusal(item) for item in _response_field(response, "output") or []
+        ):
+            reason = "refusal"
+    if fields is not None:
+        fields["raw_finish_reason"] = detail or status
+        fields["response_status"] = status
+    return reason
 
 
 def _response_field(response: Any, key: str) -> Any:
     if isinstance(response, dict):
         return response.get(key)
     return getattr(response, key, None)
+
+
+def _is_refusal(item: Any) -> bool:
+    return _response_field(item, "type") == "refusal" or any(
+        _response_field(block, "type") == "refusal"
+        for block in _response_field(item, "content") or []
+    )
 
 
 def _incomplete_reason(response: Any) -> str | None:
@@ -186,6 +221,21 @@ class _ToolCallBuffers:
         if buffer := self.get(call_id=call_id, item_id=item_id):
             buffer.arguments += value
 
+    def close_batch(self, calls: list[ToolCallRequest]) -> None:
+        """An unfinished sibling vetoes the batch and still needs a receipt."""
+        finished = {call.id.partition("|")[0] for call in calls}
+        for buf in self._by_identity.values():
+            if buf.call_id not in finished:
+                finished.add(buf.call_id)
+                calls.append(
+                    ToolCallRequest(
+                        id=f"{buf.call_id}|{buf.item_id}",
+                        name=buf.name,
+                        arguments={},
+                        arguments_complete=False,
+                    )
+                )
+
     def replace(
         self,
         value: str,
@@ -227,10 +277,8 @@ def _parse_tool_arguments(arguments: Any, tool_name: str) -> dict[str, Any]:
     as ``路径名"1"``), which strict parsing rejects and repair recovers
     losslessly — expected, and logged at debug.
 
-    Truncated arguments are a different story and stay at warning: repair
-    still returns an object, so the call proceeds with content the model
-    never finished writing. Only arguments repair cannot make an object of
-    reach the tool as ``{"raw": ...}``.
+    Truncated arguments are retained for diagnostics and history. The caller
+    separately checks completeness before allowing any action in this batch.
     """
     try:
         return _as_arguments_dict(
@@ -298,10 +346,18 @@ def _build_tool_call(
     name: str,
     arguments: Any,
 ) -> ToolCallRequest:
+    parsed = _parse_tool_arguments(arguments, name)
+    complete = complete_tool_arguments(arguments)
+    if not complete and isinstance(arguments, str):
+        # Keep the established lossless repair for literal, unescaped quotes
+        # in prose. Never promote an invented closing delimiter or field.
+        repaired = json.dumps(parsed, ensure_ascii=False).replace('\\"', '"')
+        complete = repaired == arguments.strip()
     return ToolCallRequest(
         id=f"{call_id}|{item_id}",
         name=name,
-        arguments=_parse_tool_arguments(arguments, name),
+        arguments=parsed,
+        arguments_complete=bool(call_id and name and complete),
     )
 
 
@@ -365,8 +421,9 @@ async def consume_sse(
     content = ""
     tool_calls: list[ToolCallRequest] = []
     tool_call_buffers = _ToolCallBuffers()
-    finish_reason = "stop"
+    finish_reason = "interrupted"
     seen_web_search_items: set[str] = set()
+    refused = False
 
     async for event in iter_sse(response):
         event_type = event.get("type")
@@ -412,6 +469,7 @@ async def consume_sse(
             )
         elif event_type == "response.output_item.done":
             item = event.get("item") or {}
+            refused = refused or _is_refusal(item)
             if item.get("type") in _WEB_SEARCH_ITEM_TYPES:
                 item_id = str(item.get("id") or "")
                 if item_id and item_id not in seen_web_search_items:
@@ -433,20 +491,24 @@ async def consume_sse(
                         item_id=(buf.item_id if buf else raw_item_id)
                         or _ToolCallBuffers.PLACEHOLDER_ITEM_ID,
                         name=(buf.name if buf else "") or item.get("name") or "",
-                        arguments=(buf.arguments if buf else "") or item.get("arguments") or "{}",
+                        arguments=(buf.arguments if buf else "") or item.get("arguments"),
                     )
                 )
+        elif event_type in {"response.refusal.delta", "response.refusal.done"}:
+            refused = True
         elif event_type in {"response.completed", "response.incomplete"}:
             # The documented shape nests the terminal payload under
             # ``response``; a few gateways flatten it onto the event itself.
             response = event.get("response") or event
-            status = _response_field(response, "status") or (
-                "incomplete" if event_type == "response.incomplete" else "completed"
+            status = "incomplete" if event_type == "response.incomplete" else (
+                _response_field(response, "status") or "completed"
             )
-            finish_reason = map_finish_reason(status, _incomplete_reason(response))
+            tool_call_buffers.close_batch(tool_calls)
+            finish_reason = _terminal_reason(response, status, refused=refused)
             usage = _response_usage(response)
             if usage and on_provider_event:
                 on_provider_event("usage", usage)
+            break
         elif event_type in {"error", "response.failed"}:
             raise RuntimeError(f"Response failed: {_response_error_detail(event)[:500]}")
 
@@ -506,7 +568,7 @@ def parse_response_output(response: Any) -> LLMResponse:
             native_output_items.append(dict(item))
             call_id = item.get("call_id") or ""
             item_id = item.get("id") or _ToolCallBuffers.PLACEHOLDER_ITEM_ID
-            args_raw = item.get("arguments") or "{}"
+            args_raw = item.get("arguments")
             tool_calls.append(
                 _build_tool_call(
                     call_id=call_id,
@@ -519,10 +581,6 @@ def parse_response_output(response: Any) -> LLMResponse:
     # The Responses API names its counters input_/output_tokens.
     usage = _response_usage(response)
 
-    finish_reason = map_finish_reason(
-        response.get("status"),
-        _incomplete_reason(response),
-    )
     if not any(item.get("type") == "reasoning" for item in native_output_items):
         # Preserve the established metadata contract for ordinary native web
         # search responses. Message/function-call items only need verbatim
@@ -536,6 +594,11 @@ def parse_response_output(response: Any) -> LLMResponse:
             "native_output_items": native_output_items,
             "citations": native_citations,
         }
+    finish_reason = _terminal_reason(
+        response,
+        response.get("status"),
+        fields=provider_specific_fields if tool_calls else None,
+    )
     return LLMResponse(
         content="".join(content_parts) or None,
         reported_model=response.get("model"),
@@ -553,15 +616,18 @@ async def consume_sdk_stream(
     on_reasoning_delta: Callable[[str], Awaitable[None]] | None = None,
     on_provider_event: Callable[[str, dict[str, Any]], None] | None = None,
     on_tool_args_delta: ToolArgsDeltaHook | None = None,
+    *,
+    terminal_fields: dict[str, Any] | None = None,
 ) -> tuple[str, list[ToolCallRequest], str, dict[str, int], str | None]:
     """Consume an SDK async stream from client.responses.create(stream=True)."""
     content = ""
     tool_calls: list[ToolCallRequest] = []
     tool_call_buffers = _ToolCallBuffers()
-    finish_reason = "stop"
+    finish_reason = "interrupted"
     usage: dict[str, int] = {}
     reasoning_content: str | None = None
     seen_web_search_items: set[str] = set()
+    refused = False
 
     async for event in stream:
         event_type = getattr(event, "type", None)
@@ -607,6 +673,7 @@ async def consume_sdk_stream(
             )
         elif event_type == "response.output_item.done":
             item = getattr(event, "item", None)
+            refused = refused or _is_refusal(item)
             item_dict = _dump_model(item) if item is not None else None
             if (
                 isinstance(item_dict, dict)
@@ -632,8 +699,7 @@ async def consume_sdk_stream(
                         or _ToolCallBuffers.PLACEHOLDER_ITEM_ID,
                         name=(buf.name if buf else "") or getattr(item, "name", None) or "",
                         arguments=(buf.arguments if buf else "")
-                        or getattr(item, "arguments", None)
-                        or "{}",
+                        or getattr(item, "arguments", None),
                     )
                 )
         elif event_type in {
@@ -644,11 +710,14 @@ async def consume_sdk_stream(
             reasoning_content = (reasoning_content or "") + delta_text
             if on_reasoning_delta and delta_text:
                 await on_reasoning_delta(delta_text)
+        elif event_type in {"response.refusal.delta", "response.refusal.done"}:
+            refused = True
         elif event_type in {"response.completed", "response.incomplete"}:
             if getattr(event, "recovered", False):
                 from deeptutor.services.llm.exceptions import LLMOperationPaused
 
                 recovered = parse_response_output(getattr(event, "response"))
+                refused = refused or recovered.finish_reason == "refusal"
                 final_content = recovered.content or ""
                 final_reasoning = recovered.reasoning_content or ""
                 final_calls = {call.id: call for call in recovered.tool_calls}
@@ -668,6 +737,8 @@ async def consume_sdk_stream(
                     item = raw_calls.get(buf.call_id)
                     if (
                         item is None
+                        or (buf.item_id != _ToolCallBuffers.PLACEHOLDER_ITEM_ID
+                            and _response_field(item, "id") != buf.item_id)
                         or _response_field(item, "name") != buf.name
                         or not str(_response_field(item, "arguments") or "").startswith(
                             buf.arguments
@@ -696,9 +767,14 @@ async def consume_sdk_stream(
             response = getattr(event, "response", None) or event
             status = _response_field(response, "status")
             usage_obj = _response_field(response, "usage")
-            if status is None and event_type == "response.incomplete":
+            if event_type == "response.incomplete":
                 status = "incomplete"
-            finish_reason = map_finish_reason(status, _incomplete_reason(response))
+            elif status is None:
+                status = "completed"
+            tool_call_buffers.close_batch(tool_calls)
+            finish_reason = _terminal_reason(
+                response, status, refused=refused, fields=terminal_fields if tool_calls else None
+            )
             usage = (
                 usage_breakdown(
                     usage_obj,
@@ -709,6 +785,7 @@ async def consume_sdk_stream(
             )
             if usage and on_provider_event:
                 on_provider_event("usage", usage)
+            break
         elif event_type in {"error", "response.failed"}:
             raise RuntimeError(f"Response failed: {_response_error_detail(event)[:500]}")
 

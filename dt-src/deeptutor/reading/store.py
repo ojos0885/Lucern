@@ -1281,6 +1281,8 @@ class ReadingStore:
                 changes["toc_source"] = str(toc_source or "none").strip() or "none"
             if printed_page_offset is not None:
                 changes["printed_page_offset"] = int(printed_page_offset)
+            elif toc_source == "vision_smart_toc":
+                changes["printed_page_offset"] = None
             if kb_id is not None:
                 cleaned_kb = str(kb_id).strip()
                 changes["kb_id"] = cleaned_kb or None
@@ -1377,6 +1379,13 @@ class ReadingStore:
             if manifest.render_mode == "epub":
                 entries = self._upgrade_epub_outline(material_id, entries)
             if manifest.render_mode == "pdf":
+                if manifest.toc_source == "vision_smart_toc":
+                    return [
+                        entry for entry in entries
+                        if entry.verified_locator(
+                            manifest.unit_count, manifest.toc_source, manifest.printed_page_offset
+                        )
+                    ]
                 # Migrate legacy PDF imports in place at read time: older
                 # versions persisted one synthesised row per page. Returning
                 # no outline here immediately removes those false contents

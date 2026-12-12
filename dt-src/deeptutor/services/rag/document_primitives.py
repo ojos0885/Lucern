@@ -186,7 +186,40 @@ def doc_outline(hub, scope, doc_id=None, chapter_query=None, *, limit=100):
                 max(1, min(int(limit), 160)),
             ),
         )
-        return [dict(r) for r in rows]
+        nodes = [dict(r) for r in rows]
+        if not nodes:
+            return []
+        # Old IR revisions may still contain first/last-page guesses. Validate
+        # visual nodes against their printed labels before they can drive a read.
+        visual = {}
+        counts = {}
+        for row in con.execute(
+            """SELECT m.doc_id, m.metadata_json,
+                      (SELECT e.page_count FROM ir_extent e WHERE e.doc_id=m.doc_id
+                       AND e.rev<=d.active_rev ORDER BY e.rev DESC LIMIT 1) AS page_count
+               FROM ir_source_meta m JOIN documents d ON d.doc_id=m.doc_id
+               WHERE m.doc_id IN (SELECT value FROM json_each(?))
+               AND json_extract(m.metadata_json, '$.toc_source') = 'vision_smart_toc'""",
+            (json.dumps(sorted({node["doc_id"] for node in nodes})),),
+        ):
+            meta = json.loads(row["metadata_json"])
+            offset = meta.get("printed_page_offset")
+            counts[row["doc_id"]] = row["page_count"] or 0
+            visual[row["doc_id"]] = {
+                (item.get("locator"), item.get("title")) for item in meta.get("outline") or ()
+                if isinstance(item, dict) and type(offset) is int and not item.get("synthesised")
+                and type(item.get("locator")) is int
+                and type(item.get("printed_page")) is int and item["printed_page"] > 0
+                and item["printed_page"] + offset == item.get("locator")
+            }
+        return [
+            node for node in nodes
+            if node["doc_id"] not in visual
+            or (
+                1 <= node["start_page"] <= node["end_page"] <= counts[node["doc_id"]]
+                and (node["start_page"], node["title"]) in visual[node["doc_id"]]
+            )
+        ]
 
 
 def read_source(

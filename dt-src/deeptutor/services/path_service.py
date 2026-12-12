@@ -590,7 +590,10 @@ def get_account_parse_cache_root() -> Path:
 def get_parse_cache_roots() -> tuple[Path, ...]:
     """Return deduplicated parse_cache roots: active workspace first, then account global."""
     roots: list[Path] = []
-    for candidate in (get_path_service().get_parse_cache_root(), get_account_parse_cache_root()):
+    # A desktop book can use the same root for all three roles. Resolve each
+    # distinct path once per lookup, without caching across workspace changes.
+    candidates = (get_path_service().get_parse_cache_root(), get_account_parse_cache_root())
+    for candidate in dict.fromkeys(candidates):
         resolved = candidate.resolve()
         if resolved not in roots:
             roots.append(resolved)
@@ -600,8 +603,8 @@ def get_parse_cache_roots() -> tuple[Path, ...]:
         if not bool(getattr(auth_service, "AUTH_ENABLED", False)):
             from deeptutor.multi_user.paths import get_admin_path_service
 
-            admin_root = get_admin_path_service().get_parse_cache_root().resolve()
-            if admin_root not in roots:
+            admin = get_admin_path_service().get_parse_cache_root()
+            if admin not in candidates and (admin_root := admin.resolve()) not in roots:
                 roots.append(admin_root)
     except Exception:
         pass

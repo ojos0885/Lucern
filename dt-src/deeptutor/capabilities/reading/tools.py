@@ -47,6 +47,7 @@ from deeptutor.capabilities.reading.figure_view import ViewFigureTool
 from deeptutor.capabilities.reading.media_notes import render_media_note as _media_note
 from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolParameter, ToolResult
 
+
 # Mounted together whenever a reading material is open on the turn. Kept here so
 # the mount policy and the registration list cannot drift apart.
 def _selected_scope_refusal(kwargs: dict[str, Any]) -> ToolResult | None:
@@ -294,12 +295,12 @@ class SearchMaterialTool(_ReadingToolBase):
             is_scanned_pdf = (
                 manifest.render_mode == "pdf"
                 and (
-                    bool(manifest.scan_empty_pages)
+                    bool(manifest.scan_empty_pages or manifest.garbled_text_pages)
                     or manifest.extractor.endswith("scan_pending")
                 )
             )
             if is_scanned_pdf:
-                probe_loc = manifest.scan_empty_pages[0] if manifest.scan_empty_pages else 1
+                probe_loc = (manifest.scan_empty_pages or manifest.garbled_text_pages or (1,))[0]
                 bridge = await bridge_scanned_reading_pages(
                     store,
                     material_id,
@@ -451,31 +452,24 @@ class ReadMaterialTool(_ReadingToolBase):
 
             manifest = store.manifest(material_id)
             check_revision(manifest, expected)
-            rendered = render_units(store, material_id, spec)
+            rendered = render_units(store, material_id, spec, identify_scans=True)
             stamps = unit_timestamps(store, manifest)
             check_revision(store.manifest(material_id), manifest.revision)
-            empty_locs: list[int] = []
-            if manifest.render_mode == "pdf":
-                scan_set = set(manifest.scan_empty_pages or ())
-                for loc in rendered.locators:
-                    unit_txt = store.revision_unit_text(material_id, manifest.revision, loc)
-                    if not str(unit_txt or "").strip() or (loc in scan_set and not str(unit_txt or "").strip()):
-                        empty_locs.append(loc)
-            return manifest, rendered, stamps, empty_locs
+            return manifest, rendered, stamps, list(rendered.ocr_candidates)
 
         manifest, rendered, stamps, empty_locs = await asyncio.to_thread(read_snapshot)
         page_failures = {}
         bridge_engine = ""
-        if rendered.is_empty or empty_locs:
+        if empty_locs:
             bridge = await bridge_scanned_reading_pages(
                 store,
                 material_id,
-                empty_locs or list(rendered.locators),
+                empty_locs,
                 language=language,
                 binding_state=stop_state,
             )
             page_failures = bridge.page_failures
-            if bridge.recovered_pages:
+            if bridge.recovered_pages or bridge.candidates:
                 bridge_engine = bridge.engine
                 manifest, rendered, stamps, empty_locs = await asyncio.to_thread(read_snapshot)
             elif rendered.is_empty or len(empty_locs) == len(rendered.locators):
@@ -554,6 +548,13 @@ class ReadMaterialTool(_ReadingToolBase):
             source=manifest.filename,
             page=str(spec),
         )
+        if page_failures:
+            failed = ", ".join(str(loc) for loc in sorted(page_failures))
+            isolated_body += (
+                f"\n\n以下页的识别结果未写入，请核对原页：{failed}。"
+                if language.lower().startswith("zh")
+                else f"\n\nOCR was not applied to pages {failed}. Verify against the original."
+            )
         return ToolResult(
             content=isolated_body + timing + media_note + followup,
             sources=[
@@ -565,6 +566,7 @@ class ReadMaterialTool(_ReadingToolBase):
                     "page": locator,
                 }
                 for locator in rendered.locators
+                if locator not in empty_locs
             ],
             metadata={
                 "material_id": material_id,

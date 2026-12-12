@@ -26,6 +26,8 @@ import subprocess
 import time
 from typing import Any
 
+from .ocr_evidence import usable_ocr
+
 logger = logging.getLogger(__name__)
 
 _CJK_RE = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]")
@@ -41,6 +43,7 @@ class ScannedBridgeResult:
     message: str = ""
     page_failures: dict[int, str] = field(default_factory=dict)
     stop_loss_short_circuit: bool = False
+    candidates: dict[int, str] = field(default_factory=dict)
 
 
 def _is_usable_ocr_text(text: str) -> bool:
@@ -186,6 +189,7 @@ def _encode_vlm_image_data_url(png_bytes: bytes, *, quality: int = 82) -> str:
         return ""
     try:
         import io
+
         from PIL import Image
 
         with Image.open(io.BytesIO(png_bytes)) as img:
@@ -243,6 +247,7 @@ async def _try_adaptive_vlm_page(
     )
     model_name = str(getattr(getattr(client, "config", None), "model", "") or source_tag)
     ocr_extra_kwargs = _ocr_no_thinking_kwargs(client)
+    ocr_extra_kwargs.update(require_image=True, allow_image_fallback=False)
 
     sem_cm: Any = nullcontext()
     try:
@@ -290,7 +295,7 @@ async def _try_adaptive_vlm_page(
                     timeout=timeout_sec,
                 )
             text = str(raw or "").strip()
-            if text:
+            if usable_ocr(text, model_name):
                 return text, model_name
             return "", "blank"
         except (TimeoutError, asyncio.TimeoutError) as exc:
@@ -427,7 +432,10 @@ async def _probe_missing_page(
     except Exception:
         text, result = "", "temporary_failure"
     if text:
-        return text, result
+        if usable_ocr(text, result):
+            return text, result
+        failures[locator] = "invalid_ocr"
+        return "", ""
     reason = result or "temporary_failure"
     failures[locator] = reason
     if reason == "engine_unavailable":
@@ -480,30 +488,30 @@ async def bridge_scanned_reading_pages(
     if raw_pdf is None or not raw_pdf.is_file() or raw_pdf.suffix.lower() != ".pdf":
         return ScannedBridgeResult()
 
-    targets = list(dict.fromkeys(int(loc) for loc in locators if int(loc) >= 1))[:max(0, max_pages)]
-    if not targets:
-        return ScannedBridgeResult()
+    from .page_snapshots import capture_ocr_base
+    from .vision_ocr import _cache_for_store, _commit_page_markdown
+
+    targets = dict.fromkeys(int(loc) for loc in locators if 1 <= int(loc) <= manifest.unit_count)
+    candidates: dict[int, str] = {}
 
     recovered: dict[int, str] = {}
     engine_used = "none"
 
     try:
-        from deeptutor.reading.vision_ocr import _cache_for_store, _commit_page_markdown
-    except ImportError:
-        _cache_for_store = None  # type: ignore[assignment]
-        _commit_page_markdown = None  # type: ignore[assignment]
-
-    cache = None
-    if _cache_for_store is not None:
-        try:
-            cache = await asyncio.to_thread(_cache_for_store, store)
-        except Exception:
-            cache = None
-
-    source_hash = str(getattr(manifest, "source_hash", "") or material_id)
+        cache = await asyncio.to_thread(_cache_for_store, store)
+    except Exception:
+        cache = None
     deadline = time.monotonic() + max(0.0, float(max_total_seconds))
-
+    remaining = max(0, max_pages)
     for loc in targets:
+        base = await asyncio.to_thread(capture_ocr_base, store, material_id, loc)
+        if not base.candidate:
+            continue
+        if not remaining:
+            failures[loc] = "budget_exhausted"
+            continue
+        remaining -= 1
+        source_hash = base.source_hash or material_id
         # Check SQLite VisionOcrCache before running OCR/VLM
         cached_md = ""
         if cache is not None:
@@ -515,38 +523,35 @@ async def bridge_scanned_reading_pages(
                     bbox_key="full",
                     page_hash=source_hash,
                 )
-                if hit and hit.get("ocr_markdown"):
+                if hit and usable_ocr(hit["ocr_markdown"], hit["model_used"]):
                     cached_md = str(hit["ocr_markdown"]).strip()
-                    engine_used = str(hit.get("model_used") or "vision_ocr_cache")
+                    eng = str(hit.get("model_used") or "vision_ocr_cache")
             except Exception:
                 cached_md = ""
 
-        if cached_md:
-            if _commit_page_markdown is not None:
-                try:
-                    await asyncio.to_thread(_commit_page_markdown, store, material_id, loc, cached_md)
-                except Exception:
-                    pass
-            recovered[loc] = cached_md
-            continue
-
-        text, eng = await _probe_missing_page(
-            raw_pdf, loc, identity=material_id, revision=manifest.revision,
-            state=binding_state, key=state_key, language=language, deadline=deadline,
-            per_page_timeout=per_page_timeout_sec, failures=failures, event_sink=event_sink,
-            allow_vlm=allow_vlm,
-        )
+        text = cached_md
+        if not text:
+            text, eng = await _probe_missing_page(
+                raw_pdf, loc, identity=material_id, revision=base.revision,
+                state=binding_state, key=state_key, language=language, deadline=deadline,
+                per_page_timeout=per_page_timeout_sec, failures=failures, event_sink=event_sink,
+                allow_vlm=allow_vlm,
+            )
         if not text:
             continue
 
+        try:
+            commit = await asyncio.to_thread(_commit_page_markdown, store, material_id, base, text)
+        except Exception:
+            logger.debug("Commit OCR p.%s failed", loc, exc_info=True)
+            commit = {"applied": False, "reason": "commit_failed"}
+        if not commit["applied"]:
+            failures[loc] = commit["reason"]
+            candidates[loc] = text
+            continue
         engine_used = eng
         recovered[loc] = text
-        if _commit_page_markdown is not None:
-            try:
-                await asyncio.to_thread(_commit_page_markdown, store, material_id, loc, text)
-            except Exception as exc:  # noqa: BLE001
-                logger.debug("Commit OCR markdown p.%s failed (%s): %s", loc, type(exc).__name__, exc)
-        if cache is not None:
+        if cache is not None and not cached_md:
             try:
                 await asyncio.to_thread(
                     cache.put,
@@ -560,7 +565,9 @@ async def bridge_scanned_reading_pages(
             except Exception:
                 pass
 
-    return _bridge_result(recovered, engine_used, failures, stopped_before, filename, language)
+    result = _bridge_result(recovered, engine_used, failures, stopped_before, filename, language)
+    result.candidates = candidates
+    return result
 
 
 async def bridge_scanned_kb_pages(

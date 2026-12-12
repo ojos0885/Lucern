@@ -19,8 +19,9 @@ Provides:
 from __future__ import annotations
 
 import asyncio
+from collections import Counter
 from contextlib import closing
-from dataclasses import dataclass
+from contextvars import ContextVar
 import hashlib
 import json
 import logging
@@ -31,11 +32,14 @@ import time
 from typing import Any, Literal, Sequence
 from uuid import uuid4
 
+from deeptutor.reading import vision_ocr as _vision_ocr_mod
 from deeptutor.reading.catalog_store import ReadingCatalogStore
 from deeptutor.reading.formula_repair import (
     _CID_ESCAPE_RE,
     _PUA_OR_REPLACEMENT_RE,
     _VERTICAL_MATH_RIVER_RE,
+    _block_spans,
+    _contiguous_span,
     _has_unbalanced_latex_dollars,
     _has_unclosed_latex_env,
     repair_type1_math_text,
@@ -47,8 +51,7 @@ from deeptutor.reading.ocr_bucket_calibrator import (
     get_region_review_thresholds,
     predict_ocr_bucket,
 )
-from deeptutor.reading.page_snapshots import apply_page_text
-from deeptutor.reading import vision_ocr as _vision_ocr_mod
+from deeptutor.reading.page_snapshots import _publish_document_page, apply_page_text, page_identity
 from deeptutor.reading.vision_ocr import (
     VisionCaller,
     _cache_for_store,
@@ -61,6 +64,12 @@ from deeptutor.services.storage.sqlite_conn import connect_sqlite
 from deeptutor.services.storage.store_registry import SQLiteStoreRegistry, read_database
 
 logger = logging.getLogger(__name__)
+_publishing: ContextVar[str] = ContextVar("region_publication", default="")
+
+
+def _public_patch(patch: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in patch.items() if k not in {"anchors", "candidate_version"}}
+
 
 RegionKind = Literal["formula", "table_multicolumn", "mixed"]
 PatchStatus = Literal["detected", "pending_review", "confirmed", "reverted", "dismissed", "stale"]
@@ -148,9 +157,13 @@ class RegionPatchStore:
     VERSION = 1
 
     def __init__(self, store_or_root: Any) -> None:
-        root = Path(getattr(store_or_root, "root", store_or_root))
-        self.root = root
-        self.db_path = root / "_catalog.sqlite3"
+        from deeptutor.reading.store import ReadingStore
+
+        self.store = (
+            store_or_root if hasattr(store_or_root, "manifest") else ReadingStore(store_or_root)
+        )
+        self.root = Path(self.store.root)
+        self.db_path = self.root / "_catalog.sqlite3"
         # Ensure ReadingCatalogStore owns/initializes _catalog.sqlite3 (reading_schema >= 4) FIRST.
         ReadingCatalogStore(self.root)
         SQLiteStoreRegistry.initialize(
@@ -160,6 +173,51 @@ class RegionPatchStore:
             self._init_schema,
             tables=("pdf_page_overlay_bases", "pdf_region_patches"),
         )
+        self._ensure_journal()
+
+    def _ensure_journal(self) -> None:
+        """Extend an existing v1 catalog atomically, including legacy candidate rows."""
+        with closing(self._connect()) as conn, conn:
+            exists = (
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='pdf_region_operations'"
+            )
+            if conn.execute(exists).fetchone():
+                return
+            conn.execute("BEGIN IMMEDIATE")
+            if conn.execute(exists).fetchone():
+                return
+            conn.execute("ALTER TABLE pdf_page_overlay_bases ADD COLUMN page_identity_json TEXT")
+            conn.execute(
+                "ALTER TABLE pdf_region_patches ADD COLUMN candidate_version INTEGER NOT NULL DEFAULT 0"
+            )
+            conn.execute("""
+                CREATE TRIGGER pdf_region_candidate_version AFTER UPDATE ON pdf_region_patches
+                WHEN OLD.candidate_version = NEW.candidate_version
+                BEGIN
+                    UPDATE pdf_region_patches SET candidate_version = OLD.candidate_version + 1
+                    WHERE patch_id = NEW.patch_id;
+                END
+            """)
+            conn.execute("""
+                UPDATE pdf_region_patches SET status='stale'
+                WHERE status='confirmed' AND applied_revision <= 0
+            """)
+            conn.execute("""
+                CREATE TABLE pdf_region_operations (
+                    operation_id TEXT PRIMARY KEY,
+                    material_id TEXT NOT NULL,
+                    locator INTEGER NOT NULL,
+                    patch_id TEXT NOT NULL,
+                    request_hash TEXT NOT NULL UNIQUE,
+                    revision INTEGER NOT NULL,
+                    phase TEXT NOT NULL CHECK(phase IN ('prepared','published','done')),
+                    payload TEXT NOT NULL
+                )
+            """)
+            conn.execute("""
+                CREATE INDEX pdf_region_unfinished ON pdf_region_operations(material_id)
+                WHERE phase <> 'done'
+            """)
 
     def _connect(self) -> sqlite3.Connection:
         return connect_sqlite(self.db_path, timeout=15.0, row_factory=sqlite3.Row)
@@ -210,19 +268,28 @@ class RegionPatchStore:
     def _row_to_patch(row: sqlite3.Row) -> dict[str, Any]:
         try:
             bbox = json.loads(str(row["bbox_json"]))
-        except ValueError:
-            bbox = [0.0, 0.0, 1.0, 1.0]
+            bbox = [float(v) for v in bbox] if isinstance(bbox, list) else []
+        except (TypeError, ValueError):
+            bbox = []
         try:
             anchor_hashes = json.loads(str(row["anchor_block_hashes_json"]))
         except ValueError:
             anchor_hashes = []
+        anchors = []
+        if isinstance(anchor_hashes, dict):
+            anchors = anchor_hashes["anchors"]
+            anchor_hashes = [a["hash"] for a in anchors]
         return {
             "patch_id": str(row["patch_id"]),
             "material_id": str(row["material_id"]),
             "source_sha256": str(row["source_sha256"]),
             "locator": int(row["locator"]),
             "region_kind": str(row["region_kind"]),
-            "bbox": [float(v) for v in bbox],
+            "bbox": bbox,
+            "anchors": anchors,
+            "candidate_version": row["candidate_version"]
+            if "candidate_version" in row.keys()
+            else 0,
             "anchor_block_hashes": [str(h) for h in anchor_hashes],
             "original_excerpt": str(row["original_excerpt"]),
             "repaired_markdown": str(row["repaired_markdown"]),
@@ -230,7 +297,11 @@ class RegionPatchStore:
             "anomaly_score_after": float(row["anomaly_score_after"]),
             "ocr_bucket": str(row["ocr_bucket"]),
             "ocr_bucket_prob": float(row["ocr_bucket_prob"]),
-            "status": str(row["status"]),
+            "status": (
+                "stale"
+                if row["status"] == "confirmed" and row["applied_revision"] <= 0
+                else str(row["status"])
+            ),
             "model_used": str(row["model_used"]),
             "applied_revision": int(row["applied_revision"]),
             "created_at": float(row["created_at"]),
@@ -238,10 +309,11 @@ class RegionPatchStore:
         }
 
     def get_overlay_base(self, material_id: str, locator: int) -> dict[str, Any] | None:
+        self.recover(material_id)
         with closing(self._connect()) as conn:
             row = conn.execute(
                 """
-                SELECT material_id, locator, base_revision, base_text_sha256, last_patch_revision, updated_at
+                SELECT *
                 FROM pdf_page_overlay_bases
                 WHERE material_id = ? AND locator = ?
                 """,
@@ -255,6 +327,7 @@ class RegionPatchStore:
             "base_revision": int(row["base_revision"]),
             "base_text_sha256": str(row["base_text_sha256"]),
             "last_patch_revision": int(row["last_patch_revision"]),
+            "identity": json.loads(row["page_identity_json"] or "null"),
             "updated_at": float(row["updated_at"]),
         }
 
@@ -266,18 +339,28 @@ class RegionPatchStore:
         base_revision: int,
         base_text_sha256: str,
         last_patch_revision: int = 0,
+        identity: dict[str, str] | None = None,
+        invalidate: bool = False,
     ) -> dict[str, Any]:
         now = time.time()
         with closing(self._connect()) as conn, conn:
+            if invalidate:
+                conn.execute(
+                    """UPDATE pdf_region_patches SET status='stale', updated_at=?
+                       WHERE material_id=? AND locator=? AND status IN ('detected','pending_review')""",
+                    (now, material_id, locator),
+                )
             conn.execute(
                 """
                 INSERT INTO pdf_page_overlay_bases
-                    (material_id, locator, base_revision, base_text_sha256, last_patch_revision, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                    (material_id, locator, base_revision, base_text_sha256,
+                     last_patch_revision, updated_at, page_identity_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(material_id, locator) DO UPDATE SET
                     base_revision = excluded.base_revision,
                     base_text_sha256 = excluded.base_text_sha256,
                     last_patch_revision = excluded.last_patch_revision,
+                    page_identity_json = excluded.page_identity_json,
                     updated_at = excluded.updated_at
                 """,
                 (
@@ -287,6 +370,7 @@ class RegionPatchStore:
                     base_text_sha256,
                     int(last_patch_revision),
                     now,
+                    json.dumps(identity),
                 ),
             )
         return {
@@ -295,22 +379,132 @@ class RegionPatchStore:
             "base_revision": int(base_revision),
             "base_text_sha256": base_text_sha256,
             "last_patch_revision": int(last_patch_revision),
+            "identity": identity,
             "updated_at": now,
         }
 
-    def update_last_patch_revision(
-        self, material_id: str, locator: int, last_patch_revision: int
-    ) -> None:
+    def receipt(self, request_hash: str) -> dict[str, Any] | None:
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT payload FROM pdf_region_operations WHERE request_hash=? AND phase='done'",
+                (request_hash,),
+            ).fetchone()
+        return json.loads(row["payload"]) if row else None
+
+    def _prepare(self, op: dict[str, Any]) -> None:
+        # Only an intent is visible here. The patch still describes the live page.
+        with closing(self._connect()) as conn, conn:
+            result = conn.execute(
+                """INSERT INTO pdf_region_operations
+                   SELECT :operation_id, material_id, locator, patch_id, :request_hash,
+                          :revision, 'prepared', :payload
+                   FROM pdf_region_patches
+                   WHERE material_id=:material_id AND locator=:locator AND patch_id=:patch_id
+                     AND candidate_version=:version AND status=:status AND source_sha256=:source""",
+                op,
+            )
+            if not result.rowcount:
+                raise ReadingUpgradeConflict("This region changed before publication.")
+
+    def _finish(self, op: dict[str, Any]) -> None:
+        """Commit the patch and page identity together, only for the published operation."""
+        payload = json.loads(op["payload"])
+        mid, locator, rev = op["material_id"], op["locator"], op["revision"]
+        if page_identity(self.store, mid, rev, locator) != payload["identity"]:
+            raise ReadingUpgradeConflict("The published page does not match this region decision.")
         now = time.time()
         with closing(self._connect()) as conn, conn:
-            conn.execute(
-                """
-                UPDATE pdf_page_overlay_bases
-                SET last_patch_revision = ?, updated_at = ?
-                WHERE material_id = ? AND locator = ?
-                """,
-                (int(last_patch_revision), now, material_id, int(locator)),
+            changed = conn.execute(
+                """UPDATE pdf_region_operations SET phase='published'
+                   WHERE operation_id=? AND phase='prepared'""",
+                (op["operation_id"],),
             )
+            if not changed.rowcount:
+                return
+            status = payload["status"]
+            patch = conn.execute(
+                """UPDATE pdf_region_patches
+                   SET status=?, repaired_markdown=?, applied_revision=?, updated_at=?
+                   WHERE material_id=? AND locator=? AND patch_id=? AND candidate_version=?""",
+                (
+                    status,
+                    payload["markdown"],
+                    rev if status == "confirmed" else 0,
+                    now,
+                    mid,
+                    locator,
+                    op["patch_id"],
+                    payload["version"],
+                ),
+            )
+            base = conn.execute(
+                """UPDATE pdf_page_overlay_bases
+                   SET last_patch_revision=?, page_identity_json=?, updated_at=?
+                   WHERE material_id=? AND locator=? AND base_revision=?""",
+                (rev, json.dumps(payload["identity"]), now, mid, locator, payload["base_revision"]),
+            )
+            if not patch.rowcount or not base.rowcount:
+                raise ReadingUpgradeConflict("Region metadata changed during publication.")
+
+    def _complete(self, op: dict[str, Any], *, replay: bool = False) -> dict[str, Any]:
+        mid, locator = op["material_id"], op["locator"]
+        if replay:
+            # A crash can occur between manifest replacement and DocumentHub activation.
+            # Never project an old revision over a subsequent page edit.
+            current = self.store.manifest(mid)
+            text = self.store.revision_unit_text(mid, current.revision, locator)
+            _publish_document_page(self.store, mid, locator, text)
+        fts_ok, count = _sync_downstream_after_commit(self.store, mid)
+        with closing(self._connect()) as conn, conn:
+            row = conn.execute(
+                "SELECT * FROM pdf_region_patches WHERE material_id=? AND patch_id=?",
+                (mid, op["patch_id"]),
+            ).fetchone()
+            result = {
+                "ok": True,
+                "action": json.loads(op["payload"])["action"],
+                "revision": op["revision"],
+                "applied": True,
+                "fts_reindexed": fts_ok,
+                "glossary_entry_count": count,
+                "patch": _public_patch(self._row_to_patch(row)),
+            }
+            conn.execute(
+                """UPDATE pdf_region_operations SET phase='done', payload=?
+                   WHERE operation_id=? AND phase='published'""",
+                (json.dumps(result), op["operation_id"]),
+            )
+            return result
+
+    def recover(self, material_id: str) -> None:
+        """The material lock excludes live writers. Only published snapshots can roll forward."""
+        query = "SELECT * FROM pdf_region_operations WHERE material_id=? AND phase <> 'done'"
+        with closing(self._connect()) as conn:
+            if not conn.execute(query, (material_id,)).fetchone():
+                return
+        with self.store._locked(material_id):
+            with closing(self._connect()) as conn:
+                operations = conn.execute(query, (material_id,)).fetchall()
+            for row in operations:
+                op = dict(row)
+                if op["operation_id"] == _publishing.get():
+                    continue
+                if op["phase"] == "prepared":
+                    current = self.store.manifest(material_id)
+                    revision = op["revision"]
+                    if (
+                        revision > current.revision
+                        or page_identity(self.store, material_id, revision, op["locator"])["edit"]
+                        != op["operation_id"]
+                    ):
+                        with closing(self._connect()) as conn, conn:
+                            conn.execute(
+                                "DELETE FROM pdf_region_operations WHERE operation_id=? AND phase='prepared'",
+                                (op["operation_id"],),
+                            )
+                        continue
+                    self._finish(op)
+                self._complete(op, replay=True)
 
     def list_page_patches(
         self,
@@ -319,12 +513,13 @@ class RegionPatchStore:
         *,
         include_stale: bool = False,
     ) -> list[dict[str, Any]]:
+        self.recover(material_id)
         query = """
             SELECT * FROM pdf_region_patches
             WHERE material_id = ? AND locator = ?
         """
         if not include_stale:
-            query += " AND status <> 'stale'"
+            query += " AND status <> 'stale' AND (status <> 'confirmed' OR applied_revision > 0)"
         query += " ORDER BY created_at ASC, patch_id ASC"
         with closing(self._connect()) as conn:
             rows = conn.execute(query, (material_id, int(locator))).fetchall()
@@ -339,6 +534,7 @@ class RegionPatchStore:
         return patches
 
     def get_patch(self, material_id: str, patch_id: str) -> dict[str, Any] | None:
+        self.recover(material_id)
         with closing(self._connect()) as conn:
             row = conn.execute(
                 "SELECT * FROM pdf_region_patches WHERE material_id = ? AND patch_id = ?",
@@ -357,11 +553,15 @@ class RegionPatchStore:
             for cand in candidates:
                 patch_id = str(cand["patch_id"])
                 existing = conn.execute(
-                    "SELECT status FROM pdf_region_patches WHERE patch_id = ?",
+                    "SELECT * FROM pdf_region_patches WHERE patch_id = ?",
                     (patch_id,),
                 ).fetchone()
                 bbox_json = json.dumps([round(float(v), 4) for v in cand["bbox"]])
-                anchors_json = json.dumps(list(cand.get("anchor_block_hashes") or []))
+                anchors_json = json.dumps(
+                    {"anchors": cand["anchors"]}
+                    if cand.get("anchors")
+                    else list(cand.get("anchor_block_hashes") or [])
+                )
                 if existing is None:
                     conn.execute(
                         """
@@ -390,6 +590,14 @@ class RegionPatchStore:
                         ),
                     )
                 elif str(existing["status"]) in ("detected", "stale"):
+                    if (
+                        existing["status"] == "detected"
+                        and existing["source_sha256"] == cand.get("source_sha256")
+                        and existing["bbox_json"] == bbox_json
+                        and existing["anchor_block_hashes_json"] == anchors_json
+                        and existing["original_excerpt"] == cand.get("original_excerpt")
+                    ):
+                        continue
                     conn.execute(
                         """
                         UPDATE pdf_region_patches
@@ -406,7 +614,8 @@ class RegionPatchStore:
                             model_used = '',
                             applied_revision = 0,
                             updated_at = ?
-                        WHERE patch_id = ?
+                        WHERE patch_id = ? AND material_id = ? AND locator = ?
+                          AND status IN ('detected', 'stale')
                         """,
                         (
                             str(cand.get("source_sha256") or ""),
@@ -418,6 +627,8 @@ class RegionPatchStore:
                             float(cand.get("ocr_bucket_prob") or 0.0),
                             now,
                             patch_id,
+                            material_id,
+                            locator,
                         ),
                     )
         return self.list_page_patches(material_id, locator)
@@ -434,14 +645,15 @@ class RegionPatchStore:
         anchor_block_hashes: Sequence[str],
         original_excerpt: str,
         anomaly_score_before: float,
+        anchors: Sequence[dict[str, Any]] = (),
         ocr_bucket: str = "formula_review",
         ocr_bucket_prob: float = 0.0,
     ) -> dict[str, Any]:
         now = time.time()
         bbox_json = json.dumps([round(float(v), 4) for v in bbox])
-        anchors_json = json.dumps(list(anchor_block_hashes))
+        anchors_json = json.dumps({"anchors": anchors} if anchors else list(anchor_block_hashes))
         with closing(self._connect()) as conn, conn:
-            conn.execute(
+            result = conn.execute(
                 """
                 INSERT INTO pdf_region_patches (
                     patch_id, material_id, source_sha256, locator, region_kind,
@@ -468,6 +680,8 @@ class RegionPatchStore:
                     now,
                 ),
             )
+            if not result.rowcount:
+                raise ReadingUpgradeConflict("This region already has a candidate.")
         patch = self.get_patch(material_id, patch_id)
         if patch is None:
             raise ReadingError("Failed to create region patch record.")
@@ -494,10 +708,14 @@ class RegionPatchStore:
         repaired_markdown: str,
         anomaly_score_after: float,
         model_used: str,
+        expected: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         now = time.time()
+        expected = expected or self.get_patch(material_id, patch_id)
+        if not expected:
+            raise MaterialNotFound(f"Region patch {patch_id} not found.")
         with closing(self._connect()) as conn, conn:
-            conn.execute(
+            result = conn.execute(
                 """
                 UPDATE pdf_region_patches
                 SET status = 'pending_review',
@@ -506,6 +724,9 @@ class RegionPatchStore:
                     model_used = ?,
                     updated_at = ?
                 WHERE material_id = ? AND patch_id = ?
+                  AND locator = ? AND source_sha256 = ? AND status = ?
+                  AND status IN ('detected', 'pending_review')
+                  AND candidate_version = ? AND created_at = ?
                 """,
                 (
                     repaired_markdown,
@@ -514,8 +735,15 @@ class RegionPatchStore:
                     now,
                     material_id,
                     patch_id,
+                    expected["locator"],
+                    expected["source_sha256"],
+                    expected["status"],
+                    expected["candidate_version"],
+                    expected["created_at"],
                 ),
             )
+            if not result.rowcount:
+                raise ReadingUpgradeConflict("This candidate changed during recognition.")
         patch = self.get_patch(material_id, patch_id)
         if patch is None:
             raise MaterialNotFound(f"Region patch {patch_id} not found.")
@@ -531,6 +759,12 @@ class RegionPatchStore:
         applied_revision: int | None = None,
     ) -> dict[str, Any]:
         now = time.time()
+        if status == "confirmed":
+            prior = self.get_patch(material_id, patch_id)
+            if applied_revision is None and prior and prior["status"] == "confirmed":
+                applied_revision = prior["applied_revision"]
+            if not 0 < (applied_revision or 0) <= self.store.manifest(material_id).revision:
+                raise ReadingUpgradeConflict("Confirmation requires a published page revision.")
         fields = ["status = ?", "updated_at = ?"]
         params: list[Any] = [status, now]
         if repaired_markdown is not None:
@@ -646,35 +880,50 @@ def ensure_overlay_base(
     *,
     create_if_missing: bool = True,
 ) -> dict[str, Any] | None:
-    """Ensure ``pdf_page_overlay_bases`` is locked & auto-rebased on external OCR revisions."""
-    manifest = store.manifest(material_id)
-    cur_text = store.revision_unit_text(material_id, manifest.revision, locator)
-    cur_sha = _sha256_text(cur_text)
-    base_row = patch_store.get_overlay_base(material_id, locator)
-    if base_row is None:
-        if not create_if_missing:
+    """Pin the immutable baseline to the last composition of this physical page."""
+    with store._locked(material_id):
+        base = patch_store.get_overlay_base(material_id, locator)
+        if base is None and not create_if_missing:
             return None
+        revision = store.manifest(material_id).revision
+        identity = page_identity(store, material_id, revision, locator)
+        if base:
+            previous = base["identity"]
+            if previous is None:
+                # v1 bases predate the page fingerprint. Read the archived composition,
+                # never the global head, to decide whether this page moved.
+                last = base["last_patch_revision"] or base["base_revision"]
+                previous = page_identity(store, material_id, last, locator)
+                if previous["edit"] == "legacy" and base["last_patch_revision"]:
+                    archived = next(
+                        (m for m in store.revisions(material_id) if m.revision == last), None
+                    )
+                    if archived and archived.page_repair_id == identity["edit"]:
+                        previous["edit"] = identity["edit"]
+            if previous == identity:
+                if base["identity"] is None:
+                    return patch_store.upsert_overlay_base(
+                        material_id,
+                        locator,
+                        base_revision=base["base_revision"],
+                        base_text_sha256=base["base_text_sha256"],
+                        last_patch_revision=base["last_patch_revision"],
+                        identity=identity,
+                    )
+                return base
+            if any(
+                p["status"] == "confirmed" and p["applied_revision"] > base["base_revision"]
+                for p in patch_store.list_page_patches(material_id, locator)
+            ):
+                raise ReadingUpgradeConflict("This page was edited outside the confirmed regions.")
         return patch_store.upsert_overlay_base(
             material_id,
             locator,
-            base_revision=manifest.revision,
-            base_text_sha256=cur_sha,
-            last_patch_revision=0,
+            base_revision=revision,
+            base_text_sha256=identity["text"],
+            identity=identity,
+            invalidate=base is not None,
         )
-
-    base_rev = int(base_row["base_revision"])
-    last_patch_rev = int(base_row["last_patch_revision"])
-    if manifest.revision != base_rev and manifest.revision != last_patch_rev:
-        # External full-page OCR or repair advanced manifest.revision -> auto-rebase!
-        patch_store.mark_unconfirmed_stale(material_id, locator)
-        return patch_store.upsert_overlay_base(
-            material_id,
-            locator,
-            base_revision=manifest.revision,
-            base_text_sha256=cur_sha,
-            last_patch_revision=manifest.revision,
-        )
-    return base_row
 
 
 # ---------------------------------------------------------------------------
@@ -1031,6 +1280,39 @@ def _detect_multicolumn_tables(
     return candidates
 
 
+def _ordered_anchors(
+    blocks: Sequence[Any], width: float, height: float, bbox: Sequence[float]
+) -> list[dict[str, Any]]:
+    """Keep reading order and multiplicity, including occurrences outside this crop."""
+    entries = [
+        (_norm_box(block.bbox, width, height), block.text.strip())
+        for block in blocks
+        if block.text.strip()
+    ]
+    hashes = [_block_hash(text) for _, text in entries]
+    counts = Counter(hashes)
+    seen: Counter[str] = Counter()
+    anchors = []
+    for i, (box, text) in enumerate(entries):
+        key = hashes[i]
+        occurrence = seen[key]
+        seen[key] += 1
+        if not _boxes_intersect(tuple(bbox), box, tol=0.002):
+            continue
+        anchors.append(
+            {
+                "hash": key,
+                "text": text,
+                "bbox": list(box),
+                "occurrence": occurrence,
+                "count": counts[key],
+                "previous": " ".join(entries[i - 1][1].split())[-96:] if i else "",
+                "next": " ".join(entries[i + 1][1].split())[:96] if i + 1 < len(entries) else "",
+            }
+        )
+    return anchors
+
+
 def detect_page_low_confidence_regions(
     store: Any,
     material_id: str,
@@ -1158,6 +1440,7 @@ def detect_page_low_confidence_regions(
     for cand in merged:
         bbox = cand["bbox"]
         patch_id = _make_patch_id(material_id, locator, cand["region_kind"], bbox)
+        anchors = _ordered_anchors(blocks, rect.width, rect.height, bbox)
         out.append(
             {
                 "patch_id": patch_id,
@@ -1166,8 +1449,9 @@ def detect_page_low_confidence_regions(
                 "locator": int(locator),
                 "region_kind": cand["region_kind"],
                 "bbox": bbox,
-                "anchor_block_hashes": cand["anchor_block_hashes"],
-                "original_excerpt": cand["original_excerpt"],
+                "anchors": anchors,
+                "anchor_block_hashes": [a["hash"] for a in anchors],
+                "original_excerpt": "\n".join(a["text"] for a in anchors),
                 "repaired_markdown": "",
                 "anomaly_score_before": cand["anomaly_score_before"],
                 "anomaly_score_after": 0.0,
@@ -1187,19 +1471,18 @@ def detect_and_list_page_patches(
     locator: int,
 ) -> dict[str, Any]:
     """List region patches for a page (0-Token scan + idempotent Class A state hydration)."""
+    with store._locked(material_id):
+        return _list_page_locked(store, material_id, locator)
+
+
+def _list_page_locked(store: Any, material_id: str, locator: int) -> dict[str, Any]:
     manifest = store.manifest(material_id)
     if manifest.render_mode != "pdf" or not 1 <= int(locator) <= manifest.unit_count:
         raise ReadingError("Region patches require a valid PDF page locator.")
 
     base_ro, existing_ro = _read_existing_overlay_readonly(store, material_id, locator)
-    needs_rebase = bool(
-        base_ro is not None
-        and manifest.revision != int(base_ro["base_revision"])
-        and manifest.revision != int(base_ro["last_patch_revision"])
-    )
-
     candidates = detect_page_low_confidence_regions(store, material_id, locator)
-    if not candidates and not existing_ro and not needs_rebase:
+    if not candidates and not existing_ro and base_ro is None:
         # Clean page short-circuit: 0 DB writes, 0 VLM calls
         return {
             "material_id": material_id,
@@ -1210,9 +1493,7 @@ def detect_and_list_page_patches(
         }
 
     patch_store = RegionPatchStore(store)
-    base_row = ensure_overlay_base(
-        store, patch_store, material_id, locator, create_if_missing=False
-    )
+    base_row = ensure_overlay_base(store, patch_store, material_id, locator)
     if candidates:
         keep_patch_ids = [str(c["patch_id"]) for c in candidates]
         patch_store.prune_obsolete_detected_patches(material_id, locator, keep_patch_ids)
@@ -1226,7 +1507,7 @@ def detect_and_list_page_patches(
         "locator": int(locator),
         "revision": manifest.revision,
         "base_revision": int(base_row["base_revision"]) if base_row else manifest.revision,
-        "patches": patches,
+        "patches": [_public_patch(p) for p in patches],
     }
 
 
@@ -1300,6 +1581,19 @@ def _passes_region_quality_gate(
     return True, float(after_report.score), ""
 
 
+def _checked_bbox(
+    bbox: Sequence[float], *, stored: bool = False
+) -> tuple[float, float, float, float]:
+    try:
+        values = [float(v) for v in bbox]
+    except (ValueError, TypeError) as exc:
+        raise ReadingError("Invalid region coordinates.") from exc
+    limit = 1 if stored or max(values, default=0) <= 1.5 else 1000
+    if len(values) != 4 or not all(0 <= v <= limit for v in values):
+        raise ReadingError("Invalid region coordinates.")
+    return _normalize_bbox(values)
+
+
 async def refine_region_patch(
     store: Any,
     material_id: str,
@@ -1316,34 +1610,51 @@ async def refine_region_patch(
     timeout_sec: float = DEFAULT_REGION_REFINE_TIMEOUT_SEC,
 ) -> dict[str, Any]:
     """Run targeted 220/260 DPI crop VLM refinement for one region patch (never mutates ReadingStore)."""
-    manifest = store.manifest(material_id)
-    if manifest.render_mode != "pdf" or not 1 <= int(locator) <= manifest.unit_count:
-        raise ReadingError("Region refinement requires a valid PDF page locator.")
-
-    patch_store = RegionPatchStore(store)
-    ensure_overlay_base(store, patch_store, material_id, locator, create_if_missing=False)
-
-    existing_patch: dict[str, Any] | None = None
-    if patch_id is not None:
-        existing_patch = patch_store.get_patch(material_id, patch_id)
-        if existing_patch is None:
-            raise MaterialNotFound(f"Region patch {patch_id} not found.")
-        eff_kind: RegionKind = existing_patch["region_kind"]  # type: ignore[assignment]
-        norm_bbox = _normalize_bbox(existing_patch["bbox"])
-        before_score = float(existing_patch["anomaly_score_before"])
-        original_excerpt = str(existing_patch["original_excerpt"])
-        before_corrupted = before_score >= 0.30 or sniff_formula_anomalies(original_excerpt).corrupted
-    else:
-        if bbox is None:
+    with store._locked(material_id):
+        manifest = store.manifest(material_id)
+        if manifest.render_mode != "pdf" or not 1 <= int(locator) <= manifest.unit_count:
+            raise ReadingError("Region refinement requires a valid PDF page locator.")
+        if patch_id is None and bbox is None:
             raise ReadingError("Either patch_id or bbox must be provided.")
-        norm_bbox = _normalize_bbox(bbox)
-        eff_kind = region_kind
-        original_excerpt = ""
-        before_score = 0.0
-        before_corrupted = False
-
-    if norm_bbox is None:
-        raise ReadingError("A valid normalized region bbox is required.")
+        requested = _checked_bbox(bbox) if bbox is not None else None
+        eff_patch_id = (
+            patch_id
+            if patch_id is not None
+            else _make_patch_id(material_id, locator, region_kind, requested)
+        )
+        patch_store = RegionPatchStore(store)
+        existing_patch = patch_store.get_patch(material_id, eff_patch_id)
+        if patch_id is not None and not existing_patch:
+            raise MaterialNotFound(f"Region patch {patch_id} not found.")
+        if existing_patch and existing_patch["locator"] != locator:
+            raise ReadingUpgradeConflict("The patch belongs to another page.")
+        base = ensure_overlay_base(store, patch_store, material_id, locator)
+        identity = base["identity"]
+        if existing_patch:
+            existing_patch = patch_store.get_patch(material_id, eff_patch_id)
+            if (
+                not existing_patch
+                or existing_patch["status"] not in ("detected", "pending_review")
+                or existing_patch["source_sha256"] != identity["source"]
+                or existing_patch["locator"] != locator
+            ):
+                raise ReadingUpgradeConflict("The patch is no longer a candidate for this page.")
+            eff_kind = existing_patch["region_kind"]
+            norm_bbox = _checked_bbox(existing_patch["bbox"], stored=True)
+            if requested is not None and norm_bbox != requested:
+                raise ReadingUpgradeConflict("The requested crop differs from the patch.")
+            if re.fullmatch(r"[0-9a-f]{24}", eff_patch_id) and eff_patch_id != _make_patch_id(
+                material_id, locator, eff_kind, norm_bbox
+            ):
+                raise ReadingUpgradeConflict("The stored region coordinates changed.")
+            before_score = float(existing_patch["anomaly_score_before"])
+            original_excerpt = str(existing_patch["original_excerpt"])
+        else:
+            norm_bbox = requested
+            eff_kind = region_kind
+            before_score = 0.0
+            original_excerpt = ""
+        before_corrupted = before_score >= 0.30 or sniff_formula_anomalies(original_excerpt).corrupted
 
     eff_dpi = (
         int(dpi)
@@ -1495,7 +1806,7 @@ async def refine_region_patch(
                     "cached": False,
                     "vision_required": True,
                     "reason": "vision_required",
-                    "patch": existing_patch,
+                    "patch": _public_patch(existing_patch) if existing_patch else None,
                     "message": (
                         "尚未配置支持视觉理解的模型（VLM）。请前往「设置 → 模型与视觉」绑定视觉模型后再试。"
                         if zh
@@ -1519,51 +1830,72 @@ async def refine_region_patch(
             "vision_required": False,
             "reason": "repair_quality_rejected",
             "detail": reject_reason,
-            "patch": existing_patch,
+            "patch": _public_patch(existing_patch) if existing_patch else None,
             "message": f"Region repair rejected by quality gate ({reject_reason}).",
         }
 
-    if not cached:
-        await asyncio.to_thread(
-            cache.put,
-            content_id=content_id,
-            page_no=locator,
-            bbox_key=bbox_key,
-            page_hash=page_hash,
-            ocr_markdown=markdown,
-            model_used=model_used or "vlm",
-        )
+    def save_candidate() -> dict[str, Any]:
+        with store._locked(material_id):
+            try:
+                latest = ensure_overlay_base(store, patch_store, material_id, locator)
+                if latest["identity"] != identity:
+                    raise ReadingUpgradeConflict("The source page changed during recognition.")
+                expected = existing_patch
+                if expected is None:
+                    with open_pdf(raw_pdf) as document:
+                        page = document[locator - 1]
+                        anchors = _ordered_anchors(
+                            page.text_blocks(), page.rect.width, page.rect.height, norm_bbox
+                        )
+                    expected = patch_store.create_custom_patch(
+                        patch_id=eff_patch_id,
+                        material_id=material_id,
+                        source_sha256=identity["source"],
+                        locator=locator,
+                        region_kind=eff_kind,
+                        bbox=norm_bbox,
+                        anchors=anchors,
+                        anchor_block_hashes=[],
+                        original_excerpt="\n".join(a["text"] for a in anchors),
+                        anomaly_score_before=before_score,
+                    )
+                updated = patch_store.set_patch_pending_review(
+                    material_id,
+                    eff_patch_id,
+                    expected=expected,
+                    repaired_markdown=markdown,
+                    anomaly_score_after=after_score,
+                    model_used=model_used or "vlm",
+                )
+            except ReadingUpgradeConflict:
+                fresh = patch_store.get_patch(material_id, eff_patch_id)
+                return {
+                    "ok": False,
+                    "cached": cached,
+                    "vision_required": False,
+                    "applied": False,
+                    "stale": True,
+                    "reason": "stale_candidate",
+                    "markdown": markdown,
+                    "patch": _public_patch(fresh) if fresh else None,
+                }
+            if not cached:
+                cache.put(
+                    content_id=content_id,
+                    page_no=locator,
+                    bbox_key=bbox_key,
+                    page_hash=page_hash,
+                    ocr_markdown=markdown,
+                    model_used=model_used or "vlm",
+                )
+            return {
+                "ok": True,
+                "cached": cached,
+                "vision_required": False,
+                "patch": _public_patch(updated),
+            }
 
-    ensure_overlay_base(store, patch_store, material_id, locator, create_if_missing=True)
-    if existing_patch is None:
-        eff_patch_id = _make_patch_id(material_id, locator, eff_kind, norm_bbox)
-        patch_store.create_custom_patch(
-            patch_id=eff_patch_id,
-            material_id=material_id,
-            source_sha256=str(manifest.source_hash or manifest.material_id),
-            locator=locator,
-            region_kind=eff_kind,
-            bbox=norm_bbox,
-            anchor_block_hashes=[],
-            original_excerpt=original_excerpt,
-            anomaly_score_before=before_score,
-        )
-    else:
-        eff_patch_id = existing_patch["patch_id"]
-
-    updated_patch = patch_store.set_patch_pending_review(
-        material_id,
-        eff_patch_id,
-        repaired_markdown=markdown,
-        anomaly_score_after=after_score,
-        model_used=model_used or "vlm",
-    )
-    return {
-        "ok": True,
-        "cached": cached,
-        "vision_required": False,
-        "patch": updated_patch,
-    }
+    return await asyncio.to_thread(save_candidate)
 
 
 # ---------------------------------------------------------------------------
@@ -1571,62 +1903,95 @@ async def refine_region_patch(
 # ---------------------------------------------------------------------------
 
 
-def _apply_patch_to_text(
-    page_text: str,
-    patch: dict[str, Any],
-) -> str:
-    repaired = str(patch.get("repaired_markdown") or "").strip()
-    if not repaired:
-        return page_text
+def _anchor_span(text: str, anchor: dict[str, Any]) -> tuple[int, int] | None:
+    raw = anchor["text"]
+    repaired, _ = repair_type1_math_text(raw)
+    variants = {raw, repaired, raw.replace("■", "\ufffd")}
+    hits = sorted({span for variant in variants for span in _block_spans(text, variant)})
+    if not hits:
+        return None
+    if len(hits) != anchor["count"]:
+        raise ReadingUpgradeConflict("The number of matching blocks changed.")
+    if len(hits) == 1:
+        return hits[0]
+    # An ordinal alone cannot distinguish a reordered column or a repeated table header.
+    previous, following = anchor["previous"], anchor["next"]
+    if not {previous, following} - {"", " ".join(raw.split())}:
+        raise ReadingUpgradeConflict("No distinct context identifies this occurrence.")
+    matches = [
+        span
+        for span in hits
+        if (not previous or " ".join(text[: span[0]].split()).endswith(previous))
+        and (not following or " ".join(text[span[1] :].split()).startswith(following))
+    ]
+    if len(matches) != 1 or matches[0] != hits[anchor["occurrence"]]:
+        raise ReadingUpgradeConflict("Repeated region text needs an unambiguous context.")
+    return matches[0]
 
-    patch_id = str(patch["patch_id"])
-    start_marker = _MARKER_START_TMPL.format(patch_id=patch_id)
-    end_marker = _MARKER_END_TMPL.format(patch_id=patch_id)
-    bounded_block = f"{start_marker}\n{repaired}\n{end_marker}"
 
-    # 1. If bounded marker already exists, replace in place (never duplicate)
-    marker_re = re.compile(
-        re.escape(start_marker) + r".*?" + re.escape(end_marker),
-        flags=re.DOTALL,
-    )
-    if marker_re.search(page_text):
-        return marker_re.sub(lambda _m: bounded_block, page_text, count=1)
-
-    # 2. Try anchor_block_hashes against paragraph blocks
-    anchors = set(str(h) for h in (patch.get("anchor_block_hashes") or ()) if h)
-    if anchors:
-        paras = page_text.split("\n\n")
-        matched_indices = [i for i, p in enumerate(paras) if _block_hash(p) in anchors]
-        if matched_indices:
-            first_idx = matched_indices[0]
-            new_paras: list[str] = []
-            for i, p in enumerate(paras):
-                if i == first_idx:
-                    new_paras.append(repaired)
-                elif i not in matched_indices:
-                    new_paras.append(p)
-            return "\n\n".join(new_paras)
-
-    # 3. Try exact original_excerpt replacement
+def _legacy_spans(text: str, patch: dict[str, Any]) -> list[tuple[int, int]]:
+    """Legacy hashes carry no occurrence or geometry. Require unique, ordered blocks."""
+    hashes = patch.get("anchor_block_hashes") or []
     excerpt = str(patch.get("original_excerpt") or "").strip()
+    if not hashes:
+        return _block_spans(text, excerpt)
+    blocks = [*text.splitlines(), *re.split(r"\n\s*\n", text)]
     if excerpt:
-        if excerpt in page_text:
-            return page_text.replace(excerpt, repaired, 1)
-        # Try matching non-empty excerpt lines contiguously
-        excerpt_lines = [ln.strip() for ln in excerpt.splitlines() if ln.strip()]
-        if excerpt_lines:
-            joined_re = re.compile(
-                r"\s*".join(re.escape(ln) for ln in excerpt_lines),
-                flags=re.MULTILINE,
-            )
-            if joined_re.search(page_text):
-                return joined_re.sub(lambda _m: repaired, page_text, count=1)
+        blocks.extend([excerpt, *excerpt.splitlines()])
+    by_hash = {_block_hash(block): block for block in blocks if block.strip()}
+    spans = []
+    for key in hashes:
+        hits = _block_spans(text, by_hash.get(key, ""))
+        if len(hits) != 1:
+            raise ReadingUpgradeConflict("A legacy anchor is missing or ambiguous.")
+        spans.append(hits[0])
+    return spans
 
-    # 4. Bounded HTML comment marker fallback (idempotent, non-duplicating)
-    base_clean = page_text.rstrip()
-    if not base_clean:
-        return bounded_block
-    return f"{base_clean}\n\n{bounded_block}"
+
+def _plan_patch(text: str, patch: dict[str, Any]) -> tuple[int, int, str]:
+    markdown = patch["repaired_markdown"].strip()
+    start = _MARKER_START_TMPL.format(patch_id=patch["patch_id"])
+    end = _MARKER_END_TMPL.format(patch_id=patch["patch_id"])
+    bounded = f"{start}\n{markdown}\n{end}"
+    if start in text or end in text:
+        if text.count(start) != 1 or text.count(end) != 1 or text.index(end) < text.index(start):
+            raise ReadingUpgradeConflict("Ambiguous region markers.")
+        return text.index(start), text.index(end) + len(end), bounded
+
+    anchors = patch.get("anchors")
+    if anchors:
+        spans = []
+        for anchor in anchors:
+            if _block_hash(anchor["text"]) != anchor["hash"] or not _boxes_intersect(
+                tuple(patch["bbox"]), tuple(anchor["bbox"]), tol=0.002
+            ):
+                raise ReadingUpgradeConflict("Region anchors no longer match the crop.")
+            hit = _anchor_span(text, anchor)
+            if hit is not None:
+                spans.append(hit)
+        if len(spans) != len(anchors) and (spans or patch["region_kind"] != "table_multicolumn"):
+            raise ReadingUpgradeConflict("The full region is no longer present.")
+    else:
+        spans = _legacy_spans(text, patch)
+        if len(spans) > 1 and not patch.get("anchor_block_hashes"):
+            raise ReadingUpgradeConflict("The original excerpt occurs more than once.")
+        if not spans and patch.get("original_excerpt"):
+            raise ReadingUpgradeConflict("Missing original region text.")
+    if not spans:
+        # Image-only crop or a table entirely absent from full-page OCR. Keep the
+        # explicit, non-destructive annotation path; never use it for a partial hit.
+        return len(text), len(text), ("\n\n" if text else "") + bounded
+    span = _contiguous_span(text, spans)
+    if span is None:
+        raise ReadingUpgradeConflict("Region blocks no longer form one ordered interval.")
+    return span[0], span[1], markdown
+
+
+def _apply_patch_to_text(page_text: str, patch: dict[str, Any]) -> str:
+    if not str(patch.get("repaired_markdown") or "").strip():
+        return page_text
+    start, end, markdown = _plan_patch(page_text, patch)
+    return page_text[:start] + markdown + page_text[end:]
 
 
 def compose_page_from_overlay(
@@ -1634,36 +1999,38 @@ def compose_page_from_overlay(
     patch_store: RegionPatchStore,
     material_id: str,
     locator: int,
+    *,
+    decision: dict[str, Any] | None = None,
 ) -> tuple[str, bool]:
-    """Deterministically compose page Markdown from immutable baseline + confirmed patches."""
-    manifest = store.manifest(material_id)
-    base_row = patch_store.get_overlay_base(material_id, locator)
-    base_revision = int(base_row["base_revision"]) if base_row is not None else manifest.revision
-    base_text = store.revision_unit_text(material_id, base_revision, locator)
-
-    all_patches = patch_store.list_page_patches(material_id, locator, include_stale=False)
-    confirmed = [
-        p
-        for p in all_patches
-        if p["status"] == "confirmed"
-        and (int(p["applied_revision"]) == 0 or int(p["applied_revision"]) > base_revision)
-    ]
-    confirmed.sort(
-        key=lambda p: (
-            float(p["bbox"][1]) if len(p["bbox"]) == 4 else 0.0,
-            float(p["bbox"][0]) if len(p["bbox"]) == 4 else 0.0,
-            str(p["patch_id"]),
-        )
-    )
-
-    composed = base_text
-    for patch in confirmed:
-        composed = _apply_patch_to_text(composed, patch)
-
-    has_remaining_unconfirmed = any(
-        p["status"] in ("detected", "pending_review") for p in all_patches
-    )
-    return composed, has_remaining_unconfirmed
+    """Plan every replacement against one immutable page, then splice right to left."""
+    with store._locked(material_id):
+        base = ensure_overlay_base(store, patch_store, material_id, locator)
+        revision = base["base_revision"]
+        text = store.revision_unit_text(material_id, revision, locator)
+        if _sha256_text(text) != base["base_text_sha256"]:
+            raise ReadingUpgradeConflict("The original page baseline changed.")
+        changes = []
+        unconfirmed = False
+        for patch in patch_store.list_page_patches(material_id, locator):
+            if decision and decision["patch_id"] == patch["patch_id"]:
+                patch = decision
+            elif patch["status"] == "confirmed" and not (
+                revision < patch["applied_revision"] <= base["last_patch_revision"]
+            ):
+                continue
+            if patch["status"] == "confirmed":
+                if patch["source_sha256"] != base["identity"]["source"]:
+                    raise ReadingUpgradeConflict("The region source changed.")
+                changes.append(_plan_patch(text, patch))
+            elif patch["status"] in ("detected", "pending_review"):
+                unconfirmed = True
+        boundary = len(text)
+        for start, end, replacement in sorted(changes, key=lambda item: item[0], reverse=True):
+            if end > boundary:
+                raise ReadingUpgradeConflict("Confirmed regions overlap.")
+            text = text[:start] + replacement + text[end:]
+            boundary = start
+        return text, unconfirmed
 
 
 def _sync_downstream_after_commit(store: Any, material_id: str) -> tuple[bool, int]:
@@ -1703,150 +2070,113 @@ def decide_region_patch(
     if action not in ("confirm", "revert", "dismiss"):
         raise ReadingError(f"Unsupported patch decision action: {action}")
 
-    manifest = store.manifest(material_id)
-    if manifest.render_mode != "pdf" or not 1 <= int(locator) <= manifest.unit_count:
-        raise ReadingError("Region patch decision requires a valid PDF page locator.")
-    if int(manifest.revision) != int(expected_revision):
-        raise ReadingUpgradeConflict(
-            "The material changed. Refresh patches before applying."
+    with store._locked(material_id):
+        manifest = store.manifest(material_id)
+        if manifest.render_mode != "pdf" or not 1 <= int(locator) <= manifest.unit_count:
+            raise ReadingError("Region patch decision requires a valid PDF page locator.")
+        patches = RegionPatchStore(store)
+        patches.recover(material_id)
+        source = manifest.source_hash or manifest.material_id
+        request_hash = _sha256_text(
+            json.dumps(
+                [
+                    material_id,
+                    source,
+                    locator,
+                    patch_id,
+                    action,
+                    expected_revision,
+                    edited_markdown,
+                ]
+            )
         )
+        receipt = patches.receipt(request_hash)
+        if receipt:
+            return receipt
+        if expected_revision != manifest.revision and page_identity(
+            store, material_id, expected_revision, locator
+        ) != page_identity(store, material_id, manifest.revision, locator):
+            raise ReadingUpgradeConflict("The page changed. Refresh patches before applying.")
 
-    patch_store = RegionPatchStore(store)
-    patch = patch_store.get_patch(material_id, patch_id)
-    if patch is None or int(patch["locator"]) != int(locator):
-        raise MaterialNotFound(f"Region patch {patch_id} not found.")
+        patch = patches.get_patch(material_id, patch_id)
+        if not patch or patch["locator"] != locator:
+            raise MaterialNotFound(f"Region patch {patch_id} not found.")
+        base = ensure_overlay_base(store, patches, material_id, locator)
+        patch = patches.get_patch(material_id, patch_id)
+        if not patch or patch["status"] == "stale" or patch["source_sha256"] != source:
+            raise ReadingUpgradeConflict("This region no longer belongs to the current page.")
+        if patch["status"] != "confirmed":
+            if action == "dismiss":
+                updated = patches.set_patch_decision(material_id, patch_id, status="dismissed")
+                return {
+                    "ok": True,
+                    "action": action,
+                    "revision": manifest.revision,
+                    "applied": False,
+                    "fts_reindexed": False,
+                    "glossary_entry_count": 0,
+                    "patch": _public_patch(updated),
+                }
+            if action == "revert":
+                raise ReadingUpgradeConflict("Only a confirmed region can be reverted.")
 
-    ensure_overlay_base(store, patch_store, material_id, locator, create_if_missing=True)
-    # Re-fetch in case external rebase marked it stale
-    patch = patch_store.get_patch(material_id, patch_id)
-    if patch is None or patch["status"] == "stale":
-        raise ReadingUpgradeConflict(
-            "This region patch was invalidated by a newer full-page revision."
-        )
-
-    if action == "dismiss":
-        was_confirmed = patch["status"] == "confirmed"
-        updated_patch = patch_store.set_patch_decision(
-            material_id,
-            patch_id,
-            status="dismissed",
-            applied_revision=0 if was_confirmed else None,
-        )
-        if not was_confirmed:
-            return {
-                "ok": True,
-                "action": "dismiss",
-                "revision": manifest.revision,
-                "applied": False,
-                "fts_reindexed": False,
-                "glossary_entry_count": 0,
-                "patch": updated_patch,
-            }
-        # If it had been confirmed previously, recomposing removes it cleanly.
-        composed, has_unconfirmed = compose_page_from_overlay(
-            store, patch_store, material_id, locator
-        )
-        res = apply_page_text(
+        status = {"confirm": "confirmed", "dismiss": "dismissed", "revert": "reverted"}[action]
+        markdown = patch["repaired_markdown"]
+        if action == "confirm":
+            markdown = (edited_markdown if edited_markdown is not None else markdown).strip()
+            # Snapshot readers use universal newlines. Hash the same text they will see.
+            markdown = markdown.replace("\r\n", "\n").replace("\r", "\n")
+            if not markdown or len(markdown) > 50_000:
+                raise ReadingError("Repaired markdown must be non-empty and <= 50,000 characters.")
+        composed, unconfirmed = compose_page_from_overlay(
             store,
+            patches,
             material_id,
-            locator=locator,
-            text=composed,
-            expected_revision=expected_revision,
-            repair_id=uuid4().hex,
-            keep_formula_review=has_unconfirmed,
+            locator,
+            decision={**patch, "status": status, "repaired_markdown": markdown},
         )
-        new_rev = int(res.get("revision") or manifest.revision)
-        patch_store.update_last_patch_revision(material_id, locator, new_rev)
-        fts_ok, gloss_cnt = _sync_downstream_after_commit(store, material_id)
-        return {
-            "ok": True,
-            "action": "dismiss",
-            "revision": new_rev,
-            "applied": True,
-            "fts_reindexed": fts_ok,
-            "glossary_entry_count": gloss_cnt,
-            "patch": updated_patch,
+        operation_id = uuid4().hex
+        op = {
+            "operation_id": operation_id,
+            "request_hash": request_hash,
+            "material_id": material_id,
+            "locator": locator,
+            "patch_id": patch_id,
+            "revision": manifest.revision + 1,
+            "version": patch["candidate_version"],
+            "source": source,
+            "status": patch["status"],
+            "payload": json.dumps(
+                {
+                    "action": action,
+                    "status": status,
+                    "markdown": markdown,
+                    "version": patch["candidate_version"],
+                    "base_revision": base["base_revision"],
+                    "identity": {
+                        **base["identity"],
+                        "edit": operation_id,
+                        "text": _sha256_text(composed),
+                    },
+                }
+            ),
         }
-
-    if action == "confirm":
-        final_md = (
-            edited_markdown.strip()
-            if edited_markdown is not None
-            else str(patch["repaired_markdown"] or "").strip()
-        )
-        if not final_md or len(final_md) > 50_000:
-            raise ReadingError("Repaired markdown must be non-empty and <= 50,000 characters.")
-
-        patch_store.set_patch_decision(
-            material_id,
-            patch_id,
-            status="confirmed",
-            repaired_markdown=final_md,
-            applied_revision=0,
-        )
-        composed, has_unconfirmed = compose_page_from_overlay(
-            store, patch_store, material_id, locator
-        )
-        res = apply_page_text(
-            store,
-            material_id,
-            locator=locator,
-            text=composed,
-            expected_revision=expected_revision,
-            repair_id=uuid4().hex,
-            keep_formula_review=has_unconfirmed,
-        )
-        new_rev = int(res.get("revision") or manifest.revision)
-        updated_patch = patch_store.set_patch_decision(
-            material_id,
-            patch_id,
-            status="confirmed",
-            applied_revision=new_rev,
-        )
-        patch_store.update_last_patch_revision(material_id, locator, new_rev)
-        fts_ok, gloss_cnt = _sync_downstream_after_commit(store, material_id)
-        return {
-            "ok": True,
-            "action": "confirm",
-            "revision": new_rev,
-            "applied": True,
-            "fts_reindexed": fts_ok,
-            "glossary_entry_count": gloss_cnt,
-            "patch": updated_patch,
-        }
-
-    # action == "revert"
-    patch_store.set_patch_decision(
-        material_id,
-        patch_id,
-        status="reverted",
-        applied_revision=0,
-    )
-    composed, has_unconfirmed = compose_page_from_overlay(
-        store, patch_store, material_id, locator
-    )
-    res = apply_page_text(
-        store,
-        material_id,
-        locator=locator,
-        text=composed,
-        expected_revision=expected_revision,
-        repair_id=uuid4().hex,
-        keep_formula_review=has_unconfirmed,
-    )
-    new_rev = int(res.get("revision") or manifest.revision)
-    patch_store.update_last_patch_revision(material_id, locator, new_rev)
-    fts_ok, gloss_cnt = _sync_downstream_after_commit(store, material_id)
-    updated_patch = patch_store.get_patch(material_id, patch_id)
-    return {
-        "ok": True,
-        "action": "revert",
-        "revision": new_rev,
-        "applied": True,
-        "fts_reindexed": fts_ok,
-        "glossary_entry_count": gloss_cnt,
-        "patch": updated_patch,
-    }
+        token = _publishing.set(operation_id)
+        try:
+            patches._prepare(op)
+            apply_page_text(
+                store,
+                material_id,
+                locator=locator,
+                text=composed,
+                expected_revision=manifest.revision,
+                repair_id=operation_id,
+                keep_formula_review=unconfirmed,
+            )
+            patches._finish(op)
+            return patches._complete(op)
+        finally:
+            _publishing.reset(token)
 
 
 __all__ = [
