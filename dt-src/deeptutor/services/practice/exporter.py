@@ -72,6 +72,29 @@ def _source_citation(row: dict[str, Any]) -> str:
     return mat_title or clean_sec
 
 
+def _imported_anki_sources(conn, rows):
+    ids = [row["id"] for row in rows if row.get("origin_ref") == "practice-import"]
+    if (
+        not ids
+        or not conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_anki_sources'"
+        ).fetchone()
+    ):
+        return {}
+    return {
+        row["entry_id"]: {
+            "deck_path": row["deck_name"].split("::"),
+            "citation": row["citation"],
+            "source": row["source"],
+            "lucern_sync_key": row["sync_key"],
+        }
+        for row in conn.execute(
+            "SELECT * FROM practice_anki_sources WHERE entry_id IN (SELECT value FROM json_each(?))",
+            (json.dumps(ids),),
+        )
+    }
+
+
 def _export_kc_labels(conn, ids):
     if (
         not ids
@@ -214,6 +237,7 @@ def load_export_rows(
         raw_rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
 
         labels = _export_kc_labels(conn, {row["knowledge_point_id"] for row in raw_rows})
+        anki_sources = _imported_anki_sources(conn, raw_rows)
 
     normalized: list[dict[str, Any]] = []
     for row in raw_rows:
@@ -233,8 +257,11 @@ def load_export_rows(
             {
                 "id": int(row["id"]),
                 "sync_key": entry_sync_key(row),
+                "source": str(row.get("source") or ""),
                 "question": str(row.get("question") or "").strip(),
-                "question_type": str(row.get("question_type") or ("choice" if opts else "short_answer")),
+                "question_type": str(
+                    row.get("question_type") or ("choice" if opts else "short_answer")
+                ),
                 "options": opts,
                 "correct_answer": str(row.get("correct_answer") or "").strip(),
                 "explanation": str(row.get("explanation") or "").strip(),
@@ -242,6 +269,7 @@ def load_export_rows(
                 "kc_tag": labels.get(row["knowledge_point_id"])
                 or str(row.get("knowledge_point_id") or "").strip(),
                 "citation": _source_citation(row),
+                **anki_sources.get(row["id"], {}),
                 "lapses": int(row.get("lapses") or 0),
                 "is_mistake": bool(row.get("is_mistake")),
             }
@@ -330,6 +358,9 @@ def _stable_int_id(seed: str, bits: int = 46) -> int:
 
 def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · Spaced Review") -> bytes:
     """Build a valid Anki 2.1+ ``.apkg`` zip bundle using stdlib ``sqlite3`` + ``zipfile``."""
+    from deeptutor.notes.anki_export import encode_practice_metadata, practice_deck_path
+
+    deck_name = "::".join(practice_deck_path(deck_name or "Lucern · Spaced Review"))
     now_sec = int(time.time())
     deck_id = _stable_int_id(f"tarn-deck:{deck_name}")
     model_id = _stable_int_id("tarn-note-model-v1")
@@ -378,6 +409,13 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
         "1": {"id": 1, "mod": now_sec, "name": "Default", "usn": -1, "lrnToday": [0, 0], "revToday": [0, 0], "newToday": [0, 0], "timeToday": [0, 0], "collapsed": False, "browserCollapsed": False, "desc": "", "dyn": 0, "conf": 1, "extendNew": 0, "extendRev": 0},
         str(deck_id): {"id": deck_id, "mod": now_sec, "name": deck_name, "usn": -1, "lrnToday": [0, 0], "revToday": [0, 0], "newToday": [0, 0], "timeToday": [0, 0], "collapsed": False, "browserCollapsed": False, "desc": "Exported from Lucern", "dyn": 0, "conf": 1, "extendNew": 0, "extendRev": 0},
     }
+    card_decks = []
+    for row in rows:
+        path = practice_deck_path(row.get("deck_path", row.get("deck_name", deck_name)))
+        name = "::".join(path)
+        did = _stable_int_id(f"tarn-deck:{name}")
+        decks[str(did)] = {**decks[str(deck_id)], "id": did, "name": name}
+        card_decks.append((did, path))
     dconf = {
         "1": {"id": 1, "mod": 0, "name": "Default", "usn": 0, "maxTaken": 60, "autoplay": True, "timer": 0, "replayq": True, "new": {"bury": False, "delays": [1, 10], "initialFactor": 2500, "ints": [1, 4, 0], "order": 1, "perDay": 20}, "rev": {"bury": False, "ease4": 1.3, "ivlFct": 1.0, "maxIvl": 36500, "perDay": 200, "hardFactor": 1.2}, "lapse": {"delays": [10], "leechAction": 1, "leechFails": 8, "minInt": 1, "mult": 0}}
     }
@@ -413,6 +451,18 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
         )
 
         for idx, item in enumerate(rows, 1):
+            card_deck_id, path = card_decks[idx - 1]
+            sync_key = (
+                item.get("lucern_sync_key")
+                or item.get("sync_key")
+                or entry_sync_key(
+                    {
+                        **item,
+                        "origin_ref": item.get("origin_ref") or "::".join(path),
+                    }
+                )
+            )
+            lucern_meta = encode_practice_metadata(item, path, sync_key)
             front_parts = [_html_card_text(item["question"])]
             if item["options"]:
                 opt_lines = [
@@ -430,8 +480,6 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
             back_html = "".join(back_parts) or "—"
             src_html = html.escape(item["citation"]) if item["citation"] else ""
 
-            sync_key = str(item.get("sync_key") or entry_sync_key(item))
-            lucern_meta = json.dumps({"sync_key": sync_key}, ensure_ascii=False, separators=(",", ":"))
             flds = "\x1f".join((front_html, back_html, src_html, lucern_meta))
             note_id = now_sec * 1000 + idx * 2
             card_id = note_id + 1
@@ -447,7 +495,7 @@ def build_apkg_bytes(rows: list[dict[str, Any]], *, deck_name: str = "Lucern · 
             )
             conn.execute(
                 "INSERT INTO cards VALUES (?, ?, ?, 0, ?, -1, 0, 0, ?, 0, 0, 0, ?, 0, 0, 0, 0, '')",
-                (card_id, note_id, deck_id, now_sec, idx, item["lapses"]),
+                (card_id, note_id, card_deck_id, now_sec, idx, item["lapses"]),
             )
         conn.commit()
         anki_bytes = conn.serialize()
@@ -680,22 +728,40 @@ def build_blank_self_test_html(
     resolved_ws_id = (worksheet_id or "").strip() or (
         f"lws_{hashlib.sha256(ws_seed.encode('utf-8')).hexdigest()[:10]}"
     )
-    qr_payload = json.dumps(
-        {"v": 1, "kind": "lucern_worksheet", "ws": resolved_ws_id, "ids": entry_ids[:40]},
-        separators=(",", ":"),
+    qr_ids: list[int] = []
+    # The scanner uses positions, so never shift an ID across a missing question.
+    for item in rows[:40]:
+        entry_id = int(item.get("id") or 0)
+        if entry_id <= 0:
+            break
+        qr_ids.append(entry_id)
+    truncated = len(qr_ids) < len(rows)
+    qr_payload = {
+        "v": 1,
+        "kind": "lucern_worksheet",
+        "ws": resolved_ws_id,
+        "ids": qr_ids,
+        "total": len(rows),
+        "truncated": truncated,
+    }
+    qr_svg = (
+        generate_qr_svg(json.dumps(qr_payload, separators=(",", ":")))
+        if include_qr and qr_ids
+        else ""
     )
-    qr_svg = generate_qr_svg(qr_payload) if include_qr else ""
 
     from deeptutor.utils.latex.print_math import printable_math
 
     q_blocks: list[str] = []
     a_blocks: list[str] = []
+    failures: dict[int, set[str]] = {}
     for idx, item in enumerate(rows, 1):
+        issues: set[str] = set()
         eid = int(item.get("id") or 0)
         opts_html = ""
         if item.get("options"):
             opt_items = "".join(
-                f"<li><strong>{html.escape(k)}.</strong> {printable_math(v)}</li>"
+                f"<li><strong>{html.escape(k)}.</strong> {printable_math(v, failures=issues)}</li>"
                 for k, v in sorted(item["options"].items())
             )
             opts_html = f"<ul class='opts'>{opt_items}</ul>"
@@ -709,27 +775,52 @@ def build_blank_self_test_html(
         anchor_tag = f"<span class='q-anchor' data-q-index='{idx}' data-entry-id='{eid}'>[#Q{idx}]</span>{id_badge}"
         q_blocks.append(
             f"<article class='q-card' data-entry-id='{eid}'>"
-            f"<div class='q-head'>{anchor_tag} <strong>Q{idx}.</strong> {printable_math(item['question'])} {cite_html}</div>"
+            f"<div class='q-head'>{anchor_tag} <strong>Q{idx}.</strong> {printable_math(item['question'], failures=issues)} {cite_html}</div>"
             f"{opts_html}<div class='answer-box'>{scratch_lines}</div>"
             f"</article>"
         )
         exp_html = (
-            f"<div class='exp'>{printable_math(item['explanation'])}</div>"
+            f"<div class='exp'>{printable_math(item['explanation'], failures=issues)}</div>"
             if item.get("explanation")
             else ""
         )
         a_blocks.append(
-            f"<div class='a-row'><strong>Q{idx}:</strong> {printable_math(item.get('correct_answer') or '—')}{exp_html}</div>"
+            f"<div class='a-row'><strong>Q{idx}:</strong> {printable_math(item.get('correct_answer') or '—', failures=issues)}{exp_html}</div>"
         )
+        if issues:
+            failures[idx] = issues
+
+    notices = []
+    if failures:
+        numbers = ", ".join(f"Q{i}" for i in failures)
+        missing = any("dependency" in reasons for reasons in failures.values())
+        if zh:
+            reason = "缺少公式渲染组件" if missing else "部分公式无法转换"
+            notices.append(f"{reason}，以下题目或答案保留了原公式及定界符：{numbers}。")
+        else:
+            reason = (
+                "Math renderer unavailable" if missing else "Some formulas could not be converted"
+            )
+            notices.append(
+                f"{reason}. Original notation retained in questions or answers for {numbers}."
+            )
 
     part1 = "第一部分：空白自测区" if zh else "Part I: Self-Test Questions"
     part2 = "第二部分：参考答案与解析" if zh else "Part II: Answer Key & Explanations"
     print_btn = "打印 / 另存 A4 PDF" if zh else "Print / Save A4 PDF"
-    qr_caption = (
-        f"卷号 {resolved_ws_id} · 拍照回流 FSRS"
-        if zh
-        else f"Sheet {resolved_ws_id} · Scan-to-FSRS"
-    )
+    covered = f"Q1–Q{len(qr_ids)}"
+    qr_caption = f"{'卷号' if zh else 'Sheet'} {resolved_ws_id} · {covered}"
+    if include_qr and not qr_ids:
+        notices.append(
+            "题目缺少编号，未生成二维码。" if zh else "No QR code. Missing question IDs."
+        )
+    elif include_qr and truncated:
+        notices.append(
+            f"二维码映射已截断，仅覆盖 {covered}，共 {len(rows)} 题。"
+            if zh
+            else f"QR mapping truncated. Covers only {covered} of {len(rows)} questions."
+        )
+    notice_html = "".join(f'<p class="notice">{html.escape(msg)}</p>' for msg in notices)
     meta_line = (
         f"共 {len(rows)} 题 · 姓名：__________ · 日期：__________ · 得分：______"
         if zh
@@ -763,6 +854,8 @@ def build_blank_self_test_html(
   h1 {{ font-size: 20px; margin: 0 0 6px; }}
   h2 {{ font-size: 15px; border-bottom: 1.5px solid #111827; padding-bottom: 4px; margin: 20px 0 12px; break-after: avoid; }}
   .meta {{ font-size: 12px; color: #4b5563; margin-bottom: 16px; }}
+  .notice {{ font-size: 13px; font-weight: bold; }}
+  .math-fallback {{ white-space: pre-wrap; overflow-wrap: anywhere; }}
   .q-card, math[display="block"] {{ break-inside: avoid; page-break-inside: avoid; }}
   .q-card {{ margin-bottom: 18px; }}
   .q-head {{ font-size: 13.5px; white-space: pre-wrap; }}
@@ -785,6 +878,7 @@ def build_blank_self_test_html(
       {qr_block_html}
     </div>
   </div>
+  {notice_html}
   <h2>{html.escape(part1)}</h2>
   {''.join(q_blocks)}
   <section class="answer-key">

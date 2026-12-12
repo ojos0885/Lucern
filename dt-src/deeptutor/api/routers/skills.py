@@ -173,7 +173,7 @@ def create_skill(payload: CreateSkillRequest) -> dict[str, object]:
         raise HTTPException(status_code=409, detail=f"Skill already exists: {payload.name}")
     except InvalidSkillNameError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    except InvalidTagError as exc:
+    except (InvalidTagError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
@@ -197,7 +197,7 @@ def update_skill(name: str, payload: UpdateSkillRequest) -> dict[str, object]:
         raise HTTPException(status_code=409, detail=str(exc))
     except InvalidSkillNameError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    except InvalidTagError as exc:
+    except (InvalidTagError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 

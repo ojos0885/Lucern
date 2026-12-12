@@ -381,14 +381,18 @@ class _LocalQwen3TTSRuntime:
         speed: float,
     ) -> bytes:
         async with self._get_loop_lock():
-            return await asyncio.to_thread(
-                self._synthesize_sync,
-                artifacts=artifacts,
-                pack_dir=pack_dir,
-                text=text,
-                voice_id=voice_id,
-                language=language,
-                speed=speed,
+            return await get_heavy_engine_mutex().run_in_thread(
+                QWEN3_TTS_ENGINE_ID,
+                QWEN3_TTS_EST_RAM_MB,
+                unload_qwen3_tts_engine,
+                lambda: self._synthesize_sync(
+                    artifacts=artifacts,
+                    pack_dir=pack_dir,
+                    text=text,
+                    voice_id=voice_id,
+                    language=language,
+                    speed=speed,
+                ),
             )
 
 
@@ -499,11 +503,6 @@ class LocalQwen3TTSAdapter(BaseTTSAdapter):
         pack_dir = Path(str(details["pack_dir"]))
         artifacts = dict(details.get("artifacts") or {})
 
-        await get_heavy_engine_mutex().acquire(
-            QWEN3_TTS_ENGINE_ID,
-            est_ram_mb=QWEN3_TTS_EST_RAM_MB,
-            on_evict=unload_qwen3_tts_engine,
-        )
         try:
             wav_bytes = await _RUNTIME.synthesize(
                 artifacts=artifacts,

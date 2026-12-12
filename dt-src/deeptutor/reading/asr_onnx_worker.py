@@ -738,12 +738,6 @@ async def transcribe_audio_streaming(
                 _ACTIVE_BACKEND = create_onnx_asr_backend()
             return _ACTIVE_BACKEND
 
-    await get_heavy_engine_mutex().acquire(
-        ASR_ENGINE_ID,
-        est_ram_mb=ASR_EST_RAM_MB,
-        on_evict=unload_asr_onnx_engine,
-    )
-
     def _run_sync() -> dict[str, Any]:
         active_backend = _acquire_backend()
         # Decode work already happens off-loop. Scope every checkpoint to the
@@ -869,12 +863,9 @@ async def transcribe_audio_streaming(
             "checkpoint_path": str(checkpoint_path) if checkpoint_path is not None else None,
         }
 
-    try:
-        return await asyncio.to_thread(_run_sync)
-    finally:
-        if backend is None:
-            unload_asr_onnx_engine()
-        await get_heavy_engine_mutex().release(ASR_ENGINE_ID)
+    return await get_heavy_engine_mutex().run_in_thread(
+        ASR_ENGINE_ID, ASR_EST_RAM_MB, unload_asr_onnx_engine, _run_sync, keep_resident=False
+    )
 
 
 def run_asr_worker_for_material(

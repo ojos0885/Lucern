@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 import html
+import json
 import re
 from typing import Any
 
@@ -31,6 +32,102 @@ _ITALIC = re.compile(
 _CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
 _SLUG_SPLIT = re.compile(r"[^\w]+", flags=re.UNICODE)
 _SLOT = re.compile(r"\x00(\d+)\x00")
+
+# LucernMeta is a non-rendered Anki field. Never deserialize arbitrary row
+# attributes (in particular local IDs, permissions, or review state) from it.
+MAX_LUCERN_META = 512 * 1024
+
+
+def practice_deck_path(value: object) -> list[str]:
+    if isinstance(value, str):
+        value = value.split("::")
+    if not isinstance(value, list) or not 1 <= len(value) <= 32:
+        raise ValueError("Invalid Anki deck hierarchy")
+    if (
+        any(
+            not isinstance(level, str)
+            or not level.strip()
+            or len(level) > 256
+            or "::" in level
+            or _CONTROL_CHARS.search(level)
+            for level in value
+        )
+        or len("::".join(value)) > 1024
+    ):
+        raise ValueError("Invalid Anki deck name")
+    return [level.strip() for level in value]
+
+
+def practice_metadata(data: dict) -> dict:
+    """Validate both sides of the APKG boundary before using structured fields."""
+    if type(data.get("version")) is not int or data["version"] != 1:
+        raise ValueError("Unsupported LucernMeta version")
+    if not isinstance(data.get("deck_path"), list):
+        raise ValueError("LucernMeta deck_path must be an array")
+    result = {"version": 1, "deck_path": practice_deck_path(data.get("deck_path"))}
+    for field in (
+        "sync_key",
+        "question_type",
+        "question",
+        "correct_answer",
+        "explanation",
+        "citation",
+        "source",
+    ):
+        value = data.get(field)
+        if not isinstance(value, str) or len(value) > 20_000 or "\x00" in value or "\x1f" in value:
+            raise ValueError(f"Invalid LucernMeta {field}")
+        result[field] = value
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", result["sync_key"]):
+        raise ValueError("Invalid LucernMeta sync key")
+    if not result["question"].strip() or not 1 <= len(result["question_type"]) <= 64:
+        raise ValueError("Invalid LucernMeta question")
+    choices = data.get("options")
+    if (
+        not isinstance(choices, dict)
+        or len(choices) > 10
+        or any(
+            not isinstance(k, str)
+            or not k.strip()
+            or len(k) > 32
+            or _CONTROL_CHARS.search(k)
+            or not isinstance(v, str)
+            or not v.strip()
+            or len(v) > 20_000
+            or "\x00" in v
+            or "\x1f" in v
+            for k, v in choices.items()
+        )
+        or len({k.strip().upper() for k in choices}) != len(choices)
+    ):
+        raise ValueError("Invalid LucernMeta options")
+    result["options"] = choices
+    return result
+
+
+def encode_practice_metadata(item: Mapping, deck_path: list[str], sync_key: str) -> str:
+    options = item.get("options", {})
+    kind = item.get("question_type") or ("single_choice" if options else "short_answer")
+    meta = practice_metadata(
+        {
+            "version": 1,
+            "sync_key": sync_key,
+            "deck_path": deck_path,
+            "question_type": "single_choice" if kind == "choice" else kind,
+            "question": item["question"],
+            "options": options,
+            "correct_answer": item.get("correct_answer", ""),
+            "explanation": item.get("explanation", ""),
+            "citation": item.get("citation", ""),
+            "source": item.get("source", ""),
+        }
+    )
+    # Anki treats fields as HTML. Preserve literal markup and entities as JSON escapes.
+    encoded = json.dumps(meta, ensure_ascii=False, separators=(",", ":"))
+    encoded = encoded.replace("&", r"\u0026").replace("<", r"\u003c").replace(">", r"\u003e")
+    if len(encoded) > MAX_LUCERN_META:
+        raise ValueError("LucernMeta exceeds the per-card limit")
+    return encoded
 
 
 def deck_name(title: str) -> str:

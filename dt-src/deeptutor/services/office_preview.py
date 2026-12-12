@@ -14,6 +14,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import threading
 import time
 
 from deeptutor.utils.subprocess_env import build_sanitized_env
@@ -39,6 +40,7 @@ OFFICE_SUFFIXES = frozenset(
 )
 
 _conversion_slots = asyncio.Semaphore(2)
+_cache_locks = tuple(threading.Lock() for _ in range(32))
 
 
 class OfficePreviewError(Exception):
@@ -83,6 +85,37 @@ async def render_office_pdf(data: bytes, filename: str, cache_dir: Path) -> byte
 
 
 def _render_sync(data: bytes, suffix: str, cache_dir: Path, key: str, soffice: str) -> bytes:
+    # Coalesce concurrent repairs for the same content, including across loops.
+    with _cache_locks[hash(key) % len(_cache_locks)]:
+        return _render_locked(data, suffix, cache_dir, key, soffice)
+
+
+def _read_pdf(path: Path) -> bytes:
+    if path.is_symlink() or not path.is_file():
+        raise OfficePreviewConversionFailed("Preview output is not a regular file")
+    size = path.stat().st_size
+    if size > MAX_PREVIEW_PDF_BYTES:
+        raise OfficePreviewInvalid("Rendered PDF is too large to preview")
+    with path.open("rb") as source:
+        pdf = source.read(size + 1)
+    if len(pdf) != size or len(pdf) <= 8 or not pdf.startswith(b"%PDF-"):
+        raise OfficePreviewConversionFailed("LibreOffice produced an invalid PDF")
+    return pdf
+
+
+def _replace_cache_file(path: Path, data: bytes) -> None:
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".pending-", delete=False) as tmp:
+            temporary = Path(tmp.name)
+            tmp.write(data)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def _render_locked(data: bytes, suffix: str, cache_dir: Path, key: str, soffice: str) -> bytes:
     try:
         cache_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         cache_available = True
@@ -91,14 +124,16 @@ def _render_sync(data: bytes, suffix: str, cache_dir: Path, key: str, soffice: s
     if cache_available:
         _prune_cache(cache_dir)
     cached = cache_dir / f"{key}.pdf"
-    if cache_available and not cached.is_symlink() and cached.is_file():
+    receipt = cached.with_suffix(".sha256")
+    if cache_available and not receipt.is_symlink() and receipt.is_file():
         try:
-            if 0 < cached.stat().st_size <= MAX_PREVIEW_PDF_BYTES:
-                result = cached.read_bytes()
-                if result.startswith(b"%PDF-"):
-                    return result
-        except OSError:
-            pass
+            with receipt.open("rb") as marker:
+                expected = marker.read(33)
+            result = _read_pdf(cached)
+            if hashlib.sha256(result).digest() == expected:
+                return result
+        except (OSError, OfficePreviewError):
+            pass  # Missing, incomplete or obsolete cache. Attempt exactly one conversion.
 
     with tempfile.TemporaryDirectory(prefix="deeptutor-office-preview-") as workdir:
         work = Path(workdir)
@@ -150,27 +185,15 @@ def _render_sync(data: bytes, suffix: str, cache_dir: Path, key: str, soffice: s
         rendered = output_dir / "source.pdf"
         if process.returncode != 0 or not rendered.is_file():
             raise OfficePreviewConversionFailed("LibreOffice could not render this file")
-        if rendered.stat().st_size > MAX_PREVIEW_PDF_BYTES:
-            raise OfficePreviewInvalid("Rendered PDF is too large to preview")
-        pdf = rendered.read_bytes()
-        if not pdf.startswith(b"%PDF-"):
-            raise OfficePreviewConversionFailed("LibreOffice produced an invalid PDF")
+        pdf = _read_pdf(rendered)
 
     # A failed cache write must not prevent an otherwise valid preview.
     if cache_available:
-        temporary: Path | None = None
         try:
-            with tempfile.NamedTemporaryFile(
-                dir=cache_dir, prefix=".pending-", suffix=".pdf", delete=False
-            ) as tmp:
-                temporary = Path(tmp.name)
-                tmp.write(pdf)
-            os.replace(temporary, cached)
+            _replace_cache_file(cached, pdf)
+            _replace_cache_file(receipt, hashlib.sha256(pdf).digest())
         except OSError:
             pass
-        finally:
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
     return pdf
 
 
@@ -186,6 +209,7 @@ def _prune_cache(cache_dir: Path) -> None:
         for index, entry in enumerate(files):
             if entry.is_symlink():
                 entry.unlink(missing_ok=True)
+                entry.with_suffix(".sha256").unlink(missing_ok=True)
                 continue
             stat = entry.stat()
             if (
@@ -194,6 +218,7 @@ def _prune_cache(cache_dir: Path) -> None:
                 or retained_bytes + stat.st_size > MAX_CACHE_TOTAL_BYTES
             ):
                 entry.unlink(missing_ok=True)
+                entry.with_suffix(".sha256").unlink(missing_ok=True)
             else:
                 retained_bytes += stat.st_size
     except OSError:

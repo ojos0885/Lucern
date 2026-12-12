@@ -376,6 +376,13 @@ def initialize_practice(conn: sqlite3.Connection) -> None:
             created_at REAL NOT NULL,
             result_json TEXT
         );
+        CREATE TABLE IF NOT EXISTS practice_anki_sources (
+            entry_id INTEGER PRIMARY KEY REFERENCES notebook_entries(id) ON DELETE CASCADE,
+            deck_name TEXT NOT NULL,
+            citation TEXT NOT NULL,
+            source TEXT NOT NULL,
+            sync_key TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS practice_appeals (
             id TEXT PRIMARY KEY,
             entry_id INTEGER NOT NULL REFERENCES notebook_entries(id) ON DELETE CASCADE,
@@ -3345,6 +3352,20 @@ class PracticeStore:
                     )
                     matches.add(entry_id, matched_sync_key, question["question_id"], True)
                     entry_ids.append(entry_id)
+                    if cursor.rowcount and question.get("deck_path"):
+                        # Preserve provenance before discarding the staged payload. Imported
+                        # values are descriptive only, never local material IDs or ACLs.
+                        conn.execute(
+                            """INSERT INTO practice_anki_sources
+                               (entry_id, deck_name, citation, source, sync_key) VALUES(?, ?, ?, ?, ?)""",
+                            (
+                                entry_id,
+                                "::".join(question["deck_path"]),
+                                question.get("citation", ""),
+                                question.get("source", ""),
+                                question.get("lucern_sync_key", ""),
+                            ),
+                        )
 
                 if staged["target"] == "mistakes" and matched is None:
                     conn.execute(

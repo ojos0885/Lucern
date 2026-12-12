@@ -17,8 +17,10 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncIterator
+from concurrent.futures import Future
 from contextlib import asynccontextmanager
 import os
+import threading
 from typing import Any
 from weakref import WeakKeyDictionary
 
@@ -216,15 +218,59 @@ class _LoopLocalGate:
 
 
 _LOOP_GATES: WeakKeyDictionary[asyncio.AbstractEventLoop, _LoopLocalGate] = WeakKeyDictionary()
+_GATE_LOCK = threading.RLock()
+_foreground_count = 0
+_foreground_drain: Future[None] | None = None
+_switches: set[Future] = set()
 
 
 def _gate_for_current_loop() -> _LoopLocalGate:
     loop = asyncio.get_running_loop()
-    gate = _LOOP_GATES.get(loop)
-    if gate is None:
-        gate = _LoopLocalGate()
-        _LOOP_GATES[loop] = gate
-    return gate
+    with _GATE_LOCK:
+        gate = _LOOP_GATES.get(loop)
+        if gate is None:
+            gate = _LoopLocalGate()
+            _LOOP_GATES[loop] = gate
+        return gate
+
+
+def _reserve_engine_switch(completion: Future) -> Future[None] | None:
+    """Atomically observe foreground idleness and prevent a new turn during eviction."""
+
+    def finished(done: Future) -> None:
+        with _GATE_LOCK:
+            _switches.discard(done)
+
+    with _GATE_LOCK:
+        if _foreground_drain is not None:
+            return _foreground_drain
+        _switches.add(completion)
+        completion.add_done_callback(finished)
+        return None
+
+
+async def _enter_foreground() -> None:
+    global _foreground_count, _foreground_drain
+    while True:
+        with _GATE_LOCK:
+            switching = next(iter(_switches), None)
+            if switching is None:
+                if _foreground_count == 0:
+                    _foreground_drain = Future()
+                _foreground_count += 1
+                return
+        await asyncio.shield(asyncio.wrap_future(switching))
+
+
+def _leave_foreground() -> None:
+    global _foreground_count, _foreground_drain
+    with _GATE_LOCK:
+        _foreground_count -= 1
+        if _foreground_count:
+            return
+        drain, _foreground_drain = _foreground_drain, None
+    if drain is not None:
+        drain.set_result(None)
 
 
 def is_local_llm_target(binding: str | None = None, base_url: str | None = None) -> bool:
@@ -271,6 +317,7 @@ async def local_foreground_scope(
         return
 
     gate = _gate_for_current_loop()
+    await _enter_foreground()
     gate.foreground_active += 1
     gate.foreground_idle.clear()
     try:
@@ -279,6 +326,7 @@ async def local_foreground_scope(
         gate.foreground_active = max(0, gate.foreground_active - 1)
         if gate.foreground_active == 0:
             gate.foreground_idle.set()
+        _leave_foreground()
 
 
 def resolve_local_num_ctx(explicit_num_ctx: int | None = None, *, default: int = 16384) -> int:

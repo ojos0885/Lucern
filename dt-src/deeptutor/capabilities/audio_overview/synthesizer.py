@@ -310,20 +310,7 @@ async def _wait_guard_or_cancel(
     while guard.level != NORMAL:
         if cancel_event is not None and cancel_event.is_set():
             return True
-        wait_task = asyncio.create_task(
-            guard.wait_background_slot(timeout=0.5, poll_interval=0.05)
-        )
-        if cancel_event is None:
-            await wait_task
-        else:
-            cancel_task = asyncio.create_task(cancel_event.wait())
-            done, pending = await asyncio.wait(
-                {wait_task, cancel_task}, return_when=asyncio.FIRST_COMPLETED
-            )
-            for p in pending:
-                p.cancel()
-            if cancel_task in done and cancel_event.is_set():
-                return True
+        await guard.wait_background_slot(timeout=0.5, poll_interval=0.05)
     return bool(cancel_event is not None and cancel_event.is_set())
 
 
@@ -395,13 +382,15 @@ async def synthesize_episode_segments(
         )
         prepared_items.append((seg, spoken, voice, speed, instr, in_hash))
 
-    checkpoint.write_state(
-        state="running",
-        completed_indices=[],
-        total_segments=total,
-        script_hash=script_hash,
-        engine_id=voice_plan.engine_id,
-    )
+    def _save(state: str, reason: str | None = None) -> None:
+        checkpoint.write_state(
+            state=state,
+            completed_indices=list(completed_indices),
+            total_segments=total,
+            script_hash=script_hash,
+            engine_id=voice_plan.engine_id,
+            pause_reason_code=reason,
+        )
 
     async def _emit(payload: dict[str, Any]) -> None:
         if on_progress is None:
@@ -481,50 +470,18 @@ async def synthesize_episode_segments(
     guard = get_resource_guard()
 
     async def _process_one(item: tuple[SynthSegmentInput, str, str, float | None, str, str]) -> None:
-        nonlocal resumed_count, synthesized_count, was_paused
+        nonlocal synthesized_count, was_paused
         seg, spoken, voice, speed, instr, in_hash = item
 
-        # 1. Check cancellation BEFORE synthesis
         if cancel_event is not None and cancel_event.is_set():
-            checkpoint.write_state(
-                state="cancelled",
-                completed_indices=list(completed_indices),
-                total_segments=total,
-                script_hash=script_hash,
-                engine_id=voice_plan.engine_id,
-            )
-            raise asyncio.CancelledError()
-
-        # 2. Reuse existing disk checkpoint if input SHA-256 matches (0 re-synthesis!)
-        cached = checkpoint.load_segment_if_valid(seg.index, expected_hash=in_hash)
-        if cached is not None:
-            pcm_bytes, _meta = cached
-            results[seg.index] = pcm_bytes
-            completed_indices.add(seg.index)
-            resumed_count += 1
-            await _emit(
-                {
-                    "status": "in_progress",
-                    "completed": len(completed_indices),
-                    "total": total,
-                    "resumed": True,
-                }
-            )
-            return
+            raise asyncio.CancelledError
 
         # 3. ResourceGuard backpressure gate BEFORE synthesis
         if guard.level != NORMAL:
             was_paused = True
             reason_code = _pause_reason_for_guard(guard.level)
             unload_local_onnx_runtime()
-            checkpoint.write_state(
-                state="paused",
-                completed_indices=list(completed_indices),
-                total_segments=total,
-                script_hash=script_hash,
-                engine_id=voice_plan.engine_id,
-                pause_reason_code=reason_code,
-            )
+            _save("paused", reason_code)
             await _emit(
                 {
                     "status": "paused",
@@ -537,21 +494,8 @@ async def synthesize_episode_segments(
             )
             cancelled = await _wait_guard_or_cancel(guard, cancel_event)
             if cancelled:
-                checkpoint.write_state(
-                    state="cancelled",
-                    completed_indices=list(completed_indices),
-                    total_segments=total,
-                    script_hash=script_hash,
-                    engine_id=voice_plan.engine_id,
-                )
-                raise asyncio.CancelledError()
-            checkpoint.write_state(
-                state="running",
-                completed_indices=list(completed_indices),
-                total_segments=total,
-                script_hash=script_hash,
-                engine_id=voice_plan.engine_id,
-            )
+                raise asyncio.CancelledError
+            _save("running")
 
         # 4. Controlled-concurrency synthesis (with automatic 429 serialization)
         async with sem:
@@ -585,13 +529,7 @@ async def synthesize_episode_segments(
         results[seg.index] = pcm_joined
         completed_indices.add(seg.index)
         synthesized_count += 1
-        checkpoint.write_state(
-            state="running",
-            completed_indices=list(completed_indices),
-            total_segments=total,
-            script_hash=script_hash,
-            engine_id=voice_plan.engine_id,
-        )
+        _save("running")
         await _emit(
             {
                 "status": "in_progress",
@@ -601,46 +539,103 @@ async def synthesize_episode_segments(
             }
         )
 
-        # 6. Check cancellation AFTER segment persisted (partial progress stays safe on disk!)
-        if cancel_event is not None and cancel_event.is_set():
-            checkpoint.write_state(
-                state="cancelled",
-                completed_indices=list(completed_indices),
-                total_segments=total,
-                script_hash=script_hash,
-                engine_id=voice_plan.engine_id,
+    # Only the coordinator can write a terminal state. A bounded worker pool
+    # stops scheduling new speech as soon as a worker fails or the turn exits.
+    def _verified_segments() -> dict[int, bytes]:
+        # Discover all reusable segments before scheduling work. If a retry
+        # fails on an early segment, later verified segments remain visible.
+        verified = {}
+        for seg, *_, in_hash in prepared_items:
+            cached = checkpoint.load_segment_if_valid(seg.index, expected_hash=in_hash)
+            if cached is not None:
+                verified[seg.index] = cached[0]
+        return verified
+
+    items = (item for item in prepared_items if item[0].index not in completed_indices)
+    stopping = False
+
+    async def _worker() -> None:
+        nonlocal stopping
+        try:
+            for item in items:
+                if stopping:
+                    return
+                await _process_one(item)
+        except BaseException:
+            stopping = True
+            raise
+
+    with checkpoint.synthesis_lease():
+        terminal = "interrupted"
+        tasks: list[asyncio.Task] = []
+        try:
+            verified = await asyncio.to_thread(_verified_segments)
+            for index, pcm in verified.items():
+                results[index] = pcm
+            completed_indices.update(verified)
+            resumed_count = len(verified)
+            _save("running")
+            if cancel_event is not None and cancel_event.is_set():
+                raise asyncio.CancelledError
+            if resumed_count:
+                await _emit(
+                    {
+                        "status": "in_progress",
+                        "completed": resumed_count,
+                        "total": total,
+                        "resumed": True,
+                    }
+                )
+            workers = min(concurrency, total - resumed_count)
+            tasks.extend(asyncio.create_task(_worker()) for _ in range(workers))
+            pending = set(tasks)
+            cancel_task = None
+            if cancel_event is not None:
+                cancel_task = asyncio.create_task(cancel_event.wait())
+                tasks.append(cancel_task)
+            while pending:
+                watched = pending | {cancel_task} if cancel_task is not None else pending
+                done, _ = await asyncio.wait(watched, return_when=asyncio.FIRST_COMPLETED)
+                if cancel_event is not None and cancel_event.is_set():
+                    raise asyncio.CancelledError
+                for task in done:
+                    task.result()
+                    pending.remove(task)
+
+            ordered_pcm: list[tuple[bytes, int]] = []
+            for idx, seg in enumerate(segments):
+                pcm = results[idx]
+                if not pcm:
+                    raise VoiceProviderError(f"Missing synthesized audio for segment {idx}.")
+                nxt = segments[idx + 1] if idx + 1 < len(segments) else None
+                pause_ms = default_pause_after_ms(
+                    seg, nxt, voice_plan=voice_plan, zero_pause=zero_pause
+                )
+                ordered_pcm.append((pcm, pause_ms))
+
+            terminal = "completed"
+            return SynthesizedEpisodeAudio(
+                segments_pcm=ordered_pcm,
+                voice_plan=voice_plan,
+                resumed_count=resumed_count,
+                synthesized_count=synthesized_count,
+                was_paused=was_paused,
             )
-            raise asyncio.CancelledError()
-
-    if concurrency == 1:
-        for item in prepared_items:
-            await _process_one(item)
-    else:
-        await asyncio.gather(*(_process_one(item) for item in prepared_items))
-
-    ordered_pcm: list[tuple[bytes, int]] = []
-    for idx, seg in enumerate(segments):
-        pcm = results[idx]
-        if not pcm:
-            raise VoiceProviderError(f"Missing synthesized audio for segment {idx}.")
-        nxt = segments[idx + 1] if idx + 1 < len(segments) else None
-        pause_ms = default_pause_after_ms(seg, nxt, voice_plan=voice_plan, zero_pause=zero_pause)
-        ordered_pcm.append((pcm, pause_ms))
-
-    checkpoint.write_state(
-        state="completed",
-        completed_indices=list(range(total)),
-        total_segments=total,
-        script_hash=script_hash,
-        engine_id=voice_plan.engine_id,
-    )
-    return SynthesizedEpisodeAudio(
-        segments_pcm=ordered_pcm,
-        voice_plan=voice_plan,
-        resumed_count=resumed_count,
-        synthesized_count=synthesized_count,
-        was_paused=was_paused,
-    )
+        except asyncio.CancelledError:
+            terminal = "cancelled"
+            raise
+        except Exception:
+            terminal = "failed"
+            raise
+        finally:
+            stopping = True
+            for task in tasks:
+                if not task.done():
+                    task.cancel()
+            try:
+                await asyncio.gather(*tasks, return_exceptions=True)
+            finally:
+                _save(terminal)
 
 
 def _audio_to_wav_bytes(audio_bytes: bytes, content_type: str) -> tuple[bytes, str]:

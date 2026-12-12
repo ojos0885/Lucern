@@ -740,7 +740,7 @@ class AudioOverviewPipeline:
 
         episode_id = (
             re.sub(r"[^A-Za-z0-9_-]+", "", request_config.episode_id or "")
-            or f"ep_{uuid.uuid4().hex[:12]}"
+            or f"ep_{uuid.uuid5(uuid.NAMESPACE_URL, 'lucern:audio:' + turn_id).hex[:24]}"
         )
         stem = _safe_stem(f"{turn_id}-audio-overview", "audio-overview")
         audio_path = self.workspace_output_dir / f"{stem}.wav"

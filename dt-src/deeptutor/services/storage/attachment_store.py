@@ -20,10 +20,10 @@ Design goals
 
 The on-disk layout is::
 
-    {root}/{session_id}/{attachment_id}_{filename}
+    {root}/{session_id}/{short_attachment_key}.{extension}
 
-The ``attachment_id`` prefix prevents collisions when the same filename is
-uploaded twice in the same session.
+The message and its percent-encoded public URL retain the display name.
+Lookups also support the former attachment_id + underscore + filename layout.
 """
 
 from __future__ import annotations
@@ -33,12 +33,13 @@ import logging
 import os
 from pathlib import Path
 import shutil
+import tempfile
 from typing import Protocol, runtime_checkable
 from urllib.parse import quote
 
 from deeptutor.services.config import load_system_settings
 from deeptutor.services.path_service import get_path_service
-from deeptutor.utils.filenames import safe_filename
+from deeptutor.utils.filenames import attachment_filename, attachment_prefix, safe_filename
 
 logger = logging.getLogger(__name__)
 
@@ -121,7 +122,11 @@ class LocalDiskAttachmentStore:
         return self._root
 
     def _stored_filename(self, attachment_id: str, filename: str) -> str:
-        return f"{attachment_id}_{_coerce_filename(filename)}"
+        return attachment_filename(attachment_id, _coerce_filename(filename))
+
+    @staticmethod
+    def display_name(filename: str) -> str:
+        return _coerce_filename(filename)
 
     def _session_dir(self, session_id: str) -> Path:
         sid = _coerce_filename(session_id)
@@ -176,15 +181,15 @@ class LocalDiskAttachmentStore:
     @staticmethod
     def _write_sync(target: Path, data: bytes) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
-        # Atomic-ish write: write to .tmp then rename. Avoids exposing a
-        # half-written file via the static handler.
-        tmp = target.with_suffix(target.suffix + ".tmp")
+        # Use a short independent temporary name even for simultaneous uploads.
+        tmp = None
         try:
-            with tmp.open("wb") as fh:
+            with tempfile.NamedTemporaryFile(dir=target.parent, suffix=".tmp", delete=False) as fh:
+                tmp = Path(fh.name)
                 fh.write(data)
             os.replace(tmp, target)
         finally:
-            if tmp.exists():
+            if tmp is not None and tmp.exists():
                 try:
                     tmp.unlink()
                 except OSError:
@@ -217,9 +222,9 @@ class LocalDiskAttachmentStore:
 
     @staticmethod
     def _delete_attachment_sync(session_dir: Path, attachment_id: str) -> None:
-        prefix = f"{attachment_id}_"
+        prefixes = (attachment_prefix(attachment_id), f"{attachment_id}_")
         for entry in session_dir.iterdir():
-            if entry.name.startswith(prefix):
+            if entry.name.startswith(prefixes):
                 try:
                     entry.unlink()
                 except OSError as exc:
@@ -232,14 +237,21 @@ class LocalDiskAttachmentStore:
 
     def resolve_path(self, *, session_id: str, attachment_id: str, filename: str) -> Path | None:
         stored = self._stored_filename(attachment_id, filename)
-        target = self._safe_join(session_id, stored)
-        if target is not None and target.is_file():
-            return target
-        if self._legacy_root is None:
-            return None
-        legacy = LocalDiskAttachmentStore(self._legacy_root)
-        target = legacy._safe_join(session_id, stored)
-        return target if target is not None and target.is_file() else None
+        names = [stored]
+        if attachment_id == _coerce_filename(attachment_id):
+            names.append(f"{attachment_id}_{_coerce_filename(filename)}")
+        roots = (self._root, self._legacy_root) if self._legacy_root else (self._root,)
+        for root in roots:
+            store = self if root == self._root else LocalDiskAttachmentStore(root)
+            for name in names:
+                try:
+                    target = store._safe_join(session_id, name)
+                    if target is not None and target.is_file():
+                        return target
+                except OSError:
+                    # A long logical name can be unrepresentable on the legacy volume.
+                    continue
+        return None
 
     async def materialize_session(self, session_id: str) -> None:
         """Move earlier uploads into the selected workspace before tool discovery."""

@@ -33,10 +33,11 @@ from urllib.parse import unquote
 import zipfile
 
 from deeptutor.utils.document_images import (
+    SUPPORTED_IMAGE_EXTENSIONS,
     EmbeddedImage,
+    ImageBudget,
     build_marker,
     extract_docx_rich,
-    extract_pdf_images,
     extract_pptx_rich,
     image_index_from_name,
     is_pptx_shape_hidden_or_off_canvas,
@@ -70,6 +71,8 @@ MAX_DOC_BYTES = 20 * 1024 * 1024
 MAX_TOTAL_DOC_BYTES = 25 * 1024 * 1024
 MAX_EXTRACTED_CHARS_PER_DOC = 200_000
 MAX_EXTRACTED_CHARS_TOTAL = 300_000
+# Indexing permits larger inputs than chat, but PDF expansion still needs a bound.
+MAX_PDF_INDEX_CHARS = 2_000_000
 
 # Embedded images harvested from document attachments are emitted as extra
 # image-type records and injected into the LLM request. Per-document caps live
@@ -248,6 +251,8 @@ def extract_text_from_bytes(
     *,
     max_bytes: int | None = MAX_DOC_BYTES,
     max_chars: int | None = MAX_EXTRACTED_CHARS_PER_DOC,
+    _pdf_images: list[EmbeddedImage] | None = None,
+    _pdf_budget: ImageBudget | None = None,
 ) -> str:
     """Extract text from a single document's raw bytes.
 
@@ -274,7 +279,9 @@ def extract_text_from_bytes(
     _check_magic(ext, data, filename)
 
     if ext == ".pdf":
-        text = _extract_pdf(data, filename)
+        return _extract_pdf(
+            data, filename, max_chars=max_chars, images=_pdf_images, budget=_pdf_budget
+        )
     elif ext == ".docx":
         text = _extract_docx(data, filename)
     elif ext == ".xlsx":
@@ -329,9 +336,22 @@ def extract_text_from_path(
     depends on that private storage detail.
     """
     path = Path(file_path)
+    if max_bytes is None:
+        from deeptutor.utils.document_validator import DocumentValidator
+
+        max_bytes = DocumentValidator.MAX_FILE_SIZE
+    filename = filename_hint or path.name
+    if path.stat().st_size > max_bytes:
+        raise DocumentTooLargeError(
+            f"{filename} exceeds the {max_bytes // (1024 * 1024)} MB per-file limit",
+            filename=filename,
+        )
+    # A concurrent writer may grow the file after stat.
+    with path.open("rb") as handle:
+        data = handle.read(max_bytes + 1)
     return extract_text_from_bytes(
-        filename_hint or path.name,
-        path.read_bytes(),
+        filename,
+        data,
         max_bytes=max_bytes,
         max_chars=max_chars,
     )
@@ -534,15 +554,99 @@ def safe_pdf_blocks(page: Any):
             yield (*block.bbox.bounds, text, index, 0)
 
 
-def _extract_pdf(data: bytes, filename: str) -> str:
+def _pdf_page_markers(doc, index, budget, by_xref, images, markers):
+    """Collect the images for this physical page while it is still in budget."""
+    for ref in doc.image_refs(index):
+        if ref.xref in by_xref:
+            image = by_xref[ref.xref]
+        else:
+            if budget.count >= budget.max_images or budget.total_bytes >= budget.max_total_bytes:
+                budget.skipped_budget += 1
+                continue
+            if min(ref.width, ref.height) < 64:
+                continue
+            extracted = doc.extract_image(ref)
+            if not extracted:
+                continue
+            ext = extracted.ext.lower()
+            if ext == ".jpeg":
+                ext = ".jpg"
+            if ext not in SUPPORTED_IMAGE_EXTENSIONS:
+                budget.register_other_skip()
+                continue
+            image = budget.try_admit(ext, extracted.data)
+            if image is None:
+                continue
+            by_xref[ref.xref] = image
+            images.append(image)
+        marker = build_marker(image)
+        if marker not in markers:
+            markers.append(marker)
+        if budget.max_images_per_page and len(markers) >= budget.max_images_per_page:
+            break
+
+
+def _extract_pdf(
+    data: bytes,
+    filename: str,
+    *,
+    max_chars: int | None = MAX_EXTRACTED_CHARS_PER_DOC,
+    images: list[EmbeddedImage] | None = None,
+    budget: ImageBudget | None = None,
+) -> str:
     from deeptutor.services.pdf_backend import PdfEncryptedError, open_pdf_bytes
 
+    limit = MAX_PDF_INDEX_CHARS if max_chars is None else max_chars
+    budget = budget or ImageBudget()
+    images = [] if images is None else images
+    by_xref = {}
+    pages = []
+    used = 0
+    failed = []
+    truncated = False
     try:
         with open_pdf_bytes(data) as doc:
-            pages = [
-                f"--- Page {i} ---\n{page.extract_text()}"
-                for i, page in enumerate(doc, 1)
-            ]
+            for index in range(len(doc)):
+                if used >= limit:
+                    truncated = True
+                    break
+                number = index + 1
+                body = ""
+                markers = []
+                remaining = limit - used
+                header = ("\n\n" if pages else "") + f"--- Page {number} ---\n"
+                if len(header) >= remaining:
+                    if pages:
+                        truncated = True
+                        break
+                    header = ""
+                page_error = False
+                try:
+                    body = _strip_invisible_unicode(doc[index].extract_text()).strip()
+                except PdfEncryptedError:
+                    raise
+                except Exception:
+                    logger.info("PDF page %d text extraction failed", number, exc_info=True)
+                    page_error = True
+                if len(body) < remaining - len(header):
+                    try:
+                        _pdf_page_markers(doc, index, budget, by_xref, images, markers)
+                    except PdfEncryptedError:
+                        raise
+                    except Exception:
+                        logger.info("PDF page %d image extraction failed", number, exc_info=True)
+                        page_error = True
+                if page_error:
+                    failed.append(number)
+                if not body and not markers:
+                    continue
+                content = "\n".join(filter(None, (body, *markers)))
+                part = header + content[: remaining - len(header)]
+                pages.append(part)
+                used += len(part)
+                if len(part) < len(header) + len(content):
+                    truncated = True
+                    break
     except PdfEncryptedError as exc:
         raise CorruptDocumentError(
             f"{filename} is encrypted and cannot be read", filename=filename
@@ -553,15 +657,35 @@ def _extract_pdf(data: bytes, filename: str) -> str:
             f"{filename}: failed to read PDF ({safe_reason})", filename=filename
         ) from exc
 
-    pdf_images = extract_pdf_images(data)
-    if pdf_images.collection.images:
-        for number, indices in pdf_images.page_map:
-            markers = [build_marker(pdf_images.collection.images[index]) for index in indices]
-            if 1 <= number <= len(pages) and markers:
-                pages[number - 1] += "\n" + "\n".join(markers)
-        if note := pdf_images.collection.summary_note():
-            pages.append(note)
-    return "\n\n".join(pages)
+    errors = ", ".join(f"Page {n}" for n in failed[:20])
+    if len(failed) > 20:
+        errors += f" (+{len(failed) - 20})"
+    if not pages:
+        if failed:
+            raise CorruptDocumentError(f"{filename}: PDF failed ({errors})", filename=filename)
+        raise EmptyDocumentError(f"{filename}: no extractable text or images", filename=filename)
+    status = f"[PDF partial: {errors} failed]\n" if failed else ""
+    if failed and len(status) + 24 > limit:
+        status = f"[PDF partial: Page {failed[0]} failed]\n"
+        if len(status) >= limit:
+            raise CorruptDocumentError(
+                f"{filename}: PDF failed ({errors}), no room for partial text", filename=filename
+            )
+    if budget.skipped_budget and len(status) + 52 < limit:
+        status += "[PDF image budget exceeded]\n"
+    text = "".join(pages)
+    if limit - len(status) < 24:
+        text = re.sub(r"^--- Page \d+ ---\n", "", text, count=1)
+    if truncated or len(status) + len(text) > limit:
+        note = (
+            f"\n[PDF truncated: {_READING_KB_TRUNCATION_HINT}]"
+            if limit < MAX_PDF_INDEX_CHARS
+            else "\n[PDF truncated: indexing limit]"
+        )
+        if len(note) + len(status) + 24 > limit:
+            note = "\n[truncated]" if limit - len(status) > 36 else ""
+        text = text[: max(0, limit - len(status) - len(note))] + note
+    return (status + text)[:limit]
 
 
 def _extract_docx(data: bytes, filename: str) -> str:
@@ -1781,8 +1905,6 @@ def _embedded_images_for_document(filename: str, data: bytes) -> tuple[EmbeddedI
             return extract_docx_rich(data).collection.images
         if ext == ".pptx":
             return extract_pptx_rich(data).collection.images
-        if ext == ".pdf":
-            return extract_pdf_images(data).collection.images
     except Exception:
         logger.info("embedded image extraction failed for %s", filename, exc_info=True)
     return ()
@@ -1864,33 +1986,48 @@ def extract_documents_from_records(
 
         total_bytes += len(data)
 
-        try:
-            text = extract_text_from_bytes(
-                filename,
-                data,
-                max_bytes=max_file_bytes,
-                max_chars=max_chars_per_doc,
-            )
-        except DocumentExtractionError as exc:
-            logger.info("Document extraction failed for %s: %s", filename, exc)
-            doc_texts.append(f"[File: {filename} — could not be read: {exc}]")
-            record["base64"] = ""
-            record["extracted_chars"] = 0
-            updated.append(record)
-            continue
-
-        was_truncated = _READING_KB_TRUNCATION_HINT in text
+        pdf_images: list[EmbeddedImage] = []
+        is_pdf = _ext(filename) == ".pdf"
         remaining_budget = max_chars_total - total_chars
         if remaining_budget <= 0:
             doc_texts.append(
                 f"[File: {filename} — skipped: total extracted-text quota exceeded; {_READING_KB_TRUNCATION_HINT}]"
             )
-            record["base64"] = ""
-            record["extracted_chars"] = 0
-            record["truncated"] = True
-            record["truncation_hint"] = _READING_KB_TRUNCATION_HINT
+            record.update(
+                base64="",
+                extracted_chars=0,
+                truncated=True,
+                truncation_hint=_READING_KB_TRUNCATION_HINT,
+            )
             updated.append(record)
             continue
+        budget = ImageBudget()
+        budget.max_images = min(budget.max_images, MAX_EMBEDDED_IMAGES_PER_TURN - embedded_images)
+        budget.max_total_bytes = min(
+            budget.max_total_bytes, MAX_EMBEDDED_IMAGE_BYTES_PER_TURN - embedded_image_bytes
+        )
+        try:
+            text = extract_text_from_bytes(
+                filename,
+                data,
+                max_bytes=max_file_bytes,
+                max_chars=min(max_chars_per_doc, remaining_budget) if is_pdf else max_chars_per_doc,
+                _pdf_images=pdf_images,
+                _pdf_budget=budget,
+            )
+        except DocumentExtractionError as exc:
+            logger.info("Document extraction failed for %s: %s", filename, exc)
+            doc_texts.append(f"[File: {filename} — could not be read: {exc}]")
+            if is_pdf:
+                record["extraction_error"] = str(exc)
+            record["base64"] = ""
+            record["extracted_chars"] = 0
+            updated.append(record)
+            continue
+
+        was_truncated = _READING_KB_TRUNCATION_HINT in text or (
+            is_pdf and text.endswith("[truncated]")
+        )
 
         if len(text) > remaining_budget:
             was_truncated = True
@@ -1904,7 +2041,7 @@ def extract_documents_from_records(
         # the UI previews them like any pasted screenshot.
         doc_id = str(record.get("id") or "")
         stem = filename[: -len(_ext(filename))] or filename
-        images = _embedded_images_for_document(filename, data)
+        images = pdf_images if is_pdf else _embedded_images_for_document(filename, data)
         emitted: list[EmbeddedImage] = []
         for image in images:
             if embedded_images >= MAX_EMBEDDED_IMAGES_PER_TURN:
@@ -1934,6 +2071,8 @@ def extract_documents_from_records(
                 "编号与本文件文本中的 [图片 N] 标记对应]"
             )
 
+        if is_pdf:
+            text = text[: min(max_chars_per_doc, remaining_budget)]
         total_chars += len(text)
         doc_texts.append(f"[File: {filename}]\n{text}")
         record["base64"] = ""
