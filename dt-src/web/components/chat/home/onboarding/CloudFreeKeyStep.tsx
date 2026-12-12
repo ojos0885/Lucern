@@ -7,10 +7,6 @@ import { Cpu, ShieldCheck, Sparkles } from 'lucide-react'
 import { useModelSetupAccess } from '@/hooks/useModelSetupAccess'
 import { isImeComposing } from '@/lib/ime'
 import { invalidateLLMOptionsCache } from '@/lib/llm-options'
-import {
-  onDesktopWindowFocus,
-  readClipboardApiKeyCandidate,
-} from '@/lib/desktop-bridge'
 import { Button } from '@/shared/ui/Button'
 import { Field } from '@/shared/ui/Field'
 import { InlineAlert } from '@/shared/ui/InlineAlert'
@@ -41,10 +37,13 @@ interface Props {
   onReady: () => void
   onSelectLocal: () => void
   onSelectSample: () => void
+  confirmedInput?: string
+  onConsumed?: () => void
+  onSuggestionAllowed?: (allowed: boolean) => void
   embedded?: boolean
 }
 
-export function CloudFreeKeyStep({ onReady, onSelectLocal, onSelectSample, embedded = false }: Props) {
+export function CloudFreeKeyStep({ confirmedInput, onConsumed, onSuggestionAllowed, onReady, onSelectLocal, onSelectSample, embedded = false }: Props) {
   const { t, i18n } = useTranslation()
   const access = useModelSetupAccess()
   const lang = i18n?.language?.toLowerCase().startsWith('en') ? 'en' : 'zh'
@@ -61,17 +60,12 @@ export function CloudFreeKeyStep({ onReady, onSelectLocal, onSelectSample, embed
   const [oauthManualInput, setOauthManualInput] = useState('')
   const [oauthManualBusy, setOauthManualBusy] = useState(false)
   const [showAllProviders, setShowAllProviders] = useState(false)
-  const [clipboardFilledNote, setClipboardFilledNote] = useState('')
   const oauthPollRef = useRef<number | null>(null)
   const mountedRef = useRef(true)
-  const lastAutoClipboardRef = useRef('')
+  const consumedRef = useRef('')
   const autoEnteredKeyRef = useRef('')
   const handleSmartPasteRef = useRef(s.handleSmartPasteInput)
   handleSmartPasteRef.current = s.handleSmartPasteInput
-  const apiKeyRef = useRef(s.apiKey)
-  apiKeyRef.current = s.apiKey
-  const busyRef = useRef(busy)
-  busyRef.current = busy
   const applyPresetRef = useRef(applyApiKeyPreset)
   applyPresetRef.current = applyApiKeyPreset
 
@@ -105,60 +99,22 @@ export function CloudFreeKeyStep({ onReady, onSelectLocal, onSelectSample, embed
     }
   }, [admin, stopOauthPoll])
 
-  // Zero-friction clipboard auto-fill: watch mount, Electron BrowserWindow focus,
-  // DOM focus/visibility/pointer events, and a lightweight 1s onboarding-only poll
-  // while the input is still empty (even works side-by-side without switching windows).
   useEffect(() => {
-    if (!admin || embedded || typeof window === 'undefined') return
-    let active = true
-    let inFlight = false
-    const tryReadClipboard = async () => {
-      if (!active || !mountedRef.current || inFlight) return
-      if (busyRef.current || apiKeyRef.current.trim()) return
-      inFlight = true
-      try {
-        const candidate = await readClipboardApiKeyCandidate()
-        if (!active || !mountedRef.current || !candidate) return
-        if (busyRef.current || apiKeyRef.current.trim()) return
-        if (lastAutoClipboardRef.current === candidate) return
-        lastAutoClipboardRef.current = candidate
-        setClipboardFilledNote(
-          t('wizard.clipboardAutofilledHint', {
-            defaultValue: '已从剪贴板自动读取 API 密钥，正在识别并验证…',
-          })
-        )
-        await handleSmartPasteRef.current(candidate)
-      } finally {
-        inFlight = false
-      }
+    onSuggestionAllowed?.(!busy && !s.apiKey.trim())
+  }, [busy, s.apiKey, onSuggestionAllowed])
+
+  useEffect(() => {
+    if (!confirmedInput) {
+      consumedRef.current = ''
+      return
     }
-    const onTrigger = () => {
-      void tryReadClipboard()
+    if (consumedRef.current === confirmedInput) return
+    consumedRef.current = confirmedInput
+    onConsumed?.()
+    if (!embedded && admin && !busy && !s.apiKey.trim()) {
+      void handleSmartPasteRef.current(confirmedInput)
     }
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        void tryReadClipboard()
-      }
-    }
-    void tryReadClipboard()
-    const unsubDesktopFocus = onDesktopWindowFocus(onTrigger)
-    const pollTimer = window.setInterval(() => {
-      if (document.visibilityState === 'visible' && !apiKeyRef.current.trim() && !busyRef.current) {
-        void tryReadClipboard()
-      }
-    }, 1000)
-    window.addEventListener('focus', onTrigger)
-    window.addEventListener('pointerdown', onTrigger)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => {
-      active = false
-      unsubDesktopFocus()
-      window.clearInterval(pollTimer)
-      window.removeEventListener('focus', onTrigger)
-      window.removeEventListener('pointerdown', onTrigger)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
-  }, [admin, embedded, t])
+  }, [admin, busy, confirmedInput, embedded, onConsumed, s.apiKey])
 
   // Direct auto-enter: as soon as the API key's provider is auto-detected &
   // verified on first-run onboarding, bind and enter Lucern with zero extra clicks.
@@ -386,9 +342,6 @@ export function CloudFreeKeyStep({ onReady, onSelectLocal, onSelectSample, embed
             value={s.apiKey}
             placeholder={t('wizard.apiKeyAutoPlaceholder')}
             onChange={event => {
-              if (!event.target.value.trim()) {
-                setClipboardFilledNote('')
-              }
               void s.handleSmartPasteInput(event.target.value)
             }}
             onPaste={event => {
@@ -406,18 +359,6 @@ export function CloudFreeKeyStep({ onReady, onSelectLocal, onSelectSample, embed
             }}
           />
         </Field>
-        {clipboardFilledNote &&
-          !s.smartPasteNote &&
-          !s.error &&
-          (s.autoDetectState === 'idle' || s.autoDetectState === 'detecting') && (
-            <p
-              role="status"
-              data-testid="wizard-clipboard-autofill-note"
-              className="text-xs text-[var(--muted-foreground)]"
-            >
-              {clipboardFilledNote}
-            </p>
-          )}
         {s.smartPasteNote && (
           <p role="status" data-testid="wizard-smart-paste-note">
             {s.smartPasteNote}

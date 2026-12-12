@@ -108,3 +108,50 @@ def test_submit_user_feedback_uses_default_relay_url(
     assert captured["shots"] == 1
     assert res["delivered"] == "remote_branch"
     assert res["branch_url"].endswith("FB-test.md")
+
+
+def test_screenshot_rejects_truncation_and_pixel_overflow_and_strips_exif():
+    from io import BytesIO
+    from PIL import Image
+
+    def encode(blob):
+        return base64.b64encode(blob).decode("ascii")
+
+    with pytest.raises(ValueError):
+        validate_screenshot("broken.png", encode(TINY_PNG[:-12]))
+    for size in [(8193, 1), (4001, 4000)]:
+        buffer = BytesIO()
+        Image.new("1", size).save(buffer, format="PNG")
+        with pytest.raises(ValueError, match="pixel budget"):
+            validate_screenshot("large.png", encode(buffer.getvalue()))
+    exif = Image.Exif()
+    exif[274], exif[315] = 6, "fixture-author"
+    buffer = BytesIO()
+    Image.new("RGB", (5, 3)).save(buffer, format="JPEG", exif=exif)
+    shot = validate_screenshot("oriented.jpg", encode(buffer.getvalue()))
+    with Image.open(BytesIO(base64.b64decode(shot.base64_data))) as clean:
+        assert not clean.getexif()
+        assert clean.size == (3, 5)
+
+
+def test_feedback_counts_skipped_remote_images_and_never_encodes_body(tmp_path, monkeypatch):
+    from deeptutor.services import feedback_intake as intake
+
+    monkeypatch.setattr(intake, "feedback_storage_root", lambda: tmp_path)
+    monkeypatch.setenv("LUCERN_FEEDBACK_RELAY_URL", "https://example.invalid")
+    monkeypatch.delenv("LUCERN_FEEDBACK_GITHUB_TOKEN", raising=False)
+
+    async def relay(url, **kwargs):
+        assert len(kwargs["screenshots"]) == 1
+        return True, "", ""
+
+    monkeypatch.setattr(intake, "_push_via_relay", relay)
+    shots = [{"base64": base64.b64encode(blob).decode("ascii")}
+             for blob in (TINY_PNG, TINY_PNG + bytes(4 * 1024 * 1024))]
+    result = asyncio.run(submit_user_feedback(
+        category="bug", title="", description="private-description", contact="private-contact",
+        include_diagnostics=False, screenshots_raw=shots,
+    ))
+    assert "private" not in result["github_issue_url"] and "body=" not in result["github_issue_url"]
+    assert result["accepted_count"] == result["screenshot_count"] == 2
+    assert result["uploaded_count"] == result["omitted_count"] == result["oversize_count"] == 1

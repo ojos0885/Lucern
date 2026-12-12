@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { extractClipboardApiKeyCandidate, readClipboardApiKeyCandidate, confirmClipboardKey } from "@/lib/desktop-bridge";
 import FirstRunModelWizard from "@/components/chat/home/FirstRunModelWizard";
 
 const mocks = vi.hoisted(() => ({
@@ -247,11 +248,57 @@ describe("4-Lane Zero-Threshold First-Run Onboarding", () => {
     expect(mocks.apiFetch.mock.calls.some(([url]) => url === "/api/settings/fetch-models")).toBe(false);
   });
 
-  it("auto-fills a clipboard API key candidate and enters automatically once verified", async () => {
+  it("keeps manual UUID paste available without automatic clipboard discovery", async () => {
+    render(<FirstRunModelWizard onReady={vi.fn()} initialTab="apikey" />);
+    const input = await screen.findByTestId("wizard-apikey-input") as HTMLInputElement;
+    const uuid = "12345678-1234-4234-9234-1234567890ab";
+    fireEvent.change(input, {target: {value: uuid}});
+    expect(input.value).toBe(uuid);
+    expect(screen.queryByTestId("clipboard-confirm")).toBeNull();
+  });
+
+  it("filters bare UUIDs and binds browser consent to one .env entry and fingerprint", async () => {
+    expect(extractClipboardApiKeyCandidate("12345678-1234-4234-9234-1234567890ab")).toBe("");
+    const raw = "TOKEN=other\nDEEPSEEK_API_KEY=sk-test-only-1234567890\nDB=unrelated";
+    const readText = vi.fn().mockResolvedValue(raw);
+    vi.stubGlobal("navigator", {clipboard: {readText}});
+    try {
+      const hint = await readClipboardApiKeyCandidate();
+      expect(hint?.providerHint).toBe("DEEPSEEK");
+      expect(JSON.stringify(hint)).not.toMatch(/test-only|unrelated/);
+      expect(await confirmClipboardKey(hint!)).toBe("DEEPSEEK_API_KEY=sk-test-only-1234567890");
+      readText.mockResolvedValue(raw + "\n");
+      const second = await readClipboardApiKeyCandidate();
+      readText.mockResolvedValue(raw);
+      expect(await confirmClipboardKey(second!)).toBe("");
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it.each(["ignore", "cancel"])("keeps %s local and suppresses repeated discovery", async action => {
+    const release = vi.fn();
+    const desktop = {confirmClipboardKey: release, readClipboardKeyCandidate: vi.fn().mockResolvedValue({
+      detected: true, providerHint: "GEMINI", maskedPreview: "…1234", fingerprint: action,
+    })};
+    vi.stubGlobal("deeptutorDesktop", desktop);
+    try {
+      const close = vi.fn();
+      render(<FirstRunModelWizard onReady={vi.fn()} onDismiss={close} />);
+      await screen.findByTestId("clipboard-ignore");
+      fireEvent.click(screen.getByTestId(action === "ignore" ? "clipboard-ignore" : "wizard-close-btn"));
+      fireEvent.focus(window);
+      await waitFor(() => expect(desktop.readClipboardKeyCandidate.mock.calls.length).toBeGreaterThan(1));
+      expect(screen.queryByTestId("clipboard-confirm")).toBeNull();
+      expect(release).not.toHaveBeenCalled();
+      expect(mocks.apiFetch.mock.calls.filter(([url]) => /auto-detect-key|smart-paste|catalog\/apply|fetch-models/.test(url))).toHaveLength(0);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("releases a clipboard key on confirmation and enters automatically once verified", async () => {
     const onReady = vi.fn();
     const prevDesktop = (window as unknown as { deeptutorDesktop?: unknown }).deeptutorDesktop;
     (window as unknown as { deeptutorDesktop?: unknown }).deeptutorDesktop = {
-      readClipboardKeyCandidate: vi.fn().mockResolvedValue("AIzaSyClipboardAutoFillKey1234567890"),
+      readClipboardKeyCandidate: vi.fn().mockResolvedValue({ detected: true, providerHint: "GEMINI", maskedPreview: "…7890", fingerprint: "confirmed" }),
+      confirmClipboardKey: vi.fn().mockResolvedValue({key: "AIzaSyClipboardAutoFillKey1234567890"}),
     };
     const baseImpl = mocks.apiFetch.getMockImplementation();
     mocks.apiFetch.mockImplementation(async (url: string, init?: RequestInit) => {
@@ -283,7 +330,9 @@ describe("4-Lane Zero-Threshold First-Run Onboarding", () => {
     });
     try {
       render(<FirstRunModelWizard onReady={onReady} />);
-      // Launchpad detects clipboard key on sample tab and switches to apikey automatically.
+      const confirm = await screen.findByTestId("clipboard-confirm");
+      expect(mocks.apiFetch.mock.calls.some(([url]) => url.includes("auto-detect-key"))).toBe(false);
+      fireEvent.click(confirm);
       const input = (await screen.findByTestId("wizard-apikey-input")) as HTMLInputElement;
       await waitFor(() => expect(input.value).toBe("AIzaSyClipboardAutoFillKey1234567890"));
       await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1), { timeout: 3000 });

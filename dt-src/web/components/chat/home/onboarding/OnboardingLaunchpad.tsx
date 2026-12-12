@@ -15,6 +15,9 @@ import { invalidateLLMOptionsCache } from "@/lib/llm-options";
 import {
   onDesktopWindowFocus,
   readClipboardApiKeyCandidate,
+  confirmClipboardKey,
+  dismissClipboardKey,
+  type ClipboardHint,
 } from "@/lib/desktop-bridge";
 import { recordBetaEvent } from "@/lib/beta-telemetry";
 import { scopedUrl } from "@/lib/workspace-scope";
@@ -67,7 +70,10 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
   const [error, setError] = useState("");
   const currentProbe = useRef<AbortController | null>(null);
   const activation = useRef<AbortController | null>(null);
-  const lastClipboardSwitchRef = useRef("");
+  const [hint, setHint] = useState<ClipboardHint | null>(null);
+  const [confirmed, setConfirmed] = useState("");
+  const [canSuggest, setCanSuggest] = useState(true);
+  const consent = useRef(0);
   const fallback: Tab = embedded || hasOwnPdf ? "apikey" : "sample";
   const requested = choice ?? initialTab ?? fallback;
   const tab: Tab = embedded
@@ -117,7 +123,7 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
     }
   }, [embedded, tab]);
   useEffect(() => {
-    if (embedded || !admin || tab !== "sample" || typeof window === "undefined") return;
+    if (embedded || !admin || tab === "local" || !canSuggest || busy || confirmed) return;
     let active = true;
     let inFlight = false;
     const checkClipboard = async () => {
@@ -125,10 +131,7 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
       inFlight = true;
       try {
         const candidate = await readClipboardApiKeyCandidate();
-        if (!active || !candidate || lastClipboardSwitchRef.current === candidate) return;
-        lastClipboardSwitchRef.current = candidate;
-        setChoice("apikey");
-        setError("");
+        if (active) setHint(prev => prev?.fingerprint === candidate?.fingerprint ? prev : candidate);
       } finally {
         inFlight = false;
       }
@@ -149,21 +152,41 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
       }
     }, 1000);
     window.addEventListener("focus", onTrigger);
-    window.addEventListener("pointerdown", onTrigger);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
       unsubDesktopFocus();
       window.clearInterval(pollTimer);
       window.removeEventListener("focus", onTrigger);
-      window.removeEventListener("pointerdown", onTrigger);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [admin, embedded, tab]);
-  function navigate(next: Tab) { setChoice(next); setError(""); }
+  }, [admin, embedded, tab, canSuggest, busy, confirmed]);
+  useEffect(() => () => { consent.current++; }, []);
+  function cancelSuggestion() {
+    consent.current++;
+    if (hint) dismissClipboardKey(hint);
+    setHint(null);
+    setConfirmed("");
+  }
+  async function acceptSuggestion(candidate: ClipboardHint) {
+    const generation = ++consent.current;
+    setHint(null);
+    const input = await confirmClipboardKey(candidate);
+    if (!input || consent.current !== generation) return;
+    setError("");
+    setConfirmed(input);
+    setChoice("apikey");
+  }
+  function navigate(next: Tab) {
+    cancelSuggestion();
+    setCanSuggest(true);
+    setChoice(next);
+    setError("");
+  }
   async function ready() { await Promise.allSettled([refresh()]); onReady(); }
   async function connect(trial = false) {
     if (busy || activation.current) return;
+    cancelSuggestion();
     const controller = new AbortController();
     activation.current = controller;
     setBusy(true); setError("");
@@ -185,8 +208,15 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
     <section data-testid="first-run-model-wizard" aria-label={t("onboarding.launchpadTitle")} className="grid gap-4">
       <header className="flex items-start justify-between gap-3">
         <h1 className="font-serif text-2xl text-foreground">{tab === "sample" ? t("onboarding.launchpadTitle") : t("wizard.title")}</h1>
-        {onDismiss && <Button size="sm" variant="ghost" data-testid="wizard-close-btn" onClick={onDismiss}>{t("Close")}</Button>}
+        {onDismiss && <Button size="sm" variant="ghost" data-testid="wizard-close-btn" onClick={() => { cancelSuggestion(); onDismiss(); }}>{t("Close")}</Button>}
       </header>
+      {hint && canSuggest && !busy && !embedded && admin && tab !== "local" && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3 text-sm text-foreground">
+          <span role="status">{t("wizard.clipboardDetected", { provider: hint.providerHint, preview: hint.maskedPreview })}</span>
+          <Button size="sm" data-testid="clipboard-confirm" data-fingerprint={hint.fingerprint} onClick={() => void acceptSuggestion(hint)}>{t("wizard.clipboardConfirm")}</Button>
+          <Button size="sm" variant="ghost" data-testid="clipboard-ignore" onClick={cancelSuggestion}>{t("wizard.clipboardIgnore")}</Button>
+        </div>
+      )}
       {!embedded && <CognitiveBandOnboardingStrip hideSkip />}
       {admin && probe?.recommended?.chat_model && tab !== "local" && <InlineAlert tone="success" data-testid="wizard-oneclick-local-banner"
         action={<Button size="sm" data-testid="wizard-oneclick-local-btn" loading={!hydrated || busy} onClick={() => void connect()}>{t("onboarding.zeroKey.oneClickLocalBtn")}</Button>}>
@@ -210,7 +240,8 @@ function LaunchpadContent({ onReady, onDismiss, embedded = false, initialTab, ad
         </>}
       </nav>
       {tab === "sample" && <QuickPdfDropEntry surface={embedded ? "reading" : "chat"} />}
-      {tab === "apikey" && <CloudFreeKeyStep embedded={embedded} onReady={() => void ready()} onSelectLocal={() => navigate("local")} onSelectSample={() => navigate("sample")} />}
+      {tab === "apikey" && <CloudFreeKeyStep confirmedInput={confirmed} onConsumed={() => setConfirmed("")}
+        onSuggestionAllowed={setCanSuggest} embedded={embedded} onReady={() => void ready()} onSelectLocal={() => navigate("local")} onSelectSample={() => navigate("sample")} />}
       {tab === "local" && <LocalModelAdvisorStep probe={probe} refresh={refreshProbe} hardware={readiness?.local_ai?.hardware} onReady={() => void ready()} />}
       {admin && readiness?.hosted_trial?.available && <Button size="sm" variant="secondary" loading={!hydrated || busy} onClick={() => void connect(true)}>
         {t("wizard.hostedTrialStartBtn")}

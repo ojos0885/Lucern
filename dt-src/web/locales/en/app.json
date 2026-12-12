@@ -12040,5 +12040,13 @@
   "feedback.openScreenshotFolder": "Open local screenshots folder",
   "feedback.openGithubIssueBtn": "Open GitHub submission page",
   "feedback.viewFeedbackBranchBtn": "View feedback branch",
-  "feedback.copyMarkdownBtn": "Copy full Markdown"
+  "feedback.copyMarkdownBtn": "Copy full Markdown",
+  "wizard.clipboardDetected": "Detected a {{provider}} key ({{preview}}). Connect to verify it?",
+  "wizard.clipboardConfirm": "Connect and enter",
+  "wizard.clipboardIgnore": "Ignore",
+  "feedback.localArchive": "Feedback saved on this device",
+  "feedback.localReceipt": "Review {{id}} below. Opening GitHub sends only the category and reference. Copy the report to include its text and diagnostics.",
+  "feedback.remoteReceipt": "Report {{id}} delivered.",
+  "feedback.screenshotReceipt": "Saved {{accepted}} screenshots locally. Uploaded {{uploaded}}, omitted {{omitted}}.",
+  "feedback.screenshotOversize": " {{total}} exceeded the 4 MiB upload limit."
 }

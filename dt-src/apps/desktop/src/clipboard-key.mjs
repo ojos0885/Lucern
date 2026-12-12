@@ -1,3 +1,6 @@
+import { createHmac, randomBytes } from 'node:crypto';
+
+const fingerprintKey = randomBytes(32);
 const MAX_CLIPBOARD_KEY_CHARS = 2048;
 
 const EXACT_KEY_PATTERNS = [
@@ -15,11 +18,10 @@ const EXACT_KEY_PATTERNS = [
   /^sk-[0-9A-Za-z_-]{16,256}$/,
   /^pk-[0-9A-Za-z_-]{16,256}$/,
   /^[0-9a-fA-F]{24,48}\.[0-9A-Za-z_-]{8,64}$/,
-  /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/,
 ];
 
 const ENV_ASSIGNMENT_RE =
-  /(?:^|[\r\n])\s*(?:export\s+)?[A-Z0-9_]*(?:OPENAI|DEEPSEEK|SILICONFLOW|ANTHROPIC|CLAUDE|GEMINI|GOOGLE|ZHIPU|BIGMODEL|DASHSCOPE|QWEN|GROQ|OPENROUTER|MOONSHOT|KIMI|MODELSCOPE|VOLCENGINE|ARK|LLM)[A-Z0-9_]*_(?:KEY|TOKEN)\s*=\s*["']?[^\s"']{12,256}["']?/i;
+  /^(?:[ \t]*export[ \t]+)?[ \t]*(?:[A-Z0-9]+_)*(OPENAI|DEEPSEEK|SILICONFLOW|ANTHROPIC|CLAUDE|GEMINI|GOOGLE|ZHIPU|BIGMODEL|DASHSCOPE|QWEN|GROQ|OPENROUTER|MOONSHOT|KIMI|MODELSCOPE|VOLCENGINE|ARK|LLM)(?:_[A-Z0-9]+)*?_(?:KEY|TOKEN)[ \t]*=[ \t]*(["']?)([A-Za-z0-9_.+/=-]{12,256})\2[ \t]*(?:#.*)?$/im;
 
 function stripWrappingQuotes(value) {
   let token = value.trim();
@@ -53,8 +55,32 @@ export function extractClipboardApiKeyCandidate(raw) {
   if (unwrapped && !/\s/.test(unwrapped) && EXACT_KEY_PATTERNS.some((pattern) => pattern.test(unwrapped))) {
     return unwrapped;
   }
-  if (ENV_ASSIGNMENT_RE.test(trimmed)) {
-    return trimmed;
-  }
-  return '';
+  return ENV_ASSIGNMENT_RE.exec(trimmed)?.[3] ?? '';
+}
+
+function providerHint(key) {
+  if (key.startsWith('AIza')) return 'GEMINI';
+  if (key.startsWith('sk-ant-')) return 'ANTHROPIC';
+  if (key.startsWith('sk-or-v1-')) return 'OPENROUTER';
+  if (key.startsWith('ms-')) return 'MODELSCOPE';
+  if (key.startsWith('gsk_')) return 'GROQ';
+  return 'API';
+}
+
+// Re-read on consent. Keep neither the text nor a reusable credential in IPC state.
+export function inspectClipboardKey(raw) {
+  const key = extractClipboardApiKeyCandidate(raw);
+  if (!key) return null;
+  const issuer = ENV_ASSIGNMENT_RE.exec(raw.trim())?.[1].toUpperCase();
+  return {
+    detected: true, providerHint: issuer || providerHint(key),
+    maskedPreview: `${key.startsWith('sk-') ? 'sk-' : ''}…${key.slice(-4)}`,
+    fingerprint: createHmac('sha256', fingerprintKey).update(raw).digest('hex'),
+  };
+}
+
+export function confirmClipboardKey(raw, fingerprint) {
+  const info = inspectClipboardKey(raw);
+  if (!info || info.fingerprint !== fingerprint) return null;
+  return { key: extractClipboardApiKeyCandidate(raw), issuer: ENV_ASSIGNMENT_RE.exec(raw.trim())?.[1].toUpperCase() };
 }

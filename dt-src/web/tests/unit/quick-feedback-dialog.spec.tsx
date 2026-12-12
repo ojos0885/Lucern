@@ -38,14 +38,14 @@ describe("QuickFeedbackDialog", () => {
     vi.restoreAllMocks();
   });
 
-  it("uploads a screenshot, removes or submits it with redacted diagnostics, and renders completion actions", async () => {
+  it("previews the saved report and opens a body-free URL only on explicit handoff", async () => {
     mocks.apiFetch.mockResolvedValueOnce({
       ok: true,
       json: async () => ({
         feedback_id: "FB-20261211-120000-ab12",
         delivered: "github_issue_handoff",
         branch_url: "https://github.com/ojos0885/Lucern/tree/feedback",
-        github_issue_url: "https://github.com/ojos0885/Lucern/issues/new?labels=user-feedback",
+        github_issue_url: "https://github.com/ojos0885/Lucern/issues/new?labels=user-feedback&body=private&title=private",
         local_dir: "C:/data/user/feedback/FB-20261211-120000-ab12",
         screenshot_count: 1,
         markdown: "# FB-20261211-120000-ab12",
@@ -83,11 +83,26 @@ describe("QuickFeedbackDialog", () => {
     expect(body.screenshots[0].filename).toBe("capture.png");
     expect(body.screenshots[0].data_url).toMatch(/^data:image\/png;base64,/);
     expect(screen.getByTestId("quick-feedback-reveal-folder-btn")).toBeTruthy();
+    expect(screen.getByTestId("feedback-preview").textContent).toContain("FB-20261211");
+    expect(mocks.windowOpen).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("feedback-open-github"));
     expect(mocks.windowOpen).toHaveBeenCalledWith(
       "https://github.com/ojos0885/Lucern/issues/new?labels=user-feedback",
       "_blank",
       "noopener,noreferrer",
     );
+  });
+
+  it("shows omitted screenshots when a remote report exceeds 4 MiB", async () => {
+    mocks.apiFetch.mockResolvedValueOnce({ok: true, json: async () => ({
+      feedback_id: "FB-test", delivered: "remote_branch", screenshot_count: 2,
+      accepted_count: 2, uploaded_count: 1, omitted_count: 1, oversize_count: 1,
+    })});
+    render(<QuickFeedbackDialog open onClose={vi.fn()} />);
+    fireEvent.change(screen.getByTestId("quick-feedback-description"), {target: {value: "Test"}});
+    fireEvent.click(screen.getByTestId("quick-feedback-submit-btn"));
+    expect((await screen.findByTestId("feedback-receipt")).textContent).toContain("4 MiB");
+    expect(mocks.windowOpen).not.toHaveBeenCalled();
   });
 
   it("rejects non-image uploads with an inline error", async () => {

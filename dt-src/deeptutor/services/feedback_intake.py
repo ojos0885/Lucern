@@ -3,7 +3,7 @@
 Security invariants:
 - NEVER embeds or ships any GitHub PAT inside the client bundle.
 - ALWAYS redacts API keys / bearer tokens before persisting locally or sending remotely.
-- Validates uploaded screenshots by magic bytes (PNG/JPEG/WebP), count (<= 3), and size (<= 5 MiB).
+- Validates uploaded screenshots by complete decode (PNG/JPEG/WebP), count (<= 3), and size (<= 5 MiB).
 - Supports three clean delivery channels targeting ``ojos0885/Lucern``'s ``feedback`` branch:
   1. Configured relay URL (``LUCERN_FEEDBACK_RELAY_URL``) -> dispatches ``user_feedback``
      (text + screenshots) straight into ``feedback`` branch via GitHub Actions.
@@ -18,6 +18,7 @@ from __future__ import annotations
 import base64
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from io import BytesIO
 import logging
 import os
 from pathlib import Path
@@ -70,10 +71,11 @@ class ValidatedScreenshot:
     mime_type: str
     ext: str
     raw_bytes: bytes
+    remote_bytes: bytes
 
     @property
     def base64_data(self) -> str:
-        return base64.b64encode(self.raw_bytes).decode("ascii")
+        return base64.b64encode(self.remote_bytes).decode("ascii")
 
 
 def validate_screenshot(filename: str, data_url_or_b64: str) -> ValidatedScreenshot:
@@ -101,6 +103,26 @@ def validate_screenshot(filename: str, data_url_or_b64: str) -> ValidatedScreens
     else:
         raise ValueError("Only PNG, JPEG, and WebP screenshots are supported.")
 
+    from PIL import Image, ImageOps
+
+    try:
+        with Image.open(BytesIO(blob), formats=["PNG", "JPEG", "WEBP"]) as image:
+            if max(image.size) > 8192 or image.width * image.height > 16_000_000:
+                raise ValueError("Screenshot dimensions exceed the pixel budget.")
+            if getattr(image, "is_animated", False):
+                raise ValueError("Animated screenshots are not supported.")
+            image.verify()
+        with Image.open(BytesIO(blob), formats=["PNG", "JPEG", "WEBP"]) as image:
+            image.load()
+            oriented = ImageOps.exif_transpose(image)
+            mode = "RGBA" if "A" in oriented.getbands() or "transparency" in oriented.info else "RGB"
+            clean = oriented.convert(mode)
+            clean.info.clear()
+            output = BytesIO()
+            clean.save(output, format=image.format, quality=90)
+    except (OSError, SyntaxError, EOFError, Image.DecompressionBombError) as exc:
+        raise ValueError("Invalid or incomplete screenshot.") from exc
+
     safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(str(filename or f"screenshot.{ext}")).name)[:64]
     if not safe_name or safe_name.startswith("."):
         safe_name = f"screenshot.{ext}"
@@ -109,6 +131,7 @@ def validate_screenshot(filename: str, data_url_or_b64: str) -> ValidatedScreens
         mime_type=mime_type,
         ext=ext,
         raw_bytes=blob,
+        remote_bytes=output.getvalue(),
     )
 
 
@@ -187,46 +210,12 @@ def _render_markdown(
     return "\n".join(lines)
 
 
-def _build_github_issue_url(
-    *,
-    repo: str,
-    feedback_id: str,
-    category: str,
-    title: str,
-    description: str,
-    contact: str,
-    diagnostics: dict[str, str],
-    screenshot_count: int,
-) -> str:
-    cat_label = CATEGORY_LABELS_ZH.get(category, category)
-    issue_title = f"[{cat_label}] {title}"[:120]
-    body_lines = [
-        f"- **反馈编号**: `{feedback_id}`",
-        f"- **分类**: {cat_label}",
-        f"- **版本**: {diagnostics.get('version', 'Lucern v1.0')}",
-    ]
-    if contact:
-        body_lines.append(f"- **联系/备注**: {contact}")
-    body_lines.extend(["", "### 问题描述", "", description[:2200]])
-    if screenshot_count > 0:
-        body_lines.extend(
-            [
-                "",
-                f"### 补充截图（已在本地保存 {screenshot_count} 张，可将图片直接拖入此处）",
-                "",
-            ]
-        )
-    if diagnostics:
-        body_lines.extend(["", "### 脱敏环境诊断", ""])
-        for k, v in diagnostics.items():
-            body_lines.append(f"- `{k}`: {v}")
-    params = urlencode(
-        {
-            "labels": "user-feedback",
-            "title": issue_title,
-            "body": "\n".join(body_lines),
-        }
-    )
+def _build_github_issue_url(*, repo: str, feedback_id: str, category: str) -> str:
+    # Free-form titles may contain the description or personal information.
+    params = urlencode({
+        "labels": "user-feedback",
+        "title": f"[{CATEGORY_LABELS_ZH[category]}] {feedback_id}",
+    })
     return f"https://github.com/{repo}/issues/new?{params}"
 
 
@@ -255,7 +244,6 @@ async def _push_via_relay(
                 "base64": s.base64_data,
             }
             for idx, s in enumerate(screenshots, 1)
-            if len(s.raw_bytes) <= MAX_REMOTE_SCREENSHOT_BYTES
         ],
     }
     try:
@@ -290,7 +278,7 @@ async def _push_directly_to_github_branch(
     contact: str,
     diagnostics: dict[str, str],
     screenshots: list[ValidatedScreenshot],
-) -> tuple[bool, str, str]:
+) -> tuple[bool, str, str, int]:
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
@@ -300,8 +288,6 @@ async def _push_directly_to_github_branch(
     try:
         async with httpx.AsyncClient(timeout=20.0, headers=headers) as client:
             for idx, shot in enumerate(screenshots, 1):
-                if len(shot.raw_bytes) > MAX_REMOTE_SCREENSHOT_BYTES:
-                    continue
                 asset_name = f"{feedback_id}-{idx}.{shot.ext}"
                 asset_path = f"reports/{ym}/assets/{asset_name}"
                 res = await client.put(
@@ -313,7 +299,7 @@ async def _push_directly_to_github_branch(
                     },
                 )
                 if not (200 <= res.status_code < 300):
-                    return False, "", f"Asset upload failed (HTTP {res.status_code})"
+                    return False, "", f"Asset upload failed (HTTP {res.status_code})", len(saved_asset_names)
                 saved_asset_names.append(asset_name)
 
             report_md = _render_markdown(
@@ -337,12 +323,12 @@ async def _push_directly_to_github_branch(
                 },
             )
             if not (200 <= res.status_code < 300):
-                return False, "", f"Report commit failed (HTTP {res.status_code})"
+                return False, "", f"Report commit failed (HTTP {res.status_code})", len(saved_asset_names)
             report_url = f"https://github.com/{repo}/blob/{branch}/{report_path}"
-            return True, report_url, ""
+            return True, report_url, "", len(saved_asset_names)
     except Exception as exc:
         logger.warning("Direct GitHub feedback push failed: %s", exc)
-        return False, "", str(exc)
+        return False, "", str(exc), len(saved_asset_names)
 
 
 async def submit_user_feedback(
@@ -417,16 +403,13 @@ async def submit_user_feedback(
     branch = os.environ.get("LUCERN_FEEDBACK_BRANCH", DEFAULT_FEEDBACK_BRANCH).strip() or DEFAULT_FEEDBACK_BRANCH
     branch_url = f"https://github.com/{repo}/tree/{branch}"
     github_issue_url = _build_github_issue_url(
-        repo=repo,
-        feedback_id=feedback_id,
-        category=norm_category,
-        title=clean_title,
-        description=clean_desc,
-        contact=clean_contact,
-        diagnostics=diagnostics,
-        screenshot_count=len(validated),
+        repo=repo, feedback_id=feedback_id, category=norm_category,
     )
-
+    eligible = [
+        shot for shot in validated
+        if max(len(shot.raw_bytes), len(shot.remote_bytes)) <= MAX_REMOTE_SCREENSHOT_BYTES
+    ]
+    uploaded = 0
     delivered = "github_issue_handoff"
     remote_url = branch_url
     remote_error = ""
@@ -449,16 +432,17 @@ async def submit_user_feedback(
             description=clean_desc,
             contact=clean_contact,
             diagnostics=diagnostics,
-            screenshots=validated,
+            screenshots=eligible,
         )
         if ok:
             delivered = "remote_branch"
+            uploaded = len(eligible)
             if report_url:
                 remote_url = report_url
         else:
             remote_error = err
     elif gh_token:
-        ok, report_url, err = await _push_directly_to_github_branch(
+        ok, report_url, err, uploaded = await _push_directly_to_github_branch(
             gh_token,
             repo=repo,
             branch=branch,
@@ -470,7 +454,7 @@ async def submit_user_feedback(
             description=clean_desc,
             contact=clean_contact,
             diagnostics=diagnostics,
-            screenshots=validated,
+            screenshots=eligible,
         )
         if ok:
             delivered = "remote_branch"
@@ -485,6 +469,10 @@ async def submit_user_feedback(
         "github_issue_url": github_issue_url,
         "local_dir": str(entry_dir),
         "screenshot_count": len(validated),
+        "accepted_count": len(validated),
+        "uploaded_count": uploaded,
+        "omitted_count": len(validated) - uploaded,
+        "oversize_count": len(validated) - len(eligible),
         "markdown": local_md,
         **({"remote_error": remote_error} if remote_error else {}),
     }

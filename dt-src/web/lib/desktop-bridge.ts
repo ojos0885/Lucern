@@ -1,8 +1,19 @@
 'use client'
 
+export interface ClipboardHint {
+  detected: true
+  providerHint: string
+  maskedPreview: string
+  fingerprint: string
+}
+
+type Credential = { key: string; issuer?: string }
+const dismissed = new Set<string>()
+
 interface DesktopBridge {
   setProgressBar?: (progress: number) => Promise<boolean>
-  readClipboardKeyCandidate?: () => Promise<string>
+  readClipboardKeyCandidate?: () => Promise<ClipboardHint | null>
+  confirmClipboardKey?: (fingerprint: string) => Promise<Credential | null>
   onWindowFocus?: (callback: () => void) => () => void
 }
 
@@ -21,11 +32,10 @@ const EXACT_KEY_PATTERNS = [
   /^sk-[0-9A-Za-z_-]{16,256}$/,
   /^pk-[0-9A-Za-z_-]{16,256}$/,
   /^[0-9a-fA-F]{24,48}\.[0-9A-Za-z_-]{8,64}$/,
-  /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/,
 ]
 
 const ENV_KEY_ASSIGNMENT_RE =
-  /(?:^|[\r\n])\s*(?:export\s+)?[A-Z0-9_]*(?:OPENAI|DEEPSEEK|SILICONFLOW|ANTHROPIC|CLAUDE|GEMINI|GOOGLE|ZHIPU|BIGMODEL|DASHSCOPE|QWEN|GROQ|OPENROUTER|MOONSHOT|KIMI|MODELSCOPE|VOLCENGINE|ARK|LLM)[A-Z0-9_]*_(?:KEY|TOKEN)\s*=\s*["']?[^\s"']{12,256}["']?/i
+  /^(?:[ \t]*export[ \t]+)?[ \t]*(?:[A-Z0-9]+_)*(OPENAI|DEEPSEEK|SILICONFLOW|ANTHROPIC|CLAUDE|GEMINI|GOOGLE|ZHIPU|BIGMODEL|DASHSCOPE|QWEN|GROQ|OPENROUTER|MOONSHOT|KIMI|MODELSCOPE|VOLCENGINE|ARK|LLM)(?:_[A-Z0-9]+)*?_(?:KEY|TOKEN)[ \t]*=[ \t]*(["']?)([A-Za-z0-9_.+/=-]{12,256})\2[ \t]*(?:#.*)?$/im
 
 function stripWrappingQuotes(value: string): string {
   let token = value.trim()
@@ -55,7 +65,7 @@ export function extractClipboardApiKeyCandidate(raw: string | null | undefined):
   if (unwrapped && !/\s/.test(unwrapped) && EXACT_KEY_PATTERNS.some((pattern) => pattern.test(unwrapped))) {
     return unwrapped
   }
-  return ENV_KEY_ASSIGNMENT_RE.test(trimmed) ? trimmed : ''
+  return ENV_KEY_ASSIGNMENT_RE.exec(trimmed)?.[3] ?? ''
 }
 
 export function onDesktopWindowFocus(callback: () => void): () => void {
@@ -72,29 +82,64 @@ export function setDesktopTaskbarProgress(progress: number): void {
   void bridge.setProgressBar(progress).catch(() => {})
 }
 
-/**
- * Safely read an API key candidate from the clipboard when the onboarding
- * window mounts or regains focus. Uses the filtered Electron host bridge when
- * available, falling back to browser Clipboard API when permitted.
- */
-export async function readClipboardApiKeyCandidate(): Promise<string> {
-  if (typeof window === 'undefined') return ''
-  const bridge = (window as unknown as { deeptutorDesktop?: DesktopBridge }).deeptutorDesktop
-  if (bridge?.readClipboardKeyCandidate) {
-    try {
-      const value = await bridge.readClipboardKeyCandidate()
-      return extractClipboardApiKeyCandidate(value)
-    } catch {
-      return ''
-    }
+function providerHint(key: string) {
+  if (key.startsWith('AIza')) return 'GEMINI'
+  if (key.startsWith('sk-ant-')) return 'ANTHROPIC'
+  if (key.startsWith('sk-or-v1-')) return 'OPENROUTER'
+  if (key.startsWith('ms-')) return 'MODELSCOPE'
+  if (key.startsWith('gsk_')) return 'GROQ'
+  return 'API'
+}
+
+async function browserCandidate() {
+  const raw = await navigator.clipboard.readText()
+  const key = extractClipboardApiKeyCandidate(raw)
+  if (!key) return null
+  const issuer = ENV_KEY_ASSIGNMENT_RE.exec(raw.trim())?.[1].toUpperCase()
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))
+  const hint: ClipboardHint = {
+    detected: true, providerHint: issuer || providerHint(key),
+    maskedPreview: `${key.startsWith('sk-') ? 'sk-' : ''}…${key.slice(-4)}`,
+    fingerprint: Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join(''),
   }
-  if (typeof navigator !== 'undefined' && navigator.clipboard?.readText) {
-    try {
-      const value = await navigator.clipboard.readText()
-      return extractClipboardApiKeyCandidate(value)
-    } catch {
-      return ''
-    }
+  return { hint, credential: { key, issuer } }
+}
+
+function desktop() {
+  return (window as unknown as { deeptutorDesktop?: DesktopBridge }).deeptutorDesktop
+}
+
+export function dismissClipboardKey(hint: ClipboardHint) {
+  dismissed.add(hint.fingerprint)
+}
+
+export async function readClipboardApiKeyCandidate(): Promise<ClipboardHint | null> {
+  try {
+    const bridge = desktop()
+    const hint = bridge ? await bridge.readClipboardKeyCandidate?.() : (await browserCandidate())?.hint
+    if (!hint?.detected || !hint.fingerprint || dismissed.has(hint.fingerprint)) return null
+    return hint
+  } catch {
+    return null
   }
-  return ''
+}
+
+export async function confirmClipboardKey(hint: ClipboardHint): Promise<string> {
+  if (dismissed.has(hint.fingerprint) || navigator.userActivation?.isActive === false) return ''
+  dismissClipboardKey(hint)
+  try {
+    const bridge = desktop()
+    let credential: Credential | null | undefined
+    if (bridge) credential = await bridge.confirmClipboardKey?.(hint.fingerprint)
+    else {
+      const current = await browserCandidate()
+      if (current?.hint.fingerprint === hint.fingerprint) credential = current.credential
+    }
+    if (!credential?.key) return ''
+    const { key, issuer } = credential
+    // Preserve the issuer for smart paste without forwarding other .env entries.
+    return issuer ? `${issuer}_API_KEY=${key}` : key
+  } catch {
+    return ''
+  }
 }

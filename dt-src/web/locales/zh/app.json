@@ -12040,5 +12040,13 @@
   "feedback.openScreenshotFolder": "打开本地截图目录",
   "feedback.openGithubIssueBtn": "前往 GitHub 提交并归档",
   "feedback.viewFeedbackBranchBtn": "查看 feedback 分支",
-  "feedback.copyMarkdownBtn": "复制反馈全文"
+  "feedback.copyMarkdownBtn": "复制反馈全文",
+  "wizard.clipboardDetected": "检测到 {{provider}} 密钥（{{preview}}）。要连接厂商验证吗？",
+  "wizard.clipboardConfirm": "确认连接并进入",
+  "wizard.clipboardIgnore": "忽略",
+  "feedback.localArchive": "反馈包已保存在本机",
+  "feedback.localReceipt": "请预览反馈包 {{id}}。打开 GitHub 只会带上分类和编号。如需提交正文和诊断，可复制反馈全文。",
+  "feedback.remoteReceipt": "反馈报告 {{id}} 已送达。",
+  "feedback.screenshotReceipt": "本地保存 {{accepted}} 张截图，已上传 {{uploaded}} 张，未上传 {{omitted}} 张。",
+  "feedback.screenshotOversize": "其中 {{total}} 张超过 4 MiB 上传上限。"
 }

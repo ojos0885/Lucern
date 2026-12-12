@@ -47,6 +47,10 @@ interface FeedbackSubmitResult {
   github_issue_url: string;
   local_dir: string;
   screenshot_count: number;
+  accepted_count?: number;
+  uploaded_count?: number;
+  omitted_count?: number;
+  oversize_count?: number;
   markdown: string;
   remote_error?: string;
 }
@@ -314,9 +318,6 @@ export function QuickFeedbackDialog({
       }
       const data = (await res.json()) as FeedbackSubmitResult;
       setResult(data);
-      if (data.delivered === "github_issue_handoff" && data.github_issue_url) {
-        openExternalUrl(data.github_issue_url);
-      }
     } catch (err) {
       setSubmitError(
         err instanceof Error
@@ -442,26 +443,23 @@ export function QuickFeedbackDialog({
                   ? t("feedback.deliveredRemoteTitle", {
                       defaultValue: "反馈已直达仓库 feedback 分支",
                     })
-                  : t("feedback.deliveredHandoffTitle", {
-                      defaultValue: "反馈包已生成，请在打开的 GitHub 页面点击提交",
-                    })}
+                  : t("feedback.localArchive")}
               </div>
-              <p className="text-[12.5px] leading-relaxed">
-                {result.delivered === "remote_branch"
-                  ? t("feedback.deliveredRemoteDesc", {
-                      id: result.feedback_id,
-                      defaultValue:
-                        "编号 {{id}} 已连同截图与脱敏诊断写入远程 feedback 分支，感谢你的反馈。",
-                    })
-                  : t("feedback.deliveredHandoffDesc", {
-                      id: result.feedback_id,
-                      defaultValue:
-                        "编号 {{id}} 已在本地留档；在 GitHub 页面提交后，仓库自动化工作流会自动将其归档至 feedback 分支。",
-                    })}
+              <p className="text-sm leading-relaxed">
+                {t(result.delivered === "remote_branch" ? "feedback.remoteReceipt" : "feedback.localReceipt", { id: result.feedback_id })}
               </p>
             </div>
           </div>
 
+          {result.delivered === "github_issue_handoff" && (
+            <pre data-testid="feedback-preview" className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-card p-3 text-sm">{result.markdown}</pre>
+          )}
+          {result.accepted_count !== undefined && result.accepted_count > 0 && (
+            <p role="status" data-testid="feedback-receipt" className="text-sm text-foreground">
+              {t("feedback.screenshotReceipt", { accepted: result.accepted_count, uploaded: result.uploaded_count, omitted: result.omitted_count })}
+              {Boolean(result.oversize_count) && t("feedback.screenshotOversize", { total: result.oversize_count })}
+            </p>
+          )}
           {result.delivered === "github_issue_handoff" && result.screenshot_count > 0 ? (
             <div className="space-y-2 rounded-[var(--dt-radius-lg)] border border-[var(--border)] bg-[var(--secondary)] px-3.5 py-3 text-[12.5px] text-[var(--foreground-secondary)]">
               <p className="leading-relaxed">
@@ -492,7 +490,17 @@ export function QuickFeedbackDialog({
             {result.delivered === "github_issue_handoff" ? (
               <button
                 type="button"
-                onClick={() => openExternalUrl(result.github_issue_url)}
+                data-testid="feedback-open-github"
+                onClick={() => {
+                  const url = new URL(result.github_issue_url);
+                  if (url.origin !== "https://github.com" || !/^\/[\w.-]+\/[\w.-]+\/issues\/new$/.test(url.pathname)) return;
+                  // Also sanitize URLs from older backends whose titles came from free text.
+                  const title = url.searchParams.get("title");
+                  url.search = "?labels=user-feedback";
+                  url.hash = "";
+                  if (title && /^\[[^\]]{1,20}\] FB-\d{8}-\d{6}-[0-9a-f]{4}$/.test(title)) url.searchParams.set("title", title);
+                  openExternalUrl(url.toString());
+                }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90"
               >
                 <ExternalLink size={13.5} aria-hidden="true" />

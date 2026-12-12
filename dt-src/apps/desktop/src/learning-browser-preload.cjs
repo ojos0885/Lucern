@@ -49,6 +49,16 @@ contextBridge.exposeInMainWorld('learningBrowser',Object.freeze({
   onShortcut:callback=>{const handler=(_event,payload)=>callback(payload);ipcRenderer.on('learning-browser:shortcut',handler);return()=>ipcRenderer.removeListener('learning-browser:shortcut',handler);},
   onEvent:callback=>{const handler=(_event,payload)=>callback(payload);ipcRenderer.on('learning-browser:event',handler);return()=>ipcRenderer.removeListener('learning-browser:event',handler);},
 }));
+// A focus event or unrelated user activation is not consent. Consume a
+// trusted click from this exact preview once, in the isolated preload world.
+let clipboardConsent;
+document.addEventListener('click', event => {
+  clipboardConsent = event.isTrusted && process.isMainFrame
+    ? event.target?.closest?.('[data-testid="clipboard-confirm"]')?.dataset.fingerprint
+    : undefined;
+  setTimeout(() => { clipboardConsent = undefined; }, 0);
+}, true);
+
 contextBridge.exposeInMainWorld('deeptutorDesktop',Object.freeze({
   vaultStatus:()=>ipcRenderer.invoke('desktop:vault-status'),
   vaultUnlock:input=>ipcRenderer.invoke('desktop:vault-unlock',input),
@@ -58,6 +68,11 @@ contextBridge.exposeInMainWorld('deeptutorDesktop',Object.freeze({
   onVisibilityChange:callback=>{if(typeof callback!=='function')return()=>{};const entry=detail=>callback(detail);visibilityListeners.add(entry);return()=>{visibilityListeners.delete(entry);};},
   onSetupHandoff:callback=>{if(typeof callback!=='function')return()=>{};const handler=(_event,uri)=>{if(typeof uri==='string')callback(uri);};ipcRenderer.on('desktop:setup-handoff',handler);return()=>ipcRenderer.removeListener('desktop:setup-handoff',handler);},
   consumePendingSetupLink:()=>ipcRenderer.invoke('desktop:consume-setup-handoff'),
+  confirmClipboardKey:fingerprint=>{
+    const allowed = fingerprint && fingerprint === clipboardConsent && navigator.userActivation?.isActive;
+    clipboardConsent = undefined;
+    return allowed ? ipcRenderer.invoke('desktop:confirm-clipboard-key',fingerprint) : Promise.resolve(null);
+  },
   readClipboardKeyCandidate:()=>ipcRenderer.invoke('desktop:read-clipboard-key-candidate'),
   updateCapabilities:()=>ipcRenderer.invoke('desktop:update-capabilities'),
   stageRuntimeUpdate:input=>ipcRenderer.invoke('desktop:stage-runtime-update',input),

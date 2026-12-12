@@ -34,7 +34,7 @@ import { DESKTOP_PALETTES, normalizePaletteId, resolveDesktopThemePalette } from
 import { attachContentLayout } from './content-layout.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
-import { extractClipboardApiKeyCandidate } from './clipboard-key.mjs';
+import { inspectClipboardKey, confirmClipboardKey } from './clipboard-key.mjs';
 import { createSafeUpgradeBackup, recoverCoreStateV2Backup } from './backup-maintenance.mjs';
 import { CrashLoopBreaker, isQuitSignalArgv, resolveQuitFlagAction } from './crash-breaker.mjs';
 import { runDesktopDiskGc } from './disk-gc.mjs';
@@ -1332,9 +1332,17 @@ if (singleInstanceAction === 'exit-immediately') {
   ipcMain.handle('desktop:read-clipboard-key-candidate', async event => {
     pathPicker.assertTrustedContent(event);
     try {
-      return extractClipboardApiKeyCandidate(await clipboard.readText());
+      return inspectClipboardKey(await clipboard.readText());
     } catch {
-      return '';
+      return null;
+    }
+  });
+  ipcMain.handle('desktop:confirm-clipboard-key', async (event, fingerprint) => {
+    pathPicker.assertTrustedContent(event);
+    try {
+      return confirmClipboardKey(await clipboard.readText(), fingerprint);
+    } catch {
+      return null;
     }
   });
   ipcMain.handle('desktop:update-capabilities', event => {
