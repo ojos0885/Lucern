@@ -111,7 +111,10 @@ export function LessonSource({
         <span className="min-w-0 break-words">
           {file ? (
             <>
-              {file.title} · {page ? sourceTitle(t, file, page) : t('study.entireSelected')}
+              {file.title} ·{' '}
+              {page
+                ? sourceTitle(t, file, page)
+                : t(page === 0 ? 'study.positionNeeded' : 'study.wholeFile')}
             </>
           ) : (
             t('study.connectPage')
@@ -125,7 +128,7 @@ export function LessonSource({
           value={file?.material_id ?? ''}
           onChange={e => {
             const next = files.find(x => x.material_id === e.target.value)
-            onChange(next ? selection(next, 1) : null)
+            onChange(next ? { ...selection(next), locator: 0 } : null)
           }}
         >
           <option value="">{t('study.goalOnly')}</option>
@@ -145,7 +148,8 @@ export function LessonSource({
               min={1}
               max={file.unit_count}
               step={1}
-              value={page === 0 ? '' : (page ?? 1)}
+              value={page || ''}
+              placeholder={page === 0 ? undefined : t('study.wholeFile')}
               aria-invalid={
                 page != null && (!Number.isInteger(page) || page < 1 || page > file.unit_count)
               }

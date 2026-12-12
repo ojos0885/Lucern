@@ -12865,5 +12865,15 @@
   "study.stop.need_rate": "Stopped because the price is missing and the budget cannot be checked.",
   "study.stop.check_budget": "Stopped because the budget could not be checked.",
   "study.stop.provider_quota": "The model provider has no quota remaining.",
-  "study.stop.rate_limited": "The provider is limiting requests. Please try again later."
+  "study.stop.rate_limited": "The provider is limiting requests. Please try again later.",
+  "study.plannedLessons": "Confirmed outline · Lessons: {{n}}",
+  "study.chooseLesson": "Which lesson will you start with?",
+  "study.chooseLessonHint": "Pick a lesson and open a slide deck or textbook. When you reach the right place, select “Link this location”.",
+  "study.lectureNumber": "Lesson {{n}}",
+  "study.positionNeeded": "Choose a starting position",
+  "study.wholeFile": "Whole file",
+  "study.wholeLesson": "This lesson links to a whole file. No starting position has been set.",
+  "study.returnFile": "Back to lesson file",
+  "study.unlinkedEditor": "Check the titles and order. You can link each lesson to a page after adding a slide deck or textbook.",
+  "traceTools.examWeightAnalyzer": "Comparing past exam questions"
 }

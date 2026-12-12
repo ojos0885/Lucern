@@ -25,6 +25,7 @@ export default function LessonBar({
   const { t } = useTranslation()
   const i = lessons.findIndex(x => x.id === lesson.id)
   const start = lesson.source
+  const sameFile = start?.material_id === here.material_id && start.revision === here.revision
   return (
     <nav
       className="study-margin flex min-h-12 flex-wrap items-center gap-x-2 border-b border-border bg-card px-3"
@@ -39,15 +40,19 @@ export default function LessonBar({
         <strong className="min-w-20 flex-1 truncate font-semibold" title={lesson.title}>
           <InlineMathText text={lesson.title} />
         </strong>
-        {!start && <span className="study-meta basis-full">{t('study.readGoal')}</span>}
+        {!start?.locator && (
+          <span className="study-meta basis-full">
+            {t(start ? 'study.wholeLesson' : 'study.readGoal')}
+          </span>
+        )}
       </div>
-      {start && sourceKey(start) !== sourceKey(here) && (
+      {start && (start.locator ? sourceKey(start) !== sourceKey(here) : !sameFile) && (
         <button type="button" className="study-action text-primary" onClick={() => onReturn(start)}>
           <CornerUpLeft size={15} aria-hidden />
-          {t('study.backLesson')}
+          {t(start.locator ? 'study.backLesson' : 'study.returnFile')}
         </button>
       )}
-      {!start && onLink && (
+      {!start?.locator && onLink && (
         <button
           className="study-action text-primary"
           type="button"

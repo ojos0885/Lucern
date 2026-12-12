@@ -12865,5 +12865,15 @@
   "study.stop.need_rate": "缺少单价，无法核对预算。已停止讲解。",
   "study.stop.check_budget": "暂时无法核对预算，已停止讲解。",
   "study.stop.provider_quota": "模型服务额度不足。",
-  "study.stop.rate_limited": "模型服务暂时限流，请稍后再试。"
+  "study.stop.rate_limited": "模型服务暂时限流，请稍后再试。",
+  "study.plannedLessons": "已确认大纲 · 共 {{n}} 讲",
+  "study.chooseLesson": "从哪一讲开始？",
+  "study.chooseLessonHint": "选一讲，再打开课件或教材。翻到对应位置后，点「关联当前页」。",
+  "study.lectureNumber": "第 {{n}} 讲",
+  "study.positionNeeded": "请选择起始位置",
+  "study.wholeFile": "整份资料",
+  "study.wholeLesson": "本讲关联了整份资料，还没有指定起始位置。",
+  "study.returnFile": "返回本讲资料",
+  "study.unlinkedEditor": "先核对讲次与标题。添加课件或教材后，可以为每讲关联原文。",
+  "traceTools.examWeightAnalyzer": "正在对照历年试题"
 }

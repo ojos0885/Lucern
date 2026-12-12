@@ -124,7 +124,7 @@ export default function CourseOutline({ view, scope, onClose, onSaved, onOpen, l
       </>}>
       {draft ? (
         <section ref={editor} tabIndex={-1}>
-          <p className="study-margin">{t("study.lessonEditor")}</p>
+          <p className="study-margin">{t(linked.length ? "study.lessonEditor" : "study.unlinkedEditor")}</p>
           {removed && removed.length > 0 && <p role="status" className="mt-2 text-destructive">
             {t("study.willRemove", { names: removed.map(row => row.title).join(" / ") })}</p>}
           {draft.length > 100 && <p role="alert" className="text-destructive">{t("study.tooMany")}</p>}
@@ -169,7 +169,7 @@ export default function CourseOutline({ view, scope, onClose, onSaved, onOpen, l
                     onClick={() => onOpen(row)}>
                     <span className="study-meta w-6">{i + 1}</span>
                     <span className="min-w-0 flex-1 break-words">{row.title}</span>
-                    <span className="study-meta">{t(row.covered ? "study.covered" : row.source ? "study.openSource" : "study.setSource")}</span>
+                    <span className="study-meta">{t(row.covered ? "study.covered" : !row.source ? "study.setSource" : row.source.locator ? "study.openSource" : "study.wholeFile")}</span>
                   </button>
                 </li>)}
               </ol>

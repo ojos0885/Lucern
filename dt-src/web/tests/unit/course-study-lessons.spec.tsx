@@ -9,8 +9,13 @@ import {
 } from '@/features/course-study/lessonPlan'
 import type { Lesson, Material, StudyView } from '@/features/course-study/api'
 import CourseOutline from '@/features/course-study/CourseOutline'
+import LessonStart from '@/features/course-study/LessonStart'
+import LessonBar from '@/features/course-study/LessonBar'
 import { confirmOutline, previewOutline } from '@/features/course-study/api'
 
+vi.mock('@/shared/ui/InlineMathText', () => ({
+  InlineMathText: ({ text }: { text: string }) => <span>{text}</span>,
+}))
 vi.mock('@/features/course-study/api', () => ({ confirmOutline: vi.fn(), previewOutline: vi.fn() }))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -115,4 +120,76 @@ it('merges new pages only on explicit confirmation and does not write a cancelle
     lesson,
     { ...next, title: 'Edited title' },
   ])
+})
+
+it('requires a real position when linking a goal, and keeps a whole-file reference distinct', async () => {
+  const goal = { id: 'undecided', title: 'Test my understanding' }
+  const whole = { ...lesson, source: { material_id: file.material_id, revision: file.revision } }
+  const entry = { ...view, outline: { ...view.outline, lessons: [goal, whole] } }
+  render(
+    <CourseOutline
+      scope={scope}
+      view={entry}
+      onClose={vi.fn()}
+      onSaved={vi.fn()}
+      onOpen={vi.fn()}
+    />
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'study.editOutline' }))
+  const details = screen.getByText('study.connectPage').closest('details')!
+  fireEvent.click(details.querySelector('summary')!)
+  fireEvent.change(screen.getByLabelText('study.linkLesson 1'), {
+    target: { value: file.material_id },
+  })
+  const page = screen.getByLabelText('study.lessonPage 1') as HTMLInputElement
+  const save = screen.getByRole('button', { name: 'study.confirmOutline' }) as HTMLButtonElement
+  expect(page.value).toBe('')
+  expect(save.disabled).toBe(true)
+  expect((screen.getByLabelText('study.lessonPage 2') as HTMLInputElement).value).toBe('')
+  fireEvent.change(page, { target: { value: '2' } })
+  expect(save.disabled).toBe(false)
+  fireEvent.change(page, { target: { value: '' } })
+  expect(save.disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText('study.linkLesson 1'), { target: { value: '' } })
+  expect(save.disabled).toBe(false)
+})
+
+it('keeps a confirmed outline visible before there is a source and passes the chosen lesson into file selection', () => {
+  const items = [
+    { id: 'intent', title: 'Learn to spot aliasing' },
+    { id: 'second', title: 'Check an example' },
+  ]
+  const choose = vi.fn(),
+    open = vi.fn()
+  const props = { lessons: items, onChoose: choose, onMaterials: open }
+  const { rerender } = render(<LessonStart {...props} />)
+  expect((screen.getByRole('radio', { name: /Learn to spot/ }) as HTMLInputElement).checked).toBe(
+    true
+  )
+  fireEvent.click(screen.getByRole('radio', { name: /Check an example/ }))
+  expect(choose).toHaveBeenCalledWith(items[1])
+  expect(open).not.toHaveBeenCalled()
+  rerender(<LessonStart {...props} current={items[1]} />)
+  fireEvent.click(screen.getByRole('button', { name: 'study.chooseMaterials' }))
+  expect(choose).toHaveBeenLastCalledWith(items[1])
+  expect(open).toHaveBeenCalledOnce()
+})
+
+it("opens a whole document without treating its first page as the lesson's anchor", () => {
+  const link = vi.fn(),
+    whole = { ...lesson, source: { material_id: 'doc', revision: 2 } }
+  render(
+    <LessonBar
+      lesson={whole}
+      lessons={[whole]}
+      here={at(9)}
+      onOpen={vi.fn()}
+      onReturn={vi.fn()}
+      onLink={link}
+    />
+  )
+  expect(screen.getByText('study.wholeLesson')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'study.backLesson' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'study.bindCurrent' }))
+  expect(link).toHaveBeenCalledWith({ ...whole, source: at(9) })
 })

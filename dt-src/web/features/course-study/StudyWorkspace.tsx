@@ -16,6 +16,7 @@ import { getStudy, type Lesson, type Mode, type Note, type Scope, type StudyView
 import { studyError } from "./core";
 import ReadingRoom, { type ReadingHandle } from "./ReadingRoom";
 import StudyDialog from "./StudyDialog";
+import LessonStart from "./LessonStart";
 import { attemptKey, type Target } from "./attempts";
 import { useProgress } from "./useProgress";
 import { useQuestions } from "./useQuestions";
@@ -153,6 +154,8 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
     if (value === "exam") room.current?.pause();
     setMode(value);
   }
+  const planned = mode === "reading" && !view?.materials.length && !view?.outline.held && view?.outline.lessons?.length
+    ? view.outline.lessons : null;
   const ready = view?.materials.some(file => file.status === "ready");
   const progress = useProgress(scope,view?.version,!!ready && !locked);
   const mayRemember = view?.course_id === courseId && !view.strict && (!!ready || !!active);
@@ -199,7 +202,9 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode, resum
         target={attempt} course={view} onStart={openPractice} onBack={returnToPapers} questions={questions} />}
       {view && (view.strict ? (
         <Retry error="study.locked" retry={() => void refresh()} />
-      ) : !ready ? (attempt ? null :
+      ) : !ready ? (attempt ? null : planned ? (
+        <LessonStart lessons={planned} current={lesson} onChoose={setLesson} onMaterials={showMaterials} />
+      ) :
         <div className="study-scroll flex flex-1 items-center">
           <section className="mx-auto w-full max-w-2xl px-8 py-10">
             <BookMarked size={28} strokeWidth={1.6} className="mb-6 text-primary" aria-hidden />
