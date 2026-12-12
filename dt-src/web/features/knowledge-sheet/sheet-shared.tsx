@@ -1,5 +1,7 @@
 "use client";
 
+import type { SheetSourceJump } from "./types";
+
 import { useOverlayFocus } from "@/shared/ui/useOverlayFocus";
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -45,7 +47,7 @@ export interface SheetInteractionContext {
   clozeMode: ClozeMode;
   revealedClozeIds: ReadonlySet<string>;
   onToggleCloze: (id: string) => void;
-  onJumpToLocator?: (locator: number) => void;
+  onJumpToLocator?: SheetSourceJump;
   onJumpToPage?: (pageId: string) => void;
   knownPageIds?: ReadonlySet<string>;
   userOverrides?: UserOverridesLayer;
@@ -196,43 +198,57 @@ export function SourceAnchorChips({
   onJumpToLocator,
 }: {
   anchors?: SourceAnchor[];
-  onJumpToLocator?: (locator: number) => void;
+  onJumpToLocator?: SheetSourceJump;
 }) {
   const { t } = useTranslation();
   if (!anchors?.length) return null;
 
   const valid = anchors.filter(
     (a): a is SourceAnchor & { locator: number } =>
-      typeof a.locator === "number" && a.locator >= 1,
+      typeof a.locator === "number" && Number.isInteger(a.locator) && a.locator >= 1 &&
+      a.groundingType !== "ai_synthesis",
   );
   if (valid.length === 0) return null;
 
-  // Deduplicate page numbers while preserving order
-  const seen = new Set<number>();
-  const uniqueLocators: number[] = [];
+  const unique = new Map<string, (typeof valid)[number]>();
   for (const item of valid) {
-    if (!seen.has(item.locator)) {
-      seen.add(item.locator);
-      uniqueLocators.push(item.locator);
-    }
+    const key = JSON.stringify([item.materialId, item.locator, item.bboxNorm ?? null]);
+    if (!unique.has(key)) unique.set(key, item);
   }
+  const books = [...new Set(valid.map((item) => item.materialId))];
+  const firstMatch = [...unique.values()].find(
+    item => item.groundingType === "verbatim_source" && (item.matchScore ?? 0) >= 0.55,
+  );
 
   return (
     <>
-      {uniqueLocators.slice(0, 3).map((locator) => {
-        const jumpLabel = t("knowledgeSheet.jumpToPageTitle", {
+      {Array.from(unique, ([key, item]) => {
+        const { locator, materialId, bboxNorm } = item;
+        const matched = item.groundingType === "verbatim_source" && (item.matchScore ?? 0) >= 0.55;
+        const label = t("knowledgeSheet.jumpToPageTitle", {
           page: locator,
           defaultValue: `跳转到阅读器第 ${locator} 页`,
         });
+        const jumpLabel = [
+          matched && t("knowledgeSheet.sourceMatched", { defaultValue: "原文位置已匹配" }),
+          materialId,
+          label,
+          item.quote,
+        ].filter(Boolean).join(" · ");
         return (
-          <Tooltip key={locator} label={jumpLabel}>
+          <Tooltip key={key} label={jumpLabel}>
             <button
               type="button"
               className="ks-src-chip"
               data-jump-page={locator}
+              data-source-material={materialId}
               aria-label={jumpLabel}
-              onClick={() => onJumpToLocator?.(locator)}
+              onClick={() => onJumpToLocator?.(locator, materialId, bboxNorm)}
             >
+              {item === firstMatch && (
+                <span>{t("knowledgeSheet.sourceMatched", { defaultValue: "原文位置已匹配" })} · </span>
+              )}
+              {books.length > 1 ? `${books.indexOf(materialId) + 1} · ` : ""}
               {`p.${locator}`}
             </button>
           </Tooltip>
@@ -247,7 +263,7 @@ export function SourceLocatorChip({
   onJumpToLocator,
 }: {
   locator?: number | null;
-  onJumpToLocator?: (locator: number) => void;
+  onJumpToLocator?: SheetSourceJump;
 }) {
   const { t } = useTranslation();
   if (typeof locator !== "number" || locator < 1) return null;
@@ -1007,6 +1023,13 @@ export function SympyVerifiedBadge({
   nodeId?: string;
 }) {
   const { t } = useTranslation();
+  if (status === "skipped") {
+    return (
+      <span className="ks-sympy-badge" data-sympy-status={status}>
+        {t("knowledgeSheet.sympyPending", { defaultValue: "待核验" })}
+      </span>
+    );
+  }
   if (status !== "verified" && status !== "flagged") return null;
 
   const isFlagged = status === "flagged";

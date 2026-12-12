@@ -240,10 +240,16 @@ with sqlite3.connect(db_path) as conn:
     conn.commit()
 
 fixture["sources"][0]["materialId"] = mid
+fixture["sources"].append({"materialId": mid_slides, "role": "slides", "unitCount": 15})
 for page in fixture.get("pages", []):
     for node in page.get("nodes", []):
         for anchor in node.get("sourceAnchors") or []:
             anchor["materialId"] = mid
+        if any(a.get("locator") == 12 for a in node.get("sourceAnchors") or []):
+            node["sourceAnchors"].append({
+                "materialId": mid_slides, "locator": 12, "quote": "Physics lecture notes page 12",
+                "groundingType": "verbatim_source", "matchScore": 1, "bboxNorm": [0.1, 0.2, 0.5, 0.6],
+            })
         if node.get("id") == "ks_mot_c_proj":
             node["figureCrop"] = {
                 "track": "zero_vlm",
@@ -1092,11 +1098,27 @@ async function main() {
       );
 
       // Wave 2: Inline double-click edit + Undo/Redo + reload persistence + Snapshot rollback
+      const expandTrigger = page.getByTestId("ks-expand-trigger-ks_mot_c_proj");
+      await expandTrigger.click();
+      const expandForm = page.getByTestId("ks-branch-expand-form");
+      await expandForm.waitFor({ state: "visible" });
+      await page.getByTestId("ks-expand-template").check();
+      await page.keyboard.press("Escape");
+      await expandForm.waitFor({ state: "hidden" });
+      await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "ks-expand-trigger-ks_mot_c_proj");
+      assert(await modal.isVisible());
       const projTitle = page.getByTestId("ks-edit-title-ks_mot_c_proj");
       await projTitle.scrollIntoViewIfNeeded();
       await projTitle.dblclick();
       const titleInput = page.getByTestId("ks-edit-title-ks_mot_c_proj-input");
       await titleInput.waitFor({ state: "visible" });
+      await titleInput.fill("discard on escape");
+      await titleInput.press("Escape");
+      await titleInput.waitFor({ state: "hidden" });
+      await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "ks-edit-title-ks_mot_c_proj");
+      assert(await modal.isVisible());
+      assert(!(await projTitle.innerText()).includes("discard on escape"));
+      await projTitle.dblclick();
       await titleInput.fill("匀变速曲线运动（精修版）");
       await Promise.all([
         page.waitForResponse(
@@ -1104,6 +1126,12 @@ async function main() {
         ),
         titleInput.press("Enter"),
       ]);
+      // Receiving PATCH headers can precede React committing the hydrated response.
+      const waitForCommittedTitle = (title) => page.waitForFunction(
+        (expected) => document.querySelector('[data-testid="ks-edit-title-ks_mot_c_proj"]')
+          ?.textContent?.trim() === expected, title, { timeout: 5000 },
+      );
+      await waitForCommittedTitle("匀变速曲线运动（精修版）");
       assert.equal((await projTitle.innerText()).trim(), "匀变速曲线运动（精修版）");
 
       // Undo then Redo before reload
@@ -1113,6 +1141,7 @@ async function main() {
         ),
         page.getByTestId("ks-undo-btn").click(),
       ]);
+      await waitForCommittedTitle("匀变速曲线运动");
       assert.equal((await projTitle.innerText()).trim(), "匀变速曲线运动");
       await Promise.all([
         page.waitForResponse(
@@ -1120,6 +1149,7 @@ async function main() {
         ),
         page.getByTestId("ks-redo-btn").click(),
       ]);
+      await waitForCommittedTitle("匀变速曲线运动（精修版）");
       assert.equal((await projTitle.innerText()).trim(), "匀变速曲线运动（精修版）");
 
       // Reload & verify edited title persisted, then verify 10-slot Snapshot Rollback
@@ -1215,10 +1245,17 @@ async function main() {
       // Source locator jump (switch back to pg_motion and click p.12)
       await page.getByTestId("ks-page-tab-pg_motion").click();
       await page.getByTestId("ks-archetype-brace-taxonomy").waitFor({ state: "visible" });
+      const p12Main = page.locator('[data-jump-page="12"][data-source-material="rm_a1b2c3d4e5f6"]').first();
+      const p12Slides = page.locator('[data-jump-page="12"][data-source-material="rm_c1c2c3d4e5f6"]').first();
+      assert(await p12Main.isVisible());
       await Promise.all([
-        page.waitForURL(/\/learning\/reading\/materials.*locator=12/),
-        page.locator('[data-jump-page="12"]').first().click(),
+        page.waitForURL(url => url.pathname.endsWith("/learning/reading/materials") &&
+          url.searchParams.get("material") === "rm_c1c2c3d4e5f6" &&
+          url.searchParams.get("unit") === "12" && url.searchParams.get("bbox") === "100,200,500,600" &&
+          url.searchParams.get("bboxSpace") === "normalised"),
+        p12Slides.click(),
       ]);
+      console.log("PASS cross-book source jump, candidate, branch and inline Escape", vp.width);
 
       assert.deepStrictEqual(consoleErrors, [], `Console errors at ${vp.width}x${vp.height}: ${consoleErrors.join(" | ")}`);
       assert.deepStrictEqual(pageErrors, [], `Page errors at ${vp.width}x${vp.height}: ${pageErrors.join(" | ")}`);

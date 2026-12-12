@@ -359,6 +359,7 @@ async def test_expand_branch_subtree_hard_lock_occ_409_and_all_archetypes(ks_env
     exp1 = client.post(
         f"/api/reading/materials/{mid}/knowledge-sheets/ksd_expand_01/expand-branch",
         json={
+            "mode": "template",
             "page_id": "pg_motion",
             "target_node_id": "ks_mot_c_unif",
             "instruction": "补充匀速直线运动的图像斜率判据",
@@ -383,6 +384,7 @@ async def test_expand_branch_subtree_hard_lock_occ_409_and_all_archetypes(ks_env
     occ_resp = client.post(
         f"/api/reading/materials/{mid}/knowledge-sheets/ksd_expand_01/expand-branch",
         json={
+            "mode": "template",
             "page_id": "pg_motion",
             "target_node_id": "ks_mot_c_unif",
             "instruction": "并发旧版本请求",
@@ -397,6 +399,7 @@ async def test_expand_branch_subtree_hard_lock_occ_409_and_all_archetypes(ks_env
     exp_ax = client.post(
         f"/api/reading/materials/{mid}/knowledge-sheets/ksd_expand_01/expand-branch",
         json={
+            "mode": "template",
             "page_id": "pg_newton",
             "target_node_id": "ks_new_l_impulse",
             "instruction": "补充动量守恒碰撞分类",
@@ -409,6 +412,7 @@ async def test_expand_branch_subtree_hard_lock_occ_409_and_all_archetypes(ks_env
     exp_mat = client.post(
         f"/api/reading/materials/{mid}/knowledge-sheets/ksd_expand_01/expand-branch",
         json={
+            "mode": "template",
             "page_id": "pg_matrix",
             "target_node_id": "ks_mat_c_inner",
             "instruction": "补充内接法系统误差表达式",

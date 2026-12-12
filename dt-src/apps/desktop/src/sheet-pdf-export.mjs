@@ -138,6 +138,9 @@ export function validateSheetPdfOptions(options, contentOrigin) {
         throw new Error('Invalid expandedId entry in expandedIds.');
       }
     }
+    if (new Set(options.expandedIds).size !== options.expandedIds.length) {
+      throw new Error('Duplicate expandedIds.');
+    }
     expandedIds = [...options.expandedIds];
   }
 
@@ -171,6 +174,38 @@ export function validateSheetPdfOptions(options, contentOrigin) {
   };
 }
 
+function validateLocalPdfPath(value) {
+  if (typeof value !== 'string' || !path.isAbsolute(value) || /^[\\/]{2}/.test(value) ||
+      /[\x00-\x1f]/.test(value) || path.extname(value).toLowerCase() !== '.pdf' ||
+      value.split(/[\\/]/).some(component => component === '..' || component === '.')) {
+    throw new Error('Choose a local absolute .pdf path.');
+  }
+  if (process.platform === 'win32' && (!/^[a-z]:[\\/]/i.test(value) ||
+      /[:*?"<>|]/.test(value.slice(2)) || value.slice(3).split(/[\\/]/).some(part =>
+        /[. ]$/.test(part) || WINDOWS_RESERVED_NAME_RE.test(part.split('.')[0])))) {
+    throw new Error('Invalid local PDF path.');
+  }
+  return value;
+}
+
+async function withDeadline(stage, ms, run) {
+  const controller = new AbortController();
+  let timer;
+  try {
+    return await Promise.race([
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          const error = new Error(`Knowledge sheet ${stage} timed out after ${ms}ms.`);
+          controller.abort(error);
+          reject(error);
+        }, ms);
+      }),
+      Promise.resolve().then(() => run(controller.signal)),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 export function createSheetPdfExportHandler({
   assertTrustedContent,
   getWindow,
@@ -180,6 +215,10 @@ export function createSheetPdfExportHandler({
   createBrowserWindow,
   BrowserWindow,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  loadTimeoutMs = timeoutMs,
+  readyTimeoutMs = timeoutMs,
+  printTimeoutMs = timeoutMs,
+  writeTimeoutMs = timeoutMs,
   pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
   fsOps = { open, rename, unlink },
 }) {
@@ -241,9 +280,13 @@ export function createSheetPdfExportHandler({
     contents.on?.('did-fail-load', onDidFailLoad);
     contents.on?.('render-process-gone', onRenderProcessGone);
 
-    timeoutId = setTimeout(() => {
-      rejectFailFast(new Error(`Knowledge sheet print view timed out after ${timeoutMs}ms.`));
-    }, timeoutMs);
+    function startDeadline(phase, ms) {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        rejectFailFast(new Error(`Knowledge sheet ${phase} timed out after ${ms}ms.`));
+      }, ms);
+    }
+    startDeadline('load', loadTimeoutMs);
 
     try {
       await Promise.race([
@@ -251,6 +294,7 @@ export function createSheetPdfExportHandler({
         failFast,
       ]);
 
+      startDeadline('ready', readyTimeoutMs);
       while (!aborted) {
         if (isQuitting()) {
           throw new Error('Desktop app is shutting down.');
@@ -341,18 +385,20 @@ export function createSheetPdfExportHandler({
         }
 
         // Gate 4: True Vector printToPDF & Atomic Save
-        const rawPdf = await contents.printToPDF({
+        const rawPdf = await withDeadline('printToPDF', printTimeoutMs, () => contents.printToPDF({
           printBackground: true,
           preferCSSPageSize: true,
           landscape: validated.landscape,
           pageSize: validated.pageSize,
           margins: { top: 0, bottom: 0, left: 0, right: 0 },
-        });
+        }));
         const pdfBuffer = Buffer.isBuffer(rawPdf) ? rawPdf : Buffer.from(rawPdf ?? []);
         if (pdfBuffer.length < 5 || pdfBuffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
           throw new Error('Generated PDF output is invalid or empty.');
         }
 
+        printWin.destroy();
+        printWin = null;
         if (isQuitting()) {
           throw new Error('Desktop app is shutting down.');
         }
@@ -366,25 +412,31 @@ export function createSheetPdfExportHandler({
           return { ok: true, canceled: true };
         }
 
-        const targetPath = String(saveResult.filePath);
+        const targetPath = validateLocalPdfPath(saveResult.filePath);
         const tmpPath = path.join(
           path.dirname(targetPath),
           `.lucern-sheet-${process.pid}-${randomUUID()}.tmp`,
         );
-        const handle = await fsOps.open(tmpPath, 'wx', 0o600);
-        try {
+        await withDeadline('write', writeTimeoutMs, async signal => {
+          const handle = await fsOps.open(tmpPath, 'wx', 0o600);
           try {
-            await handle.writeFile(pdfBuffer);
-            await handle.sync();
+            try {
+              signal.throwIfAborted();
+              await handle.writeFile(pdfBuffer, { signal });
+              signal.throwIfAborted();
+              await handle.sync();
+            } finally {
+              await handle.close();
+            }
+            signal.throwIfAborted();
+            if (isQuitting()) throw new Error('Desktop app is shutting down.');
+            await fsOps.rename(tmpPath, targetPath);
           } finally {
-            await handle.close();
+            await fsOps.unlink(tmpPath).catch(error => {
+              if (error?.code !== 'ENOENT') throw error;
+            });
           }
-          await fsOps.rename(tmpPath, targetPath);
-        } finally {
-          await fsOps.unlink(tmpPath).catch(error => {
-            if (error?.code !== 'ENOENT') throw error;
-          });
-        }
+        });
 
         return { ok: true, canceled: false, filePath: targetPath };
       } finally {

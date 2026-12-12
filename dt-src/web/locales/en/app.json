@@ -12269,5 +12269,8 @@
   "knowledgeSheet.incompletePrint": "Some nodes, formulas or images did not load. Export stopped.",
   "knowledgeSheet.fetchFailed": "Generation ended, but the final draft could not be loaded.",
   "knowledgeSheet.retryDraft": "Reload draft",
-  "knowledgeSheet.verificationResults": "{{formulas}} checks, {{sources}} unmatched citations, {{empty}} empty branches"
+  "knowledgeSheet.verificationResults": "{{formulas}} checks, {{sources}} unmatched citations, {{empty}} empty branches",
+  "knowledgeSheet.sourceMatched": "Source location matched",
+  "knowledgeSheet.offlineTemplate": "Use offline template",
+  "knowledgeSheet.sympyPending": "Needs verification"
 }

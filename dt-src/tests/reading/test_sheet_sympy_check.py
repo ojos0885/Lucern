@@ -249,3 +249,28 @@ def test_sympy_adversarial_edge_cases_and_batch_timing() -> None:
     elapsed = time.perf_counter() - t0
     assert bres["sympyCheckedCount"] == 30
     assert elapsed < 4.0, f"30-equation batch exceeded 4.0s limit: {elapsed:.2f}s"
+
+
+def test_assignments_are_local_exact_and_approximate_comparisons_are_distinct():
+    examples = [
+        {"stem": "x=2, x+3=5"}, {"stem": "x+3=5"},
+        {"stem": "v=v_0+a*t=2+3*4=14"}, {"stem": "2+2=4.07"},
+        {"stem": r"2+2\approx 4.07"}, {"stem": r"10\,\mathrm{m}+5\,\mathrm{m}=15\,\mathrm{m}"},
+        {"stem": "x=2", "solutionSteps": ["x+3=6"]},
+        {"stem": r"v=10\,m/s+5\,m/s=15\,m/s"},
+    ]
+    deck = {"pages": [{"nodes": [{"id": str(i), "microExample": ex} for i, ex in enumerate(examples)]}]}
+    check_deck_sympy(deck)
+    assert [e["sympyVerified"] for e in examples] == [
+        "verified", "skipped", "verified", "flagged", "verified", "verified", "flagged", "verified",
+    ]
+
+
+def test_batch_limits_timeout_and_recovery(monkeypatch):
+    from deeptutor.reading import sheet_sympy_check as checker
+    assert set(run_sympy_batch([("2+2", "4")] * 65)) == {"not_applicable"}
+    assert set(run_sympy_batch([("1+" * 80 + "1", "81")] * 60)) == {"not_applicable"}
+    with monkeypatch.context() as patch:
+        patch.setattr(checker, "SUBPROCESS_TIMEOUT_SECONDS", 0.001)
+        assert run_sympy_batch([("2+2", "4")]) == ["not_applicable"]
+    assert run_sympy_batch([("2+2", "4")]) == ["verified"]

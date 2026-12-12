@@ -8970,6 +8970,12 @@ export interface components {
       readonly include_figures?: boolean;
       /** Instruction */
       readonly instruction: string;
+      /**
+       * Mode
+       * @default model
+       * @enum {string}
+       */
+      readonly mode?: "model" | "template";
       /** Page Id */
       readonly page_id: string;
       /** Target Node Id */

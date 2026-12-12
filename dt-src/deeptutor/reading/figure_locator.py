@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, OrderedDict
 from dataclasses import dataclass
 import hashlib
 import io
@@ -11,6 +11,7 @@ import logging
 import math
 from pathlib import Path
 import re
+import threading
 import time
 from typing import TYPE_CHECKING, Any, Awaitable, Callable, Literal, Mapping, Sequence
 
@@ -51,6 +52,7 @@ class FigureCandidate:
 # ---------------------------------------------------------------------------
 # Geometry & Normalization Helpers
 # ---------------------------------------------------------------------------
+
 
 def _normalize_tier0_bbox(
     raw_bbox: Any,
@@ -478,6 +480,18 @@ def _crop_gray_stddev(png_bytes: bytes) -> float:
 # Tier-0: VisualAssetStore Pass-Through
 # ---------------------------------------------------------------------------
 
+
+def asset_matches_material(record: Mapping[str, Any], material_hash: str) -> bool:
+    """A current KB record can still belong to a different book in the same KB."""
+    digest = str(material_hash or "").strip().lower()
+    source = str(record.get("source_document_id") or "").strip().lower()
+    return bool(
+        re.fullmatch(r"[0-9a-f]{16,64}", digest)
+        and re.fullmatch(r"[0-9a-f]{64}", source)
+        and source.startswith(digest)
+    )
+
+
 def _extract_tier0_candidates(
     store: ReadingStore,
     material_id: str,
@@ -536,17 +550,7 @@ def _extract_tier0_candidates(
             continue
 
         state = source_state(kb_dir, dict(record))
-        if state == "current":
-            pass
-        elif state == "unmanaged":
-            rec_doc_id = str(record.get("source_document_id") or record.get("source_hash") or "").strip().lower()
-            if mat_hash and rec_doc_id and not (
-                rec_doc_id.startswith(mat_hash) or mat_hash.startswith(rec_doc_id)
-            ):
-                continue
-            if not rec_doc_id:
-                continue
-        else:
+        if state != "current" or not asset_matches_material(record, mat_hash):
             continue
 
         norm_box = _normalize_tier0_bbox(record.get("bbox"), page_width, page_height)
@@ -575,6 +579,7 @@ def _extract_tier0_candidates(
 # ---------------------------------------------------------------------------
 # Track A: Zero-VLM Local Extraction (< 25 ms/page)
 # ---------------------------------------------------------------------------
+
 
 def _solve_max_weight_bipartite(scores: list[list[float]], min_score: float = 0.48) -> list[tuple[int, int, float]]:
     """Global max-weight 1-to-1 assignment for M captions x N visual boxes."""
@@ -1496,6 +1501,7 @@ def _run_track_a5_projection(
 # Track B: Optional VLM Page-Batch Enhancement
 # ---------------------------------------------------------------------------
 
+
 async def _run_track_b_vlm(
     store: ReadingStore,
     material_id: str,
@@ -1615,6 +1621,7 @@ async def _run_track_b_vlm(
 # ---------------------------------------------------------------------------
 # Node Assignment, Cache & Schema-Strict FigureCropRef Serialization
 # ---------------------------------------------------------------------------
+
 
 def _candidate_to_alt(cand: FigureCandidate, score: float) -> dict[str, Any]:
     alt: dict[str, Any] = {
@@ -1788,6 +1795,37 @@ def _cand_from_cache_dict(d: Mapping[str, Any]) -> FigureCandidate | None:
     )
 
 
+# Cache only immutable, book-local scan geometry. Never cache an ACL decision,
+# a bitmap, the OCR body or a cross-book asset in this process-wide LRU.
+_SCAN_GEOMETRY: OrderedDict[tuple[Any, ...], tuple[tuple[FigureCandidate, ...], tuple[float, float]]] = OrderedDict()
+_SCAN_LOCK = threading.Lock()
+
+
+def _page_geometry(path: Path, mid: str, revision: int, page: int, text: str) -> dict[str, Any]:
+    from deeptutor.multi_user.context import current_account_id
+    from deeptutor.services.workspace.context import current_workspace_id
+
+    stat = path.stat()
+    key = (
+        current_account_id(), current_workspace_id(), mid, revision, page, path.resolve(),
+        stat.st_ino, stat.st_size, stat.st_mtime_ns, hashlib.sha256(text.encode("utf-8")).digest(),
+    )
+    with _SCAN_LOCK:
+        cached = _SCAN_GEOMETRY.get(key)
+        if cached is not None:
+            _SCAN_GEOMETRY.move_to_end(key)
+            return {"candidates": cached[0], "page_size": cached[1], "is_fullpage_scan": True}
+
+    result = _extract_track_a_and_a5(path, page, unit_text=text)
+    if result.get("is_fullpage_scan") and result.get("candidates"):
+        with _SCAN_LOCK:
+            _SCAN_GEOMETRY[key] = (tuple(result["candidates"]), result["page_size"])
+            _SCAN_GEOMETRY.move_to_end(key)
+            while len(_SCAN_GEOMETRY) > 16:
+                _SCAN_GEOMETRY.popitem(last=False)
+    return result
+
+
 async def locate_figures_for_page(
     store: ReadingStore,
     material_id: str,
@@ -1801,6 +1839,9 @@ async def locate_figures_for_page(
     """Return SSE `figure_candidates` attachment dicts: `[{"node_id": str, "figureCrop": FigureCropRefDict}, ...]`."""
     import asyncio
 
+    from deeptutor.multi_user.learning_access import assert_learning_material
+
+    assert_learning_material(material_id)
     mid = store._validate_id(material_id)
     try:
         manifest = await asyncio.to_thread(store.manifest, mid)
@@ -1824,7 +1865,10 @@ async def locate_figures_for_page(
 
     candidates: list[FigureCandidate] = []
     is_fullpage_scan = False
-    if isinstance(cached_entry, Mapping) and isinstance(cached_entry.get("candidates"), list):
+    # A disk cache containing KB references must be resolved against the current KB again.
+    if (isinstance(cached_entry, Mapping) and isinstance(cached_entry.get("candidates"), list)
+            and all(isinstance(c, Mapping) and not c.get("asset_id") and c.get("track") != "visual_asset"
+                    for c in cached_entry["candidates"])):
         is_fullpage_scan = bool(cached_entry.get("is_fullpage_scan", False))
         for item in cached_entry["candidates"]:
             if isinstance(item, Mapping):
@@ -1843,11 +1887,7 @@ async def locate_figures_for_page(
                         unit_txt = store.unit_text(mid, page_1based)
                     except Exception:
                         unit_txt = ""
-                track_a_res = _extract_track_a_and_a5(
-                    raw_pdf_path,
-                    page_1based,
-                    unit_text=unit_txt,
-                )
+                track_a_res = _page_geometry(raw_pdf_path, mid, mat_rev, page_1based, unit_txt)
                 page_w, page_h = track_a_res.get("page_size", (595.0, 842.0))
 
             full_scan = bool(track_a_res.get("is_fullpage_scan", False))

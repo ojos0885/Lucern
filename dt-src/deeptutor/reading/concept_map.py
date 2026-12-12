@@ -120,11 +120,39 @@ def _extract_entry_locator(
     return 1
 
 
+def _notebook_scope_sql(columns: set[str], alias: str) -> tuple[str, list[str]]:
+    """Bind private rows to this account and workspace, including legacy session-backed entries."""
+    from deeptutor.multi_user.context import current_account_id
+    from deeptutor.services.workspace.context import current_workspace_id
+
+    if alias not in ("n", "ne"):
+        raise ValueError("Unexpected notebook table alias")
+    workspace = current_workspace_id()
+    sql = ""
+    params = []
+    for column in ("owner_id", "user_id"):
+        if column in columns:
+            sql += f" AND {alias}.{column} = ?"
+            params.append(current_account_id())
+    if "workspace_id" in columns:
+        sql += f" AND COALESCE({alias}.workspace_id, '') = ?"
+        params.append(workspace)
+    if "session_id" in columns:
+        # Sessionless entries are scoped by the physical account/workspace database.
+        sql += f""" AND (COALESCE({alias}.session_id, '') = '' OR EXISTS (
+            SELECT 1 FROM sessions s WHERE s.id = {alias}.session_id
+            AND COALESCE(json_extract(s.preferences_json, '$.workspace_id'), '') = ?
+        ))"""
+        params.append(workspace)
+    return sql, params
+
+
 def _collect_page_learning_telemetry(
     db_path: Path | None,
     material_id: str,
     *,
     exam_ts: float | None = None,
+    restrict_scope: bool = False,
 ) -> dict[str, Any]:
     """Query REAL FSRS-6 retrievability, exam-day projection, due status, misconceptions & occlusion lapses per page."""
     counts: dict[int, int] = {}
@@ -150,6 +178,11 @@ def _collect_page_learning_telemetry(
     }
     if not db_path or not db_path.exists() or not material_id:
         return empty
+    if restrict_scope:
+        from deeptutor.services.path_service import get_path_service
+
+        if db_path.resolve() != get_path_service().get_chat_history_db().resolve():
+            return empty
     now = time.time()
     try:
         with open_sqlite(db_path, timeout=5) as conn:
@@ -206,6 +239,7 @@ def _collect_page_learning_telemetry(
             sel_suspended = "COALESCE(prs.suspended, 0)" if "suspended" in prs_cols else "0"
             join_prs = "LEFT JOIN practice_review_state prs ON prs.entry_id = ne.id" if has_prs else ""
 
+            scope_sql, scope_args = _notebook_scope_sql(cols, "ne") if restrict_scope else ("", [])
             rows = conn.execute(
                 f"""
                 SELECT ne.id AS entry_id,
@@ -224,9 +258,9 @@ def _collect_page_learning_telemetry(
                        {sel_suspended} AS suspended
                 FROM notebook_entries ne
                 {join_prs}
-                WHERE ne.material_id = ?
+                WHERE ne.material_id = ? {scope_sql}
                 """,
-                (material_id,),
+                (material_id, *scope_args),
             ).fetchall()
 
             active_w20: float | None = None

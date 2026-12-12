@@ -13,6 +13,7 @@ import {
   NodeCoCreationActions,
   NodeCustomNoteRow,
   ProtectedAiSuggestionPill,
+  SourceAnchorChips,
   SourceLocatorChip,
   type SheetInteractionContext,
 } from "./sheet-shared";
@@ -147,10 +148,17 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
                               >
                                 <InlineMathFormula text={displayLabel} />
                               </InlineEditableText>{" "}
-                              <SourceLocatorChip
-                                locator={row.sourceLocator}
-                                onJumpToLocator={ctx.onJumpToLocator}
-                              />
+                              {linkedNode?.sourceAnchors?.length ? (
+                                <SourceAnchorChips
+                                  anchors={linkedNode.sourceAnchors}
+                                  onJumpToLocator={ctx.onJumpToLocator}
+                                />
+                              ) : (
+                                <SourceLocatorChip
+                                  locator={row.sourceLocator}
+                                  onJumpToLocator={ctx.onJumpToLocator}
+                                />
+                              )}
                             </div>
                             <div className="ks-matrix-row-meta">
                               <FsrsHeatChip

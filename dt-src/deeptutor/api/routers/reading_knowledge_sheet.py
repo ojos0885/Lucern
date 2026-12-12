@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import reading as reading_responses
+from deeptutor.multi_user.context import current_account_id
 from deeptutor.multi_user.learning_access import (
     assigned_reading_material_ids,
     assert_learning_material,
@@ -27,6 +28,7 @@ from deeptutor.multi_user.learning_access import (
 )
 from deeptutor.reading.concept_map import _parse_exam_target
 from deeptutor.reading.knowledge_sheet import (
+    assert_sheet_access,
     KnowledgeSheetConflict,
     apply_overrides_patch,
     delete_deck,
@@ -185,6 +187,7 @@ class ExpandBranchRequest(SheetWriteModel):
     depth_delta: int = Field(default=1, ge=1, le=2)
     include_examples: bool = True
     include_figures: bool = True
+    mode: Literal["model", "template"] = "model"
     client_ai_rev: int = Field(ge=1)
 
 
@@ -254,7 +257,7 @@ def _format_sse(event_name: str, payload: dict[str, Any]) -> str:
 
 @dataclass(slots=True)
 class _InflightFlight:
-    key: tuple[str, str, str]
+    key: tuple[str, ...]
     deck_id: str
     events: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
     subscribers: set[asyncio.Queue[tuple[str, dict[str, Any]] | None]] = field(default_factory=set)
@@ -274,7 +277,7 @@ class _InflightFlight:
             await q.put(None)
 
 
-_INFLIGHT: dict[tuple[str, str, str], _InflightFlight] = {}
+_INFLIGHT: dict[tuple[str, ...], _InflightFlight] = {}
 _INFLIGHT_LOCK = asyncio.Lock()
 
 
@@ -379,6 +382,7 @@ async def stream_knowledge_sheet_endpoint(
     try:
         assert_learning_surface("reading")
         assert_learning_material(material_id)
+        assert_learning_material_mutation(material_id)
         for src in payload.extra_sources:
             assert_learning_material(src.material_id)
 
@@ -398,7 +402,7 @@ async def stream_knowledge_sheet_endpoint(
         language=payload.language,
         extra_sources=[s.model_dump() for s in payload.extra_sources],
     )
-    flight_key = (workspace_id, mid, scope_hash)
+    flight_key = (current_account_id(), workspace_id, mid, scope_hash, payload.rebuild_deck_id or "")
 
     # Check reusable cached deck when force_rebuild=False and no active flight
     if not payload.force_rebuild and not (x_idempotency_key or "").strip():
@@ -496,6 +500,7 @@ async def stream_knowledge_sheet_endpoint(
             )
             if existing_meta is None or existing_meta.get("primary_material_id") != mid:
                 raise MaterialNotFound(f"knowledge sheet {rebuild_did!r} not found for material {mid!r}")
+            assert_sheet_access(existing_meta)
             rebuild_target_id = rebuild_did
         except Exception as exc:
             raise _map_error(exc) from exc
@@ -537,7 +542,9 @@ async def stream_knowledge_sheet_endpoint(
             flight.subscribers.add(sub_queue)
 
     async def _event_stream():
-        last_sent = time.monotonic()
+        # The producer may already have enqueued the skeleton while this subscriber
+        # is resuming from a timeout. Start its heartbeat only after first delivery.
+        last_sent: float | None = None
         try:
             for ev_name, ev_payload in replay_snapshot:
                 if await request.is_disconnected():
@@ -558,7 +565,7 @@ async def stream_knowledge_sheet_endpoint(
                     item = await asyncio.wait_for(sub_queue.get(), timeout=poll_timeout)
                 except asyncio.TimeoutError:
                     now = time.monotonic()
-                    if now - last_sent >= HEARTBEAT_INTERVAL_SECONDS:
+                    if last_sent is not None and now - last_sent >= HEARTBEAT_INTERVAL_SECONDS:
                         yield ": ping\n\n"
                         last_sent = now
                     if flight.finished and sub_queue.empty():
@@ -662,7 +669,9 @@ async def get_knowledge_sheet_figure_crop_endpoint(
             raise HTTPException(status_code=404, detail="visual asset not found")
         record, data = loaded
         state = await asyncio.to_thread(source_state, kb_dir, record)
-        if state in {"changed", "missing"}:
+        manifest = await asyncio.to_thread(store.manifest, mid)
+        from deeptutor.reading.figure_locator import asset_matches_material
+        if state != "current" or not asset_matches_material(record, manifest.source_hash):
             raise HTTPException(status_code=404, detail="visual asset source changed or missing")
         media_type = str(record.get("mime_type") or "image/png")
         return Response(
@@ -670,7 +679,7 @@ async def get_knowledge_sheet_figure_crop_endpoint(
             media_type=media_type,
             headers={
                 "X-Content-Type-Options": "nosniff",
-                "Cache-Control": "private, max-age=300",
+                "Cache-Control": "private, no-store",
             },
         )
 
@@ -707,7 +716,7 @@ async def get_knowledge_sheet_figure_crop_endpoint(
         media_type="image/png",
         headers={
             "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "private, max-age=300",
+            "Cache-Control": "private, no-store",
         },
     )
 
@@ -950,6 +959,7 @@ async def expand_material_knowledge_sheet_branch_endpoint(
         did = validate_deck_id(deck_id)
         workspace_id = resolve_workspace_id()
         db_path = _db_path()
+        from deeptutor.services.llm import complete
         return await expand_branch_with_occ(
             store,
             db_path,
@@ -963,6 +973,7 @@ async def expand_material_knowledge_sheet_branch_endpoint(
             include_examples=payload.include_examples,
             include_figures=payload.include_figures,
             client_ai_rev=payload.client_ai_rev,
+            llm_complete=complete if payload.mode == "model" else None,
             workspace_id=workspace_id,
         )
     except Exception as exc:
@@ -992,6 +1003,7 @@ async def stage_material_knowledge_sheet_cards_endpoint(
         meta = await asyncio.to_thread(get_deck_index, store, did, workspace_id=workspace_id)
         if meta is None or meta.get("primary_material_id") != mid:
             raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
+        assert_sheet_access(meta)
         manifest = await asyncio.to_thread(store.manifest, mid)
         mat_title = str(manifest.title or meta.get("title") or mid)
 
@@ -1066,11 +1078,14 @@ def _build_outcome_markdown(
             if not isinstance(node, dict) or node.get("tier") == "root":
                 continue
             loc = None
+            source_name = cite_name
             for a in node.get("sourceAnchors") or ():
                 if isinstance(a, dict) and isinstance(a.get("locator"), int) and a["locator"] >= 1:
                     loc = int(a["locator"])
+                    if a.get("materialId") and a["materialId"] != material_id:
+                        source_name = str(a["materialId"])
                     break
-            cite = f" [[{cite_name}#p.{loc}]]" if loc else ""
+            cite = f" [[{source_name}#p.{loc}]]" if loc else ""
             lines.append(f"### {node.get('title', '')}{cite}")
             for f in node.get("formulas") or ():
                 if not isinstance(f, dict) or not f.get("latex"):
@@ -1142,24 +1157,23 @@ async def save_material_knowledge_sheet_outcome_endpoint(
 
         def _persist() -> dict[str, Any]:
             # Collect up to 2 unique source snapshots; tolerate empty/scanned or >16k pages cleanly
-            unique_locs: list[int] = []
+            unique_locs: list[tuple[str, int]] = []
             for p in pages:
                 for n in p.get("nodes") or ():
                     if not isinstance(n, dict):
                         continue
                     for a in n.get("sourceAnchors") or ():
                         if isinstance(a, dict) and isinstance(a.get("locator"), int) and a["locator"] >= 1:
-                            loc = int(a["locator"])
-                            if loc not in unique_locs:
-                                unique_locs.append(loc)
-            mat_rev = max(1, int(manifest.revision or 1))
+                            ref = (str(a.get("materialId") or mid), int(a["locator"]))
+                            if ref not in unique_locs:
+                                unique_locs.append(ref)
             snapshots: list[dict[str, Any]] = []
-            for loc in unique_locs:
+            for source_id, loc in unique_locs:
                 if len(snapshots) >= 2:
                     break
                 try:
                     snap = source_snapshot(
-                        store, {"material_id": mid, "locator": loc, "revision": mat_rev}
+                        store, {"material_id": source_id, "locator": loc, "revision": store.manifest(source_id).revision}
                     )
                     snapshots.append(snap)
                 except ReadingError:

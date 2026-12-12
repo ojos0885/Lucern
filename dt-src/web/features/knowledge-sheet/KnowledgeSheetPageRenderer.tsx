@@ -1,5 +1,7 @@
 "use client";
 
+import type { SheetSourceJump } from "./types";
+
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AxiomDerivationView } from "./AxiomDerivationView";
@@ -33,7 +35,7 @@ export interface KnowledgeSheetPageRendererProps {
   clozeMode: ClozeMode;
   revealedClozeIds: ReadonlySet<string>;
   onToggleCloze: (id: string) => void;
-  onJumpToLocator?: (locator: number) => void;
+  onJumpToLocator?: SheetSourceJump;
   onJumpToPage?: (pageId: string) => void;
   knownPageIds?: ReadonlySet<string>;
   getScale?: () => number;

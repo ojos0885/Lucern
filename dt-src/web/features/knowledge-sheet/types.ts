@@ -96,6 +96,11 @@ export interface SourceAnchor {
   bboxNorm?: [number, number, number, number] | null;
 }
 
+export type SheetSourceJump = (
+  locator: number,
+  materialId?: string,
+  bboxNorm?: SourceAnchor["bboxNorm"],
+) => void;
 export interface FigureCandidateAlternative {
   locator: number;
   bboxNorm: [number, number, number, number];
@@ -425,6 +430,7 @@ export interface RollbackSnapshotResponse {
 }
 
 export interface ExpandBranchRequest {
+  mode?: "model" | "template";
   page_id: string;
   target_node_id: string;
   instruction: string;

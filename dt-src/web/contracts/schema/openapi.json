@@ -19381,6 +19381,15 @@
             "title": "Instruction",
             "type": "string"
           },
+          "mode": {
+            "default": "model",
+            "enum": [
+              "model",
+              "template"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
           "page_id": {
             "maxLength": 48,
             "minLength": 2,

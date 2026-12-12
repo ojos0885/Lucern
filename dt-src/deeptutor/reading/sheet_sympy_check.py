@@ -16,12 +16,16 @@ import math
 import re
 import subprocess
 import sys
+import threading
 from typing import Any, Mapping, Sequence
 
 logger = logging.getLogger(__name__)
 
 MAX_EXPR_LENGTH = 200
 SUBPROCESS_TIMEOUT_SECONDS = 4.0
+MAX_PAIRS = 64
+MAX_BATCH_CHARS = 8192
+_WORKERS = threading.BoundedSemaphore(2)
 
 _ALLOWED_CALLS: frozenset[str] = frozenset(
     {
@@ -300,6 +304,9 @@ def normalize_latex_to_python_math(segment: str) -> str:
     s = s.replace("$", "")
 
     # Strip \text{...} / \mathrm{...} unit wrappers
+    # Remove TeX spacing before clause splitting and unit matching.
+    s = re.sub(r"\\(?:[,;:! ]|quad\b|qquad\b)|[  ]", " ", s)
+    s = re.sub(r"\\(?:mathrm|text)\{([a-zA-Z]+)\}\s*/\s*\\(?:mathrm|text)\{([a-zA-Z]+)\}", r" \1/\2", s)
     s = _UNIT_TEXT_RE.sub("", s)
     # Strip trailing punctuation
     s = s.rstrip("。.，,;；")
@@ -383,58 +390,50 @@ def _is_function_definition_lhs(raw_lhs: str, other_norm_segs: Sequence[str]) ->
     return not any(re.search(rf"\b{re.escape(fn_name)}\b", seg) for seg in other_norm_segs)
 
 
-def extract_equations_from_text(text: str) -> list[tuple[str, str]]:
-    """Extract verifiable ``(lhs, rhs)`` Python-math pairs from a microExample string."""
-    if not text or "=" not in text:
-        return []
+def _substitute(expr: str, bindings: dict[str, str]) -> str:
+    # Replace whole names only. Substitutions are numeric literals, never executable input.
+    return re.sub(r"\b[A-Za-z][A-Za-z0-9_]*\b", lambda m: bindings.get(m[0], m[0]), expr)
 
+
+def extract_equations_from_text(text: str) -> list[tuple[str, str]]:
+    """Collect numeric comparisons and symbolic identities within one example."""
+    if not text or len(text) > MAX_BATCH_CHARS:
+        return []
     pairs: list[tuple[str, str]] = []
-    for raw_clause in _PROSE_SPLIT_RE.split(str(text)):
+    bindings: dict[str, str] = {}
+    text = re.sub(r"\\[,;:! ]", " ", text).replace(r"\approx", "≈")
+    for raw_clause in _PROSE_SPLIT_RE.split(text):
         for sub_clause in _split_top_level_commas(raw_clause):
             clause = _strip_clause_prose(sub_clause)
-            if not clause or "=" not in clause:
+            if not clause or _INEQUALITY_RE.search(clause):
                 continue
-            if _INEQUALITY_RE.search(clause):
+            parts = re.split(r"([=≈])", clause.replace("==", "="))
+            if len(parts) < 3:
                 continue
-            norm_eq = clause.replace("==", "=")
-            raw_segs = [seg.strip() for seg in norm_eq.split("=")]
-            if len(raw_segs) < 2 or any(not seg for seg in raw_segs):
+            raw = parts[::2]
+            ops = parts[1::2]
+            values = [normalize_latex_to_python_math(v) for v in raw]
+            if not all(values):
                 continue
-
-            norm_segs = [normalize_latex_to_python_math(seg) for seg in raw_segs]
-            if any(not seg for seg in norm_segs):
+            name = values[0]
+            if _is_function_definition_lhs(raw[0], values[1:]):
                 continue
-
-            # Drop leading bare identifier or function definition (e.g. "f = ... = 1300" or "f(x) = x^2 = 9")
-            if len(norm_segs) >= 3:
-                if _BARE_IDENT_RE.fullmatch(norm_segs[0]):
-                    ident = norm_segs[0]
-                    if not any(re.search(rf"\b{re.escape(ident)}\b", seg) for seg in norm_segs[1:]):
-                        raw_segs = raw_segs[1:]
-                        norm_segs = norm_segs[1:]
-                elif _is_function_definition_lhs(raw_segs[0], norm_segs[1:]):
-                    raw_segs = raw_segs[1:]
-                    norm_segs = norm_segs[1:]
-
-            if len(norm_segs) == 2:
-                lhs, rhs = norm_segs[0], norm_segs[1]
-                # Skip simple variable definitions/assignments like "t = 0.04" or "F = m*a"
-                if _BARE_IDENT_RE.fullmatch(lhs) and not re.search(rf"\b{re.escape(lhs)}\b", rhs):
+            if _BARE_IDENT_RE.fullmatch(name) and name != "pi" and name not in bindings:
+                if (len(values) == 2 and ops[0] == "=" and len(bindings) < 16
+                        and re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", values[1])
+                        and validate_math_ast(values[1])[0]):
+                    bindings[name] = "(" + values[1] + ")"
+                if not any(re.search(rf"\b{re.escape(name)}\b", s) for s in values[1:]):
+                    values, ops = values[1:], ops[1:]
+            values = [_substitute(expr, bindings) for expr in values]
+            for i, op in enumerate(ops):
+                lhs, rhs = values[i:i+2]
+                # An explicit numerical substitution starts the verifiable suffix of a chain.
+                if i + 1 < len(ops) and re.search(r"[a-zA-Z]", lhs) and not re.search(r"[a-zA-Z]", rhs):
                     continue
-                if _BARE_IDENT_RE.fullmatch(rhs) and not re.search(rf"\b{re.escape(rhs)}\b", lhs):
+                if _is_function_definition_lhs(raw[i], [rhs]) and len(raw) == len(values):
                     continue
-                # Skip function definitions like "f(x) = x^2" or "g(t) = 2*t"
-                if _is_function_definition_lhs(raw_segs[0], [rhs]):
-                    continue
-                pairs.append((lhs, rhs))
-            else:
-                for i in range(len(norm_segs) - 1):
-                    lhs, rhs = norm_segs[i], norm_segs[i + 1]
-                    if _BARE_IDENT_RE.fullmatch(lhs) and not re.search(rf"\b{re.escape(lhs)}\b", rhs):
-                        continue
-                    if _is_function_definition_lhs(raw_segs[i], [rhs]):
-                        continue
-                    pairs.append((lhs, rhs))
+                pairs.append((lhs, ("≈" if op == "≈" else "") + rhs))
     return pairs
 
 
@@ -451,11 +450,10 @@ def extract_micro_example_equations(micro_example: Mapping[str, Any]) -> list[tu
 
     seen: set[tuple[str, str]] = set()
     out: list[tuple[str, str]] = []
-    for txt in texts:
-        for pair in extract_equations_from_text(txt):
-            if pair not in seen:
-                seen.add(pair)
-                out.append(pair)
+    for pair in extract_equations_from_text("\n".join(texts)):
+        if pair not in seen:
+            seen.add(pair)
+            out.append(pair)
     return out
 
 
@@ -571,7 +569,7 @@ def ast_to_sympy(node, pow_depth=0):
         return ALLOWED_CALLS[node.func.id](*args)
     raise ValueError("forbidden_node")
 
-def check_pair(lhs_str, rhs_str):
+def check_pair(lhs_str, rhs_str, approximate):
     if len(lhs_str) > 200 or len(rhs_str) > 200:
         return "rejected_unsafe"
     try:
@@ -583,22 +581,19 @@ def check_pair(lhs_str, rhs_str):
         return "rejected_unsafe"
 
     try:
-        if not l_sym.free_symbols and not r_sym.free_symbols:
-            l_num = sympy.N(l_sym)
-            r_num = sympy.N(r_sym)
-            if l_num.is_number and r_num.is_number:
-                lc = complex(l_num)
-                rc = complex(r_num)
-                if (
-                    math.isfinite(lc.real) and math.isfinite(rc.real)
-                    and abs(lc.imag) <= 1e-9 and abs(rc.imag) <= 1e-9
-                ):
-                    tol = max(1e-6, 0.02 * abs(rc.real))
-                    return "verified" if abs(lc.real - rc.real) <= tol else "flagged"
         diff = sympy.simplify(l_sym - r_sym)
-        if diff == 0 or bool(diff.equals(0)):
+        if diff == 0 or diff.is_zero is True:
             return "verified"
-        return "flagged"
+        if l_sym.free_symbols or r_sym.free_symbols:
+            return "skipped"
+        if not l_sym.is_real or not r_sym.is_real or not l_sym.is_finite or not r_sym.is_finite:
+            return "not_applicable"
+        if approximate:
+            delta, target = abs(float(diff)), abs(float(r_sym))
+            if not math.isfinite(delta) or not math.isfinite(target):
+                return "not_applicable"
+            return "verified" if delta <= max(1e-6, 0.02 * target) else "flagged"
+        return "flagged" if diff.is_zero is False else "not_applicable"
     except Exception:
         return "not_applicable"
 
@@ -607,7 +602,7 @@ results = []
 for item in payload:
     results.append({
         "idx": item["idx"],
-        "status": check_pair(str(item.get("lhs") or ""), str(item.get("rhs") or "")),
+        "status": check_pair(item["lhs"], item["rhs"], item["approximate"]),
     })
 sys.stdout.write(json.dumps(results, ensure_ascii=False))
 """
@@ -617,24 +612,31 @@ def run_sympy_batch(pairs: Sequence[tuple[str, str]]) -> list[str]:
     """Verify a batch of ``(lhs, rhs)`` math strings in ONE isolated ``sys.executable -I`` subprocess.
 
     Returns a list of statuses aligned with *pairs*: ``"verified"``, ``"flagged"``,
-    ``"rejected_unsafe"``, or ``"not_applicable"``.
+    ``"rejected_unsafe"``, ``"skipped"`` (unresolved symbols), or ``"not_applicable"``.
     """
     if not pairs:
         return []
 
     statuses = ["not_applicable"] * len(pairs)
+    if len(pairs) > MAX_PAIRS or sum(len(a) + len(b) for a, b in pairs) > MAX_BATCH_CHARS:
+        return statuses
     safe_batch: list[dict[str, Any]] = []
     for idx, (lhs, rhs) in enumerate(pairs):
+        approximate = rhs.startswith("≈")
+        rhs = rhs.removeprefix("≈")
         ok_l, _ = validate_math_ast(lhs)
         ok_r, _ = validate_math_ast(rhs)
         if not ok_l or not ok_r:
             statuses[idx] = "rejected_unsafe"
             continue
-        safe_batch.append({"idx": idx, "lhs": lhs, "rhs": rhs})
+        safe_batch.append({"idx": idx, "lhs": lhs, "rhs": rhs, "approximate": approximate})
 
     if not safe_batch:
         return statuses
 
+    if not _WORKERS.acquire(blocking=False):
+        return statuses
+    # subprocess.run kills and waits for its child on TimeoutExpired before returning the slot.
     try:
         proc = subprocess.run(
             [sys.executable, "-I", "-c", _SYMPY_SANDBOX_SCRIPT],
@@ -656,6 +658,7 @@ def run_sympy_batch(pairs: Sequence[tuple[str, str]]) -> list[str]:
                             "verified",
                             "flagged",
                             "rejected_unsafe",
+                            "skipped",
                             "not_applicable",
                         }:
                             statuses[r_idx] = st
@@ -663,6 +666,8 @@ def run_sympy_batch(pairs: Sequence[tuple[str, str]]) -> list[str]:
         logger.warning("SymPy verification batch timed out after %.1fs", SUBPROCESS_TIMEOUT_SECONDS)
     except Exception as exc:  # noqa: BLE001
         logger.warning("SymPy verification batch failed: %s", exc)
+    finally:
+        _WORKERS.release()
 
     return statuses
 
@@ -708,9 +713,11 @@ def check_deck_sympy(deck: dict[str, Any]) -> dict[str, Any]:
             checked_count += 1
             if nid and nid not in flagged_ids:
                 flagged_ids.append(nid)
-        elif "verified" in slice_st:
+        elif slice_st and all(status == "verified" for status in slice_st):
             ex["sympyVerified"] = "verified"
             checked_count += 1
+        elif "skipped" in slice_st:
+            ex["sympyVerified"] = "skipped"
         else:
             ex["sympyVerified"] = "not_applicable"
 

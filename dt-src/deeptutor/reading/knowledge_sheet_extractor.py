@@ -128,6 +128,7 @@ _NORM_STRIP_RE = re.compile(r"[\s\u3000,，。.;；:：!！?？'\"`“”‘’(
 # Deterministic Semantic IDs & Hashing
 # ---------------------------------------------------------------------------
 
+
 def _safe_slug(raw: str, *, max_len: int = 16, fallback: str = "node") -> str:
     ascii_only = re.sub(r"[^A-Za-z0-9]+", "_", str(raw or "")).strip("_").lower()
     if not ascii_only:
@@ -182,6 +183,7 @@ def compute_scope_hash(
 # Stage 0: Zero-Token Pre-Check (< 50ms)
 # ---------------------------------------------------------------------------
 
+
 @dataclass(slots=True)
 class Stage0Context:
     material_id: str
@@ -199,6 +201,7 @@ class Stage0Context:
     is_pdf: bool
     raw_path: Path | None
     extra_sources: list[dict[str, Any]] = field(default_factory=list)
+    source_sizes: dict[str, int] = field(default_factory=dict)
 
 
 def _resolve_scope_locators(
@@ -344,6 +347,9 @@ def run_stage0_precheck(
 ) -> Stage0Context:
     """Zero-token local pre-check (< 50ms)."""
     mid = store._validate_id(material_id)
+    from deeptutor.multi_user.learning_access import assert_learning_material
+
+    assert_learning_material(mid)
     manifest = store.manifest(mid)
     unit_count = max(1, int(manifest.unit_count or 1))
     raw_outline = store.outline(mid)
@@ -438,6 +444,12 @@ def run_stage0_precheck(
     if not re.fullmatch(r"[0-9a-f]{16,64}", sha):
         sha = hashlib.sha256(mid.encode("utf-8")).hexdigest()[:16]
 
+    source_sizes = {mid: unit_count}
+    for item in extra_sources:
+        other = str(item.get("material_id") or item.get("materialId") or "").strip()
+        if other and other not in source_sizes:
+            assert_learning_material(other)
+            source_sizes[other] = int(store.manifest(other).unit_count)
     return Stage0Context(
         material_id=mid,
         title=title,
@@ -454,12 +466,14 @@ def run_stage0_precheck(
         is_pdf=is_pdf,
         raw_path=raw_pdf,
         extra_sources=[dict(s) for s in extra_sources],
+        source_sizes=source_sizes,
     )
 
 
 # ---------------------------------------------------------------------------
 # Skeleton-First Builder (< 300ms, 0 LLM Tokens)
 # ---------------------------------------------------------------------------
+
 
 def build_skeleton_payload(
     stage0: Stage0Context,
@@ -473,7 +487,9 @@ def build_skeleton_payload(
     """Build valid L1 KnowledgeSheetPage skeleton + live FSRS heatmap in < 300ms (0 LLM tokens)."""
     exam_parsed = _parse_exam_target(exam_date)
     exam_ts = exam_parsed[2] if exam_parsed else None
-    telemetry = _collect_page_learning_telemetry(db_path, stage0.material_id, exam_ts=exam_ts)
+    telemetry = _collect_page_learning_telemetry(
+        db_path, stage0.material_id, exam_ts=exam_ts, restrict_scope=True
+    )
 
     page_id = "pg_skeleton_1"
     root_id = make_node_id(page_id, "root", "root", stage0.title, stage0.target_locators[0])
@@ -680,6 +696,7 @@ def build_skeleton_payload(
 # ---------------------------------------------------------------------------
 # Stage 1: Architect (<= 1,200 output tokens)
 # ---------------------------------------------------------------------------
+
 
 def _architect_system_prompt(unit_count: int) -> str:
     return (
@@ -910,7 +927,6 @@ class GenerationBudget:
 
     def reserve(self) -> float:
         if self.halted or self.calls >= self.max_calls or asyncio.get_running_loop().time() >= self.deadline:
-            self.exhausted += 1
             raise TimeoutError("Knowledge sheet generation budget exhausted")
         self.calls += 1
         return self.deadline
@@ -926,6 +942,8 @@ class GenerationBudget:
             self.halted = True
             if status in {402, 429} or re.search(r"\b(402|429)\b|quota", str(exc), re.I):
                 self.exhausted += 1
+
+
 async def run_stage1_architect(
     stage0: Stage0Context,
     *,
@@ -978,7 +996,7 @@ async def run_stage1_architect(
         budget = budget or GenerationBudget()
         async with asyncio.timeout_at(budget.reserve()):
             raw = await caller(prompt, system_prompt=_architect_system_prompt(stage0.unit_count),
-                               max_tokens=1200, temperature=0.2)
+                               max_tokens=1200, temperature=0.2, max_retries=0)
         tokens_used["completion_chars"] = len(str(raw or ""))
         cleaned, _ = strip_thinking_blocks(str(raw or ""))
         cleaned = recover_ascii_control_chars(cleaned)
@@ -998,6 +1016,7 @@ async def run_stage1_architect(
 # ---------------------------------------------------------------------------
 # Stage 2: 4-Level Resilient Streaming Parser + Branch Curator
 # ---------------------------------------------------------------------------
+
 
 def recover_ascii_control_chars(text: str) -> str:
     """Level 1: Restore real ASCII control bytes eaten from single-backslash TeX commands."""
@@ -1033,15 +1052,28 @@ def _valid_model_node(obj: Any) -> bool:
         return False
     forms = obj.get("formulas", [])
     anchors = obj.get("sourceAnchors", [])
+    slots = obj.get("slots", {})
+    if not isinstance(slots, dict) or any(
+        not isinstance(values, list) or not all(isinstance(value, str) for value in values)
+        for values in slots.values()
+    ):
+        return False
     return (
         isinstance(forms, list) and len(forms) <= 12
         and all(isinstance(f, dict) and isinstance(f.get("latex"), str)
                 and 0 < len(f["latex"].strip()) <= 480 for f in forms)
-        and isinstance(anchors, list) and all(isinstance(anchor, dict) for anchor in anchors)
-        and isinstance(obj.get("slots", {}), dict)
+        and isinstance(anchors, list) and len(anchors) <= 8
+        and all(isinstance(a, dict)
+                and ("materialId" not in a or isinstance(a["materialId"], str))
+                and ("quote" not in a or isinstance(a["quote"], str))
+                and (a.get("locator") is None or type(a["locator"]) is int
+                     or isinstance(a["locator"], str) and re.fullmatch(r"[0-9]{1,9}", a["locator"].strip()))
+                for a in anchors)
         and ("tier" not in obj or isinstance(obj["tier"], str) and obj["tier"] in VALID_TIERS)
         and ("zoomLevel" not in obj or obj["zoomLevel"] in ("L1", "L2", "L3"))
     )
+
+
 class IncrementalNodeHarvester:
     """Level 2: Streaming brace-depth scanner harvesting complete SheetNode objects from `"nodes": [...]`."""
 
@@ -1198,6 +1230,7 @@ def _normalize_sheet_node(
     order_index: int,
     unit_count: int,
     archetype: str,
+    source_sizes: Mapping[str, int] | None = None,
 ) -> dict[str, Any]:
     title = str(raw.get("title") or f"Concept {order_index + 1}").strip()[:140]
     tier = str(raw.get("tier") or "concept").strip().lower()
@@ -1221,20 +1254,22 @@ def _normalize_sheet_node(
         gtype = str(a.get("groundingType") or "verbatim_source").strip()
         if gtype not in {"verbatim_source", "ai_synthesis", "user_note", "mistake_record"}:
             gtype = "verbatim_source"
+        source_mid = str(a.get("materialId") or material_id).strip()[:80]
+        # Standalone callers may defer secondary-book bounds to Gate 2.
+        limit = unit_count if source_mid == material_id else (
+            source_sizes.get(source_mid, 0) if source_sizes is not None else None
+        )
         loc_raw = a.get("locator")
-        loc_val: int | None = None
-        if isinstance(loc_raw, int) and not isinstance(loc_raw, bool) and 1 <= loc_raw <= unit_count:
+        if isinstance(loc_raw, str) and re.fullmatch(r"[0-9]{1,9}", loc_raw.strip()):
+            loc_raw = int(loc_raw.strip())
+        loc_val = None
+        if (gtype != "ai_synthesis" and type(loc_raw) is int and loc_raw >= 1
+                and (limit is None or loc_raw <= limit)):
             loc_val = loc_raw
-        elif isinstance(loc_raw, str) and loc_raw.strip().isdigit():
-            v = int(loc_raw.strip())
-            if 1 <= v <= unit_count:
-                loc_val = v
-        if gtype == "ai_synthesis":
-            loc_val = None
-        elif gtype == "verbatim_source" and loc_val is None:
+        else:
             gtype = "ai_synthesis"
         anchor_obj: dict[str, Any] = {
-            "materialId": str(a.get("materialId") or material_id)[:80],
+            "materialId": source_mid if limit != 0 else material_id,
             "locator": loc_val,
             "groundingType": gtype,
         }
@@ -1407,6 +1442,7 @@ async def _stream_branch_llm(
             system_prompt=system_prompt,
             max_tokens=max_tokens,
             temperature=0.2,
+            max_retries=0,
         )
         yield str(res or "")
         return
@@ -1416,6 +1452,7 @@ async def _stream_branch_llm(
         system_prompt=system_prompt,
         max_tokens=max_tokens,
         temperature=0.2,
+        max_retries=0,
     )
     if inspect.isawaitable(gen) and not hasattr(gen, "__aiter__"):
         res = await gen
@@ -1506,6 +1543,7 @@ async def curate_single_branch(
                                 order_index=len(harvested_raw) - 1,
                                 unit_count=stage0.unit_count,
                                 archetype=archetype,
+                                source_sizes=stage0.source_sizes,
                             )
                             await on_streaming_node(norm)
         except asyncio.CancelledError:
@@ -1544,7 +1582,7 @@ async def curate_single_branch(
                         async with asyncio.timeout_at(budget.reserve()):
                             micro_raw = await completer(
                                 micro_prompt, system_prompt=_branch_curator_system_prompt(b_title, archetype=archetype),
-                                max_tokens=700, temperature=0.2,
+                                max_tokens=700, temperature=0.2, max_retries=0,
                             )
                         token_stats["completion_chars"] += len(str(micro_raw or ""))
                         micro_clean = level1_clean_json_text(str(micro_raw or ""))
@@ -1603,6 +1641,7 @@ async def curate_single_branch(
             order_index=idx,
             unit_count=stage0.unit_count,
             archetype=archetype,
+            source_sizes=stage0.source_sizes,
         )
         if raw_id:
             id_remap[raw_id] = norm_n["id"]
@@ -1661,6 +1700,7 @@ async def curate_single_branch(
 # ---------------------------------------------------------------------------
 # Stage 3: Four Hard Gates
 # ---------------------------------------------------------------------------
+
 
 def micro_fix_latex(expr: str) -> tuple[str, bool]:
     """Deterministic whitelist repairs for KaTeX expressions."""
@@ -1958,26 +1998,58 @@ def apply_gate2_provenance(
     verbatim_count = 0
     downgraded_count = 0
 
-    pdfium_bbox_fn = None
-    if stage0.is_pdf and stage0.raw_path is not None:
-        try:
-            from deeptutor.services.pdf_backend.pdfium_engine import resolve_quote_bbox_norm
+    from deeptutor.multi_user.learning_access import assert_learning_material
+    from deeptutor.reading.sheet_multisource import _fetch_sqlite_mistakes, _scoped_annotations
+    from deeptutor.services.path_service import get_path_service
 
-            pdfium_bbox_fn = resolve_quote_bbox_norm
-        except Exception:
-            pdfium_bbox_fn = None
+    allowed = {stage0.material_id}
+    notes = set()
+    for item in [*stage0.extra_sources, *deck.get("sources", [])]:
+        source = str(item.get("materialId") or item.get("material_id") or "").removeprefix("mistakes:")
+        if source:
+            allowed.add(source)
+            if item.get("role") == "notes":
+                notes.add(source)
+    for mid in allowed:
+        assert_learning_material(mid)
 
-    unit_count_cache: dict[str, int] = {stage0.material_id: max(1, int(stage0.unit_count or 1))}
+    unit_count_cache = {stage0.material_id: stage0.unit_count}
+    pdf_paths = {stage0.material_id: stage0.raw_path if stage0.is_pdf else None}
+    private_notes: dict[str, set[tuple[int, str]]] = {}
+    mistakes: set[tuple[int, str, int, str]] | None = None
 
     def _source_unit_count(mid: str) -> int:
-        if mid in unit_count_cache:
-            return unit_count_cache[mid]
-        try:
-            uc = max(1, int(store.manifest(mid).unit_count or 1))
-        except Exception:
-            uc = max(1, int(stage0.unit_count or 1))
-        unit_count_cache[mid] = uc
-        return uc
+        if mid not in allowed:
+            return 0
+        if mid not in unit_count_cache:
+            try:
+                unit_count_cache[mid] = int(store.manifest(mid).unit_count)
+            except Exception:
+                return 0
+        return unit_count_cache[mid]
+
+    def _verified_private_anchor(kind: str, mid: str, loc: int, quote: str, node: dict) -> bool:
+        nonlocal mistakes
+        if not quote:
+            return False
+        if kind == "user_note":
+            if mid not in private_notes:
+                private_notes[mid] = {
+                    (a.locator, (str(a.note or "").strip() or str(a.quote or "").strip())[:160])
+                    for a in _scoped_annotations(store, mid)
+                }
+            return (loc, quote) in private_notes[mid] or (
+                mid in notes and quote in _unit_text(mid, loc)
+            )
+        if mistakes is None:
+            rows = _fetch_sqlite_mistakes(get_path_service().get_chat_history_db(), sorted(allowed))
+            mistakes = {
+                (e["entry_id"], e["material_id"], e["locator"],
+                 (e["question"] or e["section_title"] or "错题记录")[:160])
+                for e in rows
+            }
+        ids = [*(node.get("pinnedMistakeIds") or []), (node.get("microExample") or {}).get("fromMistakeEntryId")]
+        return any(type(eid) is int and (eid, mid, loc, quote) in mistakes for eid in ids)
 
     def _unit_text(mid: str, loc: int) -> str:
         if mid == stage0.material_id and loc in stage0.unit_texts:
@@ -1993,8 +2065,6 @@ def apply_gate2_provenance(
                 if not isinstance(anchor, dict):
                     continue
                 gtype = str(anchor.get("groundingType") or "verbatim_source")
-                if gtype in {"user_note", "mistake_record"}:
-                    continue
                 if gtype == "ai_synthesis":
                     anchor["locator"] = None
                     anchor.pop("bboxNorm", None)
@@ -2003,7 +2073,14 @@ def apply_gate2_provenance(
                 anchor_mid = str(anchor.get("materialId") or stage0.material_id)
                 source_unit_count = _source_unit_count(anchor_mid)
                 loc = anchor.get("locator")
-                if not isinstance(loc, int) or isinstance(loc, bool) or not (1 <= loc <= source_unit_count):
+                valid = type(loc) is int and 1 <= loc <= source_unit_count
+                if valid and gtype in {"user_note", "mistake_record"}:
+                    if _verified_private_anchor(gtype, anchor_mid, loc, str(anchor.get("quote") or "").strip(), node):
+                        continue
+                    valid = False
+                if not valid:
+                    if anchor_mid not in allowed:
+                        anchor["materialId"] = stage0.material_id
                     anchor["groundingType"] = "ai_synthesis"
                     anchor["locator"] = None
                     anchor.pop("bboxNorm", None)
@@ -2035,16 +2112,19 @@ def apply_gate2_provenance(
                     anchor["locator"] = chosen_loc
                     anchor["matchScore"] = round(score, 3)
                     verbatim_count += 1
-                    if (
-                        pdfium_bbox_fn is not None
-                        and anchor_mid == stage0.material_id
-                        and stage0.raw_path is not None
-                        and quote
-                    ):
+                    anchor.pop("bboxNorm", None)
+                    if quote:
                         try:
-                            bbox = pdfium_bbox_fn(stage0.raw_path, chosen_loc, quote)
-                            if bbox is not None:
-                                anchor["bboxNorm"] = [round(float(v), 4) for v in bbox]
+                            if anchor_mid not in pdf_paths:
+                                raw = store.raw_path(anchor_mid)
+                                pdf_paths[anchor_mid] = raw if raw and raw.suffix.lower() == ".pdf" else None
+                            path = pdf_paths[anchor_mid]
+                            if path is not None:
+                                from deeptutor.services.pdf_backend.pdfium_engine import resolve_quote_bbox_norm
+
+                                bbox = resolve_quote_bbox_norm(path, chosen_loc, quote)
+                                if bbox is not None:
+                                    anchor["bboxNorm"] = [round(float(v), 4) for v in bbox]
                         except Exception:
                             pass
                 else:
@@ -2387,6 +2467,7 @@ def validate_deck_schema(deck: Mapping[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 # End-to-End Orchestration
 # ---------------------------------------------------------------------------
+
 
 async def extract_knowledge_sheet_deck(
     store: ReadingStore,

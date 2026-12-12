@@ -1,5 +1,7 @@
 "use client";
 
+import type { SheetSourceJump } from "./types";
+
 import { useOverlayFocus } from "@/shared/ui/useOverlayFocus";
 
 import "./knowledge-sheet.css";
@@ -74,7 +76,7 @@ export interface KnowledgeSheetWorkbenchProps {
   initialDeck?: KnowledgeSheetDeck | null;
   initialDeckId?: string;
   examDate?: string | null;
-  onJumpToLocator?: (locator: number) => void;
+  onJumpToLocator?: SheetSourceJump;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
   onDeckLoaded?: (deck: KnowledgeSheetDeck) => void;

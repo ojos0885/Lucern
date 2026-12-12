@@ -43,6 +43,7 @@ export function BranchExpandPopover({
   const [depthDelta, setDepthDelta] = useState<1 | 2>(1);
   const [includeExamples, setIncludeExamples] = useState(true);
   const [includeFigures, setIncludeFigures] = useState(true);
+  const [useTemplate, setUseTemplate] = useState(false);
   const [prevNodeId, setPrevNodeId] = useState<string | null>(node?.id ?? null);
   const [prevOpen, setPrevOpen] = useState(open);
 
@@ -64,6 +65,7 @@ export function BranchExpandPopover({
     e.preventDefault();
     if (!node || !instruction.trim() || busy) return;
     void onExpand({
+      mode: useTemplate ? "template" : "model",
       page_id: pageId,
       target_node_id: node.id,
       instruction: instruction.trim(),
@@ -166,6 +168,15 @@ export function BranchExpandPopover({
         </label>
 
         <div className="ks-expand-options">
+          <label className="ks-expand-check">
+            <input
+              type="checkbox"
+              data-testid="ks-expand-template"
+              checked={useTemplate}
+              onChange={(e) => setUseTemplate(e.target.checked)}
+            />
+            <span>{t("knowledgeSheet.offlineTemplate", { defaultValue: "使用离线模板" })}</span>
+          </label>
           <label className="ks-expand-depth">
             <span>
               {t("knowledgeSheet.expandDepthLabel", { defaultValue: "展开深度" })}

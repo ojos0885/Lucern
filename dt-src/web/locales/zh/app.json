@@ -12269,5 +12269,8 @@
   "knowledgeSheet.incompletePrint": "节点、公式或图片未完整载入，已停止导出。",
   "knowledgeSheet.fetchFailed": "生成已结束，但未能读取最终稿。",
   "knowledgeSheet.retryDraft": "重新取稿",
-  "knowledgeSheet.verificationResults": "验算 {{formulas}} 条，未匹配原文 {{sources}} 处，空分支 {{empty}} 个"
+  "knowledgeSheet.verificationResults": "验算 {{formulas}} 条，未匹配原文 {{sources}} 处，空分支 {{empty}} 个",
+  "knowledgeSheet.sourceMatched": "原文位置已匹配",
+  "knowledgeSheet.offlineTemplate": "使用离线模板",
+  "knowledgeSheet.sympyPending": "待核验"
 }

@@ -1279,6 +1279,10 @@ if (singleInstanceAction === 'exit-immediately') {
     getWindow: () => window,
     getContentOrigin: () => contentOrigin,
     isQuitting: () => quitting || exitAllowed,
+    loadTimeoutMs: 15_000,
+    readyTimeoutMs: 30_000,
+    printTimeoutMs: 30_000,
+    writeTimeoutMs: 15_000,
     showSaveDialog: (win, opts) => dialog.showSaveDialog(win, opts),
     createBrowserWindow: opts => new BrowserWindow(opts),
   });

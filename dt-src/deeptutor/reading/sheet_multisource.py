@@ -23,13 +23,14 @@ import re
 import sqlite3
 from typing import Any, Mapping, Sequence
 
+from deeptutor.services.path_service import get_path_service
 from deeptutor.multi_user.learning_access import (
     assigned_reading_material_ids,
     assert_learning_material,
     notebook_entry_acl_sql,
     notebook_entry_material_sql,
 )
-from deeptutor.reading.concept_map import _extract_entry_locator
+from deeptutor.reading.concept_map import _extract_entry_locator, _notebook_scope_sql
 from deeptutor.reading.store import ReadingStore
 from deeptutor.services.storage.sqlite_conn import open_sqlite
 
@@ -176,9 +177,18 @@ def _append_anchor(
             and str(existing.get("materialId") or "") == key[0]
             and existing.get("locator") == key[1]
             and str(existing.get("groundingType") or "") == key[2]
+            and existing.get("bboxNorm") == anchor.get("bboxNorm")
         ):
             return
     anchors.append(anchor)
+
+
+def _scoped_annotations(store: ReadingStore, mid: str) -> list[Any]:
+    # An injected store may outlive its request context. Never trust the material ID alone.
+    if store.root.resolve() != get_path_service().get_workspace_feature_dir("reading").resolve():
+        return []
+    assert_learning_material(mid)
+    return list(store.annotations(mid))
 
 
 def _fetch_sqlite_mistakes(
@@ -189,6 +199,8 @@ def _fetch_sqlite_mistakes(
     if not db_path or not db_path.exists() or not target_material_ids:
         return []
 
+    if db_path.resolve() != get_path_service().get_chat_history_db().resolve():
+        return []
     assigned = assigned_reading_material_ids()
     allowed_targets = [
         mid
@@ -228,7 +240,9 @@ def _fetch_sqlite_mistakes(
 
             eff_mid_sql = notebook_entry_material_sql("n")
             acl_sql, acl_params = notebook_entry_acl_sql(assigned, alias="n", leading_and=True)
-
+            scope_sql, scope_args = _notebook_scope_sql(ne_cols, "n")
+            acl_sql += scope_sql
+            acl_params = [*acl_params, *scope_args]
             sel_loc = (
                 "n.page_locator"
                 if "page_locator" in ne_cols
@@ -394,6 +408,7 @@ def fuse_multisource_deck(
     """
     assert_learning_material(primary_material_id)
     primary_mid = store._validate_id(primary_material_id)
+    assert_learning_material(primary_mid)
     primary_manifest = store.manifest(primary_mid)
 
     # 1. Validate & ACL-check all extra_sources upfront
@@ -535,6 +550,8 @@ def fuse_multisource_deck(
             if mid not in mistake_mids:
                 mistake_mids.append(mid)
 
+    source_sizes = {primary_mid: int(primary_manifest.unit_count)}
+    source_sizes.update({mid: int(manifest.unit_count) for mid, _, manifest in normalized_extras})
     mistake_rows = _fetch_sqlite_mistakes(db_path, mistake_mids)
     matched_mistakes_count = 0
     matched_without_explicit_source = False
@@ -551,7 +568,9 @@ def fuse_multisource_deck(
             if p
         )
         m_mid = entry["material_id"]
-        m_loc = int(entry["locator"])
+        m_loc = int(entry["locator"] or 0)
+        if not 1 <= m_loc <= source_sizes.get(m_mid, 0):
+            continue
         best_node = None
         best_score = 0.0
         for node, corpus, n_tokens, n_locs in node_index:
@@ -623,9 +642,9 @@ def fuse_multisource_deck(
     for notes_mid, n_unit_count, read_units in notes_targets:
         note_chunks: list[tuple[int | None, str]] = []
         try:
-            for ann in store.annotations(notes_mid):
+            for ann in _scoped_annotations(store, notes_mid):
                 body = (str(ann.note or "").strip() or str(ann.quote or "").strip())
-                if body:
+                if body and isinstance(ann.locator, int) and 1 <= ann.locator <= n_unit_count:
                     note_chunks.append((ann.locator, body))
         except Exception:
             pass

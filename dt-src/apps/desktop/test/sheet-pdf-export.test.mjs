@@ -514,3 +514,60 @@ test('Preload and main.mjs expose and register desktop:export-knowledge-sheet-pd
   assert.match(mainSrc, /import\s*\{\s*createSheetPdfExportHandler\s*\}\s*from\s*'\.\/sheet-pdf-export\.mjs'/);
   assert.match(mainSrc, /ipcMain\.handle\(\s*'desktop:export-knowledge-sheet-pdf'/);
 });
+
+const request = { deckId: 'deck_1234', materialId: 'rm_123456' };
+for (const phase of ['load', 'ready', 'printToPDF', 'write']) {
+  test(`${phase} deadline disposes the print window and ignores late results`, async () => {
+    const ctx = makeTrustedContext();
+    let finish;
+    const late = new Promise(resolve => { finish = resolve; });
+    let saved = 0;
+    let published = 0;
+    const { factory, created } = createMockBrowserWindowFactory({
+      onLoadURL: async (_, win, contents) => {
+        if (phase === 'load') await late;
+        if (phase === 'ready') contents.executeJavaScript = () => late;
+      },
+      onPrintToPDF: () => phase === 'printToPDF' ? late : VALID_PDF,
+    });
+    const handler = createSheetPdfExportHandler({
+      assertTrustedContent: ctx.assertTrustedContent,
+      getContentOrigin: () => ORIGIN,
+      createBrowserWindow: factory,
+      showSaveDialog: async () => {
+        assert.equal(created[0].destroyed, true);
+        saved++;
+        return { filePath: path.join(os.tmpdir(), 'never-published.pdf') };
+      },
+      fsOps: {
+        open: async () => ({ writeFile: () => late, sync: async () => {}, close: async () => {} }),
+        rename: async () => { published++; },
+        unlink: async () => {},
+      },
+      timeoutMs: 40,
+    });
+    await assert.rejects(handler.exportPdf(ctx.trustedEvent, request), new RegExp(phase + ' timed out'));
+    assert.equal(created[0].destroyed, true);
+    finish(VALID_PDF);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(saved, phase === 'write' ? 1 : 0);
+    assert.equal(published, 0);
+  });
+}
+
+test('refuses nonlocal, relative and non-PDF save results and propagates page errors', async () => {
+  const ctx = makeTrustedContext();
+  for (const filePath of ['a.pdf', path.join(os.tmpdir(), 'a.txt'), '\\\\server\\files\\a.pdf', '//server/files/x.pdf', '']) {
+    const { factory } = createMockBrowserWindowFactory({
+      onLoadURL: (_, win, contents) => {
+        if (!filePath) contents.executeJavaScript = async () => 'invalid expandedIds';
+      },
+    });
+    const handler = createSheetPdfExportHandler({
+      assertTrustedContent: ctx.assertTrustedContent, getContentOrigin: () => ORIGIN,
+      createBrowserWindow: factory, showSaveDialog: async () => ({ filePath }),
+      fsOps: { open: () => assert.fail('unexpected filesystem call') },
+    });
+    await assert.rejects(handler.exportPdf(ctx.trustedEvent, request), filePath ? /path/i : /expandedIds/);
+  }
+});

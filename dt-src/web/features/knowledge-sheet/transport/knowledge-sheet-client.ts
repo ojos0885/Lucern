@@ -63,6 +63,19 @@ function toKnowledgeSheetResponse(
   };
 }
 
+export function buildSheetSourceUrl(
+  materialId: string,
+  locator: number,
+  bboxNorm?: [number, number, number, number] | null,
+  workspaceId = activeWorkspaceId(),
+): string {
+  const params = new URLSearchParams({ material: materialId, unit: String(locator) });
+  if (bboxNorm?.length === 4 && bboxNorm.every((v) => Number.isFinite(v) && v >= 0 && v <= 1)) {
+    params.set("bbox", bboxNorm.map((v) => Math.round(v * 1000)).join(","));
+    params.set("bboxSpace", "normalised");
+  }
+  return scopedUrl(`/learning/reading/materials?${params}`, workspaceId);
+}
 export function buildFigureCropUrl(
   materialId: string,
   fig: Pick<FigureCropRef, "track" | "assetId" | "materialId" | "locator" | "bboxNorm"> | FigureCandidateAlternative,

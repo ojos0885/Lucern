@@ -16,6 +16,7 @@ import { BranchExpandPopover } from "@/features/knowledge-sheet/BranchExpandPopo
 import { FigureCropRenderer } from "@/features/knowledge-sheet/Schematics";
 import { KnowledgeSheetPageRenderer } from "@/features/knowledge-sheet/KnowledgeSheetPageRenderer";
 import { computePathwaySugiyamaLayout } from "@/features/knowledge-sheet/pathwayLayout";
+import { SourceAnchorChips, SympyVerifiedBadge } from "@/features/knowledge-sheet/sheet-shared";
 import { AtlasOverviewBar } from "@/features/knowledge-sheet/AtlasOverviewBar";
 import { InfographicExportModal } from "@/components/learning/InfographicExportModal";
 import {
@@ -25,6 +26,7 @@ import {
 } from "@/features/knowledge-sheet/useSheetOverrides";
 import {
   buildFigureCropUrl,
+  buildSheetSourceUrl,
   buildUnitPageRenderUrl,
   expandKnowledgeSheetBranch,
   listMaterialKnowledgeSheets,
@@ -109,6 +111,36 @@ describe("Knowledge Sheet Engine V1", () => {
     expect(singlePath).toBe("M 2.0 20.5 L 11.0 20.5");
   });
 
+  it("labels unresolved symbols without a verified or error badge", () => {
+    const { container } = render(<SympyVerifiedBadge status="skipped" />);
+    expect(container).toHaveTextContent("待核验");
+    expect(container.querySelector(".is-verified,.is-flagged")).toBeNull();
+  });
+
+  it("keeps each original book and region on a shared page number and navigates with unit", () => {
+    const onJump = vi.fn();
+    const item = { locator: 8, materialId: "rm_main", groundingType: "verbatim_source" as const, matchScore: 1 };
+    const box: [number, number, number, number] = [0.1, 0.2, 0.5, 0.6];
+    const second = { ...item, materialId: "rm_extra", bboxNorm: box };
+    const { container } = render(
+      <SourceAnchorChips
+        anchors={[item, second, second, { ...second, bboxNorm: null }, { ...item, locator: 9 }]}
+        onJumpToLocator={onJump}
+      />,
+    );
+    const chips = container.querySelectorAll("button[data-jump-page]");
+    expect(chips).toHaveLength(4);
+    expect(chips[0]).toHaveTextContent("原文位置已匹配");
+    expect(chips[1].getAttribute("aria-label")).toContain("原文位置已匹配");
+    fireEvent.click(chips[1]);
+    expect(onJump).toHaveBeenCalledWith(8, "rm_extra", box);
+    const url = new URL(buildSheetSourceUrl("rm_extra", 8, box, "ws_scope"), "http://localhost");
+    expect(url.searchParams.get("material")).toBe("rm_extra");
+    expect(url.searchParams.get("unit")).toBe("8");
+    expect(url.searchParams.get("bbox")).toBe("100,200,500,600");
+    expect(url.searchParams.get("bboxSpace")).toBe("normalised");
+    expect(url.searchParams.get("dt_workspace")).toBe("ws_scope");
+  });
   it("renders all 3 golden archetypes from golden_deck_v1.json with KaTeX and zero raw $ leaks", () => {
     const onJump = vi.fn();
     const { container } = render(
@@ -132,7 +164,7 @@ describe("Knowledge Sheet Engine V1", () => {
     const p12Chip = container.querySelector('[data-jump-page="12"]') as HTMLButtonElement;
     expect(p12Chip).not.toBeNull();
     fireEvent.click(p12Chip);
-    expect(onJump).toHaveBeenCalledWith(12);
+    expect(onJump.mock.calls[0].slice(0, 2)).toEqual([12, p12Chip.dataset.sourceMaterial]);
 
     // 2. Switch to AxiomDerivation page (page 2)
     fireEvent.click(screen.getByTestId("ks-page-tab-pg_newton"));
@@ -1771,6 +1803,22 @@ describe("Knowledge Sheet Engine V3", () => {
 });
 
 describe("L3 content coverage", () => {
+  it("renders repeated slots in order on a complete two-way axis", () => {
+    const deck = structuredClone(GOLDEN_DECK);
+    const page = deck.pages.find((p) => p.primaryArchetype === "axiom_derivation")!;
+    const upper = page.nodes.find((node) => node.axisPosition === "up_1")!;
+    expect(upper).toBeTruthy();
+    page.nodes.unshift({
+      ...upper, id: "ks_second_upper", title: "补充前提", orderIndex: 999,
+      formulas: [{ id: "f_upper_2", latex: "b=3" }],
+    });
+    deck.pages = [page];
+    const { container } = render(<KnowledgeSheetWorkbench materialId="rm_axis" initialDeck={deck} />);
+    const ids = [...container.querySelectorAll(".ks-axiom-main [data-node-id]")].map(el => el.getAttribute("data-node-id"));
+    expect(ids).toContain(upper.id);
+    expect(ids.indexOf("ks_second_upper")).toBeGreaterThan(ids.indexOf(upper.id));
+    expect(container.querySelector('[data-formula-id="f_upper_2"] .katex')).toBeTruthy();
+  });
   for (const fixture of ["axis-original", "axis-reordered"]) {
     it(`preserves all four formulas for ${fixture}`, () => {
       const deck: KnowledgeSheetDeck = JSON.parse(fs.readFileSync(

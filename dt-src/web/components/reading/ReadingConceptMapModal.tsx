@@ -1,5 +1,7 @@
 "use client";
 
+import type { SheetSourceJump } from "@/features/knowledge-sheet/types";
+
 import { OverlayDepth } from "@/shared/ui/overlay-stack";
 import { useOverlayFocus } from "@/shared/ui/useOverlayFocus";
 import { useEffect, useMemo, useState } from "react";
@@ -56,7 +58,7 @@ export interface ReadingConceptMapModalProps {
   materialId: string;
   materialTitle: string;
   currentLocator: number;
-  onJumpToLocator: (locator: number) => void;
+  onJumpToLocator: SheetSourceJump;
   onClose: () => void;
 }
 
@@ -552,8 +554,8 @@ export function ReadingConceptMapModal({
               materialId={materialId}
               materialTitle={materialTitle}
               examDate={examDate || undefined}
-              onJumpToLocator={(locator) => {
-                onJumpToLocator(locator);
+              onJumpToLocator={(locator, sourceId, bboxNorm) => {
+                onJumpToLocator(locator, sourceId ?? materialId, bboxNorm);
                 onClose();
               }}
               isFullscreen={isFullscreen}
