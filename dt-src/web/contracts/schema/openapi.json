@@ -95803,6 +95803,16 @@
             }
           },
           {
+            "in": "query",
+            "name": "overview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Overview",
+              "type": "boolean"
+            }
+          },
+          {
             "in": "header",
             "name": "Authorization",
             "required": false,

@@ -85,9 +85,9 @@ def study_scope(course_id: str):
 
 
 @router.get("", response_model=CourseStudyView)
-def get_course_study(course_id: str):
+def get_course_study(course_id: str, overview: bool = False):
     with study_scope(course_id) as store:
-        return view(store)
+        return view(store, overview=overview)
 
 
 @router.put("", response_model=CourseStudyView)

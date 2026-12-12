@@ -62,7 +62,7 @@ def _current_outline(
     )
 
 
-def view(store: StudyStore) -> CourseStudyView:
+def view(store: StudyStore, *, overview: bool = False) -> CourseStudyView:
     with store.transaction() as records:
         version, settings = records.settings()
         attempt = active_attempt(records)
@@ -77,7 +77,7 @@ def view(store: StudyStore) -> CourseStudyView:
         materials = [] if hidden else [describe_source(store, link) for link in settings.materials]
         notes = (
             []
-            if hidden or strict
+            if hidden or overview
             else [
                 visible_note(store, settings, note)
                 for note in records.items("note", StudyNote, limit=50)
@@ -89,10 +89,14 @@ def view(store: StudyStore) -> CourseStudyView:
             version=version,
             materials=materials,
             path_id=path_id,
-            outline=StudyOutline() if hidden else _current_outline(store, records, settings),
+            outline=StudyOutline()
+            if hidden or overview
+            else _current_outline(store, records, settings),
             strict=strict,
             active_attempt_id=attempt or None,
-            receipts=list(records.items("usage", StudyReceipt, limit=30)) if not hidden else [],
+            receipts=list(records.items("usage", StudyReceipt, limit=30))
+            if not hidden and not overview
+            else [],
             notes=notes,
         )
 

@@ -191,7 +191,9 @@ export interface Paths {
   readonly "/api/courses/{course_id}/study": {
     readonly get: {
       readonly parameters: {
-        readonly query?: never;
+        readonly query?: {
+          readonly overview?: boolean;
+        };
         readonly header?: {
           readonly Authorization?: string | null;
         };

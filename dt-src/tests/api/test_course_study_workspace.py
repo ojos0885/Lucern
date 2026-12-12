@@ -100,6 +100,12 @@ def test_only_selected_sources_are_used_and_receipts_are_revalidated(study, monk
     assert note["text"] == "My example" and note["explanation"] == "Compare the two definitions."
     assert s.client.post(s.url + "/notes", json={**note_body, "request_id": "n2"}).json() == note
     assert len(s.client.get(s.url).json()["notes"]) == 1
+    overview = s.client.get(s.url, params={"overview": True})
+    assert overview.status_code == 200 and "no-store" in overview.headers["cache-control"]
+    projection = overview.json()
+    assert projection["materials"] and not projection["notes"] and not projection["receipts"]
+    assert not projection["outline"]["lessons"]
+    assert "My example" not in overview.text
     # Selecting a different set for a new query does not rewrite the snapshot.
     response = s.client.post(
         url, json={**body, "request_id": "second", "sources": s.sources[:1], "explain": False}
