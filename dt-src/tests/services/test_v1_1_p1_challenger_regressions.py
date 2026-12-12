@@ -388,6 +388,8 @@ def test_desktop_server_inline_preflight_respects_held_lock_and_clean_order(
     import deeptutor.modules.catalog as cat_mod
     import deeptutor.services.diagnostics.sqlite_preflight as sp_mod
 
+    run_preflight = sp_mod.run_sqlite_preflight
+
     monkeypatch.setattr(desktop_server, "bootstrap_from_stdin", lambda: None)
     monkeypatch.setattr(cat_mod, "require_module", lambda m: None)
 
@@ -426,7 +428,7 @@ def test_desktop_server_inline_preflight_respects_held_lock_and_clean_order(
     def spy_clean_preflight(h: Path, user_root=None):
         observed["locked_during_preflight"] = is_desktop_runtime_locked(h)
         observed["clean_during_preflight"] = json.loads(clean_file.read_text(encoding="utf-8"))["clean"]
-        return {}
+        return run_preflight(h, user_root=user_root)
 
     def spy_serve(host: str, port: int, reload: bool):
         observed["locked_during_serve"] = is_desktop_runtime_locked(home_clean)

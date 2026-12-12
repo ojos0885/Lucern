@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from contextlib import closing
 from datetime import datetime, timezone
+import errno
 import hashlib
 import json
 import logging
@@ -17,6 +18,8 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import stat
+from tempfile import TemporaryDirectory
 import uuid
 import zipfile
 
@@ -101,18 +104,33 @@ def _journal_root() -> Path:
     return root
 
 
-def _files(root: Path):
+def _is_linklike(path: Path) -> bool:
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
+def _files(root: Path, *, directories: set[Path] | None = None):
+    def fail(exc):
+        raise WorkspaceError(f"Cannot inventory migration files: {exc}") from exc
+
+    if _is_linklike(root):
+        raise WorkspaceError(f"Symbolic links cannot be migrated: {root.name}")
     if not root.exists():
         return
-    if root.is_symlink():
-        raise WorkspaceError(f"Symbolic links cannot be migrated: {root.name}")
     if root.is_file():
         yield root
         return
-    for directory, dirs, names in os.walk(root, followlinks=False):
+    for directory, dirs, names in os.walk(root, followlinks=False, onerror=fail):
+        if directories is not None:
+            directories.add(Path(directory))
         for name in dirs + names:
             child = Path(directory) / name
-            if child.is_symlink():
+            if _is_linklike(child):
                 raise WorkspaceError(
                     f"Symbolic links cannot be migrated: {child.relative_to(root)}"
                 )
@@ -152,19 +170,29 @@ def _empty_scaffold(root: Path) -> bool:
     return True
 
 
-def _snapshot(source: Path, target: Path, *, included: set[str] | None = None) -> dict[str, str]:
+def _snapshot(
+    source: Path,
+    target: Path,
+    *,
+    included: set[str] | None = None,
+    verify_only: bool = False,
+    directories: set[Path] | None = None,
+) -> dict[str, str]:
     """SQLite backup includes WAL data; never copy a live database as bytes."""
     manifest = {}
-    for path in _files(source):
+    for path in _files(source, directories=directories):
         if path.name.endswith(("-wal", "-shm", ".lock")):
             continue
         relative = path.relative_to(source).as_posix() if source.is_dir() else path.name
         if included is not None and relative not in included:
             continue
         destination = target / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
         with path.open("rb") as handle:
             database = handle.read(16) == b"SQLite format 3\x00"
+        if verify_only and not database:
+            manifest[relative] = _hash(path)
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
         if database:
             with (
                 closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as original,
@@ -533,7 +561,6 @@ def migrate_data(
         }
         journal = root / "operation.json"
         atomic_write_json(journal, result)
-        installed = []
         try:
             manifests = {}
             for feature in plan["features"]:
@@ -554,102 +581,131 @@ def migrate_data(
             atomic_write_json(journal, result)
             for feature in plan["features"]:
                 staged = root / "snapshot" / feature
-                if not staged.exists():
-                    continue
-                destination = _feature_path(target, feature)
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                partial = feature in plan["artifact_files"]
-                if destination.exists() and not partial:
-                    # Empty generated feature scaffolding may contain nested
-                    # empty directories. No files passed the preview gate.
-                    shutil.rmtree(destination)
-                # Persist the cleanup intent BEFORE creating any destination.
-                paths_to_install = (
-                    [str(destination / relative) for relative in manifests[feature]]
-                    if partial
-                    else [str(destination)]
+                if staged.exists():
+                    _install_feature(result, journal, target, feature, staged, manifests[feature])
+            local_ids = []
+            if plan["session_ids"]:
+                local_ids = sorted(
+                    set(plan["session_ids"]) & {row["id"] for row in _sqlite_sessions(source)}
                 )
-                installed.extend(paths_to_install)
-                result["installed_paths"] = installed[:]
-                atomic_write_json(journal, result)
-                shutil.copytree(staged, destination, dirs_exist_ok=partial)
-                if any(
-                    _hash(destination / relative) != digest
-                    for relative, digest in manifests[feature].items()
-                ):
-                    raise WorkspaceError(
-                        "Destination verification failed; source data was retained."
-                    )
-                if not feature.startswith("historical_"):
-                    _rebind_feature_urls(
-                        destination,
-                        target_id,
-                        included=set(manifests[feature]) if partial else None,
-                    )
+            # Durable intent covers the gap between ATTACH commit and the next
+            # journal write. An empty transfer needs no further database work.
+            result["transfer_ids"] = local_ids
             result["status"] = "transferring"
             atomic_write_json(journal, result)
-            if plan["session_ids"]:
-                local_ids = set(plan["session_ids"]) & {
-                    row["id"] for row in _sqlite_sessions(source)
-                }
-                if local_ids:
-                    transfer_sessions(
-                        source.get_chat_history_db(),
-                        target.get_chat_history_db(),
-                        local_ids,
-                        target_id,
-                    )
-            result["status"] = "committed"
-            atomic_write_json(journal, result)
-            # The verified snapshot remains available for recovery. Remove
-            # source feature trees only after the session transfer commits.
-            for feature in plan["features"]:
-                original = _feature_path(source, feature)
-                if original.exists():
-                    if feature in plan["artifact_files"]:
-                        for relative in manifests[feature]:
-                            if feature == "presentations" and "/blobs/" in relative:
-                                continue  # Immutable blobs may serve other retained items.
-                            (original / relative).unlink(missing_ok=True)
-                    elif original.is_file():
-                        original.unlink()
-                    else:
-                        shutil.rmtree(original)
-            result["status"] = "completed"
-            atomic_write_json(journal, result)
-            _clear_store_caches()
-            return result
         except Exception as exc:
-            if result["status"] != "committed":
-                if result["status"] == "transferring":
-                    try:
-                        _restore_sessions(root, source, target)
-                    except Exception as restore_error:
-                        result["status"] = "recovery_required"
-                        result["error"] = f"{exc}; recovery: {restore_error}"
-                        atomic_write_json(journal, result)
-                        raise WorkspaceError(
-                            "Migration interrupted; use Recover to restore the retained copies."
-                        ) from restore_error
-                try:
-                    _remove_installed(result, target)
-                    result["status"] = "failed"
-                except Exception as cleanup_error:
-                    result["status"] = "recovery_required"
-                    result["error"] = f"{exc}; recovery: {cleanup_error}"
-                    atomic_write_json(journal, result)
-                    raise WorkspaceError(
-                        "Migration interrupted; use Recover to remove partial copies."
-                    ) from cleanup_error
-            else:
-                result["status"] = "cleanup_required"
-            result["error"] = str(exc)
-            atomic_write_json(journal, result)
+            _compensate(result, journal, target, exc)
             raise
 
+        if local_ids:
+            try:
+                transfer_sessions(
+                    source.get_chat_history_db(), target.get_chat_history_db(), local_ids, target_id
+                )
+            except Exception as exc:
+                # A wrapper or close() may fail after SQLite actually committed.
+                if _transfer_committed(result, source, target):
+                    _pending_cleanup(result, journal, exc)
+                else:
+                    _compensate(result, journal, target, exc)
+                raise
+
+        # No exception from this point may uninstall the destination.
+        return _finish_committed(result, journal, source, target)
 
 
+def _transfer_committed(result, source, target) -> bool:
+    """Resolve a lost commit acknowledgement under the exclusive activity lease."""
+    ids = result.get("transfer_ids")
+    if not isinstance(ids, list) or not all(isinstance(sid, str) for sid in ids):
+        raise WorkspaceError("Ambiguous legacy session transfer. Retain both stores for manual recovery.")
+    if not ids:
+        return True
+    wanted = set(ids)
+    before = wanted.intersection(row["id"] for row in _sqlite_sessions(source))
+    after = wanted.intersection(row["id"] for row in _sqlite_sessions(target))
+    if not before and after == wanted:
+        return True
+    if before == wanted and not after:
+        return False
+    raise WorkspaceError("Inconsistent session transfer. Retain both stores for manual recovery.")
 
+
+def _compensate(result, journal, target, cause):
+    try:
+        _remove_installed(result, target)
+    except Exception as exc:
+        result.update(status="recovery_required", error=f"{cause}; recovery: {exc}")
+        atomic_write_json(journal, result)
+        raise WorkspaceError(f"Migration rollback stopped: {exc}") from exc
+    result.update(status="failed", error=str(cause))
+    atomic_write_json(journal, result)
+
+
+def _pending_cleanup(result, journal, cause):
+    result.update(status="cleanup_required", error=str(cause))
+    try:
+        atomic_write_json(journal, result)
+    except OSError:
+        # The previous durable transferring/committed state is also resumable.
+        logger.exception("Could not record migration cleanup for %s", result["id"])
+
+
+def _finish_committed(result, journal, source, target):
+    try:
+        result["status"] = "committed"
+        result.pop("error", None)
+        atomic_write_json(journal, result)
+        _cleanup_source(result, journal.parent, source, target)
+        # Only advertise completion when a retry no longer needs to reset caches.
+        _clear_store_caches()
+        result["status"] = "completed"
+        atomic_write_json(journal, result)
+    except Exception as exc:
+        _pending_cleanup(result, journal, exc)
+        raise
+    return result
+
+
+def _install_feature(result, journal, target, feature, staged, manifest):
+    plan = result["plan"]
+    dest = _feature_path(target, feature)
+    partial = feature in plan["artifact_files"]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    # Rebind a private copy, keeping the recovery snapshot byte-for-byte intact.
+    # Publish only after the post-rebind hashes have reached the journal.
+    with TemporaryDirectory(dir=journal.parent) as tmp:
+        ready = Path(tmp) / "ready"
+        shutil.copytree(staged, ready)
+        if any(_hash(ready / name) != digest for name, digest in manifest.items()):
+            raise WorkspaceError("The staged feature copy could not be verified.")
+        if not feature.startswith("historical_"):
+            _rebind_feature_urls(ready, plan["target_workspace_id"])
+        hashes = {name: _hash(ready / name) for name in manifest}
+        if not partial and dest.exists():
+            close_thread_local_connections(path_prefix=dest, checkpoint=True)
+            if not _empty_scaffold(dest):
+                raise WorkspaceError("The destination changed during migration.")
+            # Never recursively remove a feature. Only empty initialized stores
+            # that would collide with an incoming file may be displaced.
+            for path in _files(dest):
+                if path.relative_to(dest).as_posix() in hashes and _empty_scaffold(path):
+                    path.unlink()
+        if any((dest / name).exists() for name in hashes):
+            raise WorkspaceError("A destination file already exists.")
+        record = {"operation_id": result["id"], "root": str(dest), "sha256": hashes}
+        if partial:
+            # Shared trees can already contain other conversations' artifacts.
+            record["neighbors"] = [p.relative_to(dest).as_posix() for p in _files(dest)]
+        result.setdefault("installed_files", {})[feature] = record
+        atomic_write_json(journal, result)
+        for name, digest in hashes.items():
+            path = dest / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with (ready / name).open("rb") as reader, path.open("xb") as writer:
+                shutil.copyfileobj(reader, writer)
+            if _hash(path) != digest:
+                raise WorkspaceError("Destination verification failed; source data was retained.")
 
 
 def _rebind_feature_urls(root: Path, target_id: str, *, included: set[str] | None = None) -> None:
@@ -711,25 +767,105 @@ def _restore_database(snapshot: Path, destination: Path) -> None:
         original.backup(restored)
 
 
+def _delete_verified(files: list[tuple[Path, Path]], directories: set[Path]) -> None:
+    """Only unlink enumerated files. Never recursively remove a shared tree."""
+    for root, path in files:
+        path.unlink(missing_ok=True)
+        while path != root:
+            path = path.parent
+            directories.add(path)
+    for path in sorted(directories, key=lambda p: len(p.parts), reverse=True):
+        try:
+            path.rmdir()
+        except OSError as exc:
+            if exc.errno not in {errno.ENOTEMPTY, errno.EEXIST, errno.ENOENT}:
+                raise
+
+
 def _remove_installed(result: dict, target) -> None:
-    allowed: set[str] = set()
+    if result.get("installed_paths"):
+        raise WorkspaceError("Legacy installation lacks file hashes. Retain both copies.")
     plan = result["plan"]
-    for feature in plan["features"]:
+    removals = []
+    directories = set()
+    for feature, record in result.get("installed_files", {}).items():
+        if feature not in plan["features"] or feature not in FEATURES:
+            raise WorkspaceError("Unexpected migration feature.")
         root = _feature_path(target, feature)
-        if feature in plan.get("artifact_files", {}):
-            allowed.update(str(root / name) for name in plan["artifact_files"][feature])
-        else:
-            allowed.add(str(root))
-    for value in result.get("installed_paths", []):
-        if value not in allowed:
-            raise WorkspaceError(
-                "Recovery paths do not match this workspace. No files were removed."
+        hashes = record["sha256"]
+        selected = plan.get("artifact_files", {}).get(feature)
+        if (
+            record["operation_id"] != result["id"]
+            or record["root"] != str(root)
+            or (selected is not None and not set(hashes).issubset(selected))
+        ):
+            raise WorkspaceError("Installation record does not match this migration.")
+        neighbors = set(record.get("neighbors", ())) if selected is not None else set()
+        for path in _files(root, directories=directories if selected is None else None):
+            name = path.relative_to(root).as_posix()
+            if name not in hashes and name in neighbors:
+                continue
+            if name not in hashes or _hash(path) != hashes[name]:
+                raise WorkspaceError("Destination data changed. Retain both copies for reconciliation.")
+            removals.append((root, path))
+    _delete_verified(removals, directories)
+
+
+def _cleanup_source(result, root, source, target):
+    """Verify every feature before unlinking anything, including on retry."""
+    plan = result["plan"]
+    manifests = json.loads(read_text(root / "manifest.json"))
+    removals = []
+    directories = set()
+    with TemporaryDirectory(dir=root) as tmp:
+        for feature in plan["features"]:
+            original = _feature_path(source, feature)
+            manifest = manifests[feature]
+            selected = plan.get("artifact_files", {}).get(feature)
+            if selected is not None and not set(manifest).issubset(selected):
+                raise WorkspaceError("Source manifest does not match the selected files.")
+            # A WAL database needs a fresh online backup for comparison.
+            # Full features must also account for files added after the snapshot.
+            close_thread_local_connections(path_prefix=original, checkpoint=True)
+            # Only the three explicitly selected artifact stores include
+            # orphaned files. Chat always moves by session.
+            full_artifacts = (
+                feature in {"outputs", "presentations", "attachments"}
+                and feature in plan.get("requested_features", ())
             )
-        path = Path(value)
-        if path.is_dir():
-            shutil.rmtree(path)
-        else:
-            path.unlink(missing_ok=True)
+            partial = selected is not None and not full_artifacts
+            actual = _snapshot(
+                original,
+                Path(tmp) / feature,
+                included=set(manifest) if partial else None,
+                verify_only=True,
+                directories=None if partial else directories,
+            )
+            if any(manifest.get(name) != digest for name, digest in actual.items()):
+                raise WorkspaceError(
+                    "Source data changed after migration. Retain both copies and reconcile manually."
+                )
+            destination = _feature_path(target, feature)
+            record = result.get("installed_files", {}).get(feature)
+            if record and (
+                record["operation_id"] != result["id"]
+                or record["root"] != str(destination)
+                or set(record["sha256"]) != set(manifest)
+            ):
+                raise WorkspaceError("Destination installation record does not match the snapshot.")
+            # Missing source files may have been removed by a previous attempt.
+            # Only use paths enumerated on disk, never a path supplied by a journal.
+            for name in actual:
+                if feature == "presentations" and "/blobs/" in name:
+                    continue
+                installed = destination / name
+                if not installed.is_file() or (
+                    record and _hash(installed) != record["sha256"][name]
+                ):
+                    raise WorkspaceError("Destination copy missing or changed. Source retained.")
+                path = original if original.is_file() else original / name
+                removals.append((original, path))
+    _delete_verified(removals, directories)
 
 
 def _prune_session_snapshot(database: Path, session_ids: set[str]) -> None:
@@ -747,26 +883,10 @@ def _prune_session_snapshot(database: Path, session_ids: set[str]) -> None:
         conn.execute("VACUUM")
 
 
-def _restore_sessions(root: Path, source, target) -> None:
-    _restore_database(
-        root / "snapshot" / "sessions" / source.get_chat_history_db().name,
-        source.get_chat_history_db(),
-    )
-    target_backup = root / "target-sessions" / target.get_chat_history_db().name
-    if target_backup.exists():
-        _restore_database(target_backup, target.get_chat_history_db())
-    elif target.get_chat_history_db().exists():
-        # The destination did not have a database at admission. The migration
-        # lease prevents another writer from populating the new database.
-        close_thread_local_connections(path_prefix=target.get_chat_history_db(), checkpoint=True)
-        for suffix in ("", "-wal", "-shm"):
-            Path(str(target.get_chat_history_db()) + suffix).unlink(missing_ok=True)
-
-
 def _read_journal(path: Path) -> dict:
     """Validate recovery control data before it can authorize filesystem changes."""
     row = json.loads(read_text(path))
-    terminal = {"completed", "exported", "recovered"}
+    terminal = {"completed", "exported", "recovered", "failed"}
     pending = {
         "preparing",
         "copying",
@@ -778,7 +898,7 @@ def _read_journal(path: Path) -> dict:
     if not isinstance(row, dict) or row.get("id") != path.parent.name:
         raise ValueError("journal identity is missing or invalid")
     status = row.get("status")
-    if not isinstance(status, str) or status not in terminal | pending | {"failed"}:
+    if not isinstance(status, str) or status not in terminal | pending:
         raise ValueError("journal status is missing or invalid")
     if not isinstance(row.get("created_at", ""), str):
         raise ValueError("journal timestamp is invalid")
@@ -891,7 +1011,7 @@ def recover_operation(operation_id: str) -> dict:
                 f"Migration journal is unreadable: {journal}. Automatic recovery is "
                 "unavailable; the journal and snapshots have been preserved for manual repair."
             ) from exc
-        if result["status"] in {"completed", "exported", "recovered"}:
+        if result["status"] in {"completed", "exported", "recovered", "failed"}:
             return result
         if (root / "pocketbase.json").exists():
             raise WorkspaceError(
@@ -902,45 +1022,15 @@ def recover_operation(operation_id: str) -> dict:
             source = get_path_service()
         with workspace_context(plan["target_workspace_id"]):
             target = get_path_service()
-        if result["status"] in {"committed", "cleanup_required"}:
-            for feature in plan["features"]:
-                original = _feature_path(source, feature)
-                snapshot = root / "snapshot" / feature
-                if original.exists() and snapshot.exists():
-                    manifest = json.loads(read_text(root / "manifest.json"))[feature]
-                    # Back up databases through SQLite again: byte hashes of
-                    # a source with WAL pages cannot match the backup file.
-                    check = root / "cleanup-check" / feature
-                    if check.exists():
-                        shutil.rmtree(check)
-                    actual = _snapshot(original, check, included=set(manifest))
-                    manifest = {
-                        key: value
-                        for key, value in manifest.items()
-                        if original.is_file() or (original / key).exists()
-                    }
-                    if actual != manifest:
-                        raise WorkspaceError(
-                            "Source data changed after migration; retain both copies and reconcile manually."
-                        )
-                    if feature in plan.get("artifact_files", {}):
-                        for relative in manifest:
-                            if feature == "presentations" and "/blobs/" in relative:
-                                continue
-                            (original / relative).unlink(missing_ok=True)
-                    elif original.is_file():
-                        original.unlink()
-                    else:
-                        shutil.rmtree(original)
-            result["status"] = "completed"
-        else:
-            if result["status"] in {"transferring", "recovery_required"}:
-                _restore_sessions(root, source, target)
-            _remove_installed(result, target)
-            result["status"] = "recovered"
+        if result["status"] in {"committed", "cleanup_required"} or (
+            result["status"] == "transferring" and _transfer_committed(result, source, target)
+        ):
+            return _finish_committed(result, journal, source, target)
+        _remove_installed(result, target)
+        _clear_store_caches()
+        result["status"] = "recovered"
         result.pop("error", None)
         atomic_write_json(journal, result)
-        _clear_store_caches()
         return result
 
 
