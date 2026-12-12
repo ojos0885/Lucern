@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import json
 from types import SimpleNamespace
 
 from fastapi import FastAPI
@@ -75,7 +76,7 @@ def test_only_selected_sources_are_used_and_receipts_are_revalidated(study, monk
 
     async def local(prompt, **kwargs):
         called.append(prompt)
-        return '{"explanation":"Compare the two definitions.","evidence":[2]}'
+        return '{"explanation":"Compare the two definitions.","evidence":[{"number":2,"quote":"a second explanation in chapter two."}]}'
 
     monkeypatch.setattr("deeptutor.services.llm.complete", local)
     body = {"request_id": "look", "question": "Aliasing", "sources": s.sources[:2], "explain": True}
@@ -86,6 +87,9 @@ def test_only_selected_sources_are_used_and_receipts_are_revalidated(study, monk
     assert len(result.json()["matches"]) == 2
     assert [c["locator"] for c in result.json()["matches"]] == [2, 1]
     assert [c["title"] for c in result.json()["citations"]] == ["Textbook"]
+    cited = result.json()["citations"][0]
+    assert cited["quote"] == "a second explanation in chapter two."
+    assert cited["offset"] == len("Aliasing has ")
     assert not result.json()["metering_complete"]
     assert s.client.post(url, json=body).json() == result.json()
     assert len(called) == 1
@@ -133,7 +137,7 @@ def test_passage_scope_never_expands_to_neighbors_or_invalid_model_references(st
 
     async def local(prompt, **kwargs):
         seen.append(prompt)
-        return '{"explanation":"Unsupported answer","evidence":[9]}'
+        return '{"explanation":"Unsupported answer","evidence":[{"number":9,"quote":"Only selection."}]}'
 
     monkeypatch.setattr("deeptutor.services.llm.complete", local)
     source = {**s.sources[0], "locator": 2, "quote": "Only selection."}
@@ -266,7 +270,7 @@ def test_usage_survives_late_revocation_without_disclosing_evidence(study, monke
     async def revoke(prompt, **kwargs):
         called.append(prompt)
         monkeypatch.setattr(access, "assert_learning_material", deny)
-        return '{"explanation":"Hidden result","evidence":[1]}'
+        return '{"explanation":"Hidden result","evidence":[{"number":1,"quote":"Aliasing is a frequency ambiguity."}]}'
 
     monkeypatch.setattr("deeptutor.services.llm.complete", revoke)
     body = {"request_id": "late", "question": "Aliasing", "sources": s.sources[:1], "explain": True}
@@ -325,3 +329,78 @@ def test_legacy_course_lessons_round_trip_localized_keys_and_all_topics(study):
     lessons = result.json()["outline"]["lessons"]
     assert len(lessons) == 101 and len(lessons[0]["topics"]) == 20
     assert lessons[0]["id"] == "讲义 第 0 页"
+
+
+@pytest.mark.parametrize(
+    "evidence",
+    [
+        [2],
+        [{"number": 1, "quote": "a second explanation in chapter two."}],
+        [{"number": 1, "quote": "Aliasing is not a frequency ambiguity."}],
+        [{"number": 1, "quote": "Only selection."}, {"number": 2, "quote": "Not in the book"}],
+        [{"number": 1, "quote": "  "}],
+        [{"number": 1, "quote": "i"}],
+        [{"number": True, "quote": "Only selection."}],
+    ],
+)
+def test_missing_ambiguous_or_crossed_evidence_never_becomes_a_citation(
+    study, monkeypatch, evidence
+):
+    s = study
+
+    async def unsupported(prompt, **kwargs):
+        return json.dumps({"explanation": "NOT_EVIDENCED", "evidence": evidence})
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", unsupported)
+    result = s.client.post(
+        s.url + "/consult",
+        json={
+            "request_id": "evidence",
+            "question": "Aliasing",
+            "sources": s.sources[:2],
+            "explain": True,
+        },
+    )
+    assert result.status_code == 200
+    reply = result.json()
+    assert reply["status"] == "unverified" and len(reply["matches"]) == 2
+    assert not reply["citations"] and "NOT_EVIDENCED" not in result.text
+    refused = s.client.post(
+        s.url + "/notes",
+        json={
+            "request_id": "bad",
+            "lookup_id": "evidence",
+            "text": "My comment",
+            "include_explanation": True,
+        },
+    )
+    assert refused.status_code >= 400
+    assert s.client.get(s.url).json()["notes"] == []
+
+
+def test_citing_detached_axes_or_a_page_label_does_not_substantiate_a_reading():
+    from deeptutor.services.course_study.lookup import SupportedReply, _locate_evidence
+    from deeptutor.services.course_study.models import StudyCitation
+
+    source = StudyCitation(
+        material_id="slide",
+        revision=2,
+        locator=3,
+        role="lecture",
+        title="Graph",
+        offset=50,
+        quote="Page 33\nInput frequency\nω\n1\nT\n−\nω\n2\n3\nOnly this sentence describes the trend.",
+    )
+    for quoted in ("Page 33", "33", "Input frequency\nω\n1\nT\n−\nω\n2\n3"):
+        bad = SupportedReply.model_validate(
+            {"explanation": "Not supported", "evidence": [dict(number=1, quote=quoted)]}
+        )
+        with pytest.raises(ValueError):
+            _locate_evidence([source], bad)
+    good = SupportedReply.model_validate(
+        {
+            "explanation": "Inspect",
+            "evidence": [dict(number=1, quote="Only this sentence describes the trend.")],
+        }
+    )
+    assert _locate_evidence([source], good)[0].offset == 50 + source.quote.index("Only")
