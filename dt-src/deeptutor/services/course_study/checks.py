@@ -200,7 +200,7 @@ def _reason(line: str, exercise: Exercise) -> tuple[str, str] | None:
     if family in ("index_reflection", "reflected_product") and "m" in s and "n" in s and "=" in s:
         return "index", raw
     if family == "integer_period" and re.match(r"(?:ω/\(?2π\)?|ratio|圈数)=", s):
-        return "turns", s.split("=")[-1]
+        return "turns", s.split("=", 1)[1]
     if family == "combined_energy" and re.match(r"[a-z]\[0\]=", s):
         return "origin", raw
     if family == "sample_energy" and points(raw, exercise.spec.steps[0].checker.partition(":")[2]):

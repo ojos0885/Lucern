@@ -16,8 +16,18 @@ def _source(prompt: str) -> tuple[int, int, list[Point]] | None:
         r"(?:画|绘|求|还原|恢复|绘制|draw|find|plot|sketch|recover)(?:出)?f(?![a-z])", text
     ):
         return None
-    if not re.search("直线|线段|折线|linear|straight", text) or not re.search(
-        "外.*零|外.*0|zeroelsewhere|zerooutside", text
+    if not re.search("直线|线段|折线|linear|straight", text) or re.search(
+        "非直线|不是直线|不用直线|不以直线|nonlinear|notstraight|notlinear", text
+    ):
+        return None
+    if not re.search(
+        r"(?:区间|范围|支集)?外(?:恒|均|取|的值|皆|为|是|等于){0,4}(?:零|0)(?![.\d])|(?<!non)(?<!not)zero(?:elsewhere|outside)",
+        text,
+    ):
+        return None
+    if re.search(
+        r"(?:求|画|绘|sketch|draw|find)(?:出)?f\([^)]*\)[+*/^-]|求(?:出)?f的(?:能量|周期|功率)",
+        text,
     ):
         return None
     formula = affine(match[0], "t")
@@ -64,7 +74,7 @@ def graph_lesson(lesson: Lesson, *, day: int = 0) -> Exercise | None:
     s = _input(a, b)
     inverse = f"({a}-u)/{abs(b)}" if b < 0 else f"(u-({a}))/{b}"
     mapping = f"$u={s}$"
-    times = ", ".join(str(x) for x, _ in rows)
+    times = ",".join(str(x) for x, _ in rows)
     peak_sub = f"$g({t})=f({_input(a,b,'('+str(t)+')')})=f({peak})={h}$"
     order = ("从右向左", "right to left") if b < 0 else ("从左向右", "left to right")
     result = "$" + format_points(target) + "$"
@@ -328,7 +338,7 @@ def _choose(lesson: Lesson, day: int) -> Exercise:
         ),
         ("先从图上读出峰对应的横坐标。", "Read the old peak coordinate first."),
         ("把 $t=1$ 分别代入两个括号。", "Set $t=1$ inside each pair of parentheses."),
-        (f"两次得到 ${a-2}, {b-2}$。", f"The inputs are ${a-2}, {b-2}$."),
+        (f"两次得到 ${a-2},{b-2}$。", f"The inputs are ${a-2},{b-2}$."),
         (f"只有 ${x}$ 能让 $q$ 取到峰值。", f"Only ${x}$ reaches the unique peak of $q$."),
         checker="pair",
         expected=f"{a-2},{b-2}",

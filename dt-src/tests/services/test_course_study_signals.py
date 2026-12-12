@@ -200,3 +200,48 @@ def test_the_two_distinct_geometric_series_are_comparisons():
         "零初始条件"
         in compile_exercise("求传递函数，会影响零输入响应吗？").spec.steps[1].hints[-1].prompt_zh
     )
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        p1.replace("π/6", "π/0"),
+        p1.replace("π/6)", "π/6)u[n]"),
+        p2.replace("其余为零", "其余不为零"),
+        p2.replace("其余为零", "其余为0.5"),
+        p2.replace("b[n]", "a[n]"),
+        p3.replace("外恒为零", "外不为零"),
+        p3.replace("用直线", "用非直线"),
+        p3.replace("画出 f 的图像", "求 f 的能量"),
+        p3.replace("画出 f 的图像", "求 f(t)+g(t)"),
+        p3.replace("区间外恒为零", "区间外取 3，零点另计"),
+        p3.replace("区间外恒为零", "nonzero elsewhere"),
+        p7.replace("x[n] 的能量", "x[n]+x[n-1] 的能量"),
+        p7.replace("x[n] 的能量", "x[n]x[n] 的能量"),
+        p7.replace("x[n] 的能量", "x[n-1]+1 的能量"),
+        p6 + ", z[n]=x[n]y[n]",
+    ],
+)
+def test_unsupported_additional_conditions_fall_back_instead_of_grading(prompt):
+    ex = compile_exercise(prompt)
+    assert not ex.final_step
+    assert mark(ex, "8").status == "review"
+
+
+def test_do_not_drop_an_inconsistent_intermediate_equality():
+    ex = compile_exercise(p1)
+    assert mark(ex, "8", "ratio=7/8=1/8").status != "verified"
+    assert mark(ex, "8", "ratio=2/16=1/8").status == "verified"
+
+
+@pytest.mark.parametrize("a,b,peak", [(-3, -5, -1), (4, -1, 4), (0, 3, 1), (8, 5, 0)])
+def test_perturbed_graph_consistency_over_different_axes(a, b, peak):
+    prompt = f"已知 g(t)=f({a}{b:+}t)，折点为 ({peak-2},0),({peak},3),({peak+4},0)，折线连接，范围外为零。求 f 的图像。"
+    ex = compile_exercise(prompt)
+    assert ex.diagram
+    expected = sorted((a + b * t, h) for t, h in ex.diagram.points)
+    text = ", ".join(f"({x:g},{y:g})" for x, y in expected)
+    assert mark(ex, text, relation=f"u={a}{b:+}t", peak=str(a + b * peak)).status == "result_only"
+    assert (
+        mark(ex, text, relation=f"t=(u-({a}))/({b})", width=str(6 * abs(b))).status == "result_only"
+    )

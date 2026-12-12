@@ -23,10 +23,10 @@ def _compact(text: str) -> str:
 def _period(text: str) -> Q | None:
     if not re.search("最小.{0,2}周期|基(本)?周期|fundamentalperiod|smallestpositiveperiod", text):
         return None
-    if len(re.findall("sin|cos", text)) != 1:
+    if len(re.findall("sin|cos", text)) != 1 or len(re.findall(r"\[n\]=", text)) != 1:
         return None
     match = re.search(
-        r"\[n\]=([a-z]|-?\d{1,4}|-?)\*?(?:sin|cos)\(((?:[^()]|\([^()]{1,32}\)){1,85})\)(?![+*/^-])",
+        r"\[n\]=([a-z]|-?\d{1,4}|-?)\*?(?:sin|cos)\(((?:[^()]|\([^()]{1,32}\)){1,85})\)(?![+*/^(\[a-z0-9πτδ-])",
         text,
     )
     if not match:
@@ -35,6 +35,8 @@ def _period(text: str) -> Q | None:
     if amp.isalpha() and not re.search(rf"{amp}(?:!=|≠|>|<)0", text):
         return None
     if amp not in ("", "-") and not amp.isalpha() and not int(amp):
+        return None
+    if re.search(r"/0(?![\d.])|\*\*|//", angle):
         return None
     # Only the coefficient of n matters. Reject nonlinear and nested phases.
     m = re.fullmatch(
@@ -131,7 +133,8 @@ def _period_guide(lesson: Lesson, ratio: Q) -> Exercise:
 
 def _samples(s: str) -> tuple[str, dict[int, Q]] | None:
     if not re.search(
-        "其余.{0,4}[零0]|其他.{0,4}[零0]|零以外|zeroelsewhere|zerootherwise|otherwisezero|0otherwise|zeroatallother",
+        r"(?:其余|其他)(?:均|恒|皆|都|样本|位置|各项|各点|为|取|是|等于){0,5}[零0](?![.\d])"
+        r"|(?<!non)(?<!not)zero(?:elsewhere|otherwise|atallother)|otherwisezero|(?<!\d)0otherwise",
         s,
     ):
         return None
@@ -391,12 +394,12 @@ def discrete_lesson(lesson: Lesson, given: str, conditions: str) -> Exercise | N
     if not any(values.values()):
         return None
     if re.search("能量|energy", prompt):
-        combine = re.search(rf"([a-z])\[n\]={src}\[n\]\+δ\[n\](?![+*/^-])", prompt)
-        if combine:
+        combine = re.search(rf"([a-z])\[n\]={src}\[n\]\+δ\[n\](?![a-zδ(\[+*/^-])", prompt)
+        if combine and len(re.findall(r"\[n\]=", prompt)) == 1 and combine[1] != src:
             return _energy(lesson, src, combine[1], values, True)
         if (
             current
-            and not re.search(r"\[n\]=|δ|[+*^/]\w+\[", prompt)
+            and not re.search(r"\[n\]=|δ|[+*^/]\w+\[|\[n\][a-z+*^/-]|\[[^\]]*n[^\]]+\]", prompt)
             and not re.search(rf"[a-z](?<!{src})\[n\]", prompt)
         ):
             return _energy(lesson, src, src, values, False)
@@ -407,6 +410,11 @@ def discrete_lesson(lesson: Lesson, given: str, conditions: str) -> Exercise | N
         rf"([a-z])\[n\]=({src}\[n\]\*?)?{src}\[(-?\d{{1,4}})-n\](\*?{src}\[n\])?(?![a-z\[\]+*/^-])",
         prompt,
     )
-    if not match or (match[2] and match[4]):
+    if (
+        not match
+        or (match[2] and match[4])
+        or match[1] == src
+        or len(re.findall(r"\[n\]=", prompt)) != 1
+    ):
         return None
     return _discrete_guide(lesson, src, match[1], values, int(match[3]), bool(match[2] or match[4]))

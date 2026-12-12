@@ -50,7 +50,10 @@ def _guide(store: StudyStore, records: StudyRecords, record: AttemptRecord) -> S
             )
         )
     result = StudyAttemptGuide(
-        method=item.method,
+        method={
+            "reverse": ("由原图求峰时刻和宽度比", "Find the peak time and width ratio"),
+            "delayed": ("用峰的位置辨别两种变换", "Distinguish transforms by their peaks"),
+        }.get(record.variant, (item.method, item.method))[pick_en],
         goal=exercise.goal,
         distinguish=exercise.distinguish,
         principle=exercise.principle,

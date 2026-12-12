@@ -214,6 +214,8 @@ def test_variant_does_not_inherit_the_original_key(study_exam, variant):
     end = ok(change(s, entry, "submit", work={"final": "5/3,1/3", "reasoning": "9-3t=4"}))
     assert "solution" not in end["guide"] and "rubric" not in end["guide"]
     assert (end["result"]["status"] == "verified") == (variant == "reverse")
+    if variant == "reverse":
+        assert "宽度比" in end["guide"]["method"]
     assert end["result"]["first_exposure"]
     again = no_answers(begin(s, source, variant=variant, key="again", language="en"))
     assert not ok(change(s, again, "submit", work={"final": "0"}))["result"]["first_exposure"]
