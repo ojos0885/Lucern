@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -9,7 +9,12 @@ import {
   Save,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { fetchAdminResources, fetchUserGrant, saveUserGrant } from "../api";
+import {
+  fetchAdminResources,
+  fetchUserGrant,
+  GrantRevisionConflict,
+  saveUserGrant,
+} from "../api";
 import type {
   GrantPayload,
   LearningPolicy,
@@ -169,29 +174,40 @@ export function GrantEditor({
   const [savedFingerprint, setSavedFingerprint] = useState("");
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [message, setMessage] = useState("");
+  const [revision, setRevision] = useState<string>();
+  const [needsReload, setNeedsReload] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const generation = useRef(0);
 
   useEffect(() => {
-    let cancelled = false;
+    const request = ++generation.current;
+    setLoading(true);
     Promise.all([fetchAdminResources(), fetchUserGrant(userId)])
-      .then(([nextResources, nextGrant]) => {
-        if (cancelled) return;
+      .then(([nextResources, snapshot]) => {
+        if (generation.current !== request) return;
         setResources(nextResources);
-        setGrant(nextGrant);
-        setSavedFingerprint(grantFingerprint(nextGrant));
+        setGrant(snapshot.grant);
+        setRevision(snapshot.revision);
+        setSavedFingerprint(grantFingerprint(snapshot.grant));
+        setSaveState("idle");
+        setMessage("");
+        setNeedsReload(false);
       })
       .catch((error) => {
+        if (generation.current !== request) return;
         setSaveState("error");
+        setNeedsReload(true);
         setMessage(
           error instanceof Error ? error.message : t("Failed to load grants"),
         );
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (generation.current === request) setLoading(false);
       });
     return () => {
-      cancelled = true;
+      generation.current++;
     };
-  }, [userId, t]);
+  }, [userId, t, reloadKey]);
 
   const currentFingerprint = useMemo(() => grantFingerprint(grant), [grant]);
   const dirty =
@@ -231,7 +247,7 @@ export function GrantEditor({
   );
 
   const saving = saveState === "saving";
-  const controlsDisabled = loading || saving;
+  const controlsDisabled = loading || saving || needsReload || grant.user_id !== userId;
 
   function toggleModel(profileId: string, modelId: string) {
     setGrant((current) => {
@@ -377,16 +393,26 @@ export function GrantEditor({
   }
 
   async function save() {
+    if (controlsDisabled || !dirty) return;
+    const request = generation.current;
     setSaveState("saving");
     setMessage("");
     try {
-      const saved = await saveUserGrant(userId, grant);
-      setGrant(saved);
-      setSavedFingerprint(grantFingerprint(saved));
+      const saved = await saveUserGrant(userId, grant, revision);
+      if (generation.current !== request) return;
+      setGrant(saved.grant);
+      setRevision(saved.revision);
+      setSavedFingerprint(grantFingerprint(saved.grant));
       setSaveState("saved");
       setMessage(t("Saved just now"));
     } catch (error) {
+      if (generation.current !== request) return;
       setSaveState("error");
+      if (error instanceof GrantRevisionConflict) {
+        setNeedsReload(true);
+        setMessage(t("grantEditor.revisionConflict"));
+        return;
+      }
       setMessage(error instanceof Error ? error.message : t("Failed to save"));
     }
   }
@@ -751,8 +777,23 @@ export function GrantEditor({
             ) : saveState === "saved" && !dirty ? (
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
             ) : null}
-            <span className="truncate">{status}</span>
+            <span
+              role={needsReload && !loading ? "alert" : undefined}
+              className={needsReload ? "break-words" : "truncate"}
+            >
+              {status}
+            </span>
           </div>
+          {needsReload && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => setReloadKey((key) => key + 1)}
+              className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-45"
+            >
+              {t("Reload saved version")}
+            </button>
+          )}
           <button
             onClick={save}
             disabled={controlsDisabled || !dirty}

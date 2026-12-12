@@ -12079,5 +12079,6 @@
   "pocket.queueStorageError": "无法确认复习记录已保存。请检查设备存储空间后重试。",
   "pocket.unclaimedReviews": "旧版离线复习记录缺少归属信息，已留在本机，待认领后才能同步。",
   "syncStatus.incomplete": "同步未完成 · 点击重试",
-  "syncStatus.history": "上次拉取 {{pull}} · 上次推送 {{push}} · 上次完整同步 {{full}}"
+  "syncStatus.history": "上次拉取 {{pull}} · 上次推送 {{push}} · 上次完整同步 {{full}}",
+  "grantEditor.revisionConflict": "其他人已更新授权。重新加载会用最新授权替换当前草稿。"
 }

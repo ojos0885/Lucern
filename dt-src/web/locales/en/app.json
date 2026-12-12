@@ -12079,5 +12079,6 @@
   "pocket.queueStorageError": "Could not verify saved reviews. Check device storage and try again.",
   "pocket.unclaimedReviews": "Older offline reviews have no recorded owner. They will stay on this device until claimed.",
   "syncStatus.incomplete": "Sync incomplete · Retry",
-  "syncStatus.history": "Last pull {{pull}} · Last push {{push}} · Last full sync {{full}}"
+  "syncStatus.history": "Last pull {{pull}} · Last push {{push}} · Last full sync {{full}}",
+  "grantEditor.revisionConflict": "Assignments changed elsewhere. Reload to replace your draft with the latest assignments."
 }
