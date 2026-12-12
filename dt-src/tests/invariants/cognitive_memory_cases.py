@@ -317,7 +317,12 @@ async def test_review_prefix_stays_stable(tmp_path, monkeypatch):
             wire = [{k: v for k, v in m.items() if not k.startswith("_")} for m in messages]
             await client.chat.completions.create(model="fixture", messages=wire)
     assert all(c["messages"][0] == calls[0]["messages"][0] for c in calls)
-    assert '<learner_preferences untrusted_data="true">' in calls[0]["messages"][0]["content"]
+    marker = '<learner_preferences untrusted_data="true">'
+    for call in calls:
+        prefix, *dynamic = call["messages"]
+        assert marker not in prefix["content"] and "Use short examples." not in prefix["content"]
+        preferences = [m["content"] for m in dynamic if marker in m["content"]]
+        assert len(preferences) == 1 and "Use short examples." in preferences[0]
     assert (
         len({next(m["content"] for m in c["messages"] if "M=" in str(m["content"])) for c in calls})
         == 5
