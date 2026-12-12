@@ -12083,5 +12083,8 @@
   "reading.asr.pollFailed": "Unable to check transcription progress. Retrying automatically.",
   "reading.asr.liveFailed": "Transcription failed at {{time}} s. Replay that section to retry.",
   "reading.asr.liveGap": "Transcription fell behind. Replay the missing section at {{time}} s.",
-  "studio.taskFailedNotice": "The response to “{{title}}” failed."
+  "studio.taskFailedNotice": "The response to “{{title}}” failed.",
+  "practiceImport.coverage": "Of {{total}} notes, {{omitted}} were omitted and {{matched}} matched existing cards. {{reviews}} reviews were omitted.",
+  "practiceImport.acceptPartial": "I understand that this import is incomplete and want to continue.",
+  "practiceImport.formats": "Import XLSX, CSV, TSV or JSON up to 5 MB, or Anki .apkg up to 15 MB. Each import can add up to 500 new questions. Anki matches with existing cards do not count toward this limit."
 }

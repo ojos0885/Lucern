@@ -12083,5 +12083,8 @@
   "reading.asr.pollFailed": "暂时无法获取转写进度，正在自动重试。",
   "reading.asr.liveFailed": "第 {{time}} 秒附近的字幕转写失败，请回放该段重试。",
   "reading.asr.liveGap": "转写跟不上播放进度，请回放第 {{time}} 秒附近的缺失片段。",
-  "studio.taskFailedNotice": "“{{title}}”回复失败。"
+  "studio.taskFailedNotice": "“{{title}}”回复失败。",
+  "practiceImport.coverage": "源文件共 {{total}} 条笔记，遗漏 {{omitted}} 条，匹配已有卡片 {{matched}} 条。另有 {{reviews}} 条复习记录未纳入。",
+  "practiceImport.acceptPartial": "我已了解本次导入不完整，仍要继续。",
+  "practiceImport.formats": "支持 XLSX、CSV、TSV、JSON（最大 5 MB）和 Anki .apkg（最大 15 MB）。每次最多新建 500 道题，匹配已有卡片的 Anki 笔记不占新建名额。"
 }

@@ -48,6 +48,10 @@ export function PracticeImport({
   const { t, i18n } = useTranslation();
   const [target, setTarget] = useState(initialTarget);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
+  const [acceptedPartial, setAcceptedPartial] = useState(false);
+  const partial = Boolean(
+    preview?.truncated || preview?.omitted_count || preview?.revlog_omitted_count,
+  );
   const [filename, setFilename] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
@@ -84,6 +88,7 @@ export function PracticeImport({
     setBusy(true);
     setError("");
     setPreview(null);
+    setAcceptedPartial(false);
     setFilename(file.name);
     try {
       setPreview(await previewPracticeImport(file, target, courseId));
@@ -96,7 +101,7 @@ export function PracticeImport({
   }
 
   async function commit() {
-    if (!preview?.token || pending.current) return;
+    if (!preview?.token || pending.current || (partial && !acceptedPartial)) return;
     pending.current = true;
     setBusy(true);
     setError("");
@@ -693,10 +698,7 @@ export function PracticeImport({
           </div>
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-          {t("import_formats_hint", {
-            defaultValue:
-              "支持 XLSX、CSV、TSV、JSON 与 Anki .apkg（默认落入限流新题池，不爆首日红点）。单个表格 ≤5 MB / .apkg ≤15 MB，单次最多 500 题。",
-          })}
+          {t("practiceImport.formats")}
         </p>
         <label className="mt-3 block rounded-xl border border-dashed border-border bg-muted/20 p-4 text-sm">
           <span className="mb-2 block font-medium">{t("Choose a question file")}</span>
@@ -736,9 +738,38 @@ export function PracticeImport({
             {filename} ·{" "}
             {t("{{valid}} of {{total}} rows are valid", {
               valid: preview.valid,
-              total: preview.total,
+              total: preview.source_total ?? preview.total,
             })}
           </p>
+          {(partial || preview.warnings?.length || preview.match_only_count) ? (
+            <div
+              role={partial ? "alert" : "status"}
+              className="space-y-2 rounded-lg border border-border bg-muted/30 p-3 text-sm"
+            >
+              <p className="font-medium">
+                {t("practiceImport.coverage", {
+                  total: preview.source_total ?? preview.total,
+                  omitted: preview.omitted_count ?? 0,
+                  matched: preview.match_only_count ?? 0,
+                  reviews: preview.revlog_omitted_count ?? 0,
+                })}
+              </p>
+              {preview.warnings?.map((warning) => (
+                <p key={warning}>{warning}</p>
+              ))}
+              {partial && preview.token && (
+                <label className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    disabled={anyBusy}
+                    checked={acceptedPartial}
+                    onChange={(event) => setAcceptedPartial(event.target.checked)}
+                  />
+                  {t("practiceImport.acceptPartial")}
+                </label>
+              )}
+            </div>
+          ) : null}
           {preview.errors.length > 0 && (
             <div
               role="alert"
@@ -775,7 +806,7 @@ export function PracticeImport({
           </p>
           <button
             type="button"
-            disabled={anyBusy || !preview.token}
+            disabled={anyBusy || !preview.token || (partial && !acceptedPartial)}
             onClick={() => void commit()}
             className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40"
           >
