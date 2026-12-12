@@ -27,6 +27,8 @@ const annotations: AnnotationItem[] = [];
 type Props = {
   file: Material;
   titleBar?: ReactNode;
+  hideFullLink?: boolean;
+  pageOverlay?: (page: number) => ReactNode;
   workspaceId: string;
   jump: JumpRequest;
   onPage: (locator: number) => void;
@@ -59,7 +61,7 @@ function PageField({ current, total, label, onNavigate }: {
 
 /** Keep the viewer mounted on page turns. Only a document or a revision starts
  * a new viewer. A distant jump must not adopt an intermediate scroll report. */
-function SourceReader({ file, titleBar, workspaceId, jump, onPage, onNavigate, onSelect, zoom, onZoom }: Props) {
+function SourceReader({ file, titleBar, hideFullLink, pageOverlay, workspaceId, jump, onPage, onNavigate, onSelect, zoom, onZoom }: Props) {
   const { t } = useTranslation();
   const [detail, setDetail] = useState<MaterialDetail>();
   const [error, setError] = useState("");
@@ -140,12 +142,12 @@ function SourceReader({ file, titleBar, workspaceId, jump, onPage, onNavigate, o
           <button className="study-tool" type="button" disabled={zoom >= MAX_PDF_ZOOM} aria-label={t("study.larger")}
             onClick={() => onZoom(stepPdfZoom(zoom, 1))}><Plus size={16} aria-hidden /></button>
         </div>
-        <Link href={full} className="study-action" prefetch={false}><BookOpen size={16} aria-hidden />{t("study.fullReader")}</Link>
+        {!hideFullLink && <Link href={full} className="study-action" prefetch={false}><BookOpen size={16} aria-hidden />{t("study.fullReader")}</Link>}
         </>}
       </div>
       <div className="min-h-0 min-w-0 flex-1">
         {isPdf ? <Pdf {...viewer} workspaceId={workspaceId} materialTitle={file.title} materialRevision={file.revision}
-          onJumpSettled={settled} zoomScale={zoom} onZoomChange={onZoom} />
+          pageOverlay={pageOverlay} onJumpSettled={settled} zoomScale={zoom} onZoomChange={onZoom} />
           : file.format === "text" ? <TextSource {...viewer} unit={file.unit as UnitKind}
             contentFormat={detail.content_format} sourceType={detail.source_type} />
           : <Link href={full} className="study-action m-4 text-primary">{t("study.fullReader")}</Link>}

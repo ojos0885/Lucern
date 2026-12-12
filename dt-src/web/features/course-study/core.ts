@@ -39,6 +39,11 @@ export function studyError(error: unknown, fallback = "study.failed") {
     case "independent_attempt": return "study.independent";
     case "version_conflict": return "study.conflict";
     case "selection_not_found": return "study.badQuote";
+    case "duplicate_question": return "study.issue.duplicate";
+    case "paper_needs_split": return "study.splitFile";
+    case "invalid_parent": case "invalid_prerequisite": return "study.orderInvalid";
+    case "paper_format": return "study.paperFormat";
+    case "wrong_reference_role": return "study.wrongRole";
     case "outline_unavailable": return "study.outlineHeld";
     case "lookup_interrupted": return "study.interrupted";
     case "lookup_pending": return "study.pending";

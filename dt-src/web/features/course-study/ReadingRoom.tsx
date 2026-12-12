@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import Link from "next/link";
-import { BookOpen, CornerUpLeft, FilePlus2 } from "lucide-react";
+import { BookOpen, CornerUpLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { JumpRequest } from "@/components/reading/PdfDocumentView";
-import type { Lesson, Material, Mode, Note, Scope, Selection, StudyView } from "./api";
+import type { Lesson, Material, Note, Scope, Selection, StudyView } from "./api";
 import { readerUrl, selection, sourceKey, sourceTitle } from "./core";
 import AskPane from "./AskPane";
 import { NoteList, ReceiptList } from "./References";
@@ -13,13 +13,13 @@ import SourceReader from "./SourceReader";
 import StudyDialog from "./StudyDialog";
 import { readingContext, useQuestions } from "./useQuestions";
 
-export type ReadingHandle = { openSource: (target: Selection) => void };
+export type ReadingHandle = { openSource: (target: Selection) => void; pause: () => void };
 
 type Props = {
   ref: Ref<ReadingHandle>;
   view: StudyView;
   scope: Scope;
-  mode: Mode;
+  active: boolean;
   lesson: Lesson | null;
   compact: boolean;
   marginOpen: boolean;
@@ -27,7 +27,6 @@ type Props = {
   closeMargin: () => void;
   onNote: (note: Note) => void;
   onRefresh: () => Promise<void>;
-  onManage: () => void;
 };
 type Place = {
   material: string;
@@ -42,64 +41,62 @@ const first = (item: Material): Place => ({
 });
 
 export default function ReadingRoom({
-  ref, scope, view, mode, lesson, compact, marginOpen, openMargin, closeMargin, onNote, onRefresh, onManage,
+  ref, scope, view, active, lesson, compact, marginOpen, openMargin, closeMargin, onNote, onRefresh,
 }: Props) {
   const { t } = useTranslation();
   const materials = useMemo(() => view.materials.filter(item => item.status === "ready"), [view.materials]);
-  const [locations, setLocations] = useState(() => ({
-    reading: first(materials.find(item => item.role === "lecture" || item.role === "textbook") ?? materials[0]),
-    exam: first(materials.find(item => item.role === "paper") ?? materials[0]),
-  }));
+  const [current, setCurrent] = useState(() =>
+    first(materials.find(item => item.role === "lecture" || item.role === "textbook") ?? materials[0]));
   const [panel, setPanel] = useState<Panel>("question");
   const [back, setBack] = useState<Selection | null>(null);
   const [fixed, setFixed] = useState<Selection | null>(null);
   const previous = useRef(new Map<string, Place>());
   const { forContext, selectPassage } = useQuestions(scope, onNote);
-  const current = locations[mode];
   const file = materials.find(item => item.material_id === current.material) ?? materials[0];
   const here = selection(file, current.locator);
   const anchor = fixed ?? here;
   const questions = forContext(readingContext(anchor));
   const context = materials.find(item => item.material_id === anchor.material_id);
   const trackPage = useCallback((n: number) => {
-    setLocations(all => all[mode].locator === n ? all : { ...all, [mode]: { ...all[mode], locator: n } });
-  }, [mode]);
+    setCurrent(prev => prev.locator === n ? prev : { ...prev, locator: n });
+  }, []);
   const zoom = useCallback((value: number) => {
-    setLocations(all => ({ ...all, [mode]: { ...all[mode], zoom: value } }));
-  }, [mode]);
+    setCurrent(prev => ({ ...prev, zoom: value }));
+  }, []);
 
-  const navigate = useCallback((target: Selection, destination: Mode) => {
+  const navigate = useCallback((target: Selection) => {
     const match = materials.find(item => item.material_id === target.material_id && item.revision === target.revision);
     if (!match) return;
-    const prior = previous.current.get(`${destination}:${match.material_id}`);
-    setLocations(all => {
-      const from = all[destination];
+    const prior = previous.current.get(match.material_id);
+    setCurrent(from => {
       const last = from.material === match.material_id ? from : prior;
       const n = Math.min(match.unit_count, Math.max(1, target.locator ?? last?.locator ?? 1));
       return {
-        ...all,
-        [destination]: {
-          material: match.material_id, locator: n, zoom: last?.zoom ?? 1,
-          jump: { locator: n, nonce: from.jump.nonce + 1, quote: target.quote || undefined },
-        },
+        material: match.material_id, locator: n, zoom: last?.zoom ?? 1,
+        jump: { locator: n, nonce: from.jump.nonce + 1, quote: target.quote || undefined },
       };
     });
   }, [materials]);
 
   useEffect(() => {
-    previous.current.set(`${mode}:${current.material}`, current);
-  }, [current, mode]);
+    previous.current.set(current.material, current);
+  }, [current]);
 
   useImperativeHandle(ref, () => ({
+    pause() {
+      setCurrent(prev => prev.locator === prev.jump.locator ? prev : {
+        ...prev, jump: { locator: prev.locator, nonce: prev.jump.nonce + 1 },
+      });
+    },
     openSource(target) {
-      navigate(target, "reading");
+      navigate(target);
       setBack(null);
       setFixed(null);
     },
   }), [navigate]);
 
   function turn(n: number) {
-    navigate(selection(file, n), mode);
+    navigate(selection(file, n));
   }
 
   const quote = useCallback((target: Selection) => {
@@ -114,13 +111,13 @@ export default function ReadingRoom({
   function inspect(target: Selection) {
     if (!back) setBack(here);
     setFixed(anchor);
-    navigate(target, mode);
+    navigate(target);
     if (compact) closeMargin();
   }
   function go(target: Selection) {
     setBack(null);
     setFixed(null);
-    navigate(target, mode);
+    navigate(target);
   }
   function choose(tab: Panel) {
     setPanel(tab);
@@ -154,18 +151,14 @@ export default function ReadingRoom({
     </>
   );
 
-  const hasPaper = materials.some(row => row.role === "paper");
+  if (!active) return null;
   return (
     <div className="study-grid" data-folded={!marginOpen || compact}>
       <section className="flex min-h-0 min-w-0 flex-col" aria-label={t("study.original")}>
-        {mode === "exam" && !hasPaper && <p className="study-meta flex flex-wrap items-center gap-2 px-4">
-          {t("study.noPaper")}<button type="button" className="study-action text-primary" onClick={onManage}>
-            <FilePlus2 size={16} aria-hidden />{t("study.choosePaper")}</button>
-        </p>}
-        {mode === "reading" && lesson && <p className="study-meta px-4 py-2">{lesson.title}
+        {lesson && <p className="study-meta px-4 py-2">{lesson.title}
           {!lesson.source && <span> · {t("study.goalOnly")}</span>}</p>}
         <div className="min-h-0 min-w-0 flex-1">
-          <SourceReader key={`${mode}:${file.material_id}:${file.revision}`} file={file} workspaceId={scope.workspaceId}
+          <SourceReader key={`${file.material_id}:${file.revision}`} file={file} workspaceId={scope.workspaceId}
             titleBar={
         <div className="flex min-h-11 min-w-44 flex-1 items-center gap-x-2">
           <span className="study-meta hidden xl:inline">{t(`study.role.${file.role}`)}</span>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, BookMarked, Files, ListTree, PanelRight, RefreshCw } from "lucide-react";
 import { invalidateClientCache } from "@/lib/client-cache";
@@ -11,7 +12,10 @@ import { SegmentedChoice } from "@/shared/ui/SegmentedChoice";
 import { getStudy, type Lesson, type Mode, type Note, type Scope, type StudyView } from "./api";
 import { studyError } from "./core";
 import ReadingRoom, { type ReadingHandle } from "./ReadingRoom";
+import StudyDialog from "./StudyDialog";
 import "./study.css";
+
+const ExamRoom = dynamic(() => import("./ExamRoom"), { ssr: false });
 
 const CourseMaterials = dynamic(() => import("./CourseMaterials"), { ssr: false });
 const CourseOutline = dynamic(() => import("./CourseOutline"), { ssr: false });
@@ -29,6 +33,9 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode }: Sco
   const [view, setView] = useState<StudyView>();
   const [error, setError] = useState("");
   const [dialog, setDialog] = useState<"materials" | "outline" | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const router = useRouter();
+  const [discard, setDiscard] = useState<"reading" | "course" | null>(null);
   const [mode, setMode] = useState<Mode>(startMode);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [margin, setMargin] = useState<boolean | null>(null);
@@ -96,24 +103,30 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode }: Sco
   const marginOpen = margin ?? !compact;
   const locked = view?.strict || !!view?.active_attempt_id;
   const courseUrl = scopedUrl(`/courses/${encodeURIComponent(courseId)}`, workspaceId);
+  function changeMode(value: Mode) {
+    if (value === mode) return;
+    if (dirty) return setDiscard("reading");
+    if (value === "exam") room.current?.pause();
+    setMode(value);
+  }
   const ready = view?.materials.some(file => file.status === "ready");
 
   return (
     <div ref={main} className="dt-study flex h-full min-h-0 flex-col" data-course-study="">
       <header className="flex min-h-14 flex-wrap items-center gap-x-3 border-b border-border bg-card px-3 py-1">
-        <Link prefetch={false} href={courseUrl} className="study-action min-w-0 max-w-[40%]">
+        <Link prefetch={false} href={courseUrl} onClick={event => { if (dirty) { event.preventDefault(); setDiscard("course"); } }} className="study-action min-w-0 max-w-[40%]">
           <ArrowLeft size={16} aria-hidden className="shrink-0" />
           <h1 className="truncate font-semibold">{view?.name ?? t("Courses")}</h1>
         </Link>
         {view && !locked && <>
-          <SegmentedChoice<Mode> label={t("study.purpose")} value={mode} onChange={setMode}
+          <SegmentedChoice<Mode> label={t("study.purpose")} value={mode} onChange={changeMode}
             options={[{ value: "reading", label: t("study.reading") }, { value: "exam", label: t("study.exam") }]} />
           <div className="ml-auto flex flex-wrap items-center gap-1">
-            <button type="button" className="study-action" onClick={showMaterials}>
+            <button type="button" className="study-action" disabled={dirty} onClick={showMaterials}>
               <Files size={16} aria-hidden />{t("study.materials")}
               <span className="study-meta">{view.materials.length}</span>
             </button>
-            <button type="button" className="study-action" onClick={showOutline}>
+            <button type="button" className="study-action" disabled={dirty} onClick={showOutline}>
               <ListTree size={16} aria-hidden />{t("study.outline")}
             </button>
             {mode === "reading" && ready && <button type="button" className="study-tool"
@@ -146,10 +159,26 @@ export default function StudyWorkspace({ courseId, workspaceId, startMode }: Sco
           </section>
         </div>
       ) : (
-        <ReadingRoom ref={room} key={view.version} scope={scope} view={view} lesson={lesson}
+        <>
+        <ReadingRoom ref={room} key={`read-${view.version}`} scope={scope} view={view} lesson={lesson}
           compact={compact} marginOpen={marginOpen} openMargin={openMargin} closeMargin={closeMargin}
-          onNote={addNote} onRefresh={refresh} onManage={showMaterials} mode={mode} />
+          onNote={addNote} onRefresh={refresh} active={mode === "reading"} />
+        {mode === "exam" && <ExamRoom key={view.version} {...{ scope, view }}
+          onManage={showMaterials} onBusy={setDirty} />}
+        </>
       ))}
+      {discard && dirty && <StudyDialog title={t("study.action.discard")} onClose={() => setDiscard(null)}
+        footer={<>
+          <button type="button" className="study-action" onClick={() => setDiscard(null)}>{t("study.keepReviewing")}</button>
+          <button type="button" className="study-primary" onClick={() => {
+            setDiscard(null);
+            setDirty(false);
+            if (discard === "course") router.push(courseUrl);
+            else setMode("reading");
+          }}>{t("study.action.discard")}</button>
+        </>}>
+        <p>{t("study.policy.discard")}</p>
+      </StudyDialog>}
       {view && !locked && dialog === "materials" && (
         <CourseMaterials scope={scope} view={view} onClose={() => setDialog(null)} onSaved={updateView} />
       )}

@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -93,6 +94,8 @@ export interface JumpRequest {
   scrollAlign?: "top" | "upper_third";
   /** When true and `bbox` is provided, render bbox highlight immediately without polling `.textLayer`. */
   preferBbox?: boolean;
+  /** The caller already draws a region frame. Use the box for positioning only. */
+  positionOnly?: boolean;
   /** Changes on every request so repeats of the same target still fire. */
   nonce: number;
 }
@@ -311,6 +314,8 @@ export interface PdfDocumentViewProps {
   workspaceId?: string;
   materialRevision?: number;
   onRegionPatchApplied?: (revision: number) => void;
+  /** Additional tools use the same virtual page bounds and zoom as the canvas. */
+  pageOverlay?: (page: number) => ReactNode;
 }
 
 /**
@@ -354,6 +359,7 @@ export const PdfDocumentView = memo(function PdfDocumentView({
   workspaceId,
   materialRevision,
   onRegionPatchApplied,
+  pageOverlay,
 }: PdfDocumentViewProps) {
   const { t } = useTranslation();
   const tRef = useRef(t);
@@ -1152,6 +1158,14 @@ export const PdfDocumentView = memo(function PdfDocumentView({
         }
       };
 
+      if (jump.positionOnly) {
+        setFallbackNotice(null);
+        setFlash(null);
+        highlightSettled = true;
+        notifySettledIfReady();
+        return;
+      }
+
       if (jump.preferBbox && jump.bbox?.length === 4) {
         // First-frame bbox draw: skip the 3s `.textLayer` polling loop.
         void applyBbox().then((applied) => {
@@ -1514,7 +1528,15 @@ export const PdfDocumentView = memo(function PdfDocumentView({
                     inkKey={`${materialId}:${locator}`}
                     onImageClick={onImageClick}
                   />
-                  {locator === settledVisibleLocator && (
+                  {pageOverlay && !cropMargins && (
+                    <div className="pointer-events-none absolute inset-y-0 inset-x-0 mx-auto"
+                      style={{ width: effectivePageWidth }}>
+                      {pageOverlay(locator)}
+                    </div>
+                  )}
+                  {/* A review tool owns this page's hit targets and framing. The
+                      separate repair layer stays available in the full reader. */}
+                  {!pageOverlay && locator === settledVisibleLocator && (
                     <PdfRegionPatchOverlay
                       materialId={materialId}
                       locator={locator}
