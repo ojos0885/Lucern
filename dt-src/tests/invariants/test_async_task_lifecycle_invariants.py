@@ -394,7 +394,7 @@ def test_delete_removes_cues_and_rejects_late_asr(jobs, monkeypatch):
     store = jobs.store
     monkeypatch.setattr(reading, "_store", lambda: store)
     monkeypatch.setattr(reading, "_catalog", lambda: ReadingCatalogStore(store.root))
-    monkeypatch.setattr(reading, "assert_learning_material_mutation", lambda _: None)
+    monkeypatch.setattr(reading, "assert_learning_material_mutation", lambda *a, **k: None)
     parent = transcripts.transcript_parent(store, MID)
     cues = [{"text": "test", "start": 1}]
     transcripts.append_material_cues(store, MID, cues, parent=parent, chunk_key="stable")
@@ -423,7 +423,7 @@ def test_deleted_original_cannot_write_via_remaining_shared_manifest(jobs, monke
         transcripts.append_material_cues(store, mid, [{"text": "first", "start": 0}])
     monkeypatch.setattr(reading, "_store", lambda: store)
     monkeypatch.setattr(reading, "_catalog", lambda: catalog)
-    monkeypatch.setattr(reading, "assert_learning_material_mutation", lambda _: None)
+    monkeypatch.setattr(reading, "assert_learning_material_mutation", lambda *a, **k: None)
     assert reading.delete_material(MID)["deleted"]
     with pytest.raises(MaterialNotFound):
         transcripts.append_material_cues(store, MID, [{"text": "late", "start": 3}])
@@ -443,7 +443,7 @@ async def test_wav_route_cannot_append_after_delete_during_inference(jobs, monke
     monkeypatch.setattr(reading, "_catalog", lambda: ReadingCatalogStore(store.root))
     monkeypatch.setattr(reading, "_ingestion", lambda: SimpleNamespace(reading_store=store))
     monkeypatch.setattr(reading, "assert_learning_material", lambda *a, **k: None)
-    monkeypatch.setattr(reading, "assert_learning_material_mutation", lambda _: None)
+    monkeypatch.setattr(reading, "assert_learning_material_mutation", lambda *a, **k: None)
     started, resume = asyncio.Event(), asyncio.Event()
 
     async def infer(*args, **kwargs):

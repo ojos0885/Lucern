@@ -666,26 +666,43 @@ class _ImportMatches:
     """Use identical key precedence at preview time and inside the write transaction."""
 
     def __init__(self, conn: sqlite3.Connection):
-        from deeptutor.services.practice.sync_identity import entry_sync_key
+        from deeptutor.services.practice.sync_identity import entry_sync_key, legacy_sync_key
 
         self.by_key = {}
         self.by_guid = {}
         self.by_import = {}
         self.by_question = {}
-        for row in conn.execute(
-            "SELECT id, origin_type, origin_ref, turn_id, question_id, question FROM notebook_entries"
-        ):
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(notebook_entries)")}
+        extra = [c for c in ("sync_entity_id", "sync_legacy_prefix") if c in cols]
+        select_cols = ", ".join(
+            ["id", "origin_type", "origin_ref", "turn_id", "question_id", "question", *extra]
+        )
+        for row in conn.execute(f"SELECT {select_cols} FROM notebook_entries"):
+            item = dict(row)
             external = (
-                row["origin_type"] == "external_import"
-                and row["origin_ref"] == "practice-import"
-                and not row["turn_id"]
+                item["origin_type"] == "external_import"
+                and item["origin_ref"] == "practice-import"
+                and not item["turn_id"]
             )
-            self.add(row["id"], entry_sync_key(dict(row)), row["question_id"], external)
+            key = entry_sync_key(item)
+            aliases = {key, legacy_sync_key(item)}
+            if item.get("sync_legacy_prefix") is not None:
+                aliases.add(legacy_sync_key(dict(item, question=item["sync_legacy_prefix"])))
+            self.add(item["id"], key, item["question_id"], external, aliases=aliases)
 
-    def add(self, entry_id: int, key: str, question_id: str, external: bool) -> None:
+    def add(
+        self,
+        entry_id: int,
+        key: str,
+        question_id: str,
+        external: bool,
+        *,
+        aliases: set[str] | None = None,
+    ) -> None:
         value = (entry_id, key)
-        self.by_key.setdefault(key, value)
-        self.by_guid.setdefault("lc_" + key[:16], value)
+        for alias in aliases or (key,):
+            self.by_key.setdefault(alias, value)
+            self.by_guid.setdefault("lc_" + alias[:16], value)
         if question_id:
             self.by_question.setdefault(question_id, value)
             if external:
@@ -3365,7 +3382,7 @@ class PracticeStore:
             from deeptutor.services.deterministic_sync import DeterministicSyncStore
             from deeptutor.services.practice.importing import MAX_ROWS
             from deeptutor.services.practice.learner_model import assign_canonical_kc_in_conn
-            from deeptutor.services.practice.sync_identity import entry_sync_key
+            from deeptutor.services.practice.sync_identity import entry_sync_key, legacy_sync_key
 
             matches = _ImportMatches(conn)
             anki_events_to_replay: list[dict[str, Any]] = []
@@ -3430,14 +3447,21 @@ class PracticeStore:
                           AND question_id=? AND turn_id=''""",
                         (origin_ref, question["question_id"]),
                     ).fetchone()[0]
-                    matched_sync_key = entry_sync_key(
-                        {
-                            "origin_ref": origin_ref,
-                            "question_id": question["question_id"],
-                            "question": question["question"],
-                        }
+                    inserted_identity = {
+                        "origin_type": "external_import",
+                        "origin_ref": origin_ref,
+                        "turn_id": "",
+                        "question_id": question["question_id"],
+                        "question": question["question"],
+                    }
+                    matched_sync_key = entry_sync_key(inserted_identity)
+                    matches.add(
+                        entry_id,
+                        matched_sync_key,
+                        question["question_id"],
+                        True,
+                        aliases={matched_sync_key, legacy_sync_key(inserted_identity)},
                     )
-                    matches.add(entry_id, matched_sync_key, question["question_id"], True)
                     entry_ids.append(entry_id)
 
                 if staged["target"] == "mistakes" and matched is None:
