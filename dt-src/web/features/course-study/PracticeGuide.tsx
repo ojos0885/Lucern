@@ -90,7 +90,11 @@ function GuideStep({
                     range.focusNode &&
                     e.currentTarget.closest('li')?.contains(range.anchorNode) &&
                     e.currentTarget.closest('li')?.contains(range.focusNode)
-                  onAsk(index, picked ? textFromDomSelection(range).slice(0, 600) : '')
+                  // Pointer down preserves a selection. After capturing it, give
+                  // both the dialog and the side panel a real return target.
+                  const quote = picked ? textFromDomSelection(range).slice(0, 600) : ''
+                  e.currentTarget.focus({ preventScroll: true })
+                  onAsk(index, quote)
                 }}
               >
                 <MessageCircleQuestion size={17} aria-hidden />

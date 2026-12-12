@@ -75750,6 +75750,17 @@
       "StudyAttemptStep": {
         "additionalProperties": false,
         "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
           "explanation": {
             "anyOf": [
               {

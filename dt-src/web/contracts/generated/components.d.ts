@@ -32501,6 +32501,8 @@ export interface components {
     };
     /** StudyAttemptStep */
     readonly StudyAttemptStep: {
+      /** Basis */
+      readonly basis?: string | null;
       /** Explanation */
       readonly explanation?: string | null;
       /** Hints */

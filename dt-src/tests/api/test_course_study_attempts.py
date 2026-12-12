@@ -125,6 +125,7 @@ def test_progressive_hints_target_only_one_step(study_exam):
     assert not any(
         key in before for key in ("compact", "diagram", "rubric", "solution", "alternate")
     )
+    assert all("basis" not in step for step in before["steps"])
     assert all(not step["hints"] and "explanation" not in step for step in before["steps"])
     assert len(before["steps"]) == 5
     assert change(s, guide, "hint", step_id="wrong").status_code == 422
@@ -134,6 +135,7 @@ def test_progressive_hints_target_only_one_step(study_exam):
         guide = saved
         steps = guide["guide"]["steps"]
         assert [len(step["hints"]) for step in steps] == [0, 0, i + 1, 0, 0]
+        assert all("basis" not in step for step in steps)
         assert ("f(-1)" in steps[2]["hints"][-1]) == (i == 2)
         assert "(-5, 0)" not in steps[2]["hints"][-1]
     assert change(s, guide, "hint", step_id="peak").status_code == 422
@@ -146,6 +148,8 @@ def test_progressive_hints_target_only_one_step(study_exam):
     work["responses"]["vertices"] = VERTICES
     end = ok(change(s, next_view, "submit", work=work))
     assert not end["result"]["independent"] and end["result"]["help_count"] == 3
+    assert end["guide"]["steps"][2]["basis"] == steps[2]["hints"][1]
+    assert len({row["basis"] for row in end["guide"]["steps"]}) > 1
     clean = no_answers(begin(s, source, key="fresh"))
     assert not any(clean["work"].values())
 

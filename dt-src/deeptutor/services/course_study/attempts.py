@@ -45,6 +45,9 @@ def _guide(store: StudyStore, records: StudyRecords, record: AttemptRecord) -> S
                 step_id=spec.step_id,
                 prompt=spec.prompt_en if pick_en else spec.prompt_zh,
                 hints=hints[:used],
+                # When reviewing a solution, show the relation used in
+                # this step. A working guide must still unlock it explicitly.
+                basis=hints[1] if reveal and len(hints) >= 3 else None,
                 explanation=hints[-1] if reveal else None,
                 latest_check=record.latest.get(spec.step_id),
             )

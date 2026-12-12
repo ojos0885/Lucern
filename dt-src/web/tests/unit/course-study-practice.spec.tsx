@@ -221,6 +221,10 @@ it('shows only the current prompt in a guided attempt, including after a skip', 
   expect(screen.getByText('second step')).toBeTruthy()
   expect(screen.getByText('study.nextUnfilled')).toBeTruthy()
   expect(screen.queryByText('study.guide.short')).toBeNull()
+  const trigger = screen.getByRole('button', { name: 'study.askAt' })
+  fireEvent.mouseDown(trigger)
+  fireEvent.click(trigger)
+  expect(document.activeElement).toBe(trigger)
 })
 
 it('keeps graph questions and answers apart across parameters, frames and written work', () => {

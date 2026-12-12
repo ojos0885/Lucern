@@ -15,7 +15,7 @@ import {
   type QuestionLocation,
   type Target,
 } from './attempts'
-import { practiceContext, type GuideTab, type Experiment } from './practiceContext'
+import { lessonMath, practiceContext, type GuideTab, type Experiment } from './practiceContext'
 import { studyError } from './core'
 import { useAttempt } from './useAttempt'
 import type { useQuestions } from './useQuestions'
@@ -273,7 +273,13 @@ function PracticeSession({
         questions={query}
         onJump={jump}
         contextLabel={[discussingFile?.title, label, location].filter(Boolean).join(' · ')}
-        guidance={{ step: ctx.step, reason: guide.compact ? guide.principle : undefined, tab }}
+        guidance={{
+          step: ctx.step,
+          reason: guide.compact
+            ? lessonMath((tab === 'steps' && guide.steps[focus]?.basis) || guide.principle)
+            : undefined,
+          tab,
+        }}
       />
     </div>
   )

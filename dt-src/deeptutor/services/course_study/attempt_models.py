@@ -127,6 +127,7 @@ class StudyAttemptStep(StudyModel):
     step_id: str
     prompt: str
     hints: list[str]
+    basis: str | None = None
     explanation: str | None = None
     latest_check: AttemptCheck | None = None
 
