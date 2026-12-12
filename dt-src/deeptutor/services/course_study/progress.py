@@ -135,16 +135,16 @@ _PRIORITY = {
 
 
 def _today(tasks: list[CourseReviewTask], plan: CourseReviewPlan, minutes: int) -> int:
-    # The learner controls the order within a priority. Skip an oversized task
-    # instead of hiding later short reviews. An unconfirmed list is a preview.
+    # Priority proposes an order. An explicit, confirmed choice overrides it.
+    # Skip an oversized task instead of hiding later short reviews.
     selected = {_key(item): i for i, item in enumerate(plan.order)}
     for task in tasks:
         task.in_plan = _key(task.source) in selected
     tasks.sort(
         key=lambda t: (
             bool(plan.plan_id) and not t.in_plan,
-            _PRIORITY[t.reason],
             selected.get(_key(t.source), len(selected)),
+            _PRIORITY[t.reason],
             t.due_at or 0,
         )
     )

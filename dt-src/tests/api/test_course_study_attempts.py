@@ -311,6 +311,11 @@ def test_explicit_prerequisites_are_not_hidden_automatic_carryover(study_exam):
     }
     body["items"] += [dep, child]
     s.confirm(3, body)
+    summary = ok(s.client.get(s.url + "/papers"))
+    origins = {row["item_id"]: row for p in summary["papers"] for row in p["origins"]}
+    assert origins["prior"]["result_items"] == [item["item_id"]]
+    assert not origins["dependent"]["result_items"]
+    assert "prompt" not in origins["prior"] and "answer" not in origins["prior"]
     origin = {**s.sources[3], "version": 1, "item_id": item["item_id"]}
     one = no_answers(begin(s, origin))
     ok(change(s, one, "submit", work={"final": "(0,77)"}))

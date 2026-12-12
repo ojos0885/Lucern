@@ -293,6 +293,7 @@ def _count(edition: PaperEdition, row: PaperCount, pages: int) -> None:
                 identity=problem_identity(edition, item),
                 ready=item.item_id not in issues,
                 issues=issues.get(item.item_id, []),
+                result_items=[edge.item_id for edge in item.dependencies if edge.use == "result"],
                 marks=item.marks if item.checked else None,
             )
         )

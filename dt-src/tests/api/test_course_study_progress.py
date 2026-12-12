@@ -46,6 +46,28 @@ def undo(s, view, key="undo"):
     )
 
 
+def test_confirmed_order_survives_a_refresh_and_skips_oversized_questions(study_exam):
+    s = study_exam
+    s.confirm(0)
+    source = install(s)
+    ok(begin(s, source, "guided"))
+    initial = read(s)
+    resume, other = initial["tasks"][:2]
+    assert resume["source"] == source and resume["reason"] == "resume"
+    assert other["reason"] == "start"
+    order = [other["source"], source]
+    ok(update(s, budget={"minutes": 8}))
+    ok(confirm(s, initial, order))
+    current = read(s)
+    assert [t["source"] for t in current["tasks"][:2]] == order
+    assert [t["source"] for t in current["tasks"] if t["today"]] == order[:1]
+    ok(update(s, base=1, key="short", budget={"minutes": 5}))
+    shorter = read(s)
+    assert [t["source"] for t in shorter["tasks"] if t["today"]] == [source]
+    assert shorter["plan"] == current["plan"]
+    assert ok(undo(s, shorter))["tasks"][0]["reason"] == "resume"
+
+
 def test_preview_plan_and_undo_do_not_change_courses_or_history(study_exam):
     s = study_exam
     original = s.service.get(s.course.id).syllabus

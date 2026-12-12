@@ -24280,6 +24280,8 @@ export interface components {
       readonly page: number;
       /** Ready */
       readonly ready: boolean;
+      /** Result Items */
+      readonly result_items?: readonly string[];
       /** Revision */
       readonly revision: number;
       /** Version */

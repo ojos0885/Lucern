@@ -56627,6 +56627,16 @@
             "title": "Ready",
             "type": "boolean"
           },
+          "result_items": {
+            "items": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_.-]+$",
+              "type": "string"
+            },
+            "title": "Result Items",
+            "type": "array"
+          },
           "revision": {
             "maximum": 1000000.0,
             "minimum": 1.0,

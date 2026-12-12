@@ -106,6 +106,7 @@ class PaperOrigin(StudySource):
     identity: str
     ready: bool
     issues: list[str]
+    result_items: list[StudyKey] = Field(default_factory=list)
     marks: float | None = None
 
 
