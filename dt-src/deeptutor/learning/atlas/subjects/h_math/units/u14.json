@@ -6,7 +6,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t01",
-      "name_zh": "分类“独立完成互斥相加”与分步“缺一不可连续相乘”本质界定与防重漏准则",
+      "name_zh": "分类相加须各类互斥并覆盖全部方案，分步相乘须核对每步的可选数及后续步骤的限制",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -35,7 +35,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"mu":-1.86}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "mu": -1.86
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -75,7 +79,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.86}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.86
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -113,7 +122,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":1.6}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": 1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -151,7 +165,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"mu":-0.8}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "mu": -0.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -191,7 +209,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3,"mu":-1.86}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 3,
+          "mu": -1.86
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -229,7 +253,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":2,"mu":-2.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 2,
+          "mu": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -238,7 +268,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t03",
-      "name_zh": "辨析“不同元素分给不同/相同盒子”与“相同元素分给不同盒子”四大分配模型",
+      "name_zh": "从元素有无区别、组别有无标记两个方面选择计数方法",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -267,7 +297,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":60,"mu":0.2,"sigma":1.7}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 60,
+          "mu": 0.2,
+          "sigma": 1.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -276,7 +311,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t03",
-      "name_zh": "部分/完全平均分组必除 $k!$ 消重及“先分组再分配”求解名额/志愿者分配",
+      "name_zh": "交换无标记且等大小的非空组不产生新分组，分清无标记分组与分给指定对象时的重复计数",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -307,7 +342,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":1,"mu":-2.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 1,
+          "mu": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -316,7 +357,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t03",
-      "name_zh": "隔板法求正整数解个数 $C_{n-1}^{k-1}$ 及“允许空盒/至少 $m$ 个”先借球/先发球转化",
+      "name_zh": "对 $n\\ge k\\ge1$，把 $n$ 写成 $k$ 个有序正整数之和有 $C_{n-1}^{k-1}$ 种方法，非负解先换元",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -345,7 +386,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3,"mu":-1.79}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 3,
+          "mu": -1.79
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -383,7 +430,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"mu":-1.79}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "mu": -1.79
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -423,7 +474,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.79}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.79
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -432,7 +488,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t04",
-      "name_zh": "赋值法（令 $x=1, x=-1, x=0$）求各项系数和/奇偶项系数和/绝对值系数和与整除余数",
+      "name_zh": "用 $x=1$、$x=-1$ 求多项式系数和与奇偶次项系数和，求系数绝对值之和还须检查符号规律",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -463,7 +519,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3,"mu":-1.72}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 3,
+          "mu": -1.72
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -501,7 +563,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.2}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -510,7 +577,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t05",
-      "name_zh": "条件概率缩减样本空间本质 $P(B\\mid A)=\\frac{P(AB)}{P(A)}=\\frac{n(AB)}{n(A)}$（禁混淆 $P(B\\mid A)$ 与 $P(A\\mid B)$）",
+      "name_zh": "当 $P(A)>0$ 时，$P(B\\mid A)=P(AB)/P(A)$。在有限等可能样本空间内可写成样本点个数的比值",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -540,7 +607,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"mu":-1.72}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "mu": -1.72
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -580,7 +651,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.72}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.72
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -619,7 +695,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.65}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.65
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -628,7 +709,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t06",
-      "name_zh": "样本空间完备事件组（两两互斥且并集为 $\\Omega$）与全概率“由因推果”树状结构",
+      "name_zh": "全概率公式中用两两互斥且并集为样本空间的事件划分，使用条件概率的各分支须具有正概率",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -657,7 +738,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"k_sigma":2,"mu":-1.86}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "k_sigma": 2,
+          "mu": -1.86
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -666,7 +752,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t06",
-      "name_zh": "全概率公式多分支加权求和与贝叶斯公式“由果溯因”后验概率精确计算",
+      "name_zh": "已知各分支概率与条件概率时用全概率公式求和，观察到正概率事件后用贝叶斯公式更新",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -697,7 +783,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.58}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.58
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -706,7 +797,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t06",
-      "name_zh": "贝叶斯医疗检测假阳性/假阴性决策与多台机床次品溯源建模分析",
+      "name_zh": "分类器误报与漏报的条件概率，利用贝叶斯公式分析多台机床的次品来源",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -735,7 +826,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"mu":-0.8}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 85,
+          "sigma": 1.4,
+          "mu": -0.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -773,7 +869,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"mu":-1.65}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "mu": -1.65
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -813,7 +913,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.51}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.51
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -852,7 +957,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":1,"mu":-1.93}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 1,
+          "mu": -1.93
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -891,7 +1002,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"mu":-1.58}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "mu": -1.58
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -929,7 +1044,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":2,"mu":-1.93}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 2,
+          "mu": -1.93
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -967,7 +1088,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"mu":-1.6}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 85,
+          "sigma": 1.4,
+          "mu": -1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -976,7 +1102,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t09",
-      "name_zh": "二项分布（独立重复/放回/大总体近似）vs 超几何分布（有限总体不放回）精准判型",
+      "name_zh": "二项分布中的独立重复试验与超几何分布中的不放回抽样，区分精确分布和近似模型",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -1006,7 +1132,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"sigma":1.55}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "sigma": 1.55
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1044,7 +1174,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":1,"mu":-1.86}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 1,
+          "mu": -1.86
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1053,7 +1189,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t09",
-      "name_zh": "二项分布概率最大点（解 $P(X=k)\\ge P(X=k\\pm 1)$ 得 $(n+1)p$ 判据）与混合抽样大题",
+      "name_zh": "二项分布最可能值的相邻概率比较，考虑两个并列最大值以及 $p=0,1$ 的情形",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1083,7 +1219,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.44}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.44
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1092,7 +1233,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t09",
-      "name_zh": "混采核酸/分组检验最优组大小 $k$ 期望检测次数导数极值建模（高考经典）",
+      "name_zh": "分组质检的期望检验次数，结合整数约束比较相邻候选组大小",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1122,7 +1263,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"k_sigma":3}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 85,
+          "sigma": 1.4,
+          "k_sigma": 3
+        }
       },
       "template_quality": "generic"
     },
@@ -1161,7 +1307,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"normal","k_sigma":1,"mu":0.0,"sigma":1.0,"p_pct":68}
+        "default_params": {
+          "mode": "normal",
+          "k_sigma": 1,
+          "mu": 0.0,
+          "sigma": 1.0,
+          "p_pct": 68
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1170,7 +1322,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t10",
-      "name_zh": "利用曲线对称性与 $3\\sigma$ 原则（$0.6827 / 0.9545 / 0.9973$）精确切分单/双侧区间概率",
+      "name_zh": "正态分布中距均值一个、两个、三个标准差以内的概率约为 $0.6827,0.9545,0.9973$，由对称性估计单侧概率",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1199,7 +1351,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"normal","k_sigma":1,"mu":0.0,"sigma":1.5,"p_pct":27}
+        "default_params": {
+          "mode": "normal",
+          "k_sigma": 1,
+          "mu": 0.0,
+          "sigma": 1.5,
+          "p_pct": 27
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1208,7 +1366,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t10",
-      "name_zh": "正态分布+二项分布嵌套质检模型（先用 $3\\sigma$ 判单件达标率 $p$，再对 $n$ 件用 $B(n,p)$ 求期望）",
+      "name_zh": "由正态分布估计单件合格概率 $p$，在各件独立且合格概率相同的前提下用 $B(n,p)$ 表示合格件数",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -1238,7 +1396,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"normal","k_sigma":1,"mu":0.5,"sigma":1.4,"p_pct":30}
+        "default_params": {
+          "mode": "normal",
+          "k_sigma": 1,
+          "mu": 0.5,
+          "sigma": 1.4,
+          "p_pct": 30
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1276,7 +1440,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":60,"mu":-2.0,"k_sigma":2}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 60,
+          "mu": -2.0,
+          "k_sigma": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1285,7 +1454,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t11",
-      "name_zh": "运用样本相关系数公式 $r=\\frac{\\sum(x_i-\\bar{x})(y_i-\\bar{y})}{\\sqrt{\\sum(x_i-\\bar{x})^2\\sum(y_i-\\bar{y})^2}}$ 精确计算与比较两模型线性度",
+      "name_zh": "核对两列数据都非常数后计算样本相关系数，比较线性相关的强弱，区分相关与因果",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1314,7 +1483,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.37}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.37
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1352,7 +1526,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":60,"mu":0.2,"k_sigma":1}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 60,
+          "mu": 0.2,
+          "k_sigma": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1361,7 +1540,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t12",
-      "name_zh": "最小二乘思想、回归直线必过样本中心 $(\\bar{x},\\bar{y})$、残差图均匀带宽与决定系数 $R^2$",
+      "name_zh": "含截距的最小二乘回归直线经过样本中心 $(\\bar x,\\bar y)$，区分残差、残差图与决定系数 $R^2$",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1390,7 +1569,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":60,"mu":-2.0,"k_sigma":1}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 60,
+          "mu": -2.0,
+          "k_sigma": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1428,7 +1612,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":2,"mu":-1.86}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 2,
+          "mu": -1.86
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1467,7 +1657,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"mu":1.2}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 85,
+          "sigma": 1.4,
+          "mu": 1.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1476,7 +1671,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t13",
-      "name_zh": "独立性检验零假设 $H_0$ 思想、$2\\times 2$ 列联表等高条形图直观与显著性水平 $\\alpha$ 含义（破“因果/概率误读”）",
+      "name_zh": "独立性检验的零假设、列联表与显著性水平，区分未拒绝零假设和已证实独立",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1506,7 +1701,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":60,"mu":-1.93,"k_sigma":1}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 60,
+          "mu": -1.93,
+          "k_sigma": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1544,7 +1744,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":0.8}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": 0.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1583,7 +1788,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"k_sigma":1}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 85,
+          "sigma": 1.4,
+          "k_sigma": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1622,7 +1832,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":2,"mu":-1.79}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 2,
+          "mu": -1.79
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1631,7 +1847,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u14",
       "topic_id": "h_math.u14.t14",
-      "name_zh": "概率递推（马尔可夫链/随机游走/传染或博弈停止）与数列通项、导数最值融合压轴建模",
+      "name_zh": "结合随机游走、比赛停止条件与数列递推，分析概率变化和最值",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -1661,7 +1877,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"k_sigma":2,"mu":-2.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 85,
+          "sigma": 1.4,
+          "k_sigma": 2,
+          "mu": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1700,7 +1922,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"k_sigma":3,"mu":-2.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 85,
+          "sigma": 1.4,
+          "k_sigma": 3,
+          "mu": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     }

@@ -35,7 +35,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.65,"k":0.0},
+        "default_params": {
+          "e": 0.65,
+          "k": 0.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t01.ellipse_def"
       },
@@ -77,7 +80,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.65,"k":1.2,"m":0.4}
+        "default_params": {
+          "e": 0.65,
+          "k": 1.2,
+          "m": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -115,7 +122,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.9,"k":1.2,"m":0.4}
+        "default_params": {
+          "e": 0.9,
+          "k": 1.2,
+          "m": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -153,7 +164,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.8,"k":-0.4}
+        "default_params": {
+          "e": 0.8,
+          "k": -0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -162,7 +176,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t02",
-      "name_zh": "焦点三角形 $\\triangle PF_1F_2$ 周长 $2a+2c$、余弦定理联立求 $\\lvert PF_1\\rvert \\lvert PF_2\\rvert$ 与面积 $b^2\\tan\\frac{\\theta}{2}$",
+      "name_zh": "对非退化的椭圆焦点三角形，令 $\\theta=\\angle F_1PF_2$，用余弦定理求周长 $2a+2c$ 与面积 $b^2\\tan(\\theta/2)$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -194,7 +208,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.65,"k":1.0,"m":0.5},
+        "default_params": {
+          "e": 0.65,
+          "k": 1.0,
+          "m": 0.5
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t02.ellipse_focal_tri"
       },
@@ -234,7 +252,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.8,"k":1.2,"m":0.4}
+        "default_params": {
+          "e": 0.8,
+          "k": 1.2,
+          "m": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -243,7 +265,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t03",
-      "name_zh": "双曲线定义 $\\lvert\\lvert PF_1\\rvert-\\lvert PF_2\\rvert\\rvert=2a<2c$ 绝对值单/双支辨析与“正号项定焦点轴”",
+      "name_zh": "双曲线上到两焦点距离之差的绝对值为 $2a$，其中 $0<2a<2c$。由标准方程的正平方项判断焦点轴",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -272,7 +294,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":1.5,"k":0.4},
+        "default_params": {
+          "e": 1.5,
+          "k": 0.4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t03.hyperbola_def"
       },
@@ -283,7 +308,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t03",
-      "name_zh": "由 $c^2=a^2+b^2$ 求双曲线标准方程与双曲线焦点三角形面积 $b^2/\\tan\\frac{\\theta}{2}$",
+      "name_zh": "用 $c^2=a^2+b^2$ 确定标准方程，求非退化双曲线焦点三角形的面积 $b^2/\\tan(\\angle F_1PF_2/2)$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -315,7 +340,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":1.5,"k":1.2,"m":0.4}
+        "default_params": {
+          "e": 1.5,
+          "k": 1.2,
+          "m": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -353,7 +382,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":1.5,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 1.5,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -391,7 +424,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":1.65,"m":-0.4},
+        "default_params": {
+          "e": 1.65,
+          "m": -0.4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t04.hyperbola_asymptote"
       },
@@ -402,7 +438,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t04",
-      "name_zh": "由渐近线反求离心率（焦点轴未知时必分两解！）及焦点到渐近线距离恒等于 $b$",
+      "name_zh": "由渐近线反求离心率，焦点轴未知时分别讨论，两种结果可能相同。焦点到渐近线的距离为 $b$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -434,7 +470,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":1.65,"k":1.2,"m":0.4}
+        "default_params": {
+          "e": 1.65,
+          "k": 1.2,
+          "m": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -472,7 +512,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.2,"k":1.2,"m":0.4}
+        "default_params": {
+          "e": 0.2,
+          "k": 1.2,
+          "m": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -510,7 +554,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":1.0,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 1.0,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -519,7 +567,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t05",
-      "name_zh": "焦半径定义转化 $\\lvert PF\\rvert=x_0+\\frac{p}{2}$ 与“到焦点距+到定点距”折线化直线段求最值",
+      "name_zh": "对 $y^2=2px$（$p>0$），由定义得 $PF=x_P+p/2$，转化为折线最短问题时验证共线顺序",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -550,7 +598,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":1.0,"k":0.8,"m":0.4},
+        "default_params": {
+          "e": 1.0,
+          "k": 0.8,
+          "m": 0.4
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t05.parabola_directrix_min"
       },
@@ -590,7 +642,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":1.0,"k":1.2,"m":0.4}
+        "default_params": {
+          "e": 1.0,
+          "k": 1.2,
+          "m": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -599,7 +655,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t06",
-      "name_zh": "抛物线焦点弦二级结论体系（$x_1x_2=\\frac{p^2}{4}, y_1y_2=-p^2, \\lvert AB\\rvert=x_1+x_2+p=\\frac{2p}{\\sin^2\\theta}$）",
+      "name_zh": "对 $y^2=2px$（$p>0$）的焦点弦，有 $x_1x_2=p^2/4$，$y_1y_2=-p^2$，弦长为 $2p/\\sin^2\\theta$，$\\theta$ 为直线倾斜角",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 7,
@@ -629,7 +685,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.2,"k":1.0,"m":0.5},
+        "default_params": {
+          "e": 0.2,
+          "k": 1.0,
+          "m": 0.5
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t06.parabola_focal_chord"
       },
@@ -672,7 +732,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.25,"k":1.0,"m":0.5},
+        "default_params": {
+          "e": 0.25,
+          "k": 1.0,
+          "m": 0.5
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t06.parabola_focal_chord"
       },
@@ -713,7 +777,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.9,"k":1.0,"m":0.5},
+        "default_params": {
+          "e": 0.9,
+          "k": 1.0,
+          "m": 0.5
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t06.focal_chord_circle"
       },
@@ -724,7 +792,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t07",
-      "name_zh": "轨迹纯粹性与完备性（必验并剔除共线、分母零或斜率不存在的挖除点！）",
+      "name_zh": "轨迹方程要双向验证，分母为零、斜率不存在、三点共线等特殊位置须按原条件取舍",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -754,7 +822,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.65,"k":1.0,"m":0.4}
+        "default_params": {
+          "e": 0.65,
+          "k": 1.0,
+          "m": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -793,7 +865,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.25,"k":1.2,"m":0.4}
+        "default_params": {
+          "e": 0.25,
+          "k": 1.2,
+          "m": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -832,7 +908,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":1.0,"k":-0.8,"m":-0.6},
+        "default_params": {
+          "e": 1.0,
+          "k": -0.8,
+          "m": -0.6
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t07.parabola_optics"
       },
@@ -843,7 +923,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t08",
-      "name_zh": "直线与曲线仅一个公共点双重情形辨析（相切 $\\Delta=0$ vs 二次项 $A=0$ 平行渐近线/对称轴）",
+      "name_zh": "联立直线与圆锥曲线只有一个公共点的情形，区分二次方程重根与消元后一次方程的唯一解",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -874,7 +954,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":1.65,"k":1.0,"m":0.5},
+        "default_params": {
+          "e": 1.65,
+          "k": 1.0,
+          "m": 0.5
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t08.hyperbola_one_inter"
       },
@@ -937,7 +1021,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.3,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 0.3,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -946,7 +1034,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t08",
-      "name_zh": "直线与双曲线左右支交点个数判定（结合 $x_1x_2<0$ 异支、$x_1x_2>0$ 同支与 $\\Delta>0$）",
+      "name_zh": "对焦点在横轴上的标准双曲线，比较两个不同交点横坐标的正负判断同支或异支",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -975,7 +1063,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.35,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 0.35,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1013,7 +1105,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.4,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 0.4,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1022,7 +1118,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t09",
-      "name_zh": "设而不求通法：联立韦达计算弦长、$S=\\frac{1}{2}\\lvert OF\\rvert \\lvert y_1-y_2\\rvert$ 割补面积与 $\\overrightarrow{OA}\\cdot\\overrightarrow{OB}$",
+      "name_zh": "由根与系数的关系求弦长、向量数量积和三角形面积。若弦 $AB$ 所在直线与横轴交于 $F$，则 $S_{OAB}=\\frac12 OF\\lvert y_1-y_2\\rvert$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -1054,7 +1150,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.45,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 0.45,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1063,7 +1163,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t09",
-      "name_zh": "几何条件代数化词典（以弦为直径过定点 $\\Leftrightarrow \\overrightarrow{PA}\\cdot\\overrightarrow{PB}=0$、角平分线 $\\Leftrightarrow k_1+k_2=0$）",
+      "name_zh": "以 $AB$ 为直径的圆上点 $P$ 满足 $\\overrightarrow{PA}\\cdot\\overrightarrow{PB}=0$。用斜率判断角平分线时须明确对称轴和射线方向",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1092,7 +1192,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.5,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 0.5,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1131,7 +1235,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.55,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 0.55,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1140,7 +1248,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t10",
-      "name_zh": "点差法“作差因式分解”求中点弦斜率及“求完方程必回验 $\\Delta>0$（中点在双曲线内）”铁律",
+      "name_zh": "将两端点方程相减求中点弦所在直线，再验有两个不同交点且中点符合条件。双曲线要兼顾同支和异支",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1169,7 +1277,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.6,"k":1.0,"m":0.5},
+        "default_params": {
+          "e": 0.6,
+          "k": 1.0,
+          "m": 0.5
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t10.point_diff_midpoint"
       },
@@ -1180,7 +1292,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t10",
-      "name_zh": "利用椭圆 $k_{AB}\\cdot k_{OM}=-\\frac{b^2}{a^2}$、双曲线 $+\\frac{b^2}{a^2}$、抛物线 $k=\\frac{p}{y_0}$ 速求中点弦与第三定义",
+      "name_zh": "在斜率均存在且 $M\\ne O$ 时，横轴为焦点轴的标准椭圆与双曲线的中点弦满足 $k_{AB}k_{OM}$ 分别为 $-b^2/a^2$ 与 $b^2/a^2$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1209,7 +1321,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":2.0,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 2.0,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1218,7 +1334,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t10",
-      "name_zh": "椭圆/双曲线关于某直线对称两点存在性（垂直+中点在直线+中点在曲线内三联立）",
+      "name_zh": "在椭圆或双曲线上寻找关于给定直线对称的两个不同点，验证垂直、中点在直线上及两点确实存在",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -1248,7 +1364,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.7,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 0.7,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1286,7 +1406,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.65,"k":-0.8,"m":-0.6}
+        "default_params": {
+          "e": 0.65,
+          "k": -0.8,
+          "m": -0.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1324,7 +1448,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.65,"k":-2.0,"m":0.5}
+        "default_params": {
+          "e": 0.65,
+          "k": -2.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1362,7 +1490,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.9,"k":-0.8,"m":-0.6}
+        "default_params": {
+          "e": 0.9,
+          "k": -0.8,
+          "m": -0.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1400,7 +1532,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.75,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 0.75,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1409,7 +1545,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u11",
       "topic_id": "h_math.u11.t12",
-      "name_zh": "坐标平移齐次化技巧秒解过椭圆/抛物线顶点两弦斜率和积定值问题",
+      "name_zh": "平移坐标原点与齐次化，研究过椭圆或抛物线顶点的两弦斜率之和或积的定值问题",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1438,7 +1574,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.8,"k":1.0,"m":0.5}
+        "default_params": {
+          "e": 0.8,
+          "k": 1.0,
+          "m": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1477,7 +1617,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.85,"k":1.0,"m":0.5},
+        "default_params": {
+          "e": 0.85,
+          "k": 1.0,
+          "m": 0.5
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u11.t12.pole_polar_chord"
       },
@@ -1518,7 +1662,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_conic_ecc_v1",
-        "default_params": {"e":0.2,"k":-0.8,"m":-0.6}
+        "default_params": {
+          "e": 0.2,
+          "k": -0.8,
+          "m": -0.6
+        }
       },
       "template_quality": "dedicated_verified"
     }

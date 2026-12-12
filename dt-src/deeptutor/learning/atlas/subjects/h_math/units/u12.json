@@ -6,7 +6,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t01",
-      "name_zh": "数列作为定义域为 $\\mathbb{N}^*$ 的离散函数本质与数列单调性差分判别（$a_{n+1}-a_n$）",
+      "name_zh": "数列的定义域为正整数集或从一开始的有限正整数集，用相邻项的差判断单调性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -47,7 +47,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t01",
-      "name_zh": "观察前几项归纳通项与递推数列周期性定位求大下标项 $a_{2026}$",
+      "name_zh": "由前几项提出通项猜想，利用已知通项或递推关系验证周期后求远处的项",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -78,7 +78,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"n_cur":1},
+        "default_params": {
+          "n_cur": 1
+        },
         "scene_id": "h_math.u12.t01.seq_discrete_pts"
       },
       "template_quality": "dedicated_verified"
@@ -88,7 +90,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t01",
-      "name_zh": "分式或二次型数列最大项求解（解离散不等式组 $a_n\\ge a_{n-1}$ 且 $a_n\\ge a_{n+1}$）",
+      "name_zh": "用相邻项比较寻找数列最大项的候选位置，再检查端点和全局单调趋势",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -117,7 +119,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"n_cur":2},
+        "default_params": {
+          "n_cur": 2
+        },
         "scene_id": "h_math.u12.t01.seq_discrete_pts"
       },
       "template_quality": "dedicated_verified"
@@ -127,7 +131,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t02",
-      "name_zh": "$a_n=S_n-S_{n-1}$ 仅对 $n\\ge 2$ 成立前提及能否与 $a_1=S_1$ 合并的充要判据",
+      "name_zh": "$a_1=S_1$，当 $n\\ge2$ 时 $a_n=S_n-S_{n-1}$。若另设 $S_0=0$，差分式可用于首项",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -208,7 +212,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"c":0.0},
+        "default_params": {
+          "c": 0.0
+        },
         "scene_id": "h_math.u12.t02.sn_an_diff"
       },
       "template_quality": "dedicated_verified"
@@ -249,7 +255,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"c":1.0},
+        "default_params": {
+          "c": 1.0
+        },
         "scene_id": "h_math.u12.t02.sn_an_diff"
       },
       "template_quality": "dedicated_verified"
@@ -259,7 +267,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t03",
-      "name_zh": "等差定义 $a_{n+1}-a_n=d$（常数）、通项一次函数特征与等差中项 $2A=a+b$",
+      "name_zh": "等差数列通项 $a_n=a_1+(n-1)d$、公差为零的常数情形与等差中项 $2A=a+b$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -329,7 +337,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a1":1.0},
+        "default_params": {
+          "a1": 1.0
+        },
         "scene_id": "h_math.u12.t03.arith_linear_bars"
       },
       "template_quality": "dedicated_verified"
@@ -368,7 +378,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a1":1.5},
+        "default_params": {
+          "a1": 1.5
+        },
         "scene_id": "h_math.u12.t03.arith_linear_bars"
       },
       "template_quality": "dedicated_verified"
@@ -378,7 +390,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t04",
-      "name_zh": "倒序相加法推导 $S_n$ 与等差 $S_n=An^2+Bn$（无常数项 $C=0$！）充要特征辨析",
+      "name_zh": "由倒序相加推导 $S_n=An^2+Bn$，公差 $d=2A$ 可为零。由前项和反推等差数列",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -449,7 +461,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a1":1.0},
+        "default_params": {
+          "a1": 1.0
+        },
         "scene_id": "h_math.u12.t04.arith_reverse_sum"
       },
       "template_quality": "dedicated_verified"
@@ -459,7 +473,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t04",
-      "name_zh": "等差 $S_n$ 最值双法（通项变号法 $a_n\\ge 0, a_{n+1}\\le 0$ 与二次函数最近整数对称轴）",
+      "name_zh": "由通项变号判断前项和的最值，使用二次函数时检查开口、对称轴附近的正整数与取值边界",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -499,7 +513,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t05",
-      "name_zh": "等比数列各项非零 ($a_n\\neq 0, q\\neq 0$)、等比中项 $G=\\pm\\sqrt{ab}$ 双号与奇数项同号限制",
+      "name_zh": "等比数列各项与公比都非零。给定实数 $a,b$ 时，存在实等比中项须有 $ab>0$，此时 $G=\\pm\\sqrt{ab}$",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -539,7 +553,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t05",
-      "name_zh": "等比数列基本量法与下标积性质（$m+n=p+q\\Rightarrow a_m a_n=a_p a_q$）及取对数转等差",
+      "name_zh": "等比数列的下标和与对应项乘积的关系，取对数化为等差数列前先检查各项为正",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -571,7 +585,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a1":-1.0},
+        "default_params": {
+          "a1": -1.0
+        },
         "scene_id": "h_math.u12.t05.geom_seq_signs"
       },
       "template_quality": "dedicated_verified"
@@ -581,7 +597,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t05",
-      "name_zh": "结合 $a_1, q$ 符号判断等比数列单调性（四类组合，破“$q>1$ 必递增”误区！）",
+      "name_zh": "结合首项符号、公比正负及公比与一的关系判断等比数列单调性",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -610,7 +626,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a1":1.0},
+        "default_params": {
+          "a1": 1.0
+        },
         "scene_id": "h_math.u12.t05.geom_seq_signs"
       },
       "template_quality": "dedicated_verified"
@@ -690,7 +708,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"q":0.5},
+        "default_params": {
+          "q": 0.5
+        },
         "scene_id": "h_math.u12.t06.geom_sum_q1"
       },
       "template_quality": "dedicated_verified"
@@ -731,7 +751,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"q":0.75},
+        "default_params": {
+          "q": 0.75
+        },
         "scene_id": "h_math.u12.t06.geom_sum_q1"
       },
       "template_quality": "dedicated_verified"
@@ -771,7 +793,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"arith_geom","n":2,"q":1.3}
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 2,
+          "q": 1.3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -780,7 +806,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t07",
-      "name_zh": "待定系数法构造辅助等比数列 $a_{n+1}+\\lambda=p(a_n+\\lambda)$（核对首项 $a_1+\\lambda$）",
+      "name_zh": "对 $a_{n+1}=pa_n+q$ 用待定系数法构造辅助数列，区分 $p=0$、$p=1$ 及辅助数列首项为零的情形",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -809,7 +835,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"arith_geom","n":3,"q":1.7}
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 3,
+          "q": 1.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -818,7 +848,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t07",
-      "name_zh": "分式递推取倒数法与 $a_{n+1}=pa_n+q^n$ 两边同除 $q^{n+1}$ 降维构造",
+      "name_zh": "非零项的分式递推可取倒数，$a_{n+1}=pa_n+q^n$ 中仅当 $q\\ne0$ 时可同除以 $q^{n+1}$",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -847,7 +877,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"arith_geom","n":4,"q":2.1}
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 4,
+          "q": 2.1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -886,7 +920,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"arith_geom","n":5,"q":2.5}
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 5,
+          "q": 2.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -925,7 +963,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"arith_geom","n":6,"q":-1.5}
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 6,
+          "q": -1.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -975,7 +1017,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t08",
-      "name_zh": "隔项相消裂项（如 $\\frac{1}{n(n+2)}$）首尾对称剩余两项精准留项核验",
+      "name_zh": "隔项相消时核对首尾保留项的下标，项数过少时单独计算",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1004,7 +1046,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"telescope","n":8,"q":-0.7}
+        "default_params": {
+          "mode": "telescope",
+          "n": 8,
+          "q": -0.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1013,7 +1059,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t09",
-      "name_zh": "差比数列 $c_n=(An+B)q^n$ 识别及错位相减标准 4 步（写 $S_n$ → 乘 $q$ 错位 → 相减留末项负号 → 除 $1-q$）",
+      "name_zh": "差比数列 $c_n=(An+B)q^n$ 求和，$q=1$ 时直接求和，$q\\ne1$ 时可错位相减",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1043,7 +1089,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"arith_geom","n":9,"q":-0.3}
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 9,
+          "q": -0.3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1052,7 +1102,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t09",
-      "name_zh": "错位相减完整符号运算并用 $n=1, n=2$ 代入自检（100% 捕获末项符号与项数错）",
+      "name_zh": "用 $n=1,2$ 检查错位相减结果中的符号和项数，再由一般推导验证公式",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1083,7 +1133,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"arith_geom","n":10,"q":0.1}
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 10,
+          "q": 0.1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1122,7 +1176,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"arith_geom","n":2,"q":0.5}
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 2,
+          "q": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1162,7 +1220,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"induction","n":3,"q":0.9}
+        "default_params": {
+          "mode": "induction",
+          "n": 3,
+          "q": 0.9
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1202,7 +1264,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"induction","n":4,"q":1.3}
+        "default_params": {
+          "mode": "induction",
+          "n": 4,
+          "q": 1.3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1211,7 +1277,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u12",
       "topic_id": "h_math.u12.t10",
-      "name_zh": "数列不等式放缩压轴（裂项放缩 $\\frac{1}{n^2}<\\frac{1}{n(n-1)}$ 与放缩成等比求和证明）",
+      "name_zh": "数列不等式的放缩，$n\\ge2$ 时利用 $\\frac{1}{n^2}<\\frac{1}{n(n-1)}$ 裂项，或放缩为等比数列求和",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1241,7 +1307,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"telescope","n":5,"q":1.7}
+        "default_params": {
+          "mode": "telescope",
+          "n": 5,
+          "q": 1.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1280,7 +1350,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_seq_induction_v1",
-        "default_params": {"mode":"arith_geom","n":6,"q":2.1}
+        "default_params": {
+          "mode": "arith_geom",
+          "n": 6,
+          "q": 2.1
+        }
       },
       "template_quality": "dedicated_verified"
     }

@@ -6,7 +6,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t01",
-      "name_zh": "瞬时变化率、导数极限定义系数比 $\\frac{a-b}{c}f'(x_0)$ 与切线斜率几何意义",
+      "name_zh": "用导数定义求瞬时变化率，变动步长成比例时核对增量系数与非零分母",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -38,7 +38,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"tangent","x0":2.0}
+        "default_params": {
+          "mode": "tangent",
+          "x0": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -76,7 +79,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"tangent","x0":3.0},
+        "default_params": {
+          "mode": "tangent",
+          "x0": 3.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u13.t01.secant_to_tangent"
       },
@@ -116,7 +122,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"tangent","x0":1.7}
+        "default_params": {
+          "mode": "tangent",
+          "x0": 1.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -125,7 +134,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t02",
-      "name_zh": "八类基本初等函数导数公式表精准速记与线性组合求导（含 $a^x\\ln a, \\log_a x$）",
+      "name_zh": "基本初等函数及其线性组合求导，包括指数函数与对数函数的导数及定义域",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -158,7 +167,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":0.5,"x0":0.57}
+        "default_params": {
+          "mode": "param",
+          "a": 0.5,
+          "x0": 0.57
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -167,7 +180,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t02",
-      "name_zh": "导数乘积法则 $(uv)'=u'v+uv'$ 与商法则 $(u/v)'=\\frac{u'v-uv'}{v^2}$ 规范运算",
+      "name_zh": "可导函数的乘积法则 $(uv)'=u'v+uv'$ 与商法则 $(u/v)'=(u'v-uv')/v^2$（$v\\ne0$）",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -198,7 +211,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":1.0,"x0":1.8}
+        "default_params": {
+          "mode": "param",
+          "a": 1.0,
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -236,7 +253,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":3.0,"x0":1.8}
+        "default_params": {
+          "mode": "param",
+          "a": 3.0,
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -275,7 +296,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":1.0,"x0":1.38}
+        "default_params": {
+          "mode": "param",
+          "a": 1.0,
+          "x0": 1.38
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -315,7 +340,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-1.0,"x0":1.8}
+        "default_params": {
+          "mode": "param",
+          "a": -1.0,
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -324,7 +353,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t03",
-      "name_zh": "奇偶函数求导奇偶性互换规律与抽象复合函数对称中心/周期导数关系",
+      "name_zh": "对称定义域内可导奇函数的导函数为偶函数，可导偶函数的导函数为奇函数。由复合求导研究周期与对称性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -354,7 +383,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":1.5,"x0":1.8}
+        "default_params": {
+          "mode": "param",
+          "a": 1.5,
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -363,7 +396,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t04",
-      "name_zh": "曲线切线“在某点处”（唯一切点）与“过某点”（点在曲线上也可能有双切线！）本质辨析",
+      "name_zh": "区分可导函数在给定点处的切线与过给定点的所有切线，后者可能有不同的切点",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -395,7 +428,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"tangent","x0":2.0,"a":-1.0},
+        "default_params": {
+          "mode": "tangent",
+          "x0": 2.0,
+          "a": -1.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u13.t04.tangent_at_vs_through"
       },
@@ -406,7 +443,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t04",
-      "name_zh": "“设切点 $(x_0,f(x_0))$ → 列斜率等式 $f'(x_0)=\\frac{f(x_0)-y_P}{x_0-x_P}$”求解切线与切线条数",
+      "name_zh": "设切点 $(x_0,f(x_0))$，用 $y_P-f(x_0)=f'(x_0)(x_P-x_0)$ 求过 $P$ 的切线，检查相同直线的重复计数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -437,7 +474,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"tangent","x0":1.0}
+        "default_params": {
+          "mode": "tangent",
+          "x0": 1.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -475,7 +515,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"tangent","x0":1.8}
+        "default_params": {
+          "mode": "tangent",
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -514,7 +557,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":1.0,"x0":1.65},
+        "default_params": {
+          "mode": "param",
+          "a": 1.0,
+          "x0": 1.65
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u13.t05.deriv_sign_x3"
       },
@@ -556,7 +603,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-0.93,"x0":1.8}
+        "default_params": {
+          "mode": "param",
+          "a": -0.93,
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -565,7 +616,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t05",
-      "name_zh": "已知区间单调反求参数范围（列 $f'(x)\\ge 0$ 或 $\\le 0$ 恒成立并检验不恒为零）",
+      "name_zh": "在区间内可导且导数非负时函数不减。要严格递增，还需排除导数在任一非退化子区间恒为零的情形",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -594,7 +645,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-0.5,"x0":1.7}
+        "default_params": {
+          "mode": "param",
+          "a": -0.5,
+          "x0": 1.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -633,7 +688,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-0.86,"x0":1.8}
+        "default_params": {
+          "mode": "param",
+          "a": -0.86,
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -642,7 +701,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t06",
-      "name_zh": "驻点 $f'(x_0)=0$ 仅为极值必要非充分条件（必验左右变号！）与局部极值 vs 全局最值区别",
+      "name_zh": "在可导的内点取极值，导数必为零，反之未必。导数在点的两侧异号可判极值，不可导点另行检查",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -673,7 +732,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"cubic","x0":2.0}
+        "default_params": {
+          "mode": "cubic",
+          "x0": 2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -682,7 +744,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t06",
-      "name_zh": "求无参函数极大/极小值与闭区间 $[a,b]$ 最值（极值点与区间端点值逐一比对）",
+      "name_zh": "比较闭区间上连续函数的端点、内部驻点及不可导点的函数值，区分局部极值与全局最值",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -724,7 +786,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"cubic","x0":3.0},
+        "default_params": {
+          "mode": "cubic",
+          "x0": 3.0
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u13.t06.closed_int_extrema"
       },
@@ -735,7 +800,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t06",
-      "name_zh": "已知三次/超越函数在某点取极值反求参数（必回代检验导数左右变号剔除增解！）",
+      "name_zh": "由指定可导内点为极值点反求参数，再验证极值性质及类型",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -766,7 +831,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"cubic","x0":1.77}
+        "default_params": {
+          "mode": "cubic",
+          "x0": 1.77
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -805,7 +873,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-1.0,"x0":1.7}
+        "default_params": {
+          "mode": "param",
+          "a": -1.0,
+          "x0": 1.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -845,7 +917,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":2.0,"x0":1.8}
+        "default_params": {
+          "mode": "param",
+          "a": 2.0,
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -883,7 +959,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-0.79,"x0":1.8}
+        "default_params": {
+          "mode": "param",
+          "a": -0.79,
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -921,7 +1001,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":1.5,"x0":1.1}
+        "default_params": {
+          "mode": "param",
+          "a": 1.5,
+          "x0": 1.1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -930,7 +1014,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t08",
-      "name_zh": "作差/作商构造辅助函数 $g(x)$ 并利用单调极值证明超越不等式（如 $e^{x-1}\\ge 1+\\ln x$）",
+      "name_zh": "作差或在满足符号条件时作商，构造辅助函数证明不等式，如 $x>0$ 时 $e^{x-1}\\ge1+\\ln x$",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 8,
@@ -962,7 +1046,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"cubic","x0":3.0,"a":-1.0}
+        "default_params": {
+          "mode": "cubic",
+          "x0": 3.0,
+          "a": -1.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -971,7 +1059,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t08",
-      "name_zh": "二次求导判一阶导正负与双函数“凹凸隔离”（$f(x)_{\\max} \\le g(x)_{\\min}$）证复杂不等式",
+      "name_zh": "借助二阶导数研究一阶导数的符号，比较两个函数的上下界证明不等式",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -1000,7 +1088,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":2.0,"x0":1.1}
+        "default_params": {
+          "mode": "param",
+          "a": 2.0,
+          "x0": 1.1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1009,7 +1101,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t09",
-      "name_zh": "四类双量词不等式（$\\forall\\forall, \\forall\\exists, \\exists\\forall, \\exists\\exists$）与两函数最值大小等价翻译",
+      "name_zh": "区分双量词的次序和变量间的依赖，改写为最值条件前检查最值是否取得",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1039,7 +1131,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-0.93,"x0":1.7}
+        "default_params": {
+          "mode": "param",
+          "a": -0.93,
+          "x0": 1.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1048,7 +1144,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t09",
-      "name_zh": "参变分离法解单量词恒成立（先判分母正负避免变号失误，遇 $0/0$ 临界用界值验证）",
+      "name_zh": "分离参数前判断系数正负，系数为零时回到原不等式单独检验",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -1080,7 +1176,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-0.72,"x0":1.8}
+        "default_params": {
+          "mode": "param",
+          "a": -0.72,
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1089,7 +1189,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t09",
-      "name_zh": "端点效应“必要性探路（$f(x_0)=0\\Rightarrow f'(x_0)\\ge 0$）+ 充分性补证”解决半参恒成立",
+      "name_zh": "若 $f(x_0)=0$ 且在左端点右侧邻域内 $f(x)\\ge0$，则存在的右导数非负。用必要条件筛选后再验证充分性",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 10,
@@ -1121,7 +1221,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-1.0,"x0":1.1}
+        "default_params": {
+          "mode": "param",
+          "a": -1.0,
+          "x0": 1.1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1160,7 +1264,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"cubic","x0":1.7}
+        "default_params": {
+          "mode": "cubic",
+          "x0": 1.7
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1169,7 +1276,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t10",
-      "name_zh": "参变分离结合函数草图（含渐近线趋势 $x e^{-x}\\to 0^+$）判定方程实根个数与求参范围",
+      "name_zh": "分离参数并用函数图像判断实根个数，区分 $x\\to+\\infty$ 时 $xe^{-x}\\to0$ 与有限点取零",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1201,7 +1308,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-0.65,"x0":1.8}
+        "default_params": {
+          "mode": "param",
+          "a": -0.65,
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1210,7 +1321,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t10",
-      "name_zh": "三次函数与含参超越函数不可分离时按极值乘积符号分类讨论零点个数",
+      "name_zh": "分段讨论单调性、极值和端点趋势，逐区间统计零点并防止重复统计相切点",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 11,
@@ -1242,7 +1353,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"cubic","x0":1.8}
+        "default_params": {
+          "mode": "cubic",
+          "x0": 1.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1281,7 +1395,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"cubic","x0":3.0,"a":-0.93}
+        "default_params": {
+          "mode": "cubic",
+          "x0": 3.0,
+          "a": -0.93
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1319,7 +1437,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"cubic","x0":1.77,"a":-1.0}
+        "default_params": {
+          "mode": "cubic",
+          "x0": 1.77,
+          "a": -1.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1328,7 +1450,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t11",
-      "name_zh": "黄金切线放缩（$e^x\\ge x+1, \\ln x\\le x-1$）与导数指对同构（$xe^x$ 与 $x+\\ln x$）压轴降维",
+      "name_zh": "用 $e^x\\ge x+1$ 和 $x>0$ 时的 $\\ln x\\le x-1$ 作切线估计，比较 $xe^x$ 与 $x+\\ln x$ 的关系",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1358,7 +1480,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"tangent","x0":1.1},
+        "default_params": {
+          "mode": "tangent",
+          "x0": 1.1
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u13.t11.tangent_ineq_exp_ln"
       },
@@ -1369,7 +1494,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t11",
-      "name_zh": "双变量不等式比值代换（令 $t=x_2/x_1>1$）消元化单变量导数证明",
+      "name_zh": "两个变量满足 $0<x_1<x_2$ 时尝试令 $t=x_2/x_1>1$，化为单变量不等式",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -1399,7 +1524,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-0.93,"x0":1.1}
+        "default_params": {
+          "mode": "param",
+          "a": -0.93,
+          "x0": 1.1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1408,7 +1537,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u13",
       "topic_id": "h_math.u13.t12",
-      "name_zh": "二阶导数 $f''(x)$ 正负与曲线凹凸性、拐点（必左右变号）及切线位于曲线上/下方的几何直观",
+      "name_zh": "拓展二阶导数和曲线凹凸性，结合两侧凹凸性的变化判断拐点，二阶导数为零并不充分",
       "kp_type": "concept",
       "tier": "C",
       "est_minutes": 6,
@@ -1440,7 +1569,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"tangent","x0":1.3}
+        "default_params": {
+          "mode": "tangent",
+          "x0": 1.3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1479,7 +1611,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"cubic","x0":1.3},
+        "default_params": {
+          "mode": "cubic",
+          "x0": 1.3
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u13.t12.inflection_shift"
       },
@@ -1521,7 +1656,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"cubic","x0":3.0,"a":-0.86}
+        "default_params": {
+          "mode": "cubic",
+          "x0": 3.0,
+          "a": -0.86
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1560,7 +1699,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_deriv_param_v1",
-        "default_params": {"mode":"param","a":-0.86,"x0":1.1}
+        "default_params": {
+          "mode": "param",
+          "a": -0.86,
+          "x0": 1.1
+        }
       },
       "template_quality": "dedicated_verified"
     }

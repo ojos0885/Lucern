@@ -33,7 +33,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":18},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": 18
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.polyhedra_cavalier"
       },
@@ -44,7 +49,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u07",
       "topic_id": "h_math.u07.t01",
-      "name_zh": "斜二测画法“横不变、纵减半、$45^\\circ/135^\\circ$”规则与直观图/原图面积比 $\\frac{\\sqrt{2}}{4}$",
+      "name_zh": "水平平面图形的斜二测画法，沿两坐标轴的长度分别保持和减半，直观图与原图的面积比为 $\\sqrt2/4$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -73,7 +78,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":-25},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": -25
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.polyhedra_cavalier"
       },
@@ -113,7 +123,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":40},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 40
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.polyhedra_cavalier"
       },
@@ -153,7 +168,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":30,"yaw":50,"pitch":63},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 30,
+          "yaw": 50,
+          "pitch": 63
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.cylinder_cone_frustum"
       },
@@ -164,7 +184,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u07",
       "topic_id": "h_math.u07.t02",
-      "name_zh": "圆柱/圆锥/圆台侧面展开扇形（扇环）与棱台体积 $V=\\frac{1}{3}h(S_1+S_2+\\sqrt{S_1S_2})$ 计算",
+      "name_zh": "圆柱、圆锥、圆台侧面沿母线展开分别为矩形、扇形、扇环，计算棱台体积 $V=h(S_1+S_2+\\sqrt{S_1S_2})/3$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -196,7 +216,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":-49},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": -49
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.cylinder_cone_frustum"
       },
@@ -236,7 +261,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":7},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 7
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.tetra_equal_volume"
       },
@@ -247,7 +277,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u07",
       "topic_id": "h_math.u07.t03",
-      "name_zh": "长方体体对角线、墙角模型与直棱柱/圆柱外接球半径 $R^2=r^2+(h/2)^2$",
+      "name_zh": "长方体的体对角线与外接球。底面外接圆半径为 $r$、高为 $h$ 的直棱柱或圆柱满足 $R^2=r^2+(h/2)^2$",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -277,7 +307,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":72},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 72
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.hm_circum_sphere_center_err"
       },
@@ -319,7 +354,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-60},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -60
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.hm_circum_sphere_center_err"
       },
@@ -360,7 +400,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":70,"yaw":50,"pitch":72},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 70,
+          "yaw": 50,
+          "pitch": 72
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.hm_circum_sphere_center_err"
       },
@@ -371,7 +416,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u07",
       "topic_id": "h_math.u07.t04",
-      "name_zh": "四大基本事实（公理）确定平面的 4 种充要条件与符号语言规范",
+      "name_zh": "用基本事实及其推论确定平面，区分不共线三点、直线与线外一点、两条相交直线及两条平行直线",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -402,7 +447,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":30},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": 30
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.cube_3pt_section"
       },
@@ -413,7 +463,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u07",
       "topic_id": "h_math.u07.t04",
-      "name_zh": "空间两直线平行/相交/异面三分法与异面直线反证判定定理（破“不相交即异面”）",
+      "name_zh": "空间中两条不同直线的平行、相交与异面，利用不共面条件排除平行",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -444,7 +494,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":10},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": 10
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.skew_lines_cube"
       },
@@ -484,7 +539,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":33},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 33
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.cube_3pt_section"
       },
@@ -524,7 +584,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":-2},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": -2
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.line_plane_parallel"
       },
@@ -597,7 +662,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":75},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": 75
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.line_plane_parallel"
       },
@@ -637,7 +707,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":1},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 1
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.line_plane_parallel"
       },
@@ -648,7 +723,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u07",
       "topic_id": "h_math.u07.t06",
-      "name_zh": "面面平行判定必证“两条相交直线”分别平行（破“无数条平行线”陷阱）",
+      "name_zh": "面面平行的一种判定方法，在一个平面内找两条相交直线分别平行于另一平面",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -677,7 +752,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":74},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": 74
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.plane_plane_parallel"
       },
@@ -688,7 +768,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u07",
       "topic_id": "h_math.u07.t06",
-      "name_zh": "线线平行 $\\leftrightarrow$ 线面平行 $\\leftrightarrow$ 面面平行转化链与面面平行性质求交线",
+      "name_zh": "辨别线线、线面、面面平行相互转化的条件，用第三个平面截两个平行平面求交线关系",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -720,7 +800,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":-1},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": -1
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.plane_plane_parallel"
       },
@@ -761,7 +846,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":76},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 76
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.plane_plane_parallel"
       },
@@ -802,7 +892,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":35,"pitch":59},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": 59
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.skew_lines_cube"
       },
@@ -865,7 +960,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":57},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": 57
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.line_plane_perp"
       },
@@ -905,7 +1005,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":77},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 77
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.line_plane_perp"
       },
@@ -916,7 +1021,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u07",
       "topic_id": "h_math.u07.t08",
-      "name_zh": "线面角（找射影）与二面角平面角（必过棱同点作两垂直棱射线）严格界定",
+      "name_zh": "线面角范围为 $[0,\\pi/2]$，斜线与射影的夹角给出线面角。二面角的平面角在棱上同一点向两半平面内作垂直于棱的射线确定",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -945,7 +1050,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":45,"yaw":35,"pitch":-67},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 45,
+          "yaw": 35,
+          "pitch": -67
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.dihedral_angle_fold"
       },
@@ -987,7 +1097,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":45,"yaw":50,"pitch":-63},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 45,
+          "yaw": 50,
+          "pitch": -63
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.dihedral_angle_fold"
       },
@@ -1027,7 +1142,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":65,"yaw":50,"pitch":-58},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -58
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.dihedral_angle_fold"
       },
@@ -1038,7 +1158,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u07",
       "topic_id": "h_math.u07.t09",
-      "name_zh": "平面图形翻折成空间体前后“变与不变”量识别（折痕垂直关系与边长角度不变量保持）",
+      "name_zh": "翻折时同一块刚性面内的边长和角度不变，跨折痕的两点间距离可能改变",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -1067,7 +1187,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":55,"yaw":35,"pitch":-28},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 55,
+          "yaw": 35,
+          "pitch": -28
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.fold_invariant"
       },
@@ -1108,7 +1233,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-22},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -22
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.cube_3pt_section"
       },
@@ -1150,7 +1280,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":true,"line_ang":70,"yaw":50,"pitch":-77},
+        "default_params": {
+          "flip_n": true,
+          "line_ang": 70,
+          "yaw": 50,
+          "pitch": -77
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.cone_sphere_opt"
       },
@@ -1161,7 +1296,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u07",
       "topic_id": "h_math.u07.t09",
-      "name_zh": "多面体表面两点最短路径（侧面展开平面转化线段勾股求最值）",
+      "name_zh": "比较多面体表面的可行展开路径，检查连接两点的线段是否依次穿过指定的棱",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1191,7 +1326,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":32},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 32
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.unfold_geodesic"
       },
@@ -1232,7 +1372,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":-14},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": -14
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.tetra_equal_volume"
       },
@@ -1273,7 +1418,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":65,"yaw":50,"pitch":6},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 65,
+          "yaw": 50,
+          "pitch": 6
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.line_plane_perp"
       },
@@ -1314,7 +1464,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":70,"yaw":50,"pitch":68},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 70,
+          "yaw": 50,
+          "pitch": 68
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.prism_existence_pt"
       },
@@ -1355,7 +1510,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_space_vec_3d_v1",
-        "default_params": {"flip_n":false,"line_ang":70,"yaw":50,"pitch":-55},
+        "default_params": {
+          "flip_n": false,
+          "line_ang": 70,
+          "yaw": 50,
+          "pitch": -55
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_math.u07.cone_sphere_opt"
       },

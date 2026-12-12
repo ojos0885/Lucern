@@ -74,7 +74,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.5},
+        "default_params": {
+          "a": -2.5
+        },
         "scene_id": "h_math.u01.t01.set_roster"
       },
       "template_quality": "dedicated_verified"
@@ -126,7 +128,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.0},
+        "default_params": {
+          "a": -2.0
+        },
         "scene_id": "h_math.u01.t01.set_roster"
       },
       "template_quality": "dedicated_verified"
@@ -136,7 +140,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t02",
-      "name_zh": "属于 ($\\in$) 与包含 ($\\subseteq$) 区分及空集是任何集合子集",
+      "name_zh": "区分元素与集合的从属关系、集合间的包含关系，理解空集是任意集合的子集",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -175,7 +179,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t02",
-      "name_zh": "有限集子集、真子集个数 $2^n$ 与非空真子集计算",
+      "name_zh": "含 $n$ 个元素的有限集有 $2^n$ 个子集、$2^n-1$ 个真子集，讨论非空真子集时另查 $n=0$",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -204,7 +208,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"b_l":-3.0},
+        "default_params": {
+          "b_l": -3.0
+        },
         "scene_id": "h_math.u01.t02.subset_bounds"
       },
       "template_quality": "dedicated_verified"
@@ -214,7 +220,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t02",
-      "name_zh": "含参子集关系 $B\\subseteq A$ 必分 $B=\\varnothing$ 与端点开闭验证",
+      "name_zh": "含参子集 $B\\subseteq A$ 中空集的可能性与非空时的端点开闭",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -246,7 +252,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"b_l":-2.5},
+        "default_params": {
+          "b_l": -2.5
+        },
         "scene_id": "h_math.u01.t02.subset_bounds"
       },
       "template_quality": "dedicated_verified"
@@ -326,7 +334,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"d":0.5},
+        "default_params": {
+          "d": 0.5
+        },
         "scene_id": "h_math.u01.t03.interval_venn_ops"
       },
       "template_quality": "dedicated_verified"
@@ -366,7 +376,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"d":0.75},
+        "default_params": {
+          "d": 0.75
+        },
         "scene_id": "h_math.u01.t03.interval_venn_ops"
       },
       "template_quality": "dedicated_verified"
@@ -446,7 +458,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"rp":0.8},
+        "default_params": {
+          "rp": 0.8
+        },
         "scene_id": "h_math.u01.t04.suff_nec_concentric"
       },
       "template_quality": "dedicated_verified"
@@ -488,7 +502,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"rp":1.0},
+        "default_params": {
+          "rp": 1.0
+        },
         "scene_id": "h_math.u01.t04.suff_nec_concentric"
       },
       "template_quality": "dedicated_verified"
@@ -568,7 +584,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"m":-1.0},
+        "default_params": {
+          "m": -1.0
+        },
         "scene_id": "h_math.u01.t05.quantifier_negation"
       },
       "template_quality": "dedicated_verified"
@@ -609,7 +627,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"m":-0.5},
+        "default_params": {
+          "m": -0.5
+        },
         "scene_id": "h_math.u01.t05.quantifier_negation"
       },
       "template_quality": "dedicated_verified"
@@ -619,7 +639,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t06",
-      "name_zh": "不等式同向可加、同向同正可乘及倒数变号前提辨析",
+      "name_zh": "同向不等式相加、正数不等式相乘与同号非零两数取倒数时的不等号方向",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -698,7 +718,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.0},
+        "default_params": {
+          "a": -2.0
+        },
         "scene_id": "h_math.u01.t06.diff_compare_ineq"
       },
       "template_quality": "dedicated_verified"
@@ -737,7 +759,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-1.5},
+        "default_params": {
+          "a": -1.5
+        },
         "scene_id": "h_math.u01.t06.diff_compare_ineq"
       },
       "template_quality": "dedicated_verified"
@@ -747,7 +771,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t07",
-      "name_zh": "算术-几何平均不等式几何证明与“一正二定三相等”边界",
+      "name_zh": "两个非负数的算术平均数不小于几何平均数，等号成立当且仅当两数相等",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -788,7 +812,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t07",
-      "name_zh": "基本不等式直接求积定和最小、和定积最大与取等验证",
+      "name_zh": "正数定积时求和的最小值、定和时求积的最大值并检验等号能否达到",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -819,7 +843,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":1.0},
+        "default_params": {
+          "a": 1.0
+        },
         "scene_id": "h_math.u01.t07.am_gm_semicircle"
       },
       "template_quality": "dedicated_verified"
@@ -868,7 +894,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t08",
-      "name_zh": "添项拆项配凑定积（如 $x+\\frac{a}{x-k}$）与换元配凑法",
+      "name_zh": "将 $x+\\frac{a}{x-k}$ 化为定积模型，检查 $a>0$ 及 $x-k$ 的符号",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -938,7 +964,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":1.5},
+        "default_params": {
+          "x0": 1.5
+        },
         "scene_id": "h_math.u01.t08.const_one_fence"
       },
       "template_quality": "dedicated_verified"
@@ -977,7 +1005,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":1.75},
+        "default_params": {
+          "x0": 1.75
+        },
         "scene_id": "h_math.u01.t08.const_one_fence"
       },
       "template_quality": "dedicated_verified"
@@ -1016,7 +1046,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":2.0},
+        "default_params": {
+          "x0": 2.0
+        },
         "scene_id": "h_math.u01.t08.const_one_fence"
       },
       "template_quality": "dedicated_verified"
@@ -1076,7 +1108,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t09",
-      "name_zh": "一元二次不等式标准解法与一元二次恒成立 $\\Delta$ 判别",
+      "name_zh": "二次不等式的解法，结合开口方向与判别式讨论对所有实数恒成立的条件",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1118,7 +1150,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-2.5},
+        "default_params": {
+          "x0": -2.5
+        },
         "scene_id": "h_math.u01.t09.three_quadratics"
       },
       "template_quality": "dedicated_verified"
@@ -1128,7 +1162,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t09",
-      "name_zh": "分式不等式移项通分转化整式（禁直接乘分母）与穿针引线",
+      "name_zh": "分式不等式的零点、分母禁值与符号分区，乘未知符号的分母须分类",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1178,7 +1212,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"x0":-2.25},
+        "default_params": {
+          "x0": -2.25
+        },
         "scene_id": "h_math.u01.t09.three_quadratics"
       },
       "template_quality": "dedicated_verified"
@@ -1188,7 +1224,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t10",
-      "name_zh": "绝对值不等式 $\\lvert ax+b\\rvert>c / <c$ 及零点分段讨论去绝对值",
+      "name_zh": "绝对值不等式 $\\lvert ax+b\\rvert>c$ 或 $\\lvert ax+b\\rvert<c$，检查 $c$ 的符号并分段",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -1238,7 +1274,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u01",
       "topic_id": "h_math.u01.t10",
-      "name_zh": "含参一元二次不等式按首项系数 $a=0/a>0/a<0$ 与两根大小分类",
+      "name_zh": "含参不等式分别讨论二次项系数为零、正、负及实根个数与大小",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 6,
@@ -1290,7 +1326,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-2.0},
+        "default_params": {
+          "a": -2.0
+        },
         "scene_id": "h_math.u01.t10.param_quad_ineq"
       },
       "template_quality": "dedicated_verified"
@@ -1332,7 +1370,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-1.5},
+        "default_params": {
+          "a": -1.5
+        },
         "scene_id": "h_math.u01.t10.param_quad_ineq"
       },
       "template_quality": "dedicated_verified"
@@ -1371,7 +1411,9 @@
       "visualizer_binding": {
         "engine": "lucern_geom_v1",
         "template_id": null,
-        "default_params": {"a":-1.0},
+        "default_params": {
+          "a": -1.0
+        },
         "scene_id": "h_math.u01.t10.param_quad_ineq"
       },
       "template_quality": "dedicated_verified"

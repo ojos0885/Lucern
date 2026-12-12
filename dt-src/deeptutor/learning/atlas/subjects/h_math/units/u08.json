@@ -33,7 +33,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"mu":1.6}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "mu": 1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -42,7 +46,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u08",
       "topic_id": "h_math.u08.t01",
-      "name_zh": "按比例分配分层随机抽样各层样本量计算与个体入样概率均等性",
+      "name_zh": "各层内简单随机抽样，按相同比例精确分配名额时各个体入样概率相等，取整后重新核算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -71,7 +75,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-0.4}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -109,7 +118,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"k_sigma":2}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 85,
+          "sigma": 1.4,
+          "k_sigma": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -147,7 +161,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"sigma":0.65}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "sigma": 0.65
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -156,7 +174,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u08",
       "topic_id": "h_math.u08.t02",
-      "name_zh": "由直方图总面积 $=1$ 反求未知高度 $a$、指定区间频率/频数与组中值均值",
+      "name_zh": "由直方图总面积为一反求未知高度，计算完整组频率和频数，用组中值估计平均数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -185,7 +203,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":1.2}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": 1.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -223,7 +246,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":60,"mu":0.2,"k_sigma":3}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 60,
+          "mu": 0.2,
+          "k_sigma": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -232,7 +260,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u08",
       "topic_id": "h_math.u08.t03",
-      "name_zh": "$p\\%$ 分位数定义（至少 $p\\%$ 小于等于且至少 $(100-p)\\%$ 大于等于）与四分位数",
+      "name_zh": "第 $p$ 百分位数两侧的数据占比条件（$0<p<100$），理解并列值可能使占比超过阈值",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -261,7 +289,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":75,"mu":-0.8}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 75,
+          "mu": -0.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -270,7 +302,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u08",
       "topic_id": "h_math.u08.t03",
-      "name_zh": "原始数据排序后计算 $i=n\\cdot p\\%$（整数取 $x_i,x_{i+1}$ 均值、小数向上取整）",
+      "name_zh": "数据升序排列后计算 $i=np/100$，$i$ 为整数时取第 $i$ 项与第 $i+1$ 项的均值，否则取第 $\\lceil i\\rceil$ 项",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -299,7 +331,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":2}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 2
+        }
       },
       "template_quality": "generic"
     },
@@ -338,7 +375,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":75,"sigma":0.8,"mu":1.6}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 75,
+          "sigma": 0.8,
+          "mu": 1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -347,7 +389,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u08",
       "topic_id": "h_math.u08.t04",
-      "name_zh": "均值、中位数、众数对极端异常值的敏感度对比与偏态分布相对位置",
+      "name_zh": "均值、中位数、众数对极端值的敏感程度，避免仅凭三个统计量的次序断定分布形状",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -407,7 +449,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":30,"k_sigma":2}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 30,
+          "k_sigma": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -446,7 +492,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -485,7 +536,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"sigma":0.8,"k_sigma":2}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "sigma": 0.8,
+          "k_sigma": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -494,7 +550,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u08",
       "topic_id": "h_math.u08.t05",
-      "name_zh": "极差、方差与标准差离散程度刻画及线性变换 $s_{ax+b}^2=a^2 s_x^2$ 规律",
+      "name_zh": "用极差、方差与标准差描述离散程度，线性变换 $ax+b$ 使方差变为原来的 $a^2$ 倍、标准差变为原来的 $\\lvert a\\rvert$ 倍",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -523,7 +579,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"k_sigma":2}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "k_sigma": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -532,7 +592,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u08",
       "topic_id": "h_math.u08.t05",
-      "name_zh": "分层抽样总体方差公式 $s^2=\\sum w_i[s_i^2+(\\bar{x}_i-\\bar{x})^2]$ 精确合成计算",
+      "name_zh": "以各组数据个数占比为权重，方差为各组方差的加权平均加上各组平均数相对总平均数的加权离差平方和",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 9,
@@ -561,7 +621,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":0.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": 0.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -570,7 +635,7 @@
       "subject_id": "h_math",
       "unit_id": "h_math.u08",
       "topic_id": "h_math.u08.t05",
-      "name_zh": "统计建模案例：居民阶梯水价阈值（80%分位数）制定与两班成绩稳定性决策",
+      "name_zh": "用第八十百分位数讨论阶梯水价的分档，结合平均水平和方差比较两班成绩",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -600,7 +665,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":80,"sigma":1.4,"mu":0.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 80,
+          "sigma": 1.4,
+          "mu": 0.0
+        }
       },
       "template_quality": "generic"
     },
@@ -638,7 +708,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"k_sigma":2,"mu":-2.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "k_sigma": 2,
+          "mu": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -676,7 +751,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"mu":0.4}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "mu": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -714,7 +793,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.6}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -752,7 +836,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"k_sigma":2,"mu":-1.93}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "k_sigma": 2,
+          "mu": -1.93
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -803,7 +892,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-0.8}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -0.8
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -842,7 +936,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-2.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -881,7 +980,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"mu":-2.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "mu": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -922,7 +1025,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":0.4}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": 0.4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -960,7 +1068,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"mu":-1.93}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "mu": -1.93
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1000,7 +1113,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":50,"mu":-1.93}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 50,
+          "mu": -1.93
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1041,7 +1158,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3,"mu":-2.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 3,
+          "mu": -2.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1079,7 +1202,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":1}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1118,7 +1246,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":60,"mu":-0.2,"sigma":1.1}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 60,
+          "mu": -0.2,
+          "sigma": 1.1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1156,7 +1289,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":60,"mu":0.2,"k_sigma":2}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 60,
+          "mu": 0.2,
+          "k_sigma": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1195,7 +1333,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":65,"sigma":0.8,"k_sigma":3,"mu":-1.93}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 65,
+          "sigma": 0.8,
+          "k_sigma": 3,
+          "mu": -1.93
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1234,7 +1378,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "hmath_normal_hist_v1",
-        "default_params": {"mode":"hist","p_pct":85,"sigma":1.4,"mu":0.0}
+        "default_params": {
+          "mode": "hist",
+          "p_pct": 85,
+          "sigma": 1.4,
+          "mu": 0.0
+        }
       },
       "template_quality": "dedicated_verified"
     }
