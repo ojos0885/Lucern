@@ -1,7 +1,9 @@
 import { packager } from '@electron/packager';
-import { access, copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, copyFile, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { verifyReleaseManifest } from '../../scripts/lib/runtime-compatibility.mjs';
+import { sha256 } from '../../src/bundles.mjs';
 import { systemTar } from '../../src/platform.mjs';
 import { appRoot } from '../../scripts/lib/target.mjs';
 import { PACKAGER, stageApp } from '../../scripts/lib/stage.mjs';
@@ -26,6 +28,10 @@ const fileVersion = version => {
 // Lucern-Windows-v<version>-Setup.exe and Lucern-Windows-v<version>-Portable.zip
 export default async function packageWindows(target) {
   const { stage, version, pkg, out } = await stageApp(target);
+  const publicKey = await readFile(path.join(appRoot, 'assets/runtime-public.pem'));
+  const seedManifestPath = path.join(target.seed, 'runtime.json');
+  const seedBytes = await readFile(seedManifestPath);
+  const seedManifest = verifyReleaseManifest(JSON.parse(seedBytes), publicKey, target, version);
   const [built] = await packager({
     ...PACKAGER, dir: stage, out,
     appVersion: version, buildVersion: fileVersion(version), electronVersion: pkg.devDependencies.electron,
@@ -43,7 +49,7 @@ export default async function packageWindows(target) {
   const resourcesDir = path.join(built, 'resources');
   await cp(target.runtime, path.join(resourcesDir, 'runtime'), { recursive: true, verbatimSymlinks: true });
   await mkdir(path.join(resourcesDir, 'seed'), { recursive: true });
-  await copyFile(path.join(target.seed, 'runtime.json'), path.join(resourcesDir, 'seed', 'runtime.json'));
+  await writeFile(path.join(resourcesDir, 'seed', 'runtime.json'), seedBytes);
 
   // 1. Prune Electron locales/ (keep zh-CN.pak and en-US.pak only)
   await pruneElectronLocales(built);
@@ -72,20 +78,37 @@ export default async function packageWindows(target) {
   // 7-8. Build Setup.exe via makensis -> sign Setup.exe
   const installer = path.join(out, `${stem}-Setup.exe`);
   await rm(installer, { force: true });
-  execFileSync(await findMakensis(), [
-    `/DSOURCE=${built}`, `/DOUTFILE=${installer}`, `/DICON=${path.join(appRoot, 'assets/icon.ico')}`,
-    `/DVERSION=${version}`, `/DFILEVERSION=${fileVersion(version)}`,
-    path.join(target.folder, 'installer.nsi'),
-  ], { stdio: 'inherit' });
+  // Compile the exact top-level payload into the installer. Never enumerate
+  // or recursively replace the user's chosen installation directory.
+  const entries = await readdir(built, { withFileTypes: true });
+  const payload = path.join(stage, 'windows-payload.nsh');
+  const actions = entries.map(entry => {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(entry.name) ||
+        !(entry.isFile() || (entry.isDirectory() && ['resources', 'locales'].includes(entry.name)))) {
+      throw new Error(`Unexpected installer entry: ${entry.name}`);
+    }
+    return `  !insertmacro \${Action} "${entry.name}"`;
+  });
+  await writeFile(payload, ['!macro Payload Action', ...actions, '!macroend', ''].join('\n'));
+  try {
+    execFileSync(await findMakensis(), [
+      '/INPUTCHARSET', 'UTF8',
+      `/DPAYLOAD=${payload}`, `/DSOURCE=${built}`, `/DOUTFILE=${installer}`, `/DICON=${path.join(appRoot, 'assets/icon.ico')}`,
+      `/DVERSION=${version}`, `/DFILEVERSION=${fileVersion(version)}`,
+      path.join(target.folder, 'installer.nsi'),
+    ], { stdio: 'inherit' });
+  } finally {
+    await rm(payload, { force: true });
+  }
   await signWindowsArtifact(installer);
 
   // 9. Export signed Plan 2 parallel-runtime bundle + manifest for seamless in-app hot-switch updates
-  const seedManifestPath = path.join(target.seed, 'runtime.json');
-  const seedManifest = JSON.parse(await readFile(seedManifestPath, 'utf8'));
   const runtimeArchive = path.join(out, seedManifest.archive);
   const runtimeManifest = path.join(out, `Lucern-Runtime-v${version}-${target.id}.manifest.json`);
   await copyFile(path.join(target.seed, seedManifest.archive), runtimeArchive);
-  await copyFile(seedManifestPath, runtimeManifest);
+  await writeFile(runtimeManifest, seedBytes);
+  verifyReleaseManifest(JSON.parse(await readFile(runtimeManifest)), publicKey, target, version);
+  if (await sha256(runtimeArchive) !== seedManifest.sha256) throw new Error('Published archive changed');
 
   // 10. Emit SHA256SUMS.txt last (after signing Portable.zip and Setup.exe)
   const sha256Sums = await generateSha256Sums(

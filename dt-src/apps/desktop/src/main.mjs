@@ -1,3 +1,4 @@
+import { bootOutcome, spawnInstaller, updateOutcome, verifyHandoff } from './update-handoff.mjs';
 import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-brand-splash.mjs';
 import { handoffDesktopPage, prepareDesktopPage, recoverFrontendPage, safeLoadDesktopURL } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
@@ -17,6 +18,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   STAGING_RUNTIME_FILE,
+  withRuntimeLease,
   bundleConfig,
   installBundle,
   resolveBootSelection,
@@ -101,6 +103,7 @@ const runtimeHome = path.join(userRoot, 'workspace');
 const markStartup = startupMetrics(runtimeHome, 'bundled');
 const logPath = path.join(userRoot, 'logs/runtime.log');
 const activeFile = path.join(userRoot, 'active.json');
+let restartReserved = false;
 const stagingFile = path.join(userRoot, STAGING_RUNTIME_FILE);
 const transactionFile = path.join(userRoot, 'upgrade.json');
 // DeepTutor's own Settings page writes the interface language and theme here.
@@ -658,7 +661,11 @@ async function recoverInterruptedUpgrade() {
     }
   }
   await writeJSON(activeFile, transaction.previous);
-  await writeJSON(transactionFile, { ...transaction, phase: 'recovered' });
+  await writeJSON(transactionFile, {
+    ...transaction, phase: 'recovered', expectedRuntimeId: transaction.candidate.runtimeId,
+    actualRuntimeId: '', fallbackReason: transaction.failed ? 'runtime_rollback' : 'interrupted_upgrade',
+    quarantinedRuntimeId: transaction.candidate.runtimeId,
+  });
   await rm(stagingFile, { force: true }).catch(() => {});
 }
 
@@ -826,8 +833,8 @@ function resolveTrustedUpdateDownloadPath(rawPath) {
   return resolved;
 }
 
-async function boot() {
-  if (busy || quitting) return;
+async function boot(confirmedManifest) {
+  if (busy || quitting || (restartReserved && !confirmedManifest)) return;
   busy = true;
   let transaction;
   let promotedFromStaging = false;
@@ -837,7 +844,7 @@ async function boot() {
     await stopWorker();
     await recoverInterruptedUpgrade();
     const saved = await readJSON(activeFile);
-    const staged = await readJSON(stagingFile).catch(() => null);
+    const staged = confirmedManifest ?? await readJSON(stagingFile).catch(() => null);
     const previousTransaction = await readJSON(transactionFile);
     const preExpandedRuntime = app.isPackaged && existsSync(path.join(process.resourcesPath, 'runtime', 'BUILD_INFO.json'));
     let builtIn = null;
@@ -861,6 +868,7 @@ async function boot() {
       saved,
       staged,
       transaction: previousTransaction,
+      shellVersion: app.getVersion(),
       publicKey,
     });
     let needsBackup = false;
@@ -951,7 +959,14 @@ async function boot() {
     publish();
     watchInterface();
     await refreshInterface();
+    const expected = selection.source === 'staged' ? selection.manifest.runtimeId : confirmedManifest?.runtimeId;
+    const outcome = bootOutcome(previousTransaction, expected, active.manifest.runtimeId);
+    if (transaction) Object.assign(transaction, outcome);
     await commitRuntime(ready, active, transaction, saveActive);
+    if (!transaction && outcome.fallbackReason &&
+        (expected || previousTransaction?.actualRuntimeId !== outcome.actualRuntimeId)) {
+      await writeJSON(transactionFile, { ...previousTransaction, phase: 'recovered', ...outcome });
+    }
     if (selection.clearStaging || promotedFromStaging) {
       await rm(stagingFile, { force: true }).catch(() => {});
     }
@@ -996,14 +1011,14 @@ async function boot() {
 }
 
 async function installUpdate() {
-  if (busy || quitting || !active) return;
+  if (busy || quitting || restartReserved || !active) return;
   const choice = await dialog.showOpenDialog(window, { title: t('updateTitle'), properties: ['openFile'], filters: [{ name: t('updateFilter'), extensions: ['json'] }] });
   if (choice.canceled) return;
   const confirmation = await dialog.showMessageBox(window, {
     type: 'question', buttons: [t('cancel'), t('updateConfirm')], defaultId: 0, cancelId: 0,
     message: t('updateMessage'), detail: t('updateDetail'),
   });
-  if (confirmation.response !== 1) return;
+  if (confirmation.response !== 1 || busy || quitting || restartReserved) return;
   busy = true;
   let transaction;
   try {
@@ -1469,7 +1484,7 @@ if (singleInstanceAction === 'exit-immediately') {
       return null;
     }
   });
-  ipcMain.handle('desktop:update-capabilities', event => {
+  ipcMain.handle('desktop:update-capabilities', async event => {
     pathPicker.assertTrustedContent(event);
     return {
       mode: 'bundled',
@@ -1479,17 +1494,21 @@ if (singleInstanceAction === 'exit-immediately') {
       coreVersion: coreVersion(),
       runtimeHotSwitch: true,
       silentInstaller: WINDOWS,
+      canDiscardUpdate: true,
+      lastUpdate: updateOutcome(await readJSON(transactionFile)),
     };
   });
   ipcMain.handle('desktop:stage-runtime-update', async (event, input) => {
     pathPicker.assertTrustedContent(event);
-    if (quitting) return { ok: false, code: 'report_failed' };
+    if (quitting || busy || restartReserved) return { ok: false, code: 'report_failed' };
     try {
       const manifestPath = resolveTrustedUpdateDownloadPath(input?.manifestPath);
       if (!manifestPath.toLowerCase().endsWith('.json')) throw new Error('Invalid update manifest');
       const staged = await stageRuntimeUpdate({
         manifestFile: manifestPath, userRoot, publicKey, currentManifest: active?.manifest ?? null,
         shellVersion: app.getVersion(), manifestSha256: input?.manifestSha256,
+        runtimeId: input?.runtimeId, operationId: input?.operationId, expectedVersion: input?.version,
+        canPublish: () => !restartReserved && !quitting && !busy,
       });
       return { ok: true, runtimeId: staged.manifest.runtimeId, coreVersion: staged.manifest.coreVersion ?? '' };
     } catch (error) {
@@ -1498,43 +1517,39 @@ if (singleInstanceAction === 'exit-immediately') {
   });
   ipcMain.handle('desktop:restart-for-update', async (event, input) => {
     pathPicker.assertTrustedContent(event);
-    if (busy || quitting) throw new Error('Desktop maintenance is busy.');
-    const mode = input?.mode === 'runtime' ? 'runtime' : input?.mode === 'installer' ? 'installer' : '';
-    if (mode === 'runtime') {
-      const staged = await readJSON(stagingFile);
-      const manifest = verifyManifest(staged?.manifest ?? staged, publicKey);
-      const installedManifest = path.join(userRoot, 'runtimes', manifest.runtimeId, 'installed.json');
-      if (!existsSync(installedManifest)) {
-        throw new Error('Staged runtime is missing from disk.');
-      }
-      setImmediate(() => {
-        if (quitting) return;
-        status({ phase: 'starting', step: 'updating' });
-        void coreSession.clearCache().catch(() => {}).finally(() => { void boot(); });
+    return withRuntimeLease(userRoot, async () => {
+      if (busy || quitting || restartReserved) throw new Error('Desktop maintenance is busy.');
+      if (input?.mode === 'installer' && !WINDOWS) throw new Error('Windows installer required.');
+      const handoff = await verifyHandoff({
+        input, userRoot, publicKey, resolveTrustedUpdateDownloadPath,
+        downloads: path.join(runtimeHome, 'data', 'user', 'update', 'downloads'),
+        shellVersion: app.getVersion(), coreVersion: coreVersion(),
       });
-      return { ok: true, mode: 'runtime', runtimeId: manifest.runtimeId };
-    }
-    if (mode === 'installer') {
-      if (!WINDOWS) throw new Error('Silent installer restart is only supported on Windows.');
-      const installerPath = resolveTrustedUpdateDownloadPath(input?.installerPath);
-      const fileName = path.basename(installerPath);
-      if (!/^[A-Za-z0-9._-]+\.exe$/.test(fileName) || !existsSync(installerPath)) {
-        throw new Error('Verified installer file was not found.');
+      if (handoff.abandoned) return handoff;
+      if (busy || quitting) throw new Error('Desktop maintenance is busy.');
+      restartReserved = true;
+      if (handoff.mode === 'runtime') {
+        setImmediate(async () => {
+          try {
+            if (quitting) return;
+            status({ phase: 'starting', step: 'updating' });
+            await coreSession.clearCache().catch(() => {});
+            await boot(handoff.manifest);
+          } finally { restartReserved = false; }
+        });
+        return { ok: true, mode: handoff.mode, runtimeId: handoff.runtimeId };
       }
-      const child = spawn(installerPath, ['/S', '/AUTOSTART'], {
-        detached: true,
-        stdio: 'ignore',
-        windowsHide: true,
-        shell: false,
-      });
-      child.unref();
-      const timer = setTimeout(() => {
-        if (!quitting) app.quit();
-      }, 150);
-      timer.unref?.();
-      return { ok: true, mode: 'installer' };
-    }
-    throw new Error('Unsupported desktop update restart mode.');
+      try {
+        await spawnInstaller(handoff.file, spawn, () => {
+          const timer = setTimeout(() => { if (!quitting) app.quit(); }, 150);
+          timer.unref?.();
+        });
+        return { ok: true, mode: 'installer' };
+      } catch (error) {
+        restartReserved = false;
+        throw error;
+      }
+    });
   });
   buildMenu();
   watchInterface();

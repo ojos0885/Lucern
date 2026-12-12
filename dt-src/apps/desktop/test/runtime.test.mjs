@@ -346,6 +346,9 @@ test('resolveBootSelection handles fresh builtIn, Plan 2 staged hot-switch, roll
 
 test('Windows NSIS installer supports silent /S /AUTOSTART relaunch without breaking headless /S smoke tests', async () => {
   const nsi = await readFile(new URL('../platforms/windows-x64/installer.nsi', import.meta.url), 'utf8');
+  assert.match(nsi, /!define MUI_FINISHPAGE_RUN "\$INSTDIR\\\$\{EXE\}"/);
+  assert.match(nsi, /IfSilent 0 _autostart_done[\s\S]*GetOptions.*"\/AUTOSTART"[\s\S]*IfErrors _autostart_done/);
+  assert.doesNotMatch(nsi, /taskkill/i);
   assert.match(nsi, /!include "FileFunc\.nsh"/);
   assert.match(nsi, /Function \.onInstSuccess[\s\S]*IfSilent[\s\S]*\/AUTOSTART[\s\S]*Exec '"\$INSTDIR\\\$\{EXE\}"'/);
 });

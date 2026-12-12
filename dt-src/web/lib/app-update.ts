@@ -16,6 +16,7 @@ export interface UpdateRelease {
   url: string;
   excerpt: string;
   migration_warning: boolean;
+  candidate_key?: string;
   installer_url?: string;
   installer_name?: string;
   installer_size?: number;
@@ -51,6 +52,11 @@ export interface DesktopUpdateState {
   installer_path: string;
   manifest_path?: string;
   manifest_sha256?: string;
+  installer_sha256?: string;
+  operation_id?: string;
+  runtime_id?: string;
+  failure_cause?: string;
+  residual_files?: string[];
   error: string;
   updated_at: string;
 }
@@ -63,18 +69,32 @@ export interface DesktopUpdateCapabilities {
   coreVersion: string;
   runtimeHotSwitch: boolean;
   silentInstaller: boolean;
+  canDiscardUpdate?: boolean;
+  lastUpdate?: {
+    expectedRuntimeId: string;
+    actualRuntimeId: string;
+    fallbackReason: string;
+  } | null;
+}
+
+interface CandidateIdentity {
+  operationId?: string;
+  version?: string;
+  runtimeId?: string;
+  manifestSha256?: string;
+  installerSha256?: string;
 }
 
 interface DesktopUpdatePreloadBridge {
   updateCapabilities?: () => Promise<DesktopUpdateCapabilities>;
-  stageRuntimeUpdate?: (input: {
+  stageRuntimeUpdate?: (input: CandidateIdentity & {
     manifestPath: string;
-    manifestSha256?: string;
   }) => Promise<{ ok: boolean; runtimeId?: string; coreVersion?: string; code?: string }>;
-  restartForUpdate?: (input: {
+  restartForUpdate?: (input: CandidateIdentity & {
+    abandon?: boolean;
     mode: "runtime" | "installer";
     installerPath?: string;
-  }) => Promise<{ ok: boolean; mode: "runtime" | "installer"; runtimeId?: string }>;
+  }) => Promise<{ ok: boolean; mode?: "runtime" | "installer"; runtimeId?: string; abandoned?: boolean }>;
 }
 
 export interface UpdateJob {
@@ -118,8 +138,47 @@ export interface AppUpdateStatus {
   is_admin: boolean;
   job: UpdateJob | null;
   desktop_update?: DesktopUpdateState | null;
+  desktop_release_status?: "unverified" | "current" | "source" | "preparing" | "installable";
   desktop_installer_supported?: boolean;
   desktop_runtime_supported?: boolean;
+}
+
+function desktopVersion(value: string) {
+  const match = /^v?(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})(?:\.(0|[1-9][0-9]{0,8}))?$/.exec(value?.trim());
+  return match ? match.slice(1).map(part => Number(part ?? 0)) : null;
+}
+
+function newerThan(target: string, current: string) {
+  const next = desktopVersion(target);
+  const running = desktopVersion(current);
+  if (!next || !running) return false;
+  const index = next.findIndex((part, i) => running[i] !== part);
+  return index >= 0 && next[index] > running[index];
+}
+
+/** Keep the repository indicator independent of the installable package. */
+export function desktopReleaseStatus(
+  status: AppUpdateStatus | null,
+  caps: DesktopUpdateCapabilities | null | undefined,
+): NonNullable<AppUpdateStatus["desktop_release_status"]> {
+  if (!status || status.check_error || caps === undefined || status.desktop_release_status === "unverified") {
+    return "unverified";
+  }
+  const { release, repository } = status;
+  if (repository && (repository.dirty || !["behind", "identical"].includes(repository.comparison))) {
+    return "unverified";
+  }
+  const versions = [status.current_version, ...(caps ? [caps.coreVersion, caps.shellVersion] : [])];
+  if (!release || !versions.every(current => newerThan(release.version, current))) {
+    return status.update_available ? "source" : "current";
+  }
+  if (status.desktop_release_status && status.desktop_release_status !== "installable") {
+    return status.desktop_release_status;
+  }
+  const runtime = status.desktop_runtime_supported && caps?.runtimeHotSwitch &&
+    release.runtime_manifest_url && release.runtime_archive_url;
+  const installer = status.desktop_installer_supported && (caps?.silentInstaller ?? true) && release.installer_url;
+  return release.checksums_url && (runtime || installer) ? "installable" : "preparing";
 }
 
 /** A release tag alone cannot identify a locally adapted private build. */
@@ -290,23 +349,34 @@ export async function fetchDesktopUpdateStatus(
   return state;
 }
 
-export async function applyDesktopUpdate(): Promise<DesktopUpdateState> {
+export async function applyDesktopUpdate(confirmed?: UpdateRelease): Promise<DesktopUpdateState> {
   const bridge = getDesktopUpdateBridge();
   let preferRuntime = false;
   let shellVersion = "";
+  let coreVersion = "";
   if (bridge?.updateCapabilities) {
     try {
       const caps = await bridge.updateCapabilities();
       preferRuntime = Boolean(caps?.runtimeHotSwitch);
       shellVersion = caps?.shellVersion || "";
+      coreVersion = caps?.coreVersion || "";
     } catch {
       throw new Error("report_failed");
     }
+  }
+  if (confirmed && bridge?.updateCapabilities &&
+      ![coreVersion, shellVersion].every(version => newerThan(confirmed.version, version))) {
+    throw new Error("privateUpdates.alreadyUpToDate");
   }
   const response = await apiFetch(apiUrl("/api/system/update/desktop/apply"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      ...(confirmed && {
+        target_version: confirmed.version,
+        release_key: confirmed.candidate_key,
+        core_version: coreVersion,
+      }),
       confirmation: "update-and-restart",
       prefer_runtime: preferRuntime,
       shell_version: shellVersion,
@@ -324,6 +394,7 @@ export async function completeDesktopRuntimeStaging(payload: {
   error?: string;
   manifest_sha256?: string;
   fallback_to_installer?: boolean;
+  operation_id?: string;
 }): Promise<DesktopUpdateState> {
   const response = await apiFetch(
     apiUrl("/api/system/update/desktop/stage-complete"),
@@ -339,6 +410,18 @@ export async function completeDesktopRuntimeStaging(payload: {
   return state;
 }
 
+function candidateIdentity(state: DesktopUpdateState): CandidateIdentity {
+  if (!state.operation_id) return {};
+  const operationId = state.operation_id;
+  return state.strategy === "runtime"
+    ? { operationId, version: state.version.replace(/^v/, ""), runtimeId: state.runtime_id, manifestSha256: state.manifest_sha256 }
+    : { operationId, version: state.version, installerSha256: state.installer_sha256 };
+}
+
+function stagingKey(state: DesktopUpdateState) {
+  return JSON.stringify([state.operation_id, state.manifest_sha256 || state.manifest_path]);
+}
+
 /** Single-flight bridge from verified downloaded manifest -> Electron parallel runtime staging. */
 export function ensureDesktopRuntimeStaged(
   state: DesktopUpdateState,
@@ -350,7 +433,7 @@ export function ensureDesktopRuntimeStaged(
   ) {
     return Promise.resolve(state);
   }
-  const key = state.manifest_sha256 || state.manifest_path;
+  const key = stagingKey(state);
   const existing = stagingInFlight.get(key);
   if (existing) return existing;
 
@@ -358,21 +441,25 @@ export function ensureDesktopRuntimeStaged(
     const bridge = getDesktopUpdateBridge();
     let report: Parameters<typeof completeDesktopRuntimeStaging>[0];
     if (!bridge?.stageRuntimeUpdate) {
-      report = { ok: false, error: "staging_unsupported", fallback_to_installer: true };
+      report = { ok: false, error: "staging_unsupported", fallback_to_installer: !state.operation_id };
     } else {
       try {
         const result = await bridge.stageRuntimeUpdate({
           manifestPath: state.manifest_path!, manifestSha256: state.manifest_sha256,
+          ...candidateIdentity(state),
         });
         const code = result?.code || "integrity_failed";
-        report = result?.ok && result.runtimeId
+        const matches = !state.operation_id || (result.runtimeId === state.runtime_id &&
+          result.coreVersion === state.version.replace(/^v/, ""));
+        report = result?.ok && result.runtimeId && matches
           ? { ok: true, runtime_id: result.runtimeId }
-          : { ok: false, error: code, fallback_to_installer: ["shell_incompatible", "staging_unsupported"].includes(code) };
+          : { ok: false, error: code, fallback_to_installer: code === "shell_incompatible" || (!state.operation_id && code === "staging_unsupported") };
       } catch {
         report = { ok: false, error: "report_failed", fallback_to_installer: false };
       }
     }
     report.manifest_sha256 = state.manifest_sha256;
+    report.operation_id = state.operation_id;
     // A lost acknowledgement must never be reinterpreted as a failed installation.
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -380,7 +467,7 @@ export function ensureDesktopRuntimeStaged(
       } catch {
         const observed = await fetchDesktopUpdateStatus().catch(() => null);
         if (observed && observed.status !== "staging") return observed;
-        if (observed && (observed.manifest_sha256 || observed.manifest_path) !== key) break;
+        if (observed && stagingKey(observed) !== key) break;
       }
     }
     throw new Error("report_failed");
@@ -392,40 +479,81 @@ export function ensureDesktopRuntimeStaged(
   return task;
 }
 
-export async function restartDesktopForUpdate(
-  state: DesktopUpdateState,
+function handoffInput(state: DesktopUpdateState) {
+  return state.strategy === "runtime"
+    ? { mode: "runtime" as const, ...candidateIdentity(state) }
+    : { mode: "installer" as const, installerPath: state.installer_path, ...candidateIdentity(state) };
+}
+
+async function reportHandoff(
+  state: DesktopUpdateState, handled: boolean, action?: "abandon" | "failed",
 ): Promise<DesktopUpdateState> {
-  const bridge = getDesktopUpdateBridge();
-  const mode: "runtime" | "installer" =
-    state.strategy === "runtime" ? "runtime" : "installer";
-
-  if (bridge?.restartForUpdate) {
-    await bridge.restartForUpdate(
-      mode === "runtime"
-        ? { mode: "runtime" }
-        : { mode: "installer", installerPath: state.installer_path },
-    );
-    const restarting: DesktopUpdateState = {
-      ...state,
-      status: "restarting",
-      error: "",
-    };
-    publishDesktopUpdateState(restarting);
-    void apiFetch(apiUrl("/api/system/update/desktop/restart"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ handled_by_shell: true }),
-    }).catch(() => {});
-    return restarting;
-  }
-
   const response = await apiFetch(apiUrl("/api/system/update/desktop/restart"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ handled_by_shell: false }),
+    body: JSON.stringify({
+      handled_by_shell: handled,
+      ...(state.operation_id && {
+        operation_id: state.operation_id,
+        target_version: state.version,
+        sha256: state.strategy === "runtime" ? state.manifest_sha256 : state.installer_sha256,
+        runtime_id: state.strategy === "runtime" ? state.runtime_id : undefined,
+        action,
+      }),
+    }),
   });
   if (!response.ok) throw await responseError(response);
   const next = (await response.json()) as DesktopUpdateState;
-  publishDesktopUpdateState(next);
+  if (!handled || action) publishDesktopUpdateState(next);
   return next;
+}
+
+export async function abandonDesktopUpdate(state: DesktopUpdateState) {
+  const bridge = getDesktopUpdateBridge();
+  // An older shell would interpret an unknown flag as a restart.
+  if (!state.operation_id || state.status !== "ready_to_restart" || !bridge?.restartForUpdate ||
+      !(await bridge.updateCapabilities?.())?.canDiscardUpdate) {
+    throw new Error("privateUpdates.notReadyToRestart");
+  }
+  const result = await bridge.restartForUpdate({ ...handoffInput(state), abandon: true });
+  if (!result?.ok || !result.abandoned) throw new Error("privateUpdates.notReadyToRestart");
+  return reportHandoff(state, true, "abandon");
+}
+
+const restarts = new Map<string, Promise<DesktopUpdateState>>();
+
+// About and the ready notification can submit the same restart concurrently.
+// A duplicate must never report a busy shell as a failed installer launch.
+export function restartDesktopForUpdate(state: DesktopUpdateState): Promise<DesktopUpdateState> {
+  const key = JSON.stringify(handoffInput(state));
+  const pending = restarts.get(key);
+  if (pending) return pending;
+  const task = restartCandidate(state).finally(() => restarts.delete(key));
+  restarts.set(key, task);
+  return task;
+}
+
+async function restartCandidate(state: DesktopUpdateState): Promise<DesktopUpdateState> {
+  if (state.status !== "ready_to_restart") throw new Error("privateUpdates.notReadyToRestart");
+  const bridge = getDesktopUpdateBridge();
+  if (!bridge?.restartForUpdate) return reportHandoff(state, false);
+
+  const input = handoffInput(state);
+  try {
+    const accepted = await bridge.restartForUpdate(input);
+    if (!accepted?.ok || accepted.mode !== input.mode ||
+        (state.operation_id && input.mode === "runtime" && accepted.runtimeId !== state.runtime_id)) {
+      throw new Error("privateUpdates.notReadyToRestart");
+    }
+  } catch {
+    if (input.mode === "installer" && state.operation_id) {
+      // The shell is still alive. Release only this failed attempt for retry.
+      return reportHandoff(state, true, "failed");
+    }
+    throw new Error("privateUpdates.notReadyToRestart");
+  }
+  const restarting: DesktopUpdateState = { ...state, status: "restarting", error: "" };
+  publishDesktopUpdateState(restarting);
+  void reportHandoff(state, true).catch(() => {});
+  return restarting;
 }

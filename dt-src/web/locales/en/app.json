@@ -12074,5 +12074,13 @@
   "learning.chooseCourse": "Choose this course",
   "learning.courseIntro": "Start with the course outline",
   "library.importAndRead": "Import and read",
-  "library.openingBook": "Opening reader…"
+  "library.openingBook": "Opening reader…",
+  "privateUpdates.sourceOnly": "Source changes only",
+  "privateUpdates.preparingRelease": "Release files are being prepared",
+  "privateUpdates.installable": "Ready to download",
+  "privateUpdates.discardUpdate": "Discard update",
+  "privateUpdates.rolledBack": "Lucern could not start {{expected}} and reverted to {{actual}}.",
+  "privateUpdates.quarantined": "This runtime was rolled back. Wait for a newer release.",
+  "privateUpdates.signatureInvalid": "The runtime signature is invalid. The update was blocked.",
+  "privateUpdates.launchFailed": "Could not verify or start the installer. Download the update again to retry."
 }

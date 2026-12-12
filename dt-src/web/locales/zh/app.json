@@ -12074,5 +12074,13 @@
   "learning.chooseCourse": "选择这门课",
   "learning.courseIntro": "从课程大纲开始",
   "library.importAndRead": "导入并阅读",
-  "library.openingBook": "正在打开阅读…"
+  "library.openingBook": "正在打开阅读…",
+  "privateUpdates.sourceOnly": "仅源代码有更新",
+  "privateUpdates.preparingRelease": "发布文件准备中",
+  "privateUpdates.installable": "可下载安装",
+  "privateUpdates.discardUpdate": "放弃本次更新",
+  "privateUpdates.rolledBack": "Lucern 未能启动 {{expected}}，已回退至 {{actual}}。",
+  "privateUpdates.quarantined": "此运行时曾启动失败，已隔离。请等待新版本。",
+  "privateUpdates.signatureInvalid": "运行时签名无效，已阻止本次更新。",
+  "privateUpdates.launchFailed": "安装包复核或启动失败。请重新下载更新后重试。"
 }

@@ -1,5 +1,6 @@
 import { readdir, readFile, rm, stat, truncate } from 'node:fs/promises';
 import path from 'node:path';
+import { withRuntimeLease } from './bundles.mjs';
 import { withRestoreGcLease } from './backup-orchestrator.mjs';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -36,13 +37,9 @@ async function dirSizeBytes(target) {
   return total;
 }
 
-/**
- * Clean old installed runtimes + synchronized caches while strictly protecting
- * active, previous (1 rollback), A3 staging-runtime.json, and fresh <24h *.installing dirs.
- */
-export async function gcRuntimesAndCaches(userRoot, { now = Date.now(), protectedRuntimeIds = [] } = {}) {
-  const removedRuntimes = [];
-  const removedCaches = [];
+const normalize = id => process.platform === 'win32' ? id.toLowerCase() : id;
+
+async function protectedRuntimes(userRoot, protectedRuntimeIds) {
   let active, staging, upgrade;
   const validId = id => typeof id === 'string' && id.trim().length > 0;
   try {
@@ -56,12 +53,11 @@ export async function gcRuntimesAndCaches(userRoot, { now = Date.now(), protecte
       throw new Error('Missing runtime metadata');
     }
   } catch {
-    return { removedRuntimes, removedCaches, skippedReason: 'unreadable_metadata' };
+    return { skippedReason: 'unreadable_metadata' };
   }
   if (upgrade && !['complete', 'recovered'].includes(upgrade.phase)) {
-    return { removedRuntimes, removedCaches, skippedReason: 'upgrade_in_progress' };
+    return { skippedReason: 'upgrade_in_progress' };
   }
-  const normalize = id => process.platform === 'win32' ? id.toLowerCase() : id;
   const keepIds = new Set(
     [
       ...protectedRuntimeIds,
@@ -71,31 +67,45 @@ export async function gcRuntimesAndCaches(userRoot, { now = Date.now(), protecte
       staging?.stagingRuntimeId, staging?.manifest?.runtimeId, staging?.runtimeId,
     ].filter(validId).map(normalize),
   );
+  return { keepIds };
+}
+
+export function gcRuntimesAndCaches(userRoot, options = {}) {
+  return withRuntimeLease(userRoot, () => sweepRuntimes(userRoot, options), () => ({
+    removedRuntimes: [], removedCaches: [], skippedReason: 'runtime_in_progress',
+  }));
+}
+
+async function sweepRuntimes(userRoot, { now = Date.now(), protectedRuntimeIds = [] }) {
+  const removedRuntimes = [];
+  const removedCaches = [];
+  const initial = await protectedRuntimes(userRoot, protectedRuntimeIds);
+  if (initial.skippedReason) return { removedRuntimes, removedCaches, skippedReason: initial.skippedReason };
+  async function removeIfUnowned(entry, full, removed) {
+    // Boot can also publish its previous/current pointers while a sweep runs.
+    if (initial.keepIds.has(normalize(entry.name))) return;
+    const current = await protectedRuntimes(userRoot, protectedRuntimeIds);
+    if (current.skippedReason || current.keepIds.has(normalize(entry.name))) return;
+    await rm(full, { recursive: true, force: true });
+    removed.push(entry.name);
+  }
 
   const runtimesDir = path.join(userRoot, 'runtimes');
   const runtimeEntries = await readdir(runtimesDir, { withFileTypes: true }).catch(() => []);
   for (const entry of runtimeEntries) {
     if (!entry.isDirectory()) continue;
     const full = path.join(runtimesDir, entry.name);
-    if (keepIds.has(normalize(entry.name))) continue;
-    if (entry.name.endsWith('.installing')) {
+    if (entry.name.startsWith('.install-') || entry.name.endsWith('.installing')) {
       const info = await stat(full).catch(() => null);
-      if (info && now - info.mtimeMs >= DAY_MS) {
-        await rm(full, { recursive: true, force: true });
-        removedRuntimes.push(entry.name);
-      }
-      continue;
+      if (!info || now - info.mtimeMs < DAY_MS) continue;
     }
-    await rm(full, { recursive: true, force: true });
-    removedRuntimes.push(entry.name);
+    await removeIfUnowned(entry, full, removedRuntimes);
   }
 
   const cacheDir = path.join(userRoot, 'cache');
   const cacheEntries = await readdir(cacheDir, { withFileTypes: true }).catch(() => []);
   for (const entry of cacheEntries) {
-    if (keepIds.has(normalize(entry.name))) continue;
-    await rm(path.join(cacheDir, entry.name), { recursive: true, force: true });
-    removedCaches.push(entry.name);
+    await removeIfUnowned(entry, path.join(cacheDir, entry.name), removedCaches);
   }
   return { removedRuntimes, removedCaches };
 }

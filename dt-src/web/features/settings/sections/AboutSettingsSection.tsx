@@ -27,7 +27,10 @@ import {
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import Button from "@/components/ui/Button";
 import {
+  abandonDesktopUpdate,
   applyDesktopUpdate,
+  desktopReleaseStatus,
+  getDesktopUpdateBridge,
   checkAppUpdate,
   appUpdateIndicator,
   desktopUpdateIsActive,
@@ -41,6 +44,8 @@ import {
   updateJobIsActive,
   type AppUpdateStatus,
   type DesktopUpdateState,
+  type DesktopUpdateCapabilities,
+  type UpdateRelease,
   type InstallMode,
   type UpdateJob,
   type UpdateJobStatus,
@@ -62,6 +67,16 @@ const INSTALLATION_LABELS: Record<InstallMode, string> = {
   unknown: "Unknown installation",
 };
 
+function desktopFailureMessage(state: DesktopUpdateState) {
+  if (state.error === "runtime_quarantined") return "privateUpdates.quarantined";
+  if (state.error === "signature_invalid") return "privateUpdates.signatureInvalid";
+  if (state.error === "candidate_conflict") return "privateUpdates.downloadInProgress";
+  if (state.strategy === "installer" && state.error === "privateUpdates.stageFailed") {
+    return "privateUpdates.launchFailed";
+  }
+  return state.error.startsWith("privateUpdates.") ? state.error : "privateUpdates.stageFailed";
+}
+
 function jobTone(status: UpdateJobStatus) {
   if (status === "failed") return "text-red-600 dark:text-red-400";
   if (status === "succeeded") return "text-emerald-700 dark:text-emerald-400";
@@ -81,8 +96,22 @@ export default function AboutSettingsPage() {
   const [requesting, setRequesting] = useState(false);
   const [restartingDesktop, setRestartingDesktop] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [desktopConfirmOpen, setDesktopConfirmOpen] = useState(false);
+  const [confirmedRelease, setConfirmedRelease] = useState<UpdateRelease | null>(null);
+  const [capabilities, setCapabilities] = useState<DesktopUpdateCapabilities | null>();
+  const confirmedVersion = normalizeVersionTag(confirmedRelease?.version) ?? "";
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let current = true;
+    const bridge = getDesktopUpdateBridge();
+    if (!bridge?.updateCapabilities) setCapabilities(null);
+    else void bridge.updateCapabilities().then(value => {
+      if (current) setCapabilities(value);
+    }).catch(() => {
+      if (current) setError("privateUpdates.checkFailed");
+    });
+    return () => { current = false; };
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -90,7 +119,7 @@ export default function AboutSettingsPage() {
       setStatus(next);
       setLiveChecks({ enabled: next.check_enabled });
       setJob(next.job);
-      if (next.desktop_update && next.desktop_update.status !== "idle") {
+      if (next.desktop_update) {
         setDesktopUpdate(next.desktop_update);
       }
       setError(next.check_error || "");
@@ -188,7 +217,7 @@ export default function AboutSettingsPage() {
 
   useEffect(() => {
     return subscribeDesktopUpdateState((next) => {
-      if (next.status !== "idle") setDesktopUpdate(next);
+      setDesktopUpdate(next);
     });
   }, []);
 
@@ -197,19 +226,26 @@ export default function AboutSettingsPage() {
   );
   useEffect(() => {
     if (!activeDesktopUpdate) return;
+    let lastResponse = Date.now();
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const poll = async () => {
       try {
         const next = await fetchDesktopUpdateStatus();
         if (cancelled) return;
+        lastResponse = Date.now();
         setDesktopUpdate(next);
         if (next.status === "staging" && next.strategy === "runtime" && next.manifest_path) {
           void ensureDesktopRuntimeStaged(next).catch(() => {});
         }
         if (!desktopUpdateIsActive(next.status)) return;
       } catch {
-        // Keep polling transiently while update downloads/stages/restarts.
+        if (!cancelled && Date.now() - lastResponse >= POLL_TIMEOUT_MS) {
+          setError(t("Lucern did not reconnect before the update timeout."));
+          setRestartingDesktop(false);
+          timer = setTimeout(poll, 5000);
+          return;
+        }
       }
       if (!cancelled) timer = setTimeout(poll, 600);
     };
@@ -218,15 +254,15 @@ export default function AboutSettingsPage() {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [activeDesktopUpdate]);
+  }, [activeDesktopUpdate, t]);
 
   const startDesktopUpdate = useCallback(async () => {
+    if (!confirmedRelease) return;
     setRequesting(true);
     setError("");
     try {
-      const next = await applyDesktopUpdate();
+      const next = await applyDesktopUpdate(confirmedRelease);
       setDesktopUpdate(next);
-      setDesktopConfirmOpen(false);
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -234,18 +270,21 @@ export default function AboutSettingsPage() {
           : (t("Unable to start the update.") as string),
       );
     } finally {
+      setConfirmedRelease(null);
       setRequesting(false);
     }
-  }, [t]);
+  }, [confirmedRelease, t]);
 
-  const restartForDesktopUpdate = useCallback(async () => {
+  const restartForDesktopUpdate = useCallback(async (discard = false) => {
     if (!desktopUpdate || desktopUpdate.status !== "ready_to_restart" || restartingDesktop) {
       return;
     }
     setRestartingDesktop(true);
     setError("");
     try {
-      const next = await restartDesktopForUpdate(desktopUpdate);
+      const next = discard
+        ? await abandonDesktopUpdate(desktopUpdate)
+        : await restartDesktopForUpdate(desktopUpdate);
       setDesktopUpdate(next);
     } catch (cause) {
       setError(
@@ -253,6 +292,7 @@ export default function AboutSettingsPage() {
           ? cause.message
           : (t("Unable to start the update.") as string),
       );
+    } finally {
       setRestartingDesktop(false);
     }
   }, [desktopUpdate, restartingDesktop, t]);
@@ -289,22 +329,17 @@ export default function AboutSettingsPage() {
     status?.is_admin &&
     status.check_enabled &&
     status.update_available &&
+    capabilities === null &&
     status.installation.automatic_update &&
     status.launcher_managed &&
     !activeJob,
   );
   const desktopUpdateReadyToRestart = desktopUpdate?.status === "ready_to_restart";
-  const hasDesktopDownloadAsset = Boolean(
-    status?.release?.checksums_url &&
-      ((status.desktop_runtime_supported &&
-        status.release.runtime_manifest_url &&
-        status.release.runtime_archive_url) ||
-        (status.desktop_installer_supported && status.release.installer_url)),
-  );
+  const releaseStatus = desktopReleaseStatus(status, capabilities);
+  const outcome = capabilities?.lastUpdate;
   const canDesktopInstallUpdate = Boolean(
     status?.is_admin &&
-    status.update_available &&
-    hasDesktopDownloadAsset &&
+    releaseStatus === "installable" &&
     !activeJob &&
     !activeDesktopUpdate &&
     !desktopUpdateReadyToRestart,
@@ -384,7 +419,7 @@ export default function AboutSettingsPage() {
                 size="sm"
                 data-testid="about-desktop-install-update-btn"
                 icon={<Download className="h-3.5 w-3.5" />}
-                onClick={() => setDesktopConfirmOpen(true)}
+                onClick={() => setConfirmedRelease(status?.release ?? null)}
               >
                 {t("privateUpdates.downloadAndInstall", {
                   version: latestVersion ?? "",
@@ -486,6 +521,9 @@ export default function AboutSettingsPage() {
           }
           control={
             <div className="flex items-center gap-2">
+              {releaseStatus === "source" && <span>{t("privateUpdates.sourceOnly")}</span>}
+              {releaseStatus === "preparing" && <span>{t("privateUpdates.preparingRelease")}</span>}
+              {releaseStatus === "installable" && <span>{t("privateUpdates.installable")}</span>}
               <CodeValue value={latestVersion ?? "—"} />
             </div>
           }
@@ -526,6 +564,14 @@ export default function AboutSettingsPage() {
           </div>
         )}
 
+        {outcome?.fallbackReason && (
+          <p role="status" className="py-3 text-sm text-[var(--muted-foreground)]">
+            {t("privateUpdates.rolledBack", {
+              expected: outcome.expectedRuntimeId,
+              actual: outcome.actualRuntimeId,
+            })}
+          </p>
+        )}
         {desktopUpdate && desktopUpdate.status !== "idle" && (
           <div
             data-testid="about-desktop-update-progress"
@@ -552,6 +598,17 @@ export default function AboutSettingsPage() {
                 <span className="tabular-nums text-xs text-[var(--muted-foreground)]">
                   {`${(desktopUpdate.downloaded_bytes / (1024 * 1024)).toFixed(1)} / ${(desktopUpdate.total_bytes / (1024 * 1024)).toFixed(1)} MB (${desktopUpdate.percent}%)`}
                 </span>
+              )}
+              {desktopUpdate.status === "ready_to_restart" && desktopUpdate.operation_id && capabilities?.canDiscardUpdate && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={restartingDesktop}
+                  onClick={() => void restartForDesktopUpdate(true)}
+                >
+                  {t("privateUpdates.discardUpdate")}
+                </Button>
               )}
               {desktopUpdate.status === "ready_to_restart" && (
                 <Button
@@ -588,7 +645,7 @@ export default function AboutSettingsPage() {
             )}
             {desktopUpdate.status === "failed" && desktopUpdate.error && (
               <p className="mt-2 text-[12px] text-[var(--destructive)]">
-                {t(desktopUpdate.error)}
+                {t(desktopFailureMessage(desktopUpdate))}
               </p>
             )}
           </div>
@@ -659,9 +716,9 @@ export default function AboutSettingsPage() {
       </ConfirmDialog>
 
       <ConfirmDialog
-        open={desktopConfirmOpen}
+        open={Boolean(confirmedRelease)}
         title={t("privateUpdates.desktopConfirmTitle", {
-          version: latestVersion ?? "",
+          version: confirmedVersion,
           defaultValue: "Download & install Lucern {{version}}?",
         })}
         confirmLabel={t("privateUpdates.downloadAndInstallConfirm", {
@@ -670,10 +727,10 @@ export default function AboutSettingsPage() {
         busy={requesting}
         busyLabel={t("Preparing update…")}
         onConfirm={() => void startDesktopUpdate()}
-        onCancel={() => setDesktopConfirmOpen(false)}
+        onCancel={() => setConfirmedRelease(null)}
       >
         {t("privateUpdates.desktopConfirmBody", {
-          version: latestVersion ?? "",
+          version: confirmedVersion,
           defaultValue:
             "Lucern will download the official {{version}} installer from GitHub, verify its SHA-256 checksum, and launch the upgrade wizard. All your local textbooks, notes, and settings remain intact.",
         })}
