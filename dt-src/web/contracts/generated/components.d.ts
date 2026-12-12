@@ -5306,6 +5306,7 @@ export interface components {
     };
     /** CourseProgressUpdateReceipt */
     readonly CourseProgressUpdateReceipt: {
+      readonly recall?: components["schemas"]["ReadingRecall"] | null;
       /** Saved At */
       readonly saved_at: number;
       /** Version */
@@ -27791,6 +27792,15 @@ export interface components {
        */
       readonly result_type: "card" | "quiz" | "feedback" | "browser_speech";
     };
+    /** ReadingAnswer */
+    readonly ReadingAnswer: {
+      /** Matches */
+      readonly matches: boolean;
+      /** Saved At */
+      readonly saved_at: number;
+      /** Selection */
+      readonly selection: string;
+    };
     /** ReadingBriefPayload */
     readonly ReadingBriefPayload: {
       /**
@@ -27805,6 +27815,17 @@ export interface components {
       readonly locator?: number;
       /** Material Id */
       readonly material_id: string;
+    };
+    /** ReadingChoice */
+    readonly ReadingChoice: {
+      /** After */
+      readonly after: string;
+      /** Before */
+      readonly before: string;
+      /** Citation */
+      readonly citation: number;
+      /** Options */
+      readonly options: readonly string[];
     };
     /**
      * ReadingLearningRecords
@@ -27833,6 +27854,28 @@ export interface components {
       readonly material_id: string;
       /** Updated At */
       readonly updated_at?: number;
+    };
+    /** ReadingRecall */
+    readonly ReadingRecall: {
+      /**
+       * Attempts
+       * @default 0
+       */
+      readonly attempts?: number;
+      /** Card Id */
+      readonly card_id: string;
+      readonly question?: components["schemas"]["ReadingChoice"] | null;
+      /** Rated At */
+      readonly rated_at?: number | null;
+      /** Rating */
+      readonly rating?: ("again" | "remembered") | null;
+      /** Recent */
+      readonly recent?: readonly components["schemas"]["ReadingAnswer"][];
+      /**
+       * Version
+       * @default 0
+       */
+      readonly version?: number;
     };
     /** ReadingReference */
     readonly ReadingReference: {
@@ -29910,6 +29953,17 @@ export interface components {
       readonly plan: components["schemas"]["Plan"] | null;
       /** Request Id */
       readonly request_id: string;
+    };
+    /** SaveReadingRecall */
+    readonly SaveReadingRecall: {
+      /** Card Id */
+      readonly card_id: string;
+      /** Note Id */
+      readonly note_id: string;
+      /** Rating */
+      readonly rating?: ("again" | "remembered") | null;
+      /** Selection */
+      readonly selection?: string | null;
     };
     /** SaveRequest */
     readonly SaveRequest: {
@@ -32694,6 +32748,7 @@ export interface components {
       readonly note_id: string;
       /** Question */
       readonly question: string;
+      readonly recall?: components["schemas"]["ReadingRecall"] | null;
       /** Saved At */
       readonly saved_at: number;
       /** Text */
@@ -35865,6 +35920,7 @@ export interface components {
       readonly base_version: number;
       readonly budget?: components["schemas"]["CourseReviewBudget"] | null;
       readonly reading?: components["schemas"]["CourseReadingPoint"] | null;
+      readonly recall?: components["schemas"]["SaveReadingRecall"] | null;
       /** Request Id */
       readonly request_id: string;
     };
@@ -43389,14 +43445,20 @@ export type SchemaReadCognitiveHabitLedgerResponseCognitiveHabitsItem =
 export type SchemaReadingActivityRecord =
   components["schemas"]["ReadingActivityRecord"];
 
+export type SchemaReadingAnswer = components["schemas"]["ReadingAnswer"];
+
 export type SchemaReadingBriefPayload =
   components["schemas"]["ReadingBriefPayload"];
+
+export type SchemaReadingChoice = components["schemas"]["ReadingChoice"];
 
 export type SchemaReadingLearningRecords =
   components["schemas"]["ReadingLearningRecords"];
 
 export type SchemaReadingProgressRecord =
   components["schemas"]["ReadingProgressRecord"];
+
+export type SchemaReadingRecall = components["schemas"]["ReadingRecall"];
 
 export type SchemaReadingReference = components["schemas"]["ReadingReference"];
 
@@ -43700,6 +43762,9 @@ export type SchemaSaveOutputResponse =
   components["schemas"]["SaveOutputResponse"];
 
 export type SchemaSavePlan = components["schemas"]["SavePlan"];
+
+export type SchemaSaveReadingRecall =
+  components["schemas"]["SaveReadingRecall"];
 
 export type SchemaSaveRequest = components["schemas"]["SaveRequest"];
 

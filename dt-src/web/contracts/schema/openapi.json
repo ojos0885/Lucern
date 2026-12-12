@@ -11449,6 +11449,16 @@
       "CourseProgressUpdateReceipt": {
         "additionalProperties": false,
         "properties": {
+          "recall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadingRecall"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "saved_at": {
             "title": "Saved At",
             "type": "number"
@@ -64689,6 +64699,30 @@
         "title": "ReadingActivityRecord",
         "type": "object"
       },
+      "ReadingAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "matches": {
+            "title": "Matches",
+            "type": "boolean"
+          },
+          "saved_at": {
+            "title": "Saved At",
+            "type": "number"
+          },
+          "selection": {
+            "title": "Selection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "selection",
+          "matches",
+          "saved_at"
+        ],
+        "title": "ReadingAnswer",
+        "type": "object"
+      },
       "ReadingBriefPayload": {
         "properties": {
           "language": {
@@ -64715,6 +64749,38 @@
           "material_id"
         ],
         "title": "ReadingBriefPayload",
+        "type": "object"
+      },
+      "ReadingChoice": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "citation": {
+            "title": "Citation",
+            "type": "integer"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "citation",
+          "before",
+          "after",
+          "options"
+        ],
+        "title": "ReadingChoice",
         "type": "object"
       },
       "ReadingLearningRecords": {
@@ -64780,6 +64846,77 @@
           "furthest_percentage"
         ],
         "title": "ReadingProgressRecord",
+        "type": "object"
+      },
+      "ReadingRecall": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "default": 0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "card_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Card Id",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadingChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rated_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rated At"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "enum": [
+                  "again",
+                  "remembered"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingAnswer"
+            },
+            "maxItems": 6,
+            "title": "Recent",
+            "type": "array"
+          },
+          "version": {
+            "default": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "card_id"
+        ],
+        "title": "ReadingRecall",
         "type": "object"
       },
       "ReadingReference": {
@@ -69569,6 +69706,59 @@
           "plan"
         ],
         "title": "SavePlan",
+        "type": "object"
+      },
+      "SaveReadingRecall": {
+        "additionalProperties": false,
+        "properties": {
+          "card_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Card Id",
+            "type": "string"
+          },
+          "note_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Note Id",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "enum": [
+                  "again",
+                  "remembered"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selection"
+          }
+        },
+        "required": [
+          "note_id",
+          "card_id"
+        ],
+        "title": "SaveReadingRecall",
         "type": "object"
       },
       "SaveRequest": {
@@ -76313,6 +76503,16 @@
           "question": {
             "title": "Question",
             "type": "string"
+          },
+          "recall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadingRecall"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "saved_at": {
             "title": "Saved At",
@@ -83581,6 +83781,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CourseReadingPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaveReadingRecall"
               },
               {
                 "type": "null"

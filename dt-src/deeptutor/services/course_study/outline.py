@@ -17,7 +17,6 @@ from .access import (
     require_link,
     require_study_aids,
 )
-from .lookup import visible_note
 from .models import (
     ConfirmStudyOutline,
     CourseStudyView,
@@ -29,6 +28,7 @@ from .models import (
     StudyReceipt,
     StudySettings,
 )
+from .recall import visible_note
 from .store import StudyError, StudyRecords, StudyStore, check_version, digest, is_locked, uid
 
 
@@ -85,7 +85,7 @@ def view(store: StudyStore, *, overview: bool = False) -> CourseStudyView:
             []
             if hidden or overview
             else [
-                visible_note(store, settings, note)
+                visible_note(store, records, settings, note)
                 for note in records.items("note", StudyNote, limit=50)
             ]
         )

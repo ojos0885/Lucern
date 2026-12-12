@@ -113,6 +113,33 @@ class SaveStudyNote(StudyModel):
     include_explanation: bool = False
 
 
+RecallRating = Literal["again", "remembered"]
+
+
+class ReadingChoice(StudyModel):
+    model_config = ConfigDict(str_strip_whitespace=False)
+    citation: int
+    before: str
+    after: str
+    options: list[str]
+
+
+class ReadingAnswer(StudyModel):
+    selection: str
+    matches: bool
+    saved_at: float
+
+
+class ReadingRecall(StudyModel):
+    card_id: StudyKey
+    version: int = 0
+    rating: RecallRating | None = None
+    rated_at: float | None = None
+    question: ReadingChoice | None = None
+    attempts: int = 0
+    recent: list[ReadingAnswer] = Field(default_factory=list, max_length=6)
+
+
 class StudyNote(StudyModel):
     note_id: StudyKey
     text: str
@@ -121,6 +148,9 @@ class StudyNote(StudyModel):
     citations: list[StudyCitation]
     saved_at: float
     unavailable: bool = False
+    # Loaded from progress only after the original excerpt has passed the
+    # access check. Never persist this projection as part of a note snapshot.
+    recall: ReadingRecall | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class StudyLesson(StudyModel):

@@ -27,6 +27,7 @@ from .progress_models import (
     UpdateCourseProgress,
     WithdrawCourseReviewPlan,
 )
+from .recall import record_recall
 from .review_queue import Observation, next_task, observe, scheduler_for_course, summarize
 from .store import StudyError, StudyRecords, StudyStore, check_version, digest, uid
 
@@ -227,7 +228,13 @@ def progress(store: StudyStore, *, offset: int = 0, limit: int = 30) -> CourseSt
 def save_progress(store: StudyStore, body: UpdateCourseProgress) -> CourseProgressUpdateReceipt:
     with store.transaction(write=True) as records:
         require_study_aids(records)
-        if not records.receipt("progress", body, body.request_id):
+        replay = bool(records.receipt("progress", body, body.request_id))
+        recall = None
+        if body.recall:
+            recall = record_recall(
+                store, records, body.recall, body.base_version, body.request_id, replay=replay
+            )
+        if not replay:
             if body.reading:
                 check_version(body.base_version, _version(records, "reading"))
                 _reading_point(store, records, body.reading)
@@ -238,7 +245,7 @@ def save_progress(store: StudyStore, body: UpdateCourseProgress) -> CourseProgre
             records.record("progress", body, body.request_id)
         receipt = records.row("receipt.progress", body.request_id)
         return CourseProgressUpdateReceipt(
-            version=body.base_version + 1, saved_at=receipt["modified"]
+            version=body.base_version + 1, saved_at=receipt["modified"], recall=recall
         )
 
 

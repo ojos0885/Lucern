@@ -561,3 +561,162 @@ def test_recovering_a_missing_response_never_starts_a_new_model_request(study, m
     again = s.client.post(path + "?recover_only=true", json=body)
     assert again.json() == first.json() and len(calls) == 1
     assert len(s.client.get(s.url).json()["receipts"]) == 1
+
+
+def _review_source(
+    s, text="连通分量是无向图的极大连通子图。极大表示不能再加入其他顶点而保持连通。", role="lecture"
+):
+    source = s.reader.ingest_units(
+        "88776655", filename="lesson.md", title="Lecture nine", units=[text]
+    )
+    link = dict(material_id=source.material_id, revision=source.revision)
+    put = s.client.put(
+        s.url, json=dict(base_version=1, request_id="link_note", materials=[{**link, "role": role}])
+    )
+    assert put.status_code == 200, put.text
+    res = s.client.post(
+        s.url + "/consult",
+        json=dict(
+            request_id="local_note",
+            question="核对这个定义",
+            sources=[dict(**link, locator=1, quote=text)],
+        ),
+    )
+    assert res.status_code == 200 and res.json()["status"] == "excerpt", res.text
+
+    def save(key, content):
+        reply = s.client.post(
+            s.url + "/notes", json=dict(request_id=key, text=content, lookup_id="local_note")
+        )
+        assert reply.status_code == 200, reply.text
+        return reply.json()
+
+    return save
+
+
+def _recall_payload(note, key, version=0, **values):
+    return dict(
+        base_version=version,
+        request_id=key,
+        recall=dict(note_id=note["note_id"], card_id=note["recall"]["card_id"], **values),
+    )
+
+
+def test_note_self_rating_survives_a_wrong_quote_choice_and_later_retries(study):
+    s = study
+    save = _review_source(s)
+    note = save("once", "不要把极大看成最大。")
+    assert note == save("twice", note["text"])
+    assert len(s.client.get(s.url).json()["notes"]) == 1
+    cue = note["recall"]["question"]
+    assert cue["before"] == "连通分量是无向图的" and cue["after"] == "连通子图。"
+    assert set(cue["options"]) == {"极大", "最大", "极小", "最小"}
+    progress = s.url + "/progress"
+    before = s.client.get(progress).json()
+    confident = _recall_payload(note, "rating", rating="remembered")
+    rated = s.client.put(progress, json=confident).json()["recall"]
+    assert rated["rating"] == "remembered" and rated["version"] == 1 and rated["attempts"] == 0
+    wrong = _recall_payload(note, "choice", 1, selection="最大")
+    rsp = s.client.put(progress, json=wrong)
+    assert rsp.status_code == 200, rsp.text
+    outcome = rsp.json()["recall"]
+    assert outcome["attempts"] == 1 and outcome["rating"] == "remembered"
+    assert outcome["recent"][0]["selection"] == "最大" and not outcome["recent"][0]["matches"]
+    assert s.client.put(progress, json=wrong).json() == rsp.json()
+    assert s.client.get(s.url).json()["notes"][0]["recall"] == outcome
+    again = _recall_payload(note, "correct", 2, selection="极大")
+    final = s.client.put(progress, json=again).json()["recall"]
+    assert final["version"] == 3 and [a["matches"] for a in final["recent"]] == [True, False]
+    assert s.client.put(progress, json=wrong).json()["recall"] == final
+    assert s.client.put(progress, json={**wrong, "request_id": "stale"}).status_code == 409
+    assert s.client.put(progress, json={**again, "request_id": "choice"}).status_code == 409
+    after = s.client.get(progress).json()
+    assert before["counts"] == after["counts"] and not after["history"]
+    assert "极大" not in json.dumps(after, ensure_ascii=False)
+
+
+def test_revision_keeps_prose_stops_but_does_not_fold_negation_or_math(study):
+    s = study
+    save = _review_source(s, text="把某行加上另一行的倍数不会改变行列式的值。")
+    old = save("old", "行列式改变")
+    assert set(old["recall"]["question"]["options"]) == {"会改变", "不会改变"}
+    saved = s.client.put(
+        s.url + "/progress", json=_recall_payload(old, "remember", rating="again")
+    ).json()["recall"]
+    minor = save("minor", "行列式改变。")
+    assert old["note_id"] != minor["note_id"] and minor["recall"] == saved
+    changed = save("changed", "行列式不改变。")
+    assert changed["recall"]["rating"] is None and changed["recall"]["card_id"] != saved["card_id"]
+    assert save("reopen", old["text"])["recall"] == saved
+    assert (
+        len(
+            {
+                save("x" + str(i), value)["recall"]["card_id"]
+                for i, value in enumerate(["3", "3!", "3.0", "-3", "x+y", "x-y"])
+            }
+        )
+        == 6
+    )
+
+
+def test_note_review_revalidates_replay_under_lock_different_scope_or_loss_of_source(
+    study, monkeypatch
+):
+    s = study
+    note = _review_source(s)("new", "personal reflection")
+    payload = _recall_payload(note, "quiz", selection="极大")
+    progress = s.url + "/progress"
+    assert s.client.put(progress, json=payload).status_code == 200
+    assert s.client.put(progress.replace(s.course.id, s.other.id), json=payload).status_code == 404
+    with monkeypatch.context() as m:
+        m.setattr(
+            "deeptutor.services.course_study.store.scope_keys", lambda *_: ("other", "elsewhere")
+        )
+        assert s.client.put(progress, json=payload).status_code == 404
+    with monkeypatch.context() as m:
+        m.setattr(
+            "deeptutor.services.course_study.store.get_guidance_policy",
+            lambda: {"strict_lock_enabled": True},
+        )
+        assert s.client.put(progress, json=payload).status_code == 403
+        assert not s.client.get(s.url).json()["notes"]
+    assert not s.client.get(s.url, params={"overview": True}).json()["notes"]
+    removed = s.client.put(s.url, json=dict(base_version=2, request_id="remove", materials=[]))
+    assert removed.status_code == 200 and removed.json()["notes"][0]["unavailable"]
+    assert "极大" not in removed.text and "personal reflection" not in removed.text
+    assert s.client.put(progress, json=payload).status_code == 403
+
+
+def test_no_guess_for_non_expository_or_unusable_text(study):
+    s = study
+    note = _review_source(s, text="Only one sample in a set of examples.")(
+        "new", "Own maximal statement"
+    )
+    assert note["recall"]["question"] is None
+    bad = _recall_payload(note, "bad", selection="maximal")
+    assert s.client.put(s.url + "/progress", json=bad).status_code == 422
+    assert (
+        s.client.put(s.url + "/progress", json={**bad, "budget": {"minutes": 1}}).status_code == 422
+    )
+    bad["recall"]["rating"] = "remembered"
+    assert s.client.put(s.url + "/progress", json=bad).status_code == 422
+
+
+def test_word_boundaries_preserve_spaces_in_english(study):
+    s = study
+    sent = "A connected component is a maximal connected subgraph."
+    note = _review_source(s, text=sent)("new", "Wording")
+    cue = note["recall"]["question"]
+    assert cue["before"] + "maximal" + cue["after"] == sent
+    payload = _recall_payload(note, "choose", selection="not in choices")
+    assert s.client.put(s.url + "/progress", json=payload).status_code == 422
+
+
+def test_pre_recall_progress_request_has_the_same_replay_digest():
+    from deeptutor.services.course_study.progress_models import UpdateCourseProgress
+    from deeptutor.services.course_study.store import digest
+
+    before = dict(
+        request_id="n", base_version=0, reading=None, budget=dict(minutes=30, exam_on=None)
+    )
+    assert digest(UpdateCourseProgress(**before)) == digest(before)

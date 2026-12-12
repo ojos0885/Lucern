@@ -8,7 +8,15 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from .attempt_models import AttemptMode, AttemptPhase, AttemptSource, AttemptVariant, ReviewDecision
-from .models import StudyIndex, StudyKey, StudyModel, StudyMutation, StudySource
+from .models import (
+    ReadingRecall,
+    RecallRating,
+    StudyIndex,
+    StudyKey,
+    StudyModel,
+    StudyMutation,
+    StudySource,
+)
 
 
 class CourseReadingPoint(StudySource):
@@ -22,16 +30,31 @@ class CourseReviewBudget(StudyModel):
     exam_on: date | None = Field(default=None, ge=date(1900, 1, 1), le=date(2200, 12, 31))
 
 
+class SaveReadingRecall(StudyModel):
+    note_id: StudyKey
+    card_id: StudyKey
+    rating: RecallRating | None = None
+    selection: str | None = Field(default=None, min_length=1, max_length=64)
+
+    @model_validator(mode="after")
+    def single_observation(self):
+        if (self.rating is None) == (self.selection is None):
+            raise ValueError("Send either a self-rating or a reading choice.")
+        return self
+
+
 class UpdateCourseProgress(StudyMutation):
     # Separate compare-and-swap counters keep scrolling from overwriting a
     # budget edit, and vice versa. An omitted field never clears the other.
     reading: CourseReadingPoint | None = None
     budget: CourseReviewBudget | None = None
+    # Old requests must keep their original idempotency fingerprint.
+    recall: SaveReadingRecall | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def one_change(self):
-        if (self.reading is None) == (self.budget is None):
-            raise ValueError("Choose a reading position or a time budget.")
+        if sum(v is not None for v in (self.reading, self.budget, self.recall)) != 1:
+            raise ValueError("Update one reading position, time budget or note review.")
         return self
 
 
@@ -40,6 +63,7 @@ class CourseProgressUpdateReceipt(StudyModel):
     # not hydrate the whole paper shelf or history on every page turn.
     version: int
     saved_at: float
+    recall: ReadingRecall | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class ConfirmCourseReviewPlan(StudyMutation):

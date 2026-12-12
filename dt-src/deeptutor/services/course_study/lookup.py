@@ -30,6 +30,7 @@ from .models import (
     StudySettings,
     StudyUsage,
 )
+from .recall import visible_note
 from .store import StudyError, StudyRecords, StudyStore, digest, uid
 
 
@@ -330,30 +331,15 @@ async def consult(
     return result
 
 
-def visible_note(store: StudyStore, settings: StudySettings, note: StudyNote) -> StudyNote:
-    try:
-        for source in note.citations:
-            check_excerpt(store, settings, source)
-    except StudyError:
-        return StudyNote(
-            note_id=note.note_id,
-            saved_at=note.saved_at,
-            text="",
-            question="",
-            explanation="",
-            citations=[],
-            unavailable=True,
-        )
-    return note
-
-
 def save_note(store: StudyStore, body: SaveStudyNote) -> StudyNote:
     with store.transaction(write=True) as records:
         require_study_aids(records)
         _, settings = records.settings()
         previous = records.receipt("note", body, body.request_id)
         if previous:
-            return visible_note(store, settings, records.require("note", StudyNote, previous))
+            return visible_note(
+                store, records, settings, records.require("note", StudyNote, previous)
+            )
         lookup = records.require("lookup", LookupRecord, body.lookup_id)
         result = lookup.result
         _check_current(store, records, result)
@@ -370,9 +356,11 @@ def save_note(store: StudyStore, body: SaveStudyNote) -> StudyNote:
         )
         # An identical second click with a fresh request ID also resolves to
         # the first note. Do not normalize negations, maths or punctuation.
-        note.note_id = "note_" + digest(note.model_dump(exclude={"note_id", "saved_at"}))[:32]
+        note.note_id = (
+            "note_" + digest(note.model_dump(exclude={"note_id", "saved_at", "recall"}))[:32]
+        )
         existing = records.get("note", StudyNote, note.note_id)
         if not existing:
             records.put("note", note, note.note_id)
         records.record("note", body, body.request_id, note.note_id)
-        return existing or note
+        return visible_note(store, records, settings, existing or note)
