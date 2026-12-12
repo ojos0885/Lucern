@@ -35,6 +35,7 @@ import { preloadRichMarkdownRenderer } from "@/components/common/preload-rich-ma
 import { normalizeChemProseAndMath } from "@/lib/katex-config";
 import { DiagramSvgFrame } from "@/components/learning/practice/DiagramSvgFrame";
 import { ProgressRing } from "@/components/space/learning/ProgressRing";
+import { browserStorage } from "@/shared/storage";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import { notify } from "@/lib/notifications";
 import { OverlayDepth, registerOverlay } from "@/shared/ui/overlay-stack";
@@ -529,7 +530,7 @@ function bookmarkKey(workspaceId: string | undefined, deck: WhiteboardLessonDeck
 function readPosition(key: string, deck: WhiteboardLessonDeck, fallback = 0) {
   const server = deck.frames.findIndex((frame) => frame.frame_id === deck.last_frame_id);
   try {
-    const local = JSON.parse(window.localStorage.getItem(key) ?? "null");
+    const local = JSON.parse(browserStorage.readRaw("local", key) ?? "null");
     // A different valid server checkpoint supersedes the last local browsing session.
     if (local && (server < 0 || local.serverFrame === deck.last_frame_id)) {
       const index = deck.frames.findIndex((frame) => frame.frame_id === local.frame);
@@ -543,7 +544,7 @@ function readPosition(key: string, deck: WhiteboardLessonDeck, fallback = 0) {
 
 function writePosition(key: string, frame: string, serverFrame: string | null) {
   try {
-    window.localStorage.setItem(key, JSON.stringify({ frame, serverFrame }));
+    browserStorage.writeRaw("local", key, JSON.stringify({ frame, serverFrame }));
   } catch {
     // Storage can be unavailable. Drafts still live in this lesson's memory.
   }
