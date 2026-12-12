@@ -899,6 +899,28 @@ function postEmpty(url) {
   });
 }
 
+async function checkViewport(page, vp, theme) {
+  const wrap = page.locator(".ks-stage-wrap");
+  const height = await wrap.evaluate((el) => el.clientHeight);
+  assert(height >= 220, "Collapsed viewport: " + height);
+  assert.equal(await page.locator(".ks-sheet-stage").evaluate(el => el.scrollHeight <= el.clientHeight + 1), true);
+  const nodes = wrap.locator("[data-node-id]:visible");
+  for (const card of [nodes.first(), nodes.last()]) {
+    await card.evaluate(el => el.scrollIntoView({ block: "nearest" }));
+    assert(await card.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const stage = el.closest(".ks-stage-wrap").getBoundingClientRect();
+      return box.top < stage.bottom && box.bottom > stage.top;
+    }));
+  }
+  await wrap.evaluate(el => { el.scrollTop = 0; });
+  console.log("PASS viewport", vp.width, vp.height, theme, height, "px");
+}
+
+async function checkScrollReset(page) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))));
+  assert.equal(await page.locator(".ks-stage-wrap").evaluate(el => el.scrollTop), 0);
+}
 async function openWorkbenchSheet(page, baseUrl) {
   await page.goto(`${baseUrl}/learning/outcomes`, { waitUntil: "networkidle" });
   await page.getByTestId("outcomes-spatial-board-btn").click();
@@ -971,6 +993,13 @@ async function main() {
       page.on("pageerror", (err) => pageErrors.push(String(err)));
 
       await openWorkbenchSheet(page, baseUrl);
+      await checkViewport(page, vp, "light");
+      const modal = page.getByTestId("reading-concept-map-modal");
+      await modal.getByRole("button").first().focus();
+      for (const key of ["Shift+Tab", "Tab"]) {
+        await page.keyboard.press(key);
+        assert(await modal.evaluate(el => el.contains(document.activeElement)));
+      }
 
       // Verify non-overview deck (golden_deck_v1.json) does NOT falsely render Page 0 overview badge
       assert.equal(
@@ -1013,6 +1042,8 @@ async function main() {
       const statusBefore = await page.getByTestId("ks-cloze-status").innerText();
       assert(statusBefore.includes("0 /"), `Expected cloze status 0 /, got ${statusBefore}`);
       await page.locator(".ks-cloze-target.is-masked").first().click();
+      await page.waitForFunction(() =>
+        /1\s*\//.test(document.querySelector('[data-testid="ks-cloze-status"]')?.textContent ?? ""));
       const statusAfterOne = await page.getByTestId("ks-cloze-status").innerText();
       assert(statusAfterOne.includes("1 /"), `Expected cloze status 1 /, got ${statusAfterOne}`);
       await page.getByTestId("ks-cloze-reveal-all-btn").click();
@@ -1028,6 +1059,12 @@ async function main() {
       await page.getByTestId("ks-fig-candidates-btn-ks_mot_c_proj").click();
       const figStrip = page.getByTestId("ks-fig-strip-ks_mot_c_proj");
       await figStrip.waitFor({ state: "visible" });
+      await page.keyboard.press("Escape");
+      await figStrip.waitFor({ state: "hidden" });
+      assert(await modal.isVisible());
+      const openCandidates = page.getByTestId("ks-fig-candidates-btn-ks_mot_c_proj");
+      assert(await openCandidates.evaluate(el => el === document.activeElement));
+      await openCandidates.click();
       await waitForImgLoaded(
         figStrip.locator("img").first(),
         `FigureStripThumb-${vp.width}x${vp.height}`,
@@ -1328,13 +1365,20 @@ async function main() {
       { width: 1440, height: 900 },
       { width: 960, height: 720 },
     ]) {
+      for (const theme of ["light", "dark"]) {
       const context = await browser.newContext({ viewport: vp });
       await context.routeWebSocket("**/ws*", (socket) => socket.close());
-      await context.addInitScript(() => {
-        localStorage.setItem("deeptutor-theme", "light");
+      await context.route(/\/api\/settings(\/ui)?(\?.*)?$/, async route => {
+        const response = await route.fetch();
+        const settings = await response.json();
+        (settings.ui ?? settings).theme = theme;
+        await route.fulfill({ response, json: settings });
+      });
+      await context.addInitScript((mode) => {
+        localStorage.setItem("deeptutor-theme", mode);
         localStorage.setItem("deeptutor-language", "zh");
         localStorage.setItem("deeptutor-response-language", "zh");
-      });
+      }, theme);
       const page = await context.newPage();
       const consoleErrors = [];
       const pageErrors = [];
@@ -1351,6 +1395,11 @@ async function main() {
       await openWorkbenchSheet(page, baseUrl);
       await page.getByTestId("ks-atlas-overview-bar").waitFor({ state: "visible" });
       await page.getByTestId("ks-atlas-overview-tab").waitFor({ state: "visible" });
+      await checkViewport(page, vp, theme);
+      if (theme === "dark") {
+        assert(await page.evaluate(() => document.documentElement.classList.contains("dark") ||
+          document.documentElement.dataset.theme === "dark"));
+      }
 
       // 1. Audit Page 0 Atlas Overview
       await auditRenderedSheetPage(
@@ -1371,11 +1420,15 @@ async function main() {
       await page.getByTestId("ks-extra-source-rm_c1c2c3d4e5f6").waitFor({ state: "visible" });
       const archOptCount = await page.getByTestId("ks-archetype-select").locator("option").count();
       assert.equal(archOptCount, 7, `Expected 7 archetype options (auto + 6), got ${archOptCount}`);
-      await page.getByTestId("ks-multisource-toggle-btn").click();
+      await page.keyboard.press("Escape");
+      await page.getByTestId("ks-multisource-panel").waitFor({ state: "hidden" });
+      assert(await page.getByTestId("ks-multisource-toggle-btn").evaluate(el => el === document.activeElement));
 
       // 3. Verify Page 0 Atlas cross-page jump -> pg_decision
+      await page.locator(".ks-stage-wrap").evaluate(el => { el.scrollTop = el.scrollHeight; });
       await page.getByTestId("ks-atlas-jump-pg_decision").click();
       await page.getByTestId("ks-archetype-decision-router").waitFor({ state: "visible" });
+      await checkScrollReset(page);
       assert.equal(
         await page.locator('[data-testid="knowledge-sheet-workbench"] .ks-sheet-stage').getAttribute("data-active-page"),
         "pg_decision",
@@ -1411,6 +1464,7 @@ async function main() {
         await page.getByTestId(`ks-page-tab-${pageId}`).click();
         await page.getByTestId(testId).waitFor({ state: "visible" });
         await page.waitForTimeout(200);
+        await checkScrollReset(page);
         await auditRenderedSheetPage(
           page,
           '[data-testid="knowledge-sheet-workbench"] .ks-sheet-stage',
@@ -1432,6 +1486,7 @@ async function main() {
       assert.deepStrictEqual(pageErrors, [], `V3 Workbench page errors at ${vp.width}x${vp.height}: ${pageErrors.join(" | ")}`);
       await context.close();
       console.log(`PASS V3 Workbench 6-archetype audit at ${vp.width}x${vp.height}`);
+      }
     }
 
     // =========================================================================

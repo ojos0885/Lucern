@@ -12249,5 +12249,8 @@
   "knowledgeSheet.sourceRoleTextbook": "Textbook",
   "knowledgeSheet.sourceRolesLabel": "Authority Sources:",
   "knowledgeSheet.sympyFlagged": "Formula Flagged",
-  "knowledgeSheet.sympyVerified": "SymPy Verified"
+  "knowledgeSheet.sympyVerified": "SymPy Verified",
+  "knowledgeSheet.level1": "Outline",
+  "knowledgeSheet.level2": "Review",
+  "knowledgeSheet.level3": "Full"
 }

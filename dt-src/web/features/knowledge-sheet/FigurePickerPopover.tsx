@@ -1,5 +1,7 @@
 "use client";
 
+import { useOverlayFocus } from "@/shared/ui/useOverlayFocus";
+
 import { useMemo, useState } from "react";
 import { ArrowLeftRight, Camera, Check, Scissors, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -97,6 +99,7 @@ export function FigurePickerPopover({
 }: FigurePickerPopoverProps) {
   const { t } = useTranslation();
   const [stripOpen, setStripOpen] = useState(false);
+  const strip = useOverlayFocus<HTMLDivElement>(stripOpen, () => setStripOpen(false));
 
   const tier = getFigureConfidenceTier(figureCrop);
   const candidates = useMemo(
@@ -189,6 +192,7 @@ export function FigurePickerPopover({
 
         {stripOpen && candidates.length > 0 ? (
           <div
+            ref={strip.root}
             className="ks-fig-strip-popover"
             role="region"
             aria-label={t("knowledgeSheet.figureCandidatesRegionAria", {
@@ -266,6 +270,7 @@ export function FigurePickerPopover({
 
         {stripOpen ? (
           <div
+            ref={strip.root}
             className="ks-fig-strip-popover"
             role="region"
             aria-label={t("knowledgeSheet.figureCandidatesRegionAria", {

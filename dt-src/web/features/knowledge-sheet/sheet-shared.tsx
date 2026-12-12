@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useOverlayFocus } from "@/shared/ui/useOverlayFocus";
+
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   AlertTriangle,
   BookOpen,
@@ -579,6 +581,13 @@ export function InlineEditableText({
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
+  const trigger = useRef<HTMLSpanElement>(null);
+  const cancel = () => {
+    setDraft(value);
+    setEditing(false);
+    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+  };
+  const editor = useOverlayFocus<HTMLInputElement>(editing, cancel);
 
   if (!editable) {
     return <>{children}</>;
@@ -596,6 +605,7 @@ export function InlineEditableText({
     return (
       <input
         type="text"
+        ref={editor.root}
         className={`ks-inline-edit-input ${className ?? ""}`}
         data-testid={testId ? `${testId}-input` : undefined}
         aria-label={ariaLabel}
@@ -614,8 +624,7 @@ export function InlineEditableText({
           } else if (e.key === "Escape") {
             e.preventDefault();
             e.stopPropagation();
-            setDraft(value);
-            setEditing(false);
+            cancel();
           }
         }}
       />
@@ -624,6 +633,18 @@ export function InlineEditableText({
 
   return (
     <span
+      ref={trigger}
+      tabIndex={0}
+      role="button"
+      aria-label={ariaLabel}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === "F2") {
+          event.stopPropagation();
+          event.preventDefault();
+          setDraft(value);
+          setEditing(true);
+        }
+      }}
       className={`ks-inline-editable ${className ?? ""}`}
       data-testid={testId}
       onDoubleClick={(e) => {

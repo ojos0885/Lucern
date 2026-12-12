@@ -1,5 +1,7 @@
 "use client";
 
+import { useOverlayFocus } from "@/shared/ui/useOverlayFocus";
+
 import "./knowledge-sheet.css";
 import {
   useCallback,
@@ -414,6 +416,7 @@ export default function KnowledgeSheetWorkbench({
   const [atlasHighlightedPageId, setAtlasHighlightedPageId] = useState<string | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
   const [multiSourceOpen, setMultiSourceOpen] = useState(false);
+  const sourcePanel = useOverlayFocus<HTMLElement>(multiSourceOpen, () => setMultiSourceOpen(false));
   const [availableMaterials, setAvailableMaterials] = useState<MaterialInfo[]>([]);
   const [materialsLoading, setMaterialsLoading] = useState(false);
   const [selectedExtraSources, setSelectedExtraSources] = useState<Record<string, SourceRole>>({});
@@ -909,6 +912,15 @@ export default function KnowledgeSheetWorkbench({
   const activePage = pages[safePageIndex] ?? null;
   const knownPageIds = useMemo(() => new Set(pages.map((p) => p.pageId)), [pages]);
 
+  useLayoutEffect(() => {
+    const wrap = stageWrapRef.current;
+    if (!wrap) return;
+    anchorRef.current = null;
+    wrap.scrollTop = 0;
+    const frame = requestAnimationFrame(() => { wrap.scrollTop = 0; });
+    return () => cancelAnimationFrame(frame);
+  }, [activePage?.pageId, deck?.deckId]);
+
   const handleJumpToPage = useCallback(
     (targetPageId: string) => {
       const idx = pages.findIndex((p) => p.pageId === targetPageId);
@@ -921,9 +933,6 @@ export default function KnowledgeSheetWorkbench({
       highlightTimerRef.current = window.setTimeout(() => {
         setAtlasHighlightedPageId(null);
       }, 1500);
-      if (typeof stageWrapRef.current?.scrollTo === "function") {
-        stageWrapRef.current.scrollTo({ top: 0, behavior: "smooth" });
-      }
     },
     [pages],
   );
@@ -1071,10 +1080,10 @@ export default function KnowledgeSheetWorkbench({
                 onClick={() => handleSelectZoom(lvl)}
               >
                 {lvl === "L1"
-                  ? t("knowledgeSheet.zoomL1", { defaultValue: "L1 骨架" })
+                  ? t("knowledgeSheet.level1", { defaultValue: "骨架" })
                   : lvl === "L2"
-                    ? t("knowledgeSheet.zoomL2", { defaultValue: "L2 复习" })
-                    : t("knowledgeSheet.zoomL3", { defaultValue: "L3 完整" })}
+                    ? t("knowledgeSheet.level2", { defaultValue: "复习" })
+                    : t("knowledgeSheet.level3", { defaultValue: "完整" })}
               </button>
             ))}
           </div>
@@ -1348,6 +1357,7 @@ export default function KnowledgeSheetWorkbench({
 
       {multiSourceOpen ? (
         <section
+          ref={sourcePanel.root}
           className="ks-multisource-panel"
           data-testid="ks-multisource-panel"
           aria-label={t("knowledgeSheet.multiSourcePanelAria", {

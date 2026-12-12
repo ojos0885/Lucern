@@ -12249,5 +12249,8 @@
   "knowledgeSheet.sourceRoleTextbook": "教材",
   "knowledgeSheet.sourceRolesLabel": "权威来源：",
   "knowledgeSheet.sympyFlagged": "算式存疑",
-  "knowledgeSheet.sympyVerified": "SymPy 验算通过"
+  "knowledgeSheet.sympyVerified": "SymPy 验算通过",
+  "knowledgeSheet.level1": "骨架",
+  "knowledgeSheet.level2": "复习",
+  "knowledgeSheet.level3": "完整"
 }

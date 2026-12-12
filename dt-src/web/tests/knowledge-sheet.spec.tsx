@@ -441,7 +441,9 @@ describe("Knowledge Sheet Engine V1", () => {
     fireEvent.click(screen.getByTestId("concept-map-view-sheet"));
     expect(await screen.findByTestId("knowledge-sheet-workbench")).toBeInTheDocument();
 
-    const fsBtn = screen.getByTestId("concept-map-fullscreen-toggle");
+    expect(screen.queryByTestId("concept-map-fullscreen-toggle")).toBeNull();
+    expect(screen.queryByTestId("concept-map-search-input")).toBeNull();
+    const fsBtn = screen.getByTestId("ks-fullscreen-btn");
     fireEvent.click(fsBtn);
     expect(screen.getByTestId("reading-concept-map-modal").innerHTML).toContain(
       "max-w-[96vw]",
