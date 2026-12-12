@@ -194,6 +194,10 @@ def test_the_two_distinct_geometric_series_are_comparisons():
     blocks = compile_exercise(r"Z transform of $x[n]=\alpha^{\lfloor n/3\rfloor}u[n]$.")
     assert r"\frac{1}{1-a z^{-5}}" in sparse.spec.final_answer
     assert r"1+z^{-1}+z^{-2}" in blocks.spec.final_answer
+    assert "整个复平面" in sparse.spec.final_answer
+    assert r"$|z|>|a|^{1/5}$" in sparse.spec.final_answer
+    assert "whole complex plane" in sparse.spec.steps[-1].hints[-1].prompt_en
+    assert "整个复平面" not in blocks.spec.final_answer
     assert mark(sparse, sparse.spec.final_answer).status == "review"
     assert mark(blocks, blocks.spec.final_answer).status == "review"
     assert (
@@ -245,3 +249,54 @@ def test_perturbed_graph_consistency_over_different_axes(a, b, peak):
     assert (
         mark(ex, text, relation=f"t=(u-({a}))/({b})", width=str(6 * abs(b))).status == "result_only"
     )
+
+
+def test_cancel_only_under_initial_rest_and_keep_the_full_homogeneous_solution():
+    eq = r"求零输入和零状态响应。$(D^2+2D+1)y(t)=(D+1)x(t)$，$x(t)=e^{-2t}u(t)$。"
+    ex = compile_exercise(eq)
+    assert [step.step_id for step in ex.spec.steps] == ["state", "transfer", "forced", "free"]
+    assert "零初始条件" in ex.spec.steps[1].hints[-1].prompt_zh
+    assert r"\frac{1}{s+1}" in ex.spec.final_answer
+    assert r"(e^{-t}-e^{-2t})u(t)" in ex.spec.final_answer
+    assert r"(C_1+C_2 t)e^{-t}" in ex.spec.final_answer
+    assert "loses solutions" in ex.spec.steps[-1].hints[-1].prompt_en
+    assert ex.requires_review and mark(ex, ex.spec.final_answer).status == "review"
+
+
+def test_cancel_a_different_factor_and_distinguish_a_repeated_input_pole():
+    shared = r"$(D²+5D+6)y(t)=(D+3)x(t)$."
+    en = comparison(
+        Lesson(
+            "new",
+            "Find the zero-state response. $x(t)=e^{-2t}u(t)$.",
+            "en",
+            "original",
+            "comparison",
+        ),
+        shared,
+    )
+    assert r"$H(s)=\frac{s+3}{(s+3)(s+2)}=\frac{1}{s+2}$" in en.spec.final_answer
+    assert r"t e^{-2t}u(t)" in en.spec.final_answer
+    assert r"C_1 e^{-3t}+C_2 e^{-2t}" in en.spec.final_answer
+    assert "repeated pole" in en.spec.steps[2].hints[-1].prompt_en
+    no_input = compile_exercise("求传递函数。" + shared)
+    assert "forced" not in [step.step_id for step in no_input.spec.steps]
+    assert "X(s)" in no_input.spec.final_answer
+
+
+@pytest.mark.parametrize(
+    "equation",
+    [
+        "-(D^2+2D+1)y(t)=(D+1)x(t)",
+        "(D^2+2D+1)y(t)=(D+1)x(t)+f(t)",
+        "(D^2+2D+1)y(t)=(D+1)x(t)\n+f(t)",
+        "(D^2+2D+2)y(t)=(D+1)x(t)",
+        "(D^2+2D+1)y(t)=(D-1)x(t)",
+        "(D^2+2D+1)y(t)=(D+1)x(t), y(t)=0",
+        "(D^2+2D+1)y(t)=(D+1)x(t)，D 为差分算子",
+    ],
+)
+def test_do_not_drop_sign_terms_conditions_or_force_a_common_factor(equation):
+    ex = compile_exercise("求传递函数。" + equation)
+    assert ex.spec.angle == "comparison"
+    assert ex.requires_review

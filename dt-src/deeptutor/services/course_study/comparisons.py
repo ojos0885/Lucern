@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from .exercise import Exercise, Lesson
+from .linear_system import linear_system
 
 
 def _z_transform(lesson: Lesson) -> Exercise | None:
@@ -25,6 +26,16 @@ def _z_transform(lesson: Lesson) -> Exercise | None:
     numerator = "+".join(["1"] + [f"z^{{-{k}}}" for k in range(1, d)])
     result = rf"$X(z)=\frac{{{'1' if spike else numerator}}}{{1-{factor}}}$"
     bound = rf"$|z|>|{a}|^{{1/{d}}}$"
+    # For the sparse train a=0 leaves no delayed samples at all. The
+    # floor sequence still includes its entire first block, even then.
+    roc = (
+        (
+            rf"$a\ne0$ 时 {bound}。若允许 $a=0$，只剩原点处的单位冲激，$X(z)=1$，收敛域为整个复平面。",
+            rf"For $a\ne0$, use {bound}. If $a=0$ is allowed, only the unit impulse at the origin remains, so $X(z)=1$ on the whole complex plane.",
+        )
+        if spike
+        else (f"收敛条件为 {bound}。", f"The series converges for {bound}.")
+    )
     lesson.step(
         "pattern",
         (
@@ -80,7 +91,7 @@ def _z_transform(lesson: Lesson) -> Exercise | None:
             rf"仅当 $|{factor}|<1$ 时，用 $\sum_{{k=0}}^\infty r^k=1/(1-r)$。",
             rf"Use $\sum_{{k=0}}^\infty r^k=1/(1-r)$ only when $|{factor}|<1$.",
         ),
-        (f"{result}，收敛条件为 {bound}。", f"{result}, converging for {bound}."),
+        (f"{result}。{roc[0]}", f"{result}. {roc[1]}"),
         (
             "首组只有原点处的一个冲激。",
             "Only one impulse at the origin contributes to the first group.",
@@ -105,8 +116,8 @@ def _z_transform(lesson: Lesson) -> Exercise | None:
             r"In the bilateral Z transform a one-sample delay contributes $z^{-1}$.",
         ),
         compact=(
-            f"按 ${d}$ 项一组，公比 ${factor}$。{result}，{bound}。",
-            f"Group every ${d}$ samples. The ratio is ${factor}$. {result} for {bound}.",
+            f"按 ${d}$ 项一组，公比 ${factor}$。{result}。{roc[0]}",
+            f"Group every ${d}$ samples. The ratio is ${factor}$. {result}. {roc[1]}",
         ),
         alternate=(
             f"也可将序列减去其延迟 ${d}$ 项再乘 ${a}$ 的版本，只剩首组。对等式两边作变换。",
@@ -124,7 +135,7 @@ def _z_transform(lesson: Lesson) -> Exercise | None:
 
 
 def comparison(lesson: Lesson, shared: str) -> Exercise:
-    example = _z_transform(lesson)
+    example = linear_system(lesson, shared) or _z_transform(lesson)
     if example:
         return example
     lesson.family = "comparison"
