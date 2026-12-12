@@ -1172,6 +1172,15 @@ export const PdfDocumentView = memo(function PdfDocumentView({
       }
 
       if (!target.needles.length) {
+        // A page number by itself is complete for navigation, including
+        // initial open, resume and a table-of-contents jump. Only report a
+        // degraded citation if someone actually asked for a highlight.
+        if (!jump.quote?.trim() && !jump.bbox?.length) {
+          setFallbackNotice(null);
+          highlightSettled = true;
+          notifySettledIfReady();
+          return;
+        }
         // A visual slice without a printed caption: geometry is the only locator.
         void applyBbox().then((applied) => {
           if (!applied && flashNonceRef.current === nonce) {

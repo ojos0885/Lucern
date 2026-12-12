@@ -42,7 +42,7 @@ export interface PdfPageProps {
   isScrolling?: boolean;
   /** False when pre-rendering off-screen adjacent pages should be deferred. */
   shouldPrefetch?: boolean;
-  /** True during fast scrolling — cancels low-priority textLayer work until scroll settles. */
+  /** Wait to start low-priority work until scrolling has settled. */
   movingFast?: boolean;
   priority?: number;
   /**
@@ -606,7 +606,12 @@ export const PdfPage = memo(function PdfPage({
   }, [active, doc, locator]);
 
   const textTargetKey = `${materialId ?? ""}:${locator}:${settledFullWidth}:${renderNonce}`;
-  const isPrimaryTextTarget = active && (priority === 0 || priority === 2);
+  // A standalone active page owns its selection layer. Only a virtualized
+  // document also mounts *neighbours*, for which priority 1 means canvas only.
+  // Never discard a selection or restart an in-flight layer for a scheduler
+  // priority change when there is no retained window.
+  const virtualized = keepAlive !== undefined || retain !== undefined;
+  const isPrimaryTextTarget = active && (!virtualized || priority === 0 || priority === 2);
 
   // Primary-only .textLayer cleanup: non-primary pages cancel in-flight text work and clear DOM spans.
   useEffect(() => {
