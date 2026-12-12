@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { buildFigureCropUrl } from "./transport/knowledge-sheet-client";
-import { hasRealFigureCrop, type FigureCropRef } from "./types";
+import { getFigureConfidenceTier, hasRealFigureCrop, type FigureCropRef } from "./types";
 
 export type SchematicKey =
   | "satellite"
@@ -485,6 +485,7 @@ export function FigureCropRenderer({
   const shouldLoadEager = Boolean(eager || isPrintMode);
 
   if (!figureCrop) return null;
+  if (hasRealFigureCrop(figureCrop) && getFigureConfidenceTier(figureCrop) !== "high") return null;
   const schematicKey =
     figureCrop.track === "inline_svg_schematic"
       ? resolveSchematicKey(figureCrop)

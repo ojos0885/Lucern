@@ -790,3 +790,237 @@ async def test_track_b_vlm_anti_hallucination_and_sse_cache_integration(
     finally:
         SQLiteStoreRegistry.reset_all(runtime_home=False)
         PathService.reset_instance()
+
+def _assert_labeled_crop(candidate, truth, left_label):
+    x0, y0, x1, y1 = candidate.bbox_norm
+    a, b, c, d = truth
+    overlap = max(0, min(c, x1) - max(a, x0)) * max(0, min(d, y1) - max(b, y0))
+    iou = overlap / ((c - a) * (d - b) + (x1 - x0) * (y1 - y0) - overlap)
+    assert iou >= 0.75, (iou, truth, candidate)
+    assert x0 <= left_label[0] <= left_label[2] <= x1, candidate
+    assert y0 <= left_label[1] <= left_label[3] <= y1, candidate
+    return iou
+
+
+def _column_scan(path: Path, mode: str, has_graph: bool):
+    """Vertical glyphs use hand-drawn strokes of 日, 田 and 中 to avoid system font dependencies."""
+    image = Image.new("L", (800, 1100), 255)
+    pen = ImageDraw.Draw(image)
+    if mode == "vertical":
+        for col, x in enumerate(range(750, 420 if has_graph else 40, -32)):
+            for row, y in enumerate(range(100, 965, 26)):
+                glyph = (row + col) % 3
+                pen.rectangle((x, y + 3, x + 16, y + 17), outline=0, width=2)
+                if glyph != 2:
+                    pen.line((x, y + 10, x + 16, y + 10), fill=0, width=2)
+                if glyph != 0:
+                    pen.line((x + 8, y, x + 8, y + 20), fill=0, width=2)
+    elif mode == "horizontal":
+        for y in range(125, 970, 23):
+            for x in range(450 if has_graph else 52, 750, 12):
+                pen.text((x, y), "Na", fill=0)
+    if has_graph:
+        pen.rectangle((72, 220, 362, 490), outline=0, width=5)
+        pen.ellipse((111, 253, 304, 438), outline=0, width=5)
+        pen.line((83, 476, 351, 233), fill=0, width=5)
+        pen.line((213, 222, 213, 487), fill=0, width=5)
+        pen.line((48, 331, 55, 349, 62, 331), fill=0, width=3)
+        pen.rectangle((135, 518, 288, 528), fill=0)
+    canvas = Canvas(str(path), pagesize=(600, 825))
+    canvas.drawImage(ImageReader(image), 0, 0, width=600, height=825)
+    canvas.showPage()
+    canvas.save()
+
+
+@pytest.mark.parametrize(("mode", "ocr"), [
+    ("horizontal", "图 4.6 速度图像"),
+    ("vertical", "圖\n四\n·\n六\n速\n度"),
+    ("vertical", "第\n六\n圖"),
+    ("vertical", "圖 四·六"),
+])
+def test_scan_column_keeps_side_label_and_excludes_prose(tmp_path, mode, ocr):
+    path = tmp_path / "columns.pdf"
+    _column_scan(path, mode, True)
+    found = _extract_track_a_and_a5(path, 1, unit_text=ocr)["candidates"]
+    assert len(found) == 1 and found[0].is_scan_candidate and found[0].figure_label
+    assert found[0].bbox_norm[2] < 0.53
+    _assert_labeled_crop(
+        found[0], (48 / 800, 220 / 1100, 362 / 800, 490 / 1100),
+        (48 / 800, 331 / 1100, 62 / 800, 349 / 1100),
+    )
+
+
+@pytest.mark.parametrize("mode", ["vertical", "horizontal", "blank", "caption_only"])
+def test_fake_caption_never_creates_figure_from_prose(tmp_path, mode):
+    path = tmp_path / "empty.pdf"
+    if mode == "caption_only":
+        pdf = Canvas(str(path), pagesize=(600, 800))
+        for y in range(530, 710, 15):
+            pdf.drawString(64, y, "This paragraph contains a textual reference and no illustration.")
+        pdf.drawString(90, 500, "Fig. 4.6 Velocity plot")
+        pdf.showPage()
+        pdf.save()
+    else:
+        _column_scan(path, mode, False)
+    result = _extract_track_a_and_a5(path, 1, unit_text="图 4.6 速度图像")
+    assert result["candidates"] == []
+    assert result.get("fallback_reason")
+
+
+def _vector_plot(canvas, x, y, label, noisy=False):
+    canvas.setLineWidth(1.5)
+    if noisy:
+        bitmap = Image.new("L", (194, 144), 255)
+        pen = ImageDraw.Draw(bitmap)
+        pen.line((0, 143, 193, 79), fill=0, width=3)
+        pen.ellipse((44, 87, 144, 138), outline=0, width=3)
+        canvas.drawImage(ImageReader(bitmap), x, y, width=194, height=144)
+    else:
+        canvas.rect(x, y, 194, 144)
+        canvas.line(x, y, x + 194, y + 137)
+        canvas.line(x, y + 25, x + 185, y + 94)
+        canvas.line(x + 99, y, x + 99, y + 142)
+        canvas.circle(x + 99, y + 52, 32)
+        canvas.line(x + 9, y + 61, x + 171, y + 3)
+    canvas.setFont("Helvetica", 10)
+    if x > 22:
+        canvas.drawString(x - 20, y + 64, "v0")
+    if noisy:
+        for dy in range(71, 141, 11):
+            canvas.drawString(x + 6, y + dy, "Body text mistakenly inside the plot.")
+    canvas.drawString(x + 12, y - 24, label)
+
+
+def test_two_digital_figures_keep_their_labels(tmp_path):
+    path = tmp_path / "plots.pdf"
+    pdf = Canvas(str(path), pagesize=(600, 800))
+    _vector_plot(pdf, 72, 495, "Fig. 4.6 Motion")
+    _vector_plot(pdf, 370, 445, "Fig. 4.7 Velocity")
+    pdf.showPage()
+    pdf.save()
+    found = sorted(_extract_track_a_and_a5(path, 1)["candidates"], key=lambda c: c.bbox_norm[0])
+    assert len(found) == 2
+    for c, x, y, label in zip(found, (72, 370), (495, 445), ("4.6", "4.7"), strict=True):
+        assert label in c.figure_label
+        _assert_labeled_crop(
+            c, ((x - 20) / 600, (800 - y - 144) / 800, (x + 194) / 600, (800 - y) / 800),
+            ((x - 19) / 600, (800 - y - 70) / 800, (x - 10) / 600, (800 - y - 64) / 800),
+        )
+
+
+@pytest.mark.parametrize(("start", "noisy"), [(0, False), (72, True)])
+def test_exact_figure_reference_does_not_override_crop_integrity(tmp_path, start, noisy):
+    from deeptutor.reading.figure_locator import _score_candidate_for_node
+
+    path = tmp_path / "damaged.pdf"
+    pdf = Canvas(str(path), pagesize=(600, 800))
+    _vector_plot(pdf, start, 495, "Fig. 4.6 Motion", noisy=noisy)
+    pdf.showPage()
+    pdf.save()
+    found = _extract_track_a_and_a5(path, 1)["candidates"]
+    assert len(found) == 1
+    c = found[0]
+    score = _score_candidate_for_node(c, {"title": "Fig. 4.6 Motion"}, 0, 1, 1)
+    assert 0.45 <= score < 0.78, (c, score)
+    assert c.issues and 0 <= c.integrity < 1
+
+
+@pytest.mark.asyncio
+async def test_scanned_geometry_cache_obeys_scope_revision_and_speed(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    from deeptutor.reading import figure_locator as fl
+
+    path = tmp_path / "cache.pdf"
+    _column_scan(path, "single", True)
+    store = ReadingStore(tmp_path / "reading")
+    manifest = store.ingest(path)
+    mid = manifest.material_id
+    state = {"account": "A", "workspace": "ws-a", "revision": 1}
+    seen = []
+    extract = fl._extract_track_a_and_a5
+
+    def traced(*args, **kwargs):
+        seen.append(dict(state))
+        return extract(*args, **kwargs)
+
+    monkeypatch.setattr(fl, "_extract_track_a_and_a5", traced)
+    monkeypatch.setattr(fl, "_extract_tier0_candidates", lambda *a, **kw: [])
+    monkeypatch.setattr("deeptutor.multi_user.learning_access.assert_learning_material", lambda _: None)
+    monkeypatch.setattr("deeptutor.multi_user.context.current_account_id", lambda: state["account"])
+    monkeypatch.setattr("deeptutor.services.workspace.context.current_workspace_id", lambda: state["workspace"])
+    monkeypatch.setattr(store, "manifest", lambda m: replace(manifest, revision=state["revision"]))
+    monkeypatch.setattr(store, "revision_unit_text", lambda *args: "图形说明\n图 4.6 速度图像")
+
+    async def read():
+        return await locate_figures_for_page(
+            store, mid, 1, [{"id": "ks_v", "tier": "concept", "title": "图 4.6"}],
+            deck_dir=tmp_path / "deck", enable_vlm=False,
+        )
+
+    initial = await read()
+    assert len(initial) == 1
+    elapsed = []
+    for _ in range(7):
+        before = time.perf_counter()
+        assert await read() == initial
+        elapsed.append((time.perf_counter() - before) * 1000)
+    assert statistics.median(elapsed) < 35, elapsed
+    assert seen == [state]
+    for idx, (key, value) in enumerate((("revision", 2), ("account", "B"), ("workspace", "ws-b")), 2):
+        state[key] = value
+        assert await read() == initial
+        assert len(seen) == idx and seen[-1] == state
+
+def test_crop_cache_includes_scope_revision_page_and_region(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    from deeptutor.reading.page_render import render_studio_region_png
+    from deeptutor.services import pdf_backend
+
+    path = tmp_path / "crop.pdf"
+    pdf = Canvas(str(path), pagesize=(600, 800))
+    for i in (1, 2):
+        _vector_plot(pdf, 72, 495, f"Fig. {i}")
+        pdf.showPage()
+    pdf.save()
+    store = ReadingStore(tmp_path / "reading")
+    manifest = store.ingest(path)
+    state = {"revision": 1, "account": "A", "workspace": "one"}
+    calls = []
+    checks = []
+    original = pdf_backend.open_pdf
+
+    def traced(raw):
+        calls.append(raw)
+        return original(raw)
+
+    monkeypatch.setattr(pdf_backend, "open_pdf", traced)
+    monkeypatch.setattr("deeptutor.multi_user.learning_access.assert_learning_material", checks.append)
+    monkeypatch.setattr("deeptutor.multi_user.context.current_account_id", lambda: state["account"])
+    monkeypatch.setattr("deeptutor.services.workspace.context.current_workspace_id", lambda: state["workspace"])
+    monkeypatch.setattr(store, "manifest", lambda _: replace(manifest, revision=state["revision"]))
+
+    def crop(page=1, left=0):
+        return render_studio_region_png(
+            manifest.material_id, page, clip_norm=(left, 0, 0.6, 0.5), dpi=72, store=store,
+        )
+
+    image = crop()
+    assert image and crop() == image and len(calls) == 1
+    assert crop(left=0.2) != image and crop(page=2)
+    for key, value in (("revision", 2), ("account", "B"), ("workspace", "two")):
+        state[key] = value
+        assert crop() == image
+    assert len(calls) == 6 and len(checks) == 7
+
+
+def test_cross_column_partial_label_and_sparse_ink_limit_confidence():
+    from deeptutor.reading.figure_locator import FigureCandidate, _assess_frame
+
+    frame = FigureCandidate(1, (0.1, 0.1, 0.6, 0.4), "zero_vlm", 0.92)
+    checked = _assess_frame(
+        frame, 0.5, [{"text": "y", "bbox": (0.09, 0.2, 0.11, 0.22)}], Image.new("L", (400, 600)),
+    )
+    assert set(checked.issues) == {"cross_column", "cut_label", "insufficient_graphics"}
+    assert 0.45 <= checked.confidence < 0.78

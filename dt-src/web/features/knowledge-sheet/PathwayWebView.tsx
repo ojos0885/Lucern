@@ -1,11 +1,11 @@
 "use client";
 
-import { useId, useMemo, type CSSProperties } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { FigurePickerPopover } from "./FigurePickerPopover";
 import { InlineMathFormula } from "./InlineMathFormula";
 import { FigureCropRenderer } from "./Schematics";
-import { computePathwaySugiyamaLayout } from "./pathwayLayout";
+import { computePathwaySugiyamaLayout, type PathwaySize } from "./pathwayLayout";
 import {
   CramCollapsedPill,
   EdgeConditionCapsule,
@@ -25,32 +25,49 @@ import {
 } from "./sheet-shared";
 import type { KnowledgeSheetPage, SheetEdge, SheetNode } from "./types";
 
-function estimateSpeciesBoxSize(nodes: SheetNode[]): { width: number; height: number } {
-  let maxH = 128;
-  for (const n of nodes) {
-    if (n.tier === "root") continue;
-    let h = 84;
-    if (n.subtitle) h += 18;
-    if (n.formulas?.length) h += 32;
-    if (n.redline) h += 28;
-    if (n.slots) {
-      const slotLines =
-        (n.slots.features?.length ?? 0) +
-        (n.slots.laws?.length ?? 0) +
-        (n.slots.corollaries?.length ?? 0) +
-        (n.slots.specialCases?.length ?? 0) +
-        (n.slots.applications?.length ?? 0);
-      h += Math.min(4, slotLines) * 20;
+function useGraphMeasurements(page: KnowledgeSheetPage) {
+  const canvas = useRef<HTMLDivElement>(null);
+  const [boxes, setBoxes] = useState<{
+    page: KnowledgeSheetPage;
+    measuredNodes: Map<string, PathwaySize>;
+    measuredLabels: Map<string, PathwaySize>;
+    signature: string;
+  }>();
+  useLayoutEffect(() => {
+    const root = canvas.current;
+    if (!root) return;
+    let active = true;
+    function measure() {
+      if (!active || !root) return;
+      const measuredNodes = new Map<string, PathwaySize>();
+      const measuredLabels = new Map<string, PathwaySize>();
+      for (const item of Array.from(root.children)) {
+        if (!(item instanceof HTMLElement) || !item.offsetHeight) continue;
+        const id = item.dataset.edgeLabel || item.dataset.nodeId;
+        if (!id) continue;
+        // offset sizes exclude preview zoom. Long unbreakable KaTeX can be
+        // wider than its containing block, including inside an overflow rail.
+        let width = item.offsetWidth;
+        for (const formula of item.querySelectorAll<HTMLElement>(".katex")) {
+          width = Math.max(width, Math.ceil(formula.scrollWidth) + 34);
+        }
+        (item.dataset.edgeLabel ? measuredLabels : measuredNodes).set(id, {
+          width, height: item.offsetHeight,
+        });
+      }
+      const signature = JSON.stringify([[...measuredNodes], [...measuredLabels]]);
+      setBoxes(old => old?.page === page && old.signature === signature
+        ? old : { page, measuredNodes, measuredLabels, signature });
     }
-    if (n.microExample) h += 76;
-    if (n.figureCrop) h += 84;
-    if (n.examTags?.length) h += 20;
-    if (h > maxH) maxH = h;
-  }
-  return {
-    width: 228,
-    height: Math.min(420, maxH),
-  };
+    measure();
+    void document.fonts?.ready.then(measure);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    for (const item of Array.from(root.children)) {
+      if (item instanceof HTMLElement) observer?.observe(item);
+    }
+    return () => { active = false; observer?.disconnect(); };
+  }, [page]);
+  return { canvas, sizes: boxes?.page === page ? boxes : undefined };
 }
 
 export interface PathwayWebViewProps {
@@ -66,21 +83,18 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
   const markerStartId = `ks-pw-arrow-rev-${safeUid}`;
 
   const direction = page.layoutConfig?.direction === "TB" ? "TB" : "LR";
-
+  const { canvas, sizes } = useGraphMeasurements(page);
   const { rootNode, visibleNodes, layout, edgeById } = useMemo(() => {
     const root = page.nodes.find((n) => n.tier === "root") ?? null;
     const filtered = page.nodes.filter(
       (n) => !ctx.userOverrides?.nodes?.[n.id]?.hidden,
     );
     const nonRoot = filtered.filter((n) => n.tier !== "root");
-    const box = estimateSpeciesBoxSize(nonRoot);
-    const computed = computePathwaySugiyamaLayout(filtered, page.edges, {
-      direction,
-      nodeWidth: box.width,
-      nodeHeight: box.height,
-      layerGap: 112,
-      nodeGap: 38,
-    });
+    const hidden = new Set(page.nodes.filter(n => ctx.userOverrides?.nodes?.[n.id]?.hidden).map(n => n.id));
+    const computed = computePathwaySugiyamaLayout(filtered,
+      page.edges.filter(e => !hidden.has(e.source) && !hidden.has(e.target)), {
+        direction, measuredNodes: sizes?.measuredNodes, measuredLabels: sizes?.measuredLabels,
+      });
     const eMap = new Map<string, SheetEdge>(page.edges.map((e) => [e.id, e]));
     return {
       rootNode: root,
@@ -88,7 +102,7 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
       layout: computed,
       edgeById: eMap,
     };
-  }, [page.nodes, page.edges, direction, ctx.userOverrides]);
+  }, [page.nodes, page.edges, direction, ctx.userOverrides, sizes]);
 
   const canvasStyle = {
     width: `${layout.width}px`,
@@ -112,9 +126,21 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
           ) : null}
         </div>
       ) : null}
-
+      <div className="ks-pathway-key">
+        <span>{t("knowledgeSheet.forwardRoute", { defaultValue: "转化方向" })}</span>
+        <span>{t("knowledgeSheet.returnRoute", { defaultValue: "回返路径" })}</span>
+      </div>
+      {layout.brokenEdges.length > 0 && (
+        <p className="ks-pathway-warning" role="status">
+          {t("knowledgeSheet.brokenRoute", {
+            count: layout.brokenEdges.length,
+            defaultValue: "{{count}} 条路径缺少起点或终点，请核对原文。",
+          })}
+        </p>
+      )}
       <div className="ks-pathway-scroll">
-        <div className="ks-pathway-canvas" style={canvasStyle}>
+        <div className="ks-pathway-canvas" ref={canvas} style={canvasStyle}
+          data-measured={sizes ? "true" : "false"}>
           <svg
             className="ks-pathway-svg"
             width={layout.width}
@@ -154,6 +180,7 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
               const isBi = Boolean(rawEdge?.bidirectional);
               return (
                 <path
+                  data-route={le.id}
                   key={le.id}
                   d={le.pathD}
                   fill="none"
@@ -161,8 +188,8 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
                     le.isBackEdge ? "is-back-edge" : ""
                   }`}
                   stroke={isDashed ? "var(--ks-svg-accent)" : "var(--ks-svg-stroke)"}
-                  strokeWidth="1.6"
-                  strokeDasharray={isDashed ? "5 4" : undefined}
+                  strokeWidth={le.isBackEdge ? 2.4 : 1.9}
+                  strokeDasharray={isDashed ? "8 5" : undefined}
                   markerEnd={`url(#${markerEndId})`}
                   markerStart={isBi ? `url(#${markerStartId})` : undefined}
                 />
@@ -177,11 +204,13 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
             const posStyle = {
               left: `${le.labelPos.x}px`,
               top: `${le.labelPos.y}px`,
+              maxWidth: `${Math.max(340, le.labelWidth)}px`,
             } as CSSProperties;
             return (
               <div
                 key={`lbl-${le.id}`}
                 className="ks-pathway-edge-label"
+                data-edge-label={le.id}
                 style={posStyle}
               >
                 <EdgeConditionCapsule
@@ -202,7 +231,6 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
               left: `${pos.x}px`,
               top: `${pos.y}px`,
               width: `${pos.width}px`,
-              minHeight: `${pos.height}px`,
             } as CSSProperties;
 
             if (

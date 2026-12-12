@@ -407,3 +407,12 @@ body.ks-print-body [data-ks-print-root] ~ * {
     display: none !important;
   }
 }
+
+.ks-print-theme .ks-pathway-edge-path {
+  stroke: var(--ks-ink);
+  stroke-width: 2;
+}
+.ks-print-theme .ks-pathway-edge-path.is-back-edge {
+  stroke-width: 2.6;
+  stroke-dasharray: 9 5;
+}

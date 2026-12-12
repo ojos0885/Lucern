@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter, OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import io
 import json
@@ -26,9 +26,10 @@ _ASSET_ID_RE = re.compile(r"^[0-9a-f]{64}$")
 
 _CAPTION_LINE_RE = re.compile(
     r"^\s*(?P<kind>图|圖|附图|示意图|Fig(?:ure)?\.?|Diagram|Scheme|Plot|Graph)"
-    r"\s*(?P<num>[A-Za-z]?\d+(?:[.\-]\d+)*[a-zA-Z]?)"
+    r"\s*(?P<num>[A-Za-z]?[0-9零〇一二三四五六七八九十百千两兩]+"
+    r"(?:[.．·\-][0-9零〇一二三四五六七八九十百千两兩]+)*[a-zA-Z]?)"
     r"(?:\s*[\(（][a-zA-Z0-9一二三四]+[\)）])?"
-    r"\s*(?:[:：.．—–\-]|\s|$)\s*(?P<desc>.*)$",
+    r"\s*(?:[:：.．—–\-]|\s|$|(?=[\u4e00-\u9fff]))\s*(?P<desc>.*)$",
     re.IGNORECASE,
 )
 
@@ -47,6 +48,8 @@ class FigureCandidate:
     asset_id: str | None = None
     internal_labels: tuple[str, ...] = ()
     is_scan_candidate: bool = False
+    integrity: float = 1.0
+    issues: tuple[str, ...] = ()
 
 
 # ---------------------------------------------------------------------------
@@ -658,6 +661,124 @@ class _UnionFind:
             self.parent[rb] = ra
 
 
+def _caption_match(text: str) -> re.Match[str] | None:
+    text = re.sub(
+        r"^第\s*([0-9零〇一二三四五六七八九十百千两兩]+)\s*([图圖])", r"\2 \1 ", text.strip()
+    )
+    return _CAPTION_LINE_RE.match(text)
+
+
+def _ocr_lines(text: str) -> list[str]:
+    """Fold runs of isolated vertical glyphs without joining adjacent paragraphs."""
+    result: list[str] = []
+    glyphs: list[str] = []
+    for line in [*text.splitlines(), ""]:
+        part = line.strip()
+        if len(part) == 1:
+            glyphs.append(part)
+            continue
+        if glyphs:
+            result.append("".join(glyphs))
+            glyphs.clear()
+        if part:
+            result.append(part)
+    return result
+
+
+def _gutter(columns: Sequence[int]) -> float | None:
+    """Find an interior whitespace run with substantial ink on both sides."""
+    width = len(columns)
+    best = 0
+    split = None
+    last = -1
+    total = sum(bool(v) for v in columns)
+    seen = 0
+    for i, occupied in enumerate(columns):
+        if not occupied:
+            continue
+        gap = i - last - 1
+        mid = (i + last + 1) / (2 * width)
+        if (0.30 < mid < 0.70 and gap >= width * 0.028 and gap > best
+                and min(seen, total - seen) >= width * 0.09):
+            best, split = gap, mid
+        seen += 1
+        last = i
+    return split
+
+
+def _geometry_gutter(boxes: Sequence[Sequence[float]]) -> float | None:
+    columns = bytearray(500)
+    for x0, y0, x1, y1 in boxes:
+        # Ignore spanning headers and backgrounds when finding the two text columns.
+        if y1 < 0.05 or y0 > 0.95 or x1 - x0 > 0.65:
+            continue
+        a, b = max(0, int(x0 * 500)), min(500, math.ceil(x1 * 500))
+        columns[a:b] = b"\1" * (b - a)
+    return _gutter(columns)
+
+
+def _column(box: Sequence[float], gutter: float | None) -> int:
+    if gutter is None:
+        return 0
+    return -1 if box[2] <= gutter else 1 if box[0] >= gutter else 0
+
+
+def _assess_frame(
+    candidate: FigureCandidate, gutter: float | None, lines: Sequence[Mapping[str, Any]],
+    mask: Any,
+) -> FigureCandidate:
+    """Bound confidence separately from caption relevance, even for exact references."""
+    x0, y0, x1, y1 = box = candidate.bbox_norm
+    issues = []
+    if gutter is not None and x0 < gutter < x1:
+        issues.append("cross_column")
+    if min(x0, y0, 1 - x1, 1 - y1) < 0.004:
+        issues.append("page_edge")
+    body_area = 0.0
+    body_lines = 0
+    prose_at_top = False
+    body_boxes = []
+    for line in lines:
+        rect = line["bbox"]
+        overlap = _overlap_ratio(rect, box)
+        if not overlap:
+            continue
+        if len(line["text"].strip()) > 14:
+            body_area += overlap * (rect[2] - rect[0]) * (rect[3] - rect[1])
+            body_boxes.append(rect)
+            body_lines += 1
+            if rect[1] < y0 + (y1 - y0) * 0.2 and rect[2] - rect[0] > 0.55 * (x1 - x0):
+                prose_at_top = True
+        elif overlap < 0.98:
+            issues.append("cut_label")
+    if prose_at_top or body_lines >= 3 or body_area > 0.09 * (x1 - x0) * (y1 - y0):
+        issues.append("body_text")
+    if mask is None:
+        issues.append("unverified_ink")
+    else:
+        w, h = mask.size
+        left, top = int(w * x0), int(h * y0)
+        crop = mask.crop((left, top, math.ceil(w * x1), math.ceil(h * y1)))
+        for a, b, c, d in body_boxes:
+            crop.paste(0, (int(w*a)-left, int(h*b)-top, math.ceil(w*c)-left, math.ceil(h*d)-top))
+        density = crop.tobytes().count(255) / max(1, crop.width * crop.height)
+        if density < 0.006 or density > 0.975:
+            issues.append("insufficient_graphics")
+    reasons = tuple(dict.fromkeys(issues))
+    integrity = max(0.48, 1.0 - 0.32 * len(reasons))
+    return replace(candidate, confidence=min(candidate.confidence, integrity),
+                   integrity=integrity, issues=reasons)
+
+
+def _geometry_mask(page: Any) -> Any:
+    try:
+        from PIL import Image
+
+        data = page.render_jpeg(dpi=45.0, quality=80, max_pixels=480_000, respect_backpressure=False)
+        with Image.open(io.BytesIO(data)) as raw:
+            return raw.convert("L").point(_INK_LUT)
+    except Exception:
+        return None
 def _extract_track_a_and_a5(
     raw_pdf_path: Path,
     page_1based: int,
@@ -676,7 +797,7 @@ def _extract_track_a_and_a5(
 
     with open_pdf(raw_pdf_path) as doc:
         if page_1based < 1 or page_1based > doc.page_count:
-            return {"candidates": [], "captions": [], "is_fullpage_scan": False, "scan_only": False, "page_size": (595.0, 842.0)}
+            return {"candidates": [], "fallback_reason": "invalid_page", "captions": [], "is_fullpage_scan": False, "scan_only": False, "page_size": (595.0, 842.0)}
 
         page = doc[page_1based - 1]
         page_rect = page.rect
@@ -874,8 +995,18 @@ def _extract_track_a_and_a5(
                     "font_size": float(getattr(ln, "max_font_size", 0.0) or median_font),
                 }
             )
-        merged_lines = merge_lines_fn(norm_lines_raw) if norm_lines_raw else []
-        two_column = two_col_fn(merged_lines) if merged_lines else False
+        gutter = _geometry_gutter([
+            *(ln["bbox"] for ln in norm_lines_raw), *(bm["bbox"] for bm in kept_bitmaps),
+            *(b for p in prims.get("paths", ()) or ()
+              if (b := _norm_path_box(p.get("bbox"), ox, oy, w_p, h_p, clamp_fn)) is not None),
+        ])
+        merged_lines = []
+        for col in (-1, 0, 1):
+            group_lines = [ln for ln in norm_lines_raw if _column(ln["bbox"], gutter) == col]
+            if group_lines:
+                merged_lines.extend(merge_lines_fn(group_lines))
+        if gutter is None and merged_lines and two_col_fn(merged_lines):
+            gutter = 0.5
 
         # --- Recognize Captions & Continuation Lines ---
         captions: list[dict[str, Any]] = []
@@ -883,7 +1014,7 @@ def _extract_track_a_and_a5(
         idx = 0
         while idx < len(merged_lines):
             ln = merged_lines[idx]
-            m = _CAPTION_LINE_RE.match(ln["text"])
+            m = _caption_match(ln["text"])
             if not m:
                 idx += 1
                 continue
@@ -894,7 +1025,7 @@ def _extract_track_a_and_a5(
             nxt = idx + 1
             while nxt < len(merged_lines):
                 n_ln = merged_lines[nxt]
-                if _CAPTION_LINE_RE.match(n_ln["text"]):
+                if _caption_match(n_ln["text"]) or _column(n_ln["bbox"], gutter) != _column(cap_box, gutter):
                     break
                 dy = n_ln["bbox"][1] - cap_box[3]
                 dx0 = abs(n_ln["bbox"][0] - cap_box[0])
@@ -1052,7 +1183,8 @@ def _extract_track_a_and_a5(
             for i in range(len(items)):
                 ei = items[i]["exp"]
                 for j in range(i + 1, len(items)):
-                    if _boxes_intersect(ei, items[j]["exp"]):
+                    if (_boxes_intersect(ei, items[j]["exp"])
+                            and _column(items[i]["bbox"], gutter) == _column(items[j]["bbox"], gutter)):
                         uf.union(i, j)
 
             comp_map: dict[int, list[dict[str, Any]]] = {}
@@ -1070,17 +1202,17 @@ def _extract_track_a_and_a5(
 
                 # In-diagram short label absorption (len <= 14)
                 internal_labels: list[str] = []
+                core = (bx0, by0, bx1, by1)
                 for ln in non_caption_lines:
                     txt = ln["text"].strip()
                     if len(txt) > 14 or not txt:
                         continue
                     lx0, ly0, lx1, ly1 = ln["bbox"]
-                    cx = 0.5 * (lx0 + lx1)
-                    cy = 0.5 * (ly0 + ly1)
-                    if (
-                        bx0 - 0.018 <= cx <= bx1 + 0.018
-                        and by0 - 0.016 <= cy <= by1 + 0.016
-                    ):
+                    if _column(ln["bbox"], gutter) != _column(core, gutter):
+                        continue
+                    dx = max(core[0] - lx1, lx0 - core[2], 0)
+                    dy = max(core[1] - ly1, ly0 - core[3], 0)
+                    if (dx <= 0.045 and dy == 0) or (dy <= 0.022 and dx == 0):
                         bx0 = min(bx0, lx0)
                         by0 = min(by0, ly0)
                         bx1 = max(bx1, lx1)
@@ -1177,20 +1309,15 @@ def _extract_track_a_and_a5(
                                     intervening = 1.0
                                     break
 
-                    # Same column check
-                    same_col = 1.0
-                    if two_column:
-                        c_spans = cx0 < 0.48 and cx1 > 0.52
-                        v_spans = vx0 < 0.48 and vx1 > 0.52
-                        if not c_spans and not v_spans:
-                            if (c_mid < 0.50 and v_mid > 0.50) or (c_mid > 0.50 and v_mid < 0.50):
-                                same_col = 0.0
+                    if _column(cl["bbox"], gutter) * _column(cap["bbox"], gutter) < 0:
+                        row.append(float("-inf"))
+                        continue
 
                     s_val = (
                         0.42 * math.exp(-max(0.0, d_y) / 0.032)
                         + 0.30 * min(1.0, align_x)
                         + 0.16 * b_dir
-                        + 0.12 * same_col
+                        + 0.12
                         - 0.45 * intervening
                     )
                     row.append(s_val)
@@ -1250,15 +1377,18 @@ def _extract_track_a_and_a5(
                 )
 
         # --- Track A.5: Scan-Only Zero-VLM Fallback (< 35 ms/page) ---
+        if candidates:
+            mask = _geometry_mask(page)
+            candidates = [_assess_frame(c, gutter, non_caption_lines, mask) for c in candidates]
         scan_trigger = is_fullpage_scan or (layout_scan_only and len(raw_paths) < 5)
         if scan_trigger and not candidates:
             ocr_captions = list(captions)
             text_lines_ocr = list(merged_lines)
             if not ocr_captions and unit_text:
-                raw_u_lines = [ln.strip() for ln in unit_text.splitlines() if ln.strip()]
+                raw_u_lines = _ocr_lines(unit_text)
                 total_u = max(1, len(raw_u_lines))
                 for u_idx, u_ln in enumerate(raw_u_lines):
-                    m = _CAPTION_LINE_RE.match(u_ln)
+                    m = _caption_match(u_ln)
                     if m:
                         est_y = min(0.92, max(0.12, (u_idx + 0.5) / total_u))
                         ocr_captions.append(
@@ -1280,6 +1410,7 @@ def _extract_track_a_and_a5(
 
         return {
             "candidates": candidates,
+            "fallback_reason": None if candidates else "no_reliable_graphic_manual_crop",
             "captions": captions,
             "is_fullpage_scan": is_fullpage_scan,
             "scan_only": bool(scan_trigger),
@@ -1316,8 +1447,7 @@ def _passes_non_prose_periodicity_check(band_rows: Sequence[float]) -> bool:
     if len(line_heights) >= 4 and len(gap_heights) >= 3:
         mean_lh = sum(line_heights) / len(line_heights)
         mean_gh = sum(gap_heights) / len(gap_heights)
-        max_row = max(band_rows)
-        if 5.0 <= mean_lh <= 26.0 and 2.0 <= mean_gh <= 24.0 and max_row < 0.45:
+        if 5.0 <= mean_lh <= 26.0 and 2.0 <= mean_gh <= 24.0:
             var_lh = sum((x - mean_lh) ** 2 for x in line_heights) / len(line_heights)
             if math.sqrt(var_lh) / max(1.0, mean_lh) < 0.35:
                 return False
@@ -1356,152 +1486,66 @@ def _run_track_a5_projection(
             if w < 100 or h < 100:
                 return []
             ink_mask = gray.point(_INK_LUT)
-            raw_bytes = ink_mask.tobytes()
     except Exception:
         return []
 
-    row_ink: list[float] = [
-        raw_bytes[y * w : (y + 1) * w].count(255) / float(w) for y in range(h)
-    ]
+    # Project within each column. getbbox preserves the original left-to-right
+    # pixel order, including isolated y-axis labels outside a plot's frame.
+    gutter = _gutter(ink_mask.getprojection()[0])
+    cuts = [0, round(w * gutter), w] if gutter else [0, w]
+    bands = []
+    for left, right in zip(cuts, cuts[1:]):
+        column = ink_mask.crop((left, 0, right, h))
+        buf = column.tobytes()
+        width = column.width
+        rows = [buf[y*width:(y+1)*width].count(255) / width for y in range(h)]
+        active = [y for y, value in enumerate(rows) if value >= 0.004]
+        if not active:
+            continue
+        start = last = active[0]
+        for y in [*active[1:], h * 2]:
+            if y - last > max(3, round(h * 0.012)):
+                end = last + 1
+                heights = rows[start:end]
+                if (0.055 * h <= end - start <= 0.50 * h
+                        and sum(heights) / len(heights) >= 0.005
+                        and _passes_non_prose_periodicity_check(heights)):
+                    region = column.crop((0, start, width, end))
+                    bounds = region.getbbox()
+                    if bounds and bounds[2] - bounds[0] > w * 0.09:
+                        # Reject repeated vertical text columns as well as prose rows.
+                        stripes = region.transpose(Image.Transpose.TRANSPOSE)
+                        data = stripes.tobytes()
+                        step = stripes.width
+                        cols = [data[i:i+step].count(255) / step for i in range(0, len(data), step)]
+                        if _passes_non_prose_periodicity_check(cols):
+                            bands.append((
+                                max(left / w, (left + bounds[0]) / w - 0.007),
+                                max(0.0, start / h - 0.006),
+                                min(right / w, (left + bounds[2]) / w + 0.007),
+                                min(1.0, end / h + 0.006),
+                            ))
+                start = y
+            last = y
 
-    min_ws_rows = max(3, int(round(0.024 * h)))
-    max_gap_rows = max(2, int(round(0.035 * h)))
-    max_search_rows = max(20, int(round(0.42 * h)))
-
-    out: list[FigureCandidate] = []
+    out = []
     for cap in captions[:4]:
-        cx0, cy0, cx1, _cy1 = cap["bbox"]
-        cy0_px = max(0, min(h - 1, int(round(cy0 * h))))
-
-        # Nearest OCR prose line strictly above the caption (excluding the caption itself)
-        prose_stop_y = 0
-        for ln in ocr_lines:
-            l_box = ln["bbox"]
-            if l_box[3] < cy0 - 0.04 and len(ln["text"].strip()) > 18:
-                # Only treat as upper prose ceiling if it sits reasonably close to top of search window
-                ly1_px = int(round(l_box[3] * h))
-                if cy0_px - ly1_px > int(0.06 * h):
-                    prose_stop_y = max(prose_stop_y, ly1_px)
-
-        # Skip tiny caption-to-figure gap (< 0.035 * H_p)
-        y_bot_px = cy0_px - 1
-        gap_skipped = 0
-        while y_bot_px > 0 and gap_skipped < max_gap_rows and row_ink[y_bot_px] < 0.004:
-            y_bot_px -= 1
-            gap_skipped += 1
-
-        if (y_bot_px <= 0 or row_ink[y_bot_px] < 0.004) and cap.get("_estimated_bbox"):
-            # Fallback when OCR text lacks exact bbox: locate contiguous ink bands across page
-            bands: list[tuple[int, int]] = []
-            b_start: int | None = None
-            last_ink = -1
-            ws_cnt = 0
-            for ry in range(h):
-                if row_ink[ry] >= 0.004:
-                    if b_start is None:
-                        b_start = ry
-                    last_ink = ry
-                    ws_cnt = 0
-                else:
-                    if b_start is not None:
-                        ws_cnt += 1
-                        if ws_cnt >= max(3, int(0.012 * h)):
-                            bands.append((b_start, last_ink))
-                            b_start = None
-                            ws_cnt = 0
-            if b_start is not None and last_ink >= b_start:
-                bands.append((b_start, last_ink))
-            fig_bands = [
-                (bs, be)
-                for bs, be in bands
-                if int(0.06 * h) <= (be - bs + 1) <= int(0.48 * h)
-            ]
-            if fig_bands:
-                y_top_px, y_bot_px = min(
-                    fig_bands, key=lambda b: abs(0.5 * (b[0] + b[1]) - cy0_px)
-                )
-            else:
-                continue
-        elif y_bot_px <= 0 or row_ink[y_bot_px] < 0.004:
+        estimated = cap.get("_estimated_bbox")
+        valid = [b for b in bands if estimated or (
+            _column(b, gutter) * _column(cap["bbox"], gutter) >= 0
+            and -0.012 <= cap["bbox"][1] - b[3] <= 0.12
+        )]
+        if not valid:
             continue
-        else:
-            # Search upward accumulating figure ink band
-            search_limit = max(prose_stop_y, cy0_px - max_search_rows)
-            y_top_px = y_bot_px
-            last_ink_y = y_bot_px
-            ws_run = 0
-            y = y_bot_px
-            while y >= search_limit:
-                if row_ink[y] < 0.004:
-                    ws_run += 1
-                    if ws_run >= min_ws_rows:
-                        y_top_px = last_ink_y
-                        break
-                else:
-                    ws_run = 0
-                    last_ink_y = y
-                y -= 1
-            else:
-                y_top_px = last_ink_y
-
-        if y_bot_px <= y_top_px + 6:
-            continue
-
-        # Column-projection tighten [x_left, x_right] inside [y_top_px, y_bot_px]
-        band_h = y_bot_px - y_top_px + 1
-        band_img = ink_mask.crop((0, y_top_px, w, y_bot_px + 1))
-        transposed = band_img.transpose(Image.Transpose.ROTATE_90).tobytes()
-        col_ink = [transposed[x * band_h : (x + 1) * band_h].count(255) / float(band_h) for x in range(w)]
-
-        x_left_px = 0
-        while x_left_px < w - 1 and col_ink[x_left_px] < 0.004:
-            x_left_px += 1
-        x_right_px = w - 1
-        while x_right_px > x_left_px and col_ink[x_right_px] < 0.004:
-            x_right_px -= 1
-
-        if x_right_px <= x_left_px + 10:
-            continue
-
-        x0 = max(0.0, x_left_px / float(w) - 0.006)
-        y0 = max(0.0, y_top_px / float(h) - 0.006)
-        x1 = min(1.0, (x_right_px + 1) / float(w) + 0.006)
-        y1 = min(1.0, (y_bot_px + 1) / float(h) + 0.006)
-
-        bw = x1 - x0
-        bh = y1 - y0
-        # Gate 1: Dimensions
-        if not (0.10 <= bw <= 0.85 and 0.06 <= bh <= 0.48):
-            continue
-
-        # Gate 2: Ink sparsity & non-prose periodicity
-        crop_ink = band_img.crop((x_left_px, 0, x_right_px + 1, band_h)).tobytes()
-        ink_ratio = crop_ink.count(255) / float(max(1, len(crop_ink)))
-        if not (0.025 <= ink_ratio <= 0.42):
-            continue
-        if not _passes_non_prose_periodicity_check(row_ink[y_top_px : y_bot_px + 1]):
-            continue
-
-        # Gate 3: Forced medium-confidence candidate status
-        out.append(
-            FigureCandidate(
-                locator=page_1based,
-                bbox_norm=(round(x0, 6), round(y0, 6), round(x1, 6), round(y1, 6)),
-                track="zero_vlm",
-                confidence=0.60,
-                caption=str(cap.get("text") or ""),
-                figure_label=str(cap.get("figure_label") or ""),
-                is_scan_candidate=True,
-            )
+        box = min(valid, key=lambda b: abs(cap["bbox"][1] - b[3]))
+        bands.remove(box)
+        candidate = FigureCandidate(
+            locator=page_1based, bbox_norm=tuple(round(n, 6) for n in box),
+            track="zero_vlm", confidence=0.60, caption=cap["text"],
+            figure_label=cap["figure_label"], is_scan_candidate=True,
         )
+        out.append(_assess_frame(candidate, gutter, ocr_lines, ink_mask))
     return out
-
-
-# ---------------------------------------------------------------------------
-# Track B: Optional VLM Page-Batch Enhancement
-# ---------------------------------------------------------------------------
-
-
 async def _run_track_b_vlm(
     store: ReadingStore,
     material_id: str,
@@ -1615,7 +1659,27 @@ async def _run_track_b_vlm(
             caption=str(item.get("caption") or "")[:180],
             figure_label="",
         )
-    return results
+    if not results:
+        return {}
+
+    def _verify_proposals() -> dict[str, FigureCandidate]:
+        from PIL import Image
+        from deeptutor.services.pdf_backend import pdfium_engine as pe
+
+        with Image.open(io.BytesIO(png_bytes)) as image:
+            mask = image.convert("L").point(_INK_LUT)
+        lines = []
+        with open_pdf(raw_pdf_path) as doc:
+            page = doc[page_1based - 1]
+            rect = page.rect
+            for line in page.text_lines() or ():
+                bbox = pe._clamp_norm_box(line.bbox, rect.x0, rect.y0, rect.width, rect.height)
+                if bbox:
+                    lines.append({"bbox": bbox, "text": line.text or ""})
+        gutter = _gutter(mask.getprojection()[0]) or _geometry_gutter([line["bbox"] for line in lines])
+        return {key: _assess_frame(value, gutter, lines, mask) for key, value in results.items()}
+
+    return await asyncio.to_thread(_verify_proposals)
 
 
 # ---------------------------------------------------------------------------
@@ -1667,6 +1731,13 @@ def _score_candidate_for_node(
     node_idx: int,
     total_nodes: int,
     page_1based: int,
+) -> float:
+    association = _association_score(cand, node, node_idx, total_nodes, page_1based)
+    return min(cand.integrity, association)
+
+
+def _association_score(
+    cand: FigureCandidate, node: Mapping[str, Any], node_idx: int, total_nodes: int, page_1based: int,
 ) -> float:
     from deeptutor.services.rag.source_visuals import figure_labels, figure_references
 
@@ -1728,8 +1799,16 @@ def _score_candidate_for_node(
     return 0.0
 
 
-def _cache_key(source_sha256: str, material_revision: int, page_1based: int) -> str:
-    return f"{source_sha256}:{int(material_revision)}:{int(page_1based)}"
+_FULL_PAGE = (0.0, 0.0, 1.0, 1.0)
+
+
+def _cache_key(source: str, mid: str, revision: int, page: int, text: str) -> str:
+    from deeptutor.multi_user.context import current_account_id
+    from deeptutor.services.workspace.context import current_workspace_id
+
+    # Localization always queries the whole page. Crop rendering has its own region key.
+    key = (current_account_id(), current_workspace_id(), mid, source, revision, page, _FULL_PAGE, text)
+    return "geometry-v2:" + hashlib.sha256(json.dumps(key).encode()).hexdigest()
 
 
 def _read_figure_cache(deck_dir: Path | None) -> dict[str, Any]:
@@ -1775,6 +1854,8 @@ def _cand_to_cache_dict(c: FigureCandidate) -> dict[str, Any]:
         "asset_id": c.asset_id,
         "internal_labels": list(c.internal_labels),
         "is_scan_candidate": c.is_scan_candidate,
+        "integrity": c.integrity,
+        "issues": list(c.issues),
     }
 
 
@@ -1792,13 +1873,15 @@ def _cand_from_cache_dict(d: Mapping[str, Any]) -> FigureCandidate | None:
         asset_id=str(d["asset_id"]) if d.get("asset_id") else None,
         internal_labels=tuple(str(x) for x in (d.get("internal_labels") or ())),
         is_scan_candidate=bool(d.get("is_scan_candidate", False)),
+        integrity=float(d.get("integrity", 1.0)),
+        issues=tuple(d.get("issues") or ()),
     )
 
 
-# Cache only immutable, book-local scan geometry. Never cache an ACL decision,
+# Cache only immutable, book-local geometry. Never cache an ACL decision,
 # a bitmap, the OCR body or a cross-book asset in this process-wide LRU.
-_SCAN_GEOMETRY: OrderedDict[tuple[Any, ...], tuple[tuple[FigureCandidate, ...], tuple[float, float]]] = OrderedDict()
-_SCAN_LOCK = threading.Lock()
+_PAGE_GEOMETRY: OrderedDict[tuple[Any, ...], tuple[tuple[FigureCandidate, ...], tuple[float, float], bool]] = OrderedDict()
+_GEOMETRY_LOCK = threading.Lock()
 
 
 def _page_geometry(path: Path, mid: str, revision: int, page: int, text: str) -> dict[str, Any]:
@@ -1807,22 +1890,24 @@ def _page_geometry(path: Path, mid: str, revision: int, page: int, text: str) ->
 
     stat = path.stat()
     key = (
-        current_account_id(), current_workspace_id(), mid, revision, page, path.resolve(),
+        current_account_id(), current_workspace_id(), mid, revision, page, _FULL_PAGE, path.resolve(),
         stat.st_ino, stat.st_size, stat.st_mtime_ns, hashlib.sha256(text.encode("utf-8")).digest(),
     )
-    with _SCAN_LOCK:
-        cached = _SCAN_GEOMETRY.get(key)
+    with _GEOMETRY_LOCK:
+        cached = _PAGE_GEOMETRY.get(key)
         if cached is not None:
-            _SCAN_GEOMETRY.move_to_end(key)
-            return {"candidates": cached[0], "page_size": cached[1], "is_fullpage_scan": True}
+            _PAGE_GEOMETRY.move_to_end(key)
+            return {"candidates": cached[0], "page_size": cached[1], "is_fullpage_scan": cached[2]}
 
     result = _extract_track_a_and_a5(path, page, unit_text=text)
-    if result.get("is_fullpage_scan") and result.get("candidates"):
-        with _SCAN_LOCK:
-            _SCAN_GEOMETRY[key] = (tuple(result["candidates"]), result["page_size"])
-            _SCAN_GEOMETRY.move_to_end(key)
-            while len(_SCAN_GEOMETRY) > 16:
-                _SCAN_GEOMETRY.popitem(last=False)
+    if result.get("candidates"):
+        with _GEOMETRY_LOCK:
+            _PAGE_GEOMETRY[key] = (
+                tuple(result["candidates"]), result["page_size"], result["is_fullpage_scan"],
+            )
+            _PAGE_GEOMETRY.move_to_end(key)
+            while len(_PAGE_GEOMETRY) > 16:
+                _PAGE_GEOMETRY.popitem(last=False)
     return result
 
 
@@ -1852,7 +1937,6 @@ async def locate_figures_for_page(
     sha = str(getattr(manifest, "source_hash", "") or "")
     if not sha:
         sha = hashlib.sha256(mid.encode("utf-8")).hexdigest()[:16]
-    ckey = _cache_key(sha, mat_rev, page_1based)
 
     try:
         raw_pdf_path = store.raw_path(mid)
@@ -1860,6 +1944,16 @@ async def locate_figures_for_page(
         raw_pdf_path = None
     is_pdf = bool(manifest.render_mode == "pdf" and raw_pdf_path is not None and raw_pdf_path.is_file())
 
+    unit_txt = ""
+    if is_pdf:
+        try:
+            unit_txt = await asyncio.to_thread(store.revision_unit_text, mid, mat_rev, page_1based)
+        except Exception:
+            try:
+                unit_txt = await asyncio.to_thread(store.unit_text, mid, page_1based)
+            except Exception:
+                pass
+    ckey = _cache_key(sha, mid, mat_rev, page_1based, unit_txt)
     cached_data = _read_figure_cache(deck_dir) if deck_dir is not None else {}
     cached_entry = cached_data.get(ckey) if isinstance(cached_data, dict) else None
 
@@ -1880,13 +1974,6 @@ async def locate_figures_for_page(
             page_w, page_h = 595.0, 842.0
             track_a_res: dict[str, Any] = {"candidates": [], "is_fullpage_scan": False}
             if is_pdf and raw_pdf_path is not None:
-                try:
-                    unit_txt = store.revision_unit_text(mid, mat_rev, page_1based)
-                except Exception:
-                    try:
-                        unit_txt = store.unit_text(mid, page_1based)
-                    except Exception:
-                        unit_txt = ""
                 track_a_res = _page_geometry(raw_pdf_path, mid, mat_rev, page_1based, unit_txt)
                 page_w, page_h = track_a_res.get("page_size", (595.0, 842.0))
 
@@ -1990,7 +2077,7 @@ async def locate_figures_for_page(
             if alt_c is best_cand:
                 continue
             alt_sc = _score_candidate_for_node(alt_c, node, n_idx, len(eligible_nodes), page_1based)
-            alts.append(_candidate_to_alt(alt_c, max(alt_sc, alt_c.confidence)))
+            alts.append(_candidate_to_alt(alt_c, min(alt_c.integrity, max(alt_sc, alt_c.confidence))))
             if len(alts) >= 5:
                 break
         fig_ref = _candidate_to_figure_crop_ref(

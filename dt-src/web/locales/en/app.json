@@ -12272,5 +12272,9 @@
   "knowledgeSheet.verificationResults": "{{formulas}} checks, {{sources}} unmatched citations, {{empty}} empty branches",
   "knowledgeSheet.sourceMatched": "Source location matched",
   "knowledgeSheet.offlineTemplate": "Use offline template",
-  "knowledgeSheet.sympyPending": "Needs verification"
+  "knowledgeSheet.sympyPending": "Needs verification",
+  "knowledgeSheet.forwardRoute": "Forward path",
+  "knowledgeSheet.returnRoute": "Return path",
+  "knowledgeSheet.brokenRoute": "{{count}} path(s) lack a start or end point. Check the source.",
+  "knowledgeSheet.manualReason": "No reliable figure was found. Select a region on the source page."
 }

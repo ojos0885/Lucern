@@ -333,6 +333,7 @@ export function FigurePickerPopover({
           type="button"
           className="ks-fig-manual-btn"
           data-testid={`ks-fig-manual-btn-${nodeId}`}
+          title={t("knowledgeSheet.manualReason")}
           onClick={() => onOpenManualCrop(resolvedLocator)}
         >
           <Scissors size={12} aria-hidden="true" />

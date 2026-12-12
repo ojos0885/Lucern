@@ -12272,5 +12272,9 @@
   "knowledgeSheet.verificationResults": "验算 {{formulas}} 条，未匹配原文 {{sources}} 处，空分支 {{empty}} 个",
   "knowledgeSheet.sourceMatched": "原文位置已匹配",
   "knowledgeSheet.offlineTemplate": "使用离线模板",
-  "knowledgeSheet.sympyPending": "待核验"
+  "knowledgeSheet.sympyPending": "待核验",
+  "knowledgeSheet.forwardRoute": "转化方向",
+  "knowledgeSheet.returnRoute": "回返路径",
+  "knowledgeSheet.brokenRoute": "{{count}} 条路径缺少起点或终点，请核对原文。",
+  "knowledgeSheet.manualReason": "未找到可靠图框，请在原页手动框选。"
 }

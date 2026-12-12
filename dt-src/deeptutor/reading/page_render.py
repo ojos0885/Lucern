@@ -14,7 +14,9 @@ to "no render" so a page quirk can never break a turn.
 
 from __future__ import annotations
 
+from collections import OrderedDict
 import logging
+import threading
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -99,6 +101,9 @@ def page_has_render(material_id: str, locator: int) -> bool:
         return False
 
 
+# Small, in-memory only. Authorization and source state are rechecked on every lookup.
+_REGION_CACHE: OrderedDict[tuple[Any, ...], bytes] = OrderedDict()
+_REGION_LOCK = threading.Lock()
 def render_studio_region_png(
     material_id: str,
     locator: int,
@@ -137,16 +142,43 @@ def render_studio_region_png(
                     return None
                 clip_rect = PdfRect(x0, y0, x1, y1)
 
+        key = None
+        if clip_rect is not None and isinstance(reading_store, ReadingStore):
+            from deeptutor.multi_user.context import current_account_id
+            from deeptutor.multi_user.learning_access import assert_learning_material
+            from deeptutor.services.workspace.context import current_workspace_id
+
+            assert_learning_material(material_id)
+            manifest = reading_store.manifest(material_id)
+            stat = raw.stat()
+            key = (
+                current_account_id(), current_workspace_id(), material_id,
+                manifest.source_hash, manifest.revision, locator, clip_rect.bounds,
+                raw.resolve(), stat.st_ino, stat.st_mtime_ns, stat.st_size,
+                float(dpi), int(max_pixels), respect_backpressure,
+            )
+            with _REGION_LOCK:
+                cached = _REGION_CACHE.get(key)
+                if cached is not None:
+                    _REGION_CACHE.move_to_end(key)
+                    return cached
         with open_pdf(raw) as doc:
             if not 1 <= locator <= doc.page_count:
                 return None
             page = doc[locator - 1]
-            return page.render_png(
+            data = page.render_png(
                 dpi=float(dpi),
                 clip_norm=clip_rect,
                 max_pixels=int(max_pixels),
                 respect_backpressure=respect_backpressure,
             )
+        if key is not None and data and len(data) <= 2_000_000:
+            with _REGION_LOCK:
+                _REGION_CACHE[key] = data
+                _REGION_CACHE.move_to_end(key)
+                while len(_REGION_CACHE) > 8:
+                    _REGION_CACHE.popitem(last=False)
+        return data
     except Exception:
         logger.warning("studio region render failed", exc_info=True)
         return None

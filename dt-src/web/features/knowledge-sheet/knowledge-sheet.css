@@ -2725,3 +2725,51 @@
   font-size: 12px;
   color: var(--info);
 }
+
+/* Path legends remain readable without color. */
+.ks-pathway-key {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 12px;
+  color: var(--ks-ink);
+}
+.ks-pathway-key span { display: inline-flex; align-items: center; }
+.ks-pathway-key span::before {
+  content: "";
+  width: 28px;
+  border-top: 2px solid currentColor;
+}
+.ks-pathway-key span::after {
+  content: "";
+  order: -1;
+  border: 5px solid transparent;
+  border-left: 8px solid currentColor;
+  transform: translateX(39px);
+}
+.ks-pathway-key span::before { margin-right: 14px; }
+.ks-pathway-key span:last-child::before { border-top-style: dashed; }
+.ks-pathway-warning {
+  font-size: 13px;
+  border-inline-start: 3px solid var(--ks-svg-accent);
+  padding-inline-start: 10px;
+}
+.ks-pathway-edge-label {
+  width: max-content;
+  max-width: 340px;
+}
+.ks-pathway-edge-label .ks-edge-capsule {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  max-width: 100%;
+}
+.ks-pathway-edge-label .ks-edge-capsule-inner {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ks-pathway-node { box-sizing: border-box; min-height: 72px; }
+.ks-pathway-node-head, .ks-pathway-node-actions { flex-wrap: wrap; }
+.ks-pathway-node-actions { flex-shrink: 1; }
+.ks-pathway-edge-path.is-back-edge { stroke: var(--ks-ink); }
+.ks-pathway-svg marker path { fill: var(--ks-ink); }

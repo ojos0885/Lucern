@@ -948,6 +948,8 @@ describe("Knowledge Sheet Engine V2", () => {
     rerender(<FigureCropRenderer figureCrop={fig} materialId="rm_test_1" eager />);
     expect(screen.getByTestId("ks-figure-crop-img")).toHaveAttribute("loading", "eager");
 
+    rerender(<FigureCropRenderer figureCrop={{ ...fig, confidence: 0.6 }} materialId="rm_test_1" isPrintMode />);
+    expect(screen.queryByRole("img")).toBeNull();
     rerender(<FigureCropRenderer figureCrop={fig} materialId="rm_test_1" isPrintMode />);
     expect(screen.getByTestId("ks-figure-crop-img")).toHaveAttribute("loading", "eager");
 
@@ -1860,4 +1862,113 @@ it("waits for persisted draft after verification and retries only the GET", asyn
   await waitFor(() => expect(gets).toBe(2));
   expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("stream"))).toHaveLength(1);
   vi.unstubAllGlobals();
+});
+
+describe("Pathway collision and coverage regression", () => {
+  type Rect = { x: number; y: number; width: number; height: number };
+  type Point = { x: number; y: number };
+  const intersects = (a: Rect, b: Rect) =>
+    a.x < b.x + b.width && b.x < a.x + a.width &&
+    a.y < b.y + b.height && b.y < a.y + a.height;
+  const onBorder = (p: Point, r: Rect) => {
+    const dx = Math.abs(p.x - r.x - r.width / 2) - r.width / 2;
+    const dy = Math.abs(p.y - r.y - r.height / 2) - r.height / 2;
+    return Math.abs(Math.max(dx, dy)) < 0.51;
+  };
+
+  // Reproduces the baseline's exact intersections, label pairs and canvas sizes.
+  const pairs = [
+    [0, 1], [1, 2], [1, 4], [0, 4], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7],
+    [6, 1], [5, 2], [4, 2], [5, 7], [3, 2], [7, 0], [8, 1], [7, 99],
+  ] as const;
+  const nodes = Array.from({ length: 10 }, (_, i) => ({
+    id: "n" + i, orderIndex: i, tier: "species" as const, zoomLevel: "L1" as const, title: "n" + i,
+  }));
+  const edges = pairs.map(([s, t], i) => ({
+    id: "e" + i, source: "n" + s, target: "n" + t, kind: "transforms" as const,
+    conditionLabel: "条件" + i,
+  }));
+  const fraction = "\\frac{(a_1+b_1)^2+(a_2+b_2)^2+(a_3+b_3)^2}{\\sqrt{x_1^2+x_2^2+x_3^2}}";
+  const sentence = "先检查适用条件与取值范围，再比较两端的变化方向和极限情况下的结果。";
+  const longEdges = edges.map((edge, i) => i % 2 === 0
+    ? { ...edge, conditionLabel: sentence.repeat(3) }
+    : { ...edge, conditionLatex: fraction });
+  const richNodes = nodes.map((node, i) => i !== 2 ? node : {
+    ...node, title: sentence, subtitle: sentence, slots: { laws: [sentence, sentence] },
+    formulas: [0, 1].map((j) => ({ id: "f" + j, latex: fraction, hasTallFraction: true })),
+    redline: { text: sentence },
+    microExample: { stem: sentence, solutionSteps: [sentence] },
+  });
+
+  for (const direction of ["LR", "TB"] as const) {
+    it(direction + " keeps isolated, cyclic and long-label routes clear at 200 samples per segment", () => {
+      const opts = { direction, nodeWidth: 228, nodeHeight: 162, layerGap: 112, nodeGap: 38 };
+      const layout = computePathwaySugiyamaLayout;
+      const basic = layout(nodes, edges, opts);
+      const expanded = layout(nodes, longEdges, opts);
+      const rich = layout(richNodes, longEdges, opts);
+      const geometry = (r: typeof basic) => [
+        r.width, r.height, ...r.nodes.values(),
+        ...r.edges.map((e) => [e.points, e.labelX, e.labelY]),
+      ];
+      expect(geometry(expanded)).not.toEqual(geometry(basic));
+      expect(rich.nodes.get("n2")!.height).toBeGreaterThan(expanded.nodes.get("n2")!.height);
+      expect(rich).toEqual(layout(richNodes, longEdges, opts));
+
+      for (const result of [basic, expanded, rich]) {
+        const cards = [...result.nodes.values()];
+        expect(result.nodes.size).toBe(10);
+        expect(result.nodes.has("n9")).toBe(true);
+        expect(result.brokenEdges).toEqual(["e16"]);
+        expect(result.edges.map((e) => e.id).sort()).toEqual(edges.slice(0, 16).map((e) => e.id).sort());
+        expect(result.edges.filter((e) => e.isBackEdge).map((e) => e.id).sort())
+          .toEqual(["e9", "e10", "e11", "e13", "e14"].sort());
+        expect([result.width, result.height].every(Number.isFinite)).toBe(true);
+        const inCanvas = (p: Point) =>
+          p.x >= 0 && p.x <= result.width && p.y >= 0 && p.y <= result.height;
+        const labels: Rect[] = [];
+        const crossings = new Set<string>();
+        for (const edge of result.edges) {
+          const original = edges.find((e) => e.id === edge.id)!;
+          expect([edge.source, edge.target]).toEqual([original.source, original.target]);
+          expect(edge.pathD).not.toMatch(/NaN|Infinity|undefined/);
+          const points = edge.points;
+          expect(points.length).toBeGreaterThanOrEqual(2);
+          expect(points.every(inCanvas)).toBe(true);
+          expect(onBorder(points[0], result.nodes.get(edge.source)!)).toBe(true);
+          expect(onBorder(points[points.length - 1], result.nodes.get(edge.target)!)).toBe(true);
+          labels.push({
+            x: edge.labelX - edge.labelWidth / 2, y: edge.labelY - edge.labelHeight / 2,
+            width: edge.labelWidth, height: edge.labelHeight,
+          });
+          const obstacles = cards.filter((n) => n.id !== edge.source && n.id !== edge.target);
+          for (let j = 1; j < points.length; j++) {
+            const a = points[j - 1], b = points[j];
+            expect([a.x, a.y, b.x, b.y].every(Number.isFinite)).toBe(true);
+            for (let k = 0; k <= 200; k++) {
+              const x = a.x + (b.x - a.x) * k / 200;
+              const y = a.y + (b.y - a.y) * k / 200;
+              for (const n of obstacles) {
+                if (x > n.x - 9 && x < n.x + n.width + 9 && y > n.y - 9 && y < n.y + n.height + 9) {
+                  crossings.add(edge.id + "/" + n.id);
+                }
+              }
+            }
+          }
+        }
+        expect([...crossings]).toEqual([]);
+        // Check card/card, label/card, and label/label pairs independently of the router.
+        const boxes = [...cards, ...labels];
+        const overlaps: number[][] = [];
+        for (const [i, r] of boxes.entries()) {
+          expect(r.width > 0 && r.height > 0 && inCanvas(r)).toBe(true);
+          expect(inCanvas({ x: r.x + r.width, y: r.y + r.height })).toBe(true);
+          for (let j = 0; j < i; j++) {
+            if (intersects(r, boxes[j])) overlaps.push([j, i]);
+          }
+        }
+        expect(overlaps).toEqual([]);
+      }
+    });
+  }
 });
