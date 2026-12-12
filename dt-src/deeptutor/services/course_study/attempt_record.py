@@ -28,7 +28,7 @@ from .discrete import discrete_lesson
 from .exercise import Exercise, Lesson
 from .models import StudyLanguage, StudyModel
 from .paper_models import PaperEdition, PaperItem, PaperRegion
-from .papers import current_paper, paper_issues, paper_tree, problem_identity
+from .papers import current_paper, lineage, paper_issues, paper_tree, part_number, problem_identity
 from .store import StudyError, StudyRecords, StudyStore, check_version, digest, is_locked, uid
 from .time_mapping import graph_lesson
 
@@ -111,12 +111,11 @@ def _carried(records: StudyRecords, req: BeginStudyAttempt, item: PaperItem) -> 
 def _question(
     records: StudyRecords, req: BeginStudyAttempt, edition: PaperEdition, item: PaperItem, pdf: bool
 ) -> tuple[StudyAttemptQuestion, dict[str, PaperRegion]]:
-    parent = source_item(edition, item.parent_id) if item.parent_id else None
+    path = lineage({r.item_id: r for r in edition.items}, item)
     prior, answer = _carried(records, req, item)
     given = []
-    extra = [(source_item(edition, dep.item_id), dep.use) for dep in item.dependencies]
-    if parent:
-        extra.insert(0, (parent, "shared"))
+    extra = [(row, "shared") for row in path[:-1]]
+    extra.extend((source_item(edition, dep.item_id), dep.use) for dep in item.dependencies)
     for row, use in extra:
         given.append(
             StudyAttemptGiven(
@@ -139,7 +138,7 @@ def _question(
         for key, region in regions.items()
     ]
     question = StudyAttemptQuestion(
-        number=f"{parent.number} ({item.number})" if parent else item.number,
+        number=part_number(path),
         page=item.regions[0].page,
         prompt=item.prompt,
         conditions=item.conditions,

@@ -2,6 +2,7 @@
 
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { questionLabel } from './attempts'
 import { ChevronRight, FilePlus2, FileSearch, PanelsLeftRight } from 'lucide-react'
 import { methodGroups } from './partRules'
 import type { Count, Index, Origin } from './papers'
@@ -115,7 +116,6 @@ function MethodRow({
           const file = index.papers.find(row => row.material_id === origin.material_id)
           if (!file) return null
           const selected = compare.some(c => c.origin === origin)
-          const labels = /^(.+) \(([^()]+)\)$/.exec(origin.number)
           return (
             <div
               key={`${file.material_id}.${origin.item_id}`}
@@ -138,11 +138,7 @@ function MethodRow({
                   />
                 )}
                 <span>
-                  <span className="font-medium">
-                    {labels
-                      ? t('study.childNo', { main: labels[1], sub: labels[2] })
-                      : t('study.itemLabel', { n: origin.number })}
-                  </span>
+                  <span className="font-medium">{questionLabel(origin.number, t)}</span>
                   <span className="study-meta ml-2">{t('study.page', { n: origin.page })}</span>
                   <span className="study-meta block">
                     {file.title} ·{' '}
@@ -190,7 +186,14 @@ function MethodRow({
   )
 }
 
-export default function PaperShelf({ index, review, onManage, onOpen, onCompare, onPractice }: Props) {
+export default function PaperShelf({
+  index,
+  review,
+  onManage,
+  onOpen,
+  onCompare,
+  onPractice,
+}: Props) {
   const { t } = useTranslation()
   const methods = useMemo(() => methodGroups(index), [index])
   const [filter, setFilter] = useState('')

@@ -127,14 +127,21 @@ export default function PartEditor({
           <summary className="min-h-11 cursor-pointer py-3 font-medium">
             {t('study.partDetails')}
             {!!part.dependencies?.length && (
-              <span className="study-meta ml-1">{t('study.linkedCount', { n: part.dependencies.length })}</span>
+              <span className="study-meta ml-1">
+                {t('study.linkedCount', { n: part.dependencies.length })}
+              </span>
             )}
           </summary>
-          <PartDetails items={items} row={part} sources={files} {...{ shared, update, onInspect }} />
+          <PartDetails items={items} row={part} sources={files} {...{ update, onInspect }} />
         </details>
         <div>
           <div className="flex flex-wrap items-center gap-1">
-            <button type="button" className="study-action" onClick={split} disabled={items.length >= 400}>
+            <button
+              type="button"
+              className="study-action"
+              onClick={split}
+              disabled={items.length >= 400}
+            >
               <Scissors size={15} aria-hidden />
               {t('study.split')}
             </button>
@@ -178,7 +185,13 @@ export default function PartEditor({
           </label>
           <button type="button" className="study-primary" onClick={onNext}>
             {part.checked && <Check size={16} aria-hidden />}
-            {t(last ? 'study.previewSave' : part.checked || doubts.length ? 'study.nextPart' : 'study.checkNext')}
+            {t(
+              last
+                ? 'study.previewSave'
+                : part.checked || doubts.length
+                  ? 'study.nextPart'
+                  : 'study.checkNext'
+            )}
             {!last && <ChevronRight size={16} aria-hidden />}
           </button>
         </div>

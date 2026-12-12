@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 import re
+import unicodedata
 
 from deeptutor.services.exam_heatmap.pdf_segmenter import _extract_explicit_points
 from deeptutor.services.pdf_backend import PdfPage, PdfReadError, open_pdf
@@ -177,6 +178,32 @@ class _Open:
         )
 
 
+def _nested_parts(items: list[PaperItem]) -> None:
+    """Recover a local stem before a sequence like (b) • (i) • (ii).
+
+    A single (i) could be the ninth letter, so require the second label
+    under the same main question. Stop before the next enclosing part.
+    """
+
+    def kind(row: PaperItem) -> str:
+        return unicodedata.normalize("NFKC", row.number).strip().lower()
+
+    romans = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii")
+    for start, anchor in enumerate(items[:-2]):
+        if not anchor.parent_id or not re.fullmatch(
+            "[a-h]|[0-9]{1,2}|[一二三四五六七八九十]", kind(anchor)
+        ):
+            continue
+        block = []
+        for label, child in zip(romans, items[start + 1 : start + 13], strict=False):
+            if child.parent_id != anchor.parent_id or kind(child) != label:
+                break
+            block.append(child)
+        if len(block) >= 2:
+            for child in block:
+                child.parent_id = anchor.item_id
+
+
 def segment_rows(
     pages: Iterable[tuple[int, list[Row]]], fingerprint: str, language: StudyLanguage
 ) -> list[PaperItem]:
@@ -246,10 +273,11 @@ def segment_rows(
             break
     if current and current.regions:
         output.append(current.finish(language))
-    roots = {item.item_id: item for item in output if not item.parent_id}
+    _nested_parts(output)
+    parents = {item.item_id: item for item in output}
     for j, item in enumerate(output):
         if item.parent_id and not item.method:
-            item.method = roots[item.parent_id].method
+            item.method = parents[item.parent_id].method
         if not item.parent_id:
             continue
         # Only suggest an edge when the question explicitly names a preceding

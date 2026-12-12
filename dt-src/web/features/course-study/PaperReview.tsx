@@ -3,10 +3,11 @@
 import Tooltip from '@/shared/ui/Tooltip'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { questionLabel } from './attempts'
 import { ArrowLeft, BookOpen, Check, CircleDashed, FileCheck2, Plus, RotateCcw } from 'lucide-react'
 import type { Scope, Selection, StudyView } from './api'
 import type { Paper, Part, Region } from './papers'
-import { issuesFor, mergeParts, newPart, partLabel, splitPart } from './partRules'
+import { issuesFor, mergeParts, newPart, partLabel, recheckRelated, splitPart } from './partRules'
 import { BoundsEditor, RegionControls, RegionOverlay } from './PaperRegionTool'
 import PartEditor from './PartEditor'
 import PaperSummary from './PaperSummary'
@@ -38,7 +39,9 @@ function PaperList({
       aria-label={t('study.partList')}
       ref={list}
     >
-      <p className="study-meta mb-3 px-2">{t('study.checkedParts', { n: review.ready, total: review.leaves })}</p>
+      <p className="study-meta mb-3 px-2">
+        {t('study.checkedParts', { n: review.ready, total: review.leaves })}
+      </p>
       {items.map(row => {
         const shared = review.groups.has(row.item_id)
         const issues = review.issues.get(row.item_id) ?? []
@@ -55,13 +58,17 @@ function PaperList({
             <Icon className="mt-1 shrink-0" size={14} aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-1">
-                <span className="truncate font-medium">{row.number || '—'}</span>
-                <span className="study-meta shrink-0">{t('study.page', { n: row.regions[0].page })}</span>
+                <span className="truncate font-medium">{partLabel(row, items) || '—'}</span>
+                <span className="study-meta shrink-0">
+                  {t('study.page', { n: row.regions[0].page })}
+                </span>
               </span>
               <span className="study-meta line-clamp-2">
                 {shared ? t('study.premise') : row.method || row.prompt}
               </span>
-              <span className="sr-only">{t(issues.length ? `study.issue.${issues[0]}` : 'study.verified')}</span>
+              <span className="sr-only">
+                {t(issues.length ? `study.issue.${issues[0]}` : 'study.verified')}
+              </span>
             </span>
           </button>
         )
@@ -81,9 +88,19 @@ type Props = {
   onBusy: (busy: boolean) => void
 }
 
-export default function PaperReview({ paper, target, scope, view, onBack, onSaved, onBusy }: Props) {
+export default function PaperReview({
+  paper,
+  target,
+  scope,
+  view,
+  onBack,
+  onSaved,
+  onBusy,
+}: Props) {
   const { t } = useTranslation()
-  const [items, setItems] = useState<readonly Part[]>(() => (paper.items.length ? paper.items : [newPart(1)]))
+  const [items, setItems] = useState<readonly Part[]>(() =>
+    paper.items.length ? paper.items : [newPart(1)]
+  )
   const [id, setId] = useState(target ?? items[0].item_id)
   const [slot, setSlot] = useState(0)
   const at = Math.max(
@@ -107,9 +124,13 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
   const problems = review.issues.get(part.item_id) ?? []
   const canMerge = mergeParts(items, at)
   const canDelete =
-    items.length > 1 && !shared && !items.some(row => row.dependencies?.some(d => d.item_id === part.item_id))
+    items.length > 1 &&
+    !shared &&
+    !items.some(row => row.dependencies?.some(d => d.item_id === part.item_id))
   const dirty = items !== paper.items
-  const material = view.materials.find(m => m.material_id === (source?.material_id ?? paper.material_id))
+  const material = view.materials.find(
+    m => m.material_id === (source?.material_id ?? paper.material_id)
+  )
   const pdf = material?.format === 'pdf'
 
   useEffect(() => {
@@ -141,7 +162,11 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
 
   function update(patch: Partial<Part>) {
     const next = { ...part, checked: false, ...patch }
-    setItems(items.map(row => (row === part ? next : row)))
+    const changed = items.map(row => (row === part ? next : row))
+    const revisesPremise = Object.keys(patch).some(key =>
+      ['prompt', 'conditions', 'regions', 'parent_id', 'dependencies', 'needs_figure'].includes(key)
+    )
+    setItems(revisesPremise ? recheckRelated(changed, part.item_id) : changed)
     return next
   }
 
@@ -162,7 +187,9 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
   }, [])
   const frame = edit ?? (!drawing ? area : undefined)
   const overlay = useCallback(
-    (n: number) => <RegionOverlay page={n} active={frame} tool={drawing ? 'figure' : undefined} onDraw={draw} />,
+    (n: number) => (
+      <RegionOverlay page={n} active={frame} tool={drawing ? 'figure' : undefined} onDraw={draw} />
+    ),
     [drawing, draw, frame]
   )
 
@@ -223,7 +250,10 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
           <ArrowLeft size={16} aria-hidden />
           <span className="study-crumb">{t('study.papers')}</span>
         </button>
-        <h2 className="study-paper-title min-w-28 flex-1 truncate font-semibold" title={paper.title}>
+        <h2
+          className="study-paper-title min-w-28 flex-1 truncate font-semibold"
+          title={paper.title}
+        >
           {paper.title}
         </h2>
         <span className="study-paper-title study-meta">
@@ -239,7 +269,9 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
             {items.map(row => (
               <option key={row.item_id} value={row.item_id}>
                 {partLabel(row, items)} ·{' '}
-                {review.groups.has(row.item_id) ? t('study.premise') : row.method || row.prompt.slice(0, 36)}
+                {review.groups.has(row.item_id)
+                  ? t('study.premise')
+                  : row.method || row.prompt.slice(0, 36)}
               </option>
             ))}
           </select>
@@ -291,7 +323,10 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
         }}
       >
         <PaperList items={items} active={part} review={review} pick={r => pick(r)} />
-        <section aria-label={t('study.original')} className="study-proof-source flex min-h-0 min-w-0 flex-col">
+        <section
+          aria-label={t('study.original')}
+          className="study-proof-source flex min-h-0 min-w-0 flex-col"
+        >
           {source && (
             <button
               type="button"
@@ -303,7 +338,10 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
             </button>
           )}
           {drawing && (
-            <p role="status" className="study-meta flex flex-wrap items-center justify-between bg-card px-3">
+            <p
+              role="status"
+              className="study-meta flex flex-wrap items-center justify-between bg-card px-3"
+            >
               {t('study.dragHint')}
               <button
                 type="button"
@@ -337,9 +375,7 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
         >
           <div className="study-part-head flex flex-wrap items-center gap-x-2 border-b border-border px-5">
             <h3 className="min-w-0 flex-1 truncate font-semibold" aria-live="polite">
-              {parent
-                ? t('study.childNo', { main: parent.number, sub: part.number || '—' })
-                : t('study.itemLabel', { n: part.number || '—' })}
+              {questionLabel(partLabel(part, items) || '—', t)}
             </h3>
             {parent && (
               <button className="study-action" type="button" onClick={() => pick(parent)}>
@@ -420,13 +456,17 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
                       }}
                       onEdit={() => {
                         setReplace(!drawing)
-                        setEdit(drawing ? { page, kind: 'figure', box: [0.1, 0.25, 0.9, 0.75] } : area)
+                        setEdit(
+                          drawing ? { page, kind: 'figure', box: [0.1, 0.25, 0.9, 0.75] } : area
+                        )
                         setDrawing(false)
                       }}
                     />
                   )}
                 </div>
-                {!pdf && part.needs_figure && <p className="study-meta">{t('study.imageSource')}</p>}
+                {!pdf && part.needs_figure && (
+                  <p className="study-meta">{t('study.imageSource')}</p>
+                )}
                 {edit && (
                   <BoundsEditor
                     area={edit}
@@ -436,7 +476,9 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
                     onDelete={
                       replace && part.regions.length > 1
                         ? () => {
-                            const next = update({ regions: part.regions.filter((_, i) => i !== slot) })
+                            const next = update({
+                              regions: part.regions.filter((_, i) => i !== slot),
+                            })
                             pick(next)
                           }
                         : undefined
@@ -472,7 +514,12 @@ export default function PaperReview({ paper, target, scope, view, onBack, onSave
             </>
           }
         >
-          <p>{t(`study.policy.${dialog}`, { number: partLabel(part, items), next: items[at + 1]?.number })}</p>
+          <p>
+            {t(`study.policy.${dialog}`, {
+              number: partLabel(part, items),
+              next: items[at + 1]?.number,
+            })}
+          </p>
         </StudyDialog>
       )}
     </div>

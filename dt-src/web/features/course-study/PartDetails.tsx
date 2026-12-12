@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowUpRight, Plus, X } from 'lucide-react'
 import type { Material, Selection } from './api'
 import { selection } from './core'
-import { partLabel, withDependency } from './partRules'
+import { partLabel, partPath, withDependency } from './partRules'
 import type { Part } from './papers'
 
 export type Update = (change: Partial<Part>) => void
@@ -26,7 +26,9 @@ function KeyPicker({
   const { t } = useTranslation()
   const options = sources.filter(i => i.role === role && i.status === 'ready')
   const linked = row[role]
-  const file = options.find(m => m.material_id === linked?.material_id && m.revision === linked.revision)
+  const file = options.find(
+    m => m.material_id === linked?.material_id && m.revision === linked.revision
+  )
   if (!options.length) return null
   return (
     <div className="flex flex-wrap items-end gap-2">
@@ -62,7 +64,8 @@ function KeyPicker({
               defaultValue={linked.locator ?? 1}
               onChange={e => {
                 const n = e.currentTarget.valueAsNumber
-                if (Number.isInteger(n) && n >= 1 && n <= file.unit_count) update({ [role]: selection(file, n) })
+                if (Number.isInteger(n) && n >= 1 && n <= file.unit_count)
+                  update({ [role]: selection(file, n) })
               }}
               onBlur={e => {
                 e.target.value = String(linked.locator ?? 1)
@@ -102,7 +105,8 @@ function Prerequisites({
   const [target, setTarget] = useState('')
   const [use, setUse] = useState<EdgeType>('given')
   const parents = row.dependencies ?? []
-  const options = before.filter(r => r.item_id !== row.parent_id && !parents.some(p => p.item_id === r.item_id))
+  const stem = new Set(partPath(row, items))
+  const options = before.filter(r => !stem.has(r) && !parents.some(p => p.item_id === r.item_id))
   if (!parents.length && !options.length) return null
 
   function edgeType(value: EdgeType, change: (next: EdgeType) => void, label: string) {
@@ -185,21 +189,21 @@ export default function PartDetails({
   sources,
   update,
   onInspect,
-  shared,
 }: {
   items: readonly Part[]
   row: Part
   sources: readonly Material[]
-  shared: boolean
   update: Update
   onInspect: (source: Selection) => void
 }) {
   const { t } = useTranslation()
   const before = items.slice(0, items.indexOf(row))
-  const roots = before.filter(item => !item.parent_id)
+  const parents = before.filter(
+    item => !row.dependencies?.some(edge => edge.item_id === item.item_id)
+  )
   return (
     <div className="space-y-3 pt-1 pb-3">
-      {roots.length > 0 && !shared && (
+      {parents.length > 0 && (
         <label className="flex items-center justify-between gap-2">
           {t('study.belongsTo')}
           <select
@@ -208,9 +212,9 @@ export default function PartDetails({
             onChange={e => update({ parent_id: e.target.value || null })}
           >
             <option value="">{t('study.isRoot')}</option>
-            {roots.map(r => (
+            {parents.map(r => (
               <option key={r.item_id} value={r.item_id}>
-                {r.number} · {r.prompt.slice(0, 38)}
+                {partLabel(r, items)} · {r.prompt.slice(0, 38)}
               </option>
             ))}
           </select>

@@ -2,6 +2,8 @@
 
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { questionLabel } from './attempts'
+import { partLabel, partPath } from './partRules'
 import type { JumpRequest } from '@/components/reading/PdfDocumentView'
 import type { Material, Selection } from './api'
 import type { Paper, Part, Region } from './papers'
@@ -27,8 +29,10 @@ export default function PartSource({
   const [zoom, setZoom] = useState(1)
   const [jump, setJump] = useState<JumpRequest>(() => areaTarget(part.regions[0], 1))
   const [active, setActive] = useState<Region | undefined>(part.regions[0])
-  const parent = paper.items.find(row => row.item_id === part.parent_id)
-  const regions = useMemo(() => [...(parent?.regions ?? []), ...part.regions], [parent, part])
+  const regions = useMemo(
+    () => partPath(part, paper.items).flatMap(p => p.regions),
+    [paper.items, part]
+  )
   const overlay = useCallback(
     (p: number) => <RegionOverlay page={p} active={active} onDraw={ignore} />,
     [active]
@@ -40,11 +44,7 @@ export default function PartSource({
           {file.title}
         </h3>
         <div className="flex max-h-32 flex-wrap items-center gap-x-2 overflow-y-auto">
-          <span className="study-meta">
-            {parent
-              ? t('study.childNo', { main: parent.number, sub: part.number })
-              : t('study.itemLabel', { n: part.number })}
-          </span>
+          <span className="study-meta">{questionLabel(partLabel(part, paper.items), t)}</span>
           {regions.map((area, i) => (
             <button
               type="button"
@@ -56,7 +56,7 @@ export default function PartSource({
                 setJump(prev => areaTarget(area, prev.nonce + 1))
               }}
             >
-              {parent?.regions.includes(area)
+              {!part.regions.includes(area)
                 ? t('study.premise')
                 : t(`study.area.${area.kind ?? 'question'}`)}
               {' · '}

@@ -17,9 +17,21 @@ export type RefIssue =
   | 'invalid_marks'
   | 'tags'
 
+export function partPath(row: Part, items: readonly Part[]) {
+  const path = [row]
+  while (row.parent_id) {
+    const id = row.parent_id
+    const parent = items.find(part => part.item_id === id)
+    if (!parent || path.includes(parent)) break
+    path.push(parent)
+    row = parent
+  }
+  return path.reverse()
+}
+
 export function partLabel(row: Part, items: readonly Part[]) {
-  const parent = row.parent_id && items.find(i => i.item_id === row.parent_id)
-  return parent ? `${parent.number} (${row.number})` : row.number
+  const [root, ...rest] = partPath(row, items)
+  return root.number + rest.map(r => ` (${r.number})`).join('')
 }
 
 export function newPart(page: number, parent?: string | null): Part {
@@ -45,6 +57,17 @@ export function issuesFor(items: readonly Part[]) {
       groups.set(row.parent_id, siblings)
     }
   }
+  const scores = new Map<string, number>()
+  for (const row of [...items].reverse()) {
+    const kids = groups.get(row.item_id)
+    if (row.marks != null) scores.set(row.item_id, row.marks)
+    else if (kids?.every(k => scores.has(k.item_id))) {
+      scores.set(
+        row.item_id,
+        kids.reduce((sum, k) => sum + scores.get(k.item_id)!, 0)
+      )
+    }
+  }
   const issues = new Map<string, RefIssue[]>()
   const blockers: Part[] = []
   let ready = 0
@@ -57,20 +80,29 @@ export function issuesFor(items: readonly Part[]) {
     else if (ids.get(key(row)) !== 1) reasons.push('duplicate')
     if (row.level && !row.level_reason?.trim()) reasons.push('difficulty')
     if (row.marks != null && (!(row.marks > 0) || row.marks > 1000)) reasons.push('invalid_marks')
-    if ((row.concepts?.length ?? 0) > 16 || row.concepts?.some(tag => tag.length > 160)) reasons.push('tags')
+    if ((row.concepts?.length ?? 0) > 16 || row.concepts?.some(tag => tag.length > 160))
+      reasons.push('tags')
     if (reasons.length) blockers.push(row)
     if (!row.prompt.trim()) reasons.push('missing_text')
-    if (Array.from(row.prompt).some(c => c === '\ufffd' || (c.charCodeAt(0) < 32 && !'\t\n\r'.includes(c)))) {
+    if (
+      Array.from(row.prompt).some(
+        c => c === '\ufffd' || (c.charCodeAt(0) < 32 && !'\t\n\r'.includes(c))
+      )
+    ) {
       reasons.push('unclear_text')
     }
     if (!kids && !row.method?.trim()) reasons.push('method')
     if (row.needs_figure && !row.regions.some(r => r.kind === 'figure' || r.kind === 'table'))
       reasons.push('missing_figure')
     if (row.parent_id && issues.get(row.parent_id)?.length) reasons.push('shared')
-    if (row.dependencies?.some(edge => issues.get(edge.item_id)?.length)) reasons.push('prerequisite')
+    if (row.dependencies?.some(edge => issues.get(edge.item_id)?.length))
+      reasons.push('prerequisite')
     if (kids && row.marks) {
-      const sum = kids.reduce((n, i) => n + (i.marks ?? 0), 0)
-      if (sum > row.marks + 1e-6 || (kids.every(i => i.marks) && Math.abs(row.marks - sum) > 1e-6))
+      const sum = kids.reduce((n, i) => n + (scores.get(i.item_id) ?? 0), 0)
+      if (
+        sum > row.marks + 1e-6 ||
+        (kids.every(i => scores.has(i.item_id)) && Math.abs(row.marks - sum) > 1e-6)
+      )
         reasons.push('marks')
     }
     if (!row.checked) reasons.push('unchecked')
@@ -78,6 +110,22 @@ export function issuesFor(items: readonly Part[]) {
     issues.set(row.item_id, reasons)
   }
   return { issues, blockers, groups, ready, leaves: items.length - groups.size }
+}
+
+// The order is topological, so a change can only invalidate later
+// children and explicit dependants. A label correction on another branch
+// leaves reviewed problems alone.
+export function recheckRelated(items: readonly Part[], id: string) {
+  const revised = new Set([id])
+  return items.map(row => {
+    if (
+      (row.parent_id && revised.has(row.parent_id)) ||
+      row.dependencies?.some(edge => revised.has(edge.item_id))
+    ) {
+      revised.add(row.item_id)
+    }
+    return row.checked && revised.has(row.item_id) ? { ...row, checked: false } : row
+  })
 }
 
 export function changedItems(before: readonly Part[], next: readonly Part[]) {
@@ -100,7 +148,15 @@ export function splitPart(items: readonly Part[], at: number, offset: number, pa
   // Do not guess the split of marks, graphics, dependencies, or a teaching key.
   // Keep them on the original for explicit recheck.
   const next = { ...newPart(page, prev.parent_id), prompt: last }
-  return [...items.slice(0, at), { ...prev, prompt: first, checked: false }, next, ...items.slice(at + 1)]
+  return recheckRelated(
+    [
+      ...items.slice(0, at),
+      { ...prev, prompt: first, checked: false },
+      next,
+      ...items.slice(at + 1),
+    ],
+    prev.item_id
+  )
 }
 
 export function mergeParts(items: readonly Part[], at: number) {
@@ -110,7 +166,9 @@ export function mergeParts(items: readonly Part[], at: number) {
     !second ||
     (first.parent_id ?? null) !== (second.parent_id ?? null) ||
     items.some(
-      row => row.parent_id === second.item_id || row.dependencies?.some(d => d.item_id === second.item_id)
+      row =>
+        row.parent_id === second.item_id ||
+        row.dependencies?.some(d => d.item_id === second.item_id)
     ) ||
     second.marks ||
     second.solution ||
@@ -133,7 +191,7 @@ export function mergeParts(items: readonly Part[], at: number) {
     concepts: Array.from(new Set([...(first.concepts ?? []), ...(second.concepts ?? [])])),
     method: first.method || second.method,
   }
-  return [...items.slice(0, at), merged, ...items.slice(at + 2)]
+  return recheckRelated([...items.slice(0, at), merged, ...items.slice(at + 2)], first.item_id)
 }
 
 export function withDependency(row: Part, id: string, use: Dependency['use'] | '') {

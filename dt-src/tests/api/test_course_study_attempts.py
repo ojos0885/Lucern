@@ -409,3 +409,38 @@ def test_independent_area_returns_only_a_fixed_crop_and_no_other_content(study_e
         access, "assert_learning_material", lambda _: (_ for _ in ()).throw(PermissionError())
     )
     assert s.client.get(path).status_code == 403
+
+
+def test_nested_shared_premises_follow_the_question_on_shelf_and_in_independent_work(study_exam):
+    s = study_exam
+    body = s.prepare()
+    root, a, b, single = body["items"]
+    root.update(prompt="Use independent draws", marks=None)
+    b.update(prompt="Sample with replacement", marks=None, needs_figure=False, dependencies=[])
+    for region in b["regions"]:
+        region["kind"] = "question"
+    children = [
+        dict(
+            b,
+            item_id=f"child_{label}",
+            parent_id=b["item_id"],
+            number=label,
+            marks=marks,
+            prompt="Find the conditional probability",
+            method="PRIVATE_METHOD",
+        )
+        for label, marks in [("i", 2), ("ii", 3)]
+    ]
+    body["items"] = [root, a, b, *children, single]
+    paper = s.confirm(body=body)
+    assert paper["ready_count"] == 4
+    count = ok(s.client.get(s.url + "/papers"))["papers"][0]
+    assert count["total_marks"] == 12 and count["complete_marks"]
+    assert [x["number"] for x in count["origins"]] == ["1 (a)", "1 (b) (i)", "1 (b) (ii)", "2"]
+    source = {**s.sources[0], "version": paper["version"], "item_id": children[1]["item_id"]}
+    response = ok(begin(s, source))
+    assert "guide" not in response and "PRIVATE_METHOD" not in str(response)
+    question = response["question"]
+    assert question["number"] == "1 (b) (ii)"
+    assert [g["prompt"] for g in question["given"]] == [root["prompt"], b["prompt"]]
+    assert all(g["use"] == "shared" for g in question["given"])

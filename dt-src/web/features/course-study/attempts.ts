@@ -118,8 +118,10 @@ export function questionLabel(
   number: string,
   t: (k: string, vars: Record<string, string>) => string
 ) {
-  const m = /^(.+) \((.+)\)$/.exec(number)
-  return m ? t('study.childNo', { main: m[1], sub: m[2] }) : t('study.itemLabel', { n: number })
+  const m = /^(.+?) \((.+)\)$/.exec(number)
+  return m
+    ? t('study.childNo', { main: m[1], sub: m[2].replace(/\) \(/g, ' · ') })
+    : t('study.itemLabel', { n: number })
 }
 
 export function isIndependent(view: Attempt) {

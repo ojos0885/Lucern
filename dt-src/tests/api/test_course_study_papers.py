@@ -263,3 +263,32 @@ def test_ambiguous_continuations_stay_separate_for_review(page, title, position)
         [(1, [Row("6. More", 0.1)]), (page, [Row(title, position)])], "s", "en"
     )
     assert left.prompt == "6. More" and right.prompt == title
+
+
+def test_nested_roman_parts_retain_the_local_and_global_premises_then_return_to_letters():
+    pages = [
+        (
+            1,
+            [
+                Row("Question 8. Draw a sample with replacement.", 0.1),
+                Row("(a) Find the size of the sample space.", 0.2),
+                Row("(b) Suppose the following events are independent.", 0.4),
+                Row("(i) Find P(A ∪ B).", 0.5),
+            ],
+        ),
+        (2, [Row("(ii) Find P(A | B).", 0.24), Row("(c) Give a counterexample.", 0.48)]),
+    ]
+    root, a, b, one, two, c = segment_rows(pages, "multi", "en")
+    assert (a.parent_id, b.parent_id, c.parent_id) == (root.item_id,) * 3
+    assert one.parent_id == two.parent_id == b.item_id
+    assert one.regions[0].page == 1 and two.regions[0].page == 2
+    assert len({i.item_id for i in (root, a, b, one, two, c)}) == 6
+
+
+def test_ambiguous_letter_i_is_not_forced_under_h():
+    rows = [Row("Question 2:", 0.05)]
+    rows.extend(
+        Row(f"({c}) Discuss the case {c}.", (j + 1) / 12) for j, c in enumerate("abcdefghi")
+    )
+    root, *children = segment_rows([(1, rows)], "alpha", "en")
+    assert len(children) == 9 and all(c.parent_id == root.item_id for c in children)

@@ -68,8 +68,7 @@ def paper_tree(
             if item.parent_id not in tree:
                 raise StudyError("invalid_parent")
             tree[item.parent_id].append(item)
-        else:
-            tree[item.item_id] = []
+        tree[item.item_id] = []
         dependencies = {edge.item_id for edge in item.dependencies}
         if len(dependencies) != len(item.dependencies) or not dependencies.issubset(seen):
             raise StudyError("invalid_prerequisite")
@@ -78,8 +77,40 @@ def paper_tree(
     return tree
 
 
+def lineage(items: dict[str, PaperItem], leaf: PaperItem) -> list[PaperItem]:
+    """The complete original heading path, including the selected part."""
+    path = [leaf]
+    while parent := path[-1].parent_id:
+        if len(path) >= len(items) or parent not in items:
+            raise StudyError("invalid_parent")
+        path.append(items[parent])
+    return path[::-1]
+
+
+def part_number(path: list[PaperItem]) -> str:
+    return path[0].number + "".join(f" ({row.number})" for row in path[1:])
+
+
+def _scores(
+    items: list[PaperItem], tree: dict[str, list[PaperItem]], *, checked: bool
+) -> dict[str, float]:
+    # Parent always precedes child. Count a known subtotal once, even
+    # when the score is printed only against its grandchildren.
+    scores = {}
+    for item in reversed(items):
+        if checked and not item.checked:
+            continue
+        children = tree.get(item.item_id, [])
+        if item.marks is not None:
+            scores[item.item_id] = item.marks
+        elif children and all(c.item_id in scores for c in children):
+            scores[item.item_id] = sum(scores[c.item_id] for c in children)
+    return scores
+
+
 def paper_issues(items: list[PaperItem], tree: dict[str, list[PaperItem]]) -> dict[str, list[str]]:
     issues: dict[str, list[str]] = {}
+    scores = _scores(items, tree, checked=False)
     letters = Counter((i.parent_id, i.number.casefold()) for i in items)
     for row in items:
         reasons = []
@@ -101,9 +132,10 @@ def paper_issues(items: list[PaperItem], tree: dict[str, list[PaperItem]]) -> di
             reasons.append("method")
         children = tree.get(row.item_id, [])
         if children and row.marks is not None:
-            subtotal = sum(item.marks or 0 for item in children)
+            values = [scores[c.item_id] for c in children if c.item_id in scores]
+            subtotal = sum(values)
             if subtotal > row.marks + 1e-6 or (
-                all(item.marks for item in children) and abs(subtotal - row.marks) > 1e-6
+                len(values) == len(children) and abs(subtotal - row.marks) > 1e-6
             ):
                 reasons.append("marks")
         if reasons:
@@ -247,9 +279,7 @@ def _canonical_text(text: str) -> str:
 def problem_identity(edition: PaperEdition, item: PaperItem) -> str:
     by_id = {row.item_id: row for row in edition.items}
     related = [by_id[edge.item_id] for edge in item.dependencies]
-    if item.parent_id:
-        related.insert(0, by_id[item.parent_id])
-    sources = [*related, item]
+    sources = [*lineage(by_id, item)[:-1], *related, item]
     identity = [[_canonical_text(row.prompt), row.conditions] for row in sources]
     # Two diagrams with identical captions need not be identical problems.
     if any(
@@ -265,21 +295,17 @@ def _count(edition: PaperEdition, row: PaperCount, pages: int) -> None:
     issues = paper_issues(edition.items, tree)
     by_id = {item.item_id: item for item in edition.items}
     scores = []
+    totals = _scores(edition.items, tree, checked=True)
     for item in edition.items:
         children = tree.get(item.item_id)
         if not item.parent_id:
             if not item.checked or "marks" in issues.get(item.item_id, []):
                 scores.append(None)
-            elif item.marks:
-                scores.append(item.marks)
-            elif children and all(child.checked and child.marks for child in children):
-                scores.append(sum(child.marks or 0 for child in children))
             else:
-                scores.append(None)
+                scores.append(totals.get(item.item_id))
         if children:
             continue
-        parent = by_id.get(item.parent_id) if item.parent_id else None
-        label = f"{parent.number} ({item.number})" if parent else item.number
+        label = part_number(lineage(by_id, item))
         row.origins.append(
             PaperOrigin(
                 material_id=row.material_id,

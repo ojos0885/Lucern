@@ -7,6 +7,7 @@ import {
   mergeParts,
   newPart,
   partLabel,
+  recheckRelated,
   splitPart,
   validBox,
   withDependency,
@@ -34,7 +35,13 @@ const b: Part = {
   needs_figure: true,
   marks: 5,
 }
-const c: Part = { ...newPart(4), number: '3', prompt: 'Unrelated', method: 'Compare', checked: true }
+const c: Part = {
+  ...newPart(4),
+  number: '3',
+  prompt: 'Unrelated',
+  method: 'Compare',
+  checked: true,
+}
 
 describe('source identities survive paper editing', () => {
   it('keeps a shared score distinct from child marks, flags one missing plot', () => {
@@ -45,7 +52,9 @@ describe('source identities survive paper editing', () => {
     expect(state.ready).toBe(2)
     expect(state.leaves).toBe(3)
     expect(state.blockers).toHaveLength(0)
-    expect(issuesFor([root, a, { ...b, regions: [area, { ...area, kind: 'figure' }] }, c]).ready).toBe(3)
+    expect(
+      issuesFor([root, a, { ...b, regions: [area, { ...area, kind: 'figure' }] }, c]).ready
+    ).toBe(3)
     const next = issuesFor([{ ...root, marks: 4 }, a, b, c])
     expect(next.ready).toBe(1)
     expect(next.issues.get(root.item_id)).toEqual(['marks'])
@@ -103,7 +112,9 @@ describe('source identities survive paper editing', () => {
     expect(mergeParts([a, b], 0)).toBeUndefined()
     const free = { ...b, marks: null }
     expect(mergeParts([a, free], 0)).toHaveLength(1)
-    expect(mergeParts([a, { ...free, level: 'advanced', level_reason: 'multi-step' }], 0)).toBeUndefined()
+    expect(
+      mergeParts([a, { ...free, level: 'advanced', level_reason: 'multi-step' }], 0)
+    ).toBeUndefined()
     expect(mergeParts([a, { ...free, parent_id: null }], 0)).toBeUndefined()
     expect(
       mergeParts([a, free, { ...c, dependencies: withDependency(c, free.item_id, 'given') }], 0)
@@ -129,4 +140,36 @@ it('allows a keyboard-only region correction, and prevents inverted, empty or ou
   })
   fireEvent.click(save)
   expect(apply).toHaveBeenCalledWith({ page: 4, kind: 'figure', box: [0.125, 0.2, 0.9, 0.5] })
+})
+
+it('keeps the whole nested label and rolls up the score only when all children are accounted for', () => {
+  const first = {
+    ...newPart(4, b.item_id),
+    number: 'i',
+    prompt: 'Give a bound',
+    checked: true,
+    method: 'Bound',
+    marks: 2,
+  }
+  const second = { ...first, item_id: 'independent', number: 'ii', marks: 3 }
+  const rows = [root, a, { ...b, marks: null, needs_figure: false }, first, second]
+  expect(partLabel(second, rows)).toBe('2 (ii) (ii)')
+  expect(issuesFor(rows).ready).toBe(3)
+  const wrong = issuesFor([{ ...root, marks: 9 }, ...rows.slice(1)])
+  expect(wrong.issues.get(root.item_id)).toContain('marks')
+  expect(wrong.issues.get(second.item_id)).toContain('shared')
+})
+
+it('requires fresh checks after a shared condition changes, including dependent parts', () => {
+  const nested = { ...newPart(4, b.item_id), number: 'i', checked: true }
+  const linked = {
+    ...newPart(5),
+    checked: true,
+    dependencies: withDependency(c, nested.item_id, 'given'),
+  }
+  const rows = [root, a, b, nested, linked, c]
+  const revised = recheckRelated(rows, b.item_id)
+  expect(revised.map(row => row.checked)).toEqual([true, true, false, false, false, true])
+  expect(rows.every(row => row.checked)).toBe(true)
+  expect(splitPart(rows, 0, 3, 1)!.find(row => row === linked)).toBeUndefined()
 })
