@@ -129,6 +129,8 @@ export interface LearningBrowserPlayerState {
 
 export interface LearningBrowserResult {
   ok: boolean;
+  seconds?: number;
+  reason?: "not_ready" | "target_changed" | "user_scrubbed" | "timeout";
   error?: string;
   state?: LearningBrowserState;
   video?: LearningBrowserVideo & { title: string };
@@ -300,6 +302,9 @@ export async function transcribeLectureAudioChunk(payload: {
 }
 
 export async function buildLectureDigest(payload: {
+  workspace_id?: string;
+  include_saved?: boolean;
+  expected_updated_at?: number;
   title: string;
   provider?: LectureProvider;
   material_id?: string;
@@ -379,6 +384,8 @@ export async function captureBlackboardToCard(payload: {
 }
 
 export async function saveLectureToLibrary(payload: {
+  include_saved?: boolean;
+  expected_updated_at?: number;
   title: string;
   source_url?: string;
   provider?: LectureProvider;
@@ -426,6 +433,9 @@ export function cleanBrowserAddressInput(raw: string): string {
 }
 
 export interface LearningBrowserShortcutEvent {
+  ok?: boolean;
+  seconds?: number;
+  reason?: LearningBrowserResult["reason"];
   action: "toggle-play" | "capture-board-frame" | "crop-board-frame" | "seek-delta" | "set-rate" | "focus-note";
   delta?: number;
   rate?: number;
@@ -540,15 +550,27 @@ export async function loadLectureSidecarState(
   }
 }
 
+// These limits mirror the server. Never trim a submitted note, message or source text.
+export function exceedsSidecarQuota(snapshot: SidecarSnapshot): boolean {
+  return snapshot.notes.length > 150 || snapshot.messages.length > 100 ||
+    (snapshot.raw_transcript.length > 150000 && Array.from(snapshot.raw_transcript).length > 150000) ||
+    [...snapshot.notes, ...snapshot.messages].some(row => (row.frameUrl?.length ?? 0) > 260000);
+}
+
 export function saveLectureSidecarState(
   context: BrowserSidecarContext,
   snapshot: SidecarSnapshot,
-  version: { current: number | null },
+  version: { current: number | null; quota?: boolean },
 ): Promise<boolean> {
   const { workspace_id, material_id } = context;
   const scope = activeWorkspaceId();
   const run = async () => {
     if (version.current === null || scope !== activeWorkspaceId()) return false;
+    version.quota = exceedsSidecarQuota(snapshot);
+    if (version.quota) {
+      version.current = null;
+      return false;
+    }
     try {
       const res = await apiFetch(apiUrl("/api/reading/browser-sidecar/state"), {
         method: "PUT",
@@ -558,7 +580,10 @@ export function saveLectureSidecarState(
           workspace_id, material_id, expected_updated_at: version.current,
         }),
       });
-      if (!res.ok) throw new Error("sidecar_save_failed");
+      if (!res.ok) {
+        version.quota = res.status === 413 || res.status === 422;
+        throw new Error("sidecar_save_failed");
+      }
       const saved = await res.json();
       if (saved?.ok !== true || saved.material_id !== material_id || saved.workspace_id !== workspace_id ||
           !Number.isFinite(saved.updated_at) || saved.updated_at <= version.current) {

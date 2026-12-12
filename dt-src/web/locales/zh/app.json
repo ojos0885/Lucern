@@ -12087,5 +12087,10 @@
   "lab.snapshot.startBlank": "新建空白实验",
   "lab.snapshot.quota": "已达快照上限，无法安全移除旧快照。请检查笔记引用或腾出空间后重试。",
   "lecture.sidecar.readFailed": "本集内容未能同步。改动暂存在当前标签页，重试后将重新读取并合并。",
-  "lecture.sidecar.archivePending": "讲义已保存，工作区挂接尚未确认。请再次保存以重试挂接。"
+  "lecture.sidecar.archivePending": "讲义已保存，工作区挂接尚未确认。请再次保存以重试挂接。",
+  "lecture.sidecar.quota": "草稿仍保留在当前标签页。每集最多保存 150 条笔记、100 条消息和 15 万字符原稿，单张内嵌图片最多 26 万字符。请缩减后重试。",
+  "lecture.sidecar.coverage": "已纳入 {{count}} 段内容，覆盖至 {{time}}。",
+  "lecture.sidecar.transcriptFailed": "部分字幕没有读完，请重试以恢复完整时间轴。",
+  "lecture.sidecar.seekFailed": "无法确认播放位置。请等视频就绪后重试。",
+  "lecture.sidecar.seekMoved": "你已拖动进度条，将从你选择的位置继续播放。"
 }

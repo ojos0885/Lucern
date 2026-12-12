@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -44,6 +44,7 @@ import {
   type BrowserDiagnostics,
   type BrowserStrategy,
   type LearningBrowserState,
+  type LearningBrowserResult,
 } from "@/lib/learning-browser";
 import { youtubeVideoId } from "@/lib/reading-video-sources";
 
@@ -127,6 +128,16 @@ export default function LearningBrowserPage({
   const initial = useRef(params.get("url") || "");
   const initialSeekSec = useRef(Math.max(0, Number(params.get("t") || 0) || 0));
   const seekAppliedRef = useRef(false);
+  const initialSeekUrl = useRef("");
+  const initialNavigation = useRef<string | null>(null);
+  const [selection, setSelection] = useState(0);
+  const [seekWarning, setSeekWarning] = useState("");
+  const activeStudy = useRef<LearningBrowserState | null>(null);
+  const seekGeneration = useRef(0);
+  const seeking = useRef(false);
+  const lastSave = useRef<number | null>(null);
+  const delayedSample = useRef<Parameters<typeof upsertLectureCheckpoint>[0] | null>(null);
+  const writeQueue = useRef(Promise.resolve());
   const captureBusy = useRef(false);
   const mounted = useRef(true);
   const editingAddress = useRef(false);
@@ -137,19 +148,81 @@ export default function LearningBrowserPage({
   const isNetworkLoadError =
     activeError === "browser_load_failed" || activeError === "browser_connection_failed";
 
-  const send = useCallback(async (action: string, payload?: unknown) => {
+  const flushProgress = useCallback(() => {
+    const sample = delayedSample.current;
+    delayedSample.current = null;
+    if (!sample || dismissedUrlsRef.current.has(sample.canonical_url)) return;
+    lastSave.current = Date.now();
+    writeQueue.current = writeQueue.current.then(async () => {
+      if (dismissedUrlsRef.current.has(sample.canonical_url)) return;
+      const saved = await upsertLectureCheckpoint(sample);
+      if (!saved || !mounted.current || dismissedUrlsRef.current.has(sample.canonical_url)) return;
+      setCheckpoints(prev => [saved, ...prev.filter(item => item.tab_id !== saved.tab_id)].slice(0, 6));
+    }).catch(() => {});
+  }, []);
+
+  const rememberPosition = useCallback((seconds: number | undefined, verifiedSeek: boolean) => {
+    const live = activeStudy.current;
+    const video = live?.video;
+    if (!video || live.loading || seconds == null || !Number.isFinite(seconds) || seconds < 0 ||
+        (seconds === 0 && !verifiedSeek) || dismissedUrlsRef.current.has(video.url)) return;
+    delayedSample.current = {
+      canonical_url: video.url, title: live.title || video.url, provider: video.provider,
+      episode: video.episode, current_seconds: seconds, position_verified: verifiedSeek,
+    };
+    if (verifiedSeek || lastSave.current === null || Date.now() - lastSave.current >= 5000) flushProgress();
+  }, [flushProgress]);
+
+  useLayoutEffect(() => {
+    activeStudy.current = state;
+  }, [state]);
+
+  const finishNavigation = useCallback(() => {
+    seekGeneration.current++;
+    seeking.current = false;
+    flushProgress();
+  }, [flushProgress]);
+
+  useLayoutEffect(() => {
+    lastSave.current = null;
+    return finishNavigation;
+  }, [finishNavigation, state?.video?.navigationId, state?.video?.url, state?.video?.episode]);
+
+  const send = useCallback(async (action: string, payload?: unknown): Promise<LearningBrowserResult | undefined> => {
     const bridge = window.learningBrowser;
     if (!bridge) return;
-    const result = await bridge.command(action, payload);
-    if (!mounted.current) return result;
-    if (!result.ok) {
-      setError(result.error || "browser_connection_failed");
-    } else {
-      setError("");
-      if (result.state) setState(result.state);
+    const isSeek = action === "seek" || action === "seek-delta";
+    const isSample = action === "read-player-state";
+    if (isSample && seeking.current) return;
+    const epoch = isSeek ? ++seekGeneration.current : seekGeneration.current;
+    if (isSeek) seeking.current = true;
+    try {
+      const result = await bridge.command(action, payload);
+      if (!mounted.current) return;
+      if (isSeek || isSample) {
+        const video = activeStudy.current?.video;
+        const sampled = result.video ?? result.state?.video;
+        if (epoch !== seekGeneration.current || (sampled &&
+            (sampled.navigationId !== video?.navigationId || sampled.url !== video?.url))) {
+          return { ok: false, reason: "target_changed" as const };
+        }
+        if (result.ok) rememberPosition(isSeek ? result.seconds : result.player?.currentTime, isSeek);
+        return result;
+      }
+      if (!result.ok) {
+        setError(result.error || "browser_connection_failed");
+      } else {
+        setError("");
+        if (result.state) setState(result.state);
+      }
+      return result;
+    } catch (error) {
+      if (isSeek || isSample) return { ok: false, reason: "not_ready" as const };
+      throw error;
+    } finally {
+      if (isSeek && epoch === seekGeneration.current) seeking.current = false;
     }
-    return result;
-  }, []);
+  }, [rememberPosition]);
 
   const runCheck = useCallback(async () => {
     setChecking(true);
@@ -279,8 +352,10 @@ export default function LearningBrowserPage({
       setState(next);
       if (!editingAddress.current) setAddress(next.url);
     });
+    let active = true;
     let shortcutSeq = 0;
     const offShortcut = bridge.onShortcut?.((evt) => {
+      if (evt.action === "seek-delta" && evt.ok) rememberPosition(evt.seconds, true);
       if (evt.action === "capture-board-frame" || evt.action === "crop-board-frame" || evt.action === "focus-note") {
         setSidecarOpen(true);
         setShortcutSignal({ seq: ++shortcutSeq, action: evt.action });
@@ -288,21 +363,29 @@ export default function LearningBrowserPage({
     });
     void (async () => {
       const result = await send("state");
+      if (!active) return;
       // R73/R77: When opened with no URL yet, show the Multi-Platform Lecture Study
       // Launchpad (Bilibili / MOOC / Netdisk / YouTube) instead of auto-stalling on a network site.
       const url = initial.current || result?.state?.url || "";
       if (url) {
         setAddress(url);
-        await send("open", { url });
+        const opened = await send("open", { url });
+        if (active && opened?.ok && initialSeekSec.current > 0 && !initialSeekUrl.current) {
+          // The initial state can still describe the previous page. Only a
+          // completed open may authorize the launch-time playback request.
+          initialSeekUrl.current = opened.state?.video?.url ?? "";
+          setSelection(previous => previous + 1);
+        }
       }
     })();
     return () => {
+      active = false;
       mounted.current = false;
       off();
       offShortcut?.();
       void bridge.command("hide");
     };
-  }, [send]);
+  }, [rememberPosition, send]);
 
   // C5: Load recent-6 lightweight lecture checkpoints (single active WebContentsView)
   useEffect(() => {
@@ -317,30 +400,16 @@ export default function LearningBrowserPage({
     };
   }, []);
 
-  // C5: Persist lightweight checkpoint whenever navigating to an active video lecture
+  // The open sidecar already polls the player. Keep sampling without it,
+  // independently of title changes or the default zero in browser state.
   useEffect(() => {
-    const videoUrl = state?.video?.url || "";
-    if (!videoUrl || dismissedUrlsRef.current.has(videoUrl)) return;
-    const timer = window.setTimeout(() => {
-      if (dismissedUrlsRef.current.has(videoUrl)) return;
-      void upsertLectureCheckpoint({
-        canonical_url: videoUrl,
-        title: state?.title || videoUrl,
-        provider: state?.video?.provider,
-        episode: state?.video?.episode ?? 1,
-        current_seconds: Math.max(0, Math.floor(state?.video?.seconds || 0)),
-      })
-        .then((savedCkpt) => {
-          if (!savedCkpt || !mounted.current || dismissedUrlsRef.current.has(videoUrl)) return;
-          setCheckpoints((prev) => {
-            const rest = prev.filter((item) => item.canonical_url !== savedCkpt.canonical_url);
-            return [savedCkpt, ...rest].slice(0, 6);
-          });
-        })
-        .catch(() => {});
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [state?.title, state?.video?.episode, state?.video?.provider, state?.video?.seconds, state?.video?.url]);
+    if (!state?.video?.url || state.loading || sidecarOpen) return;
+    const tick = () => {
+      if (!document.hidden) void send("read-player-state");
+    };
+    const timer = window.setInterval(tick, 5000);
+    return () => window.clearInterval(timer);
+  }, [send, sidecarOpen, state?.loading, state?.video?.url, state?.video?.navigationId]);
 
   const handleSelectCheckpoint = useCallback(
     (ckpt: LectureCheckpoint) => {
@@ -349,10 +418,11 @@ export default function LearningBrowserPage({
       editingAddress.current = false;
       setDoctorOpen(false);
       setAddress(ckpt.canonical_url);
-      if (ckpt.current_seconds > 0) {
-        initialSeekSec.current = ckpt.current_seconds;
-        seekAppliedRef.current = false;
-      }
+      initialSeekSec.current = ckpt.current_seconds;
+      initialSeekUrl.current = ckpt.canonical_url;
+      initialNavigation.current = null;
+      seekAppliedRef.current = false;
+      setSelection(previous => previous + 1);
       void send("open", { url: ckpt.canonical_url });
     },
     [send],
@@ -385,13 +455,37 @@ export default function LearningBrowserPage({
   );
 
   // V2-P0 C1: Verified 10s jitter-resistant auto-seek when launched from a Practice card jump-back (`?url=...&t=125`)
+  const seekVideoUrl = state?.video?.url;
+  const seekKey = JSON.stringify([seekVideoUrl, state?.video?.navigationId, state?.video?.episode]);
   useEffect(() => {
-    if (seekAppliedRef.current || initialSeekSec.current <= 0) return;
-    if (!state?.url || state.loading) return;
-    seekAppliedRef.current = true;
-    const targetSec = initialSeekSec.current;
-    void send("seek", { seconds: targetSec, verify: true, maxWaitMs: 10000 });
-  }, [send, state?.loading, state?.url]);
+    if (!selection || seekAppliedRef.current || initialSeekSec.current <= 0 || !seekVideoUrl || state?.loading) return;
+    if (initialSeekUrl.current && seekVideoUrl !== initialSeekUrl.current) return;
+    initialNavigation.current ??= seekKey;
+    if (initialNavigation.current !== seekKey) return;
+    const target = initialSeekSec.current;
+    let active = true;
+    let timer: number | undefined;
+    const apply = async (retries: number) => {
+      const result = await send("seek", { seconds: target, verify: true, maxWaitMs: 10000 });
+      if (!active) return;
+      if (result?.ok && Number.isFinite(result.seconds)) {
+        seekAppliedRef.current = true;
+        setSeekWarning("");
+      } else if (result?.reason === "not_ready" && retries > 0) {
+        timer = window.setTimeout(() => void apply(retries - 1), 1200);
+      } else {
+        if (result?.reason === "user_scrubbed" || result?.reason === "target_changed") {
+          initialSeekSec.current = 0;
+        }
+        setSeekWarning(result?.reason === "user_scrubbed" ? "moved" : "failed");
+      }
+    };
+    void apply(2);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [send, selection, state?.loading, seekVideoUrl, seekKey]);
 
   // Keep native WebContentsView bounds synchronized and tuck it with a snapshot backdrop
   // whenever an error surface, Command Palette (⌘K), or dialog covers the viewport.
@@ -836,6 +930,11 @@ export default function LearningBrowserPage({
           </div>
         </div>
 
+        {seekWarning && (
+          <div role="status" className="px-3 py-1 text-xs text-[var(--muted-foreground)]">
+            {seekWarning === "moved" ? t("lecture.sidecar.seekMoved") : t("lecture.sidecar.seekFailed")}
+          </div>
+        )}
         {/* C5: Single-active-view recent-6 lightweight lecture checkpoint switcher */}
         <BrowserSessionTabs
           checkpoints={checkpoints}
