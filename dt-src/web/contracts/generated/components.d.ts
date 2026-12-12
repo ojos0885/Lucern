@@ -6878,10 +6878,62 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** DesktopRuntimeStageRequest */
+    readonly DesktopRuntimeStageRequest: {
+      /**
+       * Error
+       * @default
+       */
+      readonly error?: string;
+      /**
+       * Fallback To Installer
+       * @default false
+       */
+      readonly fallback_to_installer?: boolean;
+      /**
+       * Manifest Sha256
+       * @default
+       */
+      readonly manifest_sha256?: string;
+      /** Ok */
+      readonly ok: boolean;
+      /**
+       * Runtime Id
+       * @default
+       */
+      readonly runtime_id?: string;
+    };
     /** DesktopTicket */
     readonly DesktopTicket: {
       /** Action */
       readonly action: string;
+    };
+    /** DesktopUpdateApplyRequest */
+    readonly DesktopUpdateApplyRequest: {
+      /**
+       * Confirmation
+       * @default update-and-restart
+       * @constant
+       */
+      readonly confirmation?: "update-and-restart";
+      /**
+       * Prefer Runtime
+       * @default true
+       */
+      readonly prefer_runtime?: boolean;
+      /**
+       * Shell Version
+       * @default
+       */
+      readonly shell_version?: string;
+    };
+    /** DesktopUpdateRestartRequest */
+    readonly DesktopUpdateRestartRequest: {
+      /**
+       * Handled By Shell
+       * @default false
+       */
+      readonly handled_by_shell?: boolean;
     };
     /** DetachCourseResourceResponse */
     readonly DetachCourseResourceResponse: {
@@ -9385,6 +9437,16 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** FeedbackScreenshotItem */
+    readonly FeedbackScreenshotItem: {
+      /** Data Url */
+      readonly data_url: string;
+      /**
+       * Filename
+       * @default screenshot.png
+       */
+      readonly filename?: string;
+    };
     /** FetchModelsFromProviderResponse */
     readonly FetchModelsFromProviderResponse: {
       /** Models */
@@ -10706,6 +10768,16 @@ export interface components {
       readonly installer_name: string;
       /** Installer Path */
       readonly installer_path: string;
+      /**
+       * Manifest Path
+       * @default
+       */
+      readonly manifest_path?: string;
+      /**
+       * Manifest Sha256
+       * @default
+       */
+      readonly manifest_sha256?: string;
       /** Percent */
       readonly percent: number;
       /** Status */
@@ -10713,9 +10785,17 @@ export interface components {
         | "idle"
         | "downloading"
         | "verifying"
+        | "staging"
+        | "ready_to_restart"
+        | "restarting"
         | "launching"
         | "launched"
         | "failed";
+      /**
+       * Strategy
+       * @default
+       */
+      readonly strategy?: "" | "runtime" | "installer";
       /** Total Bytes */
       readonly total_bytes: number;
       /** Updated At */
@@ -27945,6 +28025,11 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** RevealFeedbackFolderRequest */
+    readonly RevealFeedbackFolderRequest: {
+      /** Feedback Id */
+      readonly feedback_id: string;
+    };
     /** RevealRenderFileResponse */
     readonly RevealRenderFileResponse: {
       /** Revealed */
@@ -31823,6 +31908,41 @@ export interface components {
       readonly user_answer: string;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** SubmitFeedbackRequest */
+    readonly SubmitFeedbackRequest: {
+      /**
+       * Category
+       * @default bug
+       * @enum {string}
+       */
+      readonly category?: "bug" | "ui" | "rag" | "idea";
+      /**
+       * Contact
+       * @default
+       */
+      readonly contact?: string;
+      /** Description */
+      readonly description: string;
+      /** Diagnostics */
+      readonly diagnostics?: {
+        readonly [key: string]: unknown;
+      } | null;
+      /**
+       * Include Diagnostics
+       * @default true
+       */
+      readonly include_diagnostics?: boolean;
+      /**
+       * Screenshots
+       * @default []
+       */
+      readonly screenshots?: readonly components["schemas"]["FeedbackScreenshotItem"][];
+      /**
+       * Title
+       * @default
+       */
+      readonly title?: string;
     };
     /** SubmitQuizAnswersResponse */
     readonly SubmitQuizAnswersResponse: {
@@ -39031,7 +39151,16 @@ export type SchemaDeleteTurnByMessageResponse =
 export type SchemaDeleteWorkspaceResponse =
   components["schemas"]["DeleteWorkspaceResponse"];
 
+export type SchemaDesktopRuntimeStageRequest =
+  components["schemas"]["DesktopRuntimeStageRequest"];
+
 export type SchemaDesktopTicket = components["schemas"]["DesktopTicket"];
+
+export type SchemaDesktopUpdateApplyRequest =
+  components["schemas"]["DesktopUpdateApplyRequest"];
+
+export type SchemaDesktopUpdateRestartRequest =
+  components["schemas"]["DesktopUpdateRestartRequest"];
 
 export type SchemaDetachCourseResourceResponse =
   components["schemas"]["DetachCourseResourceResponse"];
@@ -39398,6 +39527,9 @@ export type SchemaFamilyProxyModelsResponse =
 
 export type SchemaFamilyProxyQuotaResponse =
   components["schemas"]["FamilyProxyQuotaResponse"];
+
+export type SchemaFeedbackScreenshotItem =
+  components["schemas"]["FeedbackScreenshotItem"];
 
 export type SchemaFetchModelsFromProviderResponse =
   components["schemas"]["FetchModelsFromProviderResponse"];
@@ -42107,6 +42239,9 @@ export type SchemaResumeMaterial = components["schemas"]["ResumeMaterial"];
 export type SchemaRetagEntryKcEndpointResponse =
   components["schemas"]["RetagEntryKcEndpointResponse"];
 
+export type SchemaRevealFeedbackFolderRequest =
+  components["schemas"]["RevealFeedbackFolderRequest"];
+
 export type SchemaRevealRenderFileResponse =
   components["schemas"]["RevealRenderFileResponse"];
 
@@ -42584,6 +42719,9 @@ export type SchemaSubmitChapterBossCheckpointEndpointResponse =
 
 export type SchemaSubmitChapterBossCheckpointEndpointResponseResultsItem =
   components["schemas"]["SubmitChapterBossCheckpointEndpointResponseResultsItem"];
+
+export type SchemaSubmitFeedbackRequest =
+  components["schemas"]["SubmitFeedbackRequest"];
 
 export type SchemaSubmitQuizAnswersResponse =
   components["schemas"]["SubmitQuizAnswersResponse"];

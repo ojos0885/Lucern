@@ -1,5 +1,5 @@
 {
-  "fingerprint": "6ef492555e4567b1d32562558a40066d74a43ad270c10766e3608e4a773bf687",
+  "fingerprint": "6cabab401b2eb09c4c0f1fadd13d3643fc99b4437da7d8facd43661831ed7bc8",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -6410,6 +6410,22 @@
         ]
       },
       {
+        "path": "/update/desktop/stage-complete",
+        "name": "complete_desktop_runtime_stage",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/update/desktop/restart",
+        "name": "restart_desktop_for_update",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "path": "/update",
         "name": "request_managed_update",
         "kind": "http",
@@ -6452,6 +6468,22 @@
       {
         "path": "/test/search",
         "name": "test_search_connection",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/feedback",
+        "name": "submit_feedback",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/feedback/reveal",
+        "name": "reveal_feedback_folder",
         "kind": "http",
         "methods": [
           "POST"

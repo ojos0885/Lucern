@@ -4,6 +4,28 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.0.2] — 2026-12-12
+
+### Security, Update Pipeline & Data Integrity
+- **Plan 2 Parallel Runtime Hot-Switch & Atomic Staging**: Eliminated archive extraction TOCTOU via single-FD double-hash verification (`runtime-archive.mjs`), added typed staging error codes (`SIGNATURE_FAILED`, `HASH_MISMATCH`, `MANIFEST_INVALID`, etc.), and bound transaction commits strictly to positive first-paint health proofs (`X-Lucern-Health-Proof`).
+- **Explicit Onboarding Clipboard Consent**: Removed bare UUID auto-discovery and silent clipboard transmission during onboarding; API keys detected from clipboard now require an explicit trusted-click confirmation banner (`HMAC` fingerprint + preload `event.isTrusted` verification) before any external probe or persistence.
+- **SQLite Main-Data Reliability & Windows Process Ownership**: Added restore/GC exclusive lease and streaming SHA-256 stage manifests (`backup-orchestrator.mjs`), separated busy SQLite locks from true corruption in preflight diagnostics (`sqlite_preflight.py`), bound Windows child process ownership to the desktop supervisor via Win32 parent handle + creation time (`owned_process.py`), and fixed the `doc_hub` layering cycle via `deeptutor/core/book_contracts.py`.
+- **Wiki First-Time Sync Protection (`C01`)**: Protected handwritten user notes during initial bidirectional/pull Obsidian mirror syncs when no common baseline exists (`obsidian_mirror.py`) — divergent notes or missing user fences now emit unique `.conflict-*.md` snapshots without silently overwriting either copy.
+- **Release Compliance & Supply-Chain Polish**: Fixed `scan_optional_video` `NameError` and out-of-loop `av` codec inspection in `dt-src/scripts/check_licenses.py`, tightened default permissions in `.github/workflows/repository-hygiene.yml` and `.github/workflows/desktop-release.yml`, and updated `pypdfium2` CC-BY-4.0 disclosure in `THIRD_PARTY_NOTICES.md`.
+
+### RAG, Scanned Textbooks & Streaming Reliability
+- **Scanned PDF & Citation Precision (`B-01`..`B-10`)**: Hardened turn cache keys, separated section locators from 1-based physical PDF pages (eliminating false 422 page image fetches on chapter-level citations), isolated page-level OCR failures, bounded per-turn web search fan-out, and aligned abstention calibrator features.
+- **LLM Streaming & Terminal Accounting**: Blocked post-output replay retries, enforced single terminal usage-frame accounting, and hardened cancellation and local `llama` supervisor cleanup.
+
+### Frontend UX, Reading Ergonomics & Accessibility
+- **Modal Focus, Subject Focus & Settings Safety (`P0-01`..`P0-04`)**: Unified upload flows onto the shared focus-trapped `Dialog`, converted the top-bar subject selector to a pure in-place filter with an explicit course navigation action and race guard, added rollback + exact retry on default textbook save failures, and unified the 1200px docked reader breakpoint.
+- **Reading Studio, Library, Lab & Contrast Overhaul (`P1-01`..`P1-16`)**: Slimmed the reading companion composer (150–180px), enlarged the resizable split-pane touch target, achieved WCAG AA alpha-composited citation contrast in both light (`14.52:1`) and dark (`12.75:1`) themes, lifted library first-fold visibility, kept interactive math lab plots unobstructed while editing expressions, and unified block math rendering.
+
+### Mastery Path Calibration (Boost 1 + Boost 2)
+- **Foundation Gates & Dual-Stage Physics Calibration**: Introduced deterministic STEM Atlas invariants (`deeptutor/learning/atlas/invariants.py`, `audit_mastery_all10.py`), cleared 2,717 polluted L8 entries across all 10 subjects, repaired L11 interactive labs and L1 bindings, and completed full L3–L8 authoritative calibration across High School Physics (`h_phys`: 2,547 -> 0 findings) and Junior High Physics (`j_phys`: 386 -> 0 findings) with 98,840 KaTeX strings verified clean.
+
+---
+
 ## [v1.0.1] — 2026-12-06
 
 ### Fixed (Stability, Cold-Start & UX Polish)

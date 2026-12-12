@@ -14890,6 +14890,39 @@
         "title": "DeleteWorkspaceResponse",
         "type": "object"
       },
+      "DesktopRuntimeStageRequest": {
+        "properties": {
+          "error": {
+            "default": "",
+            "title": "Error",
+            "type": "string"
+          },
+          "fallback_to_installer": {
+            "default": false,
+            "title": "Fallback To Installer",
+            "type": "boolean"
+          },
+          "manifest_sha256": {
+            "default": "",
+            "title": "Manifest Sha256",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "runtime_id": {
+            "default": "",
+            "title": "Runtime Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "DesktopRuntimeStageRequest",
+        "type": "object"
+      },
       "DesktopTicket": {
         "properties": {
           "action": {
@@ -14901,6 +14934,39 @@
           "action"
         ],
         "title": "DesktopTicket",
+        "type": "object"
+      },
+      "DesktopUpdateApplyRequest": {
+        "properties": {
+          "confirmation": {
+            "const": "update-and-restart",
+            "default": "update-and-restart",
+            "title": "Confirmation",
+            "type": "string"
+          },
+          "prefer_runtime": {
+            "default": true,
+            "title": "Prefer Runtime",
+            "type": "boolean"
+          },
+          "shell_version": {
+            "default": "",
+            "title": "Shell Version",
+            "type": "string"
+          }
+        },
+        "title": "DesktopUpdateApplyRequest",
+        "type": "object"
+      },
+      "DesktopUpdateRestartRequest": {
+        "properties": {
+          "handled_by_shell": {
+            "default": false,
+            "title": "Handled By Shell",
+            "type": "boolean"
+          }
+        },
+        "title": "DesktopUpdateRestartRequest",
         "type": "object"
       },
       "DetachCourseResourceResponse": {
@@ -20541,6 +20607,24 @@
         "title": "FamilyProxyQuotaResponse",
         "type": "object"
       },
+      "FeedbackScreenshotItem": {
+        "properties": {
+          "data_url": {
+            "title": "Data Url",
+            "type": "string"
+          },
+          "filename": {
+            "default": "screenshot.png",
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_url"
+        ],
+        "title": "FeedbackScreenshotItem",
+        "type": "object"
+      },
       "FetchModelsFromProviderResponse": {
         "additionalProperties": true,
         "properties": {
@@ -23915,6 +23999,16 @@
             "title": "Installer Path",
             "type": "string"
           },
+          "manifest_path": {
+            "default": "",
+            "title": "Manifest Path",
+            "type": "string"
+          },
+          "manifest_sha256": {
+            "default": "",
+            "title": "Manifest Sha256",
+            "type": "string"
+          },
           "percent": {
             "title": "Percent",
             "type": "integer"
@@ -23934,6 +24028,18 @@
                 "type": "string"
               },
               {
+                "const": "staging",
+                "type": "string"
+              },
+              {
+                "const": "ready_to_restart",
+                "type": "string"
+              },
+              {
+                "const": "restarting",
+                "type": "string"
+              },
+              {
                 "const": "launching",
                 "type": "string"
               },
@@ -23947,6 +24053,24 @@
               }
             ],
             "title": "Status"
+          },
+          "strategy": {
+            "anyOf": [
+              {
+                "const": "",
+                "type": "string"
+              },
+              {
+                "const": "runtime",
+                "type": "string"
+              },
+              {
+                "const": "installer",
+                "type": "string"
+              }
+            ],
+            "default": "",
+            "title": "Strategy"
           },
           "total_bytes": {
             "title": "Total Bytes",
@@ -64796,6 +64920,19 @@
         "title": "RetagEntryKcEndpointResponse",
         "type": "object"
       },
+      "RevealFeedbackFolderRequest": {
+        "properties": {
+          "feedback_id": {
+            "title": "Feedback Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feedback_id"
+        ],
+        "title": "RevealFeedbackFolderRequest",
+        "type": "object"
+      },
       "RevealRenderFileResponse": {
         "additionalProperties": true,
         "properties": {
@@ -73882,6 +74019,65 @@
           "user_answer"
         ],
         "title": "SubmitChapterBossCheckpointEndpointResponseResultsItem",
+        "type": "object"
+      },
+      "SubmitFeedbackRequest": {
+        "properties": {
+          "category": {
+            "default": "bug",
+            "enum": [
+              "bug",
+              "ui",
+              "rag",
+              "idea"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "contact": {
+            "default": "",
+            "title": "Contact",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "diagnostics": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnostics"
+          },
+          "include_diagnostics": {
+            "default": true,
+            "title": "Include Diagnostics",
+            "type": "boolean"
+          },
+          "screenshots": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FeedbackScreenshotItem"
+            },
+            "title": "Screenshots",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "title": "SubmitFeedbackRequest",
         "type": "object"
       },
       "SubmitQuizAnswersResponse": {
@@ -158539,6 +158735,156 @@
         "x-contract-surface": "admin"
       }
     },
+    "/api/system/feedback": {
+      "post": {
+        "description": "Persist redacted user feedback + screenshots locally and route to the feedback branch.",
+        "operationId": "submit_feedback_api_system_feedback_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitFeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Feedback",
+        "tags": [
+          "system"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/system/feedback/reveal": {
+      "post": {
+        "description": "Open the local archived feedback folder so users can drag saved screenshots.",
+        "operationId": "reveal_feedback_folder_api_system_feedback_reveal_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevealFeedbackFolderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reveal Feedback Folder",
+        "tags": [
+          "system"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
     "/api/system/hardware": {
       "get": {
         "description": "Read-only, bounded and cached; never import models or upload telemetry.",
@@ -159538,7 +159884,7 @@
     },
     "/api/system/update/desktop/apply": {
       "post": {
-        "description": "Download, SHA-256 verify, and launch the latest Windows desktop installer.",
+        "description": "Download & stage the signed runtime bundle (Plan 2) or silent installer fallback (Plan 1).",
         "operationId": "apply_desktop_update_api_system_update_desktop_apply_post",
         "parameters": [
           {
@@ -159578,7 +159924,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ManagedUpdateRequest"
+                "$ref": "#/components/schemas/DesktopUpdateApplyRequest"
               }
             }
           },
@@ -159607,6 +159953,160 @@
           }
         },
         "summary": "Apply Desktop Update",
+        "tags": [
+          "system"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/system/update/desktop/restart": {
+      "post": {
+        "description": "Mark restarting (when handled via Electron IPC) or launch staged silent /S /AUTOSTART fallback.",
+        "operationId": "restart_desktop_for_update_api_system_update_desktop_restart_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesktopUpdateRestartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDesktopUpdateStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restart Desktop For Update",
+        "tags": [
+          "system"
+        ],
+        "x-contract-surface": "internal"
+      }
+    },
+    "/api/system/update/desktop/stage-complete": {
+      "post": {
+        "description": "Mark Electron parallel runtime staging complete (ready_to_restart) or trigger Plan 1 fallback.",
+        "operationId": "complete_desktop_runtime_stage_api_system_update_desktop_stage_complete_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesktopRuntimeStageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDesktopUpdateStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Complete Desktop Runtime Stage",
         "tags": [
           "system"
         ],
