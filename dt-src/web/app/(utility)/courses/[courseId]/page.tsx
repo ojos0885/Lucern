@@ -2,6 +2,7 @@
 
 import { PageHeader, pageActionClass, pageGridClass } from '@/components/layout/FeaturePage'
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from 'next/dynamic'
 import Link from "next/link";
 import { scopedUrl } from "@/lib/workspace-scope";
 import { studyRoute } from "@/lib/learning-routes";
@@ -47,6 +48,8 @@ import {
   type SessionSummary,
 } from "@/lib/session-api";
 
+const ShelfProgress = dynamic(() => import("@/features/course-study/ShelfProgress"), {ssr:false});
+
 export default function CourseDetailPage() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -62,6 +65,9 @@ export default function CourseDetailPage() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const [changing, setChanging] = useState(false);
+  const [archiveFailed, setArchiveFailed] = useState(false);
 
   const [loadFailed, setLoadFailed] = useState(false);
   const generation = useRef(0);
@@ -170,10 +176,19 @@ export default function CourseDetailPage() {
 
   const setArchived = useCallback(
     async (archived: boolean) => {
-      const updated = await updateCourse(courseId, {
-        status: archived ? "archived" : "active",
-      });
-      setCourse(updated);
+      setChanging(true);
+      setArchiveFailed(false);
+      try {
+        const updated = await updateCourse(courseId, {
+          status: archived ? "archived" : "active",
+        });
+        setCourse(updated);
+      } catch {
+        setArchiveFailed(true);
+      } finally {
+        setChanging(false);
+        menuTrigger.current?.focus();
+      }
     },
     [courseId],
   );
@@ -244,10 +259,10 @@ export default function CourseDetailPage() {
 
   return (
     <div>
-      <div className="mb-5">
+      <div className="mb-1">
         <Link
           href={scopedUrl("/courses")}
-          className="group inline-flex items-center gap-1.5 text-[13px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+          className="group inline-flex min-h-11 items-center gap-1.5 text-sm text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
         >
           <ArrowLeft
             size={15}
@@ -262,7 +277,16 @@ export default function CourseDetailPage() {
         description={course.description || t("A focused home for this subject.")}
         meta={course.status === "archived" ? <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--muted-foreground)]">{t("Archived")}</span> : null}
         action={
-          <div className="relative flex flex-wrap items-center gap-2">
+          <div className="relative flex flex-wrap items-center gap-2"
+            onBlur={event => {if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)}}
+            onKeyDown={event => {
+              if (event.key === "Escape" && menuOpen) {
+                event.preventDefault();
+                event.stopPropagation();
+                setMenuOpen(false);
+                menuTrigger.current?.focus();
+              }
+            }}>
             <Link href={studyRoute(course.id)} prefetch={false} className={`${pageActionClass()} min-h-11`}>
               <BookOpen size={16} aria-hidden />
               {t("study.enter")}
@@ -277,26 +301,26 @@ export default function CourseDetailPage() {
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
-              className="rounded-lg border border-[var(--border)] p-2 text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+              ref={menuTrigger}
+              className="inline-flex size-11 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
               aria-label={t("Course actions")}
-              aria-haspopup="menu"
               aria-expanded={menuOpen}
             >
               <MoreHorizontal size={15} />
             </button>
             {menuOpen ? (
-              <div className="absolute right-0 top-10 z-20 w-40 rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1.5 text-[12px] shadow-xl">
+              <div role="group" aria-label={t("Course actions")} className="absolute right-0 top-full z-20 mt-1 w-max max-w-full rounded-xl border border-border bg-popover p-1.5 text-sm shadow-sm">
                 <Link
                   // Carries the course's declared starting mode, so "a new chat
                   // in this course" opens the way this course is studied rather
                   // than in whatever mode the composer was last left in.
-                  href={`/chat?course=${encodeURIComponent(course.id)}${
+                  href={scopedUrl(`/chat?course=${encodeURIComponent(course.id)}${
                     course.default_capability
                       ? `&capability=${encodeURIComponent(course.default_capability)}`
                       : ""
-                  }`}
+                  }`)}
                   onClick={() => setMenuOpen(false)}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-[var(--muted)]"
+                  className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-1.5 hover:bg-[var(--muted)]"
                 >
                   <MessageSquarePlus size={13} /> {t("New course chat")}
                 </Link>
@@ -306,7 +330,7 @@ export default function CourseDetailPage() {
                     setMenuOpen(false);
                     setEditOpen(true);
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-[var(--muted)]"
+                  className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-1.5 hover:bg-[var(--muted)]"
                 >
                   <Pencil size={13} /> {t("Edit course")}
                 </button>
@@ -316,7 +340,8 @@ export default function CourseDetailPage() {
                     setMenuOpen(false);
                     void setArchived(course.status !== "archived");
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-[var(--muted)]"
+                  disabled={changing}
+                  className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-1.5 hover:bg-[var(--muted)]"
                 >
                   <Archive size={13} />{" "}
                   {course.status === "archived"
@@ -330,7 +355,7 @@ export default function CourseDetailPage() {
                     setDeleteError(null);
                     setDeleteOpen(true);
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[var(--destructive)] hover:bg-[var(--muted)]"
+                  className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-1.5 text-[var(--destructive)] hover:bg-[var(--muted)]"
                 >
                   <Trash2 size={13} /> {t("Delete course")}
                 </button>
@@ -339,9 +364,10 @@ export default function CourseDetailPage() {
           </div>
         }
       />
-      <p className="-mt-3 mb-6 text-xs text-[var(--muted-foreground)]">
-        {t("{{count}} active conversations", { count: rootCount })}
-      </p>
+      {archiveFailed && <p role="alert" className="mb-3 text-sm">{t("study.shelfFailed")}</p>}
+      <section aria-label={t("study.shelfProgress")} className="mb-3 border-b border-border pb-3">
+        <ShelfProgress courseId={courseId} />
+      </section>
 
       {!state ? (
         <div role="status" className="mb-5 flex flex-wrap items-center gap-3 text-sm">
@@ -349,13 +375,14 @@ export default function CourseDetailPage() {
           <button type="button" className={pageActionClass("secondary")} onClick={() => void load()}>{t("Retry")}</button>
         </div>
       ) : <>
-      <div className="mt-4">
-        <CourseNextStep state={state} courseId={courseId} />
-      </div>
-
-      <div className="mt-4">
+      {state.resources.length > 0 &&
+        <div className="mt-4">
+          <CourseNextStep state={state} courseId={courseId} />
+        </div>}
+      <details className="mt-2" open={state.resources.length > 0}>
+        <summary className="w-fit min-h-11 cursor-pointer py-3 text-sm font-medium">{t("study.shelfOtherTools")}</summary>
         <CourseProgress state={state} courseId={courseId} />
-      </div>
+      </details>
 
       <div className="mt-4">
         <CourseSyllabus
@@ -384,10 +411,10 @@ export default function CourseDetailPage() {
       <section className="mt-7 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3">
         <div className="flex items-center justify-between px-2 pb-2">
           <div>
-            <h2 className="font-serif text-[17px] font-semibold">
-              {t("Conversations")}
+            <h2 className="text-base font-semibold">
+              {t("Conversations")} · {rootCount}
             </h2>
-            <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+            <p className="mt-0.5 text-sm text-muted-foreground">
               {t(
                 "Tutor threads stay nested under the conversation they came from.",
               )}

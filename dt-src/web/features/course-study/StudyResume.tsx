@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowRight, PencilLine, BookOpen, RefreshCw } from 'lucide-react'
@@ -8,12 +8,9 @@ import { useTranslation } from 'react-i18next'
 import { useActiveWorkspaceId } from '@/hooks/useActiveWorkspaceId'
 import { useRecoveryPrincipal } from '@/hooks/useRecoveryPrincipal'
 import { useSubjectFocusScope } from '@/hooks/useSubjectFocusScope'
-import { recoveryPrincipal } from '@/lib/recovery-principal'
-import { isApiError } from '@/shared/api/errors'
-import { sourceTitle } from './core'
-import { questionLabel } from './attempts'
-import { continueRoute, latestStudy, nextStudy, type Summary } from './recent'
-import { recentCourse, forgetCourse } from './pointer'
+import { useStudySummary } from './useStudySummary'
+import { resumeAction, nextStudy } from './recent'
+import { recentCourse } from './pointer'
 
 type Props = { exam?: boolean; fallback?: ReactNode; newerThan?: number }
 
@@ -50,29 +47,7 @@ function CurrentStudy({
   courseId: string
 }) {
   const { t } = useTranslation()
-  const [summary, setSummary] = useState<Summary>()
-  const [error, setError] = useState(false)
-  const [version, retry] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    const scope = { workspaceId, courseId }
-    void latestStudy(scope, controller.signal)
-      .then(value => {
-        if (controller.signal.aborted || owner !== recoveryPrincipal()) return
-        setSummary(value)
-        setError(false)
-      })
-      .catch(reason => {
-        if (controller.signal.aborted || owner !== recoveryPrincipal()) return
-        if (isApiError(reason) && reason.status === 404) {
-          forgetCourse(owner, scope, subject)
-          setSummary(undefined)
-          return
-        }
-        setError(true)
-      })
-    return () => controller.abort()
-  }, [owner, workspaceId, subject, courseId, version])
+  const { summary, error, retry } = useStudySummary({ courseId, workspaceId }, owner, subject)
   if (error)
     return (
       <div
@@ -83,17 +58,14 @@ function CurrentStudy({
         <button
           type="button"
           className="inline-flex min-h-11 items-center gap-2 px-2 font-medium text-primary hover:underline"
-          onClick={() => {
-            setError(false)
-            retry(n => n + 1)
-          }}
+          onClick={retry}
         >
           <RefreshCw size={15} aria-hidden />
           {t('Retry')}
         </button>
       </div>
     )
-  if (!summary) return fallback
+  if (!summary || summary.course.archived) return fallback
   const { course, progress } = summary
   const next = nextStudy(summary, exam)
   if (
@@ -108,29 +80,8 @@ function CurrentStudy({
     progress?.plan.confirmed_at ?? 0
   )
   if (next.kind !== 'independent' && next.kind !== 'draft' && newerThan > last) return fallback
-  const link = continueRoute(
-    { courseId, workspaceId },
-    next.kind !== 'reading',
-    next.kind === 'draft' ? next.id : undefined
-  )
+  const { link, label } = resumeAction({ courseId, workspaceId }, next, t)
   const Icon = next.kind === 'reading' ? BookOpen : PencilLine
-  const reason = next.kind === 'review' && next.task?.reason
-  const label =
-    next.kind === 'reading'
-      ? t('study.keepReading', { where: sourceTitle(t, next.file, next.point.locator) })
-      : next.kind === 'draft'
-        ? t('study.resumeAt', {
-            where: questionLabel(next.visit.number, t),
-            n: next.visit.focus + 1,
-          })
-        : next.kind === 'independent'
-          ? t('study.keepIndependent')
-          : next.task?.latest && reason === 'review_error'
-            ? t('study.reviewAt', {
-                where: questionLabel(next.task.latest.number, t),
-                n: next.task.latest.first_difference,
-              })
-            : t('study.returnReview')
   return (
     <div
       className={exam ? 'mb-4 border-b border-border pb-3' : 'mt-1'}

@@ -117,15 +117,19 @@ export default function CourseResources({
   const [candidates, setCandidates] = useState<CourseResourceCandidates>({});
   const [loadingCandidates, setLoadingCandidates] = useState(false);
   const [busy, setBusy] = useState("");
+  const [loadFailure,setLoadFailure]=useState(false);
+  const [saveFailure,setSaveFailure]=useState(false);
 
   const loadCandidates = useCallback(async () => {
     setLoadingCandidates(true);
+    setLoadFailure(false);
     try {
       setCandidates(await listCourseResourceCandidates({ force: true }));
     } catch {
       // The picker is an addition, not the page: if the catalogue cannot be
       // read the attached list above still renders.
       setCandidates({});
+      setLoadFailure(true);
     } finally {
       setLoadingCandidates(false);
     }
@@ -153,8 +157,11 @@ export default function CourseResources({
     label: string,
   ) => {
     setBusy(`${kind}:${refId}`);
+    setSaveFailure(false);
     try {
       await onAttach({ kind, ref_id: refId, label });
+    } catch {
+      setSaveFailure(true);
     } finally {
       setBusy("");
     }
@@ -164,30 +171,27 @@ export default function CourseResources({
     <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
       <div className="flex items-baseline justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="font-serif text-[16px] font-semibold text-[var(--foreground)]">
-            {t("Materials")}
+          <h2 className="text-base font-semibold text-[var(--foreground)]">
+            {t("study.shelfTools")}
           </h2>
-          <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
-            {t(
-              "Everything this course studies with. Conversations here start with these already in hand.",
-            )}
+          <p className="mt-0.5 text-sm leading-relaxed text-[var(--muted-foreground)]">
+            {t("study.shelfToolHint")}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setPicking((open) => !open)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-[11.5px] font-medium text-[var(--foreground)] transition-colors hover:bg-muted/50"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-muted/50"
         >
           <Plus size={13} />
           {t("Add")}
         </button>
       </div>
 
+      {saveFailure && <p role="alert" className="mt-2 text-sm">{t("study.shelfPending")}</p>}
       {resources.length === 0 ? (
-        <p className="mt-3 rounded-xl border border-dashed border-[var(--border)] px-3 py-4 text-center text-[11.5px] text-[var(--muted-foreground)]">
-          {t(
-            "Nothing attached yet. Add a textbook or knowledge base and this course starts knowing what it is about.",
-          )}
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {t("study.shelfNoTools")}
         </p>
       ) : (
         <ul className="mt-3 space-y-1">
@@ -204,7 +208,7 @@ export default function CourseResources({
                   className="shrink-0 text-[var(--muted-foreground)]"
                 />
                 <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-                  <span className="truncate text-[12.5px] text-[var(--foreground)]">
+                  <span className="truncate text-sm text-[var(--foreground)]">
                     {resource.label}
                   </span>
                   {/* Grouped with the label rather than given its own column:
@@ -220,21 +224,24 @@ export default function CourseResources({
                       <span
                         role="note"
                         tabIndex={0}
-                        className="shrink-0 cursor-help text-[10.5px] text-muted-foreground/80"
+                        className="shrink-0 cursor-help text-sm text-muted-foreground"
                       >
                         · {t("Unavailable")}
                       </span>
                     </Tooltip>
                   ) : null}
                 </span>
-                <span className="shrink-0 text-[10.5px] text-muted-foreground/70">
+                <span className="shrink-0 text-sm text-muted-foreground">
                   {kindNames[resource.kind]}
                 </span>
                 <button
                   type="button"
-                  onClick={() => void onDetach(resource.id)}
+                  onClick={() => {
+                    setSaveFailure(false);
+                    void onDetach(resource.id).catch(()=>setSaveFailure(true));
+                  }}
                   aria-label={t("Remove from course")}
-                  className="shrink-0 rounded-md p-1 text-[var(--muted-foreground)] opacity-0 transition-opacity hover:text-[var(--destructive)] focus-visible:opacity-100 group-hover:opacity-100"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
                 >
                   <X size={13} />
                 </button>
@@ -247,13 +254,18 @@ export default function CourseResources({
       {picking ? (
         <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
           {loadingCandidates ? (
-            <p className="text-[11.5px] text-[var(--muted-foreground)]">
+            <p className="text-sm text-[var(--muted-foreground)]">
               {t("Loading")}
             </p>
+          ) : loadFailure ? (
+            <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+              {t("study.shelfPickerFailed")}
+              <button type="button" className="min-h-11 px-2 text-primary hover:underline" onClick={() => void loadCandidates()}>{t("Retry")}</button>
+            </div>
           ) : (
             <div className="space-y-3">
               {candidateCount === 0 ? (
-                <p className="text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
+                <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
                   {t(
                     "Nothing made yet to attach. Start one below and it joins this course as soon as it exists.",
                   )}
@@ -264,7 +276,7 @@ export default function CourseResources({
                 if (rows.length === 0) return null;
                 return (
                   <div key={kind}>
-                    <p className="text-[10.5px] text-muted-foreground/80">
+                    <p className="text-sm text-muted-foreground">
                       {kindNames[kind] ?? kind}
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -279,7 +291,7 @@ export default function CourseResources({
                             onClick={() =>
                               void attach(kind, row.ref_id, row.label)
                             }
-                            className="max-w-[220px] truncate rounded-lg border border-[var(--border)] px-2 py-1 text-[11.5px] text-[var(--foreground)] transition-colors hover:bg-muted/50 disabled:opacity-40"
+                            className="min-h-11 max-w-full truncate rounded-lg border border-[var(--border)] px-2 py-1 text-sm text-[var(--foreground)] transition-colors hover:bg-muted/50 disabled:opacity-40"
                           >
                             {already ? `✓ ${row.label}` : row.label}
                           </button>
@@ -291,7 +303,7 @@ export default function CourseResources({
               })}
 
               <div className="border-t border-border/70 pt-3">
-                <p className="text-[10.5px] text-muted-foreground/80">
+                <p className="text-sm text-muted-foreground">
                   {t("Start something new")}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -301,7 +313,7 @@ export default function CourseResources({
                       <Link
                         key={route.kind}
                         href={route.href(courseId)}
-                        className="inline-flex max-w-[220px] items-center gap-1.5 rounded-lg border border-dashed border-[var(--border)] px-2 py-1 text-[11.5px] text-[var(--muted-foreground)] transition-colors hover:border-[var(--ring)] hover:text-[var(--foreground)]"
+                        className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-lg border border-dashed border-[var(--border)] px-2 py-1 text-sm text-[var(--muted-foreground)] transition-colors hover:border-[var(--ring)] hover:text-[var(--foreground)]"
                       >
                         <Icon
                           size={12}

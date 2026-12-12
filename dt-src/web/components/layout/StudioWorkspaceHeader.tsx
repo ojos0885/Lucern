@@ -131,6 +131,9 @@ function HeaderSectionLabel({ pathname }: { pathname: string }) {
       </span>
     );
   }
+  if (pathname === "/courses" || pathname.startsWith("/courses/")) {
+    return <span className="truncate px-1.5 text-sm font-medium">{t("Courses")}</span>;
+  }
   if (pathname.startsWith("/learning/study/")) {
     return <span className="truncate px-1.5 text-sm font-medium">{t("study.enter")}</span>;
   }

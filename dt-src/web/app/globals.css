@@ -62,11 +62,6 @@
     align-items: flex-end;
     justify-content: space-between;
   }
-  .dt-page-action,
-  [data-page-actions] > button,
-  [data-page-actions] > a,
-  [data-page-actions] > div > button,
-  [data-page-actions] > div > a { min-height: 36px; }
 }
 
 @container feature-page (min-width: 800px) {

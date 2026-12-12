@@ -15,7 +15,12 @@ const fixture = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: fixture.push }),
+  useSearchParams: () => new URLSearchParams("dt_workspace=work"),
   useParams: () => ({ courseId: "course-1" }),
+}));
+vi.mock("@/features/course-study/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/course-study/api")>()),
+  getStudy: async () => ({course_id: "course-1", materials: [], strict: false}),
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
