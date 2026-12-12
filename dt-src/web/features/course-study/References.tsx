@@ -1,0 +1,115 @@
+"use client";
+
+import { useTranslation } from "react-i18next";
+import { ArrowUpRight } from "lucide-react";
+import { InlineMathText } from "@/shared/ui/InlineMathText";
+import type { Citation, Material, Note, Schema, StudyView } from "./api";
+import { sourceTitle } from "./core";
+
+export type ReferenceProps = {
+  materials: readonly Material[];
+  onJump: (citation: Citation) => void;
+};
+
+export function References({ entries, materials, onJump }: ReferenceProps & {
+  entries: readonly Citation[];
+}) {
+  const { t } = useTranslation();
+  return (
+    <ol className="divide-y divide-border">
+      {entries.map(entry => {
+        const file = materials.find(item => item.material_id === entry.material_id && item.revision === entry.revision);
+        const ready = file?.status === "ready";
+        return (
+          <li key={JSON.stringify([entry.material_id, entry.revision, entry.locator, entry.offset])} className="py-1">
+            {ready ? (
+              <>
+                <button className="group flex min-h-11 w-full items-center gap-2 text-left text-primary"
+                  type="button" onClick={() => onJump(entry)}>
+                  <span className="min-w-0 flex-1 break-words group-hover:underline">
+                    {entry.title} · {sourceTitle(t, file, entry.locator)}
+                  </span>
+                  <ArrowUpRight aria-hidden size={16} className="shrink-0" />
+                </button>
+                <details className="study-margin pb-1">
+                  <summary className="study-meta flex min-h-11 cursor-pointer items-center hover:text-foreground">
+                    <span className="line-clamp-2">{entry.quote}</span>
+                  </summary>
+                  <blockquote className="my-2 whitespace-pre-wrap break-words border-l-2 border-border pl-3">
+                    {entry.quote}
+                  </blockquote>
+                </details>
+              </>
+            ) : <span className="study-meta">{t("study.blockedSource")}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function NoteList({ notes, ...refs }: ReferenceProps & { notes: readonly Note[] }) {
+  const { t, i18n } = useTranslation();
+  if (!notes.length) return <p className="study-margin py-3">{t("study.noNotes")}</p>;
+  return (
+    <ol className="study-margin">
+      {notes.map(note => <li key={note.note_id} className="study-list-row">
+        <time className="study-meta">{new Date(note.saved_at * 1000).toLocaleString(i18n.language)}</time>
+        {note.unavailable ? <p>{t("study.noteHeld")}</p> : (
+          <>
+            <h3 className="mt-2 font-semibold"><InlineMathText text={note.question} /></h3>
+            {note.text && <p className="mt-2 whitespace-pre-wrap"><InlineMathText text={note.text} /></p>}
+            {note.explanation && (
+              <details>
+                <summary className="flex min-h-11 cursor-pointer items-center text-primary">{t("study.savedExplanation")}</summary>
+                <p className="mb-2 whitespace-pre-wrap"><InlineMathText text={note.explanation} /></p>
+              </details>
+            )}
+            <References entries={note.citations} {...refs} />
+          </>
+        )}
+      </li>)}
+    </ol>
+  );
+}
+
+export function Meter({ usage, complete }: {
+  usage?: readonly Schema["StudyUsage"][]; complete?: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const number = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 5 });
+  return (
+    <div className="study-meta">
+      {usage?.map((charge, index) => {
+        const { currency, cost_low: low, cost_high: high, tokens } = charge;
+        const cost = currency && low != null && high != null
+          ? `${currency} ${number.format(low)}${high !== low ? `–${number.format(high)}` : ""}`
+          : t("study.priceUnknown");
+        return <p key={index}>
+          {tokens == null ? t("study.tokensUnknown") : t(charge.estimated ? "study.estimated" : "study.tokens", { n: number.format(tokens) })}
+          {" · "}{cost}
+        </p>;
+      })}
+      {(!usage?.length || !complete) && <p>{t("study.incomplete")}</p>}
+    </div>
+  );
+}
+
+export function ReceiptList({ receipts }: Pick<StudyView, "receipts">) {
+  const { t, i18n } = useTranslation();
+  return (
+    <section className="study-margin">
+      <p className="study-meta mt-2">{t("study.meterHint")}</p>
+      {!receipts?.length && <p className="py-4">{t("study.noUsage")}</p>}
+      <ol>
+        {receipts?.map(receipt => <li className="study-list-row" key={receipt.lookup_id}>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <time>{new Date(receipt.created_at * 1000).toLocaleString(i18n.language)}</time>
+            <span>{t(`study.status.${receipt.status}`)}</span>
+          </div>
+          <Meter usage={receipt.usage} complete={receipt.metering_complete} />
+        </li>)}
+      </ol>
+    </section>
+  );
+}

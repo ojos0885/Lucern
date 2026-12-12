@@ -1,0 +1,171 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useTranslation } from "react-i18next";
+import { ArrowLeft, BookMarked, Files, ListTree, PanelRight, RefreshCw } from "lucide-react";
+import { invalidateClientCache } from "@/lib/client-cache";
+import { scopedUrl } from "@/lib/workspace-scope";
+import { SegmentedChoice } from "@/shared/ui/SegmentedChoice";
+import { getStudy, type Lesson, type Mode, type Note, type Scope, type StudyView } from "./api";
+import { studyError } from "./core";
+import ReadingRoom, { type ReadingHandle } from "./ReadingRoom";
+import "./study.css";
+
+const CourseMaterials = dynamic(() => import("./CourseMaterials"), { ssr: false });
+const CourseOutline = dynamic(() => import("./CourseOutline"), { ssr: false });
+
+function Retry({ error, retry }: { error: string; retry: () => void }) {
+  const { t } = useTranslation();
+  return <div role="alert" className="flex flex-wrap items-center gap-2 px-5 py-2">
+    {t(error)}<button type="button" className="study-action" onClick={retry}><RefreshCw size={16} aria-hidden />{t("Retry")}</button>
+  </div>;
+}
+
+export default function StudyWorkspace({ courseId, workspaceId, startMode }: Scope & { startMode: Mode }) {
+  const { t } = useTranslation();
+  const scope = useMemo(() => ({ courseId, workspaceId }), [courseId, workspaceId]);
+  const [view, setView] = useState<StudyView>();
+  const [error, setError] = useState("");
+  const [dialog, setDialog] = useState<"materials" | "outline" | null>(null);
+  const [mode, setMode] = useState<Mode>(startMode);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [margin, setMargin] = useState<boolean | null>(null);
+  const [compact, setCompact] = useState(false);
+  const room = useRef<ReadingHandle>(null);
+  const main = useRef<HTMLDivElement>(null);
+  const request = useRef<AbortController | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const refresh = useCallback(async () => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setRefreshing(true);
+    try {
+      const next = await getStudy(scope, controller.signal);
+      if (controller.signal.aborted) return;
+      setView(next);
+      setError("");
+    } catch (reason) {
+      if (!controller.signal.aborted) {
+        setView(undefined);
+        setDialog(null);
+        setError(studyError(reason, "study.loadFailed"));
+      }
+    } finally {
+      if (!controller.signal.aborted) setRefreshing(false);
+    }
+  }, [scope]);
+
+  useEffect(() => {
+    void refresh();
+    return () => request.current?.abort();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!main.current) return;
+    let prior: boolean | undefined;
+    const observer = new ResizeObserver(entries => {
+      const narrow = entries[0].contentRect.width < 880;
+      if (prior !== undefined && prior !== narrow) setMargin(null);
+      prior = narrow;
+      setCompact(narrow);
+    });
+    observer.observe(main.current);
+    return () => observer.disconnect();
+  }, []);
+
+  function updateView(next: StudyView) {
+    request.current?.abort();
+    setView(next);
+    setRefreshing(false);
+    setError("");
+    setDialog(null);
+    setLesson(null);
+  }
+
+  const addNote = useCallback((note: Note) => {
+    setView(prev => !prev ? prev : { ...prev, notes: [note, ...(prev.notes ?? []).filter(row => row.note_id !== note.note_id)] });
+  }, []);
+  const showMaterials = useCallback(() => setDialog("materials"), []);
+  const showOutline = useCallback(() => setDialog("outline"), []);
+  const openMargin = useCallback(() => setMargin(true), []);
+  const closeMargin = useCallback(() => setMargin(false), []);
+  const marginOpen = margin ?? !compact;
+  const locked = view?.strict || !!view?.active_attempt_id;
+  const courseUrl = scopedUrl(`/courses/${encodeURIComponent(courseId)}`, workspaceId);
+  const ready = view?.materials.some(file => file.status === "ready");
+
+  return (
+    <div ref={main} className="dt-study flex h-full min-h-0 flex-col" data-course-study="">
+      <header className="flex min-h-14 flex-wrap items-center gap-x-3 border-b border-border bg-card px-3 py-1">
+        <Link prefetch={false} href={courseUrl} className="study-action min-w-0 max-w-[40%]">
+          <ArrowLeft size={16} aria-hidden className="shrink-0" />
+          <h1 className="truncate font-semibold">{view?.name ?? t("Courses")}</h1>
+        </Link>
+        {view && !locked && <>
+          <SegmentedChoice<Mode> label={t("study.purpose")} value={mode} onChange={setMode}
+            options={[{ value: "reading", label: t("study.reading") }, { value: "exam", label: t("study.exam") }]} />
+          <div className="ml-auto flex flex-wrap items-center gap-1">
+            <button type="button" className="study-action" onClick={showMaterials}>
+              <Files size={16} aria-hidden />{t("study.materials")}
+              <span className="study-meta">{view.materials.length}</span>
+            </button>
+            <button type="button" className="study-action" onClick={showOutline}>
+              <ListTree size={16} aria-hidden />{t("study.outline")}
+            </button>
+            {mode === "reading" && ready && <button type="button" className="study-tool"
+              aria-label={t(marginOpen ? "study.hideMargin" : "study.showMargin")}
+              aria-expanded={marginOpen} onClick={marginOpen ? closeMargin : openMargin}>
+              <PanelRight size={17} className={marginOpen ? "text-primary" : ""} aria-hidden />
+            </button>}
+          </div>
+        </>}
+      </header>
+      {error && <Retry error={error} retry={() => void refresh()} />}
+      {refreshing && !view && <p role="status" className="study-meta p-6">{t("Loading course")}</p>}
+      {view && (locked ? (
+        <Retry error={view.strict ? "study.locked" : "study.independent"} retry={() => void refresh()} />
+      ) : !ready ? (
+        <div className="study-scroll flex flex-1 items-center">
+          <section className="mx-auto w-full max-w-2xl px-8 py-10">
+            <BookMarked size={28} strokeWidth={1.6} className="mb-6 text-primary" aria-hidden />
+            <h2 className="study-heading">{t(view.materials.length ? "study.needsAccess" :
+              mode === "exam" ? "study.firstExam" : "study.start")}</h2>
+            <p className="study-prose dt-learning-prose mt-3">
+              {t(view.materials.length ? "study.accessHint" : "study.startHint")}
+            </p>
+            {lesson && <p className="study-margin mt-4">{lesson.title} · {t("study.goalOnly")}</p>}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button className="study-primary" type="button" onClick={showMaterials}>{t("study.chooseMaterials")}</button>
+              <button className="study-action" type="button" onClick={showOutline}>
+                {t(view.outline.lessons?.length ? "study.outline" : "study.startGoal")}</button>
+            </div>
+          </section>
+        </div>
+      ) : (
+        <ReadingRoom ref={room} key={view.version} scope={scope} view={view} lesson={lesson}
+          compact={compact} marginOpen={marginOpen} openMargin={openMargin} closeMargin={closeMargin}
+          onNote={addNote} onRefresh={refresh} onManage={showMaterials} mode={mode} />
+      ))}
+      {view && !locked && dialog === "materials" && (
+        <CourseMaterials scope={scope} view={view} onClose={() => setDialog(null)} onSaved={updateView} />
+      )}
+      {view && !locked && dialog === "outline" && (
+        <CourseOutline view={view} scope={scope} onClose={() => setDialog(null)}
+          onOpen={item => {
+            setDialog(null);
+            setMode("reading");
+            setLesson(item);
+            if (item.source) room.current?.openSource(item.source);
+          }}
+          onSaved={outline => {
+            invalidateClientCache("courses:");
+            updateView({ ...view, outline });
+          }} />
+      )}
+    </div>
+  );
+}

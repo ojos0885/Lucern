@@ -15,6 +15,10 @@ export const WATCHING_HOME = `${LEARNING_HUB}/watching`
 
 const segment = (value: string) => encodeURIComponent(value.trim())
 
+export function studyRoute(courseId: string, workspaceId = activeWorkspaceId()): string {
+  return inWorkspace(`${LEARNING_HUB}/study/${segment(courseId)}`, workspaceId)
+}
+
 export function bookRoute(_bookId?: string | null, _pageId?: string | null, workspaceId = activeWorkspaceId()): string {
   return inWorkspace(READING_MATERIALS, workspaceId)
 }

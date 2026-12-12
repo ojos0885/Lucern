@@ -1,0 +1,127 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { randomUuid } from "@/lib/random-uuid";
+import { consult, saveNote, type Note, type Schema, type Scope, type Selection } from "./api";
+import { sourceKey, studyError } from "./core";
+
+type Request = Schema["StudyConsultation"];
+type Reply = { request: Request; response: Schema["StudyLookup"]; saved?: boolean };
+type Entry = {
+  anchor?: Selection;
+  text?: string;
+  sources?: readonly Selection[];
+  explain?: boolean;
+  reply?: Reply;
+  note?: string;
+  error?: string;
+  saving?: boolean;
+  pending?: Request;
+  retry?: Request;
+};
+
+export type QuestionContext = {
+  key: string;
+  initial: Selection;
+  questionId?: string;
+  step?: string;
+};
+
+export function useQuestions(scope: Scope, onNote: (note: Note) => void) {
+  const [pages, setPages] = useState<Record<string, Entry>>({});
+  const active = useRef(new Map<string, AbortController>());
+  const saving = useRef(new Set<string>());
+  const patch = useCallback((key: string, next: Partial<Entry>) => {
+    setPages(prev => ({ ...prev, [key]: { ...prev[key], ...next } }));
+  }, []);
+
+  useEffect(() => {
+    const requests = active.current;
+    return () => {
+      requests.forEach(controller => controller.abort());
+      requests.clear();
+    };
+  }, []);
+
+  function selectPassage(context: QuestionContext, selected: Selection) {
+    const { key } = context;
+    if (active.current.has(key)) return;
+    const old = pages[key]?.sources ?? [];
+    patch(key, {
+      anchor: context.initial, sources: [selected, ...old.filter(item => item.material_id !== selected.material_id)].slice(0, 8),
+      error: "", explain: false, retry: undefined,
+    });
+  }
+
+  async function ask(context: QuestionContext, language: "zh" | "en", retry = false) {
+    const { key, initial, questionId, step } = context;
+    const entry = pages[key];
+    const question = entry?.text?.trim();
+    if (!question || active.current.has(key)) return;
+    const request: Request = (retry && entry.retry) || {
+      request_id: randomUuid(), question,
+      sources: entry.sources ?? [initial], explain: !!entry.explain, language,
+      ...(questionId ? { question_id: questionId } : {}), ...(step ? { step } : {}),
+    };
+    if (!request.sources.length) return;
+    const controller = new AbortController();
+    active.current.set(key, controller);
+    patch(key, { pending: request, error: "", retry: undefined });
+    try {
+      const response = await consult(scope, request, controller.signal);
+      if (controller.signal.aborted) return;
+      patch(key, {
+        reply: { request, response }, text: "", note: "", explain: false,
+        error: "", retry: undefined,
+      });
+    } catch (error) {
+      const reason = controller.signal.aborted ? "study.stopped" : studyError(error);
+      patch(key, { error: reason, retry: reason === "study.interrupted" ? undefined : request });
+    } finally {
+      active.current.delete(key);
+      patch(key, { pending: undefined });
+    }
+  }
+
+  async function remember(key: string) {
+    const entry = pages[key];
+    const reply = entry?.reply;
+    if (!reply || saving.current.has(key) || reply.saved) return;
+    const { response } = reply;
+    saving.current.add(key);
+    patch(key, { saving: true, error: "" });
+    try {
+      const note = await saveNote(scope, {
+        lookup_id: response.lookup_id, request_id: randomUuid(), text: entry.note ?? "",
+        include_explanation: response.status === "explained",
+      });
+      onNote(note);
+      patch(key, { reply: { ...reply, saved: true }, note: "" });
+    } catch (error) {
+      patch(key, { error: studyError(error) });
+    } finally {
+      saving.current.delete(key);
+      patch(key, { saving: false });
+    }
+  }
+
+  function forContext(context: QuestionContext) {
+    const { key, initial } = context;
+    const entry = pages[key] ?? {};
+    const elsewhere = Object.entries(pages).flatMap(([k, item]) =>
+      k !== key && item.anchor && (item.text || item.pending || item.note) ? [item.anchor] : []);
+    return {
+      entry, elsewhere, sources: entry.sources ?? [initial],
+      patch: (next: Partial<Entry>) => patch(key, { anchor: initial, ...next }),
+      select: (selected: Selection) => selectPassage(context, selected),
+      ask: (language: "zh" | "en", retry?: boolean) => ask(context, language, retry),
+      stop: () => active.current.get(key)?.abort(),
+      remember: () => remember(key),
+    };
+  }
+
+  return { forContext, selectPassage, hasPending: Object.values(pages).some(item => item.pending || item.saving) };
+}
+
+export type Questions = ReturnType<ReturnType<typeof useQuestions>["forContext"]>;
+export const readingContext = (target: Selection): QuestionContext => ({
+  key: sourceKey(target), initial: target,
+});

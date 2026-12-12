@@ -1,8 +1,10 @@
 "use client";
 
 import { PageHeader, pageActionClass, pageGridClass } from '@/components/layout/FeaturePage'
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { scopedUrl } from "@/lib/workspace-scope";
+import { studyRoute } from "@/lib/learning-routes";
 import { useParams, useRouter } from "next/navigation";
 import {
   Archive,
@@ -61,28 +63,35 @@ export default function CourseDetailPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const generation = useRef(0);
   const load = useCallback(async () => {
+    const ticket = ++generation.current;
     setLoading(true);
+    setLoadFailed(false);
     try {
       const [nextCourses, nextSessions, nextState] = await Promise.all([
         listCourses({ force: true }),
         listAllSessions({ force: true }),
-        // The aggregate reaches across five subsystems, so one of them being
-        // unavailable must not take the page with it — the tiles below render
-        // their own empty state from a null.
+        // Keep the study action available when the progress aggregate fails.
+        // Suppress its editors until we have the real syllabus and resources.
         getCourseState(courseId, { force: true }).catch(() => null),
       ]);
+      if (ticket !== generation.current) return;
       setCourses(nextCourses);
       setCourse(nextCourses.find((item) => item.id === courseId) ?? null);
       setSessions(nextSessions);
       setState(nextState);
+    } catch {
+      if (ticket === generation.current) setLoadFailed(true);
     } finally {
-      setLoading(false);
+      if (ticket === generation.current) setLoading(false);
     }
   }, [courseId]);
 
   useEffect(() => {
     void load();
+    return () => { generation.current += 1; };
   }, [load]);
 
   const courseSessions = useMemo(
@@ -205,6 +214,13 @@ export default function CourseDetailPage() {
     );
   }
 
+  if (loadFailed) {
+    return <div className="flex flex-wrap items-center gap-3 py-10" role="alert">
+      {t("study.loadFailed")}
+      <button type="button" className={pageActionClass("secondary")} onClick={() => void load()}>{t("Retry")}</button>
+    </div>;
+  }
+
   if (!course) {
     return (
       <div className="py-16 text-center">
@@ -213,7 +229,7 @@ export default function CourseDetailPage() {
           {t("Course not found")}
         </h1>
         <Link
-          href="/courses"
+          href={scopedUrl("/courses")}
           className="mt-3 inline-block text-sm text-[var(--primary)]"
         >
           {t("Back to Courses")}
@@ -230,7 +246,7 @@ export default function CourseDetailPage() {
     <div>
       <div className="mb-5">
         <Link
-          href="/courses"
+          href={scopedUrl("/courses")}
           className="group inline-flex items-center gap-1.5 text-[13px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
         >
           <ArrowLeft
@@ -244,15 +260,19 @@ export default function CourseDetailPage() {
       <PageHeader
         title={course.name}
         description={course.description || t("A focused home for this subject.")}
-        meta={course.status === "archived" ? <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[11px] text-[var(--muted-foreground)]">{t("Archived")}</span> : null}
+        meta={course.status === "archived" ? <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--muted-foreground)]">{t("Archived")}</span> : null}
         action={
-          <div className="relative flex shrink-0 items-center gap-2">
+          <div className="relative flex flex-wrap items-center gap-2">
+            <Link href={studyRoute(course.id)} prefetch={false} className={`${pageActionClass()} min-h-11`}>
+              <BookOpen size={16} aria-hidden />
+              {t("study.enter")}
+            </Link>
             <Link
-              href={`/chat?course=${encodeURIComponent(course.id)}&capability=course_study`}
-              className={pageActionClass()}
+              href={scopedUrl(`/chat?course=${encodeURIComponent(course.id)}&capability=course_study`)}
+              className={`${pageActionClass("secondary")} min-h-11`}
             >
-              <Signpost size={14} />
-              {t("Start course study")}
+              <Signpost size={16} aria-hidden />
+              {t("study.quickChat")}
             </Link>
             <button
               type="button"
@@ -319,10 +339,16 @@ export default function CourseDetailPage() {
           </div>
         }
       />
-      <p className="-mt-3 mb-6 text-[11px] text-[var(--muted-foreground)]">
+      <p className="-mt-3 mb-6 text-xs text-[var(--muted-foreground)]">
         {t("{{count}} active conversations", { count: rootCount })}
       </p>
 
+      {!state ? (
+        <div role="status" className="mb-5 flex flex-wrap items-center gap-3 text-sm">
+          {t("study.aggregateFailed")}
+          <button type="button" className={pageActionClass("secondary")} onClick={() => void load()}>{t("Retry")}</button>
+        </div>
+      ) : <>
       <div className="mt-4">
         <CourseNextStep state={state} courseId={courseId} />
       </div>
@@ -353,13 +379,15 @@ export default function CourseDetailPage() {
         />
       </div>
 
+      </>}
+
       <section className="mt-7 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3">
         <div className="flex items-center justify-between px-2 pb-2">
           <div>
             <h2 className="font-serif text-[17px] font-semibold">
               {t("Conversations")}
             </h2>
-            <p className="mt-0.5 text-[11px] text-[var(--muted-foreground)]">
+            <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
               {t(
                 "Tutor threads stay nested under the conversation they came from.",
               )}
@@ -383,7 +411,7 @@ export default function CourseDetailPage() {
           <summary className="flex cursor-pointer list-none items-center gap-2 px-2 py-1 text-[13px] font-medium">
             <Archive size={14} />
             {t("Archived conversations")}
-            <span className="text-[11px] font-normal text-[var(--muted-foreground)]">
+            <span className="text-xs font-normal text-[var(--muted-foreground)]">
               {archivedSessions.length}
             </span>
           </summary>

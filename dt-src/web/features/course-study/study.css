@@ -1,0 +1,145 @@
+/* A quiet desktop work surface. The document, the working line and the
+   marginal notes have independent scroll positions and a shared type scale. */
+.dt-study {
+  font: var(--dt-weight-body) var(--dt-text-body) / var(--dt-leading-body) var(--dt-font-ui);
+  color: var(--foreground);
+  min-width: 0;
+  text-autospace: ideograph-alpha ideograph-numeric;
+}
+.dt-study :where(.study-action, .study-primary, .study-tool, .study-tab) {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dt-space-sm);
+  padding-inline: var(--dt-space-md);
+  font-size: var(--dt-text-body);
+  line-height: var(--dt-leading-body);
+  font-weight: 500;
+  border-radius: var(--dt-radius-md);
+  transition: background-color var(--dt-duration-short) var(--dt-ease-standard),
+    color var(--dt-duration-short) var(--dt-ease-standard);
+}
+.dt-study .study-tool {
+  padding-inline: var(--dt-space-xs);
+  color: var(--muted-foreground);
+}
+.dt-study .study-tab {
+  border-radius: 0;
+  border-block-end: 2px solid transparent;
+  padding-inline: var(--dt-space-xs);
+  color: var(--muted-foreground);
+}
+.dt-study .study-tab[aria-pressed="true"] {
+  color: var(--foreground);
+  border-block-end-color: var(--primary);
+  font-weight: var(--dt-weight-title-3);
+}
+.dt-study .study-primary {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  font-weight: var(--dt-weight-title-3);
+  padding-inline: var(--dt-space-lg);
+}
+.dt-study :where(.study-tool, .study-action):hover:not(:disabled) {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+.dt-study .study-primary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--primary) 92%, var(--foreground));
+}
+.dt-study :where(.study-action, .study-tool):active:not(:disabled) {
+  background-color: var(--accent);
+}
+.dt-study .study-tab:hover { color: var(--foreground); }
+.dt-study :where(button, a, textarea, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.dt-study :where(button, textarea, input, select):disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+.dt-study .study-field {
+  background-color: var(--card);
+  color: var(--foreground);
+  min-block-size: 44px;
+  padding: var(--dt-space-sm) var(--dt-space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--dt-radius-md);
+}
+.dt-study :where(textarea, input)::placeholder { color: var(--muted-foreground); }
+.dt-study .study-check {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  accent-color: var(--primary);
+}
+.dt-study .study-meta {
+  font-size: var(--dt-text-body-sm);
+  line-height: var(--dt-leading-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+.dt-study .study-heading {
+  font-size: var(--dt-text-title-2);
+  line-height: var(--dt-leading-title-2);
+  font-weight: var(--dt-weight-title-2);
+  text-wrap: balance;
+}
+.dt-study .study-subhead {
+  font-size: var(--dt-text-lesson-section);
+  line-height: var(--dt-leading-lesson-section);
+  font-weight: var(--dt-weight-lesson-section);
+}
+.dt-study .study-prose {
+  line-height: var(--dt-leading-reading);
+  max-width: var(--dt-reading-measure);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.dt-study .study-prose > p + p { margin-block-start: var(--dt-reading-paragraph-gap); }
+.dt-study .study-margin {
+  font-size: var(--dt-text-body);
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+.dt-study .study-margin :where(ol, ul, p, dd) { min-width: 0; }
+.dt-study .study-margin :where(.katex, code, pre) { text-autospace: no-autospace; }
+.dt-study .study-grid {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(21rem, 31%, 27rem);
+  overflow: hidden;
+}
+.dt-study .study-grid[data-folded="true"] { grid-template-columns: minmax(0, 1fr); }
+.dt-study .study-margin-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--card);
+  border-inline-start: 1px solid var(--border);
+}
+.dt-study .study-scroll {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.dt-study [data-dialog-close] { min-width: 44px; min-height: 44px; }
+.dt-study .lk-seg > button {
+  min-height: 44px;
+  font-size: var(--dt-text-body-sm);
+}
+.dt-study .study-list-row {
+  padding-block: var(--dt-space-md);
+  border-block-end: 1px solid var(--border);
+}
+.dt-study .study-list-row:last-child { border-block-end: none; }
+@media (prefers-reduced-motion: reduce) {
+  .dt-study :where(.study-action, .study-primary, .study-tool, .study-tab) { transition: none; }
+}
