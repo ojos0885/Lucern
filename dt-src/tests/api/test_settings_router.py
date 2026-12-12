@@ -1797,3 +1797,48 @@ def test_get_settings_response_allows_unconfigured_null_active_ids() -> None:
     assert updated.model_dump(exclude_unset=True)["catalog"]["services"]["llm"] == {
         "profiles": []
     }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("bad", [None, b"{", b"[]"])
+async def test_language_patch_refuses_an_unreadable_base(tmp_path, monkeypatch, bad):
+    from deeptutor.core.errors import AccessError
+
+    target = tmp_path / "interface.json"
+    original = b'{"theme":"dark","language":"en","future":7}'
+    target.write_bytes(original if bad is None else bad)
+    monkeypatch.setattr(settings_common, "_settings_file", lambda: target)
+    patch = settings_preferences.UISettingsUpdate(language="zh")
+    with monkeypatch.context() as fault:
+        if bad is None:
+
+            def denied(*args, **kwargs):
+                raise PermissionError("transient")
+
+            fault.setattr(interface_settings, "open", denied, raising=False)
+        with pytest.raises(AccessError) as error:
+            await settings_preferences.update_ui_settings(patch)
+        assert error.value.status_code == 503
+        assert ("Check access" if bad is None else "Restore") in error.value.detail
+    assert target.read_bytes() == (original if bad is None else bad)
+    target.write_bytes(original)
+    await settings_preferences.update_ui_settings(patch)
+    assert json.loads(target.read_bytes()) == {"language": "zh", "theme": "dark", "future": 7}
+
+
+def test_language_patch_denied_lock_does_not_touch_preferences(tmp_path, monkeypatch):
+    from deeptutor.core.errors import AccessError
+
+    target = tmp_path / "interface.json"
+    target.write_bytes(b'{"theme":"dark"}')
+    before = target.read_bytes()
+    monkeypatch.setattr(settings_common, "_settings_file", lambda: target)
+
+    def lock_denied(path):
+        raise PermissionError("lock unavailable")
+
+    monkeypatch.setattr(interface_settings, "file_write_lock", lock_denied)
+    with pytest.raises(AccessError, match="Check access") as exc:
+        settings_preferences.patch_ui_settings(language="zh")
+    assert exc.value.status_code == 503
+    assert target.read_bytes() == before

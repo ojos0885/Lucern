@@ -35,3 +35,23 @@ def test_read_only_overview_is_scoped_and_preserves_corruption(tmp_path, monkeyp
     assert b.get_learning_journal_file().read_bytes() == b"{corrupt"
     active[0] = a
     assert store.load().mission.topic == "Workspace A"
+
+
+def test_late_record_patch_and_delete_return_404_after_recreation(tmp_path, monkeypatch):
+    paths = PathService(workspace_root=tmp_path)
+    store = LearningJournalStore()
+    monkeypatch.setattr("deeptutor.services.learning_journal.store.get_path_service", lambda: paths)
+    monkeypatch.setattr(learning_journal, "get_learning_journal_store", lambda: store)
+    app = FastAPI()
+    app.include_router(learning_journal.router, prefix="/api/learning-journal")
+    with TestClient(app) as client:
+        old = client.post("/api/learning-journal/records", json={"title": "A", "insight": "first"})
+        assert old.json()["record_id"] == "lr_0001"
+        assert client.delete("/api/learning-journal/records/lr_0001").status_code == 200
+        new = client.post("/api/learning-journal/records", json={"title": "B", "insight": "second"})
+        assert new.json()["record_id"] == "lr_0002"
+        before = store.journal_path().read_bytes()
+        delayed = client.patch("/api/learning-journal/records/lr_0001", json={"title": "stale"})
+        assert delayed.status_code == 404
+        assert client.delete("/api/learning-journal/records/lr_0001").status_code == 404
+        assert store.journal_path().read_bytes() == before

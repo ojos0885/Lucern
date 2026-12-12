@@ -57,3 +57,31 @@ def test_course_names_are_unique_case_insensitively(tmp_path) -> None:
     security = service.create(name="Network Security")
     with pytest.raises(CourseNameConflictError):
         service.update(security.id, name=course.name)
+
+
+@pytest.mark.parametrize(
+    "invalid", [{}, {"courses": "bad"}, {"courses": [{}]}, {"courses": [None]}]
+)
+def test_invalid_course_index_blocks_reads_and_all_writes(tmp_path, monkeypatch, invalid):
+    from deeptutor.core.errors import AccessError
+
+    service = CourseService(tmp_path)
+    course = service.create(name="Valid")
+    original = service.index_file.read_bytes()
+    broken = json.dumps(invalid).encode()
+    service.index_file.write_bytes(broken)
+    with monkeypatch.context() as fault:
+        fault.setattr(service, "_save", lambda _: pytest.fail("unexpected write"))
+        for action in (
+            service.list_courses,
+            lambda: service.get(course.id),
+            lambda: service.create(name="Added"),
+            lambda: service.update(course.id, name="Changed"),
+            lambda: service.delete(course.id),
+        ):
+            with pytest.raises(AccessError, match="Restore courses.json"):
+                action()
+    assert service.index_file.read_bytes() == broken
+    service.index_file.write_bytes(original)
+    service.create(name="Added")
+    assert service.get(course.id).name == "Valid"

@@ -22,18 +22,28 @@ constants into settings, capabilities can be added here.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager, nullcontext
 import copy
+import os
 from pathlib import Path
+from threading import RLock
 from typing import Any
-
-import yaml
 
 from deeptutor.services.config.loader import (
     DEFAULT_CHAT_PARAMS,
     PROJECT_ROOT,
     get_runtime_settings_dir,
 )
-from deeptutor.utils.config_manager import ConfigManager
+from deeptutor.services.file_io import _atomic_replace, _retry_permission_error, file_write_lock
+from deeptutor.utils.config_manager import (
+    ConfigManager,
+    load_yaml_mapping,
+    serialize_settings,
+    staged_settings,
+)
+
+_capabilities_lock = RLock()
 
 # ── Schema definition ────────────────────────────────────────────────────
 
@@ -109,18 +119,27 @@ def _agents_yaml_path() -> Path:
 
 
 def _read_agents_yaml() -> dict[str, Any]:
-    path = _agents_yaml_path()
-    if not path.exists():
+    try:
+        return load_yaml_mapping(_agents_yaml_path().read_bytes())
+    except FileNotFoundError:
         return {}
-    with open(path, encoding="utf-8") as f:
-        return yaml.safe_load(f) or {}
 
 
-def _write_agents_yaml(data: dict[str, Any]) -> None:
-    path = _agents_yaml_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        yaml.safe_dump(data, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
+@contextmanager
+def _publish_agents(path: Path, original: bytes | None, payload: bytes) -> Iterator[None]:
+    # Stage the exact original (including comments, BOM and line endings) up
+    # front so even a full disk during the second write requires no new data.
+    rollback = staged_settings(path, original) if original is not None else nullcontext(None)
+    with staged_settings(path, payload) as pending, rollback as backup:
+        os.replace(pending, path)
+        try:
+            yield
+        except BaseException:
+            if backup is None:
+                _retry_permission_error(path.unlink, max_retries=5)
+            else:
+                _atomic_replace(backup, path)
+            raise
 
 
 def _get_at(d: dict[str, Any], path: tuple[str, ...]) -> dict[str, Any]:
@@ -137,11 +156,12 @@ def _set_at(d: dict[str, Any], path: tuple[str, ...], value: dict[str, Any]) -> 
     """Insert ``value`` at ``path`` in ``d``, creating intermediate dicts."""
     node = d
     for key in path[:-1]:
-        nxt = node.get(key)
+        nxt = node.setdefault(key, {})
         if not isinstance(nxt, dict):
-            nxt = {}
-            node[key] = nxt
+            raise ValueError("Invalid capability section. Restore agents.yaml and retry.")
         node = nxt
+    if path[-1] in node and not isinstance(node[path[-1]], dict):
+        raise ValueError("Invalid capability section. Restore agents.yaml and retry.")
     node[path[-1]] = value
 
 
@@ -190,18 +210,6 @@ _CHAT_STAGES_IN_USE: tuple[str, ...] = (
     "exploring",
     "responding",
 )
-
-# Targeting-era chat keys no longer read by the pipeline; dropped on write.
-_CHAT_LEGACY_KEYS: tuple[str, ...] = (
-    "max_iterations",
-    "max_explore_rounds",
-    "max_act_rounds",
-    "max_tool_steps",
-    "targeting",
-    "explore",
-    "act",
-)
-
 
 def _build_chat_block(agents_cfg: dict[str, Any]) -> dict[str, Any]:
     """Read agents.yaml.capabilities.chat into the UI schema with defaults."""
@@ -310,8 +318,9 @@ def _build_main_runtime_block(main_cfg: dict[str, Any], capability: str) -> dict
 
 def capabilities_settings_dict() -> dict[str, Any]:
     """Return the full schema as a JSON-safe dict (defaults merged in)."""
-    agents_cfg = _read_agents_yaml()
-    main_cfg = ConfigManager().load_config()
+    with _capabilities_lock:
+        agents_cfg = _read_agents_yaml()
+        main_cfg = ConfigManager().load_config()
 
     result: dict[str, Any] = {"chat": _build_chat_block(agents_cfg)}
     for cap in _AGENTS_YAML_CAPABILITY_SECTIONS:
@@ -327,9 +336,6 @@ def capabilities_settings_dict() -> dict[str, Any]:
 def _apply_chat_into_agents_yaml(agents_cfg: dict[str, Any], block: dict[str, Any]) -> None:
     current = _get_at(agents_cfg, ("capabilities", "chat"))
     new_chat: dict[str, Any] = dict(current) if isinstance(current, dict) else {}
-    new_chat.pop("answer_now", None)
-    for legacy_key in _CHAT_LEGACY_KEYS:
-        new_chat.pop(legacy_key, None)
     if "temperature" in block:
         new_chat["temperature"] = _coerce_float(
             block.get("temperature"), DEFAULT_CHAT_PARAMS["temperature"]
@@ -350,7 +356,8 @@ def _apply_chat_into_agents_yaml(agents_cfg: dict[str, Any], block: dict[str, An
                     stage_budgets[stage], default_sub["max_tokens"], lo=1, hi=200_000
                 )
                 new_chat[stage] = existing
-    _set_at(agents_cfg, ("capabilities", "chat"), new_chat)
+    if new_chat != current:
+        _set_at(agents_cfg, ("capabilities", "chat"), new_chat)
 
 
 def _apply_simple_llm_into_agents_yaml(
@@ -366,7 +373,8 @@ def _apply_simple_llm_into_agents_yaml(
         )
     if "max_tokens" in block:
         new_section["max_tokens"] = _coerce_int(block.get("max_tokens"), defaults["max_tokens"])
-    _set_at(agents_cfg, section_path, new_section)
+    if new_section != current:
+        _set_at(agents_cfg, section_path, new_section)
 
 
 def _apply_main_runtime(
@@ -396,29 +404,35 @@ def _apply_main_runtime(
     if capability == "research" and isinstance(block.get("researching"), dict):
         d = defaults["researching"]
         r = block["researching"]
-        main_payload.setdefault("capabilities", {}).setdefault("research", {})["researching"] = {
-            "note_agent_mode": str(r.get("note_agent_mode") or d["note_agent_mode"]),
-            "tool_timeout": _coerce_int(r.get("tool_timeout"), d["tool_timeout"], lo=1, hi=600),
-            "tool_max_retries": _coerce_int(
-                r.get("tool_max_retries"), d["tool_max_retries"], lo=0, hi=10
-            ),
-            "paper_search_years_limit": _coerce_int(
-                r.get("paper_search_years_limit"), d["paper_search_years_limit"], lo=1, hi=50
-            ),
-        }
+        research: dict[str, Any] = {}
+        if "note_agent_mode" in r:
+            research["note_agent_mode"] = str(r["note_agent_mode"] or d["note_agent_mode"])
+        for key, lo, hi in (
+            ("tool_timeout", 1, 600),
+            ("tool_max_retries", 0, 10),
+            ("paper_search_years_limit", 1, 50),
+        ):
+            if key in r:
+                research[key] = _coerce_int(r[key], d[key], lo=lo, hi=hi)
+        if research:
+            main_payload.setdefault("capabilities", {})["research"] = {"researching": research}
     if capability == "question" and isinstance(block.get("exploring"), dict):
         d = defaults["exploring"]
         e = block["exploring"]
-        sm = e.get("tool_summarizer") if isinstance(e.get("tool_summarizer"), dict) else {}
-        main_payload.setdefault("capabilities", {}).setdefault("question", {})["exploring"] = {
-            "max_iterations": _coerce_int(
-                e.get("max_iterations"), d["max_iterations"], lo=1, hi=50
-            ),
-            "tool_summarizer": {
-                "enabled": _coerce_bool(sm.get("enabled"), d["tool_summarizer"]["enabled"]),
-                "max_tokens": _coerce_int(sm.get("max_tokens"), d["tool_summarizer"]["max_tokens"]),
-            },
-        }
+        exploring: dict[str, Any] = {}
+        if "max_iterations" in e:
+            exploring["max_iterations"] = _coerce_int(
+                e["max_iterations"], d["max_iterations"], lo=1, hi=50
+            )
+        sm = e.get("tool_summarizer")
+        if isinstance(sm, dict):
+            for key, coerce in (("enabled", _coerce_bool), ("max_tokens", _coerce_int)):
+                if key in sm:
+                    exploring.setdefault("tool_summarizer", {})[key] = coerce(
+                        sm[key], d["tool_summarizer"][key]
+                    )
+        if exploring:
+            main_payload.setdefault("capabilities", {})["question"] = {"exploring": exploring}
 
 
 def save_capabilities_settings(payload: dict[str, Any]) -> dict[str, Any]:
@@ -427,23 +441,35 @@ def save_capabilities_settings(payload: dict[str, Any]) -> dict[str, Any]:
     Unknown keys are dropped; values are coerced + clamped via the helpers
     above so the YAML cannot pick up junk.
     """
-    agents_cfg = _read_agents_yaml()
-    main_payload: dict[str, Any] = {}
+    path = _agents_yaml_path()
+    # Always acquire agents (thread, file) before main (thread, file).
+    with _capabilities_lock, file_write_lock(path):
+        try:
+            original = path.read_bytes()
+        except FileNotFoundError:
+            original = None
+        current = load_yaml_mapping(original) if original is not None else {}
+        agents_cfg = copy.deepcopy(current)
+        main_payload: dict[str, Any] = {}
+        if isinstance(payload.get("chat"), dict):
+            _apply_chat_into_agents_yaml(agents_cfg, payload["chat"])
 
-    if isinstance(payload.get("chat"), dict):
-        _apply_chat_into_agents_yaml(agents_cfg, payload["chat"])
+        for cap in _AGENTS_YAML_CAPABILITY_SECTIONS:
+            block = payload.get(cap)
+            if isinstance(block, dict):
+                _apply_simple_llm_into_agents_yaml(agents_cfg, cap, block)
+                _apply_main_runtime(main_payload, cap, block)
 
-    for cap in _AGENTS_YAML_CAPABILITY_SECTIONS:
-        block = payload.get(cap)
-        if not isinstance(block, dict):
-            continue
-        _apply_simple_llm_into_agents_yaml(agents_cfg, cap, block)
-        _apply_main_runtime(main_payload, cap, block)
-
-    _write_agents_yaml(agents_cfg)
-    if main_payload:
-        ConfigManager().save_config(main_payload)
-    return capabilities_settings_dict()
+        publish = (
+            _publish_agents(path, original, serialize_settings(agents_cfg))
+            if agents_cfg != current
+            else nullcontext()
+        )
+        if main_payload:
+            ConfigManager().save_config(main_payload, companion=publish)
+            return capabilities_settings_dict()
+        with publish:
+            return capabilities_settings_dict()
 
 
 def get_visualize_params() -> dict[str, Any]:
@@ -454,7 +480,8 @@ def get_visualize_params() -> dict[str, Any]:
     of the budget on chain-of-thought truncated the payload with no recourse
     (#1546).
     """
-    return _build_simple_llm_block(_read_agents_yaml(), "visualize")
+    with _capabilities_lock:
+        return _build_simple_llm_block(_read_agents_yaml(), "visualize")
 
 
 def get_solve_params() -> dict[str, Any]:
@@ -466,8 +493,9 @@ def get_solve_params() -> dict[str, Any]:
     capability forwards into the chat agent loop, so the settings page actually
     drives the loop instead of being inert.
     """
-    agents_cfg = _read_agents_yaml()
-    main_cfg = ConfigManager().load_config()
+    with _capabilities_lock:
+        agents_cfg = _read_agents_yaml()
+        main_cfg = ConfigManager().load_config()
     llm = _build_simple_llm_block(agents_cfg, "solve")
     runtime = _build_main_runtime_block(main_cfg, "solve")
     return {**llm, **runtime}

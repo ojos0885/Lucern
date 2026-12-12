@@ -232,6 +232,56 @@ def _restore_profile_secrets(
             )
 
 
+def merge_provider_record(
+    patch: dict[str, Any],
+    current: dict[str, Any] | None,
+    draft: dict[str, Any] | None,
+    *,
+    service_name: str,
+) -> dict[str, Any]:
+    """Overlay explicit fields, resolving masks only within the same credential owner."""
+    merged = {**(current or {}), **deepcopy(patch)}
+
+    def same_owner(source: dict[str, Any]) -> bool:
+        return (
+            source.get("id") == merged["id"]
+            and (source.get("connection_id") or "") == (merged.get("connection_id") or "")
+            and _provider_binding(source) == _provider_binding(merged)
+            and (source.get("source_service") or "") == (merged.get("source_service") or "")
+        )
+
+    if current and not same_owner(current):
+        # The new connection supplies its own credentials during normalization.
+        # Never carry the previous connection's mirrored copy across a relink.
+        for key in ("base_url", "api_version", "app_id", "llm_network"):
+            if key not in patch:
+                merged.pop(key, None)
+        for key, value in current.items():
+            if private_catalog_field((key,), value) and (
+                key not in patch or (merged.get("connection_id") and _contains_mask(patch[key]))
+            ):
+                merged.pop(key, None)
+
+    # Only explicit masks can promote a draft credential. Omitted fields keep
+    # their live values, subject to the same origin check as an explicit mask.
+    if draft and same_owner(draft):
+        _restore_profile_secrets(
+            merged, draft, service_name=service_name, preserve_empty_mask=True
+        )
+    if current and same_owner(current):
+        for key, value in current.items():
+            if key not in patch and (key == "extra_headers" or _is_secret_field(key)):
+                merged[key] = redact_catalog_secrets({key: value})[key]
+        _restore_profile_secrets(merged, current, service_name=service_name)
+    if any(
+        _contains_mask(value)
+        for key, value in merged.items()
+        if key == "extra_headers" or _is_secret_field(key)
+    ):
+        raise CatalogCredentialOriginError("Enter credentials for the new provider or connection.")
+    return merged
+
+
 def restore_catalog_secrets(
     proposed_catalog: dict[str, Any],
     current_catalog: dict[str, Any],
@@ -482,6 +532,21 @@ def _default_catalog() -> dict[str, Any]:
     }
 
 
+class CatalogEdit(dict[str, Any]):
+    """A backwards-compatible preview carrying a scoped operation for live saves.
+
+    Only the original edit may be committed. Drafts, API responses and other
+    copies are plain data and must never carry the operation or its inputs.
+    """
+
+    def __init__(self, preview: dict[str, Any], mutate: Callable[[dict[str, Any]], None]):
+        super().__init__(preview)
+        self.mutate = mutate
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> dict[str, Any]:
+        return deepcopy(dict(self), memo)
+
+
 class ModelCatalogService:
     _instances: dict[str, "ModelCatalogService"] = {}
 
@@ -667,6 +732,8 @@ class ModelCatalogService:
     def save(self, catalog: dict[str, Any]) -> dict[str, Any]:
         from deeptutor.services.model_network import validate_catalog_model_network
 
+        if isinstance(catalog, CatalogEdit):
+            return self.update(catalog.mutate)
         validate_catalog_model_network(catalog)
         with self._lock, credential_file_lock(self.path):
             self._invalidate_cache()

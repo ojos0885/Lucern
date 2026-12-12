@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 import os
 from pathlib import Path
 import tempfile
@@ -7,6 +9,39 @@ from typing import Any, Dict, List, Optional
 import yaml
 
 from ..services.config.loader import get_runtime_settings_dir
+from ..services.file_io import file_write_lock
+
+
+def load_yaml_mapping(raw: bytes) -> dict[str, Any]:
+    data = yaml.safe_load(raw.decode("utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("Expected a YAML settings mapping. Restore the file and retry.")
+    return data
+
+
+def serialize_settings(data: dict[str, Any]) -> bytes:
+    payload = yaml.safe_dump(
+        data, default_flow_style=False, allow_unicode=True, sort_keys=False
+    ).encode("utf-8")
+    load_yaml_mapping(payload)
+    return payload
+
+
+@contextmanager
+def staged_settings(path: Path, payload: bytes) -> Iterator[Path]:
+    """Prepare an fsynced replacement on the destination volume before publishing."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix=path.name + ".", dir=path.parent)
+    tmp = Path(name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        yield tmp
+    finally:
+        tmp.unlink(missing_ok=True)
+
 
 
 class ConfigManager:
@@ -66,35 +101,30 @@ class ConfigManager:
 
             return yaml.safe_load(yaml.safe_dump(self._config_cache, sort_keys=False)) or {}
 
-    def save_config(self, config: Dict[str, Any]) -> bool:
-        with self._lock:
-            current = self.load_config(force_reload=True)
-            self._deep_update(current, config)
+    def save_config(
+        self,
+        config: Dict[str, Any],
+        *,
+        companion: AbstractContextManager[None] | None = None,
+    ) -> bool:
+        """Publish a patch and optionally coordinate a reversible companion write.
 
-            self.config_path.parent.mkdir(parents=True, exist_ok=True)
-            yaml_str = yaml.safe_dump(
-                current,
-                default_flow_style=False,
-                allow_unicode=True,
-                sort_keys=False,
-            )
-
-            fd, tmp_path = tempfile.mkstemp(prefix="main.yaml.", dir=str(self.config_path.parent))
+        A companion holds its own lock before entering here. A main-only writer
+        never takes that lock. Enter the companion only after main is ready.
+        """
+        with self._lock, file_write_lock(self.config_path):
             try:
-                with os.fdopen(fd, "w", encoding="utf-8") as tmp:
-                    tmp.write(yaml_str)
-                    tmp.flush()
-                    os.fsync(tmp.fileno())
-                os.replace(tmp_path, self.config_path)
-                self._config_cache = current
-                self._last_mtime = self.config_path.stat().st_mtime
-                return True
-            finally:
-                if os.path.exists(tmp_path):
-                    try:
-                        os.remove(tmp_path)
-                    except OSError:
-                        pass
+                current = load_yaml_mapping(self.config_path.read_bytes())
+            except FileNotFoundError:
+                current = {}
+            self._deep_update(current, config)
+            publish = companion if companion is not None else nullcontext()
+            with staged_settings(self.config_path, serialize_settings(current)) as tmp, publish:
+                os.replace(tmp, self.config_path)
+            # No fallible stat after publication. Read the actual mtime on next load.
+            self._config_cache = {}
+            self._last_mtime = 0
+            return True
 
     def get_env_info(self) -> Dict[str, str]:
         return {"model": self._runtime_key_values().get("LLM_MODEL", "")}
