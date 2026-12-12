@@ -15,6 +15,37 @@ const families = {
 const domains = Object.keys(families);
 const membership = new Map(Object.entries(families).flatMap(([domain, names]) => names.map((name) => [name, domain])));
 
+// The original browser + admin budget stays independent. Only these exact
+// method/path pairs can consume the course pilot's small additional allowance.
+const studyRoot = "/api/courses/{course_id}/study";
+const studyOperations = new Set([
+  "GET /api/courses/{course_id}/study",
+  "PUT /api/courses/{course_id}/study",
+  "POST /api/courses/{course_id}/study/consult",
+  "POST /api/courses/{course_id}/study/notes",
+  "POST /api/courses/{course_id}/study/outline/preview",
+  "POST /api/courses/{course_id}/study/outline/confirm",
+]);
+
+export function createContractBudget() {
+  let published = 0;
+  let study = 0;
+  return (method, url, surface) => {
+    const key = method.toUpperCase() + " " + url;
+    if (url === studyRoot || url.startsWith(studyRoot + "/")) {
+      if (surface !== "browser" || !studyOperations.has(key)) {
+        throw Error("Unapproved course study operation: " + key);
+      }
+      if (++study > 22 || studyOperations.size > 22) {
+        throw Error("Course study contract exceeds 22 operations");
+      }
+    } else if (surface === "browser" || surface === "admin") {
+      published++;
+      if (published > 650) throw Error("Browser contract contains " + published + " operations (limit 650)");
+    }
+  };
+}
+
 /** Inline each operation type where its path is declared and preserve the generator's component references. */
 export function splitContract(sourceText, openapi) {
   const file = ts.createSourceFile("api.ts",sourceText,ts.ScriptTarget.Latest,true);
@@ -24,7 +55,7 @@ export function splitContract(sourceText, openapi) {
   if(!ts.isInterfaceDeclaration(paths) || !ts.isInterfaceDeclaration(operations)) throw Error("Missing generated paths or operations");
   const models = new Map(operations.members.map(member=>[member.name.text,member.type]));
   const groups = new Map(domains.map(domain=>[domain,[]]));
-  const counts = {browser:0, admin:0, internal:0};
+  const countOperation = createContractBudget();
   const jsonRoutes = new Map(["get","post","put","patch","delete","head","options"].map(method=>[method,[]]));
   for(const path of paths.members) {
     const url=path.name.text;
@@ -35,8 +66,8 @@ export function splitContract(sourceText, openapi) {
       const op=openapi.paths[url]?.[name];
       if(!op)continue;
       const surface=op["x-contract-surface"];
-      if(!Object.hasOwn(counts,surface))throw Error(`Missing contract surface at ${name} ${url}`);
-      counts[surface]++;
+      if(!["browser","admin","internal"].includes(surface))throw Error(`Missing contract surface at ${name} ${url}`);
+      countOperation(name, url, surface);
       if(surface==="internal")continue;
       const json = Object.entries(op.responses ?? {}).some(([status,response]) =>
         /^2\d\d$/.test(status) && response.content?.["application/json"]
@@ -48,8 +79,6 @@ export function splitContract(sourceText, openapi) {
     }
     if(methods.length)groups.get(domain).push(`readonly ${JSON.stringify(url)}: { ${methods.join("\n")} };`);
   }
-  const published = counts.browser + counts.admin;
-  if(published>650)throw Error(`Browser contract contains ${published} operations (limit 650)`);
   const output=new Map();
   const skip=new Set(["paths","operations"]);
   const shared=file.statements.filter(s=>!skip.has(s.name?.text)).map(s=>s.getText(file)).join("\n\n");

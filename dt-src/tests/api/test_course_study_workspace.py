@@ -1,0 +1,321 @@
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+import pytest
+
+from deeptutor.api.routers import course_study, courses
+from deeptutor.reading.store import ReadingStore
+from deeptutor.services.course_study import access
+from deeptutor.services.course_study.store import StudyStore
+from deeptutor.services.courses import CourseService
+from deeptutor.services.storage.sqlite_conn import checkpoint_and_close_sqlite_pool
+
+
+@pytest.fixture
+def study(tmp_path, monkeypatch):
+    service = CourseService(tmp_path / "courses")
+    course = service.create(name="Signals and systems")
+    other = service.create(name="A second course")
+    reader = ReadingStore(tmp_path / "reading")
+    links = []
+    for index, (name, units) in enumerate(
+        [
+            (
+                "Lecture",
+                ["Impulse trains and units", "Aliasing is a frequency ambiguity.\nOnly selection."],
+            ),
+            ("Textbook", ["Aliasing has a second explanation in chapter two."]),
+            ("Not chosen", ["Aliasing SECRET_UNSELECTED"]),
+        ]
+    ):
+        manifest = reader.ingest_units(
+            f"abcdef0{index}",
+            filename="same-name.md",
+            title=name,
+            units=units,
+        )
+        links.append(
+            {
+                "material_id": manifest.material_id,
+                "revision": manifest.revision,
+                "role": "lecture" if index == 0 else "textbook",
+            }
+        )
+    app = FastAPI()
+    app.include_router(courses.router, prefix="/api/courses")
+    monkeypatch.setattr(
+        course_study, "StudyStore", lambda cid: StudyStore(cid, courses=service, reader=reader)
+    )
+    endpoint = f"/api/courses/{course.id}/study"
+    with TestClient(app) as client:
+        put = {"request_id": "attach", "base_version": 0, "materials": links}
+        response = client.put(endpoint, json=put)
+        assert response.status_code == 200, response.text
+        yield SimpleNamespace(
+            client=client,
+            url=endpoint,
+            links=links,
+            put=put,
+            reader=reader,
+            service=service,
+            course=course,
+            other=other,
+            sources=[{k: v for k, v in row.items() if k != "role"} for row in links],
+        )
+    checkpoint_and_close_sqlite_pool(tmp_path)
+
+
+def test_only_selected_sources_are_used_and_receipts_are_revalidated(study, monkeypatch):
+    s = study
+    called = []
+
+    async def local(prompt, **kwargs):
+        called.append(prompt)
+        return '{"explanation":"Compare the two definitions.","evidence":[2]}'
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", local)
+    body = {"request_id": "look", "question": "Aliasing", "sources": s.sources[:2], "explain": True}
+    url = s.url + "/consult"
+    result = s.client.post(url, json=body)
+    assert result.status_code == 200, result.text
+    assert "SECRET_UNSELECTED" not in result.text and "SECRET_UNSELECTED" not in called[0]
+    assert len(result.json()["matches"]) == 2
+    assert [c["locator"] for c in result.json()["matches"]] == [2, 1]
+    assert [c["title"] for c in result.json()["citations"]] == ["Textbook"]
+    assert not result.json()["metering_complete"]
+    assert s.client.post(url, json=body).json() == result.json()
+    assert len(called) == 1
+    assert s.client.post(url, json={**body, "question": "other"}).status_code == 409
+    note_body = {
+        "request_id": "n1",
+        "lookup_id": "look",
+        "text": "My example",
+        "include_explanation": True,
+    }
+    note = s.client.post(s.url + "/notes", json=note_body).json()
+    assert note["text"] == "My example" and note["explanation"] == "Compare the two definitions."
+    assert s.client.post(s.url + "/notes", json={**note_body, "request_id": "n2"}).json() == note
+    assert len(s.client.get(s.url).json()["notes"]) == 1
+    # Selecting a different set for a new query does not rewrite the snapshot.
+    response = s.client.post(
+        url, json={**body, "request_id": "second", "sources": s.sources[:1], "explain": False}
+    )
+    assert len(response.json()["matches"]) == 1 and not response.json()["citations"]
+    assert s.client.get(s.url).json()["notes"] == [note]
+    assert len(called) == 1
+
+    def deny(mid):
+        if mid == s.links[1]["material_id"]:
+            raise PermissionError
+
+    monkeypatch.setattr(access, "assert_learning_material", deny)
+    assert s.client.post(url, json=body).status_code == 403
+    assert "My example" not in s.client.post(s.url + "/notes", json=note_body).text
+    view = s.client.get(s.url)
+    assert all(value not in view.text for value in ("Textbook", "My example", "Compare the two"))
+    assert view.json()["notes"][0]["unavailable"]
+    assert view.json()["materials"][1]["status"] == "unavailable"
+
+
+def test_passage_scope_never_expands_to_neighbors_or_invalid_model_references(study, monkeypatch):
+    s = study
+    seen = []
+
+    async def local(prompt, **kwargs):
+        seen.append(prompt)
+        return '{"explanation":"Unsupported answer","evidence":[9]}'
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", local)
+    source = {**s.sources[0], "locator": 2, "quote": "Only selection."}
+    body = {"request_id": "selected", "sources": [source], "question": "Explain", "explain": True}
+    result = s.client.post(s.url + "/consult", json=body).json()
+    assert result["matches"][0]["quote"] == source["quote"]
+    assert (
+        result["status"] == "unverified" and not result["explanation"] and not result["citations"]
+    )
+    assert "frequency ambiguity" not in seen[0] and "Impulse" not in seen[0]
+    invalid = [
+        ({"locator": 0}, 422),
+        ({"locator": 100}, 422),
+        ({"revision": 99}, 409),
+        ({"quote": "Invented"}, 409),
+        ({"material_id": "abcdef99"}, 403),
+    ]
+    for change, status in invalid:
+        bad = s.client.post(s.url + "/consult", json={**body, "sources": [{**source, **change}]})
+        assert bad.status_code == status, bad.text
+    missing = s.client.post(
+        s.url + "/consult",
+        json={
+            **body,
+            "sources": [s.sources[0]],
+            "request_id": "missing",
+            "question": "ZebraUnseen",
+        },
+    )
+    assert missing.json()["status"] == "no_match"
+    assert len(seen) == 1
+
+
+def test_course_ownership_version_conflicts_and_strict_lock(study, monkeypatch):
+    s = study
+    assert s.client.put(s.url, json=s.put).json()["version"] == 1
+    assert s.client.put(s.url, json={**s.put, "request_id": "stale"}).status_code == 409
+    assert s.client.put(s.url, json={**s.put, "owner": "someone"}).status_code == 422
+    assert (
+        s.client.put(
+            s.url, json={**s.put, "request_id": "dup", "base_version": 1, "materials": s.links * 2}
+        ).status_code
+        == 422
+    )
+    assert (
+        s.client.put(
+            s.url, json={**s.put, "request_id": "path", "base_version": 1, "path_id": s.course.id}
+        ).status_code
+        == 403
+    )
+    assert s.client.get(s.url.replace(s.course.id, "not_a_course")).status_code == 404
+    assert not s.client.get(s.url.replace(s.course.id, s.other.id)).json()["materials"]
+    with monkeypatch.context() as scoped:
+        scoped.setattr(
+            "deeptutor.services.course_study.store.scope_keys", lambda *_: ("alice", "elsewhere")
+        )
+        assert not s.client.get(s.url).json()["materials"]
+    monkeypatch.setattr(
+        "deeptutor.services.course_study.store.get_guidance_policy",
+        lambda: {"strict_lock_enabled": True},
+    )
+    assert s.client.get(s.url).json()["strict"] is True
+    assert (
+        s.client.post(
+            s.url + "/consult",
+            json={
+                "question": "Aliasing",
+                "sources": s.sources,
+                "request_id": "locked",
+            },
+        ).status_code
+        == 403
+    )
+
+
+def test_outline_preview_cancel_confirm_and_legacy_edits(study):
+    s = study
+    url = s.url + "/outline"
+    goal = s.client.post(url + "/preview", json={"goal": "Judge sampling aliasing"}).json()
+    assert len(goal["lessons"]) == 3 and all(row["source"] is None for row in goal["lessons"])
+    assert not s.service.get(s.course.id).syllabus
+    draft = s.client.post(
+        url + "/preview", json={"sources": [{**s.sources[0], "locator": 2}]}
+    ).json()
+    assert not s.client.get(s.url).json()["outline"]["lessons"]
+    lesson = {**draft["lessons"][0], "title": "Edited title", "covered": True}
+    request = {
+        "request_id": "approve",
+        "base_version": 0,
+        "syllabus_version": draft["syllabus_version"],
+        "lessons": [lesson],
+    }
+    saved = s.client.post(url + "/confirm", json=request)
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["lessons"][0]["source"]["locator"] == 2
+    assert saved.json()["lessons"][0]["covered"] is False
+    assert s.client.post(url + "/confirm", json=request).json() == saved.json()
+    assert s.service.get(s.course.id).syllabus[0].title == "Edited title"
+    s.service.set_syllabus(s.course.id, [{"title": "Another edit"}])
+    response = s.client.post(
+        url + "/confirm",
+        json={
+            **request,
+            "base_version": 1,
+            "request_id": "outdated",
+            "syllabus_version": saved.json()["syllabus_version"],
+        },
+    )
+    assert response.status_code == 409
+    assert s.service.get(s.course.id).syllabus[0].title == "Another edit"
+
+
+def test_concurrent_duplicate_writes_do_not_increment_versions(study):
+    s = study
+    patch = {**s.put, "base_version": 1, "request_id": "save-twice", "materials": s.links[:2]}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: s.client.put(s.url, json=patch), range(2)))
+    assert [r.json()["version"] for r in results] == [2, 2]
+    assert len(s.client.get(s.url).json()["materials"]) == 2
+    assert s.reader.manifest(s.links[-1]["material_id"]).title == "Not chosen"
+
+
+def test_usage_survives_late_revocation_without_disclosing_evidence(study, monkeypatch):
+    s = study
+    called = []
+
+    def deny(_):
+        raise PermissionError
+
+    async def revoke(prompt, **kwargs):
+        called.append(prompt)
+        monkeypatch.setattr(access, "assert_learning_material", deny)
+        return '{"explanation":"Hidden result","evidence":[1]}'
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", revoke)
+    body = {"request_id": "late", "question": "Aliasing", "sources": s.sources[:1], "explain": True}
+    with monkeypatch.context() as scoped:
+        scoped.setattr("deeptutor.services.course_study.lookup.apply_learning_policy", deny)
+        assert s.client.post(s.url + "/consult", json=body).status_code == 403
+        assert not called
+    assert s.client.post(s.url + "/consult", json=body).status_code == 403
+    response = s.client.get(s.url)
+    assert "Hidden result" not in response.text and "Aliasing" not in response.text
+    assert len(response.json()["receipts"]) == 1
+    assert not response.json()["receipts"][0]["metering_complete"]
+    assert s.client.post(s.url + "/consult", json=body).status_code == 403
+    assert len(called) == 1
+
+
+def test_interrupted_call_does_not_retry_or_report_a_charge_as_zero(study, monkeypatch):
+    s = study
+    calls = []
+
+    async def offline(prompt, **kwargs):
+        calls.append(prompt)
+        raise TimeoutError
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", offline)
+    body = {
+        "request_id": "pending",
+        "question": "Aliasing",
+        "sources": s.sources[:1],
+        "explain": True,
+    }
+    for _ in range(2):
+        response = s.client.post(s.url + "/consult", json=body)
+        assert response.json()["status"] == "unavailable"
+        assert response.json()["matches"] and not response.json()["citations"]
+    receipts = s.client.get(s.url).json()["receipts"]
+    assert len(calls) == len(receipts) == 1
+    assert not receipts[0]["metering_complete"] and not receipts[0]["usage"]
+    monkeypatch.setattr(
+        "deeptutor.services.course_study.store.get_guidance_policy",
+        lambda: {"strict_lock_enabled": True},
+    )
+    result = s.client.get(s.url).json()
+    assert not result["receipts"] and not result["materials"]
+
+
+def test_legacy_course_lessons_round_trip_localized_keys_and_all_topics(study):
+    s = study
+    units = [
+        {"id": f"讲义 第 {i} 页", "title": str(i), "topics": [str(t) for t in range(20)]}
+        for i in range(101)
+    ]
+    s.service.set_syllabus(s.course.id, units)
+    result = s.client.get(s.url)
+    assert result.status_code == 200, result.text
+    lessons = result.json()["outline"]["lessons"]
+    assert len(lessons) == 101 and len(lessons[0]["topics"]) == 20
+    assert lessons[0]["id"] == "讲义 第 0 页"

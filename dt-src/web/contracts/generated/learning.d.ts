@@ -188,6 +188,246 @@ export interface Paths {
       };
     };
   };
+  readonly "/api/courses/{course_id}/study": {
+    readonly get: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly course_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody?: never;
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["CourseStudyView"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+    readonly put: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly course_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["PutStudySettings"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["CourseStudyView"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/courses/{course_id}/study/consult": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly course_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["StudyConsultation"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["StudyLookup"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/courses/{course_id}/study/notes": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly course_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["SaveStudyNote"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["StudyNote"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/courses/{course_id}/study/outline/confirm": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly course_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["ConfirmStudyOutline"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["StudyOutline"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/courses/{course_id}/study/outline/preview": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly course_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["ProposeStudyOutline"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["StudyOutline"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
   readonly "/api/courses/{course_id}/syllabus": {
     readonly put: {
       readonly parameters: {

@@ -10470,6 +10470,46 @@
         "title": "ConfirmSplitRequest",
         "type": "object"
       },
+      "ConfirmStudyOutline": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "minimum": 0.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/StudyLesson"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Lessons",
+            "type": "array"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "syllabus_version": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Syllabus Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "base_version",
+          "syllabus_version",
+          "lessons"
+        ],
+        "title": "ConfirmStudyOutline",
+        "type": "object"
+      },
       "ConfirmTopicRequest": {
         "properties": {
           "description": {
@@ -10979,6 +11019,83 @@
           "available"
         ],
         "title": "CourseEpisode",
+        "type": "object"
+      },
+      "CourseStudyView": {
+        "additionalProperties": false,
+        "properties": {
+          "active_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Attempt Id"
+          },
+          "course_id": {
+            "title": "Course Id",
+            "type": "string"
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/StudyMaterial"
+            },
+            "title": "Materials",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/StudyNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "outline": {
+            "$ref": "#/components/schemas/StudyOutline"
+          },
+          "path_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Id"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/StudyReceipt"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "strict": {
+            "title": "Strict",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "course_id",
+          "name",
+          "version",
+          "materials",
+          "outline",
+          "strict"
+        ],
+        "title": "CourseStudyView",
         "type": "object"
       },
       "CreateClipperTokenResponse": {
@@ -60700,6 +60817,36 @@
         "title": "ProgressRequest",
         "type": "object"
       },
+      "ProposeStudyOutline": {
+        "additionalProperties": false,
+        "properties": {
+          "goal": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Goal",
+            "type": "string"
+          },
+          "language": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/StudySelection"
+            },
+            "maxItems": 8,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "title": "ProposeStudyOutline",
+        "type": "object"
+      },
       "ProviderEditPayload": {
         "properties": {
           "activate": {
@@ -61361,6 +61508,51 @@
           "updated_at"
         ],
         "title": "PutMemoryRecordingResponse",
+        "type": "object"
+      },
+      "PutStudySettings": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "minimum": 0.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/StudyLink"
+            },
+            "maxItems": 96,
+            "title": "Materials",
+            "type": "array"
+          },
+          "path_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_.-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Id"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "base_version"
+        ],
+        "title": "PutStudySettings",
         "type": "object"
       },
       "QuadrantSummary": {
@@ -67848,6 +68040,42 @@
         "title": "SaveRequest",
         "type": "object"
       },
+      "SaveStudyNote": {
+        "additionalProperties": false,
+        "properties": {
+          "include_explanation": {
+            "default": false,
+            "title": "Include Explanation",
+            "type": "boolean"
+          },
+          "lookup_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Lookup Id",
+            "type": "string"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "lookup_id"
+        ],
+        "title": "SaveStudyNote",
+        "type": "object"
+      },
       "SavedPage": {
         "properties": {
           "kind": {
@@ -73549,6 +73777,473 @@
         "title": "StructureQuestionResponse",
         "type": "object"
       },
+      "StudyCitation": {
+        "additionalProperties": false,
+        "properties": {
+          "locator": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Locator",
+            "type": "integer"
+          },
+          "material_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Material Id",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "quote": {
+            "maxLength": 2400,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "lecture",
+              "textbook",
+              "paper",
+              "assignment",
+              "solution",
+              "rubric"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "material_id",
+          "revision",
+          "locator",
+          "quote",
+          "role",
+          "title",
+          "offset"
+        ],
+        "title": "StudyCitation",
+        "type": "object"
+      },
+      "StudyConsultation": {
+        "additionalProperties": false,
+        "properties": {
+          "explain": {
+            "default": false,
+            "title": "Explain",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_.-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/StudySelection"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "step": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "question",
+          "sources"
+        ],
+        "title": "StudyConsultation",
+        "type": "object"
+      },
+      "StudyLesson": {
+        "additionalProperties": false,
+        "properties": {
+          "covered": {
+            "default": false,
+            "title": "Covered",
+            "type": "boolean"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudySelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "StudyLesson",
+        "type": "object"
+      },
+      "StudyLink": {
+        "additionalProperties": false,
+        "properties": {
+          "material_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Material Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "lecture",
+              "textbook",
+              "paper",
+              "assignment",
+              "solution",
+              "rubric"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "maximum": 2200.0,
+                "minimum": 1800.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "material_id",
+          "revision",
+          "role"
+        ],
+        "title": "StudyLink",
+        "type": "object"
+      },
+      "StudyLookup": {
+        "additionalProperties": false,
+        "properties": {
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/StudyCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "explanation": {
+            "default": "",
+            "title": "Explanation",
+            "type": "string"
+          },
+          "lookup_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Lookup Id",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/StudyCitation"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "metering_complete": {
+            "default": true,
+            "title": "Metering Complete",
+            "type": "boolean"
+          },
+          "searched": {
+            "items": {
+              "$ref": "#/components/schemas/StudySelection"
+            },
+            "title": "Searched",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "no_match",
+              "excerpt",
+              "explained",
+              "unverified",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "usage": {
+            "items": {
+              "$ref": "#/components/schemas/StudyUsage"
+            },
+            "title": "Usage",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lookup_id",
+          "searched",
+          "matches",
+          "citations",
+          "status"
+        ],
+        "title": "StudyLookup",
+        "type": "object"
+      },
+      "StudyMaterial": {
+        "additionalProperties": false,
+        "properties": {
+          "current_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Revision"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "material_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Material Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "lecture",
+              "textbook",
+              "paper",
+              "assignment",
+              "solution",
+              "rubric"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "changed",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "unit_count": {
+            "title": "Unit Count",
+            "type": "integer"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "maximum": 2200.0,
+                "minimum": 1800.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "material_id",
+          "revision",
+          "role",
+          "title",
+          "unit",
+          "unit_count",
+          "format",
+          "status"
+        ],
+        "title": "StudyMaterial",
+        "type": "object"
+      },
+      "StudyNote": {
+        "additionalProperties": false,
+        "properties": {
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/StudyCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "note_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Note Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "saved_at": {
+            "title": "Saved At",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "unavailable": {
+            "default": false,
+            "title": "Unavailable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "note_id",
+          "text",
+          "question",
+          "explanation",
+          "citations",
+          "saved_at"
+        ],
+        "title": "StudyNote",
+        "type": "object"
+      },
+      "StudyOutline": {
+        "additionalProperties": false,
+        "properties": {
+          "held": {
+            "default": 0,
+            "title": "Held",
+            "type": "integer"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/StudyLesson"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "syllabus_version": {
+            "default": "",
+            "title": "Syllabus Version",
+            "type": "string"
+          },
+          "version": {
+            "default": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "title": "StudyOutline",
+        "type": "object"
+      },
       "StudyPackExportRequest": {
         "properties": {
           "description": {
@@ -73626,6 +74321,94 @@
         "title": "StudyPackImportRequest",
         "type": "object"
       },
+      "StudyReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "lookup_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Lookup Id",
+            "type": "string"
+          },
+          "metering_complete": {
+            "default": false,
+            "title": "Metering Complete",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "explained",
+              "unverified",
+              "unavailable",
+              "interrupted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "usage": {
+            "items": {
+              "$ref": "#/components/schemas/StudyUsage"
+            },
+            "title": "Usage",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lookup_id",
+          "created_at",
+          "status"
+        ],
+        "title": "StudyReceipt",
+        "type": "object"
+      },
+      "StudySelection": {
+        "additionalProperties": false,
+        "properties": {
+          "locator": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locator"
+          },
+          "material_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Material Id",
+            "type": "string"
+          },
+          "quote": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Quote",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "material_id",
+          "revision"
+        ],
+        "title": "StudySelection",
+        "type": "object"
+      },
       "StudyTargetPayload": {
         "properties": {
           "add_extra_new_today": {
@@ -73700,6 +74483,69 @@
           }
         },
         "title": "StudyTargetPayload",
+        "type": "object"
+      },
+      "StudyUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost High"
+          },
+          "cost_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Low"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "estimated": {
+            "default": false,
+            "title": "Estimated",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StudyUsage",
         "type": "object"
       },
       "SubjectDiagnosisResponse": {
@@ -92651,6 +93497,504 @@
           }
         },
         "summary": "Get Course State",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study": {
+      "get": {
+        "operationId": "get_course_study_api_courses__course_id__study_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseStudyView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Course Study",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      },
+      "put": {
+        "operationId": "put_course_study_api_courses__course_id__study_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutStudySettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseStudyView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Course Study",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/consult": {
+      "post": {
+        "operationId": "consult_course_materials_api_courses__course_id__study_consult_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyConsultation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyLookup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Consult Course Materials",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/notes": {
+      "post": {
+        "operationId": "save_course_study_note_api_courses__course_id__study_notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveStudyNote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyNote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Course Study Note",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/outline/confirm": {
+      "post": {
+        "operationId": "confirm_course_study_outline_api_courses__course_id__study_outline_confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmStudyOutline"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyOutline"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Course Study Outline",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/outline/preview": {
+      "post": {
+        "operationId": "preview_course_study_outline_api_courses__course_id__study_outline_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeStudyOutline"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyOutline"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Course Study Outline",
         "tags": [
           "courses"
         ],

@@ -4887,6 +4887,17 @@ export interface components {
        */
       readonly suspend_original?: boolean;
     };
+    /** ConfirmStudyOutline */
+    readonly ConfirmStudyOutline: {
+      /** Base Version */
+      readonly base_version: number;
+      /** Lessons */
+      readonly lessons: readonly components["schemas"]["StudyLesson"][];
+      /** Request Id */
+      readonly request_id: string;
+      /** Syllabus Version */
+      readonly syllabus_version: string;
+    };
     /** ConfirmTopicRequest */
     readonly ConfirmTopicRequest: {
       /**
@@ -5136,6 +5147,28 @@ export interface components {
       /** Unavailable Reason */
       readonly unavailable_reason?:
         ("private" | "deleted" | "restricted" | "unavailable") | null;
+    };
+    /** CourseStudyView */
+    readonly CourseStudyView: {
+      /** Active Attempt Id */
+      readonly active_attempt_id?: string | null;
+      /** Course Id */
+      readonly course_id: string;
+      /** Materials */
+      readonly materials: readonly components["schemas"]["StudyMaterial"][];
+      /** Name */
+      readonly name: string;
+      /** Notes */
+      readonly notes?: readonly components["schemas"]["StudyNote"][];
+      readonly outline: components["schemas"]["StudyOutline"];
+      /** Path Id */
+      readonly path_id?: string | null;
+      /** Receipts */
+      readonly receipts?: readonly components["schemas"]["StudyReceipt"][];
+      /** Strict */
+      readonly strict: boolean;
+      /** Version */
+      readonly version: number;
     };
     /** CreateClipperTokenResponse */
     readonly CreateClipperTokenResponse: {
@@ -26240,6 +26273,22 @@ export interface components {
       /** Time Seconds */
       readonly time_seconds: number;
     };
+    /** ProposeStudyOutline */
+    readonly ProposeStudyOutline: {
+      /**
+       * Goal
+       * @default
+       */
+      readonly goal?: string;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /** Sources */
+      readonly sources?: readonly components["schemas"]["StudySelection"][];
+    };
     /** ProviderEditPayload */
     readonly ProviderEditPayload: {
       /**
@@ -26516,6 +26565,17 @@ export interface components {
       readonly updated_at: string;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** PutStudySettings */
+    readonly PutStudySettings: {
+      /** Base Version */
+      readonly base_version: number;
+      /** Materials */
+      readonly materials?: readonly components["schemas"]["StudyLink"][];
+      /** Path Id */
+      readonly path_id?: string | null;
+      /** Request Id */
+      readonly request_id: string;
     };
     /** QuadrantSummary */
     readonly QuadrantSummary: {
@@ -29285,6 +29345,23 @@ export interface components {
       /** Title */
       readonly title: string;
     };
+    /** SaveStudyNote */
+    readonly SaveStudyNote: {
+      /**
+       * Include Explanation
+       * @default false
+       */
+      readonly include_explanation?: boolean;
+      /** Lookup Id */
+      readonly lookup_id: string;
+      /** Request Id */
+      readonly request_id: string;
+      /**
+       * Text
+       * @default
+       */
+      readonly text?: string;
+    };
     /** SchedulerCalibrationBin */
     readonly SchedulerCalibrationBin: {
       /** Actual Avg Pct */
@@ -31709,6 +31786,183 @@ export interface components {
        */
       readonly used_llm?: boolean;
     };
+    /** StudyCitation */
+    readonly StudyCitation: {
+      /** Locator */
+      readonly locator: number;
+      /** Material Id */
+      readonly material_id: string;
+      /** Offset */
+      readonly offset: number;
+      /** Quote */
+      readonly quote: string;
+      /** Revision */
+      readonly revision: number;
+      /**
+       * Role
+       * @enum {string}
+       */
+      readonly role:
+        "lecture" | "textbook" | "paper" | "assignment" | "solution" | "rubric";
+      /** Title */
+      readonly title: string;
+    };
+    /** StudyConsultation */
+    readonly StudyConsultation: {
+      /**
+       * Explain
+       * @default false
+       */
+      readonly explain?: boolean;
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /** Question */
+      readonly question: string;
+      /** Question Id */
+      readonly question_id?: string | null;
+      /** Request Id */
+      readonly request_id: string;
+      /** Sources */
+      readonly sources: readonly components["schemas"]["StudySelection"][];
+      /**
+       * Step
+       * @default
+       */
+      readonly step?: string;
+    };
+    /** StudyLesson */
+    readonly StudyLesson: {
+      /**
+       * Covered
+       * @default false
+       */
+      readonly covered?: boolean;
+      /** Id */
+      readonly id: string;
+      readonly source?: components["schemas"]["StudySelection"] | null;
+      /** Title */
+      readonly title: string;
+      /** Topics */
+      readonly topics?: readonly string[];
+    };
+    /** StudyLink */
+    readonly StudyLink: {
+      /** Material Id */
+      readonly material_id: string;
+      /** Revision */
+      readonly revision: number;
+      /**
+       * Role
+       * @enum {string}
+       */
+      readonly role:
+        "lecture" | "textbook" | "paper" | "assignment" | "solution" | "rubric";
+      /** Year */
+      readonly year?: number | null;
+    };
+    /** StudyLookup */
+    readonly StudyLookup: {
+      /** Citations */
+      readonly citations: readonly components["schemas"]["StudyCitation"][];
+      /**
+       * Explanation
+       * @default
+       */
+      readonly explanation?: string;
+      /** Lookup Id */
+      readonly lookup_id: string;
+      /** Matches */
+      readonly matches: readonly components["schemas"]["StudyCitation"][];
+      /**
+       * Metering Complete
+       * @default true
+       */
+      readonly metering_complete?: boolean;
+      /** Searched */
+      readonly searched: readonly components["schemas"]["StudySelection"][];
+      /**
+       * Status
+       * @enum {string}
+       */
+      readonly status:
+        "no_match" | "excerpt" | "explained" | "unverified" | "unavailable";
+      /** Usage */
+      readonly usage?: readonly components["schemas"]["StudyUsage"][];
+    };
+    /** StudyMaterial */
+    readonly StudyMaterial: {
+      /** Current Revision */
+      readonly current_revision?: number | null;
+      /** Format */
+      readonly format: string;
+      /** Material Id */
+      readonly material_id: string;
+      /** Revision */
+      readonly revision: number;
+      /**
+       * Role
+       * @enum {string}
+       */
+      readonly role:
+        "lecture" | "textbook" | "paper" | "assignment" | "solution" | "rubric";
+      /**
+       * Status
+       * @enum {string}
+       */
+      readonly status: "ready" | "changed" | "unavailable";
+      /** Title */
+      readonly title: string;
+      /** Unit */
+      readonly unit: string;
+      /** Unit Count */
+      readonly unit_count: number;
+      /** Year */
+      readonly year?: number | null;
+    };
+    /** StudyNote */
+    readonly StudyNote: {
+      /** Citations */
+      readonly citations: readonly components["schemas"]["StudyCitation"][];
+      /** Explanation */
+      readonly explanation: string;
+      /** Note Id */
+      readonly note_id: string;
+      /** Question */
+      readonly question: string;
+      /** Saved At */
+      readonly saved_at: number;
+      /** Text */
+      readonly text: string;
+      /**
+       * Unavailable
+       * @default false
+       */
+      readonly unavailable?: boolean;
+    };
+    /** StudyOutline */
+    readonly StudyOutline: {
+      /**
+       * Held
+       * @default 0
+       */
+      readonly held?: number;
+      /** Lessons */
+      readonly lessons?: readonly components["schemas"]["StudyLesson"][];
+      /**
+       * Syllabus Version
+       * @default
+       */
+      readonly syllabus_version?: string;
+      /**
+       * Version
+       * @default 0
+       */
+      readonly version?: number;
+    };
     /** StudyPackExportRequest */
     readonly StudyPackExportRequest: {
       /**
@@ -31756,6 +32010,40 @@ export interface components {
       /** Pack Id */
       readonly pack_id?: string | null;
     };
+    /** StudyReceipt */
+    readonly StudyReceipt: {
+      /** Created At */
+      readonly created_at: number;
+      /** Lookup Id */
+      readonly lookup_id: string;
+      /**
+       * Metering Complete
+       * @default false
+       */
+      readonly metering_complete?: boolean;
+      /**
+       * Status
+       * @enum {string}
+       */
+      readonly status:
+        "explained" | "unverified" | "unavailable" | "interrupted";
+      /** Usage */
+      readonly usage?: readonly components["schemas"]["StudyUsage"][];
+    };
+    /** StudySelection */
+    readonly StudySelection: {
+      /** Locator */
+      readonly locator?: number | null;
+      /** Material Id */
+      readonly material_id: string;
+      /**
+       * Quote
+       * @default
+       */
+      readonly quote?: string;
+      /** Revision */
+      readonly revision: number;
+    };
     /** StudyTargetPayload */
     readonly StudyTargetPayload: {
       /** Add Extra New Today */
@@ -31773,6 +32061,24 @@ export interface components {
        * @default UTC
        */
       readonly timezone?: string;
+    };
+    /** StudyUsage */
+    readonly StudyUsage: {
+      /** Cost High */
+      readonly cost_high?: number | null;
+      /** Cost Low */
+      readonly cost_low?: number | null;
+      /** Currency */
+      readonly currency?: string | null;
+      /**
+       * Estimated
+       * @default false
+       */
+      readonly estimated?: boolean;
+      /** Status */
+      readonly status: string;
+      /** Tokens */
+      readonly tokens?: number | null;
     };
     /** SubjectDiagnosisResponse */
     readonly SubjectDiagnosisResponse: {
@@ -38945,6 +39251,9 @@ export type SchemaConfidenceBreakdown =
 export type SchemaConfirmSplitRequest =
   components["schemas"]["ConfirmSplitRequest"];
 
+export type SchemaConfirmStudyOutline =
+  components["schemas"]["ConfirmStudyOutline"];
+
 export type SchemaConfirmTopicRequest =
   components["schemas"]["ConfirmTopicRequest"];
 
@@ -38979,6 +39288,8 @@ export type SchemaCourseBootstrapPayload =
 export type SchemaCourseChoice = components["schemas"]["CourseChoice"];
 
 export type SchemaCourseEpisode = components["schemas"]["CourseEpisode"];
+
+export type SchemaCourseStudyView = components["schemas"]["CourseStudyView"];
 
 export type SchemaCreateClipperTokenResponse =
   components["schemas"]["CreateClipperTokenResponse"];
@@ -42045,6 +42356,9 @@ export type SchemaProbeLocalModelRuntimesResponseStepsItem =
 
 export type SchemaProgressRequest = components["schemas"]["ProgressRequest"];
 
+export type SchemaProposeStudyOutline =
+  components["schemas"]["ProposeStudyOutline"];
+
 export type SchemaProviderEditPayload =
   components["schemas"]["ProviderEditPayload"];
 
@@ -42095,6 +42409,8 @@ export type SchemaPutLectureCheckpointResponse =
 
 export type SchemaPutMemoryRecordingResponse =
   components["schemas"]["PutMemoryRecordingResponse"];
+
+export type SchemaPutStudySettings = components["schemas"]["PutStudySettings"];
 
 export type SchemaQuadrantSummary = components["schemas"]["QuadrantSummary"];
 
@@ -42496,6 +42812,8 @@ export type SchemaSavePlan = components["schemas"]["SavePlan"];
 
 export type SchemaSaveRequest = components["schemas"]["SaveRequest"];
 
+export type SchemaSaveStudyNote = components["schemas"]["SaveStudyNote"];
+
 export type SchemaSchedulerCalibrationBin =
   components["schemas"]["SchedulerCalibrationBin"];
 
@@ -42815,14 +43133,37 @@ export type SchemaStructureQuestionRequest =
 export type SchemaStructureQuestionResponse =
   components["schemas"]["StructureQuestionResponse"];
 
+export type SchemaStudyCitation = components["schemas"]["StudyCitation"];
+
+export type SchemaStudyConsultation =
+  components["schemas"]["StudyConsultation"];
+
+export type SchemaStudyLesson = components["schemas"]["StudyLesson"];
+
+export type SchemaStudyLink = components["schemas"]["StudyLink"];
+
+export type SchemaStudyLookup = components["schemas"]["StudyLookup"];
+
+export type SchemaStudyMaterial = components["schemas"]["StudyMaterial"];
+
+export type SchemaStudyNote = components["schemas"]["StudyNote"];
+
+export type SchemaStudyOutline = components["schemas"]["StudyOutline"];
+
 export type SchemaStudyPackExportRequest =
   components["schemas"]["StudyPackExportRequest"];
 
 export type SchemaStudyPackImportRequest =
   components["schemas"]["StudyPackImportRequest"];
 
+export type SchemaStudyReceipt = components["schemas"]["StudyReceipt"];
+
+export type SchemaStudySelection = components["schemas"]["StudySelection"];
+
 export type SchemaStudyTargetPayload =
   components["schemas"]["StudyTargetPayload"];
+
+export type SchemaStudyUsage = components["schemas"]["StudyUsage"];
 
 export type SchemaSubjectDiagnosisResponse =
   components["schemas"]["SubjectDiagnosisResponse"];

@@ -1,0 +1,173 @@
+"""Public types for course-scoped reading. The browser never supplies an owner."""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+StudyRole = Literal["lecture", "textbook", "paper", "assignment", "solution", "rubric"]
+StudyMode = Literal["reading", "exam"]
+StudyLanguage = Literal["zh", "en"]
+StudyKey = Annotated[str, Field(min_length=1, max_length=120, pattern=r"^[a-zA-Z0-9_.-]+$")]
+StudyTitle = Annotated[str, Field(min_length=1, max_length=160)]
+StudyIndex = Annotated[int, Field(ge=1, le=1_000_000)]
+
+
+class StudyModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
+
+
+class StudyMutation(StudyModel):
+    request_id: StudyKey
+    base_version: int = Field(ge=0)
+
+
+class StudySource(StudyModel):
+    material_id: StudyKey
+    revision: StudyIndex
+
+
+class StudyLink(StudySource):
+    role: StudyRole
+    year: int | None = Field(default=None, ge=1800, le=2200)
+
+    @model_validator(mode="after")
+    def year_is_for_papers(self):
+        if self.role != "paper" and self.year is not None:
+            raise ValueError("Only papers have an exam year.")
+        return self
+
+
+class StudyMaterial(StudyLink):
+    title: str
+    unit: str
+    unit_count: int
+    format: str
+    status: Literal["ready", "changed", "unavailable"]
+    current_revision: int | None = None
+
+
+class StudySettings(StudyModel):
+    materials: list[StudyLink] = Field(default_factory=list, max_length=96)
+    path_id: StudyKey | None = None
+
+
+class PutStudySettings(StudyMutation, StudySettings):
+    pass
+
+
+class StudySelection(StudySource):
+    locator: StudyIndex | None = None
+    quote: str = Field(default="", max_length=2000)
+
+    @model_validator(mode="after")
+    def quote_has_locator(self):
+        if self.quote and self.locator is None:
+            raise ValueError("A selected passage needs a locator.")
+        return self
+
+
+class StudyCitation(StudySource):
+    locator: StudyIndex
+    quote: str = Field(min_length=1, max_length=2400)
+    role: StudyRole
+    title: str
+    offset: int = Field(ge=0)
+
+
+class StudyConsultation(StudyModel):
+    request_id: StudyKey
+    question: str = Field(min_length=1, max_length=1000)
+    sources: list[StudySelection] = Field(min_length=1, max_length=8)
+    explain: bool = False
+    language: StudyLanguage = "zh"
+    question_id: StudyKey | None = None
+    step: str = Field(default="", max_length=400)
+
+
+class StudyUsage(StudyModel):
+    status: str
+    tokens: int | None = None
+    estimated: bool = False
+    currency: str | None = None
+    cost_low: float | None = None
+    cost_high: float | None = None
+
+
+class StudyLookup(StudyModel):
+    lookup_id: StudyKey
+    searched: list[StudySelection]
+    matches: list[StudyCitation]
+    citations: list[StudyCitation]
+    status: Literal["no_match", "excerpt", "explained", "unverified", "unavailable"]
+    explanation: str = ""
+    usage: list[StudyUsage] = Field(default_factory=list)
+    metering_complete: bool = True
+
+
+class SaveStudyNote(StudyModel):
+    request_id: StudyKey
+    lookup_id: StudyKey
+    text: str = Field(default="", max_length=4000)
+    include_explanation: bool = False
+
+
+class StudyNote(StudyModel):
+    note_id: StudyKey
+    text: str
+    question: str
+    explanation: str
+    citations: list[StudyCitation]
+    saved_at: float
+    unavailable: bool = False
+
+
+class StudyLesson(StudyModel):
+    # Existing courses can use localized lesson IDs. These are never used as paths.
+    id: str = Field(min_length=1)
+    title: StudyTitle
+    source: StudySelection | None = None
+    topics: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(
+        default_factory=list, max_length=20
+    )
+    covered: bool = False
+
+
+class StudyOutline(StudyModel):
+    version: int = 0
+    lessons: list[StudyLesson] = Field(default_factory=list)
+    held: int = 0
+    syllabus_version: str = ""
+
+
+class ProposeStudyOutline(StudyModel):
+    goal: str = Field(default="", max_length=400)
+    sources: list[StudySelection] = Field(default_factory=list, max_length=8)
+    language: StudyLanguage = "zh"
+
+
+class ConfirmStudyOutline(StudyMutation):
+    syllabus_version: str = Field(min_length=1, max_length=80)
+    lessons: list[StudyLesson] = Field(min_length=1, max_length=100)
+
+
+class StudyReceipt(StudyModel):
+    lookup_id: StudyKey
+    created_at: float
+    status: Literal["explained", "unverified", "unavailable", "interrupted"]
+    usage: list[StudyUsage] = Field(default_factory=list)
+    metering_complete: bool = False
+
+
+class CourseStudyView(StudyModel):
+    course_id: str
+    name: str
+    version: int
+    materials: list[StudyMaterial]
+    path_id: str | None = None
+    outline: StudyOutline
+    strict: bool
+    active_attempt_id: str | None = None
+    receipts: list[StudyReceipt] = Field(default_factory=list)
+    notes: list[StudyNote] = Field(default_factory=list)
