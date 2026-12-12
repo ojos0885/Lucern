@@ -304,52 +304,55 @@ def _count(edition: PaperEdition, row: PaperCount, pages: int) -> None:
 def paper_index(store: StudyStore) -> PaperIndex:
     with store.transaction() as records:
         require_study_aids(records)
-        _, settings = records.settings()
-        rows = []
-        groups = defaultdict(list)
-        for link in settings.materials:
-            if link.role not in {"paper", "assignment"}:
-                continue
-            row = PaperCount(**link.model_dump(), title="")
-            rows.append(row)
-            try:
-                _, manifest = _inspect(store, settings, link)
-            except StudyError:
-                row.available = False
-                continue
-            row.title = manifest.title or manifest.filename
-            edition = records.get("paper", PaperEdition, link.material_id)
-            if not edition or edition.revision != link.revision:
-                continue
-            row.version = edition.version
-            _count(edition, row, manifest.unit_count)
-            groups[edition.fingerprint].append(row)
-        for matches in groups.values():
-            # A dated, reviewed exam takes precedence over an undated
-            # duplicate. Assignment links never inflate exam coverage.
-            ordered = sorted(
-                matches,
-                key=lambda entry: (
-                    entry.role != "paper",
-                    not any(o.ready for o in entry.origins),
-                    entry.year is None,
-                ),
-            )
-            for duplicate in ordered[1:]:
-                duplicate.duplicate_of = ordered[0].material_id
-        papers = [
-            row for row in rows if row.role == "paper" and row.version and not row.duplicate_of
-        ]
-        reviewed = [row for row in papers if any(o.ready for o in row.origins)]
-        dated = [row for row in reviewed if row.year is not None]
-        origins = [o for row in papers for o in row.origins]
-        ready = [o for o in origins if o.ready]
-        return PaperIndex(
-            papers=rows,
-            paper_count=len(reviewed),
-            dated_count=len(dated),
-            years=sorted({row.year for row in dated if row.year is not None}),
-            ready_count=len(ready),
-            unique_count=len({o.identity for o in ready}),
-            held_count=len(origins) - len(ready),
+        return study_papers(store, records)
+
+
+def study_papers(store: StudyStore, records: StudyRecords) -> PaperIndex:
+    """Reuse the exact paper and edition checks inside a progress transaction."""
+    _, settings = records.settings()
+    rows = []
+    groups = defaultdict(list)
+    for link in settings.materials:
+        if link.role not in {"paper", "assignment"}:
+            continue
+        row = PaperCount(**link.model_dump(), title="")
+        rows.append(row)
+        try:
+            _, manifest = _inspect(store, settings, link)
+        except StudyError:
+            row.available = False
+            continue
+        row.title = manifest.title or manifest.filename
+        edition = records.get("paper", PaperEdition, link.material_id)
+        if not edition or edition.revision != link.revision:
+            continue
+        row.version = edition.version
+        _count(edition, row, manifest.unit_count)
+        groups[edition.fingerprint].append(row)
+    for matches in groups.values():
+        # A dated, reviewed exam takes precedence over an undated
+        # duplicate. Assignment links never inflate exam coverage.
+        ordered = sorted(
+            matches,
+            key=lambda entry: (
+                entry.role != "paper",
+                not any(o.ready for o in entry.origins),
+                entry.year is None,
+            ),
         )
+        for duplicate in ordered[1:]:
+            duplicate.duplicate_of = ordered[0].material_id
+    papers = [row for row in rows if row.role == "paper" and row.version and not row.duplicate_of]
+    reviewed = [row for row in papers if any(o.ready for o in row.origins)]
+    dated = [row for row in reviewed if row.year is not None]
+    origins = [o for row in papers for o in row.origins]
+    ready = [o for o in origins if o.ready]
+    return PaperIndex(
+        papers=rows,
+        paper_count=len(reviewed),
+        dated_count=len(dated),
+        years=sorted({row.year for row in dated if row.year is not None}),
+        ready_count=len(ready),
+        unique_count=len({o.identity for o in ready}),
+        held_count=len(origins) - len(ready),
+    )

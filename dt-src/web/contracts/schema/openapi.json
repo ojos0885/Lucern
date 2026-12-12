@@ -10629,6 +10629,47 @@
         "title": "ConfidenceBreakdown",
         "type": "object"
       },
+      "ConfirmCourseReviewPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "minimum": 0.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "catalog_key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Catalog Key",
+            "type": "string"
+          },
+          "order": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptSource"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Order",
+            "type": "array"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "base_version",
+          "catalog_key",
+          "order"
+        ],
+        "title": "ConfirmCourseReviewPlan",
+        "type": "object"
+      },
       "ConfirmPaper": {
         "additionalProperties": false,
         "properties": {
@@ -11257,6 +11298,585 @@
           "available"
         ],
         "title": "CourseEpisode",
+        "type": "object"
+      },
+      "CoursePracticeVisit": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "can_carry": {
+            "default": false,
+            "title": "Can Carry",
+            "type": "boolean"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "enum": [
+                  "understood",
+                  "revisit",
+                  "dispute"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "delayed": {
+            "default": false,
+            "title": "Delayed",
+            "type": "boolean"
+          },
+          "first_difference": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Difference"
+          },
+          "first_exposure": {
+            "title": "First Exposure",
+            "type": "boolean"
+          },
+          "focus": {
+            "title": "Focus",
+            "type": "integer"
+          },
+          "help_count": {
+            "title": "Help Count",
+            "type": "integer"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "example",
+              "guided",
+              "independent"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "verified",
+                  "result_only",
+                  "revise",
+                  "review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AttemptSource"
+          },
+          "status": {
+            "enum": [
+              "working",
+              "submitted",
+              "left"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "integer"
+          },
+          "superseded": {
+            "default": false,
+            "title": "Superseded",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "variant": {
+            "enum": [
+              "original",
+              "sibling",
+              "reverse",
+              "delayed"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "source",
+          "number",
+          "mode",
+          "variant",
+          "status",
+          "updated_at",
+          "first_exposure",
+          "focus",
+          "steps",
+          "help_count"
+        ],
+        "title": "CoursePracticeVisit",
+        "type": "object"
+      },
+      "CourseProgressUpdateReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "saved_at": {
+            "title": "Saved At",
+            "type": "number"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "saved_at"
+        ],
+        "title": "CourseProgressUpdateReceipt",
+        "type": "object"
+      },
+      "CourseReadingPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "lesson_id": {
+            "anyOf": [
+              {
+                "maxLength": 180,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lesson Id"
+          },
+          "locator": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Locator",
+            "type": "integer"
+          },
+          "material_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Material Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "zoom": {
+            "default": 1,
+            "maximum": 2.25,
+            "minimum": 0.75,
+            "title": "Zoom",
+            "type": "number"
+          }
+        },
+        "required": [
+          "material_id",
+          "revision",
+          "locator"
+        ],
+        "title": "CourseReadingPoint",
+        "type": "object"
+      },
+      "CourseReviewBudget": {
+        "additionalProperties": false,
+        "properties": {
+          "exam_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam On"
+          },
+          "minutes": {
+            "default": 30,
+            "maximum": 720.0,
+            "minimum": 0.0,
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "title": "CourseReviewBudget",
+        "type": "object"
+      },
+      "CourseReviewCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "default": 0,
+            "title": "Available",
+            "type": "integer"
+          },
+          "delayed": {
+            "default": 0,
+            "title": "Delayed",
+            "type": "integer"
+          },
+          "delayed_verified": {
+            "default": 0,
+            "title": "Delayed Verified",
+            "type": "integer"
+          },
+          "examples": {
+            "default": 0,
+            "title": "Examples",
+            "type": "integer"
+          },
+          "fresh": {
+            "default": 0,
+            "title": "Fresh",
+            "type": "integer"
+          },
+          "fresh_verified": {
+            "default": 0,
+            "title": "Fresh Verified",
+            "type": "integer"
+          },
+          "independent": {
+            "default": 0,
+            "title": "Independent",
+            "type": "integer"
+          },
+          "opened": {
+            "default": 0,
+            "title": "Opened",
+            "type": "integer"
+          },
+          "originals_verified": {
+            "default": 0,
+            "title": "Originals Verified",
+            "type": "integer"
+          },
+          "transfer_verified": {
+            "default": 0,
+            "title": "Transfer Verified",
+            "type": "integer"
+          },
+          "used_hints": {
+            "default": 0,
+            "title": "Used Hints",
+            "type": "integer"
+          },
+          "verified": {
+            "default": 0,
+            "title": "Verified",
+            "type": "integer"
+          },
+          "with_help": {
+            "default": 0,
+            "title": "With Help",
+            "type": "integer"
+          }
+        },
+        "title": "CourseReviewCounts",
+        "type": "object"
+      },
+      "CourseReviewPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "needs_review": {
+            "default": false,
+            "title": "Needs Review",
+            "type": "boolean"
+          },
+          "order": {
+            "items": {
+              "$ref": "#/components/schemas/AttemptSource"
+            },
+            "title": "Order",
+            "type": "array"
+          },
+          "plan_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_.-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Id"
+          },
+          "version": {
+            "default": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "title": "CourseReviewPlan",
+        "type": "object"
+      },
+      "CourseReviewTask": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_.-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "identity": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Identity",
+            "type": "string"
+          },
+          "in_plan": {
+            "default": false,
+            "title": "In Plan",
+            "type": "boolean"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoursePracticeVisit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "example",
+              "guided",
+              "independent"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "resume",
+              "review_error",
+              "compare",
+              "retry",
+              "start",
+              "try_alone",
+              "transfer",
+              "delayed",
+              "repeat",
+              "waiting"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AttemptSource"
+          },
+          "today": {
+            "default": false,
+            "title": "Today",
+            "type": "boolean"
+          },
+          "variant": {
+            "enum": [
+              "original",
+              "sibling",
+              "reverse",
+              "delayed"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "identity",
+          "reason",
+          "minutes",
+          "mode",
+          "variant"
+        ],
+        "title": "CourseReviewTask",
+        "type": "object"
+      },
+      "CourseStudyProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/CourseReviewBudget"
+          },
+          "budget_version": {
+            "title": "Budget Version",
+            "type": "integer"
+          },
+          "catalog_key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Catalog Key",
+            "type": "string"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/CourseReviewCounts"
+          },
+          "days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Left"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/CoursePracticeVisit"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "history_count": {
+            "title": "History Count",
+            "type": "integer"
+          },
+          "path_schedule": {
+            "default": false,
+            "title": "Path Schedule",
+            "type": "boolean"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/CourseReviewPlan"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseReadingPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reading_version": {
+            "title": "Reading Version",
+            "type": "integer"
+          },
+          "server_time": {
+            "title": "Server Time",
+            "type": "number"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/CourseReviewTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "today_minutes": {
+            "title": "Today Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "catalog_key",
+          "budget",
+          "budget_version",
+          "reading_version",
+          "plan",
+          "counts",
+          "tasks",
+          "history",
+          "history_count",
+          "today_minutes",
+          "server_time"
+        ],
+        "title": "CourseStudyProgress",
         "type": "object"
       },
       "CourseStudyView": {
@@ -82885,6 +83505,49 @@
         "title": "UpdateChatResponseTimeoutResponse",
         "type": "object"
       },
+      "UpdateCourseProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "minimum": 0.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseReviewBudget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseReadingPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "base_version"
+        ],
+        "title": "UpdateCourseProgress",
+        "type": "object"
+      },
       "UpdateCourseRequest": {
         "properties": {
           "color": {
@@ -89849,6 +90512,37 @@
         "title": "WikiWebAiRelayPromptResponse",
         "type": "object"
       },
+      "WithdrawCourseReviewPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "minimum": 0.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "plan_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "request_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_.-]+$",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "base_version",
+          "plan_id"
+        ],
+        "title": "WithdrawCourseReviewPlan",
+        "type": "object"
+      },
       "WorkedExampleStepView": {
         "additionalProperties": false,
         "properties": {
@@ -96692,6 +97386,357 @@
           }
         },
         "summary": "Review Study Paper",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/plan/confirm": {
+      "post": {
+        "operationId": "confirm_course_review_plan_api_courses__course_id__study_plan_confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmCourseReviewPlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseStudyProgress"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Course Review Plan",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/plan/withdraw": {
+      "post": {
+        "operationId": "withdraw_course_review_plan_api_courses__course_id__study_plan_withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawCourseReviewPlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseStudyProgress"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Course Review Plan",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      }
+    },
+    "/api/courses/{course_id}/study/progress": {
+      "get": {
+        "operationId": "get_course_study_progress_api_courses__course_id__study_progress_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseStudyProgress"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Course Study Progress",
+        "tags": [
+          "courses"
+        ],
+        "x-contract-surface": "browser"
+      },
+      "put": {
+        "operationId": "put_course_study_progress_api_courses__course_id__study_progress_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCourseProgress"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseProgressUpdateReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Course Study Progress",
         "tags": [
           "courses"
         ],

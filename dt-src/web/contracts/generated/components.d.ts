@@ -4942,6 +4942,17 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** ConfirmCourseReviewPlan */
+    readonly ConfirmCourseReviewPlan: {
+      /** Base Version */
+      readonly base_version: number;
+      /** Catalog Key */
+      readonly catalog_key: string;
+      /** Order */
+      readonly order: readonly components["schemas"]["AttemptSource"][];
+      /** Request Id */
+      readonly request_id: string;
+    };
     /** ConfirmPaper */
     readonly ConfirmPaper: {
       /** Base Version */
@@ -5232,6 +5243,266 @@ export interface components {
       /** Unavailable Reason */
       readonly unavailable_reason?:
         ("private" | "deleted" | "restricted" | "unavailable") | null;
+    };
+    /** CoursePracticeVisit */
+    readonly CoursePracticeVisit: {
+      /** Attempt Id */
+      readonly attempt_id: string;
+      /**
+       * Can Carry
+       * @default false
+       */
+      readonly can_carry?: boolean;
+      /** Decision */
+      readonly decision?: ("understood" | "revisit" | "dispute") | null;
+      /**
+       * Delayed
+       * @default false
+       */
+      readonly delayed?: boolean;
+      /** First Difference */
+      readonly first_difference?: number | null;
+      /** First Exposure */
+      readonly first_exposure: boolean;
+      /** Focus */
+      readonly focus: number;
+      /** Help Count */
+      readonly help_count: number;
+      /**
+       * Message
+       * @default
+       */
+      readonly message?: string;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      readonly mode: "example" | "guided" | "independent";
+      /** Number */
+      readonly number: string;
+      /** Outcome */
+      readonly outcome?:
+        ("verified" | "result_only" | "revise" | "review") | null;
+      readonly source: components["schemas"]["AttemptSource"];
+      /**
+       * Status
+       * @enum {string}
+       */
+      readonly status: "working" | "submitted" | "left";
+      /** Steps */
+      readonly steps: number;
+      /**
+       * Superseded
+       * @default false
+       */
+      readonly superseded?: boolean;
+      /** Updated At */
+      readonly updated_at: number;
+      /**
+       * Variant
+       * @enum {string}
+       */
+      readonly variant: "original" | "sibling" | "reverse" | "delayed";
+    };
+    /** CourseProgressUpdateReceipt */
+    readonly CourseProgressUpdateReceipt: {
+      /** Saved At */
+      readonly saved_at: number;
+      /** Version */
+      readonly version: number;
+    };
+    /** CourseReadingPoint */
+    readonly CourseReadingPoint: {
+      /** Lesson Id */
+      readonly lesson_id?: string | null;
+      /** Locator */
+      readonly locator: number;
+      /** Material Id */
+      readonly material_id: string;
+      /** Revision */
+      readonly revision: number;
+      /**
+       * Zoom
+       * @default 1
+       */
+      readonly zoom?: number;
+    };
+    /** CourseReviewBudget */
+    readonly CourseReviewBudget: {
+      /** Exam On */
+      readonly exam_on?: string | null;
+      /**
+       * Minutes
+       * @default 30
+       */
+      readonly minutes?: number;
+    };
+    /** CourseReviewCounts */
+    readonly CourseReviewCounts: {
+      /**
+       * Available
+       * @default 0
+       */
+      readonly available?: number;
+      /**
+       * Delayed
+       * @default 0
+       */
+      readonly delayed?: number;
+      /**
+       * Delayed Verified
+       * @default 0
+       */
+      readonly delayed_verified?: number;
+      /**
+       * Examples
+       * @default 0
+       */
+      readonly examples?: number;
+      /**
+       * Fresh
+       * @default 0
+       */
+      readonly fresh?: number;
+      /**
+       * Fresh Verified
+       * @default 0
+       */
+      readonly fresh_verified?: number;
+      /**
+       * Independent
+       * @default 0
+       */
+      readonly independent?: number;
+      /**
+       * Opened
+       * @default 0
+       */
+      readonly opened?: number;
+      /**
+       * Originals Verified
+       * @default 0
+       */
+      readonly originals_verified?: number;
+      /**
+       * Transfer Verified
+       * @default 0
+       */
+      readonly transfer_verified?: number;
+      /**
+       * Used Hints
+       * @default 0
+       */
+      readonly used_hints?: number;
+      /**
+       * Verified
+       * @default 0
+       */
+      readonly verified?: number;
+      /**
+       * With Help
+       * @default 0
+       */
+      readonly with_help?: number;
+    };
+    /** CourseReviewPlan */
+    readonly CourseReviewPlan: {
+      /** Confirmed At */
+      readonly confirmed_at?: number | null;
+      /**
+       * Needs Review
+       * @default false
+       */
+      readonly needs_review?: boolean;
+      /** Order */
+      readonly order?: readonly components["schemas"]["AttemptSource"][];
+      /** Plan Id */
+      readonly plan_id?: string | null;
+      /**
+       * Version
+       * @default 0
+       */
+      readonly version?: number;
+    };
+    /** CourseReviewTask */
+    readonly CourseReviewTask: {
+      /** Attempt Id */
+      readonly attempt_id?: string | null;
+      /** Due At */
+      readonly due_at?: number | null;
+      /** Identity */
+      readonly identity: string;
+      /**
+       * In Plan
+       * @default false
+       */
+      readonly in_plan?: boolean;
+      readonly latest?: components["schemas"]["CoursePracticeVisit"] | null;
+      /** Minutes */
+      readonly minutes: number;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      readonly mode: "example" | "guided" | "independent";
+      /**
+       * Reason
+       * @enum {string}
+       */
+      readonly reason:
+        | "resume"
+        | "review_error"
+        | "compare"
+        | "retry"
+        | "start"
+        | "try_alone"
+        | "transfer"
+        | "delayed"
+        | "repeat"
+        | "waiting";
+      readonly source: components["schemas"]["AttemptSource"];
+      /**
+       * Today
+       * @default false
+       */
+      readonly today?: boolean;
+      /**
+       * Variant
+       * @enum {string}
+       */
+      readonly variant: "original" | "sibling" | "reverse" | "delayed";
+    };
+    /** CourseStudyProgress */
+    readonly CourseStudyProgress: {
+      readonly budget: components["schemas"]["CourseReviewBudget"];
+      /** Budget Version */
+      readonly budget_version: number;
+      /** Catalog Key */
+      readonly catalog_key: string;
+      readonly counts: components["schemas"]["CourseReviewCounts"];
+      /** Days Left */
+      readonly days_left?: number | null;
+      /** History */
+      readonly history: readonly components["schemas"]["CoursePracticeVisit"][];
+      /** History Count */
+      readonly history_count: number;
+      /**
+       * Path Schedule
+       * @default false
+       */
+      readonly path_schedule?: boolean;
+      readonly plan: components["schemas"]["CourseReviewPlan"];
+      /** Read At */
+      readonly read_at?: number | null;
+      readonly reading?: components["schemas"]["CourseReadingPoint"] | null;
+      /** Reading Version */
+      readonly reading_version: number;
+      /** Server Time */
+      readonly server_time: number;
+      /** Tasks */
+      readonly tasks: readonly components["schemas"]["CourseReviewTask"][];
+      /** Today Minutes */
+      readonly today_minutes: number;
     };
     /** CourseStudyView */
     readonly CourseStudyView: {
@@ -35576,6 +35847,15 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** UpdateCourseProgress */
+    readonly UpdateCourseProgress: {
+      /** Base Version */
+      readonly base_version: number;
+      readonly budget?: components["schemas"]["CourseReviewBudget"] | null;
+      readonly reading?: components["schemas"]["CourseReadingPoint"] | null;
+      /** Request Id */
+      readonly request_id: string;
+    };
     /** UpdateCourseRequest */
     readonly UpdateCourseRequest: {
       /** Color */
@@ -38870,6 +39150,15 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** WithdrawCourseReviewPlan */
+    readonly WithdrawCourseReviewPlan: {
+      /** Base Version */
+      readonly base_version: number;
+      /** Plan Id */
+      readonly plan_id: string;
+      /** Request Id */
+      readonly request_id: string;
+    };
     /** WorkedExampleStepView */
     readonly WorkedExampleStepView: {
       /** Derivation Markdown */
@@ -39784,6 +40073,9 @@ export type SchemaConceptMapAiRequest =
 export type SchemaConfidenceBreakdown =
   components["schemas"]["ConfidenceBreakdown"];
 
+export type SchemaConfirmCourseReviewPlan =
+  components["schemas"]["ConfirmCourseReviewPlan"];
+
 export type SchemaConfirmPaper = components["schemas"]["ConfirmPaper"];
 
 export type SchemaConfirmSplitRequest =
@@ -39826,6 +40118,28 @@ export type SchemaCourseBootstrapPayload =
 export type SchemaCourseChoice = components["schemas"]["CourseChoice"];
 
 export type SchemaCourseEpisode = components["schemas"]["CourseEpisode"];
+
+export type SchemaCoursePracticeVisit =
+  components["schemas"]["CoursePracticeVisit"];
+
+export type SchemaCourseProgressUpdateReceipt =
+  components["schemas"]["CourseProgressUpdateReceipt"];
+
+export type SchemaCourseReadingPoint =
+  components["schemas"]["CourseReadingPoint"];
+
+export type SchemaCourseReviewBudget =
+  components["schemas"]["CourseReviewBudget"];
+
+export type SchemaCourseReviewCounts =
+  components["schemas"]["CourseReviewCounts"];
+
+export type SchemaCourseReviewPlan = components["schemas"]["CourseReviewPlan"];
+
+export type SchemaCourseReviewTask = components["schemas"]["CourseReviewTask"];
+
+export type SchemaCourseStudyProgress =
+  components["schemas"]["CourseStudyProgress"];
 
 export type SchemaCourseStudyView = components["schemas"]["CourseStudyView"];
 
@@ -44112,6 +44426,9 @@ export type SchemaUpdateCatalogResponseCatalogServicesLlmProfilesItem =
 export type SchemaUpdateChatResponseTimeoutResponse =
   components["schemas"]["UpdateChatResponseTimeoutResponse"];
 
+export type SchemaUpdateCourseProgress =
+  components["schemas"]["UpdateCourseProgress"];
+
 export type SchemaUpdateCourseRequest =
   components["schemas"]["UpdateCourseRequest"];
 
@@ -44510,6 +44827,9 @@ export type SchemaWikiWebAiRelayPromptRequest =
 
 export type SchemaWikiWebAiRelayPromptResponse =
   components["schemas"]["WikiWebAiRelayPromptResponse"];
+
+export type SchemaWithdrawCourseReviewPlan =
+  components["schemas"]["WithdrawCourseReviewPlan"];
 
 export type SchemaWorkedExampleStepView =
   components["schemas"]["WorkedExampleStepView"];

@@ -914,6 +914,167 @@ export interface Paths {
       };
     };
   };
+  readonly "/api/courses/{course_id}/study/plan/confirm": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly course_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["ConfirmCourseReviewPlan"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["CourseStudyProgress"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/courses/{course_id}/study/plan/withdraw": {
+    readonly post: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly course_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["WithdrawCourseReviewPlan"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["CourseStudyProgress"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
+  readonly "/api/courses/{course_id}/study/progress": {
+    readonly get: {
+      readonly parameters: {
+        readonly query?: {
+          readonly limit?: number;
+          readonly offset?: number;
+        };
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly course_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody?: never;
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["CourseStudyProgress"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+    readonly put: {
+      readonly parameters: {
+        readonly query?: never;
+        readonly header?: {
+          readonly Authorization?: string | null;
+        };
+        readonly path: {
+          readonly course_id: string;
+        };
+        readonly cookie?: {
+          readonly dt_token?: string | null;
+        };
+      };
+      readonly requestBody: {
+        readonly content: {
+          readonly "application/json": components["schemas"]["UpdateCourseProgress"];
+        };
+      };
+      readonly responses: {
+        /** @description Successful Response */
+        readonly 200: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["CourseProgressUpdateReceipt"];
+          };
+        };
+        /** @description Validation Error */
+        readonly 422: {
+          headers: {
+            readonly [name: string]: unknown;
+          };
+          content: {
+            readonly "application/json": components["schemas"]["HTTPValidationError"];
+          };
+        };
+      };
+    };
+  };
   readonly "/api/courses/{course_id}/syllabus": {
     readonly put: {
       readonly parameters: {

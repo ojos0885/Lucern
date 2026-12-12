@@ -51,6 +51,19 @@ from deeptutor.services.course_study.papers import (
     preview_paper,
     read_paper,
 )
+from deeptutor.services.course_study.progress import (
+    confirm_plan,
+    progress,
+    save_progress,
+    withdraw_plan,
+)
+from deeptutor.services.course_study.progress_models import (
+    ConfirmCourseReviewPlan,
+    CourseProgressUpdateReceipt,
+    CourseStudyProgress,
+    UpdateCourseProgress,
+    WithdrawCourseReviewPlan,
+)
 from deeptutor.services.course_study.store import StudyError, StudyStore
 
 
@@ -196,3 +209,29 @@ def review_study_attempt(course_id: str, attempt_id: StudyKey, payload: ReviewSt
 def leave_study_attempt(course_id: str, attempt_id: StudyKey, payload: LeaveStudyAttempt):
     with study_scope(course_id) as store:
         return leave_attempt(store, attempt_id, payload)
+
+
+@router.get("/progress", response_model=CourseStudyProgress)
+def get_course_study_progress(
+    course_id: str, offset: int = Query(0, ge=0), limit: int = Query(30, ge=1, le=100)
+):
+    with study_scope(course_id) as store:
+        return progress(store, offset=offset, limit=limit)
+
+
+@router.put("/progress", response_model=CourseProgressUpdateReceipt)
+def put_course_study_progress(course_id: str, payload: UpdateCourseProgress):
+    with study_scope(course_id) as store:
+        return save_progress(store, payload)
+
+
+@router.post("/plan/confirm", response_model=CourseStudyProgress)
+def confirm_course_review_plan(course_id: str, payload: ConfirmCourseReviewPlan):
+    with study_scope(course_id) as store:
+        return confirm_plan(store, payload)
+
+
+@router.post("/plan/withdraw", response_model=CourseStudyProgress)
+def withdraw_course_review_plan(course_id: str, payload: WithdrawCourseReviewPlan):
+    with study_scope(course_id) as store:
+        return withdraw_plan(store, payload)

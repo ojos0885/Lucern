@@ -30,7 +30,15 @@ test("study operations cannot borrow the existing budget or an unlisted method",
         if (url === root || url.startsWith(root + "/")) registered++;
       }
     }
-    assert.ok(registered >= 6 && registered <= 22);
+    assert.equal(registered, 22);
+    // Even with the pilot full, a verb change or sibling URL must remain unlisted.
+    const pilotPaths = createContractBudget();
+    for (const [verb,suffix] of [["get","/progress"],["put","/progress"],["post","/plan/confirm"],["post","/plan/withdraw"]]) {
+      pilotPaths(verb,root + suffix,"browser");
+    }
+    assert.throws(() => pilotPaths("post", root + "/progress", "browser"), /Unapproved/);
+    assert.throws(() => pilotPaths("post", root + "/plan", "browser"), /Unapproved/);
+    assert.throws(() => pilotPaths("post", root + "/plan/confirm", "admin"), /Unapproved/);
     process.stdout.write("checked");
   `], { encoding: "utf8" });
   assert.equal(result, "checked");
