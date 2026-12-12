@@ -26,8 +26,9 @@
         "h_chem.m8.k4"
       ],
       "misconception_codes": [
+        "hc_add_vs_sub_mech_err",
         "hc_hcho_silver_ratio_err",
-        "hc_organic_valence_over"
+        "hc_alcohol_ox_alpha_h_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -35,8 +36,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":1,"temp":30}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "指出醛基碳和烯键碳。以只减少一个碳氧双键为目标时，选择加氢条件为何需要考虑其他官能团？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -45,7 +50,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t01",
-      "name_zh": "银镜反应（水浴加热、碱介质）与新制 $\\text{Cu(OH)}_2$ 氧化方程式及 甲醛 1:4 银镜特例",
+      "name_zh": "醛的银镜反应、与新制氢氧化铜的反应及甲醛充分氧化的计量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -66,7 +71,8 @@
       ],
       "misconception_codes": [
         "hc_hcho_silver_ratio_err",
-        "hc_atom_not_balanced"
+        "hc_organic_func_interfere",
+        "hc_alcohol_ox_alpha_h_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -74,8 +80,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":2,"temp":50}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 0,
+          "subtitle_zh": "观察左图中的蓝色沉淀。用新制氢氧化铜检验醛基时，碱的用量、加热和砖红色沉淀各有什么意义？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -84,7 +94,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t01",
-      "name_zh": "含双键与醛基共存分子（如肉桂醛）顺序检验（先弱氧化剂银氨/新制铜后溴水）",
+      "name_zh": "含醛基和碳碳双键的有机物分步检验与过量试剂干扰的排除",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -106,6 +116,7 @@
       ],
       "misconception_codes": [
         "hc_organic_func_interfere",
+        "hc_add_vs_sub_mech_err",
         "hc_hcho_silver_ratio_err"
       ],
       "verifier_binding": {
@@ -114,8 +125,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":3,"temp":70}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "肉桂醛含两种能使溴水褪色的结构。若要证明有碳碳双键，怎样先确认醛基再排除它的干扰？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -124,7 +139,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t02",
-      "name_zh": "羧酸结构、诱导效应对酸性影响（$\\text{CF}_3\\text{COOH}>\\text{HCOOH}>\\text{CH}_3\\text{COOH}$）及甲酸双官能团",
+      "name_zh": "取代基对羧酸酸性的影响及甲酸的羧酸性质与还原性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -146,6 +161,7 @@
       ],
       "misconception_codes": [
         "hc_hcho_silver_ratio_err",
+        "hc_ethanol_ester_bond_err",
         "hc_weak_elec_dilute_ka"
       ],
       "verifier_binding": {
@@ -154,8 +170,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":4,"temp":90}
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 4.75,
+          "subtitle_zh": "先看乙酸的等浓度点。相同温度下，若一种取代羧酸的电离常数更大，它的等浓度点会往哪边移动？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -164,7 +184,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t02",
-      "name_zh": "选必必做实验 #16：乙酸乙酯制备机理（$^{18}\\text{O}$ 示踪酸脱羟基醇脱氢）、加料顺序与饱和 $\\text{Na}_2\\text{CO}_3$ 作用",
+      "name_zh": "有机化学基础实验活动 1　乙酸乙酯的制备、氧同位素示踪及收集原理",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -186,8 +206,8 @@
       ],
       "misconception_codes": [
         "hc_ethanol_ester_bond_err",
-        "hc_exp_gas_purify_order",
-        "hc_atom_not_balanced"
+        "hc_hcho_silver_ratio_err",
+        "hc_exp_gas_purify_order"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -196,7 +216,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":1,"temp":110}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 4,
+          "subtitle_zh": "比较带标记的原料氧和产物氧。若乙醇中的氧换为氧的重同位素，忽略交换时主要在哪种产物里找到它？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -205,7 +229,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t02",
-      "name_zh": "选必必做实验 #16：乙酸乙酯在中性/酸性/碱性条件下水解速率对照与产率提高策略",
+      "name_zh": "有机化学基础实验活动 1　比较不同条件下乙酸乙酯的水解，分析酯化产率",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -226,7 +250,8 @@
         "h_chem.m8.k4"
       ],
       "misconception_codes": [
-        "hc_atom_not_balanced",
+        "hc_ethanol_ester_bond_err",
+        "hc_hcho_silver_ratio_err",
         "hc_lechatelier_temp_dir"
       ],
       "verifier_binding": {
@@ -236,7 +261,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":2,"temp":130}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 2,
+          "subtitle_zh": "沿合成的反方向看乙酸乙酯水解。比较催化与移走产物两种改变，哪些能影响平衡组成？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -266,6 +295,7 @@
       ],
       "misconception_codes": [
         "hc_ethanol_ester_bond_err",
+        "hc_hcho_silver_ratio_err",
         "hc_organic_valence_over"
       ],
       "verifier_binding": {
@@ -275,7 +305,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":3,"temp":150}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 3,
+          "subtitle_zh": "先看单官能团的醇和酸怎样连成酯。若分子两端都能继续反应，怎样区分分子内成环与分子间成链？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -284,7 +318,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t03",
-      "name_zh": "醇酯（耗 $1\\text{ mol NaOH}$）与酚酯（氧直连苯环，耗 $2\\text{ mol NaOH}$）水解断键本质差异",
+      "name_zh": "比较一元醇酯和酚酯完全碱解的耗碱量",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -306,6 +340,7 @@
       ],
       "misconception_codes": [
         "hc_func_group_hydrolysis",
+        "hc_hcho_silver_ratio_err",
         "hc_phenol_co2_product_err"
       ],
       "verifier_binding": {
@@ -314,8 +349,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":4,"temp":30}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "phenol_ester",
+          "subtitle_zh": "完全水解乙酸苯酯时，哪一种水解产物还会继续消耗碱？再与乙酸乙酯的耗碱量比较。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -324,7 +363,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t03",
-      "name_zh": "含酚酯、醇酯、羧基、酚羟基及卤原子的多官能团药物碱性完全水解耗 $\\text{NaOH}$ 精准计量",
+      "name_zh": "结合羧基、酚羟基、酯基和卤素的反应计算耗碱量",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -346,6 +385,7 @@
       ],
       "misconception_codes": [
         "hc_func_group_hydrolysis",
+        "hc_hcho_silver_ratio_err",
         "hc_haloalkane_sub_elim_swap"
       ],
       "verifier_binding": {
@@ -354,8 +394,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":1,"temp":50}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "aspirin",
+          "subtitle_zh": "先单独计入游离羧基，再处理酚酯基。为什么水解后得到的酚羟基不能重复计量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -364,7 +408,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t03",
-      "name_zh": "酯基在含甲酸酯（$-\\text{OOCH}$ 具银镜活性）限定条件同分异构体计数中的专项应用",
+      "name_zh": "含甲酸酯基且能发生银镜反应的同分异构体的判断与计数",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -385,8 +429,9 @@
         "h_chem.m8.k4"
       ],
       "misconception_codes": [
+        "hc_hcho_silver_ratio_err",
         "hc_organic_isomer_count",
-        "hc_hcho_silver_ratio_err"
+        "hc_func_group_hydrolysis"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -395,7 +440,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":2,"temp":70}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 1,
+          "subtitle_zh": "将酯基中羰基碳所连的甲基换成氢，就得到了甲酸酯。保留这一结构时，怎样按醇侧碳骨架分类？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -404,7 +453,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t03",
-      "name_zh": "油脂（高级脂肪酸甘油酯）深化结构、不饱和甘油酯催化加氢硬化与碱性皂化（$1:3\\;\\text{NaOH}$）计量",
+      "name_zh": "油脂的不饱和程度、催化加氢与皂化的耗碱量",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -426,7 +475,8 @@
       ],
       "misconception_codes": [
         "hc_func_group_hydrolysis",
-        "hc_sugar_polymer_isomer_err"
+        "hc_sugar_polymer_isomer_err",
+        "hc_hcho_silver_ratio_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -434,8 +484,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":3,"temp":90}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "lipid",
+          "subtitle_zh": "分别数出碳碳双键和酯基。若先加氢至饱和再皂化，同一物质的量的油脂耗碱量会改变吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -463,8 +517,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_amide_hydrolysis_medium",
-        "hc_vsepr_lp_omit_err"
+        "hc_lewis_bond_type_err",
+        "hc_vsepr_lp_omit_err",
+        "hc_amide_hydrolysis_medium"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -472,8 +527,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":4,"temp":110}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "NH3",
+          "subtitle_zh": "打开孤电子对显示。把氨分子中一个氢换成烃基，氮原子还能用哪一对电子结合质子？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.vsepr_nh3_pyramidal"
       },
       "template_quality": "dedicated_verified"
     },
@@ -482,7 +543,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t04",
-      "name_zh": "酰胺基（$-\\text{CONH}-$）结构与酸性水解（得羧酸+铵盐）vs 碱性水解（得羧酸盐+胺/$\\text{NH}_3$）",
+      "name_zh": "酰胺基的结构及酸性、碱性条件下水解产物的存在形式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -502,7 +563,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_amide_hydrolysis_medium",
-        "hc_func_group_hydrolysis"
+        "hc_func_group_hydrolysis",
+        "hc_lewis_bond_type_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -511,7 +573,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":1,"temp":130}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 2,
+          "subtitle_zh": "对照酯基中羰基和相邻氧的位置，把这个氧换成带一个氢的氮。酸性和碱性水解时，产物分别以什么形式存在？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -520,7 +586,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t04",
-      "name_zh": "含酰胺键药物/酰氯胺化成肽及硝基还原为氨基（$\\text{Fe/HCl}$）在合成中的应用",
+      "name_zh": "酰胺键的形成、肽键的识别与硝基还原后产物的存在形式",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -539,6 +605,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_amide_hydrolysis_medium",
+        "hc_func_group_hydrolysis",
         "hc_organic_func_interfere"
       ],
       "verifier_binding": {
@@ -548,7 +615,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":2,"temp":150}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 3,
+          "subtitle_zh": "用羧酸和醇脱水作对照。若改由羧基与氨基形成酰胺键，脱水后哪两个原子相连？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -557,7 +628,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t05",
-      "name_zh": "“烃→卤代烃→醇→醛→羧酸→酯/酰胺”全官能团转化网与引入/消除/转位套路",
+      "name_zh": "有机合成中官能团的引入、转化、移位与消除",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -579,8 +650,9 @@
         "h_chem.m8.k5"
       ],
       "misconception_codes": [
-        "hc_haloalkane_sub_elim_swap",
-        "hc_alcohol_ox_alpha_h_err"
+        "hc_add_vs_sub_mech_err",
+        "hc_func_group_hydrolysis",
+        "hc_haloalkane_sub_elim_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -589,7 +661,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":3,"temp":30}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 3,
+          "subtitle_zh": "从乙酸乙酯逆推两种原料。若只从乙醇出发，哪一部分要先经过氧化，才能提供羧基？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -618,9 +694,9 @@
         "h_chem.m8.k5"
       ],
       "misconception_codes": [
-        "hc_haloalkane_sub_elim_swap",
-        "hc_amide_hydrolysis_medium",
-        "hc_phenol_co2_product_err"
+        "hc_func_group_hydrolysis",
+        "hc_organic_valence_over",
+        "hc_nmr_equiv_h_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -628,8 +704,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":4,"temp":50}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "aspirin",
+          "subtitle_zh": "先定位目标分子里新形成的键，再逆推乙酰化之前的原料。保留邻位羧基对路线选择有何限制？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -638,7 +718,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t05",
-      "name_zh": "增长碳链（$\\text{HCN}$ 加成/羟醛缩合/酯化成链）与缩短碳链（烯烃氧化断键/脱羧）策略",
+      "name_zh": "碳碳键的形成与断裂对碳链长度的影响及酯化前后的碳骨架分析",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -660,7 +740,8 @@
       ],
       "misconception_codes": [
         "hc_organic_valence_over",
-        "hc_add_vs_sub_mech_err"
+        "hc_add_vs_sub_mech_err",
+        "hc_func_group_hydrolysis"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -668,8 +749,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":2,"temp":70}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "看肉桂醛的九个碳分别来自哪种原料。与酯化相比，这一步是否形成新的碳碳键？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -700,7 +785,8 @@
       ],
       "misconception_codes": [
         "hc_nmr_equiv_h_err",
-        "hc_func_group_hydrolysis"
+        "hc_func_group_hydrolysis",
+        "hc_organic_valence_over"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -709,7 +795,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":1,"temp":90}
+        "default_params": {
+          "mode": "sn2_sn1",
+          "step": 4,
+          "subtitle_zh": "由醇和溴离子反推底物中断开的键。若还给出氢谱信号，怎样排除具有同一分子式的其他候选物？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -718,7 +808,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t06",
-      "name_zh": "保护基设计策略（保护酚羟基成醚/酯、保护氨基成酰胺、保护双键加 $\\text{HCl}$ 防氧化）",
+      "name_zh": "根据反应条件选择酚羟基、氨基和碳碳双键的保护与脱保护方法",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -740,6 +830,7 @@
       ],
       "misconception_codes": [
         "hc_protect_group_omit_err",
+        "hc_organic_func_interfere",
         "hc_amide_hydrolysis_medium"
       ],
       "verifier_binding": {
@@ -748,8 +839,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":3,"temp":110}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "aspirin",
+          "subtitle_zh": "图中乙酰基是目标结构的一部分。若酰化只为暂时保护酚羟基，完成其他反应后还需哪一步？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -758,7 +853,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t06",
-      "name_zh": "高频陌生信息反应（羟醛缩合、Diels-Alder 环加成、格氏试剂、酯缩合）断成键迁移",
+      "name_zh": "根据反应信息分析有机加成、缩合与环加成中的断键和成键",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 8,
@@ -778,8 +873,9 @@
         "h_chem.m8.k5"
       ],
       "misconception_codes": [
-        "hc_organic_valence_over",
-        "hc_add_vs_sub_mech_err"
+        "hc_add_vs_sub_mech_err",
+        "hc_protect_group_omit_err",
+        "hc_organic_func_interfere"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -787,8 +883,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":2,"temp":130}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "先把羟醛加成与随后的脱水分开。哪一步形成碳碳键，哪一步才出现碳碳双键？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -797,7 +897,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t06",
-      "name_zh": "综合运用保护基、陌生信息反应与定位效应设计高原子经济性多步合成路线",
+      "name_zh": "利用官能团保护和定位效应设计路线，比较总收率与原子利用率",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 9,
@@ -819,7 +919,8 @@
       ],
       "misconception_codes": [
         "hc_protect_group_omit_err",
-        "hc_atom_economy_yield_mix"
+        "hc_atom_economy_yield_mix",
+        "hc_add_vs_sub_mech_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -827,8 +928,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":1,"temp":150}
+        "template_id": "chem_organic_func_isomer_v1",
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "phenol_ester",
+          "subtitle_zh": "对照目标物的酰基和原料，找出没有进入目标产物的部分。多次保护和脱保护为什么会增加物料消耗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -837,7 +942,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t07",
-      "name_zh": "选必必做实验 #17：双键/三键、卤素、醇、酚、醛、羧酸六大官能团特征试剂与现象总览",
+      "name_zh": "有机化学基础实验活动 2　常见官能团的检验试剂、条件与特征现象",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 6,
@@ -858,7 +963,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_organic_func_interfere",
-        "hc_haloalkane_sub_elim_swap"
+        "hc_phenol_co2_product_err",
+        "hc_hcho_silver_ratio_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -866,8 +972,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"phenol_ester","title_zh":"选必必做实验 #17：双键/三键、卤素、醇、酚、醛、羧酸六大官能团特征试剂与现象总览"}
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {
+          "mode": "sn2_sn1",
+          "step": 4,
+          "subtitle_zh": "观察溴离子的生成。检验卤代烃中的溴和检验反应后溶液中的溴离子，前处理有什么差别？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -876,7 +986,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t07",
-      "name_zh": "选必必做实验 #17：多官能团并存有机物检验防干扰先后顺序设计（含酸化/中和前置）",
+      "name_zh": "有机化学基础实验活动 2　多官能团共存时的检验顺序与干扰排除",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -896,6 +1006,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_organic_func_interfere",
+        "hc_ion_test_order_interfere",
         "hc_sugar_hydrolysis_no_base"
       ],
       "verifier_binding": {
@@ -905,7 +1016,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"aspirin","title_zh":"选必必做实验 #17：多官能团并存有机物检验防干扰先后顺序设计（含酸化/中和前置）"}
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "用含醛基和烯键的肉桂醛检验试剂的选择性。若一种试剂能与两处反应，该怎样设计分步检验？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -914,7 +1029,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t07",
-      "name_zh": "选必必做实验 #17：用单一试剂（如新制 $\\text{Cu(OH)}_2$ 或溴水或饱和 $\\text{Na}_2\\text{CO}_3$）一次鉴别多组未知液",
+      "name_zh": "有机化学基础实验活动 2　根据多种反应现象用一种试剂鉴别未知液体",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -933,7 +1048,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_organic_func_interfere",
-        "hc_phenol_co2_product_err"
+        "hc_phenol_co2_product_err",
+        "hc_hcho_silver_ratio_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -941,8 +1057,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde","title_zh":"选必必做实验 #17：用单一试剂（如新制 Cu(OH)₂ 或溴水或饱和 Na₂CO₃）一次鉴别多组未知液"}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 0,
+          "subtitle_zh": "从左图蓝色沉淀出发，比较它与酸反应、与葡萄糖在碱性条件下加热时的现象。为何要分清观察顺序？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -973,7 +1093,8 @@
       ],
       "misconception_codes": [
         "hc_sugar_polymer_isomer_err",
-        "hc_chiral_cis_trans_err"
+        "hc_sugar_hydrolysis_no_base",
+        "hc_func_group_hydrolysis"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -981,8 +1102,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"lipid","title_zh":"单糖（葡萄糖/果糖/核糖）、二糖（蔗糖/麦芽糖）与多糖（淀粉/纤维素）开链环状结构差异"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CH4",
+          "subtitle_zh": "以四面体碳作参照。葡萄糖的链状结构转为环状结构时，原来的醛基碳周围成键方向怎样改变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -991,7 +1116,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t08",
-      "name_zh": "选必必做实验 #18：还原糖银镜/斐林实验及非还原糖（蔗糖）酸水解对比验证",
+      "name_zh": "有机化学基础实验活动 3　还原糖的检验与蔗糖水解前后的对照",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1015,7 +1140,8 @@
       ],
       "misconception_codes": [
         "hc_sugar_hydrolysis_no_base",
-        "hc_hcho_silver_ratio_err"
+        "hc_hcho_silver_ratio_err",
+        "hc_func_group_hydrolysis"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1023,8 +1149,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde","title_zh":"选必必做实验 #18：还原糖银镜/斐林实验及非还原糖（蔗糖）酸水解对比验证"}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 0,
+          "subtitle_zh": "图中只给出试剂的制备。比较葡萄糖与蔗糖的还原性时，水解前后应如何统一检验所需的碱性条件？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1033,7 +1163,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t08",
-      "name_zh": "选必必做实验 #18：检验淀粉水解程度（未水解/部分水解/完全水解）碘水与碱化新制 $\\text{Cu(OH)}_2$ 双检",
+      "name_zh": "有机化学基础实验活动 3　用碘水和新制氢氧化铜检验淀粉的水解程度",
       "kp_type": "design",
       "tier": "B",
       "est_minutes": 9,
@@ -1054,7 +1184,8 @@
       ],
       "misconception_codes": [
         "hc_sugar_hydrolysis_no_base",
-        "hc_organic_func_interfere"
+        "hc_organic_func_interfere",
+        "hc_func_group_hydrolysis"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1062,8 +1193,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"aspirin","title_zh":"选必必做实验 #18：检验淀粉水解程度（未水解/部分水解/完全水解）碘水与碱化新制 Cu(OH)₂ 双检"}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 0,
+          "subtitle_zh": "用左图的试剂检验淀粉水解产物前要先中和酸。为何还需另取一份水解液加碘水？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1094,7 +1229,8 @@
       ],
       "misconception_codes": [
         "hc_amide_hydrolysis_medium",
-        "hc_sugar_polymer_isomer_err"
+        "hc_sugar_polymer_isomer_err",
+        "hc_func_group_hydrolysis"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1102,8 +1238,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"cinnamaldehyde","title_zh":"α-氨基酸两性（内盐与等电点）及两分子氨基酸脱水成二肽/环二肽"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "NH3",
+          "subtitle_zh": "从氮的孤电子对理解氨基能接受质子，再考虑羧基释放质子。氨基酸在等电点时，净电荷为零是否等于没有电荷？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.chiral_carbon_tetra"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1112,7 +1254,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t09",
-      "name_zh": "蛋白质四级结构（氢键维持螺旋折叠）、盐析/变性/水解及生物酶催化专一性",
+      "name_zh": "蛋白质的结构层次、盐析、变性和水解及酶的催化专一性",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1133,8 +1275,9 @@
         "h_chem.m8.k6"
       ],
       "misconception_codes": [
-        "hc_intramol_hbond_bp_err",
-        "hc_amide_hydrolysis_medium"
+        "hc_sugar_polymer_isomer_err",
+        "hc_amide_hydrolysis_medium",
+        "hc_intramol_hbond_bp_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1142,8 +1285,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"lipid","title_zh":"蛋白质四级结构（氢键维持螺旋折叠）、盐析/变性/水解及生物酶催化专一性"}
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 5.5,
+          "subtitle_zh": "看羧基在不同 pH 下的电离。类比蛋白质侧链的电荷变化，讨论改变酸碱性和加盐为什么可能产生不同影响。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1152,7 +1299,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t09",
-      "name_zh": "核酸（DNA/RNA）戊糖、磷酸与碱基水解产物及双螺旋氢键互补配对（A-T, G-C）",
+      "name_zh": "DNA 与 RNA 的糖、碱基及磷酸组成和碱基互补配对",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -1172,8 +1319,9 @@
         "h_chem.m8.k6"
       ],
       "misconception_codes": [
-        "hc_intramol_hbond_bp_err",
-        "hc_sugar_polymer_isomer_err"
+        "hc_sugar_polymer_isomer_err",
+        "hc_amide_hydrolysis_medium",
+        "hc_intramol_hbond_bp_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1181,8 +1329,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"lipid","title_zh":"核酸（DNA/RNA）戊糖、磷酸与碱基水解产物及双螺旋氢键互补配对（A-T, G-C）"}
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 4,
+          "subtitle_zh": "追踪醇氧形成酯键的过程。类比核酸中糖的羟基与磷酸形成的磷酸二酯键，区分链内的共价键和碱基间的氢键。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1191,7 +1343,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t10",
-      "name_zh": "加聚反应（均聚/共聚）“单双键互换”由高聚物链节精准反推单体结构",
+      "name_zh": "从加聚物的链节还原烯烃或共轭二烯烃单体及共聚物的组成",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -1212,7 +1364,8 @@
       ],
       "misconception_codes": [
         "hc_polymer_monomer_rev_err",
-        "hc_organic_valence_over"
+        "hc_organic_valence_over",
+        "hc_func_group_hydrolysis"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1221,7 +1374,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":2,"temp":70}
+        "default_params": {
+          "mode": "elim_add",
+          "step": 3,
+          "temp": 170,
+          "subtitle_zh": "对照乙烯的双键，把聚乙烯链节断开的两端还原成双键。若来自共轭二烯，链节中还可能保留什么键？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1230,7 +1390,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u12",
       "topic_id": "h_chem.u12.t10",
-      "name_zh": "缩聚反应（聚酯、聚酰胺尼龙、酚醛树脂）“断酯/酰胺键补 $\\text{H}/\\text{OH}$”反推单体与小分子数",
+      "name_zh": "从聚酯和聚酰胺的连接键反推单体、核算端基与小分子数及酚醛树脂的形成",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -1255,7 +1415,8 @@
       ],
       "misconception_codes": [
         "hc_polymer_monomer_rev_err",
-        "hc_amide_hydrolysis_medium"
+        "hc_amide_hydrolysis_medium",
+        "hc_func_group_hydrolysis"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1264,7 +1425,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":4,"temp":90}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 2,
+          "subtitle_zh": "确定酯键位置后再还原为两个端基。对线性聚酯逐个计数，形成的连接数与参加反应的单体分子数差多少？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1294,7 +1459,8 @@
       ],
       "misconception_codes": [
         "hc_polymer_monomer_rev_err",
-        "hc_atom_economy_yield_mix"
+        "hc_amide_hydrolysis_medium",
+        "hc_func_group_hydrolysis"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1303,7 +1469,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":1,"temp":110}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 1,
+          "subtitle_zh": "在聚乳酸链节中找出与乙酸乙酯相同的连接。酯键能够水解，这和聚合物的降解有什么关系？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.chiral_carbon_tetra"
       },
       "template_quality": "dedicated_verified"
     }

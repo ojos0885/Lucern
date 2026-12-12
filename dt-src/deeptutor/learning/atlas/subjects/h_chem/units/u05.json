@@ -6,7 +6,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t01",
-      "name_zh": "常见吸热反应与放热反应实例及“反应条件与吸放热无关”边界",
+      "name_zh": "吸热和放热反应的判据及启动反应所需的条件",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -37,7 +37,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_endo_exo_cond_mix",
-        "hc_bond_energy_sign_swap"
+        "hc_bond_energy_sign_swap",
+        "hc_hbond_stability_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -46,7 +47,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_equilibrium_v1",
-        "default_params": {"inert":"none","delta_h":92.0,"k":4.0,"q":4.06}
+        "default_params": {
+          "k": 4.0,
+          "q": 4.0,
+          "delta_h": 50.0,
+          "subtitle_zh": "图中正反应吸热。保持组成与总压不变，升温后哪一方向占优？焓变能否说明启动反应需要多少能量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -74,7 +80,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_bond_energy_sign_swap",
-        "hc_endo_exo_cond_mix"
+        "hc_endo_exo_cond_mix",
+        "hc_hbond_stability_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -83,7 +90,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_equilibrium_v1",
-        "default_params": {"inert":"none","delta_h":92.0,"k":4.0,"q":3.07}
+        "default_params": {
+          "k": 4.0,
+          "q": 1.0,
+          "delta_h": -65.0,
+          "subtitle_zh": "二聚时若形成新键放出的能量大于断键吸收的能量，焓变的符号应与图中相同还是相反？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -111,7 +123,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_endo_exo_cond_mix",
-        "hc_bond_energy_sign_swap"
+        "hc_bond_energy_sign_swap",
+        "hc_atom_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -119,8 +132,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_equilibrium_v1",
-        "default_params": {"inert":"none","delta_h":-92.0,"k":8.0,"q":5.05}
+        "template_id": "chem_electrochem_membrane_v1",
+        "default_params": {
+          "mode": "fuel_cell",
+          "medium": "acid",
+          "subtitle_zh": "跟踪氢和氧转化为水的过程。燃料电池通过电子的定向移动将一部分化学能转化为什么能量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -129,7 +146,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t02",
-      "name_zh": "必修必做实验 #7：单液原电池构成四条件与正负极氧化还原判别",
+      "name_zh": "必修第二册实验活动 6　单液原电池的形成条件与正负极反应",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -149,7 +166,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_electrochem_pole_swap",
-        "hc_electron_in_solution_err"
+        "hc_electron_in_solution_err",
+        "hc_redox_e_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -158,7 +176,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"salt_bridge"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "subtitle_zh": "先看图中的两杯溶液如何形成闭合回路。若把两种电极放入同一电解质溶液，哪一部分可以省去？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -167,7 +188,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t02",
-      "name_zh": "必修必做实验 #7：$\\text{Zn-Cu-稀H}_2\\text{SO}_4$ 电极反应式与电子外流/离子内迁方向",
+      "name_zh": "必修第二册实验活动 6　锌铜原电池中的电极反应、电子流向和离子迁移",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -185,8 +206,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_electron_in_solution_err",
         "hc_electrochem_pole_swap",
-        "hc_electron_in_solution_err"
+        "hc_redox_e_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -195,7 +217,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"fuel_cell"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "medium": "acid",
+          "subtitle_zh": "图中铜片上析出铜。若改为锌、铜同时浸入稀硫酸，电子方向不变，铜片上改由谁得到电子？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -223,6 +249,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_electrochem_pole_swap",
+        "hc_electron_in_solution_err",
         "hc_oxidant_reductant_swap"
       ],
       "verifier_binding": {
@@ -232,7 +259,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_electrochem_membrane_v1",
-        "default_params": {"mode":"chlor_alkali"}
+        "default_params": {
+          "mode": "salt_bridge",
+          "medium": "base",
+          "subtitle_zh": "找到溶解的金属和析出金属的电极。用它们判定金属活动性时，为什么要先检查电解质和钝化情况？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -241,7 +272,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t03",
-      "name_zh": "平均反应速率 $v=\\Delta c/\\Delta t$ 概念及同一反应不同物质速率换算",
+      "name_zh": "用浓度变化量的绝对值计算平均反应速率及不同物质的速率换算",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 8,
@@ -261,7 +292,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_rate_stoich_var_err",
-        "hc_conc_dilute_vol_mix"
+        "hc_conc_dilute_vol_mix",
+        "hc_mole_micro_scope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -270,7 +302,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_equilibrium_v1",
-        "default_params": {"inert":"none","delta_h":-92.0,"k":4.0,"q":3.07}
+        "default_params": {
+          "k": 2.0,
+          "q": 0.5,
+          "delta_h": -40.0,
+          "subtitle_zh": "在二聚反应中，同一段时间内 A 的消耗量和 A₂ 的生成量之比是多少？怎样用两者表示同一反应速率？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -279,7 +316,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t03",
-      "name_zh": "必修必做实验 #6：控制单一变量探究温度、浓度、催化剂对速率影响",
+      "name_zh": "必修第二册实验活动 7　用控制变量法研究温度、浓度和催化剂对速率的影响",
       "kp_type": "design",
       "tier": "A",
       "est_minutes": 9,
@@ -298,6 +335,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_rate_stoich_var_err",
+        "hc_conc_dilute_vol_mix",
         "hc_endo_exo_cond_mix"
       ],
       "verifier_binding": {
@@ -307,7 +345,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_equilibrium_v1",
-        "default_params": {"inert":"none","delta_h":-92.0,"k":4.0,"q":1.09}
+        "default_params": {
+          "k": 4.0,
+          "q": 2.0,
+          "delta_h": -50.0,
+          "subtitle_zh": "只改变初始反应商，看正逆速率的相对大小。跨图比较时要注意纵轴已按各图的初始速率归一化。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -316,7 +359,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t03",
-      "name_zh": "必修必做实验 #6：速率对照实验误差排查（如等体积补水保浓度单一变量）",
+      "name_zh": "必修第二册实验活动 7　反应速率对照实验中的总体积控制与误差分析",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 8,
@@ -334,8 +377,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_conc_dilute_vol_mix",
         "hc_rate_stoich_var_err",
-        "hc_conc_dilute_vol_mix"
+        "hc_endo_exo_cond_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -344,7 +388,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_equilibrium_v1",
-        "default_params": {"inert":"none","delta_h":-92.0,"k":12.0,"q":5.05}
+        "default_params": {
+          "k": 2.0,
+          "q": 1.0,
+          "delta_h": -50.0,
+          "subtitle_zh": "升温按钮固定了哪些条件？若改在溶液中比较浓度的影响，各组补水后还应保持哪个体积相等？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -372,6 +421,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_eq_flag_const_var_err",
+        "hc_rate_stoich_var_err",
         "hc_limiting_reagent_miss"
       ],
       "verifier_binding": {
@@ -381,7 +431,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_equilibrium_v1",
-        "default_params": {"inert":"none","delta_h":-92.0,"k":4.0,"q":4.06}
+        "default_params": {
+          "k": 4.0,
+          "q": 0.5,
+          "delta_h": -57.0,
+          "subtitle_zh": "比较两条速率曲线。即使反应物较多，逆反应也在进行，最终能否把反应物全部转化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -409,7 +464,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_eq_flag_const_var_err",
-        "hc_limiting_reagent_miss"
+        "hc_rate_stoich_var_err",
+        "hc_avogadro_tp_cond_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -418,7 +474,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_equilibrium_v1",
-        "default_params": {"inert":"none","delta_h":908.0,"k":4.0,"q":4.06}
+        "default_params": {
+          "k": 4.0,
+          "q": 4.0,
+          "delta_h": -57.0,
+          "subtitle_zh": "两条速率曲线从起点就重合。组成保持不变时，为什么微观上仍有分子在发生反应？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -427,7 +488,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t04",
-      "name_zh": "等气体分子数反应恒容压强/密度/平均摩尔质量恒不变陷阱辨析",
+      "name_zh": "密闭恒温恒容下等气体分子数的全气相反应中压强、密度与平均摩尔质量的局限",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -446,7 +507,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_eq_flag_const_var_err",
-        "hc_avogadro_tp_cond_miss"
+        "hc_avogadro_tp_cond_miss",
+        "hc_conc_dilute_vol_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -455,7 +517,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_equilibrium_v1",
-        "default_params": {"inert":"const_V","delta_h":-92.0,"k":12.0,"q":7.03}
+        "default_params": {
+          "k": 4.0,
+          "q": 2.0,
+          "delta_h": -57.0,
+          "inert": "const_V",
+          "subtitle_zh": "图中二聚反应使气体总量改变。若改成气体计量数之和不变的反应，恒温恒容下总压还能指示平衡吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -464,7 +532,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t05",
-      "name_zh": "必修必做实验 #8：碳四价、甲烷正四面体球棍模型与 $\\text{CH}_2\\text{Cl}_2$ 唯一性",
+      "name_zh": "必修第二册实验活动 8　甲烷的正四面体结构与二氯甲烷的结构",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 4,
@@ -483,7 +551,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_ch4_planar_isomer_err",
-        "hc_organic_valence_over"
+        "hc_organic_valence_over",
+        "hc_limiting_reagent_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -491,8 +560,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"phenol_ester"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CH4",
+          "subtitle_zh": "从四个等价的碳氢键出发，任选两个换成碳氯键。转动正四面体后，能否得到两种不同的二氯甲烷？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
       },
       "template_quality": "dedicated_verified"
     },
@@ -520,6 +595,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_add_vs_sub_mech_err",
+        "hc_ch4_planar_isomer_err",
         "hc_organic_valence_over"
       ],
       "verifier_binding": {
@@ -528,8 +604,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"cinnamaldehyde"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CH4",
+          "cell": "diamond",
+          "subtitle_zh": "从甲烷的四个等价氢入手，分析第一次氯代的产物种数。产物剩下的氢还能继续被取代吗？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
       },
       "template_quality": "dedicated_verified"
     },
@@ -538,7 +621,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t05",
-      "name_zh": "必修必做实验 #8：球棍模型拆建 $\\text{C}_4\\text{H}_{10}/\\text{C}_5\\text{H}_{12}$ 简单碳链同分异构体",
+      "name_zh": "必修第二册实验活动 8　利用球棍模型辨认丁烷与戊烷的碳链异构体",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -557,7 +640,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_organic_isomer_count",
-        "hc_ch4_planar_isomer_err"
+        "hc_ch4_planar_isomer_err",
+        "hc_organic_valence_over"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -565,8 +649,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"cinnamaldehyde"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CH4",
+          "cell": "hex",
+          "subtitle_zh": "将四个氢中的部分换成烷基，保持每个碳形成四个键。搭五个碳的骨架时，按最长链的长度分类。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
       },
       "template_quality": "dedicated_verified"
     },
@@ -593,8 +684,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_add_vs_sub_mech_err",
-        "hc_limiting_reagent_miss"
+        "hc_limiting_reagent_miss",
+        "hc_ch4_planar_isomer_err",
+        "hc_organic_isomer_count"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -602,8 +694,15 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"cinnamaldehyde"}
+        "template_id": "chem_vsepr_crystal_cell_v1",
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CH4",
+          "cell": "NaCl",
+          "subtitle_zh": "将四个氢依次用氯取代。每次取代既形成一个碳氯键又生成一分子氯化氢，需要多少个氯分子？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
       },
       "template_quality": "dedicated_verified"
     },
@@ -631,7 +730,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_add_vs_sub_mech_err",
-        "hc_ch4_planar_isomer_err"
+        "hc_ch4_planar_isomer_err",
+        "hc_organic_valence_over"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -640,7 +740,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":1,"temp":70}
+        "default_params": {
+          "mode": "elim_add",
+          "step": 3,
+          "temp": 170,
+          "subtitle_zh": "找到乙烯的碳碳双键。比较乙烯与溴加成和被酸性高锰酸钾氧化时，碳骨架是否保留。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
       },
       "template_quality": "dedicated_verified"
     },
@@ -668,7 +775,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_add_vs_sub_mech_err",
-        "hc_organic_valence_over"
+        "hc_organic_valence_over",
+        "hc_organic_isomer_count"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -677,7 +785,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":2,"temp":90}
+        "default_params": {
+          "mode": "elim_add",
+          "step": 4,
+          "temp": 170,
+          "subtitle_zh": "分子内脱水得到乙烯。把水加回到双键的两个碳上，可得哪种醇？加聚时双键又怎样改变？"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
       },
       "template_quality": "dedicated_verified"
     },
@@ -705,7 +820,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_add_vs_sub_mech_err",
-        "hc_exp_gas_purify_order"
+        "hc_exp_gas_purify_order",
+        "hc_ch4_planar_isomer_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -714,7 +830,14 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"elim_add","step":3,"temp":110}
+        "default_params": {
+          "mode": "elim_add",
+          "step": 2,
+          "temp": 170,
+          "subtitle_zh": "用图中乙烯的双键解释加聚。若乙烷中混有乙烯，选择除杂试剂时还要避免引入新气体。"
+        },
+        "optional_upgrade_engine": "lucern_geom_v1",
+        "scene_id": "h_chem.u09.sigma_pi_bonds"
       },
       "template_quality": "dedicated_verified"
     },
@@ -723,7 +846,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t07",
-      "name_zh": "乙醇羟基与乙酸羧基结构特征及官能团决定性质思想初建",
+      "name_zh": "从乙醇的羟基和乙酸的羧基认识官能团与性质的关系",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -742,7 +865,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_ethanol_ester_bond_err",
-        "hc_organic_valence_over"
+        "hc_organic_valence_over",
+        "hc_organic_isomer_count"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -751,7 +875,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":4,"temp":130}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 3,
+          "subtitle_zh": "对照构成乙酸乙酯的两种原料。乙醇中的羟基与乙酸羧基中的羟基所连碳原子有何不同？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -760,7 +888,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t07",
-      "name_zh": "必修必做实验 #9：乙醇与 $\\text{Na}$ 反应、铜丝催化氧化为乙醛及乙酸酸性强于碳酸",
+      "name_zh": "必修第二册实验活动 9　乙醇与钠的反应、乙醇的催化氧化及乙酸的酸性",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -779,8 +907,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_ethanol_ester_bond_err",
-        "hc_redox_e_not_balanced",
-        "hc_atom_not_balanced"
+        "hc_atom_not_balanced",
+        "hc_organic_isomer_count"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -789,7 +917,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"sn2_sn1","step":1,"temp":150}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 1,
+          "subtitle_zh": "由乙酸乙酯逆推得到乙醇和乙酸。两者都能与钠反应，哪一个还能使碳酸氢钠溶液冒气泡？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -798,7 +930,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t07",
-      "name_zh": "必修必做实验 #9：乙醇与乙酸酯化反应“酸脱羟基醇脱氢”及饱和 $\\text{Na}_2\\text{CO}_3$ 收集",
+      "name_zh": "必修第二册实验活动 9　乙酸与乙醇的酯化反应及饱和碳酸钠溶液的作用",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -817,6 +949,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_ethanol_ester_bond_err",
+        "hc_organic_valence_over",
         "hc_atom_not_balanced"
       ],
       "verifier_binding": {
@@ -826,7 +959,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":2,"temp":30}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 4,
+          "subtitle_zh": "注意同位素标记的氧留在哪个产物中。若收集到的酯中混有乙酸，饱和碳酸钠溶液有什么作用？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -835,7 +972,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t07",
-      "name_zh": "用 $\\text{Na}/\\text{NaOH}/\\text{Na}_2\\text{CO}_3/\\text{NaHCO}_3$ 鉴别乙醇、乙酸与乙酸乙酯",
+      "name_zh": "用碳酸氢钠溶液和水鉴别乙酸、乙醇与乙酸乙酯",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -853,8 +990,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_ion_test_order_interfere",
         "hc_ethanol_ester_bond_err",
-        "hc_ion_test_order_interfere"
+        "hc_organic_isomer_count"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -863,7 +1001,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_retrosyn_mech_v1",
-        "default_params": {"mode":"ester_retro","step":3,"temp":50}
+        "default_params": {
+          "mode": "ester_retro",
+          "step": 2,
+          "subtitle_zh": "在原料和产物中找出乙酸、乙醇与乙酸乙酯。先用碳酸氢钠溶液检酸，再比较另外两者与水的互溶性。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -893,7 +1035,8 @@
       ],
       "misconception_codes": [
         "hc_sugar_polymer_isomer_err",
-        "hc_organic_isomer_count"
+        "hc_organic_isomer_count",
+        "hc_organic_valence_over"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -902,7 +1045,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"lipid"}
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "lipid",
+          "subtitle_zh": "由甘油三酯逆推水解产物。再比较淀粉和纤维素，完全水解产物相同能否证明原物质互为同分异构体？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -932,7 +1079,8 @@
       ],
       "misconception_codes": [
         "hc_sugar_polymer_isomer_err",
-        "hc_ion_test_order_interfere"
+        "hc_ion_test_order_interfere",
+        "hc_ethanol_ester_bond_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -941,7 +1089,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"phenol_ester"}
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "找到肉桂醛的醛基。葡萄糖在溶液中也能形成含醛基的开链结构，能用哪些反应检验其还原性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -971,7 +1123,8 @@
       ],
       "misconception_codes": [
         "hc_sugar_hydrolysis_no_base",
-        "hc_ion_test_order_interfere"
+        "hc_ion_test_order_interfere",
+        "hc_sugar_polymer_isomer_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -979,8 +1132,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"phenol_ester"}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 15,
+          "subtitle_zh": "左图中蓝色固体可用于检验还原糖。若淀粉水解液中还残留酸，它会如何影响新制的氢氧化铜？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -989,7 +1146,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t09",
-      "name_zh": "植物油（不饱和酯）与动物脂肪组成差异、“油脂非高分子”及氢化硬化",
+      "name_zh": "常见动植物油脂的不饱和程度、相对分子质量与氢化硬化",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1009,8 +1166,9 @@
         "h_chem.m8.k6"
       ],
       "misconception_codes": [
+        "hc_add_vs_sub_mech_err",
         "hc_sugar_polymer_isomer_err",
-        "hc_add_vs_sub_mech_err"
+        "hc_organic_isomer_count"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1019,7 +1177,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"aspirin"}
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "lipid",
+          "subtitle_zh": "数一数三条油酸链中的碳碳双键。完全加氢后，每摩尔该油脂的质量增加多少？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1028,7 +1190,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t09",
-      "name_zh": "油脂碱性皂化水解与蛋白质盐析（可逆）vs 变性（不可逆）对比",
+      "name_zh": "油脂皂化与蛋白质的盐析和变性（变性通常不可逆）",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1048,8 +1210,9 @@
         "h_chem.m8.k6"
       ],
       "misconception_codes": [
-        "hc_ethanol_ester_bond_err",
-        "hc_sugar_polymer_isomer_err"
+        "hc_sugar_polymer_isomer_err",
+        "hc_sugar_hydrolysis_no_base",
+        "hc_ethanol_ester_bond_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1058,7 +1221,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"lipid"}
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "lipid",
+          "subtitle_zh": "从图中醇和酸的结构逆推皂化产物。与蛋白质盐析相比，皂化前后的化学键发生了什么变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1067,7 +1234,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t09",
-      "name_zh": "蛋白质显色（浓硝酸变黄）、灼烧烧焦羽毛气味鉴别及生物酶催化",
+      "name_zh": "含特定芳香族氨基酸残基的蛋白质的颜色反应、灼烧现象与酶的催化作用",
       "kp_type": "memory",
       "tier": "C",
       "est_minutes": 7,
@@ -1087,8 +1254,9 @@
         "h_chem.m8.k6"
       ],
       "misconception_codes": [
-        "hc_ion_test_order_interfere",
-        "hc_sugar_polymer_isomer_err"
+        "hc_sugar_polymer_isomer_err",
+        "hc_add_vs_sub_mech_err",
+        "hc_sugar_hydrolysis_no_base"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1097,7 +1265,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"lipid"}
+        "default_params": {
+          "mode": "retrosynth",
+          "preset": "aspirin",
+          "subtitle_zh": "图中阿司匹林的合成改变了酚羟基。联系蛋白质的颜色反应，思考所有蛋白质是否都含有相同的芳香结构。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1125,8 +1297,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_atom_not_balanced",
-        "hc_oxidant_reductant_swap"
+        "hc_oxidant_reductant_swap",
+        "hc_n_s_cl_redox_prod",
+        "hc_brine_purify_order_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1134,8 +1307,11 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":4.0}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "Fe2O3 + 3CO —高温→ 2Fe + 3CO2",
+          "subtitle_zh": "找出高温下得到电子的元素。铁可以用一氧化碳还原冶炼，铝在工业上常用什么方法冶炼？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1164,7 +1340,8 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_redox_e_not_balanced",
+        "hc_n_s_cl_redox_prod",
+        "hc_oxidant_reductant_swap",
         "hc_so2_bleach_vs_redox"
       ],
       "verifier_binding": {
@@ -1173,8 +1350,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":true,"ph":2.0}
+        "template_id": "chem_redox_stepper_v1",
+        "default_params": {
+          "equation": "Cl2 + 2Br⁻ → 2Cl⁻ + Br2",
+          "bridge": "single",
+          "subtitle_zh": "看溴离子在海水提溴的第一步如何被氧化。用二氧化硫吸收溴时，溴的化合价又如何变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1183,7 +1364,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t10",
-      "name_zh": "海带提碘（灼烧→浸取→氧化→萃取）与海水提镁（贝壳煅烧→$\\text{Mg(OH)}_2$→电解熔融 $\\text{MgCl}_2$）",
+      "name_zh": "海带提碘中的氧化和萃取及海水提镁中的沉淀和熔盐电解",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1203,7 +1384,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_brine_purify_order_err",
-        "hc_ion_test_order_interfere"
+        "hc_ion_test_order_interfere",
+        "hc_n_s_cl_redox_prod"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1211,8 +1393,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":true,"ph":6.5}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "cation_sep",
+          "step": 2,
+          "subtitle_zh": "海水提镁时先使镁离子沉淀。若下一步要制取氯化镁，应选择哪种酸溶解所得固体？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1240,6 +1426,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_limiting_reagent_miss",
+        "hc_n_s_cl_redox_prod",
         "hc_brine_purify_order_err"
       ],
       "verifier_binding": {
@@ -1249,7 +1436,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":8.0}
+        "default_params": {
+          "ph": 3.6,
+          "oxidize_fe2": true,
+          "subtitle_zh": "比较预先氧化与直接调节酸碱度两条路线。评价资源提取工艺时，除试剂成本外还要考虑哪些损失？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1277,7 +1468,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_coal_oil_phys_chem_err",
-        "hc_oxide_class_cross_err"
+        "hc_endo_exo_cond_mix",
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1285,8 +1477,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"lipid","title_zh":"煤的干馏、气化与液化本质及主要化工产物辨析"}
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 1,
+          "c2": 2,
+          "c3": 1,
+          "subtitle_zh": "甲烷是焦炉煤气的成分之一。用甲烷燃烧说明化学变化的判断依据，再用该依据辨析煤的干馏。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1295,7 +1493,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t11",
-      "name_zh": "石油分馏（物理）vs 催化裂化与裂解（化学制乙烯等小分子烯烃）目的对比",
+      "name_zh": "石油分馏、催化裂化和裂解的原理、产物与用途",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 8,
@@ -1315,7 +1513,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_coal_oil_phys_chem_err",
-        "hc_add_vs_sub_mech_err"
+        "hc_pure_mixture_allotrope_err",
+        "hc_sugar_polymer_isomer_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1323,8 +1522,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"cinnamaldehyde","title_zh":"石油分馏（物理）vs 催化裂化与裂解（化学制乙烯等小分子烯烃）目的对比"}
+        "template_id": "chem_organic_retrosyn_mech_v1",
+        "default_params": {
+          "mode": "elim_add",
+          "step": 3,
+          "temp": 170,
+          "subtitle_zh": "图中乙醇脱水生成乙烯。石油裂解也能制乙烯，为什么仅靠分馏不能把长链烃变成乙烯？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1352,7 +1556,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_coal_oil_phys_chem_err",
-        "hc_limiting_reagent_miss"
+        "hc_endo_exo_cond_mix",
+        "hc_pure_mixture_allotrope_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1360,8 +1565,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"retrosynth","preset":"aspirin"}
+        "template_id": "jchem_micro_balance_v1",
+        "default_params": {
+          "reaction_id": "ch4_o2",
+          "c1": 2,
+          "c2": 4,
+          "c3": 2,
+          "subtitle_zh": "将甲烷燃烧的系数化为最简比，算出每摩尔甲烷完全燃烧时排放的二氧化碳质量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1389,8 +1600,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
-        "hc_organic_valence_over",
-        "hc_coal_oil_phys_chem_err"
+        "hc_ethanol_ester_bond_err",
+        "hc_coal_oil_phys_chem_err",
+        "hc_so2_bleach_vs_redox"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1399,7 +1611,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"aspirin"}
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "aspirin",
+          "subtitle_zh": "区分阿司匹林结构中的羧基和酚酯。先算中和羧基的耗碱量，再算充分碱性水解的耗碱总量。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1429,7 +1645,7 @@
       "misconception_codes": [
         "hc_so2_bleach_vs_redox",
         "hc_n_s_cl_redox_prod",
-        "hc_oxide_class_cross_err"
+        "hc_coal_oil_phys_chem_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1437,8 +1653,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"isomer_nmr","preset":"lipid","title_zh":"大气污染（酸雨/光化学烟雾/臭氧层）、污水处理与固废资源化"}
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {
+          "ph": 5.2,
+          "oxidize_fe2": true,
+          "subtitle_zh": "以含铜、铁离子的废水为例，判断选择性除铁与同时降低两种离子浓度的处理目标有何不同。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1447,7 +1667,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u05",
       "topic_id": "h_chem.u05.t12",
-      "name_zh": "绿色化学“原子利用率”定量计算与化合/加成反应 $100\\%$ 原子经济性",
+      "name_zh": "原子利用率的计算与只生成一种目标产物的化合、加成反应",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -1468,7 +1688,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_atom_economy_yield_mix",
-        "hc_molar_mass_na_unit"
+        "hc_molar_mass_na_unit",
+        "hc_so2_bleach_vs_redox"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1477,7 +1698,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_organic_func_isomer_v1",
-        "default_params": {"mode":"func_stoich","preset":"cinnamaldehyde","title_zh":"绿色化学“原子利用率”定量计算与化合/加成反应 100\\% 原子经济性"}
+        "default_params": {
+          "mode": "func_stoich",
+          "preset": "cinnamaldehyde",
+          "subtitle_zh": "若只计肉桂醛与氢气充分加成，氢原子都进入目标产物。将这种情况与有副产物的反应比较。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

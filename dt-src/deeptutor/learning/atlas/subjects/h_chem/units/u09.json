@@ -25,7 +25,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unpaired_e_count_err",
-        "hc_nuclide_mass_num_err"
+        "hc_nuclide_mass_num_err",
+        "hc_periodic_radius_trend"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -34,7 +35,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Na+","naoh":0.24},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Na+",
+          "subtitle_zh": "写出钠离子的十个电子如何分布在前两个能层。对照每个能层的轨道数和最多可容纳的电子数。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -64,7 +69,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unpaired_e_count_err",
-        "hc_nuclide_mass_num_err"
+        "hc_nuclide_mass_num_err",
+        "hc_isotope_nuclide_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -73,7 +79,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"O2-","naoh":0.32},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "O2-",
+          "subtitle_zh": "右图中氧原子的最外层有几种能级？打开空间图，比较 s 轨道和三个 p 轨道的形状与取向。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -103,7 +113,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unpaired_e_count_err",
-        "hc_nuclide_mass_num_err"
+        "hc_nuclide_mass_num_err",
+        "hc_periodic_radius_trend"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -112,7 +123,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.24},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Mg2+",
+          "subtitle_zh": "从十电子离子的排布出发，分别统计已占据的轨道数和电子总数。占据同一轨道的电子还靠什么区分？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -123,7 +138,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t02",
-      "name_zh": "构造原理能级交错（$4s<3d$）、泡利不相容原理与洪特规则（优先单占同自旋）",
+      "name_zh": "构造原理中的 $4s$、$3d$ 填充顺序与泡利不相容原理、洪特规则",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 6,
@@ -141,8 +156,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_unpaired_e_count_err",
         "hc_cr_cu_hund_exception",
-        "hc_unpaired_e_count_err"
+        "hc_nuclide_mass_num_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -151,7 +167,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Na+","naoh":0.32},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "F-",
+          "subtitle_zh": "从第二周期中氮、氧的反常出发，用洪特规则和泡利原理分别解释电子如何分占三个 p 轨道。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -162,7 +182,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t02",
-      "name_zh": "1–36 号基态原子电子排布式、简化排布式、价层电子与 Cr/Cu 洪特特例",
+      "name_zh": "前36号元素基态原子的电子排布、价层电子及铬和铜的排布特点",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -191,7 +211,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.32},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Na+",
+          "subtitle_zh": "先写出图中稀有气体型的电子排布，再用简写法表示铬、铜基态原子的排布。注意半满和全满的 d 亚层。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -202,7 +226,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t02",
-      "name_zh": "过渡金属阳离子（$\\text{Fe}^{2+}/\\text{Fe}^{3+}/\\text{Cu}^+/\\text{Cu}^{2+}/\\text{Cr}^{3+}$）先失 $4s$ 后失 $3d$ 排布",
+      "name_zh": "铁、铜、铬等过渡金属原子失去 4s 和 3d 电子的次序",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -221,7 +245,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_ion_lose_4s_first_err",
-        "hc_cr_cu_hund_exception"
+        "hc_cr_cu_hund_exception",
+        "hc_periodic_radius_trend"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -230,7 +255,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"O2-","naoh":0.4},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Mg2+",
+          "subtitle_zh": "镁形成阳离子时先失去最外层电子。类推第四周期过渡金属，形成阳离子时应先从哪个能层移走电子？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -260,7 +289,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unpaired_e_count_err",
-        "hc_cr_cu_hund_exception"
+        "hc_cr_cu_hund_exception",
+        "hc_ion_lose_4s_first_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -269,7 +299,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"F-"},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "O2-",
+          "subtitle_zh": "画出氧原子和氧离子的价层电子轨道表示式。成对电子数和未成对电子数分别怎样改变？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -300,7 +334,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_unpaired_e_count_err",
-        "hc_cr_cu_hund_exception"
+        "hc_cr_cu_hund_exception",
+        "hc_periodic_radius_trend"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -309,7 +344,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Na+","naoh":0.4},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Na+",
+          "subtitle_zh": "读图前先区分电离和激发。钠的焰色来自激发态回到较低能量状态，和完全脱离原子有何区别？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -340,7 +379,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_cr_cu_hund_exception",
-        "hc_ion_lose_4s_first_err"
+        "hc_periodic_radius_trend",
+        "hc_unpaired_e_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -349,7 +389,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.4},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Al3+",
+          "subtitle_zh": "在中性钠、镁、铝的排布中找最后填入的亚层，再判断它们在周期表中分别属于哪个区。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -380,7 +424,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_periodic_radius_trend",
-        "hc_nonmetal_acidity_err"
+        "hc_nonmetal_acidity_err",
+        "hc_unpaired_e_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -389,7 +434,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":4.0,"species":"Na+"},
+        "default_params": {
+          "tab": "amphoteric_al",
+          "species": "Al3+",
+          "naoh": 3.6,
+          "subtitle_zh": "从铝的氢氧化物能溶于过量强碱出发，预测氢氧化铍的性质。对角线规则给出的是相似性还是完全相同？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -420,7 +470,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_ie1_anomaly_miss",
-        "hc_periodic_radius_trend"
+        "hc_ion_lose_4s_first_err",
+        "hc_cr_cu_hund_exception"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -429,7 +480,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":0.0,"species":"Na+"},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "O2-",
+          "subtitle_zh": "看右图中从铍到硼、从氮到氧的两次下降。结合失去的电子所在亚层解释这两个例外。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -440,7 +495,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t04",
-      "name_zh": "逐级电离能 $I_1, I_2, I_3\\dots$ 突跃倍数定位主族元素最外层电子数与常见化合价",
+      "name_zh": "根据逐级电离能的突跃判断主族元素的最外层电子数和常见化合价",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -459,7 +514,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_ie1_anomaly_miss",
-        "hc_ion_lose_4s_first_err"
+        "hc_ion_lose_4s_first_err",
+        "hc_cr_cu_hund_exception"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -468,7 +524,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":0.08,"species":"F-"},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Mg2+",
+          "subtitle_zh": "从镁原子形成十电子离子的过程，预测哪相邻两级电离能之间会出现突跃。右图只标第一电离能。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -498,7 +558,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_electroneg_polarity_err",
-        "hc_lewis_bond_type_err"
+        "hc_lewis_bond_type_err",
+        "hc_ie1_anomaly_miss"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -507,7 +568,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"radius_i1","species":"Mg2+","naoh":0.48},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "F-",
+          "subtitle_zh": "区分中性原子失去电子和成键原子吸引共用电子的能力。图中右侧的能量数据能直接当作电负性吗？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -518,7 +583,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t04",
-      "name_zh": "用第二电离能 $I_2(\\text{Cu})>I_2(\\text{Zn})$ 或 $I_3(\\text{Mn})>I_3(\\text{Fe})$ 解释离子稳定性",
+      "name_zh": "从电子排布解释铜与锌的第二电离能、锰与铁的第三电离能的差异",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 8,
@@ -537,8 +602,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_ion_lose_4s_first_err",
         "hc_ie1_anomaly_miss",
-        "hc_ion_lose_4s_first_err"
+        "hc_cr_cu_hund_exception"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -547,7 +613,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_periodic_amphoteric_v1",
-        "default_params": {"tab":"amphoteric_al","naoh":0.08,"species":"O2-"},
+        "default_params": {
+          "tab": "radius_i1",
+          "species": "Al3+",
+          "subtitle_zh": "比较稳定结构前后再移走一个电子的难易。铜和锌第一次失电子后，哪一种离子的 3d 亚层全满且没有 4s 电子？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
@@ -558,7 +628,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t05",
-      "name_zh": "$\\sigma$ 键（头碰头、轴对称可旋转）与 $\\pi$ 键（肩并肩、镜面对称易断裂）本质",
+      "name_zh": "$\\sigma$ 键与 $\\pi$ 键的轨道重叠方式及碳碳双键的旋转限制",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -578,7 +648,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_sigma_pi_count_err",
-        "hc_lewis_bond_type_err"
+        "hc_hbond_stability_mix",
+        "hc_bond_energy_sign_swap"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -587,7 +658,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"NH3"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CO2",
+          "subtitle_zh": "看两个碳氧成键方向。双键中的 σ 键和 π 键各怎样重叠？结合乙烯空间图，说明双键为何不能自由旋转。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.sigma_pi_bonds"
       },
@@ -598,7 +673,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t05",
-      "name_zh": "复杂有机分子与配离子中 $\\sigma$ 键和 $\\pi$ 键精准计数（单=1$\\sigma$、双=1$\\sigma$1$\\pi$、三=1$\\sigma$2$\\pi$、配位键=1$\\sigma$）",
+      "name_zh": "局域成键模型中单键、双键、三键与典型配合物中 $\\sigma$ 键、$\\pi$ 键的计数",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 10,
@@ -617,7 +692,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_sigma_pi_count_err",
-        "hc_organic_valence_over",
+        "hc_hbond_stability_mix",
         "hc_electroneg_polarity_err"
       ],
       "verifier_binding": {
@@ -627,7 +702,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"crystal","cell":"NaCl"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CO2",
+          "subtitle_zh": "线段只标成键方向。给二氧化碳补出两个双键，再分别数出 σ 键和 π 键，和乙烯的双键比较。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.sigma_pi_bonds"
       },
@@ -657,6 +736,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_hbond_stability_mix",
         "hc_sigma_pi_count_err",
         "hc_bond_energy_sign_swap"
       ],
@@ -667,9 +747,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"CH4"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CH4",
+          "subtitle_zh": "看四个碳氢键之间的夹角。若要判断某种化学键断裂所需的能量，还需要查哪个参数？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u09.sigma_pi_bonds"
+        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
       },
       "template_quality": "dedicated_verified"
     },
@@ -697,7 +781,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_sigma_pi_count_err",
-        "hc_unpaired_e_count_err"
+        "hc_unpaired_e_count_err",
+        "hc_lewis_bond_type_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -706,9 +791,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"H2O"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "H2O",
+          "subtitle_zh": "由氢氧原子的价电子数算出水分子的价电子总数。氨基负离子的原子数、价电子总数和构型能否与它对应？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u09.sigma_pi_bonds"
+        "scene_id": "h_chem.u09.vsepr_h2o_bent"
       },
       "template_quality": "dedicated_verified"
     },
@@ -736,7 +825,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_sigma_pi_count_err",
-        "hc_electroneg_polarity_err"
+        "hc_electroneg_polarity_err",
+        "hc_lewis_bond_type_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -745,9 +835,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"BF3"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "BF3",
+          "subtitle_zh": "观察共面原子的位置。中心原子若留有垂直于该平面的 p 轨道，侧向重叠还要求周围轨道怎样取向？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u09.sigma_pi_bonds"
+        "scene_id": "h_chem.u09.orbital_s_p_3d"
       },
       "template_quality": "dedicated_verified"
     },
@@ -775,6 +869,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_sigma_pi_count_err",
+        "hc_lewis_bond_type_err",
         "hc_electroneg_polarity_err"
       ],
       "verifier_binding": {
@@ -784,9 +879,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"CH4","cell":"NaCl"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "BF3",
+          "subtitle_zh": "以图中三个等价方向类比碳酸根的平面骨架。只画一个碳氧双键，为什么不能完整解释三个相同的键长？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u09.sigma_pi_bonds"
+        "scene_id": "h_chem.u09.sp_hybrid_180_120"
       },
       "template_quality": "dedicated_verified"
     },
@@ -795,7 +894,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t07",
-      "name_zh": "价层电子对互斥理论公式：$BP$（$\\sigma$ 键数）、$LP=\\frac{a-xb}{2}$（阳减阴加）与 $VP=BP+LP$",
+      "name_zh": "中心原子的成键电子域与孤电子对的计数及离子电荷的处理",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -814,7 +913,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_vsepr_lp_omit_err",
-        "hc_vsepr_model_vs_shape"
+        "hc_vsepr_model_vs_shape",
+        "hc_sigma_pi_count_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -823,7 +923,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"CH4","cell":"CsCl"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "NH3",
+          "subtitle_zh": "数氮原子的成键方向和孤电子对。若变为铵根，计入正电荷后，还剩多少对孤电子？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.vsepr_nh3_pyramidal"
       },
@@ -854,7 +958,7 @@
       "misconception_codes": [
         "hc_vsepr_model_vs_shape",
         "hc_vsepr_lp_omit_err",
-        "hc_electroneg_polarity_err"
+        "hc_ch4_planar_isomer_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -863,9 +967,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"CH4","cell":"CaF2"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "H2O",
+          "subtitle_zh": "切换孤电子对的显示。氧原子周围一共有四个电子域，为什么水分子的空间结构仍是 V 形？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
+        "scene_id": "h_chem.u09.vsepr_h2o_bent"
       },
       "template_quality": "dedicated_verified"
     },
@@ -874,7 +982,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t07",
-      "name_zh": "常见含氧酸根与分子（$\\text{SO}_2, \\text{SO}_3, \\text{SO}_3^{2-}, \\text{SO}_4^{2-}, \\text{ClO}_3^-, \\text{NH}_4^+, \\text{H}_3\\text{O}^+$）构型速判",
+      "name_zh": "用价层电子对互斥模型判断硫的氧化物、含氧酸根和铵根的空间构型",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -892,8 +1000,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_vsepr_model_vs_shape",
         "hc_vsepr_lp_omit_err",
-        "hc_vsepr_model_vs_shape"
+        "hc_ch4_planar_isomer_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -902,9 +1011,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"CH4","cell":"diamond"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "SO2",
+          "subtitle_zh": "先比较二氧化硫和三氧化硫的成键方向与孤电子对数，再推断亚硫酸根的空间结构。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
+        "scene_id": "h_chem.u09.sp_hybrid_180_120"
       },
       "template_quality": "dedicated_verified"
     },
@@ -913,7 +1026,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t07",
-      "name_zh": "利用等电子体与 VSEPR 联合预测陌生多原子离子（如 $\\text{SCN}^-, \\text{N}_3^-, \\text{ICl}_2^-, \\text{XeF}_4$）构型",
+      "name_zh": "用等电子体和 VSEPR 模型预测多原子离子与分子的构型",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -933,7 +1046,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_vsepr_lp_omit_err",
-        "hc_vsepr_model_vs_shape"
+        "hc_vsepr_model_vs_shape",
+        "hc_ch4_planar_isomer_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -942,9 +1056,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"SO2"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CO2",
+          "subtitle_zh": "把二氧化碳与叠氮根比较。先核对原子数和价电子总数，再用中心原子的电子域数判断是否共线。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u09.vsepr_nh3_pyramidal"
+        "scene_id": "h_chem.u09.sp_hybrid_180_120"
       },
       "template_quality": "dedicated_verified"
     },
@@ -953,7 +1071,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t08",
-      "name_zh": "$sp, sp^2, sp^3$ 杂化轨道几何指向（直线 $180^\\circ$、平面三角 $120^\\circ$、四面体 $109^\\circ 28'$）",
+      "name_zh": "$sp$、$sp^2$、$sp^3$ 杂化轨道的空间指向与理想夹角",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -972,6 +1090,7 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_hybrid_bond_angle_err",
+        "hc_vsepr_lp_omit_err",
         "hc_vsepr_model_vs_shape"
       ],
       "verifier_binding": {
@@ -981,7 +1100,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"CH4","cell":"dry_ice"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "BF3",
+          "subtitle_zh": "轮流看二氧化碳、三氟化硼、甲烷。把成键方向、杂化方式和理想键角一一对应。"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.sp_hybrid_180_120"
       },
@@ -992,7 +1115,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t08",
-      "name_zh": "由 $VP$ 判定无机中心原子及有机物各碳/氮/氧原子的杂化方式",
+      "name_zh": "用价层电子对数判断简单分子中原子的杂化方式及共轭体系中的例外",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1012,7 +1135,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_hybrid_bond_angle_err",
-        "hc_vsepr_lp_omit_err"
+        "hc_vsepr_lp_omit_err",
+        "hc_vsepr_model_vs_shape"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1021,9 +1145,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"CH4","cell":"hex"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "NH3",
+          "subtitle_zh": "比较氨与甲烷的电子域数。它们都用同一种杂化模型描述，为什么分子空间结构不同？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u09.sp_hybrid_180_120"
+        "scene_id": "h_chem.u09.vsepr_nh3_pyramidal"
       },
       "template_quality": "dedicated_verified"
     },
@@ -1032,7 +1160,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t08",
-      "name_zh": "键角大小四步比较法（先杂化→再孤对斥力 $LP\\text{-}LP>LP\\text{-}BP>BP\\text{-}BP$→再电负性→再多重键）",
+      "name_zh": "孤电子对、成键方式和原子电负性对键角的影响",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 9,
@@ -1051,6 +1179,7 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_vsepr_lp_omit_err",
         "hc_hybrid_bond_angle_err",
         "hc_electroneg_polarity_err"
       ],
@@ -1061,7 +1190,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"NH3","cell":"NaCl"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CH4",
+          "subtitle_zh": "从甲烷依次切换到氨和水。中心原子上的孤电子对从零增加到两对，实际键角怎样变化？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.hc_ch4_planar_isomer_err"
       },
@@ -1092,7 +1225,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_electroneg_polarity_err",
-        "hc_vsepr_model_vs_shape"
+        "hc_vsepr_model_vs_shape",
+        "hc_nonmetal_acidity_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1101,7 +1235,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"NH3","cell":"CsCl"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "H2O",
+          "subtitle_zh": "比较水与二氧化碳中两个极性键的方向。哪个分子的键偶极矩能够相互抵消？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.vsepr_h2o_bent"
       },
@@ -1112,7 +1250,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u09",
       "topic_id": "h_chem.u09.t09",
-      "name_zh": "分子内氢键（邻羟基苯甲醛降低熔沸点）vs 分子间氢键（升高沸点）及“相似相溶”与羧酸诱导效应",
+      "name_zh": "分子内、分子间氢键对沸点和溶解性的影响及羧酸的诱导效应",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 6,
@@ -1132,7 +1270,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_intramol_hbond_bp_err",
-        "hc_hbond_stability_mix"
+        "hc_hbond_stability_mix",
+        "hc_electroneg_polarity_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1141,7 +1280,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"NH3","cell":"CaF2"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "H2O",
+          "subtitle_zh": "找出可以提供孤电子对的氧和与氧相连的氢。若氢键改在分子内部形成，对分子间缔合会有什么影响？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.vsepr_h2o_bent"
       },
@@ -1171,7 +1314,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_chiral_cis_trans_err",
-        "hc_organic_valence_over"
+        "hc_electroneg_polarity_err",
+        "hc_intramol_hbond_bp_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1180,7 +1324,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"NH3","cell":"diamond"},
+        "default_params": {
+          "tab": "vsepr",
+          "mol": "CH4",
+          "subtitle_zh": "用甲烷的正四面体逐个替换氢原子。对照乳酸空间图，连接四个原子是否就足以构成手性碳原子？"
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "h_chem.u09.chiral_carbon_tetra"
       },
@@ -1210,8 +1358,9 @@
       "cross_subject_bridges": [],
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
+        "hc_nonmetal_acidity_err",
         "hc_electroneg_polarity_err",
-        "hc_nonmetal_acidity_err"
+        "hc_chiral_cis_trans_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1219,10 +1368,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_vsepr_crystal_cell_v1",
-        "default_params": {"tab":"vsepr","mol":"NH3","cell":"dry_ice"},
-        "optional_upgrade_engine": "lucern_geom_v1",
-        "scene_id": "h_chem.u09.chiral_carbon_tetra"
+        "template_id": "chem_aqueous_delta_ph_v1",
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 6.35,
+          "subtitle_zh": "先辨认碳酸给出第一个质子后生成的微粒。比较不同含氧酸的酸性时，还要检查非羟基氧数与中心元素。"
+        }
       },
       "template_quality": "dedicated_verified"
     }

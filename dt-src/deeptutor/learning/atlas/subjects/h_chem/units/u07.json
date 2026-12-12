@@ -27,8 +27,9 @@
         "h_chem.m6.k1"
       ],
       "misconception_codes": [
+        "hc_weak_electrolyte_split",
         "hc_weak_elec_dilute_ka",
-        "hc_weak_electrolyte_split"
+        "hc_electrolyte_self_ion"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -37,7 +38,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":4.5}
+        "default_params": {
+          "acid": "H2C2O4",
+          "ph": 1.25,
+          "subtitle_zh": "找出第一次电离前后两条曲线的交点。草酸是二元弱酸，第二次电离以哪种离子为反应物？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -88,7 +93,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":6.3}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 4.75,
+          "subtitle_zh": "交点处两种含碳微粒等浓度。把这个条件代入电离常数表达式，看氢离子浓度与电离常数的关系。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -97,7 +106,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t01",
-      "name_zh": "弱酸加水稀释“越稀越电离”中 $\\alpha、n(\\text{H}^+)、c(\\text{H}^+)$ 与比值 $\\frac{c(\\text{A}^-)}{c(\\text{HA})}$ 变化",
+      "name_zh": "恒温稀释一元弱酸时电离度、氢离子的物质的量与浓度的变化",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -118,7 +127,8 @@
       ],
       "misconception_codes": [
         "hc_weak_elec_dilute_ka",
-        "hc_lechatelier_temp_dir"
+        "hc_weak_electrolyte_split",
+        "hc_conc_dilute_vol_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -127,7 +137,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":0.4}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 3.0,
+          "subtitle_zh": "让 pH 向中性靠近，观察乙酸根所占分数。若原因是加水稀释，分数变大能否保证浓度也变大？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -158,7 +172,8 @@
       ],
       "misconception_codes": [
         "hc_weak_elec_dilute_ka",
-        "hc_acid_salt_ratio_err"
+        "hc_acid_salt_ratio_err",
+        "hc_electrolyte_self_ion"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -167,7 +182,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":5.5}
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 6.35,
+          "subtitle_zh": "比较碳酸体系两级电离的强弱。判断二氧化碳通入次氯酸钠溶液的产物时，为什么不能只看第一级电离？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -176,7 +195,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t02",
-      "name_zh": "水的电离吸热特性、$K_w=c(\\text{H}^+)\\cdot c(\\text{OH}^-)$ 随温度升高而增大",
+      "name_zh": "水的离子积 $K_w$ 随温度的变化及 $25^\\circ\\text{C}$ 时的近似值",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 7,
@@ -198,6 +217,7 @@
       ],
       "misconception_codes": [
         "hc_kw_temp_neutral_ph7",
+        "hc_weak_elec_dilute_ka",
         "hc_lechatelier_temp_dir"
       ],
       "verifier_binding": {
@@ -207,7 +227,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":2.0}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 7.0,
+          "subtitle_zh": "曲线对应 25 ℃。这个温度下，中性溶液中氢离子和氢氧根的浓度分别是多少？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -216,7 +240,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t02",
-      "name_zh": "不同温度下溶液酸碱性唯一判据（$c(\\text{H}^+)$ vs $c(\\text{OH}^-)$，非 $\\text{pH}=7$）",
+      "name_zh": "用氢离子与氢氧根离子的浓度关系判断酸碱性及不同温度下的中性 pH",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -237,7 +261,8 @@
       ],
       "misconception_codes": [
         "hc_kw_temp_neutral_ph7",
-        "hc_lechatelier_temp_dir"
+        "hc_electrolyte_self_ion",
+        "hc_weak_elec_dilute_ka"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -245,8 +270,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":8.4}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 15,
+          "subtitle_zh": "读右图的中性点。温度改变时，氢离子与氢氧根浓度相等这个判据和具体的 pH 数值，哪一个仍然适用？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -255,7 +284,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t02",
-      "name_zh": "酸碱抑制水电离与盐类水解促进水电离及水电离出 $c(\\text{H}^+)_{\\text{水}}$ 溯源计算",
+      "name_zh": "酸碱和盐对水的电离的影响及水电离产生的氢离子浓度计算",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -276,7 +305,8 @@
       ],
       "misconception_codes": [
         "hc_water_ion_suppress_err",
-        "hc_kw_temp_neutral_ph7"
+        "hc_kw_temp_neutral_ph7",
+        "hc_weak_elec_dilute_ka"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -285,7 +315,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":5.6}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 8.5,
+          "subtitle_zh": "从乙酸钠的质子守恒式出发，解释在单一乙酸钠溶液中，氢氧根为什么比氢离子多。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -294,7 +328,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t03",
-      "name_zh": "单一强酸/强碱溶液 pH 与 pOH 计算及 $10^n$ 倍稀释极限不越 $7$",
+      "name_zh": "$25^\\circ\\text{C}$ 下强酸、强碱稀溶液的 pH 与 pOH 计算及加水稀释的极限",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 6,
@@ -326,7 +360,8 @@
       ],
       "misconception_codes": [
         "hc_ph_dilute_cross_7",
-        "hc_kw_temp_neutral_ph7"
+        "hc_kw_temp_neutral_ph7",
+        "hc_weak_elec_dilute_ka"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -334,8 +369,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":0.0}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 0,
+          "subtitle_zh": "比较右图的初始点与等量点。若只往初始碱液加纯水，pH 会像滴加盐酸一样越过中性点吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -365,8 +404,8 @@
       ],
       "misconception_codes": [
         "hc_ph_mix_no_neutralize",
-        "hc_kw_temp_neutral_ph7",
-        "hc_ph_dilute_cross_7"
+        "hc_conc_dilute_vol_mix",
+        "hc_kw_temp_neutral_ph7"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -374,8 +413,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":0.23}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 18,
+          "subtitle_zh": "右图中先用盐酸的量减去氢氧化钠的量，再除以混合总体积。为什么不能直接取初始 pH 的平均值？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -406,7 +449,8 @@
       ],
       "misconception_codes": [
         "hc_weak_elec_dilute_ka",
-        "hc_ph_mix_no_neutralize"
+        "hc_ph_mix_no_neutralize",
+        "hc_conc_dilute_vol_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -415,7 +459,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":0.46}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 3.5,
+          "subtitle_zh": "观察乙酸分子的比例。等体积、等 pH 的乙酸和盐酸分别被强碱完全中和时，为什么耗碱量不等？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -446,7 +494,8 @@
       ],
       "misconception_codes": [
         "hc_kw_temp_neutral_ph7",
-        "hc_ph_mix_no_neutralize"
+        "hc_ph_mix_no_neutralize",
+        "hc_ph_dilute_cross_7"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -454,8 +503,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":9.8}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 12,
+          "subtitle_zh": "右图在 25 ℃ 下计算。若另给水的离子积为 10⁻¹²，需先重算中性 pH，再讨论混合比例。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -464,7 +517,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t04",
-      "name_zh": "选必必做实验 #11：酸式/碱式滴定管构造差异、检漏、润洗与排气泡规范",
+      "name_zh": "化学反应原理实验活动 2　滴定管的选用、检漏、润洗和排气泡",
       "kp_type": "memory",
       "tier": "A",
       "est_minutes": 7,
@@ -485,7 +538,8 @@
       ],
       "misconception_codes": [
         "hc_titration_indicator_err",
-        "hc_volumetric_flask_err"
+        "hc_volumetric_flask_err",
+        "hc_conc_dilute_vol_mix"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -493,8 +547,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":9.0}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "KNO3+NaCl",
+          "drop_vol_ml": 14,
+          "subtitle_zh": "右图从滴定管加入盐酸。想一想滴定管应怎样润洗，尖嘴留有气泡会影响哪一项读数？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -503,7 +561,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t04",
-      "name_zh": "选必必做实验 #11：滴定突跃曲线与指示剂选择（强碱滴弱酸选酚酞、强酸滴弱碱选甲基橙）",
+      "name_zh": "化学反应原理实验活动 2　拓展　根据滴定突跃和指示剂变色范围选择指示剂",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 8,
@@ -525,7 +583,8 @@
       ],
       "misconception_codes": [
         "hc_titration_indicator_err",
-        "hc_ph_mix_no_neutralize"
+        "hc_ph_mix_no_neutralize",
+        "hc_water_ion_suppress_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -534,7 +593,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":0.69}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 8.3,
+          "subtitle_zh": "观察酚酞的变色范围。用强碱滴定乙酸时，为什么应让变色范围落在接近等量点的突跃区？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -543,7 +606,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t04",
-      "name_zh": "选必必做实验 #11：滴定终点颜色判据（半滴变色且 $30\\text{ s}$ 不褪）与平行实验数据取舍",
+      "name_zh": "化学反应原理实验活动 2　判断滴定终点与处理平行滴定数据",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 11,
@@ -564,7 +627,8 @@
       ],
       "misconception_codes": [
         "hc_titration_indicator_err",
-        "hc_conc_dilute_vol_mix"
+        "hc_volumetric_flask_err",
+        "hc_ph_mix_no_neutralize"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -573,7 +637,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":3.2}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 3.7,
+          "subtitle_zh": "先读甲基橙的变色范围。终点要在充分混匀后判断，刚滴入时的局部变色能作为读数依据吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -603,7 +671,8 @@
       ],
       "misconception_codes": [
         "hc_titration_vol_dir_err",
-        "hc_volumetric_flask_err"
+        "hc_volumetric_flask_err",
+        "hc_na2co3_nahco3_drop_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -611,8 +680,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":0.92}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 14,
+          "subtitle_zh": "从右图读出滴入体积。滴定管刻度向下增大，若只在终读数时俯视，算出的体积有何偏差？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -621,7 +694,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t05",
-      "name_zh": "选必必做实验 #11：润洗不当、尖嘴气泡、锥形瓶润洗与终点过滴对 $c_{\\text{待}}$ 误差判定",
+      "name_zh": "化学反应原理实验活动 2　由标准液用量分析润洗、气泡和过滴导致的误差",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -642,7 +715,8 @@
       ],
       "misconception_codes": [
         "hc_titration_vol_dir_err",
-        "hc_titration_indicator_err"
+        "hc_titration_indicator_err",
+        "hc_volumetric_flask_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -650,8 +724,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":1.15}
+        "template_id": "jchem_acid_base_salt_wheel_v1",
+        "default_params": {
+          "pair": "CuSO4+NaOH",
+          "drop_vol_ml": 16,
+          "subtitle_zh": "对比右图等量点与当前读数。若用已知浓度的盐酸测未知碱浓度，滴过量会使结果偏高还是偏低？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -681,8 +759,9 @@
         "h_chem.m9.k4"
       ],
       "misconception_codes": [
+        "hc_na2co3_nahco3_drop_err",
         "hc_titration_indicator_err",
-        "hc_na2co3_nahco3_drop_err"
+        "hc_titration_vol_dir_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -691,7 +770,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"H2CO3","ph":11.0}
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 8.34,
+          "subtitle_zh": "从高 pH 向低 pH 移动。先以碳酸氢根为主，再以溶解的二氧化碳和碳酸为主，两个终点各表示什么？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -700,7 +783,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t06",
-      "name_zh": "盐类水解实质（弱离子结合水电离的 $\\text{H}^+/\\text{OH}^-$）与“有弱才水解、谁强显谁性”",
+      "name_zh": "盐类水解的实质与强酸弱碱盐、强碱弱酸盐溶液的酸碱性",
       "kp_type": "concept",
       "tier": "A",
       "est_minutes": 5,
@@ -721,8 +804,9 @@
         "h_chem.m6.k3"
       ],
       "misconception_codes": [
+        "hc_water_ion_suppress_err",
         "hc_hydrolysis_eq_arrow_err",
-        "hc_water_ion_suppress_err"
+        "hc_kw_temp_neutral_ph7"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -731,7 +815,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":1.38}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 8.8,
+          "subtitle_zh": "图下方列出单一乙酸钠溶液的守恒式。乙酸根结合水电离出的氢离子后，哪种离子相对过量？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -740,7 +828,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t06",
-      "name_zh": "一般盐单水解与多元弱酸根分步水解离子方程式规范书写（用 $\\rightleftharpoons$ 禁 $\\uparrow/\\downarrow$）",
+      "name_zh": "一般盐类水解的可逆性及多元弱酸根的分步水解方程式",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 7,
@@ -762,7 +850,7 @@
       "misconception_codes": [
         "hc_hydrolysis_eq_arrow_err",
         "hc_weak_electrolyte_split",
-        "hc_charge_not_balanced"
+        "hc_water_ion_suppress_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -771,7 +859,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":1.61}
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 10.33,
+          "subtitle_zh": "从碳酸根向左读，依次写出两步水解。一般水解程度较小，应怎样表示反应的可逆性？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -780,7 +872,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t06",
-      "name_zh": "彻底双水解（$\\text{Al}^{3+}/\\text{Fe}^{3+}$ 与 $\\text{CO}_3^{2-}/\\text{HCO}_3^-/\\text{S}^{2-}/[\\text{Al(OH)}_4]^-$）书写与判别",
+      "name_zh": "铝离子与碳酸根或碳酸氢根相互促进的水解及与氧化还原反应的区别",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -801,7 +893,8 @@
       ],
       "misconception_codes": [
         "hc_hydrolysis_eq_arrow_err",
-        "hc_ion_coexist_hidden_err"
+        "hc_water_ion_suppress_err",
+        "hc_acid_salt_ratio_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -810,7 +903,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":1.84}
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 6.0,
+          "subtitle_zh": "酸化时碳酸氢根转向哪一侧？联系铝离子与碳酸氢根相互促进水解，检查是否有元素变价。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -819,7 +916,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t06",
-      "name_zh": "水解常数 $K_h=K_w/K_a$（二元酸正盐对应 $K_{a2}$）及酸式盐（$\\text{NaHCO}_3$ vs $\\text{NaHSO}_3$）酸碱性定量判别",
+      "name_zh": "由电离常数和水解常数比较碳酸氢钠、亚硫酸氢钠溶液的酸碱性",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -841,7 +938,8 @@
       ],
       "misconception_codes": [
         "hc_kh_ka_relation_err",
-        "hc_hydrolysis_eq_arrow_err"
+        "hc_hydrolysis_eq_arrow_err",
+        "hc_water_ion_suppress_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -850,7 +948,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"H2C2O4","ph":9.0}
+        "default_params": {
+          "acid": "H2C2O4",
+          "ph": 2.76,
+          "subtitle_zh": "草酸氢根既能结合质子又能给出质子。比较这两个过程时应分别用哪一级电离常数？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -880,8 +982,9 @@
         "h_chem.m6.k3"
       ],
       "misconception_codes": [
+        "hc_hydrolysis_eq_arrow_err",
         "hc_lechatelier_temp_dir",
-        "hc_hydrolysis_eq_arrow_err"
+        "hc_water_ion_suppress_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -890,7 +993,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":2.07}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 5.75,
+          "subtitle_zh": "在图中向低 pH 一侧移动，乙酸分子比例怎样变化？外加酸会怎样影响乙酸根的水解？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -899,7 +1006,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t07",
-      "name_zh": "选必必做实验 #12：盐类水解应用（配制 $\\text{FeCl}_3$ 防浑浊、热纯碱去油污、明矾净水、泡沫灭火器）",
+      "name_zh": "化学反应原理实验活动 3　配制氯化铁溶液、热纯碱去油和明矾净水的原理",
       "kp_type": "memory",
       "tier": "B",
       "est_minutes": 6,
@@ -920,6 +1027,7 @@
       ],
       "misconception_codes": [
         "hc_hydrolysis_eq_arrow_err",
+        "hc_water_ion_suppress_err",
         "hc_lechatelier_temp_dir"
       ],
       "verifier_binding": {
@@ -928,8 +1036,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":2.3}
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {
+          "ph": 2.0,
+          "oxidize_fe2": true,
+          "subtitle_zh": "从铁离子曲线即将下降的位置调低 pH。配制氯化铁溶液时，加少量盐酸有何作用？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -938,7 +1050,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t07",
-      "name_zh": "选必必做实验 #12：盐溶液蒸干灼烧产物判断（挥发酸 $\\text{FeCl}_3/\\text{AlCl}_3$ vs 难挥发 $\\text{Fe}_2(\\text{SO}_4)_3$ vs 氧化 $\\text{Na}_2\\text{SO}_3$）",
+      "name_zh": "化学反应原理实验活动 3　拓展　水解、氧化和热分解对蒸干与灼烧产物的影响",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -959,7 +1071,8 @@
       ],
       "misconception_codes": [
         "hc_anhydrous_hydrolysis_err",
-        "hc_hydrolysis_eq_arrow_err"
+        "hc_hydrolysis_eq_arrow_err",
+        "hc_water_ion_suppress_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -967,8 +1080,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":2.53}
+        "template_id": "chem_industrial_flow_ksp_v1",
+        "default_params": {
+          "ph": 3.0,
+          "oxidize_fe2": true,
+          "subtitle_zh": "图中只考虑水溶液。将氯化铁溶液蒸干时，若水解产生的氯化氢逸出，固体还能按原盐直接计算吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -998,8 +1115,9 @@
         "h_chem.m6.k3"
       ],
       "misconception_codes": [
+        "hc_charge_not_balanced",
         "hc_hydrolysis_ion_order",
-        "hc_charge_not_balanced"
+        "hc_kh_ka_relation_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1008,7 +1126,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":3.0}
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 9.7,
+          "subtitle_zh": "在单一碳酸氢钠溶液的电荷守恒式中，碳酸根一项为何乘 2？物料守恒式中它的系数又是多少？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1038,7 +1160,8 @@
       ],
       "misconception_codes": [
         "hc_material_proton_bal_err",
-        "hc_hydrolysis_ion_order"
+        "hc_hydrolysis_ion_order",
+        "hc_charge_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1047,7 +1170,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":0.1}
+        "default_params": {
+          "acid": "H2C2O4",
+          "ph": 3.3,
+          "subtitle_zh": "把草酸氢钠的物料守恒式代入电荷守恒式，消去钠离子和草酸氢根，再与质子守恒式核对。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1078,7 +1205,8 @@
       ],
       "misconception_codes": [
         "hc_hydrolysis_ion_order",
-        "hc_material_proton_bal_err"
+        "hc_material_proton_bal_err",
+        "hc_charge_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1087,7 +1215,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":1.0}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 4.75,
+          "subtitle_zh": "比较乙酸与乙酸根的等浓度点、中性点和用强碱恰好中和乙酸的点。这三个点是否重合？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1118,7 +1250,7 @@
       "misconception_codes": [
         "hc_material_proton_bal_err",
         "hc_hydrolysis_ion_order",
-        "hc_ph_mix_no_neutralize"
+        "hc_charge_not_balanced"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1127,7 +1259,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":2.76}
+        "default_params": {
+          "acid": "H2CO3",
+          "ph": 7.4,
+          "subtitle_zh": "图下方的等式只适用于给定单盐。若向其中滴入盐酸，电荷守恒要加哪一项？碳的总量能否视为不变？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1136,7 +1272,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t09",
-      "name_zh": "缓冲溶液 $\\text{pH}=\\text{p}K_a+\\lg\\frac{c(\\text{A}^-)}{c(\\text{HA})}$ 与酸碱滴定中水电离程度极大点",
+      "name_zh": "缓冲体系中共轭碱与弱酸的浓度比对 pH 的影响及滴定过程中的水电离",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 7,
@@ -1156,7 +1292,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_delta_ph_pka_read_err",
-        "hc_water_ion_suppress_err"
+        "hc_water_ion_suppress_err",
+        "hc_weak_elec_dilute_ka"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1165,7 +1302,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":2.99}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 5.75,
+          "subtitle_zh": "与交点相比，pH 升高一个单位。利用电离常数推断乙酸根与乙酸分子浓度比变为原来的几倍。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1174,7 +1315,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t09",
-      "name_zh": "一元与二元弱酸分布分数 $\\delta$-pH 曲线交点读 $\\text{p}K_{a1}/\\text{p}K_{a2}$ 及微粒占比判别",
+      "name_zh": "从分布分数曲线的交点读出弱酸的逐级电离常数",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 10,
@@ -1193,7 +1334,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_delta_ph_pka_read_err",
-        "hc_kh_ka_relation_err"
+        "hc_kh_ka_relation_err",
+        "hc_material_proton_bal_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1202,7 +1344,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"H2C2O4","ph":6.0}
+        "default_params": {
+          "acid": "H2C2O4",
+          "ph": 4.27,
+          "subtitle_zh": "指出草酸氢根和草酸根的交点。再找另一处相邻形态的交点，分别读出两级电离常数的负对数。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1211,7 +1357,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t09",
-      "name_zh": "滴定双对数曲线（$\\lg\\frac{c(\\text{A}^-)}{c(\\text{HA})}$-pH 或 $-\\lg c$-pH）斜率截距定量解析与守恒检验",
+      "name_zh": "从浓度比的对数与 pH 的关系图求电离常数并检验守恒关系",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 10,
@@ -1231,7 +1377,8 @@
       "legacy_v1_kc_ids": [],
       "misconception_codes": [
         "hc_delta_ph_pka_read_err",
-        "hc_material_proton_bal_err"
+        "hc_material_proton_bal_err",
+        "hc_weak_elec_dilute_ka"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1240,7 +1387,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_aqueous_delta_ph_v1",
-        "default_params": {"acid":"CH3COOH","ph":4.75}
+        "default_params": {
+          "acid": "CH3COOH",
+          "ph": 4.25,
+          "subtitle_zh": "由两条曲线的纵坐标之比求浓度比。将该比值取常用对数后，对 pH 作图的斜率是多少？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1270,7 +1421,8 @@
       ],
       "misconception_codes": [
         "hc_ksp_precip_conv_err",
-        "hc_eq_solid_in_k_expr"
+        "hc_eq_solid_in_k_expr",
+        "hc_material_proton_bal_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1279,7 +1431,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":1.8}
+        "default_params": {
+          "ph": 5.0,
+          "oxidize_fe2": true,
+          "subtitle_zh": "看铜离子浓度开始下降后的曲线。溶度积中为何不写固体？处于平衡时沉淀还会溶解吗？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1288,7 +1444,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t10",
-      "name_zh": "同类型 vs 不同类型（$AB$ 型 $s=\\sqrt{K_{sp}}$ 与 $A_2B/AB_2$ 型 $s=\\sqrt[3]{K_{sp}/4}$）溶解度换算比较",
+      "name_zh": "在无副反应的纯水体系中比较不同类型难溶盐的溶度积与摩尔溶解度",
       "kp_type": "procedure",
       "tier": "A",
       "est_minutes": 9,
@@ -1309,7 +1465,8 @@
       ],
       "misconception_codes": [
         "hc_ksp_precip_conv_err",
-        "hc_eq_solid_in_k_expr"
+        "hc_eq_solid_in_k_expr",
+        "hc_material_proton_bal_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1318,7 +1475,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":1.1}
+        "default_params": {
+          "ph": 5.6,
+          "oxidize_fe2": true,
+          "subtitle_zh": "氢氧化铁和氢氧化铜的化学式类型不同。若在纯水中比较摩尔溶解度，需要分别建立怎样的浓度关系？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1327,7 +1488,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t10",
-      "name_zh": "离子积 $Q_c$ 与 $K_{sp}$ 判沉淀生成溶解及沉淀溶解曲线（$c$-$c$ / $\\text{p}M$-$\\text{p}X$ 过饱和区）判读",
+      "name_zh": "比较离子积与溶度积，判断沉淀生成、溶解与过饱和区",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 10,
@@ -1348,7 +1509,8 @@
       ],
       "misconception_codes": [
         "hc_ksp_step_precip_err",
-        "hc_ksp_precip_conv_err"
+        "hc_ksp_precip_conv_err",
+        "hc_eq_solid_in_k_expr"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1357,7 +1519,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":4.4}
+        "default_params": {
+          "ph": 4.7,
+          "oxidize_fe2": true,
+          "subtitle_zh": "观察铜离子曲线刚转折的点。此时离子积与溶度积相等，若继续增大 pH，哪一种沉淀会开始生成？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1366,7 +1532,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t11",
-      "name_zh": "沉淀转化实质（同型向 $K_{sp}$ 更小转化及 $K=K_{sp1}/K_{sp2}$ 驱动力）",
+      "name_zh": "沉淀转化的平衡常数及离子浓度对转化方向的影响",
       "kp_type": "procedure",
       "tier": "B",
       "est_minutes": 7,
@@ -1387,6 +1553,7 @@
       ],
       "misconception_codes": [
         "hc_ksp_precip_conv_err",
+        "hc_ksp_step_precip_err",
         "hc_eq_solid_in_k_expr"
       ],
       "verifier_binding": {
@@ -1396,7 +1563,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":1.0}
+        "default_params": {
+          "ph": 6.0,
+          "oxidize_fe2": false,
+          "subtitle_zh": "在同一氢氧根浓度下，比较氢氧化亚铁和氢氧化铜达到饱和所需的金属离子浓度。转化方向还与什么有关？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1405,7 +1576,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t11",
-      "name_zh": "难溶碳酸盐转化为更易酸溶沉淀（如 $\\text{BaSO}_4\\to\\text{BaCO}_3$ 饱和 $\\text{Na}_2\\text{CO}_3$ 逆向转化）",
+      "name_zh": "用浓碳酸钠溶液将硫酸钡转化为易溶于酸的碳酸钡的条件",
       "kp_type": "concept",
       "tier": "B",
       "est_minutes": 5,
@@ -1426,7 +1597,8 @@
       ],
       "misconception_codes": [
         "hc_ksp_precip_conv_err",
-        "hc_lechatelier_temp_dir"
+        "hc_ksp_step_precip_err",
+        "hc_kh_ka_relation_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1434,8 +1606,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":1.13}
+        "template_id": "chem_salt_purify_lab_v1",
+        "default_params": {
+          "mode": "brine_purify",
+          "step": 3,
+          "subtitle_zh": "硫酸钡和碳酸钡都难溶。若要使硫酸钡向碳酸钡转化，如何通过提高碳酸根浓度和更换上层液促进转化？"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1444,7 +1620,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t11",
-      "name_zh": "分步沉淀顺序与沉淀完全（$c\\le 10^{-5}\\text{ mol/L}$）及调 pH 分离金属离子窗口计算",
+      "name_zh": "按给定的剩余浓度标准判断沉淀完全并计算金属离子的分离范围",
       "kp_type": "procedure",
       "tier": "C",
       "est_minutes": 7,
@@ -1466,7 +1642,8 @@
       ],
       "misconception_codes": [
         "hc_ksp_step_precip_err",
-        "hc_ksp_precip_conv_err"
+        "hc_ksp_precip_conv_err",
+        "hc_kh_ka_relation_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1475,7 +1652,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":2.8}
+        "default_params": {
+          "ph": 3.2,
+          "oxidize_fe2": true,
+          "subtitle_zh": "从图中读出铁离子浓度刚达标时的 pH。继续调高，找出仍须保持铜离子未饱和的上界。"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1484,7 +1665,7 @@
       "subject_id": "h_chem",
       "unit_id": "h_chem.u07",
       "topic_id": "h_chem.u07.t11",
-      "name_zh": "多元弱酸沉淀体系（如 $\\text{H}_2\\text{S}$ 控 pH 选择性沉淀 $\\text{CuS}/\\text{MnS}$）耦合 $K_a$ 与 $K_{sp}$ 综合计算",
+      "name_zh": "由硫化氢的电离常数和硫化物溶度积确定选择性沉淀的 pH 范围",
       "kp_type": "design",
       "tier": "C",
       "est_minutes": 7,
@@ -1506,7 +1687,8 @@
       ],
       "misconception_codes": [
         "hc_ksp_step_precip_err",
-        "hc_delta_ph_pka_read_err"
+        "hc_ksp_precip_conv_err",
+        "hc_kh_ka_relation_err"
       ],
       "verifier_binding": {
         "plugin": "chemistry",
@@ -1515,7 +1697,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "chem_industrial_flow_ksp_v1",
-        "default_params": {"oxidize_fe2":false,"ph":5.2}
+        "default_params": {
+          "ph": 4.6,
+          "oxidize_fe2": true,
+          "subtitle_zh": "从图中的氢氧根浓度控制类推到硫离子。硫化氢提供的硫离子如何随溶液酸碱性变化？"
+        }
       },
       "template_quality": "dedicated_verified"
     }
