@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import codecs
 from dataclasses import dataclass
+import hashlib
 import ipaddress
 import logging
 import re
@@ -69,6 +70,14 @@ class FetchOutcome:
     title: str = ""
     truncated: bool = False
     error: str = ""
+    bytes_truncated: bool = False
+    chars_truncated: bool = False
+    content_hash: str = ""
+    saved_hash: str = ""
+
+    @property
+    def partial(self) -> bool:
+        return self.truncated
 
 
 async def fetch_url_as_markdown(
@@ -145,7 +154,7 @@ async def fetch_url_as_markdown(
                             url=final_url,
                             error=f"HTTP {response.status_code} from {final_url}.",
                         )
-                    raw = await _bounded_read(response, MAX_RESPONSE_BYTES)
+                    raw, byte_cut = await _read_limited(response, MAX_RESPONSE_BYTES)
                     break
             else:  # pragma: no cover — the loop returns at its redirect limit
                 return FetchOutcome(ok=False, error="Too many HTTP redirects.")
@@ -155,11 +164,34 @@ async def fetch_url_as_markdown(
         return FetchOutcome(ok=False, error=f"Unexpected fetch failure: {exc}")
 
     title, body = _extract_readable(raw, base_url=final_url)
-    truncated = False
-    if len(body) > max_chars:
-        body = body[:max_chars].rstrip() + "\n…[truncated]"
-        truncated = True
-    return FetchOutcome(ok=True, markdown=body, url=final_url, title=title, truncated=truncated)
+    remote_hash = _text_digest(body)
+    title, body, char_cut = _limit_markdown(title, body, max_chars, byte_cut)
+    return FetchOutcome(
+        ok=True,
+        markdown=body,
+        url=final_url,
+        title=title,
+        truncated=byte_cut or char_cut,
+        bytes_truncated=byte_cut,
+        chars_truncated=char_cut,
+        content_hash=remote_hash,
+        saved_hash=_text_digest(body),
+    )
+
+
+def _text_digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _limit_markdown(title: str, body: str, limit: int, byte_cut: bool) -> tuple[str, str, bool]:
+    char_cut = len(body) > limit
+    if byte_cut or char_cut:
+        body = body[: max(0, limit)].rstrip()
+        # A title or heading beyond the saved prefix must not appear in search.
+        heading = re.search(r"(?m)^#\s+([^\n]+)", body)
+        title = heading.group(1).strip() if heading else ""
+        body += "\n…[truncated]"
+    return title, body, char_cut
 
 
 # ---------------------------------------------------------------------------
@@ -240,22 +272,34 @@ def _is_disallowed_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool
 
 
 async def _bounded_read(response: httpx.Response, limit: int) -> str:
-    """Stream-read at most ``limit`` bytes from ``response`` then stop.
+    """Text-only interface used by the robots policy reader."""
+    return (await _read_limited(response, limit))[0]
 
-    Avoids holding hundreds of MB if a server (or an LLM-supplied URL)
-    points at a huge resource. The charset comes from
-    :py:func:`_detect_encoding`; undecodable bytes are replaced.
-    """
+
+async def _read_limited(response: httpx.Response, limit: int) -> tuple[str, bool]:
+    """Bound the response before decoding. An exact fit needs one more probe."""
     buf = bytearray()
+    truncated = False
     async for chunk in response.aiter_bytes():
-        buf.extend(chunk)
-        if len(buf) >= limit:
+        remaining = max(0, limit - len(buf))
+        buf.extend(memoryview(chunk)[:remaining])
+        if len(chunk) > remaining:
+            truncated = True
             break
-    encoding = _detect_encoding(bytes(buf), response.headers.get("content-type", ""))
+
+    encoding = _detect_encoding(
+        bytes(buf[:_META_PRESCAN_BYTES]), response.headers.get("content-type", "")
+    )
     try:
-        return buf.decode(encoding, errors="replace")
-    except (LookupError, TypeError):
-        return buf.decode("utf-8", errors="replace")
+        decoder = codecs.getincrementaldecoder(encoding)(errors="replace")
+        # Leave an incomplete final code point buffered only when we cut the stream.
+        decoded = decoder.decode(bytes(buf), final=not truncated)
+        if not isinstance(decoded, str):
+            raise TypeError("Non-text charset")
+    except (LookupError, TypeError, UnicodeError, AssertionError):
+        decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+        decoded = decoder.decode(bytes(buf), final=not truncated)
+    return decoded, truncated
 
 
 # Byte-order marks take precedence over every declared charset (WHATWG

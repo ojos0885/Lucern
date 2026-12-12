@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 import contextlib
 from dataclasses import dataclass
 from pathlib import Path
 import sqlite3
 import time
 from typing import Any
+
+
+class StalePublication(RuntimeError):
+    """The worker no longer owns the source or its expected revision."""
 
 
 @dataclass(slots=True)
@@ -353,6 +357,34 @@ class SQLiteWebSourceSyncRepository:
                 connection.execute("ROLLBACK")
                 raise
 
+    @contextlib.contextmanager
+    def publication(
+        self, job: WebSourceSyncJob | None, *, check_cancelled: Callable[[], None] | None = None
+    ) -> Iterator[sqlite3.Connection]:
+        """Fence claim, takeover and cancellation for one short, synchronous publish."""
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+
+            def check() -> None:
+                if check_cancelled:
+                    check_cancelled()
+                if (
+                    job is not None
+                    and not connection.execute(
+                        """
+                    SELECT 1 FROM web_source_sync_jobs
+                    WHERE owner_id=? AND kb_name=? AND source_id=? AND state='running'
+                      AND runner_id=? AND cancel_requested=0 AND lease_until_ms>?
+                    """,
+                        (*self.key(job), job.runner_id, self._now_ms()),
+                    ).fetchone()
+                ):
+                    raise StalePublication("Web synchronization lease expired or cancelled")
+
+            check()
+            yield connection
+            check()
+
     def renew_lease(self, job: WebSourceSyncJob, lease_until_ms: int) -> bool:
         """Extend only the still-owned, unexpired claim."""
         now = self._now_ms()
@@ -362,7 +394,7 @@ class SQLiteWebSourceSyncRepository:
                 UPDATE web_source_sync_jobs
                    SET lease_until_ms=?, updated_at_ms=?
                  WHERE owner_id=? AND kb_name=? AND source_id=?
-                   AND state='running' AND runner_id=? AND lease_until_ms>?
+                   AND state='running' AND runner_id=? AND lease_until_ms>? AND cancel_requested=0
                 """,
                 (lease_until_ms, now, *self.key(job), job.runner_id, now),
             )
@@ -386,7 +418,7 @@ class SQLiteWebSourceSyncRepository:
                 UPDATE web_source_sync_jobs
                    SET {set_sql}
                  WHERE owner_id=? AND kb_name=? AND source_id=?
-                   AND state='running' AND runner_id=? AND lease_until_ms>?
+                   AND state='running' AND runner_id=? AND lease_until_ms>? AND cancel_requested=0
                 """,  # nosec B608 - SET names come from _update's internal keyword callers; every value is bound
                 (*values, *self.key(job), job.runner_id, self._now_ms()),
             )
@@ -552,46 +584,49 @@ class SQLiteWebSourceSyncRepository:
         pairings: list[dict[str, Any]],
     ) -> list[WebSourceBilingualPairing]:
         """Atomically replace bilingual pairings for one web source."""
-        now = self._now_ms()
-        with self._connect() as connection:
-            connection.execute("BEGIN IMMEDIATE")
-            try:
-                connection.execute(
-                    """
-                    DELETE FROM web_source_bilingual_pairings
-                     WHERE owner_id=? AND kb_name=? AND source_id=?
-                    """,
-                    (owner_id, kb_name, source_id),
-                )
-                for item in pairings:
-                    connection.execute(
-                        """
-                        INSERT INTO web_source_bilingual_pairings
-                            (owner_id, kb_name, source_id, pairing_id, source_url,
-                             target_url, source_file, target_file, source_lang,
-                             target_lang, pairing_method, updated_at_ms)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                        (
-                            owner_id,
-                            kb_name,
-                            source_id,
-                            str(item["pairing_id"]),
-                            str(item["source_url"]),
-                            str(item["target_url"]),
-                            str(item.get("source_file", "")),
-                            str(item.get("target_file", "")),
-                            str(item.get("source_lang", "")),
-                            str(item.get("target_lang", "")),
-                            str(item.get("pairing_method", "hreflang")),
-                            now,
-                        ),
-                    )
-                connection.execute("COMMIT")
-            except Exception:
-                connection.execute("ROLLBACK")
-                raise
+        with self.publication(None) as connection:
+            self.replace_pairings(connection, (owner_id, kb_name, source_id), pairings)
         return self.list_pairings(owner_id, kb_name, source_id)
+
+    def replace_pairings(
+        self,
+        connection: sqlite3.Connection,
+        key: tuple[str, str, str],
+        pairings: list[dict[str, Any]],
+    ) -> None:
+        owner_id, kb_name, source_id = key
+        now = self._now_ms()
+        connection.execute(
+            """
+            DELETE FROM web_source_bilingual_pairings
+             WHERE owner_id=? AND kb_name=? AND source_id=?
+            """,
+            (owner_id, kb_name, source_id),
+        )
+        for item in pairings:
+            connection.execute(
+                """
+                INSERT INTO web_source_bilingual_pairings
+                    (owner_id, kb_name, source_id, pairing_id, source_url,
+                     target_url, source_file, target_file, source_lang,
+                     target_lang, pairing_method, updated_at_ms)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    owner_id,
+                    kb_name,
+                    source_id,
+                    str(item["pairing_id"]),
+                    str(item["source_url"]),
+                    str(item["target_url"]),
+                    str(item.get("source_file", "")),
+                    str(item.get("target_file", "")),
+                    str(item.get("source_lang", "")),
+                    str(item.get("target_lang", "")),
+                    str(item.get("pairing_method", "hreflang")),
+                    now,
+                ),
+            )
 
     def list_pairings(
         self,
