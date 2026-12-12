@@ -213,3 +213,53 @@ def test_undecoded_operator_is_not_ready_and_page_references_need_an_explicit_cr
     assert reviewed["issues"][body["items"][1]["item_id"]] == ["unclear_text"]
     prompt = "1. Match each entry in the left column with one waveform on the following page."
     assert segment_rows([(1, [Row(prompt, 0.2)])], "s", "en")[0].needs_figure
+
+
+@pytest.mark.parametrize(
+    ("head", "repeat"),
+    [
+        ("6. 区分两类响应", "6. 区分两类响应（续）"),
+        ("第六题 题目", "第六题（续上页）"),
+        ("Question 6. Sketch", "Question 6 (continued)"),
+        ("Problem 6", "Problem 6 — cont’d"),
+    ],
+)
+def test_explicit_continuations_keep_parent_and_do_not_append_an_answer_sheet(head, repeat):
+    doc = [
+        (1, [Row(head, 0.1), Row("零输入响应", 0.2)]),
+        (2, [Row(repeat, 0.12), Row("Initial conditions table", 0.2)]),
+        (3, [Row("仅供教师核对 / instructor", 0.1), Row("Key", 0.4)]),
+    ]
+    (one,) = segment_rows(doc, "s", "zh")
+    assert [r.page for r in one.regions] == [1, 2]
+    assert one.prompt == head + "\n零输入响应\nInitial conditions table"
+    assert not one.checked and one.method == "零状态与零输入"
+
+
+def test_continued_parent_keeps_children_but_does_not_invent_a_new_child():
+    doc = [
+        (1, [Row("Question 5", 0.1), Row("(a) Determine x", 0.5)]),
+        (2, [Row("Question 5 (continued)", 0.1), Row("(b) Determine y", 0.2)]),
+    ]
+    group, first, second = segment_rows(doc, "s", "en")
+    assert first.parent_id == second.parent_id == group.item_id
+    assert [r.page for r in first.regions] == [1]
+    assert [r.page for r in second.regions] == [2]
+
+
+@pytest.mark.parametrize(
+    ("page", "title", "position"),
+    [
+        (2, "6. A new part（续）", 0.1),
+        (2, "6. More", 0.1),
+        (2, "6. More（续）", 0.57),
+        (2, "7. More（续）", 0.1),
+        (4, "6. More（续）", 0.1),
+        (2, "6. Continued fractions", 0.1),
+    ],
+)
+def test_ambiguous_continuations_stay_separate_for_review(page, title, position):
+    left, right = segment_rows(
+        [(1, [Row("6. More", 0.1)]), (page, [Row(title, position)])], "s", "en"
+    )
+    assert left.prompt == "6. More" and right.prompt == title

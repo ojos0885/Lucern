@@ -24,6 +24,13 @@ _HEAD = re.compile(
     r"|([1-9]\d{0,2})\s*(?:[.．](?!\d)|[、)）]))",
     re.I,
 )
+# A bare repeated number is a review conflict. Only fold a matching running
+# title at a page boundary if the paper itself calls it a continuation.
+_CONTINUED = re.compile(
+    r"(?:[（(]\s*(?:续(?:题|页|上页)?|continued|cont[’']?d\.?)\s*[)）]"
+    r"|(?:[—:：-]\s*|\s+)(?:续(?:题|页|上页)?|continued|cont[’']?d\.?))\s*[:：]?$",
+    re.I,
+)
 _PART = re.compile(
     r"^(?:(?:part|小问)\s*([a-z]|[ivx]{1,5}|\d+|[Ⅰ-Ⅻ])\b"
     r"|[(（]\s*([ivx]{1,5}|[a-h]|\d{1,2}|[Ⅰ-Ⅻ]|[一二三四五六七八九十])\s*[)）]"
@@ -39,7 +46,8 @@ _FIGURE = re.compile(
 )
 _END = re.compile(
     r"^(?:mit opencourseware|terms of use|end of (?:the )?(?:exam|paper)|参考答案|答案与解析|"
-    r"评分标准|(?:answer key|solutions?|marking (?:guide|scheme))(?:\s|[:：]|$))",
+    r"评分标准|参考解答|仅供教师(?:核对|参考)|教师(?:用卷|版答案)|"
+    r"(?:answer key|solutions?|marking (?:guide|scheme)|instructor(?:'s)? (?:copy|key))(?:\s|[:：]|$))",
     re.I,
 )
 _FURNITURE = re.compile(r"^(?:\d{1,3}|第?\s*\d+\s*页(?:.*共.*页)?|page\s+\d+(?: of \d+)?)$", re.I)
@@ -49,6 +57,11 @@ _METHODS = (
         r"反求.*图|反推.*图|还原.*图|reconstruct (?:the )?(?:original )?graph|recover .* graph",
         "从变换图反推原图",
         "Recover a graph",
+    ),
+    (
+        r"零状态|零输入|zero[- ](?:state|input)",
+        "零状态与零输入",
+        "Zero-state and zero-input responses",
     ),
     (r"能量|\benergy\b", "求信号能量", "Signal energy"),
     (
@@ -170,6 +183,7 @@ def segment_rows(
     output: list[PaperItem] = []
     parent_id = None
     current: _Open | None = None
+    root: _Open | None = None
     recent_headers: set[str] = set()
     for page, lines in pages:
         start = 0.0
@@ -188,6 +202,23 @@ def segment_rows(
             if line.top < 0.07:
                 recent_headers.add(text)
             header = _HEAD.match(text) if line.left < 0.4 else None
+            if (
+                header
+                and not page_has_content
+                and line.top < 0.3
+                and current
+                and current.regions
+                and current.regions[-1].page == page - 1
+                and root
+                and root.rows
+                and next(value for value in header.groups() if value) == root.number
+                and (continued := _CONTINUED.search(text))
+            ):
+                tail = text[header.end() : continued.start()].strip(" .：:、")
+                original = re.sub(r"^#{1,6}\s+", "", root.rows[0])
+                title = _HEAD.sub("", original).strip(" .：:、")
+                if not tail or tail.casefold() == title.casefold():
+                    continue
             part = _PART.match(text) if parent_id and not header and line.left < 0.4 else None
             marker = header or part
             if marker:
@@ -201,6 +232,7 @@ def segment_rows(
                 current = _Open(item_id, parent_id if part else None, number)
                 if header:
                     parent_id = item_id
+                    root = current
                 start = max(0.0, line.top - 0.005)
                 if len(output) >= 400:
                     raise StudyError("paper_needs_split")

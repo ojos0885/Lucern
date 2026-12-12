@@ -260,6 +260,8 @@ def test_cancel_only_under_initial_rest_and_keep_the_full_homogeneous_solution()
     assert r"(e^{-t}-e^{-2t})u(t)" in ex.spec.final_answer
     assert r"(C_1+C_2 t)e^{-t}" in ex.spec.final_answer
     assert "loses solutions" in ex.spec.steps[-1].hints[-1].prompt_en
+    plain = compile_exercise(eq.replace("e^{-2t}", "exp(−2t)").replace("D^2", "D²"))
+    assert plain.spec.final_answer == ex.spec.final_answer
     assert ex.requires_review and mark(ex, ex.spec.final_answer).status == "review"
 
 
