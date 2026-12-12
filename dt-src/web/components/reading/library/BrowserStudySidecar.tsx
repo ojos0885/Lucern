@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -25,6 +25,8 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { activeWorkspaceId } from "@/lib/workspace-scope";
+import { randomUuid } from "@/lib/random-uuid";
 import { apiUrl } from "@/lib/api";
 import { recordBetaEvent } from "@/lib/beta-telemetry";
 import { learningLibrary } from "@/lib/learning-library";
@@ -92,6 +94,8 @@ import {
   type LectureDigestResponse,
   type LectureGenerateCardsResponse,
   type LectureProvider,
+  type SidecarSnapshot,
+  type SidecarRead,
 } from "@/lib/learning-browser";
 
 const PROVIDER_BADGE_KEY: Record<LectureProvider, string> = {
@@ -122,13 +126,7 @@ const PROVIDER_BADGE_KEY: Record<LectureProvider, string> = {
  * - 1-click Blackboard OCR + 30s audio context -> FSRS card
  * - Batch FSRS recall cards + Reading Library Markdown ingestion for cross-material RAG
  */
-export function BrowserStudySidecar({
-  video,
-  title,
-  onCommand,
-  shortcutSignal,
-  onCollapseImmersive,
-}: {
+interface SidecarProps {
   video: LearningBrowserVideo | null;
   title: string;
   onCommand: (action: string, payload?: unknown) => Promise<
@@ -142,7 +140,155 @@ export function BrowserStudySidecar({
     | undefined
   >;
   shortcutSignal?: { seq: number; action: string } | null;
+  onShortcutConsumed?: (seq: number) => void;
+  boardEnabled?: boolean;
   onCollapseImmersive: () => void;
+}
+
+type Cue = { start: number; end: number; text: string; source: string };
+type Draft = Partial<SidecarSnapshot>;
+const pendingDrafts = new Map<string, Draft>();
+
+function emptySnapshot(): SidecarSnapshot {
+  return { notes: [], messages: [], subtitles: [], digest: null, raw_transcript: "" };
+}
+
+function changes(base: SidecarSnapshot, next: SidecarSnapshot): Draft {
+  function delta<T extends { id: string }>(previous: T[], current: T[]) {
+    const byId = new Map(previous.map(row => [row.id, row]));
+    return current.filter(row => byId.get(row.id) !== row);
+  }
+  const patch: Draft = {};
+  for (const key of ["notes", "messages", "subtitles"] as const) {
+    if (base[key] === next[key]) continue;
+    const added = delta<{ id: string }>(base[key], next[key]);
+    if (added.length) Object.assign(patch, { [key]: added });
+  }
+  if (next.digest !== base.digest) patch.digest = next.digest;
+  if (next.raw_transcript !== base.raw_transcript) patch.raw_transcript = next.raw_transcript;
+  return patch;
+}
+
+function mergeDraft(base: SidecarSnapshot, patch?: Draft): SidecarSnapshot {
+  if (!patch) return base;
+  function merge<T extends { id: string }>(old: T[], edits: T[] = [], prepend = false) {
+    if (!edits.length) return old;
+    const replaced = new Set(edits.map(item => item.id));
+    const remaining = old.filter(item => !replaced.has(item.id));
+    return prepend ? [...edits, ...remaining] : [...remaining, ...edits];
+  }
+  return {
+    ...base, ...patch,
+    notes: merge(base.notes, patch.notes, true),
+    messages: merge(base.messages, patch.messages),
+    subtitles: merge(base.subtitles, patch.subtitles),
+  };
+}
+
+function newSession() {
+  return {
+    context: null as BrowserSidecarContext | null,
+    scope: activeWorkspaceId(),
+    draftKey: "",
+    base: emptySnapshot(),
+    latest: emptySnapshot(),
+    queued: null as SidecarSnapshot | null,
+    version: { current: null as number | null },
+    failed: false,
+    closed: false,
+    cues: [] as Cue[],
+    draining: false,
+  };
+}
+
+type Session = ReturnType<typeof newSession>;
+
+// Failed reads or sends may outlive a collapse. Keep only the original
+// binding and unacknowledged cues, never the old editor or its full snapshot.
+type CueBatch = Pick<Session, "context" | "scope" | "draftKey" | "cues">;
+const pausedCues = new Map<string, CueBatch[]>();
+
+function pauseCues({ context, scope, draftKey, cues }: CueBatch) {
+  if (!context || !draftKey || !cues.length) return;
+  const paused = pausedCues.get(draftKey) ?? [];
+  paused.push({ context, scope, draftKey, cues: cues.splice(0) });
+  pausedCues.set(draftKey, paused);
+}
+
+async function sendCues(owner: CueBatch) {
+  const bound = owner.context;
+  if (!bound) return;
+  try {
+    while (owner.cues.length && owner.scope === activeWorkspaceId()) {
+      const batch = owner.cues.slice(0, 120);
+      const receipt = await appendMaterialTranscriptCues(bound.material_id, batch, {
+        stitch: true, title: bound.title,
+      });
+      if (!receipt.inserted_count && !receipt.total_count) return;
+      owner.cues.splice(0, batch.length);
+    }
+  } catch {
+    // A subsequent tick or confirmed reload can retry this same batch.
+  }
+}
+
+async function drainCues(session: Session) {
+  if (!session.context || session.draining) return;
+  if (session.failed) {
+    if (session.closed) pauseCues(session);
+    return;
+  }
+  if (session.version.current === null) return;
+  session.draining = true;
+  try {
+    await sendCues(session);
+  } finally {
+    session.draining = false;
+    if (session.closed) pauseCues(session);
+  }
+}
+
+function savePending(session: Session, onFailure: () => void) {
+  const { context, latest, draftKey } = session;
+  if (!context || !draftKey) return;
+  const previous = session.failed ? session.base : session.queued ?? session.base;
+  if (!Object.keys(changes(previous, latest)).length) return;
+  const retain = () => {
+    session.failed = true;
+    const local = changes(session.base, session.latest);
+    const retained = mergeDraft(mergeDraft(session.base, pendingDrafts.get(draftKey)), local);
+    pendingDrafts.set(draftKey, changes(session.base, retained));
+    if (!session.closed) onFailure();
+  };
+  if (session.failed || session.scope !== activeWorkspaceId()) return retain();
+  if (session.version.current === null || session.queued === latest) return;
+  session.queued = latest;
+  void saveLectureSidecarState(context, latest, session.version).then(ok => {
+    if (!ok) return retain();
+    session.base = latest;
+    if (session.queued === latest) pendingDrafts.delete(draftKey);
+  });
+}
+
+// The renderer can also embed this component without LearningBrowser.
+// A navigation owns all UI state, even on a rapid A -> B -> A return.
+export function BrowserStudySidecar(props: SidecarProps) {
+  const { video } = props;
+  const key = JSON.stringify([video?.navigationId, video?.provider, video?.url, video?.episode, video?.bvid]);
+  return <EpisodeSidecar key={key} {...props} />;
+}
+
+function EpisodeSidecar(props: SidecarProps) {
+  const [linked, setLinked] = useState<BrowserSidecarContext | null>(null);
+  return <BoundSidecar {...props} key={linked?.workspace_id ?? ""} linked={linked} onLinked={setLinked} />;
+}
+
+function BoundSidecar({
+  video, title, onCommand, shortcutSignal, onShortcutConsumed, onCollapseImmersive,
+  boardEnabled, linked, onLinked,
+}: SidecarProps & {
+  linked: BrowserSidecarContext | null;
+  onLinked: (context: BrowserSidecarContext) => void;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -160,7 +306,8 @@ export function BrowserStudySidecar({
   const [ragMode, setRagMode] = useState<SidecarRagMode>("workspace");
   const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([]);
   const [keyframes, setKeyframes] = useState<TimelineKeyframeItem[]>([]);
-  const [autoBoardEnabled, setAutoBoardEnabled] = useState(true);
+  const [localBoardEnabled, setAutoBoardEnabled] = useState(true);
+  const autoBoardEnabled = boardEnabled ?? localBoardEnabled;
   const [autoOcrPinnedEnabled, setAutoOcrPinnedEnabled] = useState(false);
   const [batchOcrBusy, setBatchOcrBusy] = useState(false);
   const [cropTargetUrl, setCropTargetUrl] = useState<string | null>(null);
@@ -170,7 +317,9 @@ export function BrowserStudySidecar({
   const [notes, setNotes] = useState<SidecarNote[]>([]);
   const [subtitles, setSubtitles] = useState<SubtitleLine[]>([]);
   const [cardBusyId, setCardBusyId] = useState<string | null>(null);
-  const [statusBanner, setStatusBanner] = useState("");
+  const [statusBanner, setStatusBanner] = useState(() => linked
+    ? t("Linked lecture to workspace {{title}} for cross-material RAG.", { title: linked.workspace_id })
+    : "");
 
   // R77 BibiGPT-Class Lecture Workbench state
   const [liveAsr, setLiveAsr] = useState(false);
@@ -192,12 +341,31 @@ export function BrowserStudySidecar({
   const lastSubRef = useRef("");
   const episodeSeqRef = useRef(0);
   const liveAsrRef = useRef(false);
-  const hydratedKeyRef = useRef("");
+  const sessionRef = useRef<Session | null>(null);
+  const [readStatus, setReadStatus] = useState<SidecarRead["status"]>("uncreated");
+  const [retrying, setRetrying] = useState(false);
+  const owns = useCallback((seq: number, bound?: BrowserSidecarContext | null) => {
+    const session = sessionRef.current;
+    return !!session && !session.closed && session.scope === activeWorkspaceId() &&
+      episodeSeqRef.current === seq &&
+      (!bound || (session.context?.material_id === bound.material_id &&
+        session.context.workspace_id === bound.workspace_id));
+  }, []);
   const currentSecRef = useRef(0);
   const messagesRef = useRef<SidecarAskMessage[]>([]);
   const askAbortRef = useRef<AbortController | null>(null);
   const lastAskPromptRef = useRef("");
-  const pendingCuesRef = useRef<Array<{ start: number; end: number; text: string; source: string }>>([]);
+  const boardEnabledRef = useRef(autoBoardEnabled);
+  useLayoutEffect(() => {
+    boardEnabledRef.current = autoBoardEnabled;
+  }, [autoBoardEnabled]);
+  const frameRevision = useRef(0);
+  const boardGenerationRef = useRef(video?.boardGeneration);
+  useLayoutEffect(() => {
+    boardGenerationRef.current = video?.boardGeneration;
+  }, [video?.boardGeneration]);
+  const linkSequence = useRef(0);
+  const lastShortcut = useRef<number | null>(null);
 
   useEffect(() => {
     currentSecRef.current = currentSec;
@@ -233,6 +401,8 @@ export function BrowserStudySidecar({
 
   const enqueueSubtitleCues = useCallback(
     (items: Array<{ seconds: number; endSeconds?: number; text: string; source: string }>) => {
+      const owner = sessionRef.current;
+      if (!owner || owner.closed) return;
       const cleaned = items
         .map((item) => ({
           seconds: Math.max(0, Math.floor(item.seconds || 0)),
@@ -245,18 +415,18 @@ export function BrowserStudySidecar({
         }))
         .filter((item) => item.text.length > 0);
       if (cleaned.length === 0) return;
-      const now = Date.now();
+      const batchId = randomUuid();
       setSubtitles((prev) => [
         ...prev,
         ...cleaned.map((item, idx) => ({
-          id: `${item.source}_${now}_${idx}_${item.seconds}`,
+          id: `${item.source}_${batchId}_${idx}`,
           seconds: item.seconds,
           text: item.text,
           source: item.source,
         })),
       ]);
       for (const item of cleaned) {
-        pendingCuesRef.current.push({
+        owner.cues.push({
           start: item.seconds,
           end: item.endSeconds,
           text: item.text,
@@ -270,168 +440,201 @@ export function BrowserStudySidecar({
   const activeProvider: LectureProvider = video?.provider || ctx?.provider || "youtube";
   const videoKey = video ? `${activeProvider}:${video.url}` : "";
 
-  // Bind current episode / lecture to a scoped study workspace & restore persisted SQLite state
-  useEffect(() => {
-    episodeSeqRef.current += 1;
-    liveAsrRef.current = false;
-    hydratedKeyRef.current = "";
-    binding.current = null;
-    restoring.current = null;
-    setCtx(null);
-    setCardPreviews([]);
-    if (!video) {
+  function showSnapshot(value: SidecarSnapshot) {
+    setNotes(value.notes);
+    setMessages(value.messages);
+    setSubtitles(value.subtitles);
+    setDigest(value.digest);
+    setRawTranscript(value.raw_transcript);
+  }
+
+  async function restoreBound(owner: Session, bound: BrowserSidecarContext, seq: number) {
+    if (owner.context && owner.context !== bound) throw new Error("Binding changed");
+    owner.context = bound;
+    owner.draftKey = JSON.stringify([owner.scope, bound.workspace_id, bound.material_id]);
+    if (owns(seq, bound)) setCtx(bound);
+    if (owner.closed && !owner.cues.length && !Object.keys(changes(owner.base, owner.latest)).length) return;
+
+    if (owns(seq, bound)) {
+      const revision = ++frameRevision.current;
+      void fetchMaterialKeyframes(bound.material_id).then(items => {
+        if (owns(seq, bound) && revision === frameRevision.current) setKeyframes(items);
+      }).catch(() => {});
+    }
+    const saved = await loadLectureSidecarState(bound.workspace_id, bound.material_id);
+    if (owner.context !== bound || owner.scope !== activeWorkspaceId()) return;
+    if (saved.status === "load_failed") {
+      owner.failed = true;
+      if (owns(seq, bound)) setReadStatus("load_failed");
+      savePending(owner, () => {});
+      if (owner.closed) pauseCues(owner);
       return;
     }
-    let active = true;
-    setMessages([]);
-    setNotes([]);
-    setSubtitles([]);
-    setCapturedFrame(null);
-    setDigest(null);
-    setRawTranscript("");
-    setBatchCardsCount(null);
-    setSavedLibraryHref("");
-    setLiveAsr(false);
-    setAskBusy(false);
-    lastSubRef.current = "";
-    restoring.current = openBrowserSidecarStudy({
-      create: false,
-      url: video.url,
-      title: title || video.bvid || video.url,
-      provider: video.provider || "youtube",
-      bvid: video.bvid || "",
-      episode: video.episode || 1,
-    })
-      .then(async (bound) => {
-        if (!active || !bound) return;
-        binding.current = Promise.resolve(bound);
-        setCtx(bound);
-        try {
-          const [saved, persistedCues, persistedKeyframes] = await Promise.all([
-            loadLectureSidecarState(bound.workspace_id, bound.material_id),
-            listMaterialTranscriptCues(bound.material_id, { limit: 2000 }),
-            fetchMaterialKeyframes(bound.material_id),
-          ]);
-          if (!active) return;
-          if (saved?.found) {
-            if (saved.notes?.length) setNotes(saved.notes);
-            if (saved.messages?.length) setMessages(saved.messages);
-            if (saved.digest) setDigest(saved.digest);
-            if (saved.raw_transcript) setRawTranscript(saved.raw_transcript);
-          }
-          if (persistedKeyframes.length > 0) {
-            setKeyframes(persistedKeyframes);
-          }
-          if (persistedCues.cues.length > 0) {
-            setSubtitles(
-              persistedCues.cues.map((cue) => ({
-                id: `sql_${cue.seq}_${cue.start_ms}`,
-                seconds: Math.max(0, Math.floor(cue.start_ms / 1000)),
-                text: cue.text,
-                source: cue.source || "live_asr",
-              })),
-            );
-          } else if (saved?.found && saved.subtitles?.length) {
-            setSubtitles(saved.subtitles);
-          }
-        } catch {
-          // Non-fatal: keep clean memory state if persistence endpoint is unavailable
-        } finally {
-          if (active) {
-            hydratedKeyRef.current = `${bound.workspace_id}:${bound.material_id}`;
-          }
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-      liveAsrRef.current = false;
+
+    const paused = pausedCues.get(owner.draftKey);
+    pausedCues.delete(owner.draftKey);
+    for (const batch of paused ?? []) {
+      void sendCues(batch).then(() => pauseCues(batch));
+    }
+
+    const state = saved.state;
+    const base = state.found ? {
+      notes: state.notes, subtitles: state.subtitles, messages: state.messages,
+      digest: state.digest ?? null, raw_transcript: state.raw_transcript ?? "",
+    } : emptySnapshot();
+    const local = changes(owner.base, owner.latest);
+    owner.base = base;
+    owner.latest = mergeDraft(mergeDraft(base, pendingDrafts.get(owner.draftKey)), local);
+    owner.version.current = state.found ? state.updated_at : 0;
+    owner.failed = false;
+    owner.queued = null;
+    if (owner.closed) {
+      savePending(owner, () => {});
+      void drainCues(owner);
+      return;
+    }
+    if (!owns(seq, bound)) return;
+    setReadStatus(saved.status);
+    showSnapshot(owner.latest);
+    // Auxiliary failures must not authorize a blank overwrite or block note restoration.
+    const queuedAtRead = owner.latest.subtitles;
+    void listMaterialTranscriptCues(bound.material_id, { limit: 2000 }).then(result => {
+      if (!owns(seq, bound) || !result.cues.length || owner.latest.subtitles !== queuedAtRead ||
+          owner.cues.length || queuedAtRead !== base.subtitles) return;
+      const lines = result.cues.map(cue => ({
+        id: `sql_${cue.seq}_${cue.start_ms}`,
+        seconds: Math.max(0, Math.floor(cue.start_ms / 1000)),
+        text: cue.text, source: cue.source || "live_asr",
+      }));
+      owner.base = { ...owner.base, subtitles: lines };
+      setSubtitles(lines);
+    }).catch(() => {});
+  }
+
+  function bind(owner: Session, seq: number, create: boolean) {
+    if (!video) throw new Error("No active lecture");
+    const request = {
+      url: video.url, title: title || video.bvid || video.url,
+      provider: video.provider || "youtube" as const, bvid: video.bvid, episode: video.episode,
     };
-  }, [videoKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    const lookup = owner.context || linked;
+    const result = lookup ? Promise.resolve(lookup) :
+      create ? openBrowserSidecarStudy(request) : openBrowserSidecarStudy({ ...request, create: false });
+    return result.then(async bound => {
+      if (!bound) return null;
+      if (owns(seq)) binding.current = Promise.resolve(bound);
+      await restoreBound(owner, bound, seq);
+      return bound;
+    });
+  }
+
+  useLayoutEffect(() => {
+    const seq = ++episodeSeqRef.current;
+    const owner = newSession();
+    sessionRef.current = owner;
+    const abort = askAbortRef;
+    binding.current = null;
+    if (video) {
+      restoring.current = bind(owner, seq, false).then(() => {}).catch(() => {
+        owner.failed = true;
+        if (owns(seq)) setReadStatus("load_failed");
+      });
+    }
+    const timer = window.setInterval(() => void drainCues(owner), 1500);
+    return () => {
+      owner.closed = true;
+      abort.current?.abort();
+      window.clearInterval(timer);
+      savePending(owner, () => {});
+      void drainCues(owner);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- keyed by immutable navigation and binding
 
   async function ensureStudyContext() {
     const sequence = episodeSeqRef.current;
-    if (!video) throw new Error("No active lecture");
+    const owner = sessionRef.current;
+    if (!video || !owner) throw new Error("No active lecture");
     await restoring.current;
-    if (sequence !== episodeSeqRef.current) throw new Error("Episode changed");
+    if (!owns(sequence)) throw new Error("Episode changed");
     if (!binding.current) {
-      binding.current = openBrowserSidecarStudy({
-        url: video.url, provider: video.provider || "youtube",
-        title: title || video.bvid || video.url, bvid: video.bvid, episode: video.episode,
-      }).catch((error) => {
-        if (episodeSeqRef.current === sequence) binding.current = null;
+      if (owner.failed) throw new Error("Retry the failed lookup first");
+      binding.current = bind(owner, sequence, true).then(bound => {
+        if (!bound) throw new Error("No active binding");
+        return bound;
+      }).catch(error => {
+        if (owns(sequence)) binding.current = null;
         throw error;
       });
     }
-    const current = await binding.current;
-    if (sequence !== episodeSeqRef.current) throw new Error("Episode changed");
-    setCtx(current);
-    hydratedKeyRef.current = current.workspace_id + ":" + current.material_id;
-    return current;
+    const bound = await binding.current;
+    if (!owns(sequence, bound)) throw new Error("Episode changed");
+    return bound;
   }
 
-  // R78 Batch 78.3: Debounce-persist notes, subtitles, messages, and digest to SQLite
-  useEffect(() => {
-    if (!ctx?.workspace_id || !ctx?.material_id) return;
-    const expectedKey = `${ctx.workspace_id}:${ctx.material_id}`;
-    if (hydratedKeyRef.current !== expectedKey) return;
-    if (
-      notes.length === 0 &&
-      subtitles.length === 0 &&
-      messages.length === 0 &&
-      !digest &&
-      !rawTranscript.trim()
-    ) {
-      return;
+  async function retryRead() {
+    const owner = sessionRef.current;
+    const seq = episodeSeqRef.current;
+    if (!owner || owner.closed || retrying) return;
+    setRetrying(true);
+    try {
+      const bound = await bind(owner, seq, false);
+      if (!owns(seq, bound)) return;
+      if (!bound) {
+        owner.failed = false;
+        setReadStatus("uncreated");
+      }
+      if (!owner.failed) void drainCues(owner);
+    } catch {
+      if (owns(seq)) setReadStatus("load_failed");
+    } finally {
+      if (owns(seq)) setRetrying(false);
     }
+  }
+
+  // Only a confirmed read supplies a revision. Keep the last committed render
+  // in its own session so unmount can flush it even at 799 ms.
+  useLayoutEffect(() => {
+    const owner = sessionRef.current;
+    if (!owner || owner.closed) return;
+    owner.latest = { notes, subtitles, messages, digest, raw_transcript: rawTranscript };
     const timer = window.setTimeout(() => {
-      void saveLectureSidecarState({
-        workspace_id: ctx.workspace_id,
-        material_id: ctx.material_id,
-        notes,
-        subtitles: subtitles.slice(-240),
-        messages,
-        digest,
-        raw_transcript: rawTranscript,
-      }).catch(() => {});
+      savePending(owner, () => setReadStatus("load_failed"));
     }, 800);
     return () => window.clearTimeout(timer);
-  }, [ctx?.material_id, ctx?.workspace_id, digest, messages, notes, rawTranscript, subtitles]);
-
-  // V2-P1: Flush unlimited subtitle/ASR cues into SQLite media_transcript_cues (zero 240-row truncation)
-  useEffect(() => {
-    if (!ctx?.material_id) return;
-    const timer = window.setInterval(() => {
-      if (pendingCuesRef.current.length === 0) return;
-      const batch = pendingCuesRef.current.splice(0, 120);
-      void appendMaterialTranscriptCues(ctx.material_id, batch, {
-        stitch: true,
-        title: ctx.title || title || "Video Lecture",
-      }).catch(() => {});
-    }, 1500);
-    return () => window.clearInterval(timer);
-  }, [ctx?.material_id, ctx?.title, title]);
+  }, [notes, subtitles, messages, digest, rawTranscript, readStatus]);
 
   // V2-P1 & V2-P2: Event-driven subtitle & 0-Token auto-board frame listener from Electron main process
   useEffect(() => {
     if (!videoKey || typeof window === "undefined") return;
     const bridge = window.learningBrowser;
     if (!bridge?.onEvent) return;
+    const sequence = episodeSeqRef.current;
     return bridge.onEvent((evt) => {
+      if (!owns(sequence, ctx)) return;
+      const key = video?.lectureKey ?? video?.url;
+      if (evt.navigationId !== video?.navigationId || (evt.lectureKey && evt.lectureKey !== key)) return;
       if (evt.type === "subtitle-cue") {
+        if (video?.navigationId != null && evt.lectureKey !== key) return;
         const sub = String(evt.text || "").trim();
         if (!sub || sub === lastSubRef.current) return;
         lastSubRef.current = sub;
         const sec = Math.max(0, Math.floor(evt.seconds ?? currentSecRef.current));
         enqueueSubtitleCues([{ seconds: sec, text: sub, source: evt.source || "cc" }]);
       } else if (evt.type === "auto-board-frame" && evt.frame?.base64 && ctx?.material_id) {
+        if (!boardEnabledRef.current || evt.lectureKey !== key ||
+            evt.navigationId == null || evt.boardGeneration == null ||
+            evt.boardGeneration !== video?.boardGeneration ||
+            evt.boardGeneration !== boardGenerationRef.current || document.hidden) return;
         const frameSec = Math.max(0, Math.floor(evt.frame.seconds ?? currentSecRef.current));
         void autoCaptureMaterialKeyframe(ctx.material_id, {
           seconds: frameSec,
           base64_data: evt.frame.dataUrl || evt.frame.base64,
         })
           .then((res) => {
-            if (res.accepted && res.keyframe) {
+            if (owns(sequence, ctx) && boardEnabledRef.current &&
+                !document.hidden && evt.boardGeneration === boardGenerationRef.current &&
+                res.accepted && res.keyframe) {
+              frameRevision.current++;
               setKeyframes((prev) =>
                 [...prev, res.keyframe!].sort((a, b) => a.timestamp - b.timestamp),
               );
@@ -440,7 +643,7 @@ export function BrowserStudySidecar({
           .catch(() => {});
       }
     });
-  }, [ctx?.material_id, enqueueSubtitleCues, videoKey]);
+  }, [ctx, enqueueSubtitleCues, owns, videoKey, video?.url, video?.lectureKey, video?.navigationId, video?.boardGeneration]);
 
   // Passive read-only subtitle & playback time polling (every 2.5s when visible)
   useEffect(() => {
@@ -615,18 +818,19 @@ export function BrowserStudySidecar({
 
   const handleCaptureBoard = useCallback(async () => {
     if (capturing) return;
+    const seq = episodeSeqRef.current;
     setCapturing(true);
     try {
       const res = await onCommand("capture-board-frame");
-      if (res?.ok && res.frame) {
+      if (owns(seq, ctx) && res?.ok && res.frame) {
         setCapturedFrame(res.frame);
         if (typeof res.frame.seconds === "number") setCurrentSec(res.frame.seconds);
         setTab("ask");
       }
     } finally {
-      setCapturing(false);
+      if (owns(seq, ctx)) setCapturing(false);
     }
-  }, [capturing, onCommand]);
+  }, [capturing, ctx, owns, onCommand]);
 
   const handleSeek = useCallback(
     async (seconds: number) => {
@@ -638,12 +842,15 @@ export function BrowserStudySidecar({
 
   // V2-P0 C2 & V2-P2: Respond to main-process shortcuts (Alt+S snap, Alt+Shift+S ROI crop, Alt+N note)
   useEffect(() => {
-    if (!shortcutSignal) return;
+    if (!shortcutSignal || shortcutSignal.seq === lastShortcut.current) return;
+    lastShortcut.current = shortcutSignal.seq;
+    onShortcutConsumed?.(shortcutSignal.seq);
+    const seq = episodeSeqRef.current;
     if (shortcutSignal.action === "capture-board-frame") {
       void handleCaptureBoard();
     } else if (shortcutSignal.action === "crop-board-frame") {
       void onCommand("capture-board-frame").then((res) => {
-        if (res?.ok && res.frame?.dataUrl) {
+        if (owns(seq, ctx) && res?.ok && res.frame?.dataUrl) {
           setCropTargetSec(res.frame.seconds ?? currentSecRef.current);
           setCropTargetUrl(res.frame.dataUrl);
         }
@@ -651,7 +858,7 @@ export function BrowserStudySidecar({
     } else if (shortcutSignal.action === "focus-note") {
       setTab("notes");
     }
-  }, [handleCaptureBoard, onCommand, shortcutSignal]);
+  }, [ctx, handleCaptureBoard, onCommand, onShortcutConsumed, owns, shortcutSignal]);
 
   // Global shortcuts: Alt+P play/pause, Alt+S net-screen board capture, Alt+J/L seek, Alt+N note
   useEffect(() => {
@@ -722,25 +929,25 @@ export function BrowserStudySidecar({
     [activeProvider, ctx?.material_id, ctx?.title, ctx?.workspace_id, router, title, video?.episode, video?.url],
   );
 
-  const handleLinkWorkspace = useCallback(
-    async (targetWorkspaceId: string) => {
-      try {
-        const current = await ensureStudyContext();
-        const res = await linkSidecarToWorkspace(current.material_id, targetWorkspaceId);
-        if (res.ok) {
-          setCtx((prev) => (prev ? { ...prev, workspace_id: res.workspace_id } : prev));
-          setStatusBanner(
-            t("Linked lecture to workspace {{title}} for cross-material RAG.", {
-              title: res.workspace_title || res.workspace_id,
-            }),
-          );
-        }
-      } catch {
+  async function handleLinkWorkspace(targetWorkspaceId: string) {
+    const seq = episodeSeqRef.current;
+    const attempt = ++linkSequence.current;
+    try {
+      const bound = await ensureStudyContext();
+      if (!owns(seq, bound) || attempt !== linkSequence.current) return;
+      const res = await linkSidecarToWorkspace(bound.material_id, targetWorkspaceId);
+      if (!owns(seq, bound) || attempt !== linkSequence.current) return;
+      if (!res.ok || res.workspace_id !== targetWorkspaceId) throw new Error("Unconfirmed workspace");
+      const next = { ...bound, workspace_id: res.workspace_id };
+      if (next.workspace_id === bound.workspace_id) return;
+      binding.current = Promise.resolve(next);
+      onLinked(next);
+    } catch {
+      if (owns(seq, ctx) && attempt === linkSequence.current) {
         setStatusBanner(t("Could not link workspace right now."));
       }
-    },
-    [t], // eslint-disable-line react-hooks/exhaustive-deps
-  );
+    }
+  }
 
   async function handleAskSubmit(customPrompt?: string) {
     const prompt = (customPrompt ?? askInput).trim();
@@ -755,13 +962,13 @@ export function BrowserStudySidecar({
     setAskBusy(true);
     setStreamingSteps([]);
     const userMsg: SidecarAskMessage = {
-      id: `u_${Date.now()}`,
+      id: `u_${randomUuid()}`,
       role: "user",
       content: finalPrompt,
       seconds: sec,
       frameUrl: frameData?.dataUrl,
     };
-    const assistantId = `a_${Date.now() + 1}`;
+    const assistantId = `a_${randomUuid()}`;
     const historySnapshot = messagesRef.current
       .slice(-8)
       .map(({ role, content }) => ({ role, content: content.slice(0, 2000) }));
@@ -795,7 +1002,7 @@ export function BrowserStudySidecar({
         {
           signal: controller.signal,
           onStepsSnapshot: (steps) => {
-            if (reqEpisodeSeq !== episodeSeqRef.current) return;
+            if (!owns(reqEpisodeSeq, ctx)) return;
             setStreamingSteps(
               steps.map((s) => ({
                 id: s.id,
@@ -806,13 +1013,13 @@ export function BrowserStudySidecar({
             );
           },
           onCitations: (sources) => {
-            if (reqEpisodeSeq !== episodeSeqRef.current) return;
+            if (!owns(reqEpisodeSeq, ctx)) return;
             setMessages((prev) =>
               prev.map((m) => (m.id === assistantId ? { ...m, citations: sources } : m)),
             );
           },
           onDelta: (chunk) => {
-            if (reqEpisodeSeq !== episodeSeqRef.current) return;
+            if (!owns(reqEpisodeSeq, ctx)) return;
             streamedText += chunk;
             const snapshot = streamedText;
             setMessages((prev) =>
@@ -825,7 +1032,7 @@ export function BrowserStudySidecar({
         },
       );
 
-      if (reqEpisodeSeq !== episodeSeqRef.current) return;
+      if (!owns(reqEpisodeSeq, ctx)) return;
 
       if (!streamed) {
         // Fallback to non-streaming endpoint if SSE stream is unavailable
@@ -838,7 +1045,7 @@ export function BrowserStudySidecar({
           image_base64: frameData?.dataUrl || "",
           language: i18n.language || "zh",
         });
-        if (reqEpisodeSeq !== episodeSeqRef.current) return;
+        if (!owns(reqEpisodeSeq, ctx)) return;
         if (res.ok) {
           const reply =
             res.answer ||
@@ -866,7 +1073,7 @@ export function BrowserStudySidecar({
         );
       }
     } catch (caught) {
-      if (reqEpisodeSeq !== episodeSeqRef.current) return;
+      if (!owns(reqEpisodeSeq, ctx)) return;
       const aborted = caught instanceof Error && caught.name === "AbortError";
       if (!aborted) {
         setMessages((prev) =>
@@ -882,7 +1089,7 @@ export function BrowserStudySidecar({
       }
     } finally {
       if (askAbortRef.current === controller) askAbortRef.current = null;
-      if (reqEpisodeSeq === episodeSeqRef.current) setAskBusy(false);
+      if (owns(reqEpisodeSeq, ctx)) setAskBusy(false);
     }
   }
 
@@ -893,6 +1100,7 @@ export function BrowserStudySidecar({
     setStatusBanner("");
     const sec = capturedFrame.seconds ?? currentSec;
     const frameRef = capturedFrame;
+    const seq = episodeSeqRef.current;
     try {
       const current = await ensureStudyContext();
       const res = await captureBlackboardToCard({
@@ -906,6 +1114,7 @@ export function BrowserStudySidecar({
         save_to_fsrs: true,
         language: i18n.language || "zh",
       });
+      if (!owns(seq, current)) return;
       if (res.ok) {
         void recordBetaEvent("lecture_blackboard_captured", {
           statusCode: "ok",
@@ -913,7 +1122,7 @@ export function BrowserStudySidecar({
         });
         setNotes((prev) => [
           {
-            id: `bb_${Date.now()}`,
+            id: `bb_${randomUuid()}`,
             seconds: sec,
             text: res.extracted_ocr || res.card?.correct_answer || t("Blackboard snapshot at {{time}}", { time: formatClock(sec) }),
             frameUrl: frameRef.dataUrl,
@@ -935,13 +1144,14 @@ export function BrowserStudySidecar({
         );
       }
     } catch {
+      if (!owns(seq, ctx)) return;
       void recordBetaEvent("lecture_blackboard_captured", {
         statusCode: "network_error",
         meta: { surface: "reading" },
       });
       setStatusBanner(t("Could not OCR blackboard frame right now."));
     } finally {
-      setBlackboardCardBusy(false);
+      if (owns(seq, ctx)) setBlackboardCardBusy(false);
     }
   }
 
@@ -950,6 +1160,7 @@ export function BrowserStudySidecar({
     if (digestBusy) return;
     setDigestBusy(true);
     setStatusBanner("");
+    const seq = episodeSeqRef.current;
     try {
       const current = await ensureStudyContext();
       const res = await buildLectureDigest({
@@ -970,6 +1181,7 @@ export function BrowserStudySidecar({
         language: i18n.language || "zh",
         enhance_with_llm: true,
       });
+      if (!owns(seq, current)) return;
       setDigest(res);
       if (res.chapters.length === 0) {
         setStatusBanner(
@@ -983,9 +1195,10 @@ export function BrowserStudySidecar({
         );
       }
     } catch {
+      if (!owns(seq, ctx)) return;
       setStatusBanner(t("Could not build lecture digest right now."));
     } finally {
-      setDigestBusy(false);
+      if (owns(seq, ctx)) setDigestBusy(false);
     }
   }
 
@@ -994,6 +1207,7 @@ export function BrowserStudySidecar({
     if (batchCardsBusy) return;
     setBatchCardsBusy(true);
     setStatusBanner("");
+    const seq = episodeSeqRef.current;
     try {
       const current = await ensureStudyContext();
       const res = await generateLectureFsrsCards({
@@ -1009,13 +1223,15 @@ export function BrowserStudySidecar({
         language: i18n.language || "zh",
         use_llm: true,
       });
+      if (!owns(seq, current)) return;
       setCardPreviews(res.cards);
       setBatchCardsCount(null);
       if (!res.cards.length) setStatusBanner(t("No cards were generated. Check the transcript and model settings."));
     } catch {
+      if (!owns(seq, ctx)) return;
       setStatusBanner(t("Could not generate review cards right now."));
     } finally {
-      setBatchCardsBusy(false);
+      if (owns(seq, ctx)) setBatchCardsBusy(false);
     }
   }
 
@@ -1025,13 +1241,13 @@ export function BrowserStudySidecar({
     setBatchCardsBusy(true);
     try {
       const result = await batchDecideStagedCards(draftIds, "accept");
-      if (episodeSeqRef.current !== sequence) return;
+      if (!owns(sequence, ctx)) return;
       setBatchCardsCount(result.count);
       setCardPreviews((prev) => prev.filter((c) => !draftIds.includes(c.draft_id)));
     } catch {
-      if (episodeSeqRef.current === sequence) setStatusBanner(t("Could not save flashcard right now."));
+      if (owns(sequence, ctx)) setStatusBanner(t("Could not save flashcard right now."));
     } finally {
-      if (episodeSeqRef.current === sequence) setBatchCardsBusy(false);
+      if (owns(sequence, ctx)) setBatchCardsBusy(false);
     }
   }
 
@@ -1041,22 +1257,23 @@ export function BrowserStudySidecar({
     setBatchCardsBusy(true);
     try {
       await batchDecideStagedCards(draftIds, "discard");
-      if (episodeSeqRef.current !== sequence) return;
+      if (!owns(sequence, ctx)) return;
       setCardPreviews((prev) => prev.filter((c) => !draftIds.includes(c.draft_id)));
     } catch {
-      if (episodeSeqRef.current === sequence) setStatusBanner(t("Could not dismiss cards right now."));
+      if (owns(sequence, ctx)) setStatusBanner(t("Could not dismiss cards right now."));
     } finally {
-      if (episodeSeqRef.current === sequence) setBatchCardsBusy(false);
+      if (owns(sequence, ctx)) setBatchCardsBusy(false);
     }
   }
 
   async function runSingleFrameOcr(item: TimelineKeyframeItem) {
-    if (!ctx?.material_id) return;
+    const seq = episodeSeqRef.current;
+    if (!ctx?.material_id || !owns(seq, ctx)) return;
     const src = item.full_image_url || item.image_url;
     if (!src) return;
     try {
       const dataUrl = await fetchKeyframeAsDataUrl(src);
-      if (!dataUrl) return;
+      if (!dataUrl || !owns(seq, ctx)) return;
       const ocrRes = await captureBlackboardToCard({
         title: title || ctx.title || "Video Lecture",
         source_url: video?.url || ctx.canonical_url || "",
@@ -1068,11 +1285,14 @@ export function BrowserStudySidecar({
         save_to_fsrs: false,
         language: i18n.language || "zh",
       });
-      if (ocrRes.ok && ocrRes.extracted_ocr) {
+      if (owns(seq, ctx) && ocrRes.ok && ocrRes.extracted_ocr) {
         const updated = await patchMaterialKeyframe(ctx.material_id, item.id, {
           ocr_text: ocrRes.extracted_ocr,
         });
-        if (updated.length > 0) setKeyframes(updated);
+        if (owns(seq, ctx)) {
+          frameRevision.current++;
+          setKeyframes(updated);
+        }
       }
     } catch {
       // Non-fatal on-demand OCR
@@ -1081,14 +1301,16 @@ export function BrowserStudySidecar({
 
   async function handleBatchOcrFrames(items: TimelineKeyframeItem[]) {
     if (batchOcrBusy || !items.length) return;
+    const seq = episodeSeqRef.current;
     setBatchOcrBusy(true);
     try {
       for (const item of items) {
         await runSingleFrameOcr(item);
+        if (!owns(seq, ctx)) return;
       }
       setStatusBanner(t("Completed OCR on {{count}} board frames.", { count: items.length }));
     } finally {
-      setBatchOcrBusy(false);
+      if (owns(seq, ctx)) setBatchOcrBusy(false);
     }
   }
 
@@ -1096,12 +1318,14 @@ export function BrowserStudySidecar({
   async function handleSaveToLibrary() {
     if (libraryBusy) return;
     setLibraryBusy(true);
+    setSavedLibraryHref("");
     setStatusBanner("");
+    const seq = episodeSeqRef.current;
     try {
       const current = await ensureStudyContext();
       const res = await saveLectureToLibrary({
         title: title || ctx?.title || "Video Lecture",
-        source_url: video?.url || ctx?.canonical_url || "",
+        source_url: current.canonical_url || video?.url || "",
         provider: activeProvider,
         workspace_id: current.workspace_id,
         source_material_id: current.material_id,
@@ -1112,32 +1336,39 @@ export function BrowserStudySidecar({
         concept_map: digest?.concept_map || null,
         language: i18n.language || "zh",
       });
+      if (!owns(seq, current)) return;
       if (res.ok) {
         setSavedLibraryHref(res.read_href);
         setStatusBanner(
           t("Saved timestamped lecture guide into your Reading Library for cross-material RAG."),
         );
       }
-    } catch {
-      setStatusBanner(t("Could not save lecture guide to library right now."));
+    } catch (error) {
+      if (!owns(seq, ctx)) return;
+      setStatusBanner(error instanceof Error && error.message === "lecture_workspace_pending"
+        ? t("lecture.sidecar.archivePending")
+        : t("Could not save lecture guide to library right now."));
     } finally {
-      setLibraryBusy(false);
+      if (owns(seq, ctx)) setLibraryBusy(false);
     }
   }
 
   async function handleAddNote() {
     const clean = noteInput.trim();
     if (!clean && !capturedFrame) return;
+    const seq = episodeSeqRef.current;
     try {
-      await ensureStudyContext();
+      // A resolved material can accept local edits even while its GET is pending.
+      const bound = sessionRef.current?.context ?? await ensureStudyContext();
+      if (!owns(seq, bound)) return;
     } catch {
-      setStatusBanner(t("Could not save the lecture note."));
+      if (owns(seq, ctx)) setStatusBanner(t("Could not save the lecture note."));
       return;
     }
     const sec = capturedFrame?.seconds ?? currentSec;
     setNotes((prev) => [
       {
-        id: `n_${Date.now()}`,
+        id: `n_${randomUuid()}`,
         seconds: sec,
         text: clean || t("Blackboard snapshot at {{time}}", { time: formatClock(sec) }),
         frameUrl: capturedFrame?.dataUrl,
@@ -1153,6 +1384,7 @@ export function BrowserStudySidecar({
     if (cardBusyId) return;
     setCardBusyId(noteId);
     setStatusBanner("");
+    const seq = episodeSeqRef.current;
     try {
       const current = await ensureStudyContext();
       await convertAnnotationToCard({
@@ -1164,12 +1396,14 @@ export function BrowserStudySidecar({
         image_url: frameUrl || "",
         language: i18n.language || "zh",
       });
+      if (!owns(seq, current)) return;
       setNotes((prev) => prev.map((n) => (n.id === noteId ? { ...n, cardSaved: true } : n)));
       setStatusBanner(t("Saved as spaced-review flashcard at {{time}}.", { time: formatClock(seconds) }));
     } catch {
+      if (!owns(seq, ctx)) return;
       setStatusBanner(t("Could not save flashcard right now."));
     } finally {
-      setCardBusyId(null);
+      if (owns(seq, ctx)) setCardBusyId(null);
     }
   }
 
@@ -1310,6 +1544,15 @@ export function BrowserStudySidecar({
         </div>
       )}
 
+      {readStatus === "load_failed" && (
+        <div role="alert" data-testid="sidecar-retry" className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--warning-surface)] px-3 py-2 text-xs text-[var(--warning-foreground)]">
+          <span>{t("lecture.sidecar.readFailed")}</span>
+          <button type="button" disabled={retrying} onClick={() => void retryRead()}
+            className="min-h-9 shrink-0 rounded-lg border border-[var(--border)] px-3 font-medium">
+            {t("Retry")}
+          </button>
+        </div>
+      )}
       {statusBanner && (
         <div
           role="status"
@@ -1353,33 +1596,43 @@ export function BrowserStudySidecar({
             autoBoardEnabled={autoBoardEnabled}
             autoOcrPinnedEnabled={autoOcrPinnedEnabled}
             onToggleAutoBoard={(next) => {
+              boardEnabledRef.current = next;
               setAutoBoardEnabled(next);
               void onCommand("set-auto-board", { enabled: next });
             }}
             onToggleAutoOcrPinned={setAutoOcrPinnedEnabled}
             onSeek={handleSeek}
             onTogglePin={async (item) => {
-              if (!ctx?.material_id) return;
+              const seq = episodeSeqRef.current;
+              if (!ctx?.material_id || !owns(seq, ctx)) return;
               const nextPinned = !item.pinned;
               const updated = await patchMaterialKeyframe(ctx.material_id, item.id, {
                 pinned: nextPinned,
               });
-              if (updated.length > 0) setKeyframes(updated);
+              if (!owns(seq, ctx)) return;
+              frameRevision.current++;
+              setKeyframes(updated);
               if (nextPinned && autoOcrPinnedEnabled && !item.ocr_text) {
                 void runSingleFrameOcr(item);
               }
             }}
             onDeleteFrame={async (item) => {
-              if (!ctx?.material_id) return;
+              const seq = episodeSeqRef.current;
+              if (!ctx?.material_id || !owns(seq, ctx)) return;
               const updated = await patchMaterialKeyframe(ctx.material_id, item.id, {
                 deleted: true,
               });
+              if (!owns(seq, ctx)) return;
+              frameRevision.current++;
               setKeyframes(updated);
             }}
             onSaveCaption={async (item, caption) => {
-              if (!ctx?.material_id) return;
+              const seq = episodeSeqRef.current;
+              if (!ctx?.material_id || !owns(seq, ctx)) return;
               const updated = await patchMaterialKeyframe(ctx.material_id, item.id, { caption });
-              if (updated.length > 0) setKeyframes(updated);
+              if (!owns(seq, ctx)) return;
+              frameRevision.current++;
+              setKeyframes(updated);
             }}
             onAskFrame={(item) => {
               const src = item.full_image_url || item.image_url;

@@ -12085,5 +12085,7 @@
   "privateUpdates.launchFailed": "Could not verify or start the installer. Download the update again to retry.",
   "lab.snapshot.restoreFailed": "This snapshot is missing or damaged. It could not be restored.",
   "lab.snapshot.startBlank": "Start a blank lab",
-  "lab.snapshot.quota": "Snapshot limit reached. No older snapshot could be safely removed. Check note links or free up space and try again."
+  "lab.snapshot.quota": "Snapshot limit reached. No older snapshot could be safely removed. Check note links or free up space and try again.",
+  "lecture.sidecar.readFailed": "Could not sync this lecture. Your changes are held in this tab. Retry to reload and merge them.",
+  "lecture.sidecar.archivePending": "The guide was saved, but the workspace link is unconfirmed. Save again to retry linking."
 }

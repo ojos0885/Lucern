@@ -12085,5 +12085,7 @@
   "privateUpdates.launchFailed": "安装包复核或启动失败。请重新下载更新后重试。",
   "lab.snapshot.restoreFailed": "无法恢复此快照。快照可能已丢失或损坏。",
   "lab.snapshot.startBlank": "新建空白实验",
-  "lab.snapshot.quota": "已达快照上限，无法安全移除旧快照。请检查笔记引用或腾出空间后重试。"
+  "lab.snapshot.quota": "已达快照上限，无法安全移除旧快照。请检查笔记引用或腾出空间后重试。",
+  "lecture.sidecar.readFailed": "本集内容未能同步。改动暂存在当前标签页，重试后将重新读取并合并。",
+  "lecture.sidecar.archivePending": "讲义已保存，工作区挂接尚未确认。请再次保存以重试挂接。"
 }

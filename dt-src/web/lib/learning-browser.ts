@@ -1,4 +1,5 @@
 import { apiFetch, apiUrl } from "@/lib/api";
+import { activeWorkspaceId } from "@/lib/workspace-scope";
 
 export type BrowserStrategy = "auto" | "app_gateway" | "system" | "direct" | "local_proxy";
 
@@ -65,6 +66,9 @@ export interface BrowserRepairResponse {
 }
 
 export interface LearningBrowserVideo {
+  lectureKey?: string;
+  navigationId?: number;
+  boardGeneration?: number;
   url: string;
   seconds: number;
   provider?: LectureProvider;
@@ -397,9 +401,15 @@ export async function saveLectureToLibrary(payload: {
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.detail?.stage === "workspace" ? "lecture_workspace_pending" : "lecture_save_to_library_failed");
+  }
+  const result = (await res.json()) as LectureSaveToLibraryResponse;
+  if (!result.ok || !result.read_href || !result.material_id ||
+      (payload.workspace_id && result.workspace_id !== payload.workspace_id)) {
     throw new Error("lecture_save_to_library_failed");
   }
-  return (await res.json()) as LectureSaveToLibraryResponse;
+  return result;
 }
 
 export function cleanBrowserAddressInput(raw: string): string {
@@ -423,6 +433,9 @@ export interface LearningBrowserShortcutEvent {
 }
 
 export interface LearningBrowserBridgeEvent {
+  lectureKey?: string;
+  navigationId?: number;
+  boardGeneration?: number;
   type:
     | "focus-auto-fallback"
     | "resource-guard-level"
@@ -491,35 +504,81 @@ export interface LectureSidecarPersistedState {
   raw_transcript: string;
 }
 
+export type SidecarSnapshot = Omit<LectureSidecarPersistedState, "found" | "updated_at">;
+
+export type SidecarRead =
+  | { status: "loaded" | "uncreated"; state: LectureSidecarPersistedState }
+  | { status: "load_failed" };
+
+// Keep the tail alive across collapse and A -> B -> A. A read must wait for
+// pending saves, but separate editors must never share a precondition.
+const sidecarWrites = new Map<string, Promise<void>>();
+
 export async function loadLectureSidecarState(
   workspaceId: string,
   materialId: string,
-): Promise<LectureSidecarPersistedState | null> {
-  if (!workspaceId || !materialId) return null;
-  const qs = new URLSearchParams({ workspace_id: workspaceId, material_id: materialId });
-  const res = await apiFetch(apiUrl(`/api/reading/browser-sidecar/state?${qs.toString()}`), {
-    cache: "no-store",
-  });
-  if (!res.ok) return null;
-  return (await res.json()) as LectureSidecarPersistedState;
+): Promise<SidecarRead> {
+  try {
+    const scope = activeWorkspaceId();
+    await sidecarWrites.get(materialId);
+    if (scope !== activeWorkspaceId()) return { status: "load_failed" };
+    const qs = new URLSearchParams({ workspace_id: workspaceId, material_id: materialId });
+    const res = await apiFetch(apiUrl(`/api/reading/browser-sidecar/state?${qs.toString()}`), {
+      cache: "no-store",
+    });
+    if (!res.ok) return { status: "load_failed" };
+    const state = (await res.json()) as LectureSidecarPersistedState;
+    if (typeof state?.found !== "boolean" ||
+        (state.found && (!Number.isFinite(state.updated_at) || Number(state.updated_at) <= 0 ||
+          ![state.notes, state.subtitles, state.messages].every(rows =>
+            Array.isArray(rows) && rows.every(row => typeof row?.id === "string"))))) {
+      return { status: "load_failed" };
+    }
+    return { status: state.found ? "loaded" : "uncreated", state };
+  } catch {
+    return { status: "load_failed" };
+  }
 }
 
-export async function saveLectureSidecarState(payload: {
-  workspace_id: string;
-  material_id: string;
-  notes: LectureSidecarPersistedState["notes"];
-  subtitles: LectureSidecarPersistedState["subtitles"];
-  messages: LectureSidecarPersistedState["messages"];
-  digest: LectureDigestResponse | null;
-  raw_transcript: string;
-}): Promise<boolean> {
-  if (!payload.workspace_id || !payload.material_id) return false;
-  const res = await apiFetch(apiUrl("/api/reading/browser-sidecar/state"), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+export function saveLectureSidecarState(
+  context: BrowserSidecarContext,
+  snapshot: SidecarSnapshot,
+  version: { current: number | null },
+): Promise<boolean> {
+  const { workspace_id, material_id } = context;
+  const scope = activeWorkspaceId();
+  const run = async () => {
+    if (version.current === null || scope !== activeWorkspaceId()) return false;
+    try {
+      const res = await apiFetch(apiUrl("/api/reading/browser-sidecar/state"), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...snapshot, subtitles: snapshot.subtitles.slice(-240),
+          workspace_id, material_id, expected_updated_at: version.current,
+        }),
+      });
+      if (!res.ok) throw new Error("sidecar_save_failed");
+      const saved = await res.json();
+      if (saved?.ok !== true || saved.material_id !== material_id || saved.workspace_id !== workspace_id ||
+          !Number.isFinite(saved.updated_at) || saved.updated_at <= version.current) {
+        throw new Error("invalid_sidecar_receipt");
+      }
+      version.current = saved.updated_at;
+      return true;
+    } catch {
+      // Even a lost response may represent a committed update. Read before retrying.
+      version.current = null;
+      return false;
+    }
+  };
+  const result = (sidecarWrites.get(material_id) ?? Promise.resolve()).then(run);
+  const tail = result.then(() => {});
+  sidecarWrites.set(material_id, tail);
+  void tail.then(() => {
+    if (sidecarWrites.get(material_id) === tail) sidecarWrites.delete(material_id);
   });
-  return res.ok;
+  return result;
 }
 
 export interface LectureSourceAnchor {

@@ -279,10 +279,11 @@ export default function LearningBrowserPage({
       setState(next);
       if (!editingAddress.current) setAddress(next.url);
     });
+    let shortcutSeq = 0;
     const offShortcut = bridge.onShortcut?.((evt) => {
       if (evt.action === "capture-board-frame" || evt.action === "crop-board-frame" || evt.action === "focus-note") {
         setSidecarOpen(true);
-        setShortcutSignal((prev) => ({ seq: (prev?.seq ?? 0) + 1, action: evt.action }));
+        setShortcutSignal({ seq: ++shortcutSeq, action: evt.action });
       }
     });
     void (async () => {
@@ -1186,10 +1187,13 @@ export default function LearningBrowserPage({
 
         {sidecarOpen && available !== false && (
           <BrowserStudySidecar
+            key={JSON.stringify([state?.video?.navigationId, state?.video?.provider, state?.video?.url, state?.video?.episode])}
             video={state?.video ?? null}
+            boardEnabled={state?.autoBoardEnabled}
             title={state?.title || ""}
             onCommand={send}
             shortcutSignal={shortcutSignal}
+            onShortcutConsumed={(seq) => setShortcutSignal(current => current?.seq === seq ? null : current)}
             onCollapseImmersive={() => setSidecarOpen(false)}
           />
         )}
