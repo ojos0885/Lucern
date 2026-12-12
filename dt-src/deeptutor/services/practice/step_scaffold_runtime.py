@@ -11,7 +11,7 @@ Zero-LLM deterministic execution over :class:`StepScaffoldProblemSpec` and
   locked during L2 / ``p5_l2_transfer``.
 - Cognitive evidence logging (``append_cognitive_evidence``) + per-``step.kc_id``
   BKT-with-Forgetting + 1PL ``difficulty_b`` (``_bkt_step``).
-- Hard red line: ``hint_level_used > 0`` (and L0) NEVER trigger ``provisional_mastered``,
+- Hard red line: assisted attempts (including L0) NEVER trigger ``provisional_mastered``,
   NEVER increment ``verified_attempts``, and NEVER increase ``p_mastery``.
 
 Layering contract (``.importlinter`` ``no-api-backimports``):
@@ -30,6 +30,7 @@ import json
 from pathlib import Path
 import random
 import re
+import threading
 import time
 from typing import Any, Literal
 import uuid
@@ -1476,6 +1477,25 @@ def _project_kaoyan_enrichment_summary(kc_id: str) -> dict[str, Any] | None:
     }
 
 
+class _ReplayedStep(dict):
+    """A saved receipt needs no new progress revision or side effects."""
+
+
+def _is_assisted(state: StepScaffoldSessionState, sub_answer: str | None) -> bool:
+    """An independent round requires unaided first tries throughout."""
+    return (
+        state.mode == "L0"
+        or state.explicit_worked_example_mode
+        or state.worked_example_revealed
+        or any(state.hint_levels_used.values())
+        or sub_answer is not None
+        or any(
+            a.assisted or a.hint_level_used or a.sub_scaffold_answered or not a.is_correct
+            for a in state.attempts
+        )
+    )
+
+
 class StepScaffoldRuntime:
     """Deterministic OATutor-style step-scaffold engine for L0/L1/L2 sessions."""
 
@@ -1495,6 +1515,7 @@ class StepScaffoldRuntime:
         self._workspace_id = workspace_id
         self._sessions: dict[str, tuple[StepScaffoldSessionState, StepScaffoldProblemSpec, dict[str, Any]]] = {}
         self._kc_bkt_state: dict[str, dict[str, Any]] = {}
+        self._session_lock = threading.RLock()
 
     @property
     def registry(self) -> AtlasRegistry:
@@ -1639,17 +1660,20 @@ class StepScaffoldRuntime:
         fn: Any,
     ) -> dict[str, Any]:
         if progress is not None or self._learning_store is None or not path_id:
-            return fn(progress)
+            with self._session_lock:
+                return fn(progress)
         tx_ctx = self._learning_store.transaction(path_id, create=False)
         try:
             tx = tx_ctx.__enter__()
         except KeyError:
             tx = None
         if tx is None:
-            return fn(None)
+            with self._session_lock:
+                return fn(None)
         try:
             result = fn(tx.progress)
-            tx.touch()
+            if not isinstance(result, _ReplayedStep):
+                tx.touch()
         except BaseException as exc:
             tx_ctx.__exit__(type(exc), exc, exc.__traceback__)
             raise
@@ -1744,6 +1768,7 @@ class StepScaffoldRuntime:
         is_correct: bool,
         grading_tier: str,
         hint_level_used: int,
+        assisted: bool,
         misconception_code: str,
         confidence: CbmConfidence | None,
         observed_at: float,
@@ -1807,8 +1832,8 @@ class StepScaffoldRuntime:
                     digest = hashlib.sha256(raw_eid.encode("utf-8")).hexdigest()[:16]
                     raw_eid = f"step:{state.session_id}:{digest}:{attempt_number}"
 
-                answer_revealed = 1 if (state.mode == "L0" or hint_level_used >= 3) else 0
-                evidence_weight = 0.0 if (state.mode == "L0" or hint_level_used > 0) else 1.0
+                answer_revealed = int(state.mode == "L0" or state.worked_example_revealed or hint_level_used >= 3)
+                evidence_weight = 0.0 if assisted else 1.0
 
                 append_cognitive_evidence(
                     conn,
@@ -1828,7 +1853,7 @@ class StepScaffoldRuntime:
                         "hint_level": hint_level_used,
                         "answer_revealed": answer_revealed,
                         "is_generative": 1 if step.answer_type != "choice" else 0,
-                        "is_closed_book": 1 if state.mode == "L2" else 0,
+                        "is_closed_book": int(state.mode == "L2" and not assisted),
                         "is_transfer": 1 if state.mode == "L2" else 0,
                         "confidence": confidence or "",
                         "misconception_code": misconception_code,
@@ -1866,14 +1891,21 @@ class StepScaffoldRuntime:
         path_id: str = "",
         progress: LearningProgress | None = None,
     ) -> tuple[StepScaffoldSessionState, StepScaffoldProblemSpec, dict[str, Any]]:
-        if session_id in self._sessions:
-            return self._sessions[session_id]
-
+        cached = self._sessions.get(session_id)
         loaded_progress = progress
         if loaded_progress is None and self._learning_store is not None and path_id:
             loaded_progress = self._learning_store.load(path_id)
+        if loaded_progress is None and cached and (not path_id or cached[0].path_id == path_id):
+            return cached
         if loaded_progress is not None and session_id in loaded_progress.step_scaffold_sessions:
+            # Only the immutable exercise can be cached. Another writer may have
+            # completed a step, requested help or revealed the example.
             state = loaded_progress.step_scaffold_sessions[session_id].model_copy(deep=True)
+            if path_id and state.path_id != path_id:
+                raise KeyError("Step session belongs to another path")
+            if cached and cached[0].path_id == state.path_id and cached[0].problem_id == state.problem_id:
+                self._sessions[session_id] = (state, cached[1], cached[2])
+                return self._sessions[session_id]
             spec, choice_maps = self._resolve_problem_spec(
                 state.atlas_kc_id,
                 mode=state.mode,
@@ -2166,6 +2198,8 @@ class StepScaffoldRuntime:
             else ("p5_l2_transfer" if mode == "L2" else "p4_l1_scaffold")
         )
         sid = session_id or f"step_{uuid.uuid4().hex[:12]}"
+        if sid in self._sessions or (progress is not None and sid in progress.step_scaffold_sessions):
+            raise ValueError("Start a new session to repeat this exercise.")
         now_ts = time.time()
         state = StepScaffoldSessionState(
             session_id=sid,
@@ -2445,15 +2479,43 @@ class StepScaffoldRuntime:
         now: float | None = None,
         include_counterexample_preset: bool = False,
     ) -> dict[str, Any]:
+        # Replaying a receipt never depends on regenerating the original bank/seed.
+        saved = progress.step_scaffold_sessions.get(session_id) if progress is not None else None
+        if saved is not None and saved.path_id == path_id and step_id in saved.completed_step_results:
+            return _ReplayedStep(copy.deepcopy(saved.completed_step_results[step_id]))
+
         state, spec, meta = self._load_session_entry(
             session_id, path_id=path_id, progress=progress
         )
-        if state.mode == "L2" and confidence is None:
-            raise ValueError("CBM confidence ('certain'|'unsure'|'guess') is required in L2 mode.")
+        if step_id in state.completed_step_ids:
+            receipt = state.completed_step_results.get(step_id)
+            if receipt is not None:
+                return _ReplayedStep(copy.deepcopy(receipt))
+            # Legacy snapshots lack full receipts. Acknowledge their saved success
+            # without regrading or attributing new mastery or credit.
+            previous = next((a for a in state.attempts if a.step_id == step_id and a.is_correct), None)
+            if previous is None:
+                raise ValueError("Completed step has no saved result. Start a new session.")
+            return _ReplayedStep(
+                session_id=session_id, step_id=step_id, step_index=previous.step_index,
+                is_correct=True, next_step_index=state.current_step_index,
+                session_completed=state.completed, independent_pass=state.independent_pass,
+                assisted=_is_assisted(state, None), hint_level_used=previous.hint_level_used,
+                grading_tier=previous.grading_tier, confidence=previous.confidence,
+                mastery_updated=False, verified_attempts_incremented=False, phase=state.phase,
+                fire_credited_labels=[], fire_credited_kp_ids=[],
+            )
 
         step = next((s for s in spec.steps if s.step_id == step_id), None)
         if step is None:
             raise KeyError(f"Unknown step_id {step_id!r} in session {session_id!r}")
+        done = set(state.completed_step_ids)
+        pending = next((s for s in spec.steps if s.step_id not in done), None)
+        if state.completed or pending is not step:
+            raise ValueError("Submit the first unfinished step before continuing.")
+        if state.mode == "L2" and confidence is None:
+            raise ValueError("CBM confidence ('certain'|'unsure'|'guess') is required in L2 mode.")
+        assisted = _is_assisted(state, sub_scaffold_answer)
 
         kc: AtlasKcSpec | None = meta.get("kc")
         kc_checker = str((kc.verifier_binding or {}).get("checker") or "") if kc else ""
@@ -2512,6 +2574,7 @@ class StepScaffoldRuntime:
             is_correct=grade.is_correct,
             hint_level_used=hint_level_used,
             sub_scaffold_answered=(sub_scaffold_answer is not None),
+            assisted=assisted,
             misconception_code=grade.misconception_code,
             grading_tier=grade.grading_tier,
             confidence=confidence,
@@ -2521,33 +2584,15 @@ class StepScaffoldRuntime:
         state.updated_at = ts
 
         if grade.is_correct:
-            if step.step_id not in state.completed_step_ids:
-                state.completed_step_ids.append(step.step_id)
-            if state.current_step_index < len(spec.steps):
-                idx_pos = next(
-                    (i for i, s in enumerate(spec.steps) if s.step_id == step.step_id),
-                    state.current_step_index,
-                )
-                if idx_pos >= state.current_step_index:
-                    state.current_step_index = min(len(spec.steps), idx_pos + 1)
-            all_done = len(state.completed_step_ids) >= len(spec.steps)
-            state.completed = all_done
-            if all_done and state.mode == "L2":
-                all_hint_free = all(
-                    int(state.hint_levels_used.get(s.step_id, 0)) == 0 for s in spec.steps
-                )
-                first_pass_clean = all(
-                    any(a.step_id == s.step_id and a.is_correct and a.hint_level_used == 0 for a in state.attempts)
-                    for s in spec.steps
-                )
-                state.independent_pass = (
-                    all_hint_free and first_pass_clean and not state.worked_example_revealed
-                )
-        else:
-            state.completed = False
-            state.independent_pass = False
+            done.add(step_id)
+        state.completed_step_ids = [s.step_id for s in spec.steps if s.step_id in done]
+        state.current_step_index = next(
+            (i for i, s in enumerate(spec.steps) if s.step_id not in done), len(spec.steps)
+        )
+        state.completed = state.current_step_index == len(spec.steps)
+        state.independent_pass = state.completed and state.mode == "L2" and not assisted
 
-        # BKT update on step.kc_id (strictly enforcing hint_level_used > 0 & L0 red line)
+        # The same assistance decision controls BKT, persisted evidence and FIRe.
         target_kc_id = step.kc_id or spec.atlas_kc_id
         canonical_target_kc_id = self._canonical_kc_id(target_kc_id)
         bkt = self._get_or_init_kc_bkt(target_kc_id, progress=progress)
@@ -2562,9 +2607,7 @@ class StepScaffoldRuntime:
 
         verified_incremented = False
         mastery_updated = False
-        if state.mode == "L0" or hint_level_used > 0:
-            # HARD RED LINE: hint_level_used > 0 or L0 MUST NEVER increment verified_attempts,
-            # NEVER increase p_mastery, and NEVER trigger provisional_mastered.
+        if assisted:
             if not grade.is_correct and state.mode != "L0":
                 p_down = _bkt_step(
                     p_before,
@@ -2575,7 +2618,7 @@ class StepScaffoldRuntime:
                     difficulty_b=spec.difficulty_b,
                 )
                 bkt["p_known"] = min(p_before, p_down)
-            if hint_level_used > 0 and state.mode != "L0":
+            if state.mode != "L0":
                 bkt["assisted_attempts"] = int(bkt["assisted_attempts"]) + 1
                 if bkt["mastery_tier"] in {"unseen", "placement_provisional"}:
                     bkt["mastery_tier"] = "practiced_assisted"
@@ -2617,12 +2660,12 @@ class StepScaffoldRuntime:
                     knowledge_point_id=target_kc_id,
                     user_answer=answer,
                     is_correct=grade.is_correct,
-                    independent=(hint_level_used == 0),
+                    independent=not assisted,
                     confidence=confidence,
                     timestamp=ts,
                 )
             )
-            if hint_level_used == 0:
+            if not assisted:
                 progress.learning_evidence.append(
                     LearningEvidence(
                         evidence_id=f"step:{state.session_id}:{step.step_id}:{attempt_number}",
@@ -2646,6 +2689,7 @@ class StepScaffoldRuntime:
             is_correct=grade.is_correct,
             grading_tier=grade.grading_tier,
             hint_level_used=hint_level_used,
+            assisted=assisted,
             misconception_code=grade.misconception_code,
             confidence=confidence,
             observed_at=ts,
@@ -2698,18 +2742,7 @@ class StepScaffoldRuntime:
 
         fire_credited_kp_ids: list[str] = []
         fire_credited_labels: list[str] = []
-        all_steps_hint_free = all(
-            int(state.hint_levels_used.get(s.step_id, 0) or 0) == 0 for s in spec.steps
-        )
-        if (
-            state.mode == "L2"
-            and state.completed
-            and state.independent_pass
-            and not state.worked_example_revealed
-            and all_steps_hint_free
-            and hint_level_used == 0
-            and progress is not None
-        ):
+        if state.independent_pass and progress is not None:
             fire_credited_kp_ids, fire_credited_labels = self._apply_l2_fire_credit(
                 progress=progress,
                 state=state,
@@ -2717,8 +2750,6 @@ class StepScaffoldRuntime:
                 target_kc_id=target_kc_id,
                 now=ts,
             )
-
-        self._persist_session_to_progress(state, progress=progress)
 
         intervention_prompt: dict[str, Any] | None = None
         if not grade.is_correct:
@@ -2758,6 +2789,7 @@ class StepScaffoldRuntime:
             "mastery_updated": mastery_updated,
             "mastery_tier": bkt["mastery_tier"],
             "verified_attempts_incremented": verified_incremented,
+            "assisted": assisted,
             "phase": state.phase,
             "rollback_target_phase": rollback_target_phase,
             "rollback_step_index": rollback_step_index,
@@ -2780,6 +2812,9 @@ class StepScaffoldRuntime:
                     result_payload["counterexample_preset"] = preset
             except Exception:  # noqa: BLE001
                 pass
+        if grade.is_correct:
+            state.completed_step_results[step_id] = copy.deepcopy(result_payload)
+        self._persist_session_to_progress(state, progress=progress)
         return result_payload
 
     def _build_two_miss_intervention(
@@ -2977,7 +3012,7 @@ class StepScaffoldRuntime:
             prev_s = float(rep_state.stability)
             prev_imp = int(rep_state.consecutive_implicit_count or 0)
             fire_ev = LearningEvidence(
-                evidence_id=f"fire_{spec.problem_id}_{kp_id}_{int(now * 1000)}",
+                evidence_id=f"fire_{state.session_id}_{kp_id}",
                 question_id=spec.problem_id,
                 knowledge_point_id=kp_id,
                 timestamp=now,
@@ -3107,7 +3142,7 @@ class StepScaffoldRuntime:
                         workspace_id=workspace,
                         event={
                             "event_id": scoped_event_id(
-                                user, workspace, "fire_step", (state.session_id, kp_u.id, int(now * 1000))
+                                user, workspace, "fire_step", (state.session_id, kp_u.id)
                             ),
                             "kc_id": resolved_kc,
                             "source_brain": "fire_implicit",
@@ -3134,7 +3169,11 @@ class StepScaffoldRuntime:
                                     prev_due_at, new_due_at, credited_at, source_request_id,
                                     hop_depth, new_effective_anchor_at,
                                     prev_stability, new_stability, prev_implicit_count, new_implicit_count
-                                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                ) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                                WHERE NOT EXISTS (
+                                    SELECT 1 FROM practice_implicit_credit_events
+                                    WHERE source_request_id=? AND target_entry_id=?
+                                )
                                 """,
                                 (
                                     src_entry_id,
@@ -3151,6 +3190,8 @@ class StepScaffoldRuntime:
                                     new_s,
                                     prev_imp,
                                     new_imp,
+                                    fire_ev.evidence_id,
+                                    tgt_entry_id,
                                 ),
                             )
                 conn.commit()
@@ -3207,7 +3248,8 @@ class StepScaffoldRuntime:
             session_id, path_id=path_id, progress=progress
         )
         ts = float(now) if now is not None else time.time()
-        state.independent_pass = False
+        if not state.completed:
+            state.independent_pass = False
         state.worked_example_revealed = True
         state.updated_at = ts
 

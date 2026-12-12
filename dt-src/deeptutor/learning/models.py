@@ -1127,6 +1127,7 @@ class StepAttemptRecord(BaseModel):
     is_correct: bool
     hint_level_used: int = Field(default=0, ge=0, le=3)
     sub_scaffold_answered: bool = False
+    assisted: bool = False
     misconception_code: str = ""
     grading_tier: str = ""
     confidence: CbmConfidence | None = None
@@ -1156,6 +1157,7 @@ class StepScaffoldSessionState(BaseModel):
     hint_levels_used: dict[str, int] = Field(default_factory=dict)
     completed_step_ids: list[str] = Field(default_factory=list)
     attempts: list[StepAttemptRecord] = Field(default_factory=list)
+    completed_step_results: dict[str, dict[str, Any]] = Field(default_factory=dict)
     explicit_worked_example_mode: bool = False
     worked_example_revealed: bool = False
     unseen: bool = False
@@ -1394,6 +1396,7 @@ class LearningProgress(BaseModel):
     worked_example_viewed: dict[str, Any] = Field(default_factory=dict)
     familiar_progress: dict[str, float] = Field(default_factory=dict)
     whiteboard_last_frame: dict[str, str] = Field(default_factory=dict)
+    whiteboard_deck_ids: dict[str, str] = Field(default_factory=dict)
     quick_check_passed_ids: dict[str, list[str]] = Field(default_factory=dict)
     daily_plan_checkins: dict[str, dict[str, bool]] = Field(default_factory=dict)
     textbook_kc_links: list[TextbookKcLink] = Field(default_factory=list)

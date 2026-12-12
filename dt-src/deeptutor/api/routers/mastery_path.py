@@ -3803,31 +3803,35 @@ async def get_whiteboard_frames_endpoint(
     from deeptutor.learning.whiteboard_compiler import (
         compile_ai_whiteboard_deck,
         compile_whiteboard_deck,
+        restore_whiteboard_progress,
     )
+    from deeptutor.services.practice.quick_check_grader import remember_whiteboard_deck
 
     _validate_book_id(path_id)
     clean_kp = str(kp_id or "").strip()
     if not clean_kp or ".." in clean_kp or not _SAFE_KP_PARAM_RE.fullmatch(clean_kp):
         raise HTTPException(status_code=400, detail="Invalid kp_id")
 
-    progress = await asyncio.to_thread(LearningStore().load, path_id)
+    store = LearningStore()
+    progress = await asyncio.to_thread(store.load, path_id)
     if progress is None:
         raise HTTPException(status_code=404, detail="Mastery topic not found")
 
     if ai_live:
-        return await compile_ai_whiteboard_deck(
-            clean_kp,
-            path_id=path_id,
-            progress=progress,
-            language=language,
+        deck = await compile_ai_whiteboard_deck(
+            clean_kp, path_id=path_id, progress=progress, language=language,
         )
-
-    return await asyncio.to_thread(
-        compile_whiteboard_deck,
-        clean_kp,
-        path_id=path_id,
-        progress=progress,
-    )
+    else:
+        deck = await asyncio.to_thread(
+            compile_whiteboard_deck, clean_kp, path_id=path_id, progress=progress,
+        )
+    if deck.path_id != path_id or deck.kp_id != clean_kp:
+        raise HTTPException(status_code=409, detail="Reload the whiteboard lesson.")
+    latest = await asyncio.to_thread(store.load, path_id)
+    if latest is None:
+        raise HTTPException(status_code=404, detail="Mastery topic not found")
+    remember_whiteboard_deck(store, deck)
+    return restore_whiteboard_progress(deck, latest)
 
 
 @router.post(
@@ -3841,7 +3845,7 @@ async def grade_whiteboard_quick_check_endpoint(
     body: mastery_responses.QuickCheckGradeRequest,
 ):
     """Grade an inline whiteboard Quick Check with zero FSRS or verified_mastered mutation."""
-    from deeptutor.services.practice.quick_check_grader import grade_quick_check
+    from deeptutor.services.practice.quick_check_grader import WhiteboardReloadRequired, grade_quick_check
 
     _validate_book_id(path_id)
     store = LearningStore()
@@ -3849,16 +3853,20 @@ async def grade_whiteboard_quick_check_endpoint(
         raise HTTPException(status_code=404, detail="Mastery topic not found")
 
     async with _exclusive_path_mutation(path_id):
-        res = await grade_quick_check(
-            path_id=path_id,
-            kp_id=body.kp_id,
-            check_id=body.check_id,
-            frame_id=body.frame_id,
-            learner_answer=body.learner_answer,
-            guidance_policy=body.guidance_policy,
-            language=body.language,
-            learning_store=store,
-        )
+        try:
+            res = await grade_quick_check(
+                path_id=path_id,
+                deck_id=body.deck_id,
+                kp_id=body.kp_id,
+                check_id=body.check_id,
+                frame_id=body.frame_id,
+                learner_answer=body.learner_answer,
+                guidance_policy=body.guidance_policy,
+                language=body.language,
+                learning_store=store,
+            )
+        except WhiteboardReloadRequired as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         return res.model_dump()
 
 

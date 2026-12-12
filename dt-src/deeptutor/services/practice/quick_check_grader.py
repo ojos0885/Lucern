@@ -4,14 +4,16 @@ Hard invariants:
 - NEVER imports ``PracticeStore`` write methods or any BKT/FSRS promotion functions.
 - NEVER mutates ``verified_mastered``, ``p_mastery``, ``practice_review_state``, or FIRe.
 - Updates ONLY ``LearningProgress.familiar_progress``, ``whiteboard_last_frame``,
-  ``quick_check_passed_ids``, and ``lesson_phase_states`` capped at ``p3_l0_demo``.
+  ``whiteboard_deck_ids``, ``quick_check_passed_ids``, and ``lesson_phase_states`` capped at ``p3_l0_demo``.
 """
 
 from __future__ import annotations
 
+from collections import Counter, OrderedDict
 from collections.abc import Sequence
 import logging
 import re
+import threading
 import time
 from typing import Any, Literal
 
@@ -26,7 +28,7 @@ from deeptutor.learning.grading import (
 )
 from deeptutor.learning.models import LessonPhaseState
 from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.whiteboard_compiler import WhiteboardQuickCheckSpec, compile_whiteboard_deck
+from deeptutor.learning.whiteboard_compiler import WhiteboardLessonDeck, WhiteboardQuickCheckSpec
 from deeptutor.services.practice.grading import grade_deterministic
 from deeptutor.services.practice.offloading_guard import evaluate_offloading_guard
 from deeptutor.services.practice.tutor_guard import detect_runtime_answer_leakage
@@ -77,30 +79,62 @@ def _norm_prose(raw: str) -> str:
     return _PUNCT_WS_RE.sub("", str(raw or "")).casefold()
 
 
+class WhiteboardReloadRequired(ValueError):
+    """The submitted frame/check pair is not uniquely identified in an issued lesson."""
+
+
+# Store only detached question specs. Restarts, expiry and eviction require a refresh,
+# never reconstruction using a potentially different (e.g. offline) lesson.
+_SNAPSHOT_LIMIT = 256
+_SNAPSHOT_TTL = 30 * 60
+_SnapshotKey = tuple[str, str, str, str]
+_Snapshot = tuple[float, dict[tuple[str, str], WhiteboardQuickCheckSpec]]
+_snapshots: OrderedDict[_SnapshotKey, _Snapshot] = OrderedDict()
+_snapshot_lock = threading.Lock()
+
+
+def remember_whiteboard_deck(store: LearningStore, deck: WhiteboardLessonDeck) -> None:
+    frame_counts = Counter(f.frame_id for f in deck.frames)
+    check_counts = Counter(f.quick_check.check_id for f in deck.frames if f.quick_check)
+    checks = {}
+    for frame in deck.frames:
+        qc = frame.quick_check
+        if (
+            qc is not None and qc.check_id and frame.frame_id
+            and qc.kc_id == deck.kp_id and qc.anchor_frame_id == frame.frame_id
+            and qc.question_zh.strip()
+            and (qc.expected_answer_canonical.strip() or any(v.strip() for v in qc.accepted_variants)
+                 or qc.sympy_expr or qc.must_include_any)
+            and frame_counts[frame.frame_id] == check_counts[qc.check_id] == 1
+        ):
+            checks[frame.frame_id, qc.check_id] = qc.model_copy(deep=True)
+    key = (store.event_scope, deck.path_id, deck.kp_id, deck.deck_id)
+    with _snapshot_lock:
+        now = time.monotonic()
+        while _snapshots and next(iter(_snapshots.values()))[0] <= now:
+            _snapshots.popitem(last=False)
+        _snapshots[key] = (now + _SNAPSHOT_TTL, checks)
+        _snapshots.move_to_end(key)
+        while len(_snapshots) > _SNAPSHOT_LIMIT:
+            _snapshots.popitem(last=False)
+
+
 def _resolve_quick_check_spec(
-    *,
-    path_id: str,
-    kp_id: str,
-    check_id: str,
-    frame_id: str,
-    progress: Any = None,
-) -> tuple[WhiteboardQuickCheckSpec | None, int, str]:
-    deck = compile_whiteboard_deck(kp_id, path_id=path_id, progress=progress)
-    total_checks = sum(1 for fr in deck.frames if fr.quick_check is not None)
-    matched: WhiteboardQuickCheckSpec | None = None
-    for fr in deck.frames:
-        qc = fr.quick_check
-        if qc is None:
-            continue
-        if qc.check_id == check_id or fr.frame_id == frame_id:
-            matched = qc
-            break
-    if matched is None:
-        for fr in deck.frames:
-            if fr.quick_check is not None:
-                matched = fr.quick_check
-                break
-    return matched, max(1, total_checks), (matched.anchor_block_id if matched else f"{frame_id}_board")
+    store: LearningStore, path_id: str, kp_id: str, deck_id: str | None,
+    frame_id: str, check_id: str,
+) -> tuple[str, WhiteboardQuickCheckSpec, set[str]]:
+    scope = (store.event_scope, path_id, kp_id)
+    with _snapshot_lock:
+        key = (
+            (*scope, deck_id) if deck_id is not None
+            else next((k for k in reversed(_snapshots) if k[:3] == scope), None)
+        )
+        if key is not None and key in _snapshots:
+            expires, checks = _snapshots[key]
+            match = checks.get((frame_id, check_id))
+            if expires > time.monotonic() and match is not None:
+                return key[3], match, {cid for _, cid in checks}
+    raise WhiteboardReloadRequired("Reload the whiteboard lesson before retrying this check.")
 
 
 def _tier1_sympy_grade(
@@ -329,6 +363,7 @@ async def grade_quick_check(
     check_id: str,
     frame_id: str,
     learner_answer: str,
+    deck_id: str | None = None,
     guidance_policy: str | None = None,
     language: Literal["zh", "en"] = "zh",
     learning_store: LearningStore | None = None,
@@ -338,7 +373,14 @@ async def grade_quick_check(
     """Grade a 15s whiteboard Quick Check across Tier 1/2/3 with zero FSRS/mastery pollution."""
     started = time.perf_counter()
     store = learning_store or LearningStore()
-    progress = store.load(path_id) if path_id else None
+    if path_id:
+        issued = _resolve_quick_check_spec(store, path_id, kp_id, deck_id, frame_id, check_id)
+        version, spec, valid_ids = issued
+    elif quick_check_spec is not None:
+        spec = quick_check_spec
+    else:
+        raise WhiteboardReloadRequired("Missing whiteboard lesson.")
+    anchor_block = spec.anchor_block_id
 
     if not guidance_policy:
         try:
@@ -347,27 +389,6 @@ async def grade_quick_check(
             guidance_policy = resolve_effective_guidance_mode("practice")
         except Exception:
             guidance_policy = "guided_flexible"
-
-    if quick_check_spec is not None:
-        spec = quick_check_spec
-        total_checks = 1
-        anchor_block = spec.anchor_block_id
-    else:
-        resolved, total_checks, anchor_block = _resolve_quick_check_spec(
-            path_id=path_id,
-            kp_id=kp_id,
-            check_id=check_id,
-            frame_id=frame_id,
-            progress=progress,
-        )
-        spec = resolved or WhiteboardQuickCheckSpec(
-            check_id=check_id,
-            kc_id=kp_id,
-            question_zh=kp_id,
-            expected_answer_canonical="",
-            anchor_frame_id=frame_id,
-            anchor_block_id=anchor_block,
-        )
 
     cleaned = _strip_pure_conversational_prefixes(learner_answer)
 
@@ -406,35 +427,36 @@ async def grade_quick_check(
             allow_llm=allow_llm,
         )
 
-    # Zero-pollution progress persistence (ONLY familiar_progress, whiteboard_last_frame, quick_check_passed_ids, lesson_phase_states<=p3_l0_demo)
-    prev_familiar = float((progress.familiar_progress.get(kp_id, 0.0) if progress else 0.0) or 0.0)
-    passed_list = list((progress.quick_check_passed_ids.get(kp_id, []) if progress else []))
-    if verdict == "correct" and check_id not in passed_list:
-        passed_list.append(check_id)
-    if verdict == "correct":
-        computed_fam = min(1.0, round(0.4 + 0.6 * (len(passed_list) / max(1, total_checks)), 2))
-    elif verdict == "partial":
-        computed_fam = 0.35
-    else:
-        computed_fam = 0.25
-    new_familiar = round(max(prev_familiar, computed_fam), 2)
-
-    if progress is not None and path_id:
+    new_familiar = 1.0 if verdict == "correct" else 0.0
+    if path_id:
         with store.transaction(path_id, create=False) as tx:
-            tx_prog = tx.progress
-            tx_prog.familiar_progress[kp_id] = new_familiar
-            tx_prog.whiteboard_last_frame[kp_id] = frame_id
-            existing_passed = list(tx_prog.quick_check_passed_ids.get(kp_id) or [])
-            if verdict == "correct" and check_id not in existing_passed:
-                existing_passed.append(check_id)
-            tx_prog.quick_check_passed_ids[kp_id] = existing_passed
-
-            cur_phase_state = tx_prog.lesson_phase_states.get(kp_id)
-            if cur_phase_state is None:
-                tx_prog.lesson_phase_states[kp_id] = LessonPhaseState(phase="p3_l0_demo")
-            elif cur_phase_state.phase in {"p1_hook", "p2_build"}:
-                cur_phase_state.phase = "p3_l0_demo"
-            tx.touch()
+            # Recheck after a possible model wait, including a legacy client's current deck.
+            if issued != _resolve_quick_check_spec(store, path_id, kp_id, deck_id, frame_id, check_id):
+                raise WhiteboardReloadRequired("The whiteboard lesson changed. Reload and retry.")
+            progress = tx.progress
+            previous = progress.whiteboard_deck_ids.get(kp_id)
+            raw_ids = progress.quick_check_passed_ids.get(kp_id, [])
+            passed = set(raw_ids) & valid_ids if previous in (None, version) else set()
+            new_familiar = min(1.0, max(0.0, progress.familiar_progress.get(kp_id, 0.0)))
+            fresh_pass = verdict == "correct" and check_id not in passed
+            if fresh_pass:
+                passed.add(check_id)
+                score = round(0.4 + 0.6 * len(passed) / len(valid_ids), 2)
+                new_familiar = max(new_familiar, score)
+                phase = progress.lesson_phase_states.get(kp_id)
+                if phase is None:
+                    progress.lesson_phase_states[kp_id] = LessonPhaseState(phase="p3_l0_demo")
+                elif phase.phase in {"p1_hook", "p2_build"}:
+                    phase.phase = "p3_l0_demo"
+            if (
+                fresh_pass or previous != version or raw_ids != sorted(passed)
+                or progress.whiteboard_last_frame.get(kp_id) != frame_id
+            ):
+                progress.familiar_progress[kp_id] = new_familiar
+                progress.whiteboard_last_frame[kp_id] = frame_id
+                progress.whiteboard_deck_ids[kp_id] = version
+                progress.quick_check_passed_ids[kp_id] = sorted(passed)
+                tx.touch()
 
     elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
     return QuickCheckGradeResult(

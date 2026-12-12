@@ -1977,7 +1977,10 @@ def compute_kc_mastery_states(
                        MIN(CASE WHEN hint_level = 0 AND answer_revealed = 0 AND is_correct IS NOT NULL
                                      AND evidence_weight > 0 AND grading_tier IN ('deterministic', 'sympy', 'rubric_verified')
                                 THEN observed_at END) AS first_verified_at,
-                       SUM(CASE WHEN hint_level > 0 AND answer_revealed = 0 THEN 1 ELSE 0 END) AS assisted_n,
+                       SUM(CASE WHEN (hint_level > 0 AND answer_revealed = 0)
+                                    OR (source_brain = 'mastery_path' AND event_id LIKE 'step:%'
+                                        AND evidence_weight = 0)
+                                THEN 1 ELSE 0 END) AS assisted_n,
                        SUM(CASE WHEN source_ref_id LIKE 'placement%' THEN 1 ELSE 0 END) AS placement_n
                 FROM cognitive_evidence_log
                 WHERE user_id = ? AND workspace_id = ? AND voided_at IS NULL AND event_kind != 'undo_reversal'
