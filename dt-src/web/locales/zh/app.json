@@ -12074,5 +12074,8 @@
   "learning.chooseCourse": "选择这门课",
   "learning.courseIntro": "从课程大纲开始",
   "library.importAndRead": "导入并阅读",
-  "library.openingBook": "正在打开阅读…"
+  "library.openingBook": "正在打开阅读…",
+  "pocket.queueFull": "已有 500 条复习记录待同步。请先同步，再给这张卡评分。",
+  "pocket.queueStorageError": "无法确认复习记录已保存。请检查设备存储空间后重试。",
+  "pocket.unclaimedReviews": "旧版离线复习记录缺少归属信息，已留在本机，待认领后才能同步。"
 }

@@ -12074,5 +12074,8 @@
   "learning.chooseCourse": "Choose this course",
   "learning.courseIntro": "Start with the course outline",
   "library.importAndRead": "Import and read",
-  "library.openingBook": "Opening reader…"
+  "library.openingBook": "Opening reader…",
+  "pocket.queueFull": "500 reviews are waiting. Sync them before grading another card.",
+  "pocket.queueStorageError": "Could not verify saved reviews. Check device storage and try again.",
+  "pocket.unclaimedReviews": "Older offline reviews have no recorded owner. They will stay on this device until claimed."
 }
