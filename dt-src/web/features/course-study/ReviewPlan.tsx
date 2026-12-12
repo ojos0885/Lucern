@@ -23,6 +23,7 @@ import {
   type Task,
 } from './progress'
 import StudyDialog from './StudyDialog'
+import ChapterAdjustment from './ChapterAdjustment'
 
 type Props = {
   scope: Scope
@@ -46,6 +47,8 @@ export function estimate(today: readonly Task[], remaining: number) {
 function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
   const { t, i18n } = useTranslation()
   const { budget, plan } = data
+  const [chapterRequest, setChapterRequest] = useState('')
+  const pending = Boolean(chapterRequest.trim())
   const [minutes, setMinutes] = useState(String(budget.minutes ?? 30))
   const [date, setDate] = useState(budget.exam_on ?? '')
   const [rows, setRows] = useState(data.tasks)
@@ -128,7 +131,7 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
     }
   }
   function close() {
-    if (changed || partial) setConfirm('close')
+    if (changed || partial || pending) setConfirm('close')
     else onClose()
   }
   const title = plan.plan_id ? 'study.allocate' : 'study.allocatePreview'
@@ -159,15 +162,17 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
               </div>
             )}
             <span className="study-meta mr-auto" role="status">
-              {valid
-                ? t('study.estimate', { used, n: proposed.size, total: selection.length })
-                : t('study.invalidBudget')}
+              {pending
+                ? t('study.finishChapter')
+                : valid
+                  ? t('study.estimate', { used, n: proposed.size, total: selection.length })
+                  : t('study.invalidBudget')}
             </span>
             {plan.plan_id && (
               <button
                 type="button"
                 className="study-action"
-                disabled={busy || changed}
+                disabled={busy || changed || pending}
                 onClick={() => setConfirm('withdraw')}
               >
                 <Undo2 size={16} aria-hidden />
@@ -177,7 +182,7 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
             <button
               type="button"
               className="study-primary"
-              disabled={busy || !canSave}
+              disabled={busy || !canSave || pending}
               onClick={() => void persist('save')}
             >
               {t(busy ? 'study.saving' : changeList ? 'study.confirmOrder' : 'study.saveTime')}
@@ -241,6 +246,18 @@ function PlanEditor({ scope, index, data, onChange, onClose }: Props) {
             <p role="status" className="study-margin mb-2">
               {t('study.planChanged')}
             </p>
+          )}
+          {rows.length > 0 && (
+            <ChapterAdjustment
+              selected={selection}
+              origins={origins}
+              files={files}
+              today={proposed}
+              estimateAfter={next => estimate(next, valid ? amount : 0)}
+              apply={setChecked}
+              text={chapterRequest}
+              setText={setChapterRequest}
+            />
           )}
           <div className="flex flex-wrap items-center justify-between gap-x-4 border-b border-border">
             <h3 className="font-semibold">{t('study.reviewOrder')}</h3>

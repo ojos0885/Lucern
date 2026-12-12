@@ -15,6 +15,7 @@ import {
   type Task,
   type Progress,
 } from '@/features/course-study/progress'
+import { parseOmission, chapterOf } from '@/features/course-study/chapters'
 import ReviewPlan, { estimate } from '@/features/course-study/ReviewPlan'
 import PracticeHistory from '@/features/course-study/PracticeHistory'
 import PracticeLauncher from '@/features/course-study/PracticeLauncher'
@@ -481,4 +482,89 @@ it('finishes an outstanding page write before a household profile switch', async
   })
   unmount()
   expect(api).toHaveBeenCalledOnce()
+})
+
+it('recognizes only explicit chapter commands, including bilingual labels', () => {
+  expect(parseOmission('今年不考第二章，但保留那道跨章题。')).toEqual({
+    chapter: 2,
+    keepShared: true,
+  })
+  expect(parseOmission('Exclude Chapter 2 but keep cross-chapter questions')).toEqual({
+    chapter: 2,
+    keepShared: true,
+  })
+  expect(parseOmission('跳过第十七章')).toEqual({ chapter: 17, keepShared: false })
+  expect(chapterOf('第 二十 章 · 极限')).toBe(20)
+  expect(chapterOf('Chapter 22: Stochastic processes')).toBe(22)
+  for (const s of ['第二题', '第2章到第3章', 'Ⅲ', '第4页', 'Chapter 0', 'Chapter 1/2'])
+    expect(chapterOf(s)).toBeUndefined()
+  for (const s of [
+    '排除第二章，保留第六题',
+    '不考第2、3章',
+    '不考第二章吗',
+    'skip chapters 2–4',
+    'exclude chapter 2 except the last test',
+  ])
+    expect(parseOmission(s)).toBeUndefined()
+})
+
+it('previews current and replacement work, protects the shared question, and never posts on cancel', async () => {
+  const tagged = {
+    ...index,
+    papers: [
+      {
+        ...index.papers[0],
+        origins: [
+          { ...origin, concepts: ['第二章', '时间变换'] },
+          { ...child, concepts: ['Chapter 2', '第三章'] },
+        ],
+      },
+    ],
+  }
+  const props = {
+    scope,
+    index: tagged,
+    data: { ...data, budget: { minutes: 8 } },
+    onClose: vi.fn(),
+    onChange: vi.fn(),
+  }
+  render(<ReviewPlan {...props} />)
+  const show = () => fireEvent.click(screen.getByText('study.adjustChapters'))
+  const input = () => {
+    fireEvent.change(screen.getByRole('textbox', { name: 'study.chapterInput' }), {
+      target: { value: '今年不考第二章，但保留那道跨章题' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'study.previewChanges' }))
+  }
+  const confirm = () =>
+    screen.getByRole('button', { name: 'study.confirmOrder' }) as HTMLButtonElement
+  show()
+  input()
+  expect(confirm().disabled).toBe(true)
+  fireEvent.click(confirm())
+  expect(api).not.toHaveBeenCalled()
+  expect(screen.getByText('study.finishChapter')).toBeTruthy()
+  expect(screen.getByText('study.noLongerToday').closest('li')?.textContent).toContain('Test A')
+  expect(screen.getByText('study.newToday').closest('li')?.textContent).toContain('Test B')
+  expect(screen.getByText('study.keepAcross').closest('li')?.textContent).toContain('第三章')
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(confirm().disabled).toBe(false)
+  expect(screen.getAllByRole('checkbox').map(x => (x as HTMLInputElement).checked)).toEqual([
+    true,
+    true,
+  ])
+  show()
+  input()
+  fireEvent.click(screen.getByRole('button', { name: 'study.toDraft' }))
+  expect(screen.getAllByRole('checkbox').map(x => (x as HTMLInputElement).checked)).toEqual([
+    false,
+    true,
+  ])
+  expect(api).not.toHaveBeenCalled()
+  expect(data.tasks).toHaveLength(2)
+  api.mockResolvedValueOnce(data)
+  fireEvent.click(screen.getByRole('button', { name: 'study.confirmOrder' }))
+  await waitFor(() => expect(props.onClose).toHaveBeenCalledOnce())
+  expect(api).toHaveBeenCalledTimes(1)
+  expect(api.mock.calls[0][2].body.order).toEqual([next.source])
 })

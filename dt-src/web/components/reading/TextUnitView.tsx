@@ -39,6 +39,7 @@ import {
   readerLinesWithHeadings,
   type ReaderHeading,
 } from "@/lib/reading-outline";
+import { reflowQuoteRange, markReflowQuote } from "@/lib/reading-text-citation";
 import { cleanQuote } from "@/lib/reading-selection";
 import {
   imageMarkerNames,
@@ -122,6 +123,8 @@ export function TextUnitView({
     ) => { prefix: string; suffix: string };
   } | null>(null);
   const [locator, setLocator] = useState(1);
+  const [missedQuote, setMissedQuote] = useState<JumpRequest | null>(null);
+  const loaded = useRef<{ id: string; section: number } | null>(null);
   const [text, setText] = useState("");
   const [media, setMedia] = useState<MaterialMediaItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -243,7 +246,10 @@ export function TextUnitView({
     (async () => {
       try {
         const unitText = await getUnitText(materialId, locator);
-        if (!cancelled) setText(unitText.text);
+        if (!cancelled) {
+          loaded.current = { id: materialId, section: locator };
+          setText(unitText.text);
+        }
       } catch (loadError) {
         if (!cancelled) {
           setError(
@@ -278,6 +284,27 @@ export function TextUnitView({
     // the part that matters. CSS `scroll-behavior` supplies the easing.
     if (containerRef.current) containerRef.current.scrollTop = 0;
   }, [jump, unitCount]);
+
+  useEffect(() => {
+    const article = articleRef.current;
+    const scroller = containerRef.current;
+    if (!article || !scroller || !jump?.quote || locator !== jump.locator ||
+        loading || error || loaded.current?.id !== materialId || loaded.current.section !== locator) return;
+    let unmark: (() => void) | undefined;
+    const frame = requestAnimationFrame(() => {
+      const range = reflowQuoteRange(article, text, jump.quote ?? "", jump.quoteOffset);
+      if (range) {
+        unmark = markReflowQuote(range);
+        const top = range.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+        scroller.scrollTop += top - scroller.clientHeight / 3;
+      }
+      setMissedQuote(unmark ? null : jump);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      unmark?.();
+    };
+  }, [jump, materialId, locator, text, loading, error]);
 
   useEffect(() => {
     const article = articleRef.current;
@@ -528,6 +555,9 @@ export function TextUnitView({
           <p className="text-[12px] text-[var(--muted-foreground)]">{error}</p>
         ) : (
           <>
+          {jump?.quote && missedQuote === jump && jump.locator === locator && (
+            <p role="status" className="mb-3 text-sm text-muted-foreground">{t("study.sectionOnly")}</p>
+          )}
           <article
             ref={articleRef}
             className={`dt-reader-article mx-auto min-w-0 selection:bg-[color-mix(in_srgb,var(--primary)_20%,transparent)] ${

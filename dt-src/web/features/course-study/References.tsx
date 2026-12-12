@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { InlineMathText } from "@/shared/ui/InlineMathText";
 import type { Citation, Material, Note, Schema, StudyView } from "./api";
 import { sourceTitle } from "./core";
@@ -10,6 +10,26 @@ export type ReferenceProps = {
   materials: readonly Material[];
   onJump: (citation: Citation) => void;
 };
+
+function Excerpt({ text }: { text: string }) {
+  const { t } = useTranslation();
+  const content = (
+    <blockquote className="study-margin dt-learning-prose my-2 min-w-0 whitespace-pre-wrap break-words border-l-2 border-border pl-3">
+      <InlineMathText text={text} />
+    </blockquote>
+  );
+  if (text.length <= 180 && text.split("\n").length <= 5) return content;
+  return (
+    <details className="group pb-1">
+      <summary className="study-meta flex min-h-11 cursor-pointer list-none items-center gap-2 hover:text-foreground">
+        <ChevronDown size={15} className="group-open:rotate-180" aria-hidden />
+        <span className="group-open:hidden">{t("study.showQuote")}</span>
+        <span className="hidden group-open:inline">{t("study.hideQuote")}</span>
+      </summary>
+      {content}
+    </details>
+  );
+}
 
 export function References({ entries, materials, onJump }: ReferenceProps & {
   entries: readonly Citation[];
@@ -21,7 +41,7 @@ export function References({ entries, materials, onJump }: ReferenceProps & {
         const file = materials.find(item => item.material_id === entry.material_id && item.revision === entry.revision);
         const ready = file?.status === "ready";
         return (
-          <li key={JSON.stringify([entry.material_id, entry.revision, entry.locator, entry.offset])} className="py-1">
+          <li key={JSON.stringify([entry.material_id, entry.revision, entry.locator, entry.offset, entry.quote.length])} className="py-1">
             {ready ? (
               <>
                 <button className="group flex min-h-11 w-full items-center gap-2 text-left text-primary"
@@ -31,14 +51,7 @@ export function References({ entries, materials, onJump }: ReferenceProps & {
                   </span>
                   <ArrowUpRight aria-hidden size={16} className="shrink-0" />
                 </button>
-                <details className="study-margin pb-1">
-                  <summary className="study-meta flex min-h-11 cursor-pointer items-center hover:text-foreground">
-                    <span className="line-clamp-2">{entry.quote}</span>
-                  </summary>
-                  <blockquote className="my-2 whitespace-pre-wrap break-words border-l-2 border-border pl-3">
-                    {entry.quote}
-                  </blockquote>
-                </details>
+                <Excerpt text={entry.quote} />
               </>
             ) : <span className="study-meta">{t("study.blockedSource")}</span>}
           </li>

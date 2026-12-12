@@ -90,7 +90,10 @@ export default function ReadingRoom({
       const n = Math.min(match.unit_count, Math.max(1, target.locator ?? last?.locator ?? 1));
       return {
         material: match.material_id, locator: n, zoom: last?.zoom ?? 1,
-        jump: { locator: n, nonce: from.jump.nonce + 1, quote: target.quote || undefined },
+        jump: {
+          locator: n, nonce: from.jump.nonce + 1, quote: target.quote || undefined,
+          quoteOffset: "offset" in target && typeof target.offset === "number" ? target.offset : undefined,
+        },
       };
     });
   }, [materials]);

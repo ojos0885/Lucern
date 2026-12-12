@@ -86,6 +86,8 @@ export interface SelectionPayload {
 export interface JumpRequest {
   locator: number;
   quote?: string;
+  /** Code point offset in a verified reflowed source, not a PDF coordinate. */
+  quoteOffset?: number;
   /** Rect to highlight after landing: PDF points, or MinerU's 0–1000 grid. */
   bbox?: number[];
   /** The rect's coordinate space when the caller already knows it. */

@@ -1386,6 +1386,10 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
   border-radius: var(--dt-radius-xs);
 }
 .dt-citation-paper > mark { color: var(--dt-citation-ink); }
+::highlight(dt-reader-flash) {
+  background-color: var(--dt-color-citation-mark);
+  color: var(--dt-citation-ink);
+}
 .dt-reader-flash {
   border-radius: var(--dt-radius-xs);
   background-color: var(--dt-color-citation-mark-wash);

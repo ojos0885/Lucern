@@ -232,7 +232,7 @@ export default function PartDetails({
         {t('study.secondary')}
         <input
           className="study-field"
-          placeholder={t('study.tagHint')}
+          placeholder={t('study.chapterTags')}
           defaultValue={(row.concepts ?? []).join(', ')}
           onChange={e =>
             update({
