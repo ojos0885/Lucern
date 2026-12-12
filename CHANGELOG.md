@@ -4,6 +4,35 @@ All notable milestones and releases for **Lucern · 澄灯** are documented in t
 
 ---
 
+## [v1.0.3] — 2026-12-12
+
+### Desktop Updater, Windows Installer & Embedded Learning Browser (Audit #9)
+- **Fail-Closed Desktop Update & NSIS Hardening**: Sealed `minShellVersion` inside signed runtime manifests, verified downloaded assets against exact confirmed release metadata, replaced silent fallback with explicit quarantine/rollback diagnostics, and fixed Windows NSIS installer upgrade handoff so existing installations upgrade cleanly without destroying the installed binary or desktop shortcut.
+- **Embedded Learning Browser & Sidecar Isolation**: Isolated per-episode sidecar sessions (`BrowserStudySidecar.tsx`), fixed subtitle/transcript cursor paging and deduping, guarded automatic keyframe capture against stale navigation/board generations, bounded sidecar draft quotas, and preserved pending drafts across transient load failures.
+- **Clipper, Lab Snapshots & Ingestion Pipeline**: Added atomic idempotency guards for web clipper captures (`clipper_idempotency.py`), surfaced corrupted/over-quota interactive lab snapshots with explicit blank-lab recovery, and hardened web-source ingestion, file-library deduplication, and parse-cache artifact validation.
+
+### Backup, Migration, Sync, Family Profiles & Access Control (Audit #8)
+- **Upgrade Backup & Restore Integrity**: Bound upgrade rollback transactions to verified `core-state-v2` snapshot identities (`backup-maintenance.mjs`, `main.mjs`), unified upgrade backup retention with `disk-gc.mjs` under shared restore/GC leases, and prevented partial or stale snapshot reuse.
+- **WebDAV Sync & Offline Pocket Queue**: Introduced monotonic SQLite review-clock triggers across all practice/assessment/migration writers, guarded offline Pocket queues against silent overflow/ownership ambiguity, and added explicit incomplete-sync recovery telemetry.
+- **Family Profiles & Workspace Grant Isolation**: Enforced fail-closed profile history detection and principal-generation fencing across chat drafts and OIDC/session handoffs, protected shared/assigned reading materials from destructive state deletes (`material_copies.py`), and added revision-conflict checks for grant updates.
+
+### Pedagogy, Cognition & Honest Mastery Engine (Audit #5)
+- **FSRS, SymPy Verifiers & Exam Evidence**: Hardened FSRS-6 parameter fitting and retest gating across multi-textbook materials, verified official exam paper/page locators before opening source PDFs, and isolated mistake triage, matrix loads, and prefetching by active scope.
+- **Scoped Learner Profiles & Recording Safety**: Replayed strictly scoped verified evidence for learner cognition/memory projections, enforced fail-closed recording error handling, and eliminated stale cross-scope preference leakage while maintaining zero heavy cold-start imports.
+
+### Cold-Start, Async Task Lifecycle & Export Reliability (Audit #6)
+- **Bounded Navigation & Lazy Voice/ASR**: Added bounded paginated sidebar session queries (`useSidebarSessions.ts`) and lazy local voice/ONNX probes (`voice/probes.py`), eliminating eager cold-start imports and unbounded initial loads.
+- **Async Media & Export Integrity**: Hardened local ASR job lifecycle cancellation/polling, live WAV transcription deduping (`persist` fencing on material-bound cues), GitHub source path containment, partial Anki/practice import coverage disclosures, and SQLite write-integrity checks.
+
+### Agent Loop, Multi-Provider Protocols & Vision OCR Pipeline (Audit #7)
+- **Provider Protocol & Agent Loop Resilience**: Hardened multi-provider tool/streaming protocol normalization, error classification, and agent turn recovery across OpenAI/Anthropic/Gemini/local endpoints.
+- **Reading Vision & Region Patch Pipeline**: Preserved page-local OCR text and region decisions across reloads, isolated region patch failures, and tightened scanned PDF vision fallback boundaries.
+
+### Mastery Path Calibration — University Mathematics (Boost 3)
+- **Full L1–L11 Authoritative Calibration**: Completed full calibration across Calculus (`u_calc`, 12 units), Linear Algebra (`u_linalg`, 10 units), and Probability & Statistics (`u_prob`, 11 units), upgraded deterministic STEM Atlas invariants (`invariants.py`, `test_stem_atlas_invariants.py`), and verified `asset_sync_manifest.json` integrity with zero regressions across the remaining 7 subjects.
+
+---
+
 ## [v1.0.2] — 2026-12-12
 
 ### Security, Update Pipeline & Data Integrity

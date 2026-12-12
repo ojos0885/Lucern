@@ -5627,6 +5627,12 @@
             "title": "Provider",
             "type": "string"
           },
+          "source_material_id": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Source Material Id",
+            "type": "string"
+          },
           "title": {
             "default": "",
             "maxLength": 300,
@@ -9600,6 +9606,13 @@
             "title": "Excerpt",
             "type": "string"
           },
+          "operation_id": {
+            "default": "",
+            "maxLength": 96,
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._:-]*)?$",
+            "title": "Operation Id",
+            "type": "string"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -9701,6 +9714,19 @@
             "minimum": 24.0,
             "title": "Retest Delay Hours",
             "type": "number"
+          },
+          "solve_event_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solve Event Id"
           }
         },
         "required": [
@@ -14911,6 +14937,11 @@
             "title": "Ok",
             "type": "boolean"
           },
+          "operation_id": {
+            "default": "",
+            "title": "Operation Id",
+            "type": "string"
+          },
           "runtime_id": {
             "default": "",
             "title": "Runtime Id",
@@ -14944,14 +14975,29 @@
             "title": "Confirmation",
             "type": "string"
           },
+          "core_version": {
+            "default": "",
+            "title": "Core Version",
+            "type": "string"
+          },
           "prefer_runtime": {
             "default": true,
             "title": "Prefer Runtime",
             "type": "boolean"
           },
+          "release_key": {
+            "default": "",
+            "title": "Release Key",
+            "type": "string"
+          },
           "shell_version": {
             "default": "",
             "title": "Shell Version",
+            "type": "string"
+          },
+          "target_version": {
+            "default": "",
+            "title": "Target Version",
             "type": "string"
           }
         },
@@ -14960,10 +15006,40 @@
       },
       "DesktopUpdateRestartRequest": {
         "properties": {
+          "action": {
+            "default": "",
+            "enum": [
+              "",
+              "abandon",
+              "failed"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
           "handled_by_shell": {
             "default": false,
             "title": "Handled By Shell",
             "type": "boolean"
+          },
+          "operation_id": {
+            "default": "",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "runtime_id": {
+            "default": "",
+            "title": "Runtime Id",
+            "type": "string"
+          },
+          "sha256": {
+            "default": "",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "target_version": {
+            "default": "",
+            "title": "Target Version",
+            "type": "string"
           }
         },
         "title": "DesktopUpdateRestartRequest",
@@ -34589,6 +34665,17 @@
       "GetUnifiedTodayLearningQueueResponseItemsItem": {
         "additionalProperties": true,
         "properties": {
+          "content_workspace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Workspace Id"
+          },
           "href": {
             "title": "Href",
             "type": "string"
@@ -35888,6 +35975,17 @@
       },
       "GrantPayload": {
         "properties": {
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
+          },
           "grant": {
             "additionalProperties": true,
             "title": "Grant",
@@ -36109,6 +36207,17 @@
             },
             "title": "Allowed Surfaces",
             "type": "array"
+          },
+          "expected_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Revision"
           },
           "extensions": {
             "items": {
@@ -41568,6 +41677,11 @@
             "title": "Playback Rate",
             "type": "number"
           },
+          "position_verified": {
+            "default": false,
+            "title": "Position Verified",
+            "type": "boolean"
+          },
           "provider": {
             "default": "trusted",
             "enum": [
@@ -41639,6 +41753,23 @@
             "title": "Enhance With Llm",
             "type": "boolean"
           },
+          "expected_updated_at": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Updated At"
+          },
+          "include_saved": {
+            "default": false,
+            "title": "Include Saved",
+            "type": "boolean"
+          },
           "language": {
             "default": "zh",
             "maxLength": 16,
@@ -41699,6 +41830,12 @@
             "minimum": 30.0,
             "title": "Window Seconds",
             "type": "integer"
+          },
+          "workspace_id": {
+            "default": "",
+            "maxLength": 160,
+            "title": "Workspace Id",
+            "type": "string"
           }
         },
         "title": "LectureDigestRequest",
@@ -41830,6 +41967,23 @@
             ],
             "title": "Concept Map"
           },
+          "expected_updated_at": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Updated At"
+          },
+          "include_saved": {
+            "default": false,
+            "title": "Include Saved",
+            "type": "boolean"
+          },
           "language": {
             "default": "zh",
             "maxLength": 16,
@@ -41951,6 +42105,18 @@
               }
             ],
             "title": "Digest"
+          },
+          "expected_updated_at": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Updated At"
           },
           "material_id": {
             "maxLength": 160,
@@ -56326,6 +56492,18 @@
       },
       "PocketCaptureIn": {
         "properties": {
+          "batch_id": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
           "blob_mime": {
             "default": "",
             "maxLength": 64,
@@ -56355,6 +56533,18 @@
             ],
             "title": "Created At"
           },
+          "delete_version": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delete Version"
+          },
           "deleted": {
             "default": false,
             "title": "Deleted",
@@ -56371,6 +56561,18 @@
             "maxLength": 96,
             "title": "Id",
             "type": "string"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
           },
           "kind": {
             "default": "quick_note",
@@ -56400,6 +56602,30 @@
             "maxLength": 160,
             "title": "Material Id",
             "type": "string"
+          },
+          "restore_of": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restore Of"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
           },
           "source_url": {
             "default": "",
@@ -56961,6 +57187,17 @@
       "PostRegisterClosedBookResponse": {
         "additionalProperties": true,
         "properties": {
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked"
+          },
           "due_at": {
             "anyOf": [
               {
@@ -57023,6 +57260,17 @@
           "attempts": {
             "title": "Attempts",
             "type": "integer"
+          },
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked"
           },
           "closed_book_passed": {
             "title": "Closed Book Passed",
@@ -61847,6 +62095,19 @@
             "minLength": 1,
             "title": "Check Id",
             "type": "string"
+          },
+          "deck_id": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deck Id"
           },
           "frame_id": {
             "maxLength": 120,
@@ -72879,6 +73140,11 @@
       "StepSubmitWithInterventionResponse": {
         "additionalProperties": false,
         "properties": {
+          "assisted": {
+            "default": false,
+            "title": "Assisted",
+            "type": "boolean"
+          },
           "bridge_en": {
             "default": "",
             "title": "Bridge En",
@@ -79463,6 +79729,18 @@
       },
       "UnifiedDeltaSyncRequest": {
         "properties": {
+          "batch_id": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
           "capture_cursor": {
             "default": 0,
             "minimum": 0.0,
@@ -79516,6 +79794,18 @@
             "title": "Fsrs Revlog",
             "type": "array"
           },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
+          },
           "paper_meta": {
             "items": {
               "additionalProperties": true,
@@ -79548,6 +79838,18 @@
               }
             ],
             "title": "Revlog Seq Cursor"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
           },
           "tombstone_cursor": {
             "default": 0,
@@ -85100,6 +85402,13 @@
             "title": "Estimated Minutes",
             "type": "number"
           },
+          "familiar_progress": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Familiar Progress",
+            "type": "number"
+          },
           "feynman_intuition_zh": {
             "default": "",
             "title": "Feynman Intuition Zh",
@@ -85115,6 +85424,17 @@
           "kp_id": {
             "title": "Kp Id",
             "type": "string"
+          },
+          "last_frame_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Frame Id"
           },
           "path_id": {
             "title": "Path Id",

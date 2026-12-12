@@ -2739,6 +2739,11 @@ export interface components {
         | "trusted"
         | "local";
       /**
+       * Source Material Id
+       * @default
+       */
+      readonly source_material_id?: string;
+      /**
        * Title
        * @default
        */
@@ -4419,6 +4424,11 @@ export interface components {
        * @default
        */
       readonly excerpt?: string;
+      /**
+       * Operation Id
+       * @default
+       */
+      readonly operation_id?: string;
       /** Tags */
       readonly tags?: readonly string[];
       /**
@@ -4513,6 +4523,8 @@ export interface components {
        * @default 24
        */
       readonly retest_delay_hours?: number;
+      /** Solve Event Id */
+      readonly solve_event_id?: string | null;
     };
     /** ClosedBookSubmitRequest */
     readonly ClosedBookSubmitRequest: {
@@ -6898,6 +6910,11 @@ export interface components {
       /** Ok */
       readonly ok: boolean;
       /**
+       * Operation Id
+       * @default
+       */
+      readonly operation_id?: string;
+      /**
        * Runtime Id
        * @default
        */
@@ -6917,23 +6934,64 @@ export interface components {
        */
       readonly confirmation?: "update-and-restart";
       /**
+       * Core Version
+       * @default
+       */
+      readonly core_version?: string;
+      /**
        * Prefer Runtime
        * @default true
        */
       readonly prefer_runtime?: boolean;
       /**
+       * Release Key
+       * @default
+       */
+      readonly release_key?: string;
+      /**
        * Shell Version
        * @default
        */
       readonly shell_version?: string;
+      /**
+       * Target Version
+       * @default
+       */
+      readonly target_version?: string;
     };
     /** DesktopUpdateRestartRequest */
     readonly DesktopUpdateRestartRequest: {
+      /**
+       * Action
+       * @default
+       * @enum {string}
+       */
+      readonly action?: "" | "abandon" | "failed";
       /**
        * Handled By Shell
        * @default false
        */
       readonly handled_by_shell?: boolean;
+      /**
+       * Operation Id
+       * @default
+       */
+      readonly operation_id?: string;
+      /**
+       * Runtime Id
+       * @default
+       */
+      readonly runtime_id?: string;
+      /**
+       * Sha256
+       * @default
+       */
+      readonly sha256?: string;
+      /**
+       * Target Version
+       * @default
+       */
+      readonly target_version?: string;
     };
     /** DetachCourseResourceResponse */
     readonly DetachCourseResourceResponse: {
@@ -14497,6 +14555,8 @@ export interface components {
     };
     /** GetUnifiedTodayLearningQueueResponseItemsItem */
     readonly GetUnifiedTodayLearningQueueResponseItemsItem: {
+      /** Content Workspace Id */
+      readonly content_workspace_id?: string | null;
       /** Href */
       readonly href: string;
       /** Id */
@@ -14942,6 +15002,8 @@ export interface components {
     };
     /** GrantPayload */
     readonly GrantPayload: {
+      /** Expected Revision */
+      readonly expected_revision?: string | null;
       /** Grant */
       readonly grant: {
         readonly [key: string]: unknown;
@@ -15027,6 +15089,8 @@ export interface components {
       readonly allow_upload: boolean;
       /** Allowed Surfaces */
       readonly allowed_surfaces: readonly string[];
+      /** Expected Revision */
+      readonly expected_revision?: string | null;
       /** Extensions */
       readonly extensions: readonly string[];
     };
@@ -17574,6 +17638,11 @@ export interface components {
        */
       readonly playback_rate?: number;
       /**
+       * Position Verified
+       * @default false
+       */
+      readonly position_verified?: boolean;
+      /**
        * Provider
        * @default trusted
        * @enum {string}
@@ -17621,6 +17690,13 @@ export interface components {
        * @default true
        */
       readonly enhance_with_llm?: boolean;
+      /** Expected Updated At */
+      readonly expected_updated_at?: number | null;
+      /**
+       * Include Saved
+       * @default false
+       */
+      readonly include_saved?: boolean;
       /**
        * Language
        * @default zh
@@ -17669,6 +17745,11 @@ export interface components {
        * @default 180
        */
       readonly window_seconds?: number;
+      /**
+       * Workspace Id
+       * @default
+       */
+      readonly workspace_id?: string;
     };
     /** LectureGenerateCardsRequest */
     readonly LectureGenerateCardsRequest: {
@@ -17749,6 +17830,13 @@ export interface components {
       readonly concept_map?: {
         readonly [key: string]: unknown;
       } | null;
+      /** Expected Updated At */
+      readonly expected_updated_at?: number | null;
+      /**
+       * Include Saved
+       * @default false
+       */
+      readonly include_saved?: boolean;
       /**
        * Language
        * @default zh
@@ -17829,6 +17917,8 @@ export interface components {
       readonly digest?: {
         readonly [key: string]: unknown;
       } | null;
+      /** Expected Updated At */
+      readonly expected_updated_at?: number | null;
       /** Material Id */
       readonly material_id: string;
       /** Messages */
@@ -24224,6 +24314,8 @@ export interface components {
     };
     /** PocketCaptureIn */
     readonly PocketCaptureIn: {
+      /** Batch Id */
+      readonly batch_id?: string | null;
       /**
        * Blob Mime
        * @default
@@ -24241,6 +24333,8 @@ export interface components {
       readonly content?: string;
       /** Created At */
       readonly created_at?: number | null;
+      /** Delete Version */
+      readonly delete_version?: string | null;
       /**
        * Deleted
        * @default false
@@ -24256,6 +24350,8 @@ export interface components {
        * @default
        */
       readonly id?: string;
+      /** Idempotency Key */
+      readonly idempotency_key?: string | null;
       /**
        * Kind
        * @default quick_note
@@ -24277,6 +24373,12 @@ export interface components {
        * @default
        */
       readonly material_id?: string;
+      /** Restore Of */
+      readonly restore_of?: string | null;
+      /** Scope */
+      readonly scope?: {
+        readonly [key: string]: unknown;
+      } | null;
       /**
        * Source Url
        * @default
@@ -24506,6 +24608,8 @@ export interface components {
     };
     /** PostRegisterClosedBookResponse */
     readonly PostRegisterClosedBookResponse: {
+      /** Blocked */
+      readonly blocked?: boolean | null;
       /** Due At */
       readonly due_at?: number;
       /** Entry Id */
@@ -24533,6 +24637,8 @@ export interface components {
       readonly already_passed?: boolean;
       /** Attempts */
       readonly attempts?: number;
+      /** Blocked */
+      readonly blocked?: boolean | null;
       /** Closed Book Passed */
       readonly closed_book_passed: boolean;
       /** Derivation Verified */
@@ -26739,6 +26845,8 @@ export interface components {
     readonly QuickCheckGradeRequest: {
       /** Check Id */
       readonly check_id: string;
+      /** Deck Id */
+      readonly deck_id?: string | null;
       /** Frame Id */
       readonly frame_id: string;
       /** Guidance Policy */
@@ -31377,6 +31485,11 @@ export interface components {
     /** StepSubmitWithInterventionResponse */
     readonly StepSubmitWithInterventionResponse: {
       /**
+       * Assisted
+       * @default false
+       */
+      readonly assisted?: boolean;
+      /**
        * Bridge En
        * @default
        */
@@ -34331,6 +34444,8 @@ export interface components {
     };
     /** UnifiedDeltaSyncRequest */
     readonly UnifiedDeltaSyncRequest: {
+      /** Batch Id */
+      readonly batch_id?: string | null;
       /**
        * Capture Cursor
        * @default 0
@@ -34360,6 +34475,8 @@ export interface components {
       readonly fsrs_revlog?: readonly {
         readonly [key: string]: unknown;
       }[];
+      /** Idempotency Key */
+      readonly idempotency_key?: string | null;
       /** Paper Meta */
       readonly paper_meta?: readonly {
         readonly [key: string]: unknown;
@@ -34376,6 +34493,10 @@ export interface components {
       readonly revlog_cursor?: number;
       /** Revlog Seq Cursor */
       readonly revlog_seq_cursor?: number | null;
+      /** Scope */
+      readonly scope?: {
+        readonly [key: string]: unknown;
+      } | null;
       /**
        * Tombstone Cursor
        * @default 0
@@ -36784,6 +36905,11 @@ export interface components {
       /** Estimated Minutes */
       readonly estimated_minutes: number;
       /**
+       * Familiar Progress
+       * @default 0
+       */
+      readonly familiar_progress?: number;
+      /**
        * Feynman Intuition Zh
        * @default
        */
@@ -36792,6 +36918,8 @@ export interface components {
       readonly frames?: readonly components["schemas"]["WhiteboardLessonFrame"][];
       /** Kp Id */
       readonly kp_id: string;
+      /** Last Frame Id */
+      readonly last_frame_id?: string | null;
       /** Path Id */
       readonly path_id: string;
       /** Persistent Visual */
