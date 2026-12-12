@@ -1,7 +1,8 @@
 'use client'
 
 import { PageContainer } from '@/components/layout/FeaturePage'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { hydrateDesktopShellBridge } from '@/lib/studio-chrome'
 import { browserStorage } from '@/shared/storage'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -62,6 +63,9 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
     ? (zh ? settingsPageLabel(activeLeaf.key, activeLeaf.label).zh : t(settingsPageLabel(activeLeaf.key, activeLeaf.label).en))
     : t('Settings')
   const widePage = isWideSettingsPage(canonicalKey)
+
+  // Direct settings routes mount outside the workspace AppShell.
+  useLayoutEffect(() => { hydrateDesktopShellBridge() }, [])
 
   useEffect(() => {
     setActiveSection(section)
@@ -142,7 +146,7 @@ export default function SettingsMain({ children }: { children: React.ReactNode }
               <span className="truncate font-medium text-foreground">{activeTitle}</span>
             </span>
           </div>
-          <div data-no-drag="true" className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             <Tooltip label={t('How to use this page')}>
               <Link
                 href={helpHref(pathname)}

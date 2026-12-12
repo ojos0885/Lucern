@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { hydrateDesktopShellBridge, resetStudioChromeForTest } from "@/lib/studio-chrome";
 import LearningBrowserPage from "@/components/reading/library/LearningBrowser";
 import type { BrowserDiagnostics, LearningBrowserState } from "@/lib/learning-browser";
 
@@ -81,6 +83,7 @@ describe("LearningBrowser R57 layout safe-inset & Browser Doctor", () => {
 
   afterEach(() => {
     cleanup();
+    resetStudioChromeForTest();
     delete window.learningBrowser;
     delete (window as Window & { deeptutorDesktop?: unknown }).deeptutorDesktop;
     vi.unstubAllGlobals();
@@ -94,12 +97,20 @@ describe("LearningBrowser R57 layout safe-inset & Browser Doctor", () => {
       return { ok: true, state: okState };
     });
 
-    const { container } = render(<LearningBrowserPage />);
-    const titlebarForm = container.querySelector('form[data-desktop-titlebar="true"]');
-    expect(titlebarForm).not.toBeNull();
-    await waitFor(() => {
-      expect(titlebarForm?.className).toContain("pr-[144px]");
-    });
+    hydrateDesktopShellBridge();
+    const { container } = render(
+      <>
+        <style>{readFileSync("app/studio-shell.css", "utf8")}</style>
+        <LearningBrowserPage />
+      </>,
+    );
+    const titlebarForm = container.querySelector('form[data-desktop-titlebar="true"]')!;
+    expect(getComputedStyle(titlebarForm).paddingInlineEnd).toBe("144px");
+    (window as Window & { deeptutorDesktop?: unknown }).deeptutorDesktop = {
+      platform: "win32", hasTitleBarOverlay: false,
+    };
+    hydrateDesktopShellBridge();
+    expect(getComputedStyle(titlebarForm).paddingInlineEnd).not.toBe("144px");
 
     const trigger = screen.getByTestId("browser-doctor-trigger");
     fireEvent.click(trigger);

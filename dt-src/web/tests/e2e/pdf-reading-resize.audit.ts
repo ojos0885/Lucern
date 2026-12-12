@@ -7,7 +7,7 @@ import { emptyTaskBoard } from "./fixtures/task-board";
 const MATERIAL_ID = "dddddddddddddddd";
 const WORKSPACE_ID = "pdf-resize-workspace";
 const SESSION_ID = "pdf-resize-session";
-const PAGE_COUNT = 160;
+const PAGE_COUNT = 582;
 
 function pdfFixture(): Buffer {
   const document = new jsPDF({ format: "a4" });
@@ -231,4 +231,142 @@ test("keeps the reading point when annotations toggle and the window resizes", a
   await expect(
     root.locator('[data-reader-unit="99"] .textLayer'),
   ).toContainText("Resize regression page 99");
+});
+
+// Exercise pdf.js itself. A painted marker without visible ink would still be
+// a blank page, so inspect the very first frame when the canvas is reattached.
+test("a quick 1 → 4 → 1 reversal restores ink and selectable text with at most three canvases", async ({ page }) => {
+  await page.goto(`/learning/reading/${WORKSPACE_ID}/sessions/${SESSION_ID}`);
+  const root = page.locator(".dt-reader-scroll").filter({ has: page.locator("[data-reader-unit]") });
+  const first = root.locator('[data-reader-unit="1"]');
+  const paper = "[data-reader-page-box] > canvas";
+  await expect(first.locator(paper)).toHaveAttribute("data-reader-pdf-painted", "true");
+  await expect(first.locator(".textLayer")).toContainText("Resize regression page 1");
+  await root.evaluate((element) => {
+    const fourth = element.querySelector('[data-reader-unit="4"]')!;
+    element.scrollTop += fourth.getBoundingClientRect().top - element.getBoundingClientRect().top;
+  });
+  await expect(root.locator('[data-reader-unit="4"] ' + paper)).toHaveAttribute("data-reader-pdf-painted", "true");
+  await expect(first).toBeAttached();
+  await expect(first.locator("canvas")).toHaveCount(0);
+  await expect(first.locator(".textLayer")).toContainText("Resize regression page 1");
+  expect(await root.locator(paper).count()).toBeLessThanOrEqual(3);
+
+  const ink = await root.evaluate((element) => new Promise<boolean>((resolve) => {
+    const unit = element.querySelector('[data-reader-unit="1"]')!;
+    const observer = new MutationObserver(() => {
+      const canvas = unit.querySelector<HTMLCanvasElement>("[data-reader-page-box] > canvas");
+      if (!canvas) return;
+      observer.disconnect();
+      clearTimeout(timeout);
+      const ctx = canvas.getContext("2d");
+      if (!ctx || !canvas.width || !canvas.height) return resolve(false);
+      // A4 test text starts 30 mm from the top.
+      const pixels = ctx.getImageData(0, 0, canvas.width, Math.ceil(canvas.height / 5)).data;
+      resolve(pixels.some((v, i) => i % 4 === 0 && v < 200 && pixels[i + 3] > 230));
+    });
+    const timeout = window.setTimeout(() => { observer.disconnect(); resolve(false); }, 5_000);
+    observer.observe(unit, { childList: true, subtree: true });
+    element.scrollTop = 0;
+  }));
+  expect(ink).toBe(true);
+  await expect(first.locator(paper)).toHaveAttribute("data-reader-pdf-painted", "true");
+  const selected = await first.locator(".textLayer span").first().evaluate((span) => {
+    const range = document.createRange();
+    range.selectNodeContents(span);
+    const selection = getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+    return selection.toString();
+  });
+  expect(selected).toContain("Resize regression page 1");
+  const before = await first.locator("canvas").evaluate((canvas) => (canvas as HTMLCanvasElement).width);
+  await root.dispatchEvent("wheel", { ctrlKey: true, deltaY: -100 });
+  await expect.poll(() => first.locator("canvas").evaluate((canvas) => (canvas as HTMLCanvasElement).width)).toBeGreaterThan(before);
+  await expect(first.locator(".textLayer")).toContainText("Resize regression page 1");
+});
+
+test("rapid scrolling across 582 pages never strands the paint queue", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "deeptutorDesktop", {
+      value: Object.freeze({ platform: "win32", hasTitleBarOverlay: true }),
+    });
+  });
+  await page.goto(`/learning/reading/${WORKSPACE_ID}/sessions/${SESSION_ID}`);
+  const root = page.locator(".dt-reader-scroll").filter({ has: page.locator("[data-reader-unit]") });
+  const painted = (unit: number) =>
+    root.locator(`[data-reader-unit="${unit}"] [data-reader-page-box] > canvas[data-reader-pdf-painted="true"]`);
+  await expect(painted(1)).toBeVisible();
+  const bar = page.locator(".reading-v2 > header");
+  await expect(bar).toHaveCSS("padding-inline-end", "144px");
+  const rightGap = await bar.evaluate((header) => {
+    const controls = Array.from(header.querySelectorAll("button, input, a"));
+    return innerWidth - Math.max(...controls.map((el) => el.getBoundingClientRect().right));
+  });
+  expect(rightGap).toBeGreaterThanOrEqual(144);
+  for (const destination of [PAGE_COUNT, 1]) {
+    const peak = await root.evaluate(async (el, forward) => {
+      const maximum = el.scrollHeight - el.clientHeight;
+      let count = 0;
+      for (let step = 1; step <= 20; step++) {
+        el.scrollTop = maximum * (forward ? step / 20 : 1 - step / 20);
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        count = Math.max(count, el.querySelectorAll("[data-reader-page-box] > canvas").length);
+      }
+      return count;
+    }, destination === PAGE_COUNT);
+    expect(peak).toBeLessThanOrEqual(3);
+    await expect(painted(destination)).toBeInViewport();
+    await expect(root.locator(`[data-reader-unit="${destination}"] .textLayer`))
+      .toContainText(`Resize regression page ${destination}`);
+  }
+});
+
+test("a distant citation, paper themes and adaptive dark ink keep annotations and text independent", async ({ page }) => {
+  const locator = 570;
+  const quote = `Resize regression page ${locator}`;
+  await page.route(`**/api/reading/materials/${MATERIAL_ID}/annotations*`, (route) =>
+    route.fulfill({ json: [{
+      annotation_id: "kept", locator, kind: "highlight", color: "yellow", quote,
+      note: "A user mark", author: "user", rects: [[0.1, 0.16, 0.36, 0.19]],
+      source_anchor: "", created_at: 1, updated_at: 1,
+    }] }),
+  );
+  const params = new URLSearchParams({ unit: String(locator), material: MATERIAL_ID, quote });
+  await page.goto(`/learning/reading/${WORKSPACE_ID}/sessions/${SESSION_ID}?${params}`, {
+    waitUntil: "domcontentloaded",
+  });
+  const sheet = page.locator(`[data-reader-unit="${locator}"]`);
+  await expect(sheet.locator("[data-dt-flash-mode]").first()).toBeAttached();
+  const canvas = sheet.locator("[data-reader-page-box] > canvas[data-reader-pdf-painted]");
+  const mark = sheet.locator('[data-reader-annotation="kept"]');
+  await expect(canvas).toBeVisible();
+  await expect(mark).toBeVisible();
+  await expect(sheet.locator(".textLayer")).toContainText(quote);
+  const ink = (mode: string, preference: string) => canvas.evaluate((el, [theme, ink]) => {
+    document.documentElement.dataset.themeMode = theme;
+    document.documentElement.dataset.pdfInk = ink;
+    return getComputedStyle(el).filter;
+  }, [mode, preference]);
+  expect(await ink("light", "adaptive")).toBe("none");
+  expect(await ink("dark", "paper")).toBe("none");
+  expect(await ink("dark", "adaptive")).toContain("invert(");
+  await page.locator(".reading-v2 > header").getByRole("button", { name: "More", exact: true }).click();
+  const theme = page.getByRole("menuitemcheckbox", { name: /Paper & ink/ });
+  for (const [paper, filter] of [["sepia", "sepia("], ["night", "invert("], ["auto", "none"]]) {
+    await theme.click();
+    await expect(sheet).toHaveAttribute("data-reader-theme", paper);
+    const manual = await ink("light", "paper");
+    expect(manual).toContain(filter);
+    const adaptive = await ink("dark", "adaptive");
+    if (paper !== "auto") expect(adaptive).toBe(manual);
+    else expect(adaptive).toContain("invert(");
+    for (const layer of [sheet, sheet.locator("[data-reader-page-box]"), sheet.locator(".textLayer"), mark]) {
+      await expect(layer).toHaveCSS("filter", "none");
+    }
+  }
+  await page.keyboard.press("Escape");
+  await mark.click();
+  await expect(page.getByRole("region", { name: "Annotation actions" })).toContainText("A user mark");
 });

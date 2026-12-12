@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +10,7 @@ import {
   VideoSlideFilmstrip,
 } from "@/components/reading/workspace/VideoSlideFilmstrip";
 import { ensureLanguage, initI18n } from "@/i18n/init";
+import { hydrateDesktopShellBridge, resetStudioChromeForTest } from "@/lib/studio-chrome";
 
 afterEach(cleanup);
 
@@ -63,6 +65,59 @@ describe("P2-02 slide filmstrip", () => {
     expect(current()).toHaveLength(1);
     expect(cards[1]).toContainElement(current()[0]);
     expect(cards[0]).not.toHaveTextContent(i18n.t("studio.state.active"));
+  });
+});
+
+describe("P2-04 desktop title bar", () => {
+  const host = window as Window & { deeptutorDesktop?: unknown };
+  const root = document.documentElement;
+
+  afterEach(() => {
+    delete host.deeptutorDesktop;
+    resetStudioChromeForTest();
+  });
+
+  it("applies the same safe area to all title bars and removes it on a native or browser remount", () => {
+    const { container } = render(
+      <>
+        <style>{readFileSync("app/studio-shell.css", "utf8")}</style>
+        <nav className="dt-studio-header" />
+        <div className="dt-mobile-toolbar" />
+        <section className="reading-v2"><header /></section>
+        <header data-desktop-titlebar="true" />
+      </>,
+    );
+    const bars = container.querySelectorAll("nav, .dt-mobile-toolbar, header");
+    const verify = (overlay: boolean) => {
+      hydrateDesktopShellBridge();
+      expect(root.hasAttribute("data-desktop-overlay")).toBe(overlay);
+      bars.forEach((bar) => {
+        expect(getComputedStyle(bar).paddingInlineEnd === "144px").toBe(overlay);
+      });
+    };
+    host.deeptutorDesktop = { platform: "win32", hasTitleBarOverlay: false };
+    verify(false);
+    expect(root.dataset.desktopShell).toBe("true");
+    expect(root.dataset.desktopPlatform).toBe("win32");
+
+    host.deeptutorDesktop = { platform: "win32", hasTitleBarOverlay: true };
+    verify(true);
+    expect(root.dataset.desktopOverlay).toBe("true");
+    host.deeptutorDesktop = { platform: "win32", hasTitleBarOverlay: false };
+    verify(false);
+    host.deeptutorDesktop = { platform: "darwin" };
+    verify(false);
+    expect(root.dataset.desktopPlatform).toBe("darwin");
+    host.deeptutorDesktop = { hasTitleBarOverlay: "false" };
+    verify(false);
+    expect(root.dataset.desktopPlatform).toBeUndefined();
+
+    host.deeptutorDesktop = { platform: "win32", hasTitleBarOverlay: true };
+    verify(true);
+    delete host.deeptutorDesktop;
+    verify(false);
+    expect(root.dataset.desktopPlatform).toBeUndefined();
+    expect(root.dataset.desktopShell).toBeUndefined();
   });
 });
 

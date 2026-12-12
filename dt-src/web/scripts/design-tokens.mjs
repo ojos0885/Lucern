@@ -165,16 +165,24 @@ check(doc.motion.ease.length === 4, "Motion easing needs four coordinates");
 const shellDir = path.resolve(web,"../apps/desktop/src");
 const desktopCss = Object.fromEntries(["close-panel", "shell"].map(name => [name, postcss.parse(fs.readFileSync(path.join(shellDir,name+".css"),"utf8"))]));
 for (const [name, sheet] of Object.entries(desktopCss)) {
+  const imports = sheet.nodes.filter(node => node.type === "atrule" && node.name === "import");
+  check(imports.some(node => node.params === '"./shell-tokens.css"'), name + " must load shared desktop tokens");
+  sheet.walkDecls(decl => {
+    check(!/(?:^|[^\w-])(?:\d*\.)?\d+(?:ms|s)\b/i.test(decl.value), name + " literal duration in " + decl.prop);
+    check(!/^(?:box|text)-shadow$/.test(decl.prop) || /^(?:none|var\(--shadow-)/.test(decl.value),
+      name + " local shadow in " + decl.prop);
+    check(!/drop-shadow\(/.test(decl.value), name + " local drop shadow in " + decl.prop);
+  });
   sheet.walkAtRules("media", rule => {
     if (!rule.params.includes("prefers-reduced-motion")) return;
     rule.walkRules(node => check(!node.selectors.some(sel => /^\*(?:::(?:before|after))?$/.test(sel.trim())), name+" must reduce motion on its actual components"));
   });
 }
-desktopCss["close-panel"].walkRules(rule => {
+for (const [name, sheet] of Object.entries(desktopCss)) sheet.walkRules(rule => {
   if (!rule.selector.includes(":hover")) return;
   let parent = rule.parent;
   while (parent && !(parent.type === "atrule" && parent.name === "media")) parent = parent.parent;
-  check(parent && (parent.params.includes("(hover: hover)") || parent.params.includes("prefers-reduced-motion")), "Close panel hover requires a pointer media query");
+  check(parent && (parent.params.includes("(hover: hover)") || parent.params.includes("prefers-reduced-motion")), name + " hover requires a pointer media query");
 });
 for (const theme of themeNames) {
   const p = doc.themes[theme], shell = DESKTOP_PALETTES[theme];
@@ -209,6 +217,12 @@ for (const key of ["micro", "short", "medium", "long"]) vars[`--dt-duration-${ke
 vars["--dt-ease-standard"] = `cubic-bezier(${doc.motion.ease.join(", ")})`;
 vars["--dt-ease-spring"] = `cubic-bezier(${doc.motion["ease-spring"].join(", ")})`;
 const declarations = (object) => Object.entries(object).map(([key, value]) => `    ${key}: ${value};`).join("\n");
+// Electron loads file:// styles independently of the Next.js bundle. Export
+// the same motion and caption values into the packaged desktop directory.
+const shellVars = Object.fromEntries(Object.entries(vars).filter(([name]) =>
+  name.startsWith("--dt-duration-") || name === "--dt-ease-standard" || name === "--dt-text-caption"
+));
+const shellTokens = `/* Generated from DESIGN.md by npm run design:generate. Do not edit. */\n:root {\n${declarations(shellVars)}\n}\n`;
 const selector = { light: ".theme-light", dark: ".dark" };
 const blocks = [
   `  :root {\n    color-scheme: light;\n${declarations(themeTokens("light"))}\n  }`,
@@ -280,7 +294,12 @@ if (process.argv.includes("--write")) {
     fs.writeFileSync(sidecarFile, JSON.stringify({...sidecarBase, generatedAt: new Date().toISOString()}, null, 2) + "\n");
   }
 } else check(JSON.stringify(previousSidecar) === JSON.stringify(sidecarBase) && Number.isFinite(Date.parse(generatedAt)), "Stale .impeccable/design.json");
-for (const [relative, content] of [["app/design-tokens.css", css], ["lib/design-motion.ts", motion], ["lib/design-palettes.ts", palettes]]) {
+for (const [relative, content] of [
+  ["app/design-tokens.css", css],
+  ["../apps/desktop/src/shell-tokens.css", shellTokens],
+  ["lib/design-motion.ts", motion],
+  ["lib/design-palettes.ts", palettes],
+]) {
   const target = path.join(web, relative);
   if (process.argv.includes("--write")) fs.writeFileSync(target, content);
   else check(fs.existsSync(target) && fs.readFileSync(target, "utf8").replace(/\r\n/g, "\n") === content, `${relative} is stale; run npm run design:generate`);

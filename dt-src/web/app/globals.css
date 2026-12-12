@@ -1735,28 +1735,21 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
 }
 
 /* ---- F2-5 / F2-6 PDF paper/ink canvas isolation & citation resonance ---- */
+/* The paper owns the filter. Text, highlights and nested canvases stay independent. */
+[data-reader-page-box] > canvas[data-reader-pdf-painted] {
+  filter: var(--reader-paper-filter, none);
+}
 .dt-pdf-page[data-reader-theme="sepia"] {
   background-color: #f6eedc;
-}
-.dt-pdf-page[data-reader-theme="sepia"] canvas[data-reader-pdf-painted] {
-  filter: sepia(0.28) brightness(0.96) contrast(0.96);
+  --reader-paper-filter: sepia(0.28) brightness(0.96) contrast(0.96);
 }
 .dt-reader-desk[data-reader-theme="sepia"] {
   background-color: color-mix(in srgb, #f6eedc 65%, var(--secondary));
 }
 
-html[data-theme-mode="dark"] .dt-pdf-page[data-reader-theme="auto"] {
-  background-color: var(--card);
-}
-html[data-theme-mode="dark"]:not([data-pdf-ink="adaptive"]) .dt-pdf-page[data-reader-theme="auto"] canvas[data-reader-pdf-painted] {
-  filter: brightness(0.86) contrast(0.96);
-}
-
 .dt-pdf-page[data-reader-theme="night"] {
   background-color: #1c1f24;
-}
-.dt-pdf-page[data-reader-theme="night"] canvas[data-reader-pdf-painted] {
-  filter: invert(0.89) hue-rotate(180deg) brightness(0.86) contrast(0.92);
+  --reader-paper-filter: invert(0.89) hue-rotate(180deg) brightness(0.86) contrast(0.92);
 }
 .dt-reader-desk[data-reader-theme="night"] {
   background-color: #111317;

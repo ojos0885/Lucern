@@ -1,4 +1,5 @@
 const MIB = 1024 * 1024;
+const PREVIEW_EDGE = 320;
 
 export function pdfCanvasBudget(nav?: {
   deviceMemory?: number;
@@ -7,6 +8,7 @@ export function pdfCanvasBudget(nav?: {
 }) {
   if (nav?.deviceMemory && nav.deviceMemory <= 4) return 64 * MIB;
   const agent = nav?.userAgent || "";
+  // Keep the existing Electron/WebKit safety margin until device trials justify more.
   if (/Electron\//.test(agent)) return 96 * MIB;
   if (
     /AppleWebKit/.test(agent) &&
@@ -52,9 +54,10 @@ export class PdfVramManager {
     priority: number,
     evict: () => void,
     protectedCanvas?: HTMLCanvasElement,
+    minimum = priority <= 0 ? 0.5 : 0.75,
   ) {
     this.release(canvas);
-    if (!(width > 0 && height > 0 && desired > 0)) return 0;
+    if (![width, height, desired, multiplier].every(n => Number.isFinite(n) && n > 0)) return 0;
     const unit = width * height * 4 * multiplier;
     const required = unit * desired * desired;
     // Map iteration orders equal-priority reservations by recency.
@@ -64,15 +67,17 @@ export class PdfVramManager {
       if (this.limit - this.bytes >= required || row.priority <= priority)
         break;
       if (victim === protectedCanvas) continue;
-      row.evict();
-      this.release(victim);
+      try {
+        row.evict();
+      } finally {
+        this.release(victim);
+      }
     }
     const dpr = Math.min(
       desired,
       Math.sqrt(Math.max(0, this.limit - this.bytes) / unit),
     );
-    const minDpr = Math.min(desired, priority <= 0 ? 0.5 : 0.75);
-    if (dpr <= 0 || dpr < minDpr) return 0;
+    if (dpr <= 0 || dpr < Math.min(desired, minimum)) return 0;
     const pixels =
       Math.max(1, Math.floor(width * dpr)) *
       Math.max(1, Math.floor(height * dpr));
@@ -80,8 +85,112 @@ export class PdfVramManager {
     this.live.set(canvas, { bytes: pixels * 4 * multiplier, priority, evict });
     return dpr;
   }
+
+  /**
+   * Reserve scratch, display and filter pixels. A live theme change can turn
+   * on filtering without a repaint, so all themes use the same ceiling.
+   * Keep the previous frame (if any) protected until the replacement is ready.
+   * The caller releases scratch on cancellation, errors and scheduler timeout.
+   */
+  reservePaint(
+    canvas: HTMLCanvasElement,
+    scratch: HTMLCanvasElement,
+    width: number,
+    height: number,
+    desired: number,
+    priority: number,
+    cancel: () => void,
+  ) {
+    // A large primary at high zoom may need to fit below 0.5 DPR while
+    // keeping the last frame intact. Never settle for less than a preview.
+    const minimum = priority === 0
+      ? Math.min(0.5, PREVIEW_EDGE / Math.max(width, height))
+      : undefined;
+    const dpr = this.reserve(
+      scratch, width, height, desired, 3, priority, cancel, canvas, minimum,
+    );
+    if (!dpr) return 0;
+    scratch.width = Math.max(1, Math.floor(width * dpr));
+    scratch.height = Math.max(1, Math.floor(height * dpr));
+    return dpr;
+  }
+
+  commitPaint(
+    scratch: HTMLCanvasElement,
+    canvas: HTMLCanvasElement,
+    evict: () => void,
+  ) {
+    const pending = this.live.get(scratch);
+    if (!pending) return false;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) throw new Error("PDF canvas context unavailable");
+    canvas.width = scratch.width;
+    canvas.height = scratch.height;
+    canvas.style.width = canvas.style.height = "100%";
+    ctx.fillStyle = "white";
+    ctx.fillRect?.(0, 0, canvas.width, canvas.height);
+    ctx.drawImage?.(scratch, 0, 0);
+    // Replace the old display reservation without clearing the newly copied pixels.
+    this.live.set(canvas, {
+      bytes: pending.bytes - scratch.width * scratch.height * 4,
+      priority: pending.priority,
+      evict,
+    });
+    this.release(scratch);
+    return true;
+  }
+
+  /** Small CPU-only fallback for a quick reversal. Never retain an off-DOM canvas. */
+  readPreview(canvas: HTMLCanvasElement): ImageData | null {
+    const scale = Math.min(1, PREVIEW_EDGE / Math.max(canvas.width, canvas.height));
+    const width = Math.max(1, Math.round(canvas.width * scale));
+    const height = Math.max(1, Math.round(canvas.height * scale));
+    const small = document.createElement("canvas");
+    try {
+      if (this.reserve(small, width, height, 1, 1, 3, () => {}, canvas) !== 1) return null;
+      small.width = width;
+      small.height = height;
+      const ctx = small.getContext("2d", { willReadFrequently: true });
+      if (!ctx?.drawImage || !ctx.getImageData) return null;
+      ctx.drawImage(canvas, 0, 0, width, height);
+      return ctx.getImageData(0, 0, width, height);
+    } catch {
+      // Readback may be unavailable. Full paint is independent of the preview.
+      return null;
+    } finally {
+      this.release(small);
+    }
+  }
+
+  showPreview(
+    canvas: HTMLCanvasElement,
+    preview: ImageData,
+    priority: number,
+    evict: () => void,
+  ) {
+    const { width, height } = preview;
+    try {
+      if (this.reserve(canvas, width, height, 1, 2, priority, evict) === 1) {
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d", { alpha: false });
+        if (ctx) {
+          ctx.putImageData(preview, 0, 0);
+          canvas.dataset.readerPdfPainted = "preview";
+          return;
+        }
+      }
+    } catch {
+      // A lost context must not prevent a full repaint.
+    }
+    this.release(canvas);
+  }
+
   release(canvas: HTMLCanvasElement | null) {
-    if (canvas && this.live.delete(canvas)) clearPdfCanvas(canvas);
+    if (canvas && this.live.delete(canvas)) {
+      delete canvas.dataset.readerPdfPainted;
+      clearPdfCanvas(canvas);
+    }
   }
 }
 export const pdfVram = new PdfVramManager(

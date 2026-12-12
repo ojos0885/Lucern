@@ -1,9 +1,10 @@
 import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PdfRenderScheduler } from "@/lib/pdf-render-scheduler";
-import { pdfVram } from "@/lib/pdf-vram-manager";
+import { PdfRenderScheduler, pdfScheduler } from "@/lib/pdf-render-scheduler";
+import { PdfVramManager, pdfVram } from "@/lib/pdf-vram-manager";
 import { loadPdfjs, outputScale, type PdfDocument } from "@/lib/pdfjs-loader";
+import { fetchPageOcrBlocks } from "@/features/reading-patches/transport/ocr-blocks-client";
 import { PdfPage } from "@/components/reading/PdfPage";
 import { PdfDocumentView } from "@/components/reading/PdfDocumentView";
 import ReadingProgressLine from "@/components/reading/ReadingProgressLine";
@@ -68,7 +69,9 @@ vi.mock("pdfjs-dist/legacy/build/pdf.mjs", () => {
       }),
     }),
     TextLayer: class {
+      constructor(private options: { container: HTMLElement }) {}
       async render() {
+        this.options.container.append(document.createElement("span"));
         pdfMocks.textRenderCalls += 1;
       }
       cancel() {
@@ -78,7 +81,10 @@ vi.mock("pdfjs-dist/legacy/build/pdf.mjs", () => {
   };
 });
 
-function makeTestDoc(): PdfDocument {
+function makeTestDoc(
+  renderTask?: (input: { canvas: HTMLCanvasElement }) => { promise: Promise<void>; cancel: () => void },
+  scanned = false,
+): PdfDocument {
   return {
     getPage: async (locator: number) => ({
       getViewport: ({ scale }: { scale: number }) => ({
@@ -86,22 +92,25 @@ function makeTestDoc(): PdfDocument {
         height: 840 * scale,
         transform: [scale, 0, 0, -scale, 0, 840 * scale],
       }),
-      render: () => {
+      render: renderTask ?? (() => {
         pdfMocks.canvasRenderCalls += 1;
         pdfMocks.canvasRenderByPage.set(
           locator,
           (pdfMocks.canvasRenderByPage.get(locator) ?? 0) + 1,
         );
         return { promise: Promise.resolve(), cancel: () => undefined };
-      },
-      getTextContent: async () => ({ items: [{ str: "Hello 60fps" }] }),
+      }),
+      getTextContent: async () => ({ items: scanned ? [] : [{ str: "Hello 60fps" }] }),
       getOperatorList: async () => ({ fnArray: [], argsArray: [] }),
       cleanup: () => undefined,
     }),
   } as unknown as PdfDocument;
 }
 
+const putImageData = vi.fn();
+
 beforeEach(() => {
+  putImageData.mockClear();
   pdfMocks.canvasRenderCalls = 0;
   pdfMocks.canvasRenderByPage.clear();
   pdfMocks.textRenderCalls = 0;
@@ -109,122 +118,244 @@ beforeEach(() => {
   pdfMocks.ratios.clear();
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     clearRect: vi.fn(),
+    drawImage: vi.fn(),
+    fillRect: vi.fn(),
+    getImageData: (_x: number, _y: number, width: number, height: number) => ({ width, height }),
+    putImageData,
   } as unknown as CanvasRenderingContext2D);
 });
 
 afterEach(() => {
+  pdfScheduler.setScrolling(false);
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
 describe("P2.6 Track T1 — PDF Engine 60fps Zero-Stutter Refactor", () => {
-  it("retains painted canvas, VRAM, and textLayer across active/movingFast/isScrolling toggles when keepAlive is true", async () => {
+  it("retains geometry, parsed data and selectable text with zero inactive canvases, then shows pixels synchronously on return", async () => {
     const doc = makeTestDoc();
-    const releaseSpy = vi.spyOn(pdfVram, "release");
-
-    const view = render(
+    const getPage = vi.spyOn(doc, "getPage");
+    const read = vi.spyOn(pdfVram, "readPreview");
+    const page = (active: boolean, retain = true) => (
       <PdfPage
         doc={doc}
-        materialId="mat-keepalive"
+        materialId="mat-retained"
         locator={1}
         width={600}
         fallbackRatio={1.4}
-        active
-        keepAlive
-        isScrolling={false}
-        movingFast={false}
-        priority={0}
+        active={active}
+        retain={retain}
+        isScrolling={!active}
+        movingFast={!active}
+        priority={active ? 0 : 1}
         annotations={[]}
-        inkKey="mat-keepalive:1"
-      />,
+      />
     );
-
+    const view = render(page(true));
     const canvas = () => view.container.querySelector("canvas");
-    const textLayer = () =>
-      view.container.querySelector<HTMLDivElement>(".textLayer")!;
+    const root = view.container.querySelector<HTMLElement>("[data-reader-unit]")!;
+    const text = root.querySelector<HTMLDivElement>(".textLayer")!;
+    await waitFor(() => expect(canvas()?.dataset.readerPdfPainted).toBe("true"));
+    await waitFor(() => expect(read).toHaveBeenCalledOnce());
+    await waitFor(() => expect(text.firstChild).not.toBeNull());
+    const first = canvas()!;
+    const height = root.style.height;
+    const span = text.firstChild;
+    const clear = vi.spyOn(text, "replaceChildren");
+    expect(pdfVram.bytes).toBeGreaterThan(0);
 
-    await waitFor(() =>
-      expect(canvas()?.dataset.readerPdfPainted).toBe("true"),
-    );
-    await waitFor(() => expect(pdfMocks.textRenderCalls).toBe(1));
-
-    const replaceChildrenSpy = vi.spyOn(textLayer(), "replaceChildren");
-    releaseSpy.mockClear();
-    replaceChildrenSpy.mockClear();
-
-    // Simulate page becoming non-active while still inside CACHE_MARGIN during fast scroll
-    view.rerender(
-      <PdfPage
-        doc={doc}
-        materialId="mat-keepalive"
-        locator={1}
-        width={600}
-        fallbackRatio={1.4}
-        active={false}
-        keepAlive
-        isScrolling
-        movingFast
-        priority={1}
-        annotations={[]}
-        inkKey="mat-keepalive:1"
-      />,
-    );
-
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 40));
-    });
-
-    expect(canvas()).not.toBeNull();
-    expect(canvas()?.dataset.readerPdfPainted).toBe("true");
-    expect(releaseSpy).not.toHaveBeenCalled();
-    expect(replaceChildrenSpy).toHaveBeenCalled();
-    expect(textLayer().childElementCount).toBe(0);
-
-    // Return to active primary page: must reuse kept canvas (0 canvas re-renders) and rebuild .textLayer
-    view.rerender(
-      <PdfPage
-        doc={doc}
-        materialId="mat-keepalive"
-        locator={1}
-        width={600}
-        fallbackRatio={1.4}
-        active
-        keepAlive
-        isScrolling={false}
-        movingFast={false}
-        priority={0}
-        annotations={[]}
-        inkKey="mat-keepalive:1"
-      />,
-    );
-
-    await waitFor(() => expect(pdfMocks.textRenderCalls).toBe(2));
-    expect(pdfMocks.canvasRenderCalls).toBe(1);
-
-    // Leaving keepAlive window releases VRAM and clears textLayer
-    view.rerender(
-      <PdfPage
-        doc={doc}
-        materialId="mat-keepalive"
-        locator={1}
-        width={600}
-        fallbackRatio={1.4}
-        active={false}
-        keepAlive={false}
-        isScrolling={false}
-        movingFast={false}
-        priority={1}
-        annotations={[]}
-        inkKey="mat-keepalive:1"
-      />,
-    );
-
-    await waitFor(() => expect(releaseSpy).toHaveBeenCalled());
+    view.rerender(page(false));
     expect(canvas()).toBeNull();
+    expect(first.width).toBe(0);
+    expect(first.height).toBe(0);
+    expect(first.dataset.readerPdfPainted).toBeUndefined();
+    expect(pdfVram.bytes).toBe(0);
+    expect(root.style.height).toBe(height);
+    expect(text.firstChild).toBe(span);
+    expect(clear).not.toHaveBeenCalled();
+
+    view.rerender(page(true));
+    expect(canvas()).not.toBe(first);
+    expect(canvas()?.dataset.readerPdfPainted).toBe("preview");
+    expect(canvas()?.height).toBe(320);
+    expect(putImageData).toHaveBeenCalledWith(read.mock.results[0].value, 0, 0);
+    await waitFor(() => expect(canvas()?.dataset.readerPdfPainted).toBe("true"));
+    expect(canvas()!.height).toBeGreaterThan(320);
+    expect(pdfMocks.canvasRenderCalls).toBe(2);
+    expect(getPage).toHaveBeenCalledOnce();
+    expect(text.firstChild).toBe(span);
+    expect(pdfMocks.textRenderCalls).toBe(1);
+
+    view.rerender(page(false, false));
+    expect(canvas()).toBeNull();
+    expect(pdfVram.bytes).toBe(0);
+    expect(text.childElementCount).toBe(0);
+    view.rerender(page(true));
+    expect(canvas()?.dataset.readerPdfPainted).toBeUndefined();
+    await waitFor(() => expect(canvas()?.dataset.readerPdfPainted).toBe("true"));
+    expect(getPage).toHaveBeenCalledTimes(2);
+    expect(putImageData).toHaveBeenCalledOnce();
   });
 
-  it("keeps page 1 cached and painted via CACHE_MARGIN=3 when scrolling 1 -> 4 -> 1", async () => {
+  it("reserves scratch and filtered pixels before painting and keeps the old display until commit", () => {
+    const bytes = 100 * 100 * 4;
+    const manager = new PdfVramManager(4 * bytes);
+    const display = document.createElement("canvas");
+    const scratch = document.createElement("canvas");
+    const evict = vi.fn();
+    display.width = display.height = 100;
+    expect(manager.reserve(display, 100, 100, 1, 1, 1, evict)).toBe(1);
+    expect(manager.reservePaint(display, scratch, 100, 100, 1, 0, vi.fn())).toBe(1);
+    expect(manager.bytes).toBe(manager.limit);
+    expect(evict).not.toHaveBeenCalled();
+    expect(display.width).toBe(100);
+    expect(manager.commitPaint(scratch, display, evict)).toBe(true);
+    expect(scratch.width).toBe(0);
+    expect(manager.bytes).toBe(2 * bytes);
+    // An oversized replacement cannot evict its own fallback frame.
+    expect(manager.reservePaint(display, scratch, 900, 900, 1, 1, vi.fn())).toBe(0);
+    expect(evict).not.toHaveBeenCalled();
+    expect(manager.commitPaint(scratch, display, evict)).toBe(false);
+    expect(display.width).toBe(100);
+    expect(manager.bytes).toBe(2 * bytes);
+    manager.release(display);
+    expect(manager.bytes).toBe(0);
+  });
+
+  it("cancels pending OCR on deactivation, ignores its late result and keeps the completed replacement", async () => {
+    const doc = makeTestDoc(undefined, true);
+    const ocr = vi.mocked(fetchPageOcrBlocks);
+    const output = (text: string) => ({
+      material_id: "scan",
+      locator: 1,
+      blocks: [{ text, bbox: [100, 100, 500, 130] as [number, number, number, number] }],
+    });
+    let settle!: (response: ReturnType<typeof output>) => void;
+    ocr.mockImplementationOnce(() => new Promise((resolve) => { settle = resolve; }));
+    ocr.mockResolvedValueOnce(output("fresh text"));
+    const page = (active: boolean) => (
+      <PdfPage
+        doc={doc}
+        materialId="scan"
+        locator={1}
+        width={600}
+        fallbackRatio={1.4}
+        active={active}
+        retain
+        annotations={[]}
+      />
+    );
+    const view = render(page(true));
+    const text = view.container.querySelector(".textLayer")!;
+    await waitFor(() => expect(ocr).toHaveBeenCalledOnce());
+    const signal = ocr.mock.calls[0][2]?.signal;
+    view.rerender(page(false));
+    expect(signal?.aborted).toBe(true);
+    view.rerender(page(true));
+    await waitFor(() => expect(text).toHaveTextContent("fresh text"));
+    const renderedSpan = text.firstChild;
+    await act(async () => { settle(output("late text")); });
+    expect(text).not.toHaveTextContent("late text");
+    view.rerender(page(false));
+    expect(text.firstChild).toBe(renderedSpan);
+    view.rerender(page(true));
+    expect(text.firstChild).toBe(renderedSpan);
+    expect(ocr).toHaveBeenCalledTimes(2);
+  });
+
+  it("promotes a queued neighbour during scroll and covers a reversal before the first idle slot", async () => {
+    const doc = makeTestDoc();
+    pdfScheduler.setScrolling(true);
+    const page = (priority: number, active = true) => (
+      <PdfPage
+        doc={doc}
+        locator={1}
+        width={600}
+        fallbackRatio={1.4}
+        active={active}
+        retain
+        movingFast
+        priority={priority}
+        annotations={[]}
+      />
+    );
+    const view = render(page(1));
+    const canvas = () => view.container.querySelector("canvas");
+    await act(async () => { await Promise.resolve(); });
+    expect(pdfMocks.canvasRenderCalls).toBe(0);
+    view.rerender(page(0));
+    await waitFor(() => expect(canvas()?.dataset.readerPdfPainted).toBe("true"));
+    expect(pdfScheduler.isScrolling()).toBe(true);
+    view.rerender(page(1, false));
+    expect(canvas()).toBeNull();
+    expect(pdfVram.bytes).toBe(0);
+    view.rerender(page(0));
+    expect(canvas()?.dataset.readerPdfPainted).toBe("preview");
+    expect(putImageData).toHaveBeenCalledOnce();
+    await waitFor(() => expect(canvas()?.dataset.readerPdfPainted).toBe("true"));
+    expect(pdfMocks.canvasRenderCalls).toBe(2);
+    expect(pdfMocks.textRenderCalls).toBe(0);
+    pdfScheduler.setScrolling(false);
+  });
+
+  it("fits a primary zoom replacement inside 64 MiB even with a live filter and a protected old frame", () => {
+    const manager = new PdfVramManager(64 * 1024 * 1024);
+    const display = document.createElement("canvas");
+    const scratch = document.createElement("canvas");
+    const evict = vi.fn();
+    expect(manager.reservePaint(display, scratch, 2400, 3400, 1, 0, evict)).toBeGreaterThan(0);
+    expect(manager.commitPaint(scratch, display, evict)).toBe(true);
+    const previous = display.height;
+    const dpr = manager.reservePaint(display, scratch, 3600, 5100, 1, 0, evict);
+    expect(dpr).toBeGreaterThan(0);
+    expect(dpr).toBeLessThan(0.5);
+    expect(manager.bytes).toBeLessThanOrEqual(manager.limit);
+    expect(display.height).toBe(previous);
+    expect(evict).not.toHaveBeenCalled();
+    expect(manager.commitPaint(scratch, display, evict)).toBe(true);
+    expect(display.height).toBeGreaterThan(320);
+    expect(manager.bytes).toBe(display.width * display.height * 8);
+    manager.release(display);
+    expect(manager.bytes).toBe(0);
+  });
+
+  it("frees a stalled scratch immediately and lets a remounted page paint even if cancel never settles", async () => {
+    const cancel = vi.fn();
+    let scratch!: HTMLCanvasElement;
+    const doc = makeTestDoc(({ canvas }) => {
+      scratch = canvas;
+      return { promise: new Promise<void>(() => {}), cancel };
+    });
+    const page = (active: boolean, document = doc) => (
+      <PdfPage
+        doc={document}
+        locator={1}
+        width={600}
+        fallbackRatio={1.4}
+        active={active}
+        retain
+        annotations={[]}
+      />
+    );
+    const view = render(page(true));
+    await waitFor(() => expect(scratch?.height).toBeGreaterThan(0));
+    expect(pdfVram.bytes).toBeGreaterThan(0);
+    view.rerender(page(false));
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(scratch.width).toBe(0);
+    expect(scratch.height).toBe(0);
+    expect(pdfVram.bytes).toBe(0);
+    expect(view.container.querySelector("canvas")).toBeNull();
+    view.rerender(page(true, makeTestDoc()));
+    await waitFor(() => {
+      expect(view.container.querySelector("canvas")?.dataset.readerPdfPainted).toBe("true");
+    });
+    view.unmount();
+    expect(pdfVram.bytes).toBe(0);
+  });
+
+  it("bounds a 582-page window and repaints 1 → 4 → 1 without dropping the retained text", async () => {
     const GAP = 16;
     const containerWidth = 648;
     const viewportHeight = 500;
@@ -269,7 +400,7 @@ describe("P2.6 Track T1 — PDF Engine 60fps Zero-Stutter Refactor", () => {
     const view = render(
       <PdfDocumentView
         materialId="mat-cache-margin"
-        unitCount={10}
+        unitCount={582}
         annotations={[]}
         jump={null}
         onSelection={vi.fn()}
@@ -306,10 +437,13 @@ describe("P2.6 Track T1 — PDF Engine 60fps Zero-Stutter Refactor", () => {
           ?.getAttribute("data-reader-pdf-painted"),
       ).toBe("true"),
     );
-    const page1Canvas = root.querySelector('[data-reader-unit="1"] canvas');
+    const page1 = root.querySelector<HTMLElement>('[data-reader-unit="1"]')!;
+    const page1Canvas = page1.querySelector("canvas")!;
+    await waitFor(() => expect(page1.querySelector(".textLayer span")).not.toBeNull());
+    const page1Span = page1.querySelector(".textLayer span");
     expect(pdfMocks.canvasRenderByPage.get(1)).toBe(1);
 
-    // Scroll to page 4 (distance === 3 <= CACHE_MARGIN)
+    // Page 4 is at the edge of the retained window.
     const page4 = root.querySelector<HTMLElement>('[data-reader-unit="4"]')!;
     const page4Top =
       GAP + Number.parseFloat(page4.parentElement?.style.top || "0");
@@ -330,17 +464,16 @@ describe("P2.6 Track T1 — PDF Engine 60fps Zero-Stutter Refactor", () => {
       ).toBe("true"),
     );
 
-    // Page 1 remains mounted and painted inside CACHE_MARGIN=3
-    expect(root.querySelector('[data-reader-unit="1"] canvas')).toBe(
-      page1Canvas,
-    );
-    expect(
-      root
-        .querySelector('[data-reader-unit="1"] canvas')
-        ?.getAttribute("data-reader-pdf-painted"),
-    ).toBe("true");
+    // Keep the layout and text, drop the actual display and its backing store.
+    expect(root.querySelector('[data-reader-unit="1"]')).toBe(page1);
+    expect(page1.querySelector("canvas")).toBeNull();
+    expect(page1Canvas.width).toBe(0);
+    expect(page1Canvas.height).toBe(0);
+    expect(page1.querySelector(".textLayer span")).toBe(page1Span);
+    expect(root.querySelectorAll("[data-reader-unit] canvas").length).toBeLessThanOrEqual(3);
+    expect(root.querySelectorAll("[data-reader-unit]").length).toBeLessThanOrEqual(7);
 
-    // Scroll back to page 1: zero extra renders on page 1
+    // A new canvas paints from the retained page on reversal.
     root.scrollTop = 0;
     await act(async () => {
       fireEvent.scroll(root);
@@ -350,10 +483,53 @@ describe("P2.6 Track T1 — PDF Engine 60fps Zero-Stutter Refactor", () => {
       await new Promise(resolve => setTimeout(resolve, 160));
     });
 
-    expect(root.querySelector('[data-reader-unit="1"] canvas')).toBe(
-      page1Canvas,
+    await waitFor(() =>
+      expect(page1.querySelector("canvas")?.dataset.readerPdfPainted).toBe("true"),
     );
+    expect(page1.querySelector("canvas")).not.toBe(page1Canvas);
+    expect(page1.querySelector(".textLayer span")).toBe(page1Span);
+    expect(pdfMocks.canvasRenderByPage.get(1)).toBe(2);
+  });
+
+  it("previews zoom immediately and paints once at 140ms after the last change without a second pane delay", async () => {
+    vi.stubGlobal("ResizeObserver", class {
+      observe() {}
+      disconnect() {}
+    });
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(500);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(648);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 648, 500));
+    const documentAt = (zoomScale: number) => (
+      <PdfDocumentView
+        materialId="mat-zoom"
+        unitCount={1}
+        annotations={[]}
+        jump={null}
+        zoomScale={zoomScale}
+        onSelection={vi.fn()}
+      />
+    );
+    const view = render(documentAt(1));
+    const canvas = () => view.container.querySelector("canvas")!;
+    await waitFor(() => expect(canvas()?.dataset.readerPdfPainted).toBe("true"));
+    const host = view.container.querySelector<HTMLElement>("[data-layout-revision]")!;
+    const initialWidth = canvas().width;
+    vi.useFakeTimers();
+    view.rerender(documentAt(1.25));
+    expect(host.style.transform).toBe("scale(1.25)");
+    await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+    view.rerender(documentAt(1.5));
+    await act(async () => { await vi.advanceTimersByTimeAsync(139); });
+    expect(host.style.transform).toBe("scale(1.5)");
+    expect(canvas().width).toBe(initialWidth);
+    expect(canvas().dataset.readerPdfPainted).toBe("true");
     expect(pdfMocks.canvasRenderByPage.get(1)).toBe(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(host.style.transform).toBe("");
+    expect(canvas().width).toBeGreaterThan(initialWidth);
+    expect(pdfMocks.canvasRenderByPage.get(1)).toBe(2);
+    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+    expect(pdfMocks.canvasRenderByPage.get(1)).toBe(2);
   });
 
   it("enforces desktop concurrency { canvas: 1, text: 1, idle: 1 } and yields via macrotask in releaseSlot()", async () => {

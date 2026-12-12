@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useState,
   useSyncExternalStore,
   Suspense,
@@ -98,8 +99,11 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
     setDrawerOpen(false);
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     hydrateStudioChrome();
+  }, []);
+
+  useEffect(() => {
     applyStudyStyleToDocument();
     const uiLang = String(i18n?.language || "zh").toLowerCase().startsWith("zh") ? "zh" : "en";
     recordBetaDailyHeartbeat(uiLang);
@@ -169,7 +173,7 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
               <Link href={homeHref} className="flex min-w-0 items-center gap-2">
                 <TarnLogoMark size={20} />
                 <span className="font-serif text-[15px] font-semibold tracking-[0.06em] text-[var(--foreground)]">
-                  Lucern
+                  {t("Lucern")}
                 </span>
               </Link>
               <button

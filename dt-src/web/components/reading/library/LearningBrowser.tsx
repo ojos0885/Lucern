@@ -99,7 +99,6 @@ export default function LearningBrowserPage({
   const params = useSearchParams();
 
   const [available, setAvailable] = useState<boolean | null>(null);
-  const [hasOverlay, setHasOverlay] = useState(false);
   const [address, setAddress] = useState("");
   const [state, setState] = useState<LearningBrowserState | null>(null);
   const [saved, setSaved] = useState(false);
@@ -246,17 +245,6 @@ export default function LearningBrowserPage({
       .catch(() => {});
     return () => abort.abort();
   }, [videoId]);
-
-  useEffect(() => {
-    const desktop = (window as Window & { deeptutorDesktop?: { hasTitleBarOverlay?: boolean } })
-      .deeptutorDesktop;
-    setHasOverlay(
-      Boolean(
-        desktop?.hasTitleBarOverlay ||
-          document.documentElement.getAttribute("data-desktop-overlay") === "true",
-      ),
-    );
-  }, []);
 
   // Automatically trigger one background diagnostic probe when a network/load failure occurs.
   useEffect(() => {
@@ -535,19 +523,16 @@ export default function LearningBrowserPage({
       >
         <h1 className="sr-only">{text("browser_title")}</h1>
 
-        {/* Row 1: Top Titlebar-Safe Navigation & Persistent Self-Check Controls (reserves 144px right inset on Windows overlay) */}
         <form
           data-desktop-titlebar="true"
           data-window-drag="true"
-          className={`flex min-h-[44px] min-w-0 items-center gap-1 px-3 py-1.5 sm:pl-4 ${
-            hasOverlay ? "pr-[144px]" : "sm:pr-4"
-          }`}
+          className="flex min-h-[44px] min-w-0 items-center gap-1 px-3 py-1.5 sm:px-4"
           onSubmit={(e) => {
             e.preventDefault();
             void open(address);
           }}
         >
-          <div data-no-drag="true" className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <NavigationHistoryButtons
               pathname="/learning/video-browser"
               fallbackHref="/learning/watching"
@@ -628,10 +613,10 @@ export default function LearningBrowserPage({
           </div>
 
           <label
-            data-no-drag="true"
             className="flex min-w-[140px] flex-1 items-center rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 focus-within:border-[var(--muted-foreground)]"
           >
             <input
+              data-no-drag="true"
               aria-label={text("browser_address")}
               className="h-8 min-w-0 flex-1 bg-transparent px-1 text-[13px] outline-none"
               value={address}
@@ -656,7 +641,7 @@ export default function LearningBrowserPage({
           </label>
 
           {/* Right Action Cluster — safely left of Windows native window caption buttons */}
-          <div data-no-drag="true" className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               data-testid="learning-browser-shield-pill"

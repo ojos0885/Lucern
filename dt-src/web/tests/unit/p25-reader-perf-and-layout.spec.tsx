@@ -304,7 +304,7 @@ describe("P2.5 Track T1 — PdfPage render & TextLayer stability", () => {
     await waitFor(() => expect(pdfMocks.textRenderCalls).toBe(1));
     expect(pdfMocks.textCancelCalls).toBe(0);
 
-    // Deferred startup while movingFast && priority !== 2
+    // A primary page defers startup while movingFast, then resumes without a priority change.
     const doc2 = makeTestDoc();
     pdfMocks.textRenderCalls = 0;
     pdfMocks.getTextContentCalls = 0;
@@ -316,7 +316,7 @@ describe("P2.5 Track T1 — PdfPage render & TextLayer stability", () => {
         width={600}
         fallbackRatio={1.4}
         active
-        priority={1}
+        priority={0}
         movingFast
         annotations={[]}
         inkKey="mat-deferred:2"
@@ -335,7 +335,7 @@ describe("P2.5 Track T1 — PdfPage render & TextLayer stability", () => {
         width={600}
         fallbackRatio={1.4}
         active
-        priority={1}
+        priority={0}
         movingFast={false}
         annotations={[]}
         inkKey="mat-deferred:2"

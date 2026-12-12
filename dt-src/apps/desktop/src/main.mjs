@@ -337,6 +337,13 @@ function hideContent() {
   view = undefined;
 }
 
+// Windows uses a native title bar by default. Pass the actual constructor
+// choice to every content view, including replacements after navigation.
+const mainTitleBar = WINDOWS && process.env.LUCERN_TITLE_BAR_OVERLAY === '1'
+  ? { titleBarStyle: 'hidden', titleBarOverlay: { height: 44 } }
+  : {};
+const hasTitleBarOverlay = Boolean(mainTitleBar.titleBarOverlay);
+
 function createContent(url) {
   hideContent();
   const origin = new URL(url).origin;
@@ -345,6 +352,7 @@ function createContent(url) {
     contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true,
     partition: 'persist:deeptutor', backgroundThrottling: false,
     preload: path.join(sourceDirectory,'learning-browser-preload.cjs'),
+    additionalArguments: [`--lucern-window=${process.platform}:${hasTitleBarOverlay}`],
   } });
   // Match theme canvas and keep unpainted WebContentsView hidden over the native
   // splash until first usable app frame is painted (prevents white flash).
@@ -1330,6 +1338,7 @@ if (singleInstanceAction === 'exit-immediately') {
       ? { x: restoredBounds.x, y: restoredBounds.y }
       : {}),
     minWidth: 900, minHeight: 620,
+    ...mainTitleBar,
     show: !WINDOWS,
     ...(WINDOWS ? { skipTaskbar: true, opacity: 0, autoHideMenuBar: true } : {}),
     backgroundColor: BACKGROUND[ui.theme],

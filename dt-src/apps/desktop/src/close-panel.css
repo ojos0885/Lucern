@@ -1,14 +1,16 @@
+@import "./shell-tokens.css";
+
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f7f5f0; --card: #ffffff; --ink: #1e1b18; --muted: #6e665d;
-  --edge: #e3ddd1; --hair: rgba(30, 27, 24, .07);
+  --edge: #e3ddd1;
   --primary: #a84b18; --danger-text: #b83227; --kbd: #ece7dc; --glow: 12%;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #181614; --card: #211e1b; --ink: #ede9e2; --muted: #a39b90;
-  --edge: #342f2a; --hair: rgba(237, 233, 226, .07);
+  --edge: #342f2a;
   --primary: #e0834f; --danger-text: #f0736e; --kbd: #2b2723; --glow: 20%;
 }
 * { box-sizing: border-box; }
@@ -18,7 +20,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* 背景：与主界面同色，再压一层主色冷光，保证"嵌在应用里"的感觉 */
+/* Match the shell background with a soft accent. */
 .glow {
   position: fixed; inset: 0; pointer-events: none;
   background: radial-gradient(70% 58% at 12% -10%,
@@ -34,20 +36,21 @@ header { justify-content: space-between; gap: 12px; -webkit-app-region: drag; }
   gap: 9px; color: var(--ink);
   font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
 }
-.brand img { object-fit: contain; filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--primary) 45%, transparent)); }
+.brand img { object-fit: contain; }
 
 button { font: inherit; color: inherit; cursor: pointer; -webkit-app-region: no-drag; }
 
 .cancel {
   min-height: 30px; padding: 3px 10px 3px 4px; gap: 7px;
   color: var(--muted); border: 1px solid transparent; border-radius: 999px; background: transparent;
-  transition: background .15s ease, border-color .15s ease, color .15s ease;
+  transition: background-color var(--dt-duration-short) var(--dt-ease-standard),
+    border-color var(--dt-duration-short) var(--dt-ease-standard), color var(--dt-duration-short) var(--dt-ease-standard);
 }
 @media (hover: hover) and (pointer: fine) {
   .cancel:hover { color: var(--ink); border-color: var(--edge); background: color-mix(in srgb, var(--card) 80%, transparent); }
 }
 kbd {
-  padding: 2px 6px; font: 11px/1.2 "Segoe UI", sans-serif; letter-spacing: .04em;
+  padding: 2px 6px; font: var(--dt-text-caption)/1.2 "Segoe UI", sans-serif; letter-spacing: .04em;
   border: 1px solid var(--edge); border-radius: 5px; background: var(--kbd); color: var(--muted);
 }
 
@@ -63,26 +66,14 @@ h1 {
   position: relative; width: 100%; text-align: start; gap: 15px;
   padding: 16px 17px; border-radius: 16px; border: 1px solid var(--edge);
   background: var(--card);
-  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  transition: background-color var(--dt-duration-short) var(--dt-ease-standard),
+    border-color var(--dt-duration-short) var(--dt-ease-standard);
 }
 @media (hover: hover) and (pointer: fine) {
   .action:hover {
-  transform: translateY(-1px); border-color: color-mix(in srgb, var(--primary) 34%, var(--edge));
-  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, .55);
-}
-}
-.action:focus-visible { outline: none; }
-/* 焦点用渐变描边，而不是系统蓝框 */
-.action:focus-visible::after {
-  content: ""; position: absolute; inset: -1.5px; border-radius: 17.5px; padding: 1.5px;
-  background: linear-gradient(118deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--card)));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-  pointer-events: none;
-}
-.action:focus-visible {
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 12%, transparent),
-              0 14px 34px -22px rgba(0, 0, 0, .65);
+    border-color: color-mix(in srgb, var(--primary) 48%, var(--edge));
+    background-color: color-mix(in srgb, var(--primary) 5%, var(--card));
+  }
 }
 
 .symbol {
@@ -96,7 +87,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 
 .copy { display: grid; min-width: 0; gap: 4px; overflow-wrap: anywhere; }
 .copy strong { font-size: 15.5px; line-height: 1.35; font-weight: 650; letter-spacing: .005em; }
-.copy > span { color: var(--muted); font-size: 12.8px; line-height: 1.5; }
+.copy > span { color: var(--muted); font-size: var(--dt-text-caption); line-height: 1.5; }
 
 .arrow { width: 15px; height: 15px; flex: none; margin-inline-start: auto; color: var(--muted); opacity: .7; }
 @media (hover: hover) and (pointer: fine) {
@@ -105,7 +96,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .action:focus-visible .arrow { opacity: 1; color: var(--ink); }
 
 button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.action:focus-visible { outline: none; }
 .cancel:focus-visible, .action:focus-visible { outline-offset: 3px; }
 
 @media (max-width: 370px) {
@@ -114,12 +104,16 @@ button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .action { padding: 12px; gap: 11px; }
   .symbol { flex-basis: 36px; height: 36px; border-radius: 11px; }
 }
+@media (pointer: coarse) {
+  .cancel { min-height: 44px; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .glow { display: none; }
+}
 @media (forced-colors: active) {
   .action, .symbol { border: 1px solid ButtonText; }
-  .action:focus-visible::after { display: none; }
   button:focus-visible, .action:focus-visible { outline: 2px solid Highlight; }
 }
 @media (prefers-reduced-motion: reduce) {
   .action, .cancel { transition: none; }
-  .action:hover { transform: none; }
 }

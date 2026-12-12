@@ -49,24 +49,28 @@ export function hydrateDesktopShellBridge(): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   const desktop = (window as Window & { deeptutorDesktop?: DesktopShellBridge })
     .deeptutorDesktop;
-  if (!desktop) return;
   const root = document.documentElement;
-  root.setAttribute("data-desktop-shell", "true");
-  if (desktop.hasTitleBarOverlay) {
-    root.setAttribute("data-desktop-overlay", "true");
-  }
-  const pushTheme = (nextTheme?: string) => {
-    const resolved = nextTheme || root.dataset.theme || "snow";
+
+  // A replacement view must not inherit the previous bridge or its safe inset.
+  detachDesktopTheme?.();
+  detachDesktopTheme = null;
+  if (desktop) root.dataset.desktopShell = "true";
+  else delete root.dataset.desktopShell;
+  if (desktop?.platform) root.dataset.desktopPlatform = desktop.platform;
+  else delete root.dataset.desktopPlatform;
+  if (desktop?.hasTitleBarOverlay === true) root.dataset.desktopOverlay = "true";
+  else delete root.dataset.desktopOverlay;
+
+  if (!desktop?.setTitleBarTheme) return;
+  const pushTheme = (theme: string) => {
     try {
-      void desktop.setTitleBarTheme?.(resolved);
+      void desktop.setTitleBarTheme?.(theme)?.catch(() => {});
     } catch {
-      /* optional native titleBarOverlay IPC */
+      // Optional support in older shells. Layout only depends on the capability.
     }
   };
-  pushTheme();
-  if (!detachDesktopTheme) {
-    detachDesktopTheme = subscribeToThemeChanges((next) => pushTheme(next));
-  }
+  pushTheme(root.dataset.theme || "light");
+  detachDesktopTheme = subscribeToThemeChanges(pushTheme);
 }
 
 export function hydrateStudioChrome(): void {
@@ -237,6 +241,7 @@ export function resetStudioChromeForTest(): void {
   detachDesktopTheme = null;
   if (typeof document !== "undefined") {
     document.documentElement.removeAttribute("data-desktop-shell");
+    document.documentElement.removeAttribute("data-desktop-platform");
     document.documentElement.removeAttribute("data-desktop-overlay");
   }
   syncDocumentAttributes();
