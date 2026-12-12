@@ -38,6 +38,25 @@ function extractActivePageContext() {
   };
 }
 
+// A runtime disconnect must also release popup controls.
+function request(message, callback) {
+  let settled = false;
+  function finish(result) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    callback(result);
+  }
+  const timer = setTimeout(() => finish({ ok: false, error: "Sync may still be running. Check the queue before retrying." }), 30000);
+  try {
+    chrome.runtime.sendMessage(message, reply => {
+      finish(chrome.runtime.lastError || !reply ? { ok: false, error: "Could not reach the clipper." } : reply);
+    });
+  } catch {
+    finish({ ok: false, error: "Could not reach the clipper." });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const serverInput = document.getElementById("serverInput");
   const tokenInput = document.getElementById("tokenInput");
@@ -62,15 +81,60 @@ document.addEventListener("DOMContentLoaded", async () => {
     settingsPanel.classList.remove("hidden");
   }
 
+  const failedPanel = document.createElement("div");
+  queueBanner.after(failedPanel);
+  const draftKey = "lucernClipDraft";
+  let badgeVersion = 0;
+
+  function showFailure(item) {
+    const details = document.createElement("details");
+    const label = document.createElement("summary");
+    label.textContent = `HTTP ${item.httpStatus} · ${item.title || item.url}`;
+    details.append(label);
+    const fields = {};
+    for (const name of ["title", "url", "excerpt", "tags"]) {
+      const field = document.createElement(name === "excerpt" ? "textarea" : "input");
+      field.setAttribute("aria-label", name);
+      field.value = name === "tags" ? (item.tags || []).join(", ") : item[name] || "";
+      fields[name] = field;
+      details.append(field);
+    }
+    const retry = document.createElement("button");
+    const remove = document.createElement("button");
+    retry.textContent = "Save edits & retry";
+    remove.textContent = "Remove";
+    function submit(message) {
+      retry.disabled = remove.disabled = true;
+      request(message, reply => {
+        retry.disabled = remove.disabled = false;
+        statusMsg.className = reply.ok ? "status ok" : "status err";
+        statusMsg.textContent = reply.ok ? "Updated clip queue." : reply.error;
+        refreshQueueBadge();
+      });
+    }
+    retry.onclick = () => submit({
+      type: "LUCERN_CLIP_INGEST", editId: item.operation_id,
+      payload: { url: fields.url.value.trim(), title: fields.title.value.trim(),
+        excerpt: fields.excerpt.value.trim(), tags: fields.tags.value.split(",").map(x => x.trim()).filter(Boolean) },
+    });
+    remove.onclick = () => submit({ type: "LUCERN_CLIP_DELETE_FAILED", id: item.operation_id });
+    details.append(retry, remove);
+    failedPanel.append(details);
+  }
+
   function refreshQueueBadge() {
-    chrome.runtime.sendMessage({ type: "LUCERN_CLIP_QUEUE_STATUS" }, (reply) => {
-      const count = (reply && reply.count) || 0;
-      if (count > 0 && queueBanner && queueBannerText) {
-        queueBannerText.textContent = `${count} offline clip(s) waiting to sync`;
-        queueBanner.classList.remove("hidden");
-      } else if (queueBanner) {
-        queueBanner.classList.add("hidden");
+    const version = ++badgeVersion;
+    request({ type: "LUCERN_CLIP_QUEUE_STATUS" }, reply => {
+      if (version !== badgeVersion) return;
+      if (!reply.ok) {
+        statusMsg.className = "status err";
+        statusMsg.textContent = reply.error;
+        return;
       }
+      queueBannerText.textContent = `${reply.remaining} pending · ${reply.failedCount} failed · ${reply.count}/100`;
+      queueBanner.classList.toggle("hidden", !reply.count);
+      failedPanel.replaceChildren();
+      for (const item of reply.failed) showFailure(item);
     });
   }
   refreshQueueBadge();
@@ -84,7 +148,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       detectServerBtn.disabled = true;
       statusMsg.className = "status";
       statusMsg.textContent = "Probing local Lucern ports (18801-18810, 8001)...";
-      chrome.runtime.sendMessage({ type: "LUCERN_CLIP_DISCOVER" }, (reply) => {
+      request({ type: "LUCERN_CLIP_DISCOVER" }, (reply) => {
         detectServerBtn.disabled = false;
         if (reply && reply.ok && reply.serverUrl) {
           serverInput.value = reply.serverUrl;
@@ -101,7 +165,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (flushQueueBtn) {
     flushQueueBtn.addEventListener("click", () => {
       flushQueueBtn.disabled = true;
-      chrome.runtime.sendMessage({ type: "LUCERN_CLIP_FLUSH_QUEUE" }, (reply) => {
+      request({ type: "LUCERN_CLIP_FLUSH_QUEUE" }, (reply) => {
         flushQueueBtn.disabled = false;
         if (reply && reply.ok) {
           statusMsg.className = "status ok";
@@ -109,7 +173,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           if (reply.serverUrl) serverInput.value = reply.serverUrl;
         } else {
           statusMsg.className = "status err";
-          statusMsg.textContent = (reply && reply.error) || "Could not flush queue.";
+          statusMsg.textContent = `${reply.flushed ?? 0} synced. ${reply.error || "Could not flush queue."}`;
         }
         refreshQueueBadge();
       });
@@ -174,39 +238,56 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  const { [draftKey]: draft } = await chrome.storage.local.get([draftKey]);
+  let usingDraft = false;
+  if (draft) {
+    const restore = document.createElement("button");
+    restore.textContent = "Restore unsent draft";
+    restore.onclick = () => {
+      titleInput.value = draft.title;
+      urlInput.value = draft.url;
+      excerptInput.value = draft.excerpt;
+      extraTags = draft.tags;
+      usingDraft = true;
+      restore.remove();
+    };
+    clipSubmitBtn.before(restore);
+  }
+
   clipSubmitBtn.addEventListener("click", () => {
     clipSubmitBtn.disabled = true;
     statusMsg.className = "status";
     statusMsg.textContent = "Sending to Lucern Pocket...";
-    chrome.runtime.sendMessage(
-      {
-        type: "LUCERN_CLIP_INGEST",
-        payload: {
-          title: titleInput.value.trim(),
-          url: urlInput.value.trim(),
-          excerpt: excerptInput.value.trim(),
-          tags: extraTags,
-        },
-      },
-      (reply) => {
-        clipSubmitBtn.disabled = false;
-        if (reply && reply.ok) {
+    const payload = {
+      title: titleInput.value.trim(), url: urlInput.value.trim(),
+      excerpt: excerptInput.value.trim(), tags: extraTags,
+    };
+    request({ type: "LUCERN_CLIP_INGEST", payload }, async reply => {
+      try {
+        if (reply.full) {
+          usingDraft = true;
+        } else if (usingDraft && (reply.ok || reply.queued || reply.failed)) {
+          await chrome.storage.local.remove(draftKey);
+          usingDraft = false;
+        }
+        if (reply.ok && reply.data?.ok === true && typeof reply.data.capture_id === "string" && reply.data.capture_id.trim()) {
           if (reply.serverUrl) serverInput.value = reply.serverUrl;
           statusMsg.className = "status ok";
-          const extra = reply.data && reply.data.detected_academic_id
-            ? ` (${reply.data.detected_academic_id})`
-            : "";
-          const flushedNote = reply.flushed ? ` + ${reply.flushed} queued synced` : "";
-          statusMsg.textContent = `Clipped to Lucern Pocket${extra}${flushedNote}!`;
-        } else if (reply && reply.queued) {
-          statusMsg.className = "status ok";
-          statusMsg.textContent = reply.error;
+          const extra = reply.data.detected_academic_id ? ` (${reply.data.detected_academic_id})` : "";
+          const note = reply.flushed ? ` + ${reply.flushed} queued synced` : "";
+          const failed = reply.failedCount ? ` ${reply.failedCount} failed. Review below.` : "";
+          statusMsg.textContent = `Clipped to Lucern Pocket${extra}${note}!${failed}`;
         } else {
-          statusMsg.className = "status err";
-          statusMsg.textContent = (reply && reply.error) || "Clip failed.";
+          statusMsg.className = reply.queued ? "status" : "status err";
+          statusMsg.textContent = reply.error || "Missing capture receipt. Check the queue.";
         }
+      } catch {
+        statusMsg.className = "status err";
+        statusMsg.textContent = "Could not update the saved draft. Keep this popup open.";
+      } finally {
+        clipSubmitBtn.disabled = false;
         refreshQueueBadge();
-      },
-    );
+      }
+    });
   });
 });
