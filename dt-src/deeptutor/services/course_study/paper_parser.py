@@ -17,6 +17,7 @@ from deeptutor.services.pdf_backend import PdfPage, PdfReadError, open_pdf
 from .access import read_unit
 from .models import StudyLanguage, StudySource
 from .paper_models import PaperItem, PaperPrerequisite, PaperRegion
+from .question_task import classify, normalized, read_task
 from .store import StudyError, StudyStore, digest
 
 _HEAD = re.compile(
@@ -39,10 +40,28 @@ _PART = re.compile(
     re.I,
 )
 _FIGURE = re.compile(
-    r"(?:见|如|下|上|右|左|根据|由|给出|观察|已知).{0,5}图|图\s*\d|图像依次"
-    r"|\b(?:figure|fig\.|diagram|shown below|given below|plotted below|plots? below|as shown|"
-    r"following (?:discrete-time |feedback |continuous-time )?(?:system|form)|"
-    r"following page|(?:left|right) column|waveforms? below|circuit below|shown in the)\b",
+    r"(?:见|如|下|上|右|左|根据|观察|已知|所示|参照|依据|由|从)(?:[面侧方边的]{0,2}|所给|所示|以下|给定的|给出的|所给的|提供的|示意)(?:表格|图(?:像|形)?|表[中内所\d])"
+    r"|图\s*\d|图像依次|图中(?:给出|数据|所示)|表\s*\d+|如表|[上下左右]表"
+    r"|\b(?:figures?\s*(?:\d|[A-Z]\b)|fig\.\s*\d|table\s*\d|shown below|given below|plotted below|plots? below|as shown|"
+    r"following (?:discrete-time |feedback |continuous-time )?(?:system|form|plot|table|figure|diagram)|"
+    r"following page|(?:left|right) column|waveforms? below|circuit below|shown in the|"
+    r"(?:the|this|given|accompanying|above|below|from the)\s+(?:plots?|figures?|diagrams?|charts?|graphs?|tables?)\s+(?:shows?|gives?|depicts?|lists?|contains?|presents?|above|below|provided|illustrates?|of the given)|"
+    r"(?:according to|refer to|use|from|in)\s+(?:the|this)\s+(?:plot|figure|diagram|graph|table|chart))\b",
+    re.I,
+)
+# These separate pages belong to the source. Keep them available as
+# unassigned pages instead of folding a statistical table into the last task.
+_SUPPLEMENT = re.compile(
+    r"^(?:extra (?:paper|space|pages?)|blank page|this page (?:is )?intentionally left blank|"
+    r"(?:standard )?normal table of .*probabilities|formula (?:sheet|appendix)|"
+    r"附录[一二三A-Za-z0-9]?[:： ]*(?:常用公式|正态分布表|临界值表)|草稿纸|空白页)\.?\s*$",
+    re.I,
+)
+_CARRY = re.compile(
+    r"^[（(](?:problem|question)\s+(\d+)\s+continued(?: on (?:the )?next page)?[)）]$", re.I
+)
+_SPLIT_POINTS = re.compile(
+    r"[\[(（]\s*(\d{1,4})\s*(?:pts?\.?|points?|marks?|分)\s*[:：]\s*(\d{1,4}(?:\s*[,，、+]\s*\d{1,4})+)\s*[\])）]",
     re.I,
 )
 _END = re.compile(
@@ -52,46 +71,6 @@ _END = re.compile(
     re.I,
 )
 _FURNITURE = re.compile(r"^(?:\d{1,3}|第?\s*\d+\s*页(?:.*共.*页)?|page\s+\d+(?: of \d+)?)$", re.I)
-_METHODS = (
-    (r"周期|periodic|fundamental period", "判断最小周期", "Fundamental period"),
-    (
-        r"反求.*图|反推.*图|还原.*图|reconstruct (?:the )?(?:original )?graph|recover .* graph",
-        "从变换图反推原图",
-        "Recover a graph",
-    ),
-    (
-        r"零状态|零输入|zero[- ](?:state|input)",
-        "零状态与零输入",
-        "Zero-state and zero-input responses",
-    ),
-    (r"能量|\benergy\b", "求信号能量", "Signal energy"),
-    (
-        r"翻转|平移|反推|原图|反求|time (?:revers|shift|scal)|[afgx]\s*[\[(]\s*[+−-]?\d+\s*[-−+]\s*\d*\s*[nt]",
-        "信号的翻转与平移",
-        "Shifts and reversals",
-    ),
-    (r"z\s*-?\s*transform|[zZ]变换", "求 Z 变换", "Z transform"),
-    (
-        r"aliasing|sampling|sampled|混叠|采样|reconstruction",
-        "采样与重建",
-        "Sampling and reconstruction",
-    ),
-    (r"inverse fourier|傅里叶逆变换", "傅里叶逆变换", "Inverse Fourier transform"),
-    (r"feedback|反馈", "反馈系统分析", "Feedback systems"),
-    (r"stability|稳定性", "稳定性判断", "Stability"),
-    (r"filtering|滤波", "滤波器分析", "Filter analysis"),
-    (r"fourier|spectrum|bandwidth|频域|频谱|傅里叶", "频谱分析", "Spectral analysis"),
-    (r"frequency response|频率响应", "频率响应", "Frequency response"),
-    (r"system design|系统设计", "系统设计", "System design"),
-    (r"taylor|泰勒", "泰勒展开", "Taylor expansion"),
-)
-
-
-def classify(prompt: str, language: StudyLanguage) -> str:
-    for pattern, zh, en in _METHODS:
-        if re.search(pattern, prompt, re.I):
-            return zh if language == "zh" else en
-    return ""
 
 
 @dataclass(frozen=True)
@@ -173,8 +152,8 @@ class _Open:
             prompt=prompt,
             regions=self.regions,
             marks=points if points and points <= 1000 else None,
-            needs_figure=bool(_FIGURE.search(prompt)),
-            method=classify(self.rows[0], language) or classify(prompt, language),
+            needs_figure=bool(_FIGURE.search(normalized(prompt))),
+            method=classify(prompt, language),
         )
 
 
@@ -204,6 +183,31 @@ def _nested_parts(items: list[PaperItem]) -> None:
                 child.parent_id = anchor.item_id
 
 
+def _assign_points(items: list[PaperItem]) -> None:
+    groups: dict[str, list[PaperItem]] = {}
+    for part in items:
+        if part.parent_id:
+            groups.setdefault(part.parent_id, []).append(part)
+    for part in items:
+        printed = _SPLIT_POINTS.search(part.prompt[:180])
+        if not printed:
+            continue
+        total = int(printed[1])
+        if not 0 < total <= 1000 or part.marks not in (None, total):
+            continue
+        part.marks = float(total)
+        values = [int(n) for n in re.findall(r"\d+", printed[2])]
+        children = groups.get(part.item_id, [])
+        if not all(values) or sum(values) != total or len(values) != len(children):
+            continue
+        if any(
+            row.marks not in (None, points) for row, points in zip(children, values, strict=True)
+        ):
+            continue
+        for row, points in zip(children, values, strict=True):
+            row.marks = float(points)
+
+
 def segment_rows(
     pages: Iterable[tuple[int, list[Row]]], fingerprint: str, language: StudyLanguage
 ) -> list[PaperItem]:
@@ -212,11 +216,16 @@ def segment_rows(
     current: _Open | None = None
     root: _Open | None = None
     recent_headers: set[str] = set()
+    single = _Open("item_" + digest([fingerprint, "unlabelled"])[:24], None, "1")
+    # A short worksheet or pasted question can have no printed number at all.
+    # Avoid interpreting a whole textbook or a multi-page preamble as one.
+    single_ok = True
     for page, lines in pages:
         start = 0.0
         page_has_content = False
         end = 1.0
         stop = False
+        single_start = None
         for line in lines:
             text = re.sub(r"^#{1,6}\s+", "", line.text)
             # Never append a printed answer key to the last question on a page.
@@ -224,10 +233,34 @@ def segment_rows(
                 end = max(0.0, line.top - 0.005)
                 stop = True
                 break
-            if line.top < 0.07 and (text in recent_headers or ("examination /" in text.lower())):
+            if line.top < 0.07 and (
+                (text in recent_headers and not _HEAD.match(text) and not _PART.match(text))
+                or "examination /" in text.lower()
+                or re.fullmatch(
+                    r".{0,34}\b(?:exam|examination|quiz|midterm)\s+(?:\d{1,3}|[IVX]{1,4})",
+                    text,
+                    re.I,
+                )
+            ):
                 continue
             if line.top < 0.07:
                 recent_headers.add(text)
+            if not page_has_content and line.top < 0.22 and _SUPPLEMENT.fullmatch(text):
+                if current and current.regions:
+                    output.append(current.finish(language))
+                current = root = parent_id = None
+                single_ok = False
+                break
+            carry = _CARRY.fullmatch(text)
+            if carry and root and carry[1] == root.number:
+                continue
+            if not current and not output and single_ok:
+                if page > 3 or len(single.rows) > 120:
+                    single_ok = False
+                else:
+                    if single_start is None:
+                        single_start = max(0.0, line.top - 0.005)
+                    single.rows.append(line.text)
             header = _HEAD.match(text) if line.left < 0.4 else None
             if (
                 header
@@ -269,15 +302,19 @@ def segment_rows(
         if current and (not stop or page_has_content):
             # Full continuation pages may contain only a shared drawing.
             current.span(page, start, end)
+        if single_start is not None:
+            single.span(page, single_start, end)
         if stop:
             break
+    if not current and not output and single_ok and single.regions:
+        text = "\n".join(single.rows)
+        if len(text) <= 6000 and read_task(text, language).requests:
+            current = single
     if current and current.regions:
         output.append(current.finish(language))
     _nested_parts(output)
-    parents = {item.item_id: item for item in output}
+    _assign_points(output)
     for j, item in enumerate(output):
-        if item.parent_id and not item.method:
-            item.method = parents[item.parent_id].method
         if not item.parent_id:
             continue
         # Only suggest an edge when the question explicitly names a preceding
