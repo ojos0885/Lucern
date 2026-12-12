@@ -29,7 +29,8 @@ export function rememberWorkspaceId(workspaceId: string): void {
 }
 
 /** The workspace a URL names explicitly, or null when it names none. */
-export function workspaceIdOf(search: URLSearchParams): string | null {
+export function workspaceIdOf(search: URLSearchParams | null): string | null {
+  if (!search) return null
   return search.get('dt_workspace') ?? search.get('workspace')
 }
 
