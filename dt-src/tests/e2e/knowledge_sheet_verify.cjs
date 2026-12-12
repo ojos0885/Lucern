@@ -1573,6 +1573,40 @@ async function main() {
         console.log(`PASS V3 7-Page All-6-Archetype A4 Vector PDF verified (${v3Buf.length} bytes)`);
       }
 
+      if (vp.width === 1440) {
+        for (const name of ["axis-original", "axis-reordered", "dense-page"]) {
+          const fixture = JSON.parse(fs.readFileSync(path.join(path.dirname(GOLDEN_FIXTURE), "regression", name + ".json"), "utf8"));
+          await page.route("**/knowledge-sheets/deck_golden_v3_atlas*", async route => {
+            const response = await route.fetch();
+            const body = await response.json();
+            await route.fulfill({ response, json: { ...body, deck: fixture } });
+          }, { times: 1 });
+          await page.reload({ waitUntil: "networkidle" });
+          await page.waitForFunction(() => window.__LUCERN_SHEET_PRINT_READY__ || window.__LUCERN_SHEET_PRINT_ERROR__);
+          const report = await page.evaluate(() => ({
+            error: window.__LUCERN_SHEET_PRINT_ERROR__, ready: window.__LUCERN_SHEET_PRINT_READY__,
+            formulas: [...document.querySelectorAll("[data-formula-id]")].filter(el =>
+              el.getClientRects().length && el.querySelector(".katex")).map(el => el.dataset.formulaId),
+            zoom: [...document.querySelectorAll(".ks-page-frame")].map(el => Number(el.dataset.printZoom)),
+          }));
+          if (report.error) {
+            assert.equal(name, "dense-page");
+            assert(!report.ready && await page.getByTestId("ks-print-now-btn").isDisabled());
+            assert(report.error.includes("A3"));
+          } else {
+            assert(report.ready && report.zoom.every(z => z >= 0.65));
+            const expected = fixture.pages.flatMap(p => p.nodes.flatMap(n => (n.formulas ?? []).map(f => f.id)));
+            assert.deepEqual(new Set(report.formulas), new Set(expected));
+            if (name === "dense-page") {
+              assert(report.zoom.length > 1 && report.zoom.length <= 24);
+              const file = path.join(pdfDir, "dense-check.pdf");
+              await page.pdf({ path: file, preferCSSPageSize: true, printBackground: true });
+              inspectPdfWithPython(file, report.zoom.length, []);
+            } else assert.equal(report.formulas.length, 4);
+          }
+          console.log("PASS replay", name, report.formulas.length, JSON.stringify(report.zoom), report.error || "");
+        }
+      }
       assert.deepStrictEqual(consoleErrors, [], `V3 PrintRoute console errors: ${consoleErrors.join(" | ")}`);
       assert.deepStrictEqual(pageErrors, [], `V3 PrintRoute page errors: ${pageErrors.join(" | ")}`);
       await context.close();

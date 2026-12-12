@@ -16,6 +16,8 @@ import { useParams, useSearchParams } from "next/navigation";
 import { AlertTriangle, Loader2, Printer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
+import { missingSheetContent } from "@/features/knowledge-sheet/contentCoverage";
+import { partitionPrintPage } from "@/features/knowledge-sheet/printPartition";
 import { settleBraces } from "@/features/knowledge-sheet/ElasticBrace";
 import { KnowledgeSheetPageRenderer } from "@/features/knowledge-sheet/KnowledgeSheetPageRenderer";
 import {
@@ -61,6 +63,7 @@ function parseCloze(raw: string | null): ClozeMode {
 declare global {
   interface Window {
     __LUCERN_SHEET_PRINT_READY__?: boolean;
+    __LUCERN_SHEET_PRINT_ERROR__?: string;
   }
 }
 
@@ -98,7 +101,14 @@ function SheetPrintContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [pageZooms, setPageZooms] = useState<Record<string, number>>({});
-  const [zoomWarning, setZoomWarning] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [partition, setPartition] = useState<KnowledgeSheetDeck["pages"] | null>(null);
+  const fail = useCallback((message: string) => {
+    window.__LUCERN_SHEET_PRINT_ERROR__ = message;
+    window.__LUCERN_SHEET_PRINT_READY__ = false;
+    setError(message);
+    setReady(false);
+  }, []);
 
   const frameRefs = useRef<Map<string, HTMLElement>>(new Map());
   const setFrameRef = useCallback(
@@ -120,7 +130,7 @@ function SheetPrintContent() {
 
   useEffect(() => {
     if (!deckId) {
-      setError("Missing deckId");
+      fail("Missing deckId");
       setLoading(false);
       return;
     }
@@ -128,6 +138,10 @@ function SheetPrintContent() {
     let alive = true;
     const ctrl = new AbortController();
     window.__LUCERN_SHEET_PRINT_READY__ = false;
+    window.__LUCERN_SHEET_PRINT_ERROR__ = "";
+    setReady(false);
+    setDeck(null);
+    setPartition(null);
     setLoading(true);
     setError("");
 
@@ -144,10 +158,15 @@ function SheetPrintContent() {
               workspaceId: wsId,
             });
         if (!alive) return;
+        const ids = new Set(res.deck.pages.flatMap(p => p.nodes.map(n => n.id)));
+        if ([...expandedMasteredIds].some(id => !ids.has(id))) {
+          fail(t("knowledgeSheet.invalidPrintSelection", { defaultValue: "所选节点或分页不属于当前稿，请刷新后重试。" }));
+          return;
+        }
         setDeck(res.deck);
       } catch (err) {
         if (!alive || ctrl.signal.aborted) return;
-        setError(err instanceof Error ? err.message : String(err));
+        fail(err instanceof Error ? err.message : String(err));
       } finally {
         if (alive) setLoading(false);
       }
@@ -158,9 +177,9 @@ function SheetPrintContent() {
       alive = false;
       ctrl.abort();
     };
-  }, [deckId, materialId]);
+  }, [deckId, materialId, pagesParam, expandedMasteredIds, paper, landscape, zoomLevel, clozeMode, cramActive, fail]);
 
-  const filteredPages = useMemo(() => {
+  const selectedPages = useMemo(() => {
     const allPages = deck?.pages ?? [];
     if (!pagesParam.trim()) return allPages;
     const allow = new Set(
@@ -170,11 +189,18 @@ function SheetPrintContent() {
         .filter(Boolean),
     );
     const matched = allPages.filter((p) => allow.has(p.pageId));
-    return matched.length > 0 ? matched : allPages;
+    return matched.length === allow.size ? matched : [];
   }, [deck, pagesParam]);
+  const filteredPages = partition ?? selectedPages;
 
   useEffect(() => {
-    if (loading || !deck || filteredPages.length === 0) return;
+    if (loading || !deck || error) return;
+    const tooDense = t("knowledgeSheet.printBlocked", { defaultValue: "当前分页无法在 65% 以上完整印刷，请分册或改用 A3。" });
+    if (!filteredPages.length || new Set(filteredPages.map(p => p.pageId)).size !== filteredPages.length) {
+      fail(t("knowledgeSheet.invalidPrintSelection", { defaultValue: "所选节点或分页不属于当前稿，请刷新后重试。" }));
+      return;
+    }
+    if (filteredPages.length > 24) { fail(tooDense); return; }
     let cancelled = false;
 
     async function measureAndSettle() {
@@ -228,13 +254,17 @@ function SheetPrintContent() {
       if (cancelled) return;
 
       const nextZooms: Record<string, number> = {};
-      let hasLowZoom = false;
+      const low = new Set<string>();
 
       for (const page of filteredPages) {
         const frame = frameRefs.current.get(page.pageId);
-        if (!frame) continue;
-        const inner = frame.querySelector<HTMLElement>(".ks-sheet-inner");
-        if (!inner) continue;
+        const inner = frame?.querySelector<HTMLElement>(".ks-sheet-inner");
+        if (!frame || !inner) throw new Error(tooDense);
+        const incomplete = zoomLevel === "L3" && !cramActive && clozeMode === "none" &&
+          missingSheetContent(inner, page).length > 0;
+        if (incomplete || Array.from(frame.querySelectorAll("img")).some(img => !img.complete || !img.naturalWidth)) {
+          throw new Error(t("knowledgeSheet.incompletePrint", { defaultValue: "节点、公式或图片未完整载入，已停止导出。" }));
+        }
 
         settleBraces(inner, 1.0, 3);
 
@@ -248,24 +278,36 @@ function SheetPrintContent() {
           budget.hPaper / natH,
         );
         const z = Math.floor(computed * 10000) / 10000;
-        nextZooms[page.pageId] = z;
-        frame.style.setProperty("--ks-print-zoom", z.toFixed(4));
-        if (z < 0.65) {
-          hasLowZoom = true;
-        }
+        if (z < 0.65) low.add(page.pageId);
+        else nextZooms[page.pageId] = z;
       }
 
       if (cancelled) return;
+      if (low.size) {
+        const used = new Set(filteredPages.map(p => p.pageId));
+        const next = filteredPages.flatMap(p => low.has(p.pageId) ? partitionPrintPage(p, used) : [p]);
+        if (next.length === filteredPages.length || next.length > 24) { fail(tooDense); return; }
+        setPartition(next);
+        return;
+      }
       setPageZooms(nextZooms);
-      setZoomWarning(hasLowZoom);
-      window.__LUCERN_SHEET_PRINT_READY__ = true;
+      setReady(true);
     }
 
-    void measureAndSettle();
+    void measureAndSettle().catch(err => {
+      if (!cancelled) fail(err instanceof Error ? err.message : tooDense);
+    });
     return () => {
       cancelled = true;
     };
-  }, [loading, deck, filteredPages, budget, zoomLevel, clozeMode, cramActive, expandedMasteredIds]);
+  }, [loading, deck, filteredPages, budget, zoomLevel, clozeMode, cramActive, expandedMasteredIds, error, fail]);
+
+  // Signal Electron only after React applied the final page count and CSS zoom.
+  useEffect(() => {
+    if (!ready || error || loading) return;
+    const id = requestAnimationFrame(() => { window.__LUCERN_SHEET_PRINT_READY__ = true; });
+    return () => { cancelAnimationFrame(id); window.__LUCERN_SHEET_PRINT_READY__ = false; };
+  }, [ready, error, loading, pageZooms]);
 
   const emptyClozeSet = useMemo(() => new Set<string>(), []);
   const noopToggle = useCallback(() => {}, []);
@@ -273,30 +315,21 @@ function SheetPrintContent() {
   const pageCssRule = `@page { size: ${paper} ${landscape ? "landscape" : "portrait"}; margin: 7mm 8mm; }`;
 
   return (
-    <main className="ks-print-route" data-ks-print-root="true">
+    <main className="ks-print-route" data-ks-print-root="true" data-ready={ready && !error && !loading}>
       <style>{pageCssRule}</style>
 
       <div className="ks-print-preview-bar">
         <div className="ks-print-preview-meta">
           <strong>{deck?.title || t("knowledgeSheet.printHeaderTitle", { defaultValue: "全景知识挂图打印预览" })}</strong>
           <span>{`${paper} ${landscape ? t("knowledgeSheet.landscape", { defaultValue: "横版" }) : t("knowledgeSheet.portrait", { defaultValue: "竖版" })}`}</span>
-          {zoomWarning ? (
-            <span className="ks-print-zoom-warning" data-testid="ks-print-zoom-warning">
-              <AlertTriangle size={13} aria-hidden="true" />
-              <span>
-                {t("knowledgeSheet.printZoomWarning", {
-                  defaultValue: "部分分页内容较密（缩放低于 65%），建议切换 A3 或拆分页",
-                })}
-              </span>
-            </span>
-          ) : null}
         </div>
 
         <button
           type="button"
           className="ks-print-action-btn"
           data-testid="ks-print-now-btn"
-          onClick={() => window.print()}
+          disabled={!ready || !!error || loading}
+          onClick={() => { if (window.__LUCERN_SHEET_PRINT_READY__) window.print(); }}
         >
           <Printer size={14} aria-hidden="true" />
           <span>{t("knowledgeSheet.printNowBtn", { defaultValue: "立即打印 / 导出 PDF" })}</span>

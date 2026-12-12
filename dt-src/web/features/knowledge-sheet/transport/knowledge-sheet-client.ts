@@ -14,6 +14,7 @@ import type {
   ListKnowledgeSheetsResponse,
   PatchOverridesRequest,
   PatchOverridesResponse,
+  RollbackSnapshotRequest,
   RollbackSnapshotResponse,
   SaveSheetOutcomeRequest,
   SaveSheetOutcomeResponse,
@@ -229,13 +230,14 @@ export async function resolveDetachedOverrides(
   materialId: string,
   deckId: string,
   action: DetachedOverrideAction,
-  options?: KnowledgeSheetRequestOptions & { label?: string },
+  options?: KnowledgeSheetRequestOptions & { label?: string; expectedVersion?: number },
 ): Promise<PatchOverridesResponse> {
   return patchKnowledgeSheetOverrides(
     materialId,
     deckId,
     {
       detached_action: action,
+      expected_version: options?.expectedVersion,
       label: options?.label ?? `detached_${action.action}`,
     },
     options,
@@ -245,7 +247,7 @@ export async function resolveDetachedOverrides(
 export async function rollbackKnowledgeSheetSnapshot(
   materialId: string,
   deckId: string,
-  snapshotId: string,
+  snapshot: RollbackSnapshotRequest,
   options?: KnowledgeSheetRequestOptions,
 ): Promise<RollbackSnapshotResponse> {
   const workspaceId = options?.workspaceId ?? activeWorkspaceId();
@@ -254,7 +256,7 @@ export async function rollbackKnowledgeSheetSnapshot(
     "/api/reading/materials/{material_id}/knowledge-sheets/{deck_id}/snapshots/rollback",
     {
       path: { material_id: materialId, deck_id: deckId },
-      body: { snapshot_id: snapshotId },
+      body: snapshot,
       signal: options?.signal,
       workspaceId,
       timeoutMs: options?.timeoutMs,
@@ -332,14 +334,14 @@ export interface StreamKnowledgeSheetCallbacks {
   onBranchDelta?: (payload: SseBranchDeltaEvent) => void;
   onFigureCandidates?: (payload: SseFigureCandidatesEvent) => void;
   onVerificationReport?: (payload: SseVerificationReportEvent) => void;
-  onDone?: (payload: SseDoneEvent) => void;
+  onDone?: (payload: SseDoneEvent) => void | Promise<void>;
   onError?: (payload: SseErrorEvent) => void;
 }
 
-function dispatchSseFrame(
+async function dispatchSseFrame(
   rawFrame: string,
   callbacks: StreamKnowledgeSheetCallbacks,
-): void {
+): Promise<void> {
   const lines = rawFrame.split(/\r?\n/);
   let eventName = "message";
   const dataLines: string[] = [];
@@ -379,7 +381,7 @@ function dispatchSseFrame(
       callbacks.onVerificationReport?.(parsed as SseVerificationReportEvent);
       break;
     case "done":
-      callbacks.onDone?.(parsed as SseDoneEvent);
+      await callbacks.onDone?.(parsed as SseDoneEvent);
       break;
     case "error":
       callbacks.onError?.(parsed as SseErrorEvent);
@@ -434,7 +436,7 @@ export async function streamKnowledgeSheet(
   if (!response.body) {
     const text = await response.text();
     for (const frame of text.split(/\r?\n\r?\n/)) {
-      if (frame.trim()) dispatchSseFrame(frame, callbacks);
+      if (frame.trim()) await dispatchSseFrame(frame, callbacks);
     }
     return;
   }
@@ -453,14 +455,14 @@ export async function streamKnowledgeSheet(
       buffer = frames.pop() ?? "";
       for (const frame of frames) {
         if (frame.trim()) {
-          dispatchSseFrame(frame, callbacks);
+          await dispatchSseFrame(frame, callbacks);
         }
       }
     }
     const trailing = buffer + decoder.decode();
     if (trailing.trim()) {
       for (const frame of trailing.split(/\r?\n\r?\n/)) {
-        if (frame.trim()) dispatchSseFrame(frame, callbacks);
+        if (frame.trim()) await dispatchSseFrame(frame, callbacks);
       }
     }
   } finally {

@@ -2403,6 +2403,188 @@
         "title": "ApproveCreationRequest",
         "type": "object"
       },
+      "ArchivedNoteInput": {
+        "additionalProperties": false,
+        "properties": {
+          "detachedAt": {
+            "title": "Detachedat",
+            "type": "string"
+          },
+          "originalNodeId": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Originalnodeid",
+            "type": "string"
+          },
+          "originalTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Originaltitle"
+          },
+          "patch": {
+            "$ref": "#/components/schemas/ArchivedPatchInput"
+          }
+        },
+        "required": [
+          "originalNodeId",
+          "patch",
+          "detachedAt"
+        ],
+        "title": "ArchivedNoteInput",
+        "type": "object"
+      },
+      "ArchivedPatchInput": {
+        "additionalProperties": false,
+        "properties": {
+          "collapsed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collapsed"
+          },
+          "customNote": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customnote"
+          },
+          "editedSlots": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EditedSlotsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "figureOverride": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FigureOverrideInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden"
+          },
+          "migratedFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Migratedfrom"
+          },
+          "orderIndex": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderindex"
+          },
+          "pinnedMistakeIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinnedmistakeids"
+          },
+          "redlineOverride": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redlineoverride"
+          },
+          "subtitleOverride": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtitleoverride"
+          },
+          "titleOverride": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titleoverride"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "title": "ArchivedPatchInput",
+        "type": "object"
+      },
       "AskBrowserSidecarResponse": {
         "additionalProperties": true,
         "properties": {
@@ -14998,6 +15180,7 @@
         "type": "object"
       },
       "DetachedOverrideAction": {
+        "additionalProperties": false,
         "properties": {
           "action": {
             "enum": [
@@ -16932,6 +17115,53 @@
           "modules"
         ],
         "title": "EditTopicMapRequest",
+        "type": "object"
+      },
+      "EditedSlotsInput": {
+        "additionalProperties": false,
+        "properties": {
+          "applications": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Applications",
+            "type": "array"
+          },
+          "corollaries": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Corollaries",
+            "type": "array"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Features",
+            "type": "array"
+          },
+          "laws": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Laws",
+            "type": "array"
+          },
+          "specialCases": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Specialcases",
+            "type": "array"
+          }
+        },
+        "title": "EditedSlotsInput",
         "type": "object"
       },
       "EffectiveLearningProfile": {
@@ -19113,6 +19343,7 @@
         "type": "object"
       },
       "ExpandBranchRequest": {
+        "additionalProperties": false,
         "properties": {
           "client_ai_rev": {
             "minimum": 1.0,
@@ -20954,6 +21185,197 @@
           }
         },
         "title": "FeynmanDefuseRequest",
+        "type": "object"
+      },
+      "FigureCandidateInput": {
+        "additionalProperties": false,
+        "properties": {
+          "bboxNorm": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bboxnorm",
+            "type": "array"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "maxLength": 180,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "locator": {
+            "minimum": 1.0,
+            "title": "Locator",
+            "type": "integer"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "locator",
+          "bboxNorm"
+        ],
+        "title": "FigureCandidateInput",
+        "type": "object"
+      },
+      "FigureOverrideInput": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assetid"
+          },
+          "bboxNorm": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bboxnorm"
+          },
+          "candidateAlternatives": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FigureCandidateInput"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidatealternatives"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "maxLength": 180,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "figureLabel": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figurelabel"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locator"
+          },
+          "materialId": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Materialid"
+          },
+          "placement": {
+            "anyOf": [
+              {
+                "enum": [
+                  "right_rail",
+                  "inline_below",
+                  "side_card"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement"
+          },
+          "track": {
+            "enum": [
+              "visual_asset",
+              "zero_vlm",
+              "vlm",
+              "user_manual",
+              "inline_svg_schematic"
+            ],
+            "title": "Track",
+            "type": "string"
+          }
+        },
+        "required": [
+          "track"
+        ],
+        "title": "FigureOverrideInput",
         "type": "object"
       },
       "FivePhaseMilestoneResponse": {
@@ -40219,6 +40641,7 @@
         "type": "object"
       },
       "KnowledgeSheetExtraSourceRequest": {
+        "additionalProperties": false,
         "properties": {
           "material_id": {
             "maxLength": 80,
@@ -40279,6 +40702,7 @@
         "type": "object"
       },
       "KnowledgeSheetScopeRequest": {
+        "additionalProperties": false,
         "properties": {
           "mode": {
             "default": "full",
@@ -52231,6 +52655,7 @@
         "type": "object"
       },
       "NodePatchInput": {
+        "additionalProperties": false,
         "properties": {
           "collapsed": {
             "anyOf": [
@@ -52258,31 +52683,22 @@
           "editedSlots": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": "array"
-                },
-                "type": "object"
+                "$ref": "#/components/schemas/EditedSlotsInput"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Editedslots"
+            ]
           },
           "figureOverride": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/FigureOverrideInput"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Figureoverride"
+            ]
           },
           "hidden": {
             "anyOf": [
@@ -55890,6 +56306,7 @@
         "type": "object"
       },
       "PatchOverridesRequest": {
+        "additionalProperties": false,
         "properties": {
           "detached_action": {
             "anyOf": [
@@ -55900,6 +56317,33 @@
                 "type": "null"
               }
             ]
+          },
+          "detached_overrides": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ArchivedNoteInput"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detached Overrides"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
           },
           "label": {
             "default": "manual_edit",
@@ -67068,7 +67512,18 @@
         "type": "object"
       },
       "RollbackSnapshotRequest": {
+        "additionalProperties": false,
         "properties": {
+          "expected_seq": {
+            "minimum": 1.0,
+            "title": "Expected Seq",
+            "type": "integer"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
           "snapshot_id": {
             "pattern": "^snap_(?:00[1-9]|010)$",
             "title": "Snapshot Id",
@@ -67076,6 +67531,8 @@
           }
         },
         "required": [
+          "expected_seq",
+          "expected_version",
           "snapshot_id"
         ],
         "title": "RollbackSnapshotRequest",
@@ -68408,6 +68865,7 @@
         "type": "object"
       },
       "SaveSheetOutcomeRequest": {
+        "additionalProperties": false,
         "properties": {
           "include_clozes": {
             "default": true,
@@ -71289,6 +71747,17 @@
       "SnapshotMetaItem": {
         "additionalProperties": true,
         "properties": {
+          "baseRev": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baserev"
+          },
           "created_at": {
             "title": "Created At",
             "type": "number"
@@ -72158,6 +72627,7 @@
         "type": "object"
       },
       "StageSheetCardItem": {
+        "additionalProperties": false,
         "properties": {
           "correct_answer": {
             "maxLength": 1000,
@@ -72216,6 +72686,7 @@
         "type": "object"
       },
       "StageSheetCardsRequest": {
+        "additionalProperties": false,
         "properties": {
           "items": {
             "items": {
@@ -74390,6 +74861,7 @@
         "type": "string"
       },
       "StreamKnowledgeSheetRequest": {
+        "additionalProperties": false,
         "properties": {
           "aspect_target": {
             "default": "a4_landscape",

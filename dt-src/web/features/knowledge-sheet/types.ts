@@ -381,6 +381,7 @@ export interface StreamKnowledgeSheetRequest {
 export interface SnapshotMetaItem {
   snapshot_id: string;
   seq: number;
+  baseRev?: number | null;
   created_at: number;
   label: string;
   override_count: number;
@@ -393,6 +394,8 @@ export interface DetachedOverrideAction {
 }
 
 export interface PatchOverridesRequest {
+  expected_version?: number;
+  detached_overrides?: DetachedOverride[];
   nodes?: Record<string, Partial<NodePatch> | null>;
   page_order?: string[] | null;
   detached_action?: DetachedOverrideAction | null;
@@ -408,6 +411,8 @@ export interface PatchOverridesResponse {
 }
 
 export interface RollbackSnapshotRequest {
+  expected_seq: number;
+  expected_version: number;
   snapshot_id: string;
 }
 
@@ -618,7 +623,7 @@ export interface SseBranchDeltaEvent {
   branch_id: string;
   nodes: SheetNode[];
   edges?: SheetEdge[];
-  status: "streaming" | "complete";
+  status: "streaming" | "complete" | "fallback";
   progress: { done: number; total: number };
 }
 
@@ -631,6 +636,9 @@ export interface SseFigureCandidatesEvent {
 }
 
 export interface SseVerificationReportEvent {
+  empty_branches?: number;
+  provider_failures?: number;
+  budget_exhausted?: number;
   katex_fixed_count: number;
   katex_failed_ids: string[];
   downgraded_anchors: number;

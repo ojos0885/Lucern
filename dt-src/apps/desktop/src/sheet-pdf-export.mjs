@@ -259,9 +259,10 @@ export function createSheetPdfExportHandler({
           throw new Error('Knowledge sheet print window was destroyed.');
         }
         const ready = await Promise.race([
-          Promise.resolve(contents.executeJavaScript('window.__LUCERN_SHEET_PRINT_READY__ === true')),
+          Promise.resolve(contents.executeJavaScript('window.__LUCERN_SHEET_PRINT_ERROR__ || window.__LUCERN_SHEET_PRINT_READY__ === true')),
           failFast,
         ]);
+        if (typeof ready === 'string' && ready.length) throw new Error(ready);
         if (ready === true) break;
         await Promise.race([
           new Promise(resolve => {

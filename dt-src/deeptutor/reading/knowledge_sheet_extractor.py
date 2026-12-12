@@ -2739,6 +2739,8 @@ async def extract_knowledge_sheet_deck(
     }
     sympy_summary = await asyncio.to_thread(check_deck_sympy, deck)
     deck = strip_fsrs_metrics(deck)
+    from .sheet_budgeter import verify_budget
+    verify_budget(deck["pages"])
     validate_deck_schema(deck)
 
     whitespace_avg = round(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { isApiError } from "@/shared/api/errors";
 import {
   expandKnowledgeSheetBranch,
@@ -98,8 +98,7 @@ export function sanitizeUserOverrides(
       originalTitle: item.originalTitle || item.originalNodeId.trim(),
       patch: sanitizeNodePatch(item.patch),
       detachedAt: item.detachedAt || new Date().toISOString(),
-    }))
-    .slice(-100);
+    }));
 
   const out: UserOverridesLayer = {
     version: Math.max(1, Number(src.version) || 1),
@@ -278,7 +277,7 @@ function buildDiffForTargetOverrides(
     }
     const patchDelta: Record<string, unknown> = {};
     for (const key of VALID_PATCH_KEYS) {
-      if (key === "updatedAt") continue;
+      if (key === "updatedAt" || key === "migratedFrom") continue;
       if (targetPatch[key] !== undefined) {
         patchDelta[key] = cloneJson(targetPatch[key]);
       } else if (prevPatch && prevPatch[key] !== undefined) {
@@ -473,12 +472,29 @@ export function useSheetOverrides({
     [aiBase, userOverrides],
   );
 
+  // Compare against the last committed layer, never a speculative undo stack entry.
+  const confirmed = useRef(initialDeck);
+  const pending = useRef(0);
+  const accept = useCallback((next: KnowledgeSheetDeck) => {
+    const last = confirmed.current;
+    if (!last || last.deckId !== next.deckId || (next.aiBaseRev ?? 1) < (last.aiBaseRev ?? 1) ||
+        (next.aiBaseRev === last.aiBaseRev && (next.userOverrides?.version ?? 1) <= (last.userOverrides?.version ?? 1))) {
+      return false;
+    }
+    confirmed.current = next;
+    return true;
+  }, []);
   const syncFromServer = useCallback(
     (
       nextDeck: KnowledgeSheetDeck | null,
       nextSnapshots?: SnapshotMetaItem[],
       options?: { preserveHistory?: boolean },
     ) => {
+      const prior = confirmed.current;
+      if (prior && nextDeck && prior.deckId === nextDeck.deckId &&
+          ((nextDeck.aiBaseRev ?? 1) < (prior.aiBaseRev ?? 1) || (nextDeck.aiBaseRev === prior.aiBaseRev &&
+            (nextDeck.userOverrides?.version ?? 1) < (prior.userOverrides?.version ?? 1)))) return;
+      confirmed.current = nextDeck;
       setAiBase(nextDeck);
       setUserOverrides(sanitizeUserOverrides(nextDeck?.userOverrides));
       if (nextSnapshots) {
@@ -515,25 +531,31 @@ export function useSheetOverrides({
       setUserOverrides(nextOv);
 
       if (!materialId || !aiBase.deckId) return;
+      pending.current += 1;
       setSaving(true);
       try {
         const res = await patchKnowledgeSheetOverrides(materialId, aiBase.deckId, {
           nodes: { [nodeId]: patch },
+          expected_version: prevOv.version,
           label,
         });
+        if (!accept(res.deck)) return;
         setAiBase(res.deck);
         setUserOverrides(sanitizeUserOverrides(res.user_overrides));
         setSnapshots(res.snapshots ?? []);
         if (res.heatmap_summary) onHeatmapSummary?.(res.heatmap_summary);
       } catch (err) {
+        if (confirmed.current !== aiBase) return;
         // Revert optimistic update on failure
+        setUndoStack(undoStack);
+        setRedoStack(redoStack);
         setUserOverrides(prevOv);
         onError?.(err instanceof Error ? err.message : String(err));
       } finally {
-        setSaving(false);
+        if (--pending.current === 0) setSaving(false);
       }
     },
-    [aiBase, userOverrides, materialId, onHeatmapSummary, onError],
+    [aiBase, userOverrides, materialId, onHeatmapSummary, onError, undoStack, redoStack, accept],
   );
 
   const undo = useCallback(async () => {
@@ -548,27 +570,32 @@ export function useSheetOverrides({
     setUserOverrides(prevOv);
 
     if (!materialId || !aiBase.deckId) return;
+    pending.current += 1;
     setSaving(true);
     try {
       const diffNodes = buildDiffForTargetOverrides(curOv, prevOv);
       const res = await patchKnowledgeSheetOverrides(materialId, aiBase.deckId, {
         nodes: diffNodes,
-        page_order: prevOv.pageOrder ?? null,
+        expected_version: curOv.version,
+        detached_overrides: prevOv.detachedOverrides ?? [],
+        page_order: prevOv.pageOrder ?? [],
         label: "undo",
       });
+      if (!accept(res.deck)) return;
       setAiBase(res.deck);
       setUserOverrides(sanitizeUserOverrides(res.user_overrides));
       setSnapshots(res.snapshots ?? []);
       if (res.heatmap_summary) onHeatmapSummary?.(res.heatmap_summary);
     } catch (err) {
+      if (confirmed.current !== aiBase) return;
       setUndoStack(prevUndoStack);
       setRedoStack(prevRedoStack);
       setUserOverrides(curOv);
       onError?.(err instanceof Error ? err.message : String(err));
     } finally {
-      setSaving(false);
+      if (--pending.current === 0) setSaving(false);
     }
-  }, [aiBase, undoStack, redoStack, userOverrides, materialId, onHeatmapSummary, onError]);
+  }, [aiBase, undoStack, redoStack, userOverrides, materialId, onHeatmapSummary, onError, accept]);
 
   const redo = useCallback(async () => {
     if (!aiBase || redoStack.length === 0) return;
@@ -582,39 +609,48 @@ export function useSheetOverrides({
     setUserOverrides(nextOv);
 
     if (!materialId || !aiBase.deckId) return;
+    pending.current += 1;
     setSaving(true);
     try {
       const diffNodes = buildDiffForTargetOverrides(curOv, nextOv);
       const res = await patchKnowledgeSheetOverrides(materialId, aiBase.deckId, {
         nodes: diffNodes,
-        page_order: nextOv.pageOrder ?? null,
+        expected_version: curOv.version,
+        detached_overrides: nextOv.detachedOverrides ?? [],
+        page_order: nextOv.pageOrder ?? [],
         label: "redo",
       });
+      if (!accept(res.deck)) return;
       setAiBase(res.deck);
       setUserOverrides(sanitizeUserOverrides(res.user_overrides));
       setSnapshots(res.snapshots ?? []);
       if (res.heatmap_summary) onHeatmapSummary?.(res.heatmap_summary);
     } catch (err) {
+      if (confirmed.current !== aiBase) return;
       setUndoStack(prevUndoStack);
       setRedoStack(prevRedoStack);
       setUserOverrides(curOv);
       onError?.(err instanceof Error ? err.message : String(err));
     } finally {
-      setSaving(false);
+      if (--pending.current === 0) setSaving(false);
     }
-  }, [aiBase, undoStack, redoStack, userOverrides, materialId, onHeatmapSummary, onError]);
+  }, [aiBase, undoStack, redoStack, userOverrides, materialId, onHeatmapSummary, onError, accept]);
 
   const rollbackToSnapshot = useCallback(
     async (snapshotId: string) => {
       if (!aiBase || !materialId || !aiBase.deckId) return;
+      const snapshot = snapshots.find(item => item.snapshot_id === snapshotId);
+      if (!snapshot) return;
       const curOv = sanitizeUserOverrides(userOverrides);
+      pending.current += 1;
       setSaving(true);
       try {
         const res = await rollbackKnowledgeSheetSnapshot(
           materialId,
           aiBase.deckId,
-          snapshotId,
+          { snapshot_id: snapshotId, expected_seq: snapshot.seq, expected_version: curOv.version },
         );
+        if (!accept(res.deck)) return;
         setUndoStack((prev) => [...prev.slice(-(MAX_UNDO_STACK - 1)), curOv]);
         setRedoStack([]);
         setAiBase(res.deck);
@@ -625,23 +661,25 @@ export function useSheetOverrides({
       } catch (err) {
         onError?.(err instanceof Error ? err.message : String(err));
       } finally {
-        setSaving(false);
+        if (--pending.current === 0) setSaving(false);
       }
     },
-    [aiBase, materialId, userOverrides, onHeatmapSummary, onError, onNotice],
+    [aiBase, snapshots, materialId, userOverrides, onHeatmapSummary, onError, onNotice, accept],
   );
 
   const restoreDetached = useCallback(
     async (originalNodeId: string, targetNodeId: string) => {
       if (!aiBase || !materialId || !aiBase.deckId) return;
       const curOv = sanitizeUserOverrides(userOverrides);
+      pending.current += 1;
       setSaving(true);
       try {
         const res = await resolveDetachedOverrides(materialId, aiBase.deckId, {
           action: "restore",
           original_node_id: originalNodeId,
           target_node_id: targetNodeId,
-        });
+        }, { expectedVersion: curOv.version });
+        if (!accept(res.deck)) return;
         setUndoStack((prev) => [...prev.slice(-(MAX_UNDO_STACK - 1)), curOv]);
         setRedoStack([]);
         setAiBase(res.deck);
@@ -651,22 +689,24 @@ export function useSheetOverrides({
       } catch (err) {
         onError?.(err instanceof Error ? err.message : String(err));
       } finally {
-        setSaving(false);
+        if (--pending.current === 0) setSaving(false);
       }
     },
-    [aiBase, materialId, userOverrides, onHeatmapSummary, onError],
+    [aiBase, materialId, userOverrides, onHeatmapSummary, onError, accept],
   );
 
   const clearDetached = useCallback(
     async (originalNodeId: string) => {
       if (!aiBase || !materialId || !aiBase.deckId) return;
       const curOv = sanitizeUserOverrides(userOverrides);
+      pending.current += 1;
       setSaving(true);
       try {
         const res = await resolveDetachedOverrides(materialId, aiBase.deckId, {
           action: "clear",
           original_node_id: originalNodeId,
-        });
+        }, { expectedVersion: curOv.version });
+        if (!accept(res.deck)) return;
         setUndoStack((prev) => [...prev.slice(-(MAX_UNDO_STACK - 1)), curOv]);
         setRedoStack([]);
         setAiBase(res.deck);
@@ -675,20 +715,22 @@ export function useSheetOverrides({
       } catch (err) {
         onError?.(err instanceof Error ? err.message : String(err));
       } finally {
-        setSaving(false);
+        if (--pending.current === 0) setSaving(false);
       }
     },
-    [aiBase, materialId, userOverrides, onError],
+    [aiBase, materialId, userOverrides, onError, accept],
   );
 
   const clearAllDetached = useCallback(async () => {
     if (!aiBase || !materialId || !aiBase.deckId) return;
     const curOv = sanitizeUserOverrides(userOverrides);
+    pending.current += 1;
     setSaving(true);
     try {
       const res = await resolveDetachedOverrides(materialId, aiBase.deckId, {
         action: "clear_all",
-      });
+      }, { expectedVersion: curOv.version });
+      if (!accept(res.deck)) return;
       setUndoStack((prev) => [...prev.slice(-(MAX_UNDO_STACK - 1)), curOv]);
       setRedoStack([]);
       setAiBase(res.deck);
@@ -697,9 +739,9 @@ export function useSheetOverrides({
     } catch (err) {
       onError?.(err instanceof Error ? err.message : String(err));
     } finally {
-      setSaving(false);
+      if (--pending.current === 0) setSaving(false);
     }
-  }, [aiBase, materialId, userOverrides, onError]);
+  }, [aiBase, materialId, userOverrides, onError, accept]);
 
   const expandBranch = useCallback(
     async (
@@ -712,6 +754,7 @@ export function useSheetOverrides({
       if (!aiBase || !materialId || !aiBase.deckId) {
         return { ok: false, error: "Deck not loaded" };
       }
+      pending.current += 1;
       setSaving(true);
       setConflict(null);
       try {
@@ -720,6 +763,7 @@ export function useSheetOverrides({
           aiBase.deckId,
           req,
         );
+        if (!accept(envelope.deck)) return { ok: false, error: "Stale expansion response" };
         setAiBase(envelope.deck);
         setUserOverrides(sanitizeUserOverrides(envelope.deck.userOverrides));
         if (envelope.heatmap_summary) onHeatmapSummary?.(envelope.heatmap_summary);
@@ -738,7 +782,7 @@ export function useSheetOverrides({
         onError?.(msg);
         return { ok: false, error: msg };
       } finally {
-        setSaving(false);
+        if (--pending.current === 0) setSaving(false);
       }
     },
     [aiBase, materialId, onHeatmapSummary, onError],

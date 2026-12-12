@@ -538,7 +538,7 @@ def estimate_print_zoom(page: Mapping[str, Any], metrics: Mapping[str, Any] | No
         spec.paper_safe_width / max(w_dom, est_w),
         spec.paper_safe_height / max(1.0, est_h + 28.0),
     )
-    return round(max(0.1, zoom), 4)
+    return math.floor(max(0.1, zoom) * 10000) / 10000
 
 
 def _get_l1_pillars(
@@ -812,6 +812,18 @@ def _split_oversized_pillar(
     return parts
 
 
+def _suffix_id(base: str, suffix: str, limit: int = 48) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]", "_", base)[:limit - len(suffix)] + suffix
+
+
+def _unique_id(value: str, used: set[str], limit: int = 48) -> str:
+    stem = value[:limit]
+    result, i = stem, 2
+    while result in used:
+        result = _suffix_id(stem, f"_{i}", limit)
+        i += 1
+    used.add(result)
+    return result
 def _build_subpage(
     source_page: Mapping[str, Any],
     *,
@@ -861,6 +873,9 @@ def _build_subpage(
     for ee in extra_edges:
         new_edges.append(copy.deepcopy(dict(ee)))
 
+    for node in new_nodes[1:]:
+        if node.get("parentId") not in kept_ids:
+            node["parentId"] = root_id
     page_dict["nodes"] = new_nodes
     page_dict["edges"] = new_edges
     if not include_footer:
@@ -994,7 +1009,7 @@ def _split_non_brace_page(
                     cid = str(c.get("id") or "")
                     if cid:
                         sel_ids |= _collect_subtree_ids([cid], children_map)
-                sub_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{base_pid}_p{s_idx + 1}")[:48]
+                sub_pid = _suffix_id(base_pid, f"_p{s_idx + 1}")
                 sub_title = f"{base_title} ({s_idx + 1}/{len(slices)})"[:120]
                 sub_p = _build_subpage(
                     page,
@@ -1018,7 +1033,7 @@ def _split_non_brace_page(
     for idx in range(0, len(non_root), chunk_size):
         chunk = non_root[idx : idx + chunk_size]
         sel_ids = {str(n.get("id") or "") for n in chunk if n.get("id")}
-        sub_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{base_pid}_p{len(out_pages) + 1}")[:48]
+        sub_pid = _suffix_id(base_pid, f"_p{len(out_pages) + 1}")
         sub_title = f"{base_title} ({len(out_pages) + 1})"[:120]
         sub_p = _build_subpage(
             page,
@@ -1099,7 +1114,9 @@ def synthesize_overview_page(
         }
     )
 
-    topic_pages = list(split_pages[: MAX_TOTAL_PAGES - 1])
+    if len(split_pages) >= MAX_TOTAL_PAGES:
+        raise ValueError(BUDGET_ERROR)
+    topic_pages = list(split_pages)
     jump_node_ids: list[tuple[str, str]] = []
 
     if len(topic_pages) <= 5:
@@ -1349,8 +1366,6 @@ def _merge_two_pages(
             if raw_ln.get("timeMarker"):
                 ln_obj["timeMarker"] = str(raw_ln["timeMarker"]).strip()[:48]
             merged_lanes.append(ln_obj)
-            if len(merged_lanes) >= 6:
-                break
         if not merged_lanes:
             merged_lanes = [{"laneId": "lane_1", "label": "阶段演进", "timeMarker": "主线"}]
         valid_lids = {str(ln["laneId"]) for ln in merged_lanes}
@@ -1367,36 +1382,19 @@ def _merge_two_pages(
     if b_root_id and a_root_id:
         id_remap[b_root_id] = a_root_id
 
-    a_root_children = [n for n in a_nodes if str(n.get("parentId") or "") == a_root_id]
-    fallback_parent = (
-        str(a_root_children[-1].get("id") or a_root_id)
-        if len(a_root_children) >= 5 and a_root_children
-        else a_root_id
-    )
-
+    for node in b_nodes:
+        if node.get("tier") == "root":
+            continue
+        oid = node["id"]
+        nid = oid if oid not in existing_ids else _suffix_id(oid, f"_m{merge_idx}", 64)
+        id_remap[oid] = _unique_id(nid, existing_ids, 64)
     for bn in b_nodes:
         if bn.get("tier") == "root":
             continue
         bn_copy = copy.deepcopy(bn)
         old_id = str(bn_copy.get("id") or "")
-        new_id = old_id
-        if new_id in existing_ids:
-            new_id = re.sub(r"[^A-Za-z0-9_-]", "_", f"{old_id}_m{merge_idx}")[:64]
-        id_remap[old_id] = new_id
-        bn_copy["id"] = new_id
-        existing_ids.add(new_id)
-
-        old_pid = str(bn_copy.get("parentId") or "")
-        if old_pid == b_root_id or not old_pid:
-            bn_copy["parentId"] = fallback_parent
-            if fallback_parent != a_root_id and bn_copy.get("tier") == "pillar":
-                bn_copy["tier"] = "concept"
-            elif fallback_parent == a_root_id:
-                a_root_children.append(bn_copy)
-                if len(a_root_children) >= 5:
-                    fallback_parent = str(a_root_children[-1].get("id") or a_root_id)
-        else:
-            bn_copy["parentId"] = id_remap.get(old_pid, fallback_parent)
+        bn_copy["id"] = id_remap[old_id]
+        bn_copy["parentId"] = id_remap.get(bn.get("parentId"), a_root_id)
 
         if arch == "chrono_causal_lane":
             if str(bn_copy.get("laneId") or "") not in valid_lids:
@@ -1411,33 +1409,20 @@ def _merge_two_pages(
         tgt = id_remap.get(str(be.get("target") or ""), str(be.get("target") or ""))
         if src in existing_ids and tgt in existing_ids and src != tgt:
             be_copy = copy.deepcopy(dict(be))
-            be_copy["id"] = f"{be_copy.get('id', 'e')}_m{merge_idx}"[:64]
+            be_copy["id"] = _suffix_id(str(be_copy.get("id", "e")), f"_m{merge_idx}", 64)
             be_copy["source"] = src
             be_copy["target"] = tgt
             a_edges.append(be_copy)
 
-    if arch == "contrast_matrix" and isinstance(merged.get("contrastMatrix"), dict):
-        cm_b = p_b.get("contrastMatrix")
-        if isinstance(cm_b, Mapping):
-            grps_a = merged["contrastMatrix"].get("groups") or []
-            grps_b = cm_b.get("groups") or []
-            if grps_a and grps_b and isinstance(grps_a[0], dict) and isinstance(grps_b[0], Mapping):
-                rows_a = list(grps_a[0].get("rows") or [])
-                seen_rids = {str(r.get("rowId") or "") for r in rows_a if isinstance(r, Mapping)}
-                for rb in grps_b[0].get("rows") or []:
-                    if len(rows_a) >= 12:
-                        break
-                    if isinstance(rb, Mapping):
-                        rc = copy.deepcopy(dict(rb))
-                        rid = str(rc.get("rowId") or f"r_{len(rows_a)}")
-                        if rid in seen_rids:
-                            rid = f"{rid}_m{merge_idx}"[:48]
-                        rc["rowId"] = rid
-                        if rc.get("nodeId") and str(rc["nodeId"]) in id_remap:
-                            rc["nodeId"] = id_remap[str(rc["nodeId"])]
-                        seen_rids.add(rid)
-                        rows_a.append(rc)
-                grps_a[0]["rows"] = rows_a
+    if arch == "contrast_matrix":
+        for group in copy.deepcopy(p_b["contrastMatrix"]["groups"]):
+            group["groupId"] = _suffix_id(group["groupId"], f"_m{merge_idx}")
+            for row in group["rows"]:
+                if row.get("nodeId") in id_remap:
+                    row["nodeId"] = id_remap[row["nodeId"]]
+            merged["contrastMatrix"]["groups"].append(group)
+    if p_b.get("footerModule"):
+        merged["footerModule"] = copy.deepcopy(p_b["footerModule"])
 
     span_a = p_a.get("pageSpan")
     span_b = p_b.get("pageSpan")
@@ -1452,9 +1437,9 @@ def _merge_two_pages(
     merged["title"] = f"{p_a.get('title', '')} · {p_b.get('title', '')}"[:120]
     if a_root is not None:
         a_root["title"] = merged["title"][:140]
-    merged["nodes"] = a_nodes[:120]
+    merged["nodes"] = a_nodes
     kept_set = {str(n.get("id") or "") for n in merged["nodes"]}
-    merged["edges"] = [e for e in a_edges if e.get("source") in kept_set and e.get("target") in kept_set][:200]
+    merged["edges"] = a_edges
     merged["budgetMetrics"] = estimate_page_metrics(merged)
     return merged
 
@@ -1587,7 +1572,7 @@ def _repack_brace_pages(
                 oid = str(un_copy.get("id") or "")
                 nid = oid
                 if nid in seen_nids:
-                    nid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{oid}_c{s_idx}_{u_idx}")[:64]
+                    nid = _suffix_id(oid, f"_c{s_idx}_{u_idx}", 64)
                 id_map[oid] = nid
                 seen_nids.add(nid)
                 un_copy["id"] = nid
@@ -1616,7 +1601,7 @@ def _repack_brace_pages(
 
             for ue in unit["edges"]:
                 ue_c = copy.deepcopy(ue)
-                ue_c["id"] = f"{ue_c.get('id', 'e')}_c{s_idx}_{u_idx}"[:64]
+                ue_c["id"] = _suffix_id(str(ue_c.get("id", "e")), f"_c{s_idx}_{u_idx}", 64)
                 ue_c["source"] = id_map.get(str(ue.get("source") or ""), str(ue.get("source") or ""))
                 ue_c["target"] = id_map.get(str(ue.get("target") or ""), str(ue.get("target") or ""))
                 if ue_c["source"] in seen_nids and ue_c["target"] in seen_nids:
@@ -1630,8 +1615,8 @@ def _repack_brace_pages(
             "primaryArchetype": "brace_taxonomy",
             "aspectTarget": aspect,
             "layoutConfig": copy.deepcopy(src_p.get("layoutConfig") or {"direction": "LR", "rootOrientation": "vertical_rl", "maxDepth": 3}),
-            "nodes": new_nodes[:120],
-            "edges": new_edges[:200],
+            "nodes": new_nodes,
+            "edges": new_edges,
         }
         if all_locs:
             page_obj["pageSpan"] = [min(all_locs), max(all_locs)]
@@ -1641,6 +1626,28 @@ def _repack_brace_pages(
     return repacked
 
 
+BUDGET_ERROR = "内容超出 24 页或 65% 可读缩放限制，请分册或改用 A3。"
+
+
+def _fits(page: Mapping[str, Any], metrics: Mapping[str, Any]) -> bool:
+    groups = (page.get("contrastMatrix") or {}).get("groups") or []
+    return (
+        metrics["maxBranchFanOut"] <= 5 and estimate_print_zoom(page, metrics) >= 0.65
+        and len(page["nodes"]) <= 120 and len(page.get("edges", [])) <= 200
+        and len((page.get("layoutConfig") or {}).get("lanes") or []) <= 6
+        and len(groups) <= 4 and all(2 <= len(g["rows"]) <= 12 for g in groups)
+    )
+
+
+def verify_budget(pages: Sequence[dict[str, Any]]) -> None:
+    if len(pages) > MAX_TOTAL_PAGES or len({p["pageId"] for p in pages}) != len(pages):
+        raise ValueError(BUDGET_ERROR)
+    for p in pages:
+        metrics = estimate_page_metrics(p)
+        if not _fits(p, metrics):
+            raise ValueError(f"{p['pageId']}: {BUDGET_ERROR}")
+        metrics["splitTriggered"] |= bool((p.get("budgetMetrics") or {}).get("splitTriggered"))
+        p["budgetMetrics"] = metrics
 def _compact_pages_to_limit(
     pages: list[dict[str, Any]],
     *,
@@ -1652,40 +1659,40 @@ def _compact_pages_to_limit(
         return work
 
     # First pass: repack contiguous brace_taxonomy runs at pillar granularity if pairwise merging is tight
-    if all(str(p.get("primaryArchetype") or "brace_taxonomy") == "brace_taxonomy" for p in work):
+    if all(p.get("primaryArchetype") == "brace_taxonomy" and not p.get("footerModule")
+           and not any(n.get("tier") == "root" and n.get("formulas") for n in p["nodes"]) for p in work):
+        if sum(len(_get_l1_pillars(p)[1]) for p in work) > 5 * max_pages:
+            raise ValueError(BUDGET_ERROR)
         repacked = _repack_brace_pages(work, target_max_pages=max_pages)
-        if len(repacked) <= len(work):
+        if len(repacked) <= len(work) and all(_fits(p, p["budgetMetrics"]) for p in repacked):
             work = repacked
 
     step = 0
     while len(work) > max_pages and len(work) >= 2:
         step += 1
         best_idx = 0
-        best_rank: tuple[int, int, int, float, float] | None = None
+        best_rank: tuple[float, float] | None = None
         best_merged: dict[str, Any] | None = None
 
         for i in range(len(work) - 1):
-            cand = _merge_two_pages(work[i], work[i + 1], step * 100 + i)
+            a, b = work[i], work[i + 1]
+            if (a.get("primaryArchetype") != b.get("primaryArchetype")
+                    or a.get("aspectTarget") != b.get("aspectTarget")
+                    or a.get("footerModule") and b.get("footerModule")
+                    or any(n.get("tier") == "root" and n.get("formulas") for n in b["nodes"])):
+                continue
+            cand = _merge_two_pages(a, b, step * 100 + i)
             cand_m = cand["budgetMetrics"]
-            cand_zoom = estimate_print_zoom(cand, cand_m)
-            same_arch = str(work[i].get("primaryArchetype") or "brace_taxonomy") == str(
-                work[i + 1].get("primaryArchetype") or "brace_taxonomy"
-            )
-            fan_ok = int(cand_m.get("maxBranchFanOut") or 0) <= 5
-            rank = (
-                0 if same_arch else 1,
-                0 if cand_zoom >= 0.65 else 1,
-                0 if fan_ok else 1,
-                -cand_zoom,
-                float(cand_m.get("estimatedHeightPx") or 9999.0),
-            )
+            if not _fits(cand, cand_m):
+                continue
+            rank = (-estimate_print_zoom(cand, cand_m), float(cand_m["estimatedHeightPx"]))
             if best_rank is None or rank < best_rank:
                 best_rank = rank
                 best_idx = i
                 best_merged = cand
 
         if best_merged is None:
-            break
+            raise ValueError(BUDGET_ERROR)
         work[best_idx : best_idx + 2] = [best_merged]
 
     return work
@@ -1736,6 +1743,7 @@ def budget_and_split_pages(
         else:
             needs_overflow_split = bool(metrics["splitTriggered"]) or zoom < 0.65
 
+        needs_overflow_split |= not _fits(page, metrics)
         if archetype == "contrast_matrix":
             groups = page.get("contrastMatrix", {}).get("groups", [])
             needs_overflow_split |= len(groups) > 1 or any(len(g["rows"]) > 5 for g in groups)
@@ -1764,7 +1772,8 @@ def budget_and_split_pages(
         for pillar in pillars:
             h_p = estimate_subtree_height(pillar, children_map, depth=1)
             if (
-                (h_p > 1.12 * spec.height_budget or h_p > (spec.paper_safe_height / 0.65 - _H_HEADER - 28.0))
+                (len(children_map.get(pillar["id"], [])) > 5 or h_p > 1.12 * spec.height_budget
+                 or h_p > (spec.paper_safe_height / 0.65 - _H_HEADER - 28.0))
                 and len(children_map.get(str(pillar.get("id") or ""), [])) > 1
             ):
                 has_oversized = True
@@ -1808,6 +1817,9 @@ def budget_and_split_pages(
             min_pages=min_pages,
         )
 
+        # Two portions of one pillar cannot be recombined into the same page.
+        if has_oversized:
+            slices = [(i, i + 1) for i in range(len(expanded_units))]
         if len(slices) <= 1 and not has_oversized:
             result_pages.append(page)
             continue
@@ -1837,7 +1849,7 @@ def budget_and_split_pages(
                         if isinstance(a, Mapping) and isinstance(a.get("locator"), int):
                             slice_locs.append(int(a["locator"]))
 
-            sub_pid = re.sub(r"[^A-Za-z0-9_-]", "_", f"{base_pid}_p{s_idx + 1}")[:48]
+            sub_pid = _suffix_id(base_pid, f"_p{s_idx + 1}")
             sub_title = (
                 f"{base_title} · {' / '.join(t for t in slice_titles if t)}"[:120]
                 if slice_titles
@@ -1865,6 +1877,14 @@ def budget_and_split_pages(
         result_pages = _compact_pages_to_limit(result_pages, max_pages=max_topic_pages)
 
     overview_id: str | None = None
+    # Build overview jump IDs and corresponding edges only after all compaction
+    # and collision resolution, including duplicate 48-character prefixes.
+    used_pages = {overview_page_id}
+    for p in result_pages:
+        p["pageId"] = _unique_id(p["pageId"], used_pages)
+        edge_ids: set[str] = set()
+        for edge in p.get("edges", []):
+            edge["id"] = _unique_id(edge["id"], edge_ids, 64)
     if synthesize_overview and (any_split or len(topic_input_pages) >= 2) and len(result_pages) >= 2:
         aspect = str(result_pages[0].get("aspectTarget") or DEFAULT_ASPECT_TARGET)
         deck_title = str(topic_input_pages[0].get("title") or "全景知识图集") if topic_input_pages else "全景知识图集"
@@ -1880,4 +1900,5 @@ def budget_and_split_pages(
     for idx, p in enumerate(result_pages):
         p["pageOrder"] = idx
 
+    verify_budget(result_pages)
     return result_pages, overview_id, any_split

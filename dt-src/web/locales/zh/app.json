@@ -12263,5 +12263,11 @@
   "knowledgeSheet.subject.econ": "经济学",
   "knowledgeSheet.subject.history": "历史",
   "knowledgeSheet.subject.law": "法学",
-  "knowledgeSheet.subject.med": "医学"
+  "knowledgeSheet.subject.med": "医学",
+  "knowledgeSheet.invalidPrintSelection": "所选节点或分页不属于当前稿，请刷新后重试。",
+  "knowledgeSheet.printBlocked": "当前分页无法在 65% 以上完整印刷，请分册或改用 A3。",
+  "knowledgeSheet.incompletePrint": "节点、公式或图片未完整载入，已停止导出。",
+  "knowledgeSheet.fetchFailed": "生成已结束，但未能读取最终稿。",
+  "knowledgeSheet.retryDraft": "重新取稿",
+  "knowledgeSheet.verificationResults": "验算 {{formulas}} 条，未匹配原文 {{sources}} 处，空分支 {{empty}} 个"
 }

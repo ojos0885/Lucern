@@ -1047,6 +1047,7 @@ class KnowledgeSheetHeatmapSummary(ResponsePayload):
 class SnapshotMetaItem(ResponsePayload):
     snapshot_id: str
     seq: int
+    baseRev: int | None = None
     created_at: float
     label: str
     override_count: int

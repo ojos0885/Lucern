@@ -1102,6 +1102,42 @@ export interface components {
       /** Tags */
       readonly tags?: readonly string[] | null;
     };
+    /** ArchivedNoteInput */
+    readonly ArchivedNoteInput: {
+      /** Detachedat */
+      readonly detachedAt: string;
+      /** Originalnodeid */
+      readonly originalNodeId: string;
+      /** Originaltitle */
+      readonly originalTitle?: string | null;
+      readonly patch: components["schemas"]["ArchivedPatchInput"];
+    };
+    /** ArchivedPatchInput */
+    readonly ArchivedPatchInput: {
+      /** Collapsed */
+      readonly collapsed?: boolean | null;
+      /** Customnote */
+      readonly customNote?: string | null;
+      readonly editedSlots?: components["schemas"]["EditedSlotsInput"] | null;
+      readonly figureOverride?:
+        components["schemas"]["FigureOverrideInput"] | null;
+      /** Hidden */
+      readonly hidden?: boolean | null;
+      /** Migratedfrom */
+      readonly migratedFrom?: string | null;
+      /** Orderindex */
+      readonly orderIndex?: number | null;
+      /** Pinnedmistakeids */
+      readonly pinnedMistakeIds?: readonly number[] | null;
+      /** Redlineoverride */
+      readonly redlineOverride?: string | null;
+      /** Subtitleoverride */
+      readonly subtitleOverride?: string | null;
+      /** Titleoverride */
+      readonly titleOverride?: string | null;
+      /** Updatedat */
+      readonly updatedAt?: string | null;
+    };
     /** AskBrowserSidecarResponse */
     readonly AskBrowserSidecarResponse: {
       /** Answer */
@@ -7773,6 +7809,19 @@ export interface components {
        */
       readonly name?: string;
     };
+    /** EditedSlotsInput */
+    readonly EditedSlotsInput: {
+      /** Applications */
+      readonly applications?: readonly string[];
+      /** Corollaries */
+      readonly corollaries?: readonly string[];
+      /** Features */
+      readonly features?: readonly string[];
+      /** Laws */
+      readonly laws?: readonly string[];
+      /** Specialcases */
+      readonly specialCases?: readonly string[];
+    };
     /** EditRequest */
     readonly EditRequest: {
       /** Body */
@@ -9586,6 +9635,49 @@ export interface components {
        * @default zh
        */
       readonly language?: string;
+    };
+    /** FigureCandidateInput */
+    readonly FigureCandidateInput: {
+      /** Bboxnorm */
+      readonly bboxNorm: readonly number[];
+      /** Caption */
+      readonly caption?: string | null;
+      /** Locator */
+      readonly locator: number;
+      /** Score */
+      readonly score?: number | null;
+    };
+    /** FigureOverrideInput */
+    readonly FigureOverrideInput: {
+      /** Assetid */
+      readonly assetId?: string | null;
+      /** Bboxnorm */
+      readonly bboxNorm?: readonly number[] | null;
+      /** Candidatealternatives */
+      readonly candidateAlternatives?:
+        readonly components["schemas"]["FigureCandidateInput"][] | null;
+      /** Caption */
+      readonly caption?: string | null;
+      /** Confidence */
+      readonly confidence?: number | null;
+      /** Figurelabel */
+      readonly figureLabel?: string | null;
+      /** Locator */
+      readonly locator?: number | null;
+      /** Materialid */
+      readonly materialId?: string | null;
+      /** Placement */
+      readonly placement?: ("right_rail" | "inline_below" | "side_card") | null;
+      /**
+       * Track
+       * @enum {string}
+       */
+      readonly track:
+        | "visual_asset"
+        | "zero_vlm"
+        | "vlm"
+        | "user_manual"
+        | "inline_svg_schematic";
     };
     /** FivePhaseMilestoneResponse */
     readonly FivePhaseMilestoneResponse: {
@@ -22283,14 +22375,9 @@ export interface components {
       readonly collapsed?: boolean | null;
       /** Customnote */
       readonly customNote?: string | null;
-      /** Editedslots */
-      readonly editedSlots?: {
-        readonly [key: string]: readonly string[];
-      } | null;
-      /** Figureoverride */
-      readonly figureOverride?: {
-        readonly [key: string]: unknown;
-      } | null;
+      readonly editedSlots?: components["schemas"]["EditedSlotsInput"] | null;
+      readonly figureOverride?:
+        components["schemas"]["FigureOverrideInput"] | null;
       /** Hidden */
       readonly hidden?: boolean | null;
       /** Orderindex */
@@ -23987,6 +24074,11 @@ export interface components {
     readonly PatchOverridesRequest: {
       readonly detached_action?:
         components["schemas"]["DetachedOverrideAction"] | null;
+      /** Detached Overrides */
+      readonly detached_overrides?:
+        readonly components["schemas"]["ArchivedNoteInput"][] | null;
+      /** Expected Version */
+      readonly expected_version?: number | null;
       /**
        * Label
        * @default manual_edit
@@ -28878,6 +28970,10 @@ export interface components {
     };
     /** RollbackSnapshotRequest */
     readonly RollbackSnapshotRequest: {
+      /** Expected Seq */
+      readonly expected_seq: number;
+      /** Expected Version */
+      readonly expected_version: number;
       /** Snapshot Id */
       readonly snapshot_id: string;
     };
@@ -30569,6 +30665,8 @@ export interface components {
     };
     /** SnapshotMetaItem */
     readonly SnapshotMetaItem: {
+      /** Baserev */
+      readonly baseRev?: number | null;
       /** Created At */
       readonly created_at: number;
       /** Label */
@@ -38839,6 +38937,12 @@ export type SchemaApproveCreationDraftResponse =
 export type SchemaApproveCreationRequest =
   components["schemas"]["ApproveCreationRequest"];
 
+export type SchemaArchivedNoteInput =
+  components["schemas"]["ArchivedNoteInput"];
+
+export type SchemaArchivedPatchInput =
+  components["schemas"]["ArchivedPatchInput"];
+
 export type SchemaAskBrowserSidecarResponse =
   components["schemas"]["AskBrowserSidecarResponse"];
 
@@ -39837,6 +39941,8 @@ export type SchemaDuplicateFileQuery =
 export type SchemaDuplicateReviewStrategyRequest =
   components["schemas"]["DuplicateReviewStrategyRequest"];
 
+export type SchemaEditedSlotsInput = components["schemas"]["EditedSlotsInput"];
+
 export type SchemaEditRequest = components["schemas"]["EditRequest"];
 
 export type SchemaEditTopicMapRequest =
@@ -40078,6 +40184,12 @@ export type SchemaFetchModelsPayload =
 
 export type SchemaFeynmanDefuseRequest =
   components["schemas"]["FeynmanDefuseRequest"];
+
+export type SchemaFigureCandidateInput =
+  components["schemas"]["FigureCandidateInput"];
+
+export type SchemaFigureOverrideInput =
+  components["schemas"]["FigureOverrideInput"];
 
 export type SchemaFivePhaseMilestoneResponse =
   components["schemas"]["FivePhaseMilestoneResponse"];

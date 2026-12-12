@@ -396,3 +396,14 @@ body.ks-print-body [data-ks-print-root] ~ * {
     }
   }
 }
+
+.ks-print-action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media print {
+  .ks-print-route[data-ready="false"] .ks-page-frame {
+    display: none !important;
+  }
+}

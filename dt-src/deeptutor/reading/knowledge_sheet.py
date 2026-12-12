@@ -237,40 +237,17 @@ def save_deck(
             ai_rev = prev_rev + 1
             sanitized_deck["aiBaseRev"] = ai_rev
 
-        ai_base_path = deck_dir / f"ai_base.v{ai_rev}.json"
-        atomic_write_text(
-            ai_base_path,
-            json.dumps(sanitized_deck, ensure_ascii=False, indent=2),
-        )
-
+        # Validate migration before changing either layer. In particular, capacity
+        # errors must not replace the last good base or truncate an older note.
         overrides_path = deck_dir / "user_overrides.json"
-        has_overrides = False
-        if not overrides_path.is_file():
-            atomic_write_text(
-                overrides_path,
-                json.dumps(_DEFAULT_OVERRIDES, ensure_ascii=False, indent=2),
-            )
-        else:
-            try:
-                ov_data = json.loads(overrides_path.read_text(encoding="utf-8"))
-                if isinstance(ov_data, dict):
-                    if ov_data.get("nodes") or ov_data.get("detachedOverrides") or ov_data.get("pageOrder"):
-                        _, reconciled_ov, _ = merge_deck_layers(
-                            sanitized_deck,
-                            ov_data,
-                            previous_ai_base=prev_ai_base,
-                        )
-                        atomic_write_text(
-                            overrides_path,
-                            json.dumps(reconciled_ov, ensure_ascii=False, indent=2),
-                        )
-                        has_overrides = bool(
-                            reconciled_ov.get("nodes")
-                            or reconciled_ov.get("detachedOverrides")
-                            or reconciled_ov.get("pageOrder")
-                        )
-            except (OSError, ValueError):
-                has_overrides = False
+        previous = _read_user_overrides_file(deck_dir)
+        _, reconciled_ov, _ = merge_deck_layers(sanitized_deck, previous, previous_ai_base=prev_ai_base)
+        if prev_rev:
+            reconciled_ov["version"] += 1
+        _validate_final_edit(sanitized_deck, reconciled_ov)
+        has_overrides = bool(reconciled_ov["nodes"] or reconciled_ov["detachedOverrides"] or reconciled_ov.get("pageOrder"))
+        atomic_write_text(deck_dir / f"ai_base.v{ai_rev}.json", json.dumps(sanitized_deck, ensure_ascii=False, indent=2))
+        atomic_write_text(overrides_path, json.dumps(reconciled_ov, ensure_ascii=False, indent=2))
 
         created_at = float(existing_meta.get("created_at") or now)
         pages = sanitized_deck.get("pages") or []
@@ -1033,7 +1010,7 @@ def _sanitize_user_overrides(raw: Mapping[str, Any] | None) -> dict[str, Any]:
             }
         )
     if len(detached_out) > 100:
-        detached_out = detached_out[-100:]
+        raise ValueError("100 detached notes maximum. Export notes and clear space before retrying.")
 
     out: dict[str, Any] = {
         "version": version,
@@ -1051,11 +1028,11 @@ def _read_user_overrides_file(deck_dir: Path) -> dict[str, Any]:
         return copy.deepcopy(_DEFAULT_OVERRIDES)
     try:
         loaded = json.loads(overrides_path.read_text(encoding="utf-8"))
-        if isinstance(loaded, dict):
-            return _sanitize_user_overrides(loaded)
-    except (OSError, ValueError):
-        pass
-    return copy.deepcopy(_DEFAULT_OVERRIDES)
+    except (OSError, ValueError) as exc:
+        raise ReadingError("Cannot read saved edits. Restore a backup before writing.") from exc
+    if not isinstance(loaded, dict):
+        raise ReadingError("Invalid saved edits")
+    return _sanitize_user_overrides(loaded)
 
 
 def merge_deck_layers(
@@ -1155,7 +1132,9 @@ def merge_deck_layers(
         detached_by_id[old_id] = entry
         report["detached"].append(old_id)
 
-    final_detached = list(detached_by_id.values())[-100:]
+    final_detached = list(detached_by_id.values())
+    if len(final_detached) > 100:
+        raise ValueError("100 detached notes maximum. Export notes and clear space before retrying.")
     reconciled: dict[str, Any] = {
         "version": clean_ov["version"],
         "nodes": new_nodes_overrides,
@@ -1282,6 +1261,12 @@ def apply_overrides_to_deck(
     return deck
 
 
+def _validate_final_edit(base: Mapping[str, Any], layer: Mapping[str, Any]) -> dict[str, Any]:
+    from .knowledge_sheet_extractor import validate_deck_schema
+
+    draft = apply_overrides_to_deck(base, layer)
+    validate_deck_schema(draft)
+    return draft
 def _read_snapshot_index(deck_dir: Path) -> dict[str, Any]:
     idx_path = deck_dir / "snapshots" / "index.json"
     if idx_path.is_file():
@@ -1293,28 +1278,33 @@ def _read_snapshot_index(deck_dir: Path) -> dict[str, Any]:
                     "seq": max(0, int(data.get("seq") or 0)),
                     "entries": list(data["entries"])[:10],
                 }
-        except (OSError, ValueError):
-            pass
+        except (OSError, ValueError) as exc:
+            raise ReadingError("Snapshot index is unreadable. Restore a backup.") from exc
+        raise ReadingError("Invalid snapshot index")
+    if next((deck_dir / "snapshots").glob("snap_*.json"), None):
+        raise ReadingError("Snapshot index missing. Restore a backup.")
     return {"next_slot": 1, "seq": 0, "entries": []}
 
 
-def _push_snapshot(deck_dir: Path, prior_overrides: Mapping[str, Any], *, label: str = "manual_edit") -> dict[str, Any]:
+def _push_snapshot(deck_dir: Path, prior_overrides: Mapping[str, Any], *, base_rev: int,
+                   label: str = "manual_edit") -> dict[str, Any]:
     snap_dir = deck_dir / "snapshots"
     snap_dir.mkdir(parents=True, exist_ok=True)
     idx_data = _read_snapshot_index(deck_dir)
     slot = max(1, min(10, int(idx_data.get("next_slot") or 1)))
-    seq = int(idx_data.get("seq") or 0) + 1
+    seq = max([int(idx_data.get("seq") or 0)] + [int(e.get("seq", 0)) for e in idx_data["entries"]]) + 1
     snapshot_id = f"snap_{slot:03d}"
 
     clean_prior = _sanitize_user_overrides(prior_overrides)
     atomic_write_text(
         snap_dir / f"{snapshot_id}.json",
-        json.dumps(clean_prior, ensure_ascii=False, indent=2),
+        json.dumps({"seq": seq, "baseRev": base_rev, "overrides": clean_prior}, ensure_ascii=False, indent=2),
     )
 
     entry = {
         "snapshot_id": snapshot_id,
         "seq": seq,
+        "baseRev": base_rev,
         "created_at": time.time(),
         "label": str(label or "manual_edit")[:64],
         "override_count": len(clean_prior.get("nodes") or {}),
@@ -1392,6 +1382,8 @@ def apply_overrides_patch(
     nodes: Mapping[str, Mapping[str, Any] | None] | None = None,
     page_order: Sequence[str] | None = None,
     detached_action: Mapping[str, Any] | None = None,
+    expected_version: int | None = None,
+    detached_overrides: Sequence[Mapping[str, Any]] | None = None,
     label: str = "manual_edit",
     workspace_id: str | None = None,
     exam_date: str | None = None,
@@ -1402,15 +1394,14 @@ def apply_overrides_patch(
     ws_id = resolve_workspace_id(workspace_id)
     _parse_exam_target(exam_date)
 
-    meta = get_deck_index(store, did, workspace_id=ws_id)
-    if meta is None or meta.get("primary_material_id") != mid:
-        raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
-
     deck_dir = _deck_dir(store, mid, did)
     now = time.time()
     now_iso = datetime.now(timezone.utc).isoformat()
 
     with store._locked(mid):
+        meta = get_deck_index(store, did, workspace_id=ws_id)
+        if meta is None or meta.get("primary_material_id") != mid:
+            raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
         active_rev = max(1, int(meta.get("active_ai_rev") or 1))
         ai_base_path = deck_dir / f"ai_base.v{active_rev}.json"
         if not ai_base_path.is_file():
@@ -1421,6 +1412,14 @@ def apply_overrides_patch(
         prior_overrides = _read_user_overrides_file(deck_dir)
         next_overrides = copy.deepcopy(prior_overrides)
 
+        if expected_version is not None and expected_version != prior_overrides["version"]:
+            raise ReadingUpgradeConflict("Edits have changed. Refresh the sheet before retrying.")
+        if detached_overrides is not None:
+            if expected_version is None or detached_action is not None:
+                raise ValueError("Restoring detached notes requires an edit version and no other action")
+            if len({n["originalNodeId"] for n in detached_overrides}) != len(detached_overrides):
+                raise ValueError("Duplicate detached note")
+            next_overrides["detachedOverrides"] = list(detached_overrides)
         # 1. Detached override action
         if isinstance(detached_action, Mapping):
             act = str(detached_action.get("action") or "").strip()
@@ -1459,14 +1458,16 @@ def apply_overrides_patch(
 
         # 2. Page order
         if page_order is not None:
+            if len(set(page_order)) != len(page_order) or set(page_order) - {p["pageId"] for p in ai_base["pages"]}:
+                raise ValueError("Unknown or duplicate page")
             next_overrides["pageOrder"] = [str(p) for p in page_order if str(p or "").strip()]
 
         # 3. Node patches
         if isinstance(nodes, Mapping):
             for nid, patch_val in nodes.items():
                 clean_nid = str(nid or "").strip()
-                if not clean_nid:
-                    continue
+                if not clean_nid or (patch_val is not None and clean_nid not in ai_node_ids):
+                    raise ValueError("Unknown node. Refresh the sheet before editing.")
                 if patch_val is None:
                     next_overrides["nodes"].pop(clean_nid, None)
                     continue
@@ -1490,7 +1491,8 @@ def apply_overrides_patch(
         next_overrides = _sanitize_user_overrides(next_overrides)
 
         # Push prior state to 10-slot ring buffer before writing new user_overrides.json
-        snap_idx = _push_snapshot(deck_dir, prior_overrides, label=label)
+        draft = _validate_final_edit(ai_base, next_overrides)
+        snap_idx = _push_snapshot(deck_dir, prior_overrides, base_rev=active_rev, label=label)
         atomic_write_text(
             deck_dir / "user_overrides.json",
             json.dumps(next_overrides, ensure_ascii=False, indent=2),
@@ -1502,9 +1504,7 @@ def apply_overrides_patch(
         )
         _update_deck_sql_flags(store, did, has_user_overrides=has_ov, updated_at=now)
 
-    hydrated, _meta, summary, _exam_iso, _days = load_hydrated_deck(
-        store, db_path, mid, did, workspace_id=ws_id, exam_date=exam_date
-    )
+    hydrated, summary, _, _ = hydrate_deck_fsrs(draft, db_path=db_path, material_id=mid, exam_date=exam_date)
     return {
         "deck": hydrated,
         "user_overrides": hydrated.get("userOverrides") or next_overrides,
@@ -1521,6 +1521,8 @@ def rollback_overrides_snapshot(
     deck_id: str,
     snapshot_id: str,
     *,
+    expected_seq: int,
+    expected_version: int,
     workspace_id: str | None = None,
     exam_date: str | None = None,
 ) -> dict[str, Any]:
@@ -1534,19 +1536,33 @@ def rollback_overrides_snapshot(
     if not SNAPSHOT_ID_RE.fullmatch(sid):
         raise ReadingError(f"invalid snapshot_id: {snapshot_id!r}")
 
-    meta = get_deck_index(store, did, workspace_id=ws_id)
-    if meta is None or meta.get("primary_material_id") != mid:
-        raise MaterialNotFound(f"knowledge sheet {did!r} not found for material {mid!r}")
-
     deck_dir = _deck_dir(store, mid, did)
     snap_path = deck_dir / "snapshots" / f"{sid}.json"
     with store._locked(mid):
-        if not snap_path.is_file():
-            raise MaterialNotFound(f"snapshot {sid!r} not found for {did!r}")
-        target_ov = _sanitize_user_overrides(json.loads(snap_path.read_text(encoding="utf-8")))
+        meta = get_deck_index(store, did, workspace_id=ws_id)
+        if meta is None or meta.get("primary_material_id") != mid:
+            raise MaterialNotFound(f"knowledge sheet {did!r} not found")
+        active_rev = int(meta["active_ai_rev"])
         prior_ov = _read_user_overrides_file(deck_dir)
-        snap_idx = _push_snapshot(deck_dir, prior_ov, label=f"before_rollback:{sid}")
-        target_ov["version"] = int(prior_ov.get("version") or 1) + 1
+        entry = next((e for e in _read_snapshot_index(deck_dir)["entries"] if e["snapshot_id"] == sid), None)
+        conflict = "Snapshot or edits changed. Refresh the sheet and select a current snapshot."
+        if (not entry or not snap_path.is_file() or entry["seq"] != expected_seq
+                or prior_ov["version"] != expected_version or not entry.get("baseRev")):
+            raise ReadingUpgradeConflict(conflict)
+        snapshot = json.loads(snap_path.read_text(encoding="utf-8"))
+        base_rev = int(entry["baseRev"])
+        if (snapshot.get("seq") != expected_seq or snapshot.get("baseRev") != base_rev
+                or not isinstance(snapshot.get("overrides"), dict)):
+            raise ReadingUpgradeConflict(conflict)
+        archive = deck_dir / f"ai_base.v{base_rev}.json"
+        if not archive.is_file():
+            raise ReadingUpgradeConflict(conflict)
+        base = json.loads((deck_dir / f"ai_base.v{active_rev}.json").read_text(encoding="utf-8"))
+        previous = json.loads(archive.read_text(encoding="utf-8")) if active_rev != base_rev else base
+        _, target_ov, _ = merge_deck_layers(base, snapshot["overrides"], previous_ai_base=previous)
+        target_ov["version"] = prior_ov["version"] + 1
+        draft = _validate_final_edit(base, target_ov)
+        snap_idx = _push_snapshot(deck_dir, prior_ov, base_rev=active_rev, label=f"before_rollback:{sid}")
         atomic_write_text(
             deck_dir / "user_overrides.json",
             json.dumps(target_ov, ensure_ascii=False, indent=2),
@@ -1558,9 +1574,7 @@ def rollback_overrides_snapshot(
         )
         _update_deck_sql_flags(store, did, has_user_overrides=has_ov)
 
-    hydrated, _meta, summary, _exam_iso, _days = load_hydrated_deck(
-        store, db_path, mid, did, workspace_id=ws_id, exam_date=exam_date
-    )
+    hydrated, summary, _, _ = hydrate_deck_fsrs(draft, db_path=db_path, material_id=mid, exam_date=exam_date)
     return {
         "deck": hydrated,
         "user_overrides": hydrated.get("userOverrides") or target_ov,

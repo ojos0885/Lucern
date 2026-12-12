@@ -520,9 +520,13 @@ describe("Knowledge Sheet Engine V2", () => {
       },
     };
 
+    let persisted = deckWithDetached.userOverrides;
     const fetchMock = vi.fn().mockImplementation(async (_url: RequestInfo | URL, init?: RequestInit) => {
       const body = init?.body ? JSON.parse(String(init.body)) : {};
-      const nextOv = JSON.parse(JSON.stringify(deckWithDetached.userOverrides));
+      const nextOv = JSON.parse(JSON.stringify(persisted));
+      nextOv.version++;
+      if (body.detached_overrides) nextOv.detachedOverrides = body.detached_overrides;
+      if (body.page_order) nextOv.pageOrder = body.page_order;
       if (body.detached_action?.action === "restore") {
         nextOv.detachedOverrides = [];
         nextOv.nodes[body.detached_action.target_node_id] = { customNote: "注意边界条件" };
@@ -532,6 +536,7 @@ describe("Knowledge Sheet Engine V2", () => {
           else nextOv.nodes[nid] = patch;
         }
       }
+      persisted = nextOv;
       const nextDeck = applyOverridesToDeck(GOLDEN_DECK, nextOv);
       return new Response(
         JSON.stringify({
@@ -593,6 +598,9 @@ describe("Knowledge Sheet Engine V2", () => {
     await waitFor(() => {
       expect(screen.queryByTestId("ks-detached-banner")).toBeNull();
     });
+    fireEvent.click(screen.getByTestId("ks-undo-btn"));
+    await waitFor(() => expect(screen.getByTestId("ks-detached-banner")).toBeInTheDocument());
+    await waitFor(() => expect(persisted.detachedOverrides?.length).toBe(1));
   });
 
   it("supports Exam Cram Lens collapse/expand + Cloze combined state + stage cards + save outcome", async () => {
@@ -831,7 +839,8 @@ describe("Knowledge Sheet Engine V2", () => {
       { action: "clear_all" },
       { workspaceId: "ws_v2" },
     );
-    await rollbackKnowledgeSheetSnapshot("rm_1", "deck_1", "snap_001", { workspaceId: "ws_v2" });
+    await rollbackKnowledgeSheetSnapshot("rm_1", "deck_1",
+      { snapshot_id: "snap_001", expected_seq: 1, expected_version: 2 }, { workspaceId: "ws_v2" });
     await expandKnowledgeSheetBranch(
       "rm_1",
       "deck_1",
@@ -1778,4 +1787,29 @@ describe("L3 content coverage", () => {
       expect(formulas.every(f => f.querySelector(".katex"))).toBe(true);
     });
   }
+});
+
+it("waits for persisted draft after verification and retries only the GET", async () => {
+  let rejectDraft!: (error: Error) => void;
+  let gets = 0;
+  const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (init?.method === "POST" || String(input).includes("stream")) {
+      return new Response('event: verification_report\ndata: {"sympy_verified_count":5,"downgraded_anchors":2}\n\nevent: done\ndata: ' +
+        JSON.stringify({ deck_id: GOLDEN_DECK.deckId, ai_base_rev: 1 }) + '\n\n', { headers: { "Content-Type": "text/event-stream" } });
+    }
+    if (++gets === 1) return new Promise((_, reject) => { rejectDraft = reject; });
+    return new Response(JSON.stringify({ deck: GOLDEN_DECK, snapshots: [] }), { headers: { "Content-Type": "application/json" } });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  render(<KnowledgeSheetWorkbench materialId="rm_test" initialDeck={GOLDEN_DECK} />);
+  fireEvent.click(screen.getByTestId("ks-generate-btn"));
+  await waitFor(() => expect(gets).toBe(1));
+  expect(screen.getByTestId("ks-generate-btn")).toBeDisabled();
+  rejectDraft(new Error("offline"));
+  const retry = await screen.findByTestId("ks-retry-draft");
+  fireEvent.click(retry);
+  await waitFor(() => expect(screen.queryByTestId("ks-retry-draft")).toBeNull());
+  await waitFor(() => expect(gets).toBe(2));
+  expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("stream"))).toHaveLength(1);
+  vi.unstubAllGlobals();
 });

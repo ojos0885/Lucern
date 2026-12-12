@@ -471,6 +471,8 @@ export default function KnowledgeSheetWorkbench({
 
   const stageWrapRef = useRef<HTMLDivElement>(null);
   const anchorRef = useRef<{ nodeId: string; prevTop: number } | null>(null);
+  const generation = useRef(0);
+  const [retryDeckId, setRetryDeckId] = useState("");
   const streamAbortRef = useRef<AbortController | null>(null);
 
   const [clozeCounts, setClozeCounts] = useState({ revealed: 0, total: 0 });
@@ -552,13 +554,16 @@ export default function KnowledgeSheetWorkbench({
   }, [initialDeck, initialDeckId, materialId, examDate, onDeckLoaded, syncFromServer]);
 
   useEffect(() => {
+    setStreaming(false);
+    setRetryDeckId("");
     return () => {
+      generation.current++;
       streamAbortRef.current?.abort();
       if (highlightTimerRef.current !== null) {
         window.clearTimeout(highlightTimerRef.current);
       }
     };
-  }, []);
+  }, [materialId, initialDeckId]);
 
   const handleToggleMultiSourceDrawer = useCallback(async () => {
     const nextOpen = !multiSourceOpen;
@@ -578,6 +583,39 @@ export default function KnowledgeSheetWorkbench({
     }
   }, [multiSourceOpen, availableMaterials.length, materialsLoading, materialId]);
 
+  const loadFinalDraft = useCallback(async (id: string, task: number, ctrl: AbortController) => {
+    const active = () => generation.current === task && !ctrl.signal.aborted;
+    try {
+      const res = await getMaterialKnowledgeSheet(materialId, id, {
+        examDate, workspaceId: activeWorkspaceId(), signal: ctrl.signal,
+      });
+      if (!active()) return;
+      if (!res.deck || res.deck.deckId !== id) throw new Error("Invalid draft");
+      syncFromServer(res.deck, res.snapshots ?? []);
+      setRetryDeckId("");
+      setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
+      onDeckLoaded?.(res.deck);
+    } catch {
+      if (!active()) return;
+      setRetryDeckId(id);
+      setError(t("knowledgeSheet.fetchFailed", { defaultValue: "生成已结束，但未能读取最终稿。" }));
+    }
+  }, [materialId, examDate, syncFromServer, onDeckLoaded, t]);
+
+  const retryFinalDraft = async () => {
+    if (!retryDeckId || streaming) return;
+    const ctrl = new AbortController();
+    streamAbortRef.current?.abort();
+    streamAbortRef.current = ctrl;
+    const task = ++generation.current;
+    setStreaming(true);
+    setError("");
+    try {
+      await loadFinalDraft(retryDeckId, task, ctrl);
+    } finally {
+      if (generation.current === task) setStreaming(false);
+    }
+  };
   const handleGenerateStream = useCallback(
     async (forceRebuild = false) => {
       if (!materialId || streaming) return;
@@ -585,6 +623,9 @@ export default function KnowledgeSheetWorkbench({
       const ctrl = new AbortController();
       streamAbortRef.current = ctrl;
 
+      const task = ++generation.current;
+      const active = () => task === generation.current && !ctrl.signal.aborted;
+      setRetryDeckId("");
       setStreaming(true);
       setError("");
       setStatusNotice("");
@@ -616,6 +657,7 @@ export default function KnowledgeSheetWorkbench({
           },
           {
             onSkeleton: (skel) => {
+              if (!active()) return;
               latestDeckId = skel.deck_id;
               if (skel.fsrs_heatmap) setHeatmapSummary(skel.fsrs_heatmap);
               syncFromServer(
@@ -635,6 +677,7 @@ export default function KnowledgeSheetWorkbench({
               setActivePageIndex(0);
             },
             onBudgetPlan: (plan) => {
+              if (!active()) return;
               updateStreamedBase((prev) => {
                 if (!prev) return prev;
                 const byId = new Map(prev.pages.map((p) => [p.pageId, p]));
@@ -672,6 +715,7 @@ export default function KnowledgeSheetWorkbench({
               });
             },
             onBranchDelta: (delta) => {
+              if (!active()) return;
               setStreamProgress(delta.progress);
               updateStreamedBase((prev) => {
                 if (!prev) return prev;
@@ -691,6 +735,7 @@ export default function KnowledgeSheetWorkbench({
               });
             },
             onFigureCandidates: (figEvt) => {
+              if (!active()) return;
               updateStreamedBase((prev) => {
                 if (!prev) return prev;
                 const byNode = new Map(
@@ -709,37 +754,33 @@ export default function KnowledgeSheetWorkbench({
                 return { ...prev, pages };
               });
             },
-            onDone: async (doneEvt) => {
-              latestDeckId = doneEvt.deck_id || latestDeckId;
-              setStreamProgress(null);
-              if (latestDeckId) {
-                try {
-                  const res = await getMaterialKnowledgeSheet(materialId, latestDeckId, {
-                    examDate,
-                    workspaceId: wsId,
-                  });
-                  if (!ctrl.signal.aborted) {
-                    syncFromServer(res.deck, res.snapshots ?? []);
-                    setHeatmapSummary(res.heatmap_summary ?? countDeckHeatmap(res.deck));
-                    onDeckLoaded?.(res.deck);
-                  }
-                } catch {
-                  // Keep streamed deck if post-fetch is unavailable
-                }
-              }
+            onVerificationReport: report => {
+              if (!active()) return;
+              setStatusNotice(t("knowledgeSheet.verificationResults", {
+                formulas: report.sympy_verified_count ?? 0,
+                sources: report.downgraded_anchors ?? 0,
+                empty: report.empty_branches ?? 0,
+                defaultValue: "验算 {{formulas}} 条，未匹配原文 {{sources}} 处，空分支 {{empty}} 个",
+              }));
             },
-            onError: (errEvt) => {
+            onDone: async doneEvt => {
+              if (!active()) return;
+              await loadFinalDraft(doneEvt.deck_id || latestDeckId, task, ctrl);
+            },
+            onError: errEvt => {
+              if (!active()) return;
               setError(errEvt.message);
+              if (errEvt.partial_deck_saved && latestDeckId) setRetryDeckId(latestDeckId);
             },
           },
           { signal: ctrl.signal, workspaceId: wsId },
         );
       } catch (err) {
-        if (!ctrl.signal.aborted) {
+        if (active()) {
           setError(err instanceof Error ? err.message : String(err));
         }
       } finally {
-        if (!ctrl.signal.aborted) {
+        if (active()) {
           setStreaming(false);
           setStreamProgress(null);
         }
@@ -755,6 +796,8 @@ export default function KnowledgeSheetWorkbench({
       onDeckLoaded,
       subject,
       preferredArchetype,
+      loadFinalDraft,
+      t,
       selectedExtraSources,
       syncFromServer,
       updateStreamedBase,
@@ -1201,7 +1244,7 @@ export default function KnowledgeSheetWorkbench({
                   })}
                 </option>
                 {snapshots.map((snap) => (
-                  <option key={snap.snapshot_id} value={snap.snapshot_id}>
+                  <option key={snap.seq} value={snap.snapshot_id}>
                     {`${snap.snapshot_id} · ${snap.label} (${snap.override_count})`}
                   </option>
                 ))}
@@ -1285,7 +1328,7 @@ export default function KnowledgeSheetWorkbench({
               type="button"
               data-testid="ks-export-pdf-btn"
               className="ks-pill-btn is-print"
-              disabled={exportingPdf}
+              disabled={exportingPdf || streaming || Boolean(retryDeckId)}
               onClick={() => void handleExportPdf()}
             >
               {exportingPdf ? (
@@ -1647,6 +1690,12 @@ export default function KnowledgeSheetWorkbench({
         <div role="alert" className="ks-error-banner" data-testid="ks-error-banner">
           <AlertTriangle size={15} aria-hidden="true" />
           <span>{error}</span>
+          {retryDeckId && (
+            <button type="button" className="ks-pill-btn" disabled={streaming}
+              data-testid="ks-retry-draft" onClick={() => void retryFinalDraft()}>
+              {t("knowledgeSheet.retryDraft", { defaultValue: "重新取稿" })}
+            </button>
+          )}
         </div>
       ) : null}
 

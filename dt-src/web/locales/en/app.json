@@ -12263,5 +12263,11 @@
   "knowledgeSheet.subject.econ": "Economics",
   "knowledgeSheet.subject.history": "History",
   "knowledgeSheet.subject.law": "Law",
-  "knowledgeSheet.subject.med": "Medicine"
+  "knowledgeSheet.subject.med": "Medicine",
+  "knowledgeSheet.invalidPrintSelection": "The selected nodes or pages are no longer in this draft. Refresh and try again.",
+  "knowledgeSheet.printBlocked": "The page cannot fit at 65% scale. Split the volume or use A3.",
+  "knowledgeSheet.incompletePrint": "Some nodes, formulas or images did not load. Export stopped.",
+  "knowledgeSheet.fetchFailed": "Generation ended, but the final draft could not be loaded.",
+  "knowledgeSheet.retryDraft": "Reload draft",
+  "knowledgeSheet.verificationResults": "{{formulas}} checks, {{sources}} unmatched citations, {{empty}} empty branches"
 }

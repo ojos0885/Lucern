@@ -224,7 +224,7 @@ def test_overrides_patch_10_slot_ring_rollback_and_detached_restore(ks_env) -> N
     # Rollback to snap_002 (which recorded state BEFORE edit_12 -> "版本 11")
     rb_resp = client.post(
         f"/api/reading/materials/{mid}/knowledge-sheets/ksd_ring_01/snapshots/rollback",
-        json={"snapshot_id": "snap_002"},
+        json={"snapshot_id": "snap_002", "expected_seq": 12, "expected_version": body["user_overrides"]["version"]},
     )
     assert rb_resp.status_code == 200, rb_resp.text
     rb_body = rb_resp.json()
@@ -700,7 +700,7 @@ def test_overrides_schema_sanitization_edited_slots_and_figure_override(ks_env) 
             f"/api/reading/materials/{mid}/knowledge-sheets/ksd_sanitize_01/overrides",
             json={"nodes": {"ks_mot_c_unif": {"figureOverride": bad_fig}}},
         )
-        assert resp.status_code == 400
+        assert resp.status_code == 422
 
     # (d2) Undeclared editedSlots keys and extra figureOverride keys stripped cleanly, schema passes
     sanitized_patch = _sanitize_node_patch(
@@ -751,6 +751,14 @@ def test_overrides_schema_sanitization_edited_slots_and_figure_override(ks_env) 
                 }
             }
         },
+    )
+    assert ok_resp.status_code == 422
+    ok_resp = client.patch(
+        f"/api/reading/materials/{mid}/knowledge-sheets/ksd_sanitize_01/overrides",
+        json={"nodes": {"ks_mot_c_unif": {
+            "editedSlots": {"features": ["位移与时间成正比"]},
+            "figureOverride": {"track": "user_manual", "locator": 12, "bboxNorm": [0.12, 0.22, 0.52, 0.62]},
+        }}},
     )
     assert ok_resp.status_code == 200, ok_resp.text
     ok_body = ok_resp.json()

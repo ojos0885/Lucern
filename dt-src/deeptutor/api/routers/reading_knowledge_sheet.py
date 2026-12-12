@@ -15,7 +15,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request
 from fastapi.responses import Response, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from deeptutor.api.contracts.media import WireResponse, media_response
 from deeptutor.api.contracts.responses import reading as reading_responses
@@ -57,7 +57,11 @@ HEARTBEAT_INTERVAL_SECONDS = 12.0
 DISCONNECT_POLL_SECONDS = 0.5
 
 
-class KnowledgeSheetScopeRequest(BaseModel):
+class SheetWriteModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class KnowledgeSheetScopeRequest(SheetWriteModel):
     mode: Literal["full", "pages", "chapters"] = "full"
     page_range: tuple[int, int] | None = None
     subject_id: Literal[
@@ -67,12 +71,12 @@ class KnowledgeSheetScopeRequest(BaseModel):
     toc_node_ids: list[str] = Field(default_factory=list, max_length=64)
 
 
-class KnowledgeSheetExtraSourceRequest(BaseModel):
+class KnowledgeSheetExtraSourceRequest(SheetWriteModel):
     material_id: str = Field(min_length=4, max_length=80)
     role: Literal["textbook", "slides", "notes", "mistakes"] = "notes"
 
 
-class StreamKnowledgeSheetRequest(BaseModel):
+class StreamKnowledgeSheetRequest(SheetWriteModel):
     scope: KnowledgeSheetScopeRequest = Field(default_factory=KnowledgeSheetScopeRequest)
     extra_sources: list[KnowledgeSheetExtraSourceRequest] = Field(default_factory=list, max_length=12)
     aspect_target: Literal["a4_landscape", "a3_poster", "infinite_canvas"] = "a4_landscape"
@@ -92,37 +96,88 @@ class StreamKnowledgeSheetRequest(BaseModel):
     rebuild_deck_id: str | None = Field(default=None, max_length=64)
 
 
-class NodePatchInput(BaseModel):
+class FigureCandidateInput(SheetWriteModel):
+    locator: int = Field(ge=1, strict=True)
+    bboxNorm: list[float] = Field(min_length=4, max_length=4)
+    caption: str | None = Field(default=None, max_length=180)
+    score: float | None = Field(default=None, ge=0, le=1)
+
+
+class FigureOverrideInput(SheetWriteModel):
+    track: Literal["visual_asset", "zero_vlm", "vlm", "user_manual", "inline_svg_schematic"]
+    assetId: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    materialId: str | None = Field(default=None, max_length=80)
+    locator: int | None = Field(default=None, ge=1, strict=True)
+    bboxNorm: list[float] | None = Field(default=None, min_length=4, max_length=4)
+    caption: str | None = Field(default=None, max_length=180)
+    figureLabel: str | None = Field(default=None, max_length=32)
+    confidence: float | None = Field(default=None, ge=0, le=1)
+    placement: Literal["right_rail", "inline_below", "side_card"] | None = None
+    candidateAlternatives: list[FigureCandidateInput] | None = Field(default=None, max_length=5)
+
+    @model_validator(mode="after")
+    def validate_crop(self):
+        from deeptutor.reading.knowledge_sheet import _sanitize_figure_override
+        if _sanitize_figure_override(self.model_dump(exclude_none=True)) is None:
+            raise ValueError("Invalid figure reference or crop")
+        return self
+
+
+class EditedSlotsInput(SheetWriteModel):
+    features: list[str] = Field(default_factory=list, max_length=6)
+    laws: list[str] = Field(default_factory=list, max_length=8)
+    corollaries: list[str] = Field(default_factory=list, max_length=8)
+    specialCases: list[str] = Field(default_factory=list, max_length=6)
+    applications: list[str] = Field(default_factory=list, max_length=6)
+
+
+class NodePatchInput(SheetWriteModel):
     titleOverride: str | None = Field(default=None, max_length=140)
     subtitleOverride: str | None = Field(default=None, max_length=140)
     collapsed: bool | None = None
     hidden: bool | None = None
     orderIndex: int | None = Field(default=None, ge=0)
-    editedSlots: dict[str, list[str]] | None = None
+    editedSlots: EditedSlotsInput | None = None
     redlineOverride: str | None = Field(default=None, max_length=280)
     customNote: str | None = Field(default=None, max_length=600)
-    figureOverride: dict[str, Any] | None = None
+    figureOverride: FigureOverrideInput | None = None
     pinnedMistakeIds: list[int] | None = Field(default=None, max_length=10)
 
 
-class DetachedOverrideAction(BaseModel):
+class ArchivedPatchInput(NodePatchInput):
+    migratedFrom: str | None = None
+    updatedAt: str | None = None
+
+
+class ArchivedNoteInput(SheetWriteModel):
+    originalNodeId: str = Field(min_length=1, max_length=64)
+    originalTitle: str | None = None
+    patch: ArchivedPatchInput
+    detachedAt: str
+
+
+class DetachedOverrideAction(SheetWriteModel):
     action: Literal["restore", "clear", "clear_all"]
     original_node_id: str = Field(default="", max_length=64)
     target_node_id: str = Field(default="", max_length=64)
 
 
-class PatchOverridesRequest(BaseModel):
+class PatchOverridesRequest(SheetWriteModel):
     nodes: dict[str, NodePatchInput | None] = Field(default_factory=dict)
     page_order: list[str] | None = None
+    expected_version: int | None = Field(default=None, ge=1)
+    detached_overrides: list[ArchivedNoteInput] | None = Field(default=None, max_length=100)
     detached_action: DetachedOverrideAction | None = None
     label: str = Field(default="manual_edit", max_length=64)
 
 
-class RollbackSnapshotRequest(BaseModel):
+class RollbackSnapshotRequest(SheetWriteModel):
+    expected_seq: int = Field(ge=1, strict=True)
+    expected_version: int = Field(ge=1, strict=True)
     snapshot_id: str = Field(pattern=r"^snap_(?:00[1-9]|010)$")
 
 
-class ExpandBranchRequest(BaseModel):
+class ExpandBranchRequest(SheetWriteModel):
     page_id: str = Field(min_length=2, max_length=48)
     target_node_id: str = Field(min_length=2, max_length=64)
     instruction: str = Field(min_length=1, max_length=1000)
@@ -133,7 +188,7 @@ class ExpandBranchRequest(BaseModel):
     client_ai_rev: int = Field(ge=1)
 
 
-class StageSheetCardItem(BaseModel):
+class StageSheetCardItem(SheetWriteModel):
     node_id: str = Field(min_length=1, max_length=64)
     item_kind: Literal["formula", "redline", "cloze", "node"] = "node"
     question: str = Field(min_length=1, max_length=2000)
@@ -143,12 +198,12 @@ class StageSheetCardItem(BaseModel):
     locator: int = Field(default=0, ge=0)
 
 
-class StageSheetCardsRequest(BaseModel):
+class StageSheetCardsRequest(SheetWriteModel):
     items: list[StageSheetCardItem] = Field(min_length=1, max_length=30)
     language: str = Field(default="zh", max_length=16)
 
 
-class SaveSheetOutcomeRequest(BaseModel):
+class SaveSheetOutcomeRequest(SheetWriteModel):
     title: str = Field(default="", max_length=240)
     page_ids: list[str] = Field(default_factory=list, max_length=24)
     include_clozes: bool = True
@@ -812,7 +867,7 @@ async def patch_material_knowledge_sheet_overrides_endpoint(
             if patch_item is None:
                 nodes_dict[nid] = None
             else:
-                nodes_dict[nid] = patch_item.model_dump(include=patch_item.model_fields_set)
+                nodes_dict[nid] = patch_item.model_dump(exclude_unset=True)
 
         detached_dict = payload.detached_action.model_dump() if payload.detached_action is not None else None
         return await asyncio.to_thread(
@@ -824,6 +879,11 @@ async def patch_material_knowledge_sheet_overrides_endpoint(
             nodes=nodes_dict,
             page_order=payload.page_order,
             detached_action=detached_dict,
+            expected_version=payload.expected_version,
+            detached_overrides=(
+                [note.model_dump(exclude_unset=True) for note in payload.detached_overrides]
+                if payload.detached_overrides is not None else None
+            ),
             label=payload.label,
             workspace_id=workspace_id,
         )
@@ -859,6 +919,8 @@ async def rollback_material_knowledge_sheet_snapshot_endpoint(
             mid,
             did,
             payload.snapshot_id,
+            expected_seq=payload.expected_seq,
+            expected_version=payload.expected_version,
             workspace_id=workspace_id,
         )
     except Exception as exc:
