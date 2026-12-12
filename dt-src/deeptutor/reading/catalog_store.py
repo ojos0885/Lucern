@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from enum import Enum
+import json
 from pathlib import Path
 import re
 import sqlite3
@@ -28,7 +29,7 @@ from deeptutor.reading.catalog_models import (
 from deeptutor.reading.models import ReadingError
 from deeptutor.reading.youtube_urls import youtube_video_id
 from deeptutor.services.path_service import get_path_service
-from deeptutor.services.storage.sqlite_conn import connect_sqlite
+from deeptutor.services.storage.sqlite_conn import connect_sqlite, open_sqlite
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 
@@ -449,6 +450,81 @@ class ReadingCatalogStore:
             if not wanted_mime or wanted_mime == row_mime or (suffix and suffix == row_suffix):
                 return self._material(row)
         return None
+
+    def picker_page(
+        self, kind: str, *, limit: int, offset: int, search: str,
+        allowed: set[str] | None = None, general: ReadingCatalogStore | None = None,
+        general_allowed: set[str] | None = None,
+    ) -> tuple[int, list[tuple[int, str]]]:
+        """Read only the final page of identities, before tabs or manifests.
+
+        An unpooled read-only handle keeps attachments local to this request.
+        Both catalog paths come from the authenticated workspace context.
+        """
+        table, key = {
+            "reading": ("reading_workspaces", "workspace_id"),
+            "materials": ("reading_materials", "material_id"),
+        }[kind]
+        parts = []
+        args = []
+        with open_sqlite(
+            self.db_path.resolve().as_uri() + "?mode=ro", uri=True, pooled=False, wal=False
+        ) as conn:
+            if general is not None:
+                conn.execute("ATTACH DATABASE ? AS shared", (general.db_path.resolve().as_uri() + "?mode=ro",))
+            conn.execute("BEGIN")
+            for rank, schema in enumerate(("main", "shared") if general else ("main",)):
+                clauses = []
+                if rank:
+                    clauses.append(
+                        f"NOT EXISTS (SELECT 1 FROM main.{table} own WHERE own.{key}=r.{key})"
+                    )
+                assigned = general_allowed if rank else allowed
+                if kind == "materials" and assigned is not None:
+                    clauses.append("r.material_id IN (SELECT value FROM json_each(?))")
+                    args.append(json.dumps(sorted(assigned)))
+                if search.strip():
+                    fields = ("title", "filename") if kind == "materials" else ("title", "description")
+                    clauses.append("(" + " OR ".join(
+                        f"instr(lower(r.{field}), lower(?))" for field in fields
+                    ) + ")")
+                    args.extend([search.strip()] * len(fields))
+                predicate = " AND ".join(clauses) or "1"
+                parts.append(
+                    f"SELECT {rank} origin, r.{key} identity, r.updated_at stamp "
+                    f"FROM {schema}.{table} r WHERE {predicate}"
+                )
+            source = " UNION ALL ".join(parts)
+            total = conn.execute(f"SELECT count(*) FROM ({source})", args).fetchone()[0]
+            rows = conn.execute(
+                source + " ORDER BY stamp DESC, origin, identity LIMIT ? OFFSET ?",
+                (*args, limit, offset),
+            )
+            return total, [(row[0], row[1]) for row in rows]
+
+    def picker_records(self, kind: str, ids: list[str]) -> list:
+        if not ids:
+            return []
+        placeholders = ",".join("?" for _ in ids)
+        with self._connect() as conn:
+            if kind == "materials":
+                return [self._material(row) for row in conn.execute(
+                    f"SELECT * FROM reading_materials WHERE material_id IN ({placeholders})", ids
+                )]
+            tabs = {key: [] for key in ids}
+            for row in conn.execute(
+                f"""SELECT wm.workspace_id, m.*, wm.tab_order, wm.pinned, wm.opened, wm.added_at
+                    FROM reading_workspace_materials wm JOIN reading_materials m USING (material_id)
+                    WHERE wm.workspace_id IN ({placeholders}) ORDER BY wm.workspace_id, wm.tab_order""",
+                ids,
+            ):
+                tabs[row["workspace_id"]].append(WorkspaceTab(
+                    material=self._material(row), tab_order=int(row["tab_order"]),
+                    pinned=bool(row["pinned"]), opened=bool(row["opened"]), added_at=float(row["added_at"]),
+                ))
+            return [self._workspace(row, tabs=tabs[row["workspace_id"]]) for row in conn.execute(
+                f"SELECT * FROM reading_workspaces WHERE workspace_id IN ({placeholders})", ids
+            )]
 
     def list_materials(
         self,

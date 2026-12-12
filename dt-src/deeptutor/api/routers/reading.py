@@ -1200,6 +1200,49 @@ async def search_reading_content(
     return {"hits": hits}
 
 
+async def _library_material_payloads(catalog, store, rows):
+    from deeptutor.services.session import get_sqlite_session_store
+
+    if not rows:
+        return []
+    ids = [row.material_id for row in rows]
+    sessions = await asyncio.to_thread(get_sqlite_session_store)
+    reward_totals = await sessions.reading_quiz_reward_totals(ids)
+    return await asyncio.to_thread(_enrich_materials, catalog, store, rows, ids, reward_totals)
+
+
+def _enrich_materials(catalog, store, rows, ids, reward_totals):
+    membership = catalog.collections_for_materials(ids)
+    materials: list[dict[str, Any]] = []
+    for row in rows:
+        payload = row.to_dict()
+        payload["collections"] = membership.get(row.material_id, [])
+        size_bytes, unit_count = _content_facts(store, row)
+        payload["size_bytes"] = size_bytes
+        payload["unit_count"] = unit_count
+        payload["quiz_stars"] = reward_totals.get(row.material_id, 0)
+        try:
+            manifest = store.manifest(row.material_id)
+            pmeta = dict(manifest.paper_meta or {})
+            payload["material_kind"] = manifest.material_kind
+            payload["classification_source"] = manifest.classification_source
+            payload["is_retracted"] = bool(pmeta.get("is_retracted", False))
+            payload["retraction_notice"] = str(pmeta.get("retraction_notice") or "")
+            payload["integrity_status"] = str(
+                pmeta.get("integrity_status")
+                or ("retracted" if pmeta.get("is_retracted") else "unverified")
+            )
+            payload["paper_meta"] = pmeta
+        except Exception:  # noqa: BLE001
+            payload.setdefault("material_kind", "general")
+            payload.setdefault("classification_source", "auto")
+            payload.setdefault("is_retracted", False)
+            payload.setdefault("retraction_notice", "")
+            payload.setdefault("integrity_status", "unverified")
+        materials.append(payload)
+    return materials
+
+
 @router.get(
     "/library/materials",
     response_model=reading_responses.ListLibraryMaterialsResponse,
@@ -1232,40 +1275,7 @@ async def list_library_materials(
             )
             if _material_allowed(row.material_id)
         ]
-        membership = catalog.collections_for_materials([row.material_id for row in rows])
-        from deeptutor.services.session import get_sqlite_session_store
-
-        reward_totals = await get_sqlite_session_store().reading_quiz_reward_totals(
-            [row.material_id for row in rows]
-        )
-
-        materials: list[dict[str, Any]] = []
-        for row in rows:
-            payload = row.to_dict()
-            payload["collections"] = membership.get(row.material_id, [])
-            size_bytes, unit_count = _content_facts(store, row)
-            payload["size_bytes"] = size_bytes
-            payload["unit_count"] = unit_count
-            payload["quiz_stars"] = reward_totals.get(row.material_id, 0)
-            try:
-                manifest = store.manifest(row.material_id)
-                pmeta = dict(manifest.paper_meta or {})
-                payload["material_kind"] = manifest.material_kind
-                payload["classification_source"] = manifest.classification_source
-                payload["is_retracted"] = bool(pmeta.get("is_retracted", False))
-                payload["retraction_notice"] = str(pmeta.get("retraction_notice") or "")
-                payload["integrity_status"] = str(
-                    pmeta.get("integrity_status")
-                    or ("retracted" if pmeta.get("is_retracted") else "unverified")
-                )
-                payload["paper_meta"] = pmeta
-            except Exception:  # noqa: BLE001
-                payload.setdefault("material_kind", "general")
-                payload.setdefault("classification_source", "auto")
-                payload.setdefault("is_retracted", False)
-                payload.setdefault("retraction_notice", "")
-                payload.setdefault("integrity_status", "unverified")
-            materials.append(payload)
+        materials = await _library_material_payloads(catalog, store, rows)
         # Counts describe every material this account may see, not only the
         # filtered page and never revoked or unassigned learner material.
         assigned = _assigned_material_ids()

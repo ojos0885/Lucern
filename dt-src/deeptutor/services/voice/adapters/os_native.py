@@ -15,16 +15,19 @@ import base64
 from dataclasses import dataclass
 import json
 import logging
-import os
 from pathlib import Path
 import re
-import shutil
 import sys
 import tempfile
 import threading
 
 from deeptutor.services.voice.base import BaseTTSAdapter, VoiceProviderError
 from deeptutor.services.voice.config import TTSConfig
+from deeptutor.services.voice.probes import (
+    _macos_say_exe,
+    _win_powershell_exe,
+    is_os_native_tts_supported as is_os_native_tts_supported,
+)
 from deeptutor.utils.subprocess_env import build_sanitized_env
 
 logger = logging.getLogger(__name__)
@@ -118,31 +121,6 @@ def _detect_text_lang(text: str, hint: str | None = None) -> str:
     if re.search(r"[\u3400-\u9fff]", text or ""):
         return "zh"
     return "en"
-
-
-def _win_powershell_exe() -> str | None:
-    if sys.platform != "win32":
-        return None
-    found = shutil.which("powershell.exe") or shutil.which("powershell")
-    if found:
-        return found
-    sys_root = os.environ.get("SystemRoot") or r"C:\Windows"
-    candidate = Path(sys_root) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
-    return str(candidate) if candidate.is_file() else None
-
-
-def _macos_say_exe() -> str | None:
-    if sys.platform != "darwin":
-        return None
-    return "/usr/bin/say" if Path("/usr/bin/say").is_file() else shutil.which("say")
-
-
-def is_os_native_tts_supported() -> bool:
-    if sys.platform == "win32":
-        return _win_powershell_exe() is not None
-    if sys.platform == "darwin":
-        return _macos_say_exe() is not None
-    return False
 
 
 async def list_os_native_voices(*, force_refresh: bool = False) -> list[dict[str, str]]:

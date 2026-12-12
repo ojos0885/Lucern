@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import asyncio
 import gc
-import importlib.util
 import io
 import json
 import logging
@@ -23,7 +22,10 @@ import threading
 import time
 import wave
 
-import numpy as np
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
 
 from deeptutor.runtime.resource_guard import NORMAL, get_resource_guard
 from deeptutor.services.voice.base import BaseTTSAdapter, VoiceProviderError
@@ -32,6 +34,7 @@ from deeptutor.services.voice.local_g2p import (
     chunk_phonemes_for_kokoro,
     text_to_kokoro_phonemes,
 )
+from deeptutor.services.voice.probes import is_local_onnx_runtime_available
 from deeptutor.services.voice.local_packs import (
     DEFAULT_VOICE_PACK_ID,
     get_pack_spec,
@@ -42,10 +45,6 @@ from deeptutor.services.voice.local_packs import (
 logger = logging.getLogger(__name__)
 
 _IDLE_UNLOAD_SECONDS = 120.0
-
-
-def is_local_onnx_runtime_available() -> bool:
-    return importlib.util.find_spec("onnxruntime") is not None
 
 
 class _LocalOnnxRuntime:
@@ -160,6 +159,8 @@ class _LocalOnnxRuntime:
             voice_id = str((defaults.get(lang_key) or {}).get("host") or "zf_001")
         if voice_id not in self._voices:
             rel = voices_meta.get(voice_id, "voices/zf_001.bin")
+            import numpy as np
+
             arr = np.fromfile(str(self._pack_dir / rel), dtype=np.float32).reshape(-1, 1, 256)
             self._voices[voice_id] = arr
         return self._voices[voice_id]
@@ -174,6 +175,8 @@ class _LocalOnnxRuntime:
         language: str,
     ) -> bytes:
         self._ensure_loaded_sync(pack_id)
+        import numpy as np
+
         with self._thread_lock:
             assert self._session is not None
             phonemes = text_to_kokoro_phonemes(text, language=language)

@@ -26,6 +26,13 @@ async def list_all_sessions_snapshot(
         offset += len(page)
 
 
+async def session_picker_page(store, *, limit: int, offset: int, search: str, watching=False):
+    """Picker reads never use the mutation-only full history snapshot."""
+    return await store.source_session_page(
+        limit=limit, offset=offset, search=search, watching=watching
+    )
+
+
 async def validate_parent_assignment(
     store: Any,
     *,
@@ -56,4 +63,4 @@ async def validate_parent_assignment(
     return parent
 
 
-__all__ = ["list_all_sessions_snapshot", "validate_parent_assignment"]
+__all__ = ["list_all_sessions_snapshot", "session_picker_page", "validate_parent_assignment"]
