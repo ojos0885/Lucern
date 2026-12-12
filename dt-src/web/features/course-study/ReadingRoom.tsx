@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import Link from "next/link";
-import { BookOpen, CornerUpLeft } from "lucide-react";
+import { BookOpen, CornerUpLeft, Pin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { JumpRequest } from "@/components/reading/PdfDocumentView";
 import type { Lesson, Material, Note, Scope, Selection, StudyView } from "./api";
@@ -71,7 +71,8 @@ export default function ReadingRoom({
     zoom:current.zoom, lesson_id:lesson?.id,
   }, active);
   const flush = savedPage.flush;
-  const anchor = fixed ?? here;
+  // A temporary citation visit and an explicit pin have different lifetimes.
+  const anchor = fixed ?? back ?? here;
   const questions = forContext(readingContext(anchor));
   const context = materials.find(item => item.material_id === anchor.material_id);
   const trackPage = useCallback((n: number) => {
@@ -123,6 +124,7 @@ export default function ReadingRoom({
 
   const quote = useCallback((target: Selection) => {
     setPanel("question");
+    setBack(null);
     setFixed(null);
     const place = selection(target, target.locator ?? 1);
     trackPage(place.locator ?? 1);
@@ -132,13 +134,12 @@ export default function ReadingRoom({
 
   function inspect(target: Selection) {
     if (!back) setBack(here);
-    setFixed(anchor);
     navigate(target);
     if (compact) closeMargin();
   }
-  function go(target: Selection) {
+  function go(target: Selection, keepPin = false) {
     setBack(null);
-    setFixed(null);
+    if (!keepPin) setFixed(null);
     navigate(target);
   }
   function choose(tab: Panel) {
@@ -155,14 +156,22 @@ export default function ReadingRoom({
             {t(`study.tab.${tab}`)}
           </button>
         ))}
+        {panel === "question" && !fixed && <button
+          type="button" className="study-action ml-auto text-primary"
+          aria-label={t("study.pinDiscussion")} onClick={() => setFixed(anchor)}>
+          <Pin size={15} aria-hidden />{t("study.pinShort")}
+        </button>}
       </div>
       <section key={panel === "question" ? sourceKey(anchor) : panel}
         aria-label={t(`study.tab.${panel}`)} className="study-scroll flex-1 px-5 pt-2">
         {panel === "notes" ? <NoteList notes={view.notes ?? []} {...refs} /> : panel === "usage" ?
           <ReceiptList receipts={view.receipts} /> : (
             <>
-              {fixed && context && <div className="study-meta flex flex-wrap items-center justify-between gap-x-2">
-                {t("study.pinned", { name: context.title, location: sourceTitle(t, context, anchor.locator ?? 1) })}
+              {(fixed || back) && context && <div className="study-meta flex flex-wrap items-center justify-between gap-x-2 border-b border-border">
+                <span role="status" className="min-w-32 flex-1 break-words">
+                  {fixed && <Pin className="mr-1 inline text-primary" size={14} aria-hidden />}
+                  {t(fixed ? "study.holdDiscussion" : "study.pinned", { name: context.title, location: sourceTitle(t, context, anchor.locator ?? 1) })}
+                </span>
                 <button type="button" className="study-action text-primary"
                   onClick={() => { setFixed(null); setBack(null); }}>{t("study.follow")}</button>
               </div>}
@@ -194,14 +203,14 @@ export default function ReadingRoom({
             aria-label={t("study.switchSource")} value={file.material_id}
             onChange={e => {
               const next = materials.find(item => item.material_id === e.target.value);
-              if (next) go(selection(next));
+              if (next) go(selection(next), true);
             }}>
             {materials.map(row => <option key={row.material_id} value={row.material_id}>{row.title}</option>)}
           </select>
           {file.format !== "pdf" && <Link href={readerUrl(here, scope.workspaceId)} className="study-action" prefetch={false}>
             <BookOpen size={16} aria-hidden />{t("study.fullReader")}
           </Link>}
-          {back && <button type="button" className="study-action text-primary" onClick={() => go(back)}>
+          {back && <button type="button" className="study-action text-primary" onClick={() => go(back, true)}>
             <CornerUpLeft size={16} aria-hidden />{t("study.return")}
           </button>}
         </div>

@@ -9,7 +9,17 @@ export type Step = Schema['StudyAttemptStep']
 export type Check = Schema['AttemptCheck']
 export type Result = Schema['StudyAttemptResult']
 export type Start = Schema['BeginStudyAttempt']
-export type Target = { id: string } | { start: Start; focus?: number }
+export type GuideTab = 'steps' | 'short' | 'figure'
+export type Experiment = { offset: number; frame: number; guess?: string }
+export type QuestionLocation = {
+  id: string
+  number: string
+  focus: number
+  tab: GuideTab
+  trial?: Experiment
+}
+export type Target =
+  { id: string; discussion?: QuestionLocation } | { start: Start; focus?: number }
 export type Decision = Schema['ReviewStudyAttempt']['decision']
 
 export function attemptKey(target: Target) {

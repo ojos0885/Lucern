@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { QuestionLocation } from "./attempts";
 import { randomUuid } from "@/lib/random-uuid";
 import { consult, saveNote, type Note, type Schema, type Scope, type Selection } from "./api";
 import { sourceKey, studyError } from "./core";
@@ -7,6 +8,7 @@ type Request = Schema["StudyConsultation"];
 type Reply = { request: Request; response: Schema["StudyLookup"]; saved?: boolean };
 type Entry = {
   anchor?: Selection;
+  location?: QuestionLocation;
   text?: string;
   sources?: readonly Selection[];
   explain?: boolean;
@@ -21,6 +23,7 @@ type Entry = {
 export type QuestionContext = {
   key: string;
   initial: Selection;
+  location?: QuestionLocation;
   questionId?: string;
   step?: string;
 };
@@ -46,7 +49,7 @@ export function useQuestions(scope: Scope, onNote: (note: Note) => void) {
     if (active.current.has(key)) return;
     const old = pages[key]?.sources ?? [];
     patch(key, {
-      anchor: context.initial, sources: [selected, ...old.filter(item => item.material_id !== selected.material_id)].slice(0, 8),
+      anchor: context.initial, location: context.location, sources: [selected, ...old.filter(item => item.material_id !== selected.material_id)].slice(0, 8),
       error: "", explain: false, retry: undefined,
     });
   }
@@ -110,11 +113,14 @@ export function useQuestions(scope: Scope, onNote: (note: Note) => void) {
   function forContext(context: QuestionContext) {
     const { key, initial } = context;
     const entry = pages[key] ?? {};
-    const elsewhere = Object.entries(pages).flatMap(([k, item]) =>
-      k !== key && item.anchor && (item.text || item.pending || item.note) ? [item.anchor] : []);
+    const drafts = Object.entries(pages).filter(([k, item]) =>
+      k !== key && (item.text?.trim() || item.pending || item.note?.trim()));
+    const elsewhere = drafts.flatMap(([, item]) => item.anchor && !item.location ? [item.anchor] : []);
+    const practiceDrafts = drafts.flatMap(([k, { anchor, location }]) =>
+      anchor && location ? [{ key: k, location, anchor }] : []);
     return {
-      entry, elsewhere, sources: entry.sources ?? [initial],
-      patch: (next: Partial<Entry>) => patch(key, { anchor: initial, ...next }),
+      entry, elsewhere, practiceDrafts, sources: entry.sources ?? [initial],
+      patch: (next: Partial<Entry>) => patch(key, { anchor: initial, location: context.location, ...next }),
       select: (selected: Selection) => selectPassage(context, selected),
       ask: (language: "zh" | "en", retry?: boolean) => ask(context, language, retry),
       stop: () => active.current.get(key)?.abort(),

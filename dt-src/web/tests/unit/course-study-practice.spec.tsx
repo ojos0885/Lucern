@@ -315,3 +315,51 @@ it('waits for an unsent practice draft before a workspace switch and blocks the 
   expect(api.mock.calls[0]).toEqual(api.mock.calls[1])
   expect(view.result.current.dirty).toBe(false)
 })
+
+it('keeps an explicit return target for a partially written question and never copies its text to the next paper', () => {
+  const paperA = { ...sample, mode: 'example' as const, guide }
+  const paperB = { ...paperA, source: { ...sample.source, material_id: 'B' }, attempt_id: 'second' }
+  const location = practiceContext(paperA, 'steps', 1, undefined, 'Part III')
+  const other = practiceContext(paperB, 'steps', 1, undefined, 'Part III')
+  const { result } = renderHook(() => useQuestions(scope, vi.fn()))
+  act(() => result.current.forContext(location).patch({ text: 'Half a sentence' }))
+  const atB = () => result.current.forContext(other)
+  expect(atB().entry.text).toBeUndefined()
+  expect(atB().practiceDrafts).toMatchObject([
+    {
+      key: location.key,
+      location: { id: paperA.attempt_id, focus: 1, tab: 'steps' },
+      anchor: location.initial,
+    },
+  ])
+  expect(JSON.stringify(atB().practiceDrafts)).not.toContain('Half a sentence')
+  act(() => result.current.forContext(location).patch({ text: '' }))
+  expect(atB().practiceDrafts).toEqual([])
+})
+it('remembers which graph and trial to reopen, without merging different attempts', () => {
+  const view: Attempt = {
+    ...sample,
+    mode: 'example',
+    guide: {
+      ...guide,
+      diagram: {
+        points: [
+          [0, 0],
+          [1, 2],
+          [3, 0],
+        ],
+        offset: 1,
+        factor: -2,
+        given_axis: 'g',
+        target_axis: 'f',
+      },
+    },
+  }
+  const trial = { offset: 3, frame: 1, guess: '-1' }
+  const ctx = practiceContext(view, 'figure', 0, trial, 'frame 1')
+  const newer = practiceContext({ ...view, attempt_id: 'new' }, 'figure', 0, trial, 'frame 1')
+  expect(ctx.key).not.toBe(newer.key)
+  expect(ctx.location).toMatchObject({ id: view.attempt_id, tab: 'figure', trial })
+  expect(ctx.step).toContain('f(3-2t)')
+  expect(ctx.step).not.toContain('-1')
+})

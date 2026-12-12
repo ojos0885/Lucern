@@ -139,7 +139,7 @@ export default function AskPane(props: AskProps) {
   }, [quote]);
 
   return (
-    <div className="study-margin flex min-h-full flex-col">
+    <div className={props.guidance ? "study-margin flex flex-auto flex-col" : "study-margin flex min-h-full flex-col"}>
       <ScopePicker {...props} />
       {!entry.reply && !quote && !props.contextLabel && anchor.locator && sources.some(row =>
         row.material_id === anchor.material_id && row.locator === anchor.locator) && (

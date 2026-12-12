@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, CircleHelp, PanelRight, Send } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { randomUuid } from '@/lib/random-uuid'
@@ -12,6 +12,7 @@ import {
   releaseUnavailable,
   type Attempt,
   type Start,
+  type QuestionLocation,
   type Target,
 } from './attempts'
 import { practiceContext, type GuideTab, type Experiment } from './practiceContext'
@@ -34,10 +35,10 @@ type Props = {
   questions: ReturnType<typeof useQuestions>
 }
 
-function useColumns() {
+function useColumns(restore: boolean) {
   const panel = useRef<HTMLDivElement>(null)
-  const [aside, setAside] = useState(false)
-  const [wide, setWide] = useState(false)
+  const [aside, setAside] = useState(restore)
+  const [wide, setWide] = useState<boolean>()
   const [single, setSingle] = useState(false)
   useEffect(() => {
     const el = panel.current
@@ -63,26 +64,30 @@ function PracticeSession({
   initial,
 }: Props & { initial: Attempt }) {
   const { t, i18n } = useTranslation()
-  const practice = useAttempt(scope, initial, 'start' in target ? target.focus : undefined)
+  const returning =
+    'id' in target && target.id === initial.attempt_id && initial.guide
+      ? target.discussion
+      : undefined
+  const practice = useAttempt(scope, initial, 'start' in target ? target.focus : returning?.focus)
   const { view, work, edit, dirty, send, error, busy, flush } = practice
   const independent = isIndependent(view)
   const guided = view.status === 'working' && view.mode === 'guided'
   const { guide, question, source } = view
   const [confirm, setConfirm] = useState<'leave' | 'submit' | 'back'>()
-  const [selected, setSelected] = useState(work.focus ?? 0)
+  const [selected, setSelected] = useState(returning?.focus ?? work.focus ?? 0)
   const [sources, setSources] = useState<readonly Material[]>(course.materials)
   const [failure, setFailure] = useState('')
   const [reload, setReload] = useState(0)
   const [ref, setRef] = useState<Selection | null>(null)
-  const { panel, wide, single, aside, setAside } = useColumns()
+  const { panel, wide, single, aside, setAside } = useColumns(!!returning)
   const [sourceOpen, setSourceOpen] = useState(false)
   const title = useRef<HTMLHeadingElement>(null)
   const side = useRef<HTMLElement>(null)
   const back = useRef<HTMLElement | null>(null)
   const focus = Math.min(selected, (guide?.steps.length ?? 1) - 1)
-  const [tab, setTab] = useState<GuideTab>('steps')
-  const [trial, setTrial] = useState<Experiment>()
-  const showAsk = !!guide && aside
+  const [tab, setTab] = useState<GuideTab>(returning?.tab ?? 'steps')
+  const [trial, setTrial] = useState<Experiment | undefined>(returning?.trial)
+  const showAsk = !!guide && aside && wide !== undefined
   const titleKey =
     tab === 'figure'
       ? 'study.labDiscuss'
@@ -133,6 +138,21 @@ function PracticeSession({
       })
     return () => controller.abort()
   }, [independent, sources.length, scope, reload])
+  const discussingFile = sources.find(
+    f => f.material_id === here.material_id && f.revision === here.revision && f.status === 'ready'
+  )
+  const measured = wide !== undefined
+  const focusDiscussion = useCallback(() => {
+    panel.current
+      ?.querySelector('.practice-step[data-current="true"]')
+      ?.scrollIntoView({ block: 'nearest' })
+    side.current?.querySelector<HTMLTextAreaElement>('[data-study-question]')?.focus()
+  }, [panel])
+  useEffect(() => {
+    if (!returning || !measured) return
+    const frame = window.requestAnimationFrame(focusDiscussion)
+    return () => window.cancelAnimationFrame(frame)
+  }, [returning, measured, focusDiscussion])
   function setFocus(n: number) {
     setSelected(n)
     if (view.status === 'working') edit({ focus: n })
@@ -197,14 +217,62 @@ function PracticeSession({
     if (confirm && (await send({ action: confirm, work }))) setSourceOpen(false)
     setConfirm(undefined)
   }
+  async function resumeDiscussion(to: QuestionLocation) {
+    if (uiBlocked || !guide) return
+    if (to.id !== view.attempt_id) {
+      if (await flush()) onStart({ id: to.id, discussion: to })
+      return
+    }
+    setFocus(to.focus)
+    setTab(to.tab)
+    if (to.tab === 'figure') setTrial(to.trial)
+    window.requestAnimationFrame(focusDiscussion)
+  }
+  const drafts = query.practiceDrafts.flatMap(({ key, location: to, anchor }) => {
+    const file = sources.find(
+      m =>
+        m.material_id === anchor.material_id &&
+        m.revision === anchor.revision &&
+        m.status === 'ready'
+    )
+    if (!file) return []
+    const where = to.trial
+      ? t(to.trial.frame ? 'study.trialAt' : 'study.trialBefore', {
+          a: to.trial.offset,
+          n: to.trial.frame,
+        })
+      : to.tab === 'short'
+        ? t('study.guide.short')
+        : t('study.stepAt', { n: to.focus + 1 })
+    return [
+      <li key={key}>
+        <button
+          className="study-action break-words text-left text-primary"
+          type="button"
+          disabled={uiBlocked}
+          onClick={() => void resumeDiscussion(to)}
+        >
+          {t('study.continueDraft', { name: file.title, part: questionLabel(to.number, t), where })}
+        </button>
+      </li>,
+    ]
+  })
   const margin = guide && (
-    <div className="study-scroll flex-1 px-4">
+    <div className="study-scroll flex flex-1 flex-col px-4">
+      {drafts.length > 0 && (
+        <details className="shrink-0 border-b border-border">
+          <summary className="study-margin min-h-11 cursor-pointer py-3 font-medium">
+            {t('study.discussionDrafts')} · {drafts.length}
+          </summary>
+          <ul className="study-margin divide-y divide-border">{drafts}</ul>
+        </details>
+      )}
       <AskPane
         anchor={here}
         materials={sources}
         questions={query}
         onJump={jump}
-        contextLabel={`${label} · ${location}`}
+        contextLabel={[discussingFile?.title, label, location].filter(Boolean).join(' · ')}
         guidance={{ step: ctx.step, reason: guide.compact ? guide.principle : undefined, tab }}
       />
     </div>
@@ -371,10 +439,11 @@ function PracticeSession({
               <PracticeGuide
                 {...{ guide, focus, practice, tab }}
                 onTab={setTab}
-                onMove={(offset, frame) => setTrial({ offset, frame })}
+                trial={trial}
+                onMove={(offset, frame, guess) => setTrial({ offset, frame, guess })}
                 withMargin={
                   showAsk &&
-                  wide &&
+                  !!wide &&
                   !query.entry.reply &&
                   query.sources.some(
                     s =>

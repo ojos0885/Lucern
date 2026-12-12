@@ -12751,5 +12751,12 @@
   "study.chapterDraft": "仅调整这份草案，确认安排后才会生效。原卷和练习记录不变。",
   "study.toDraft": "应用到草案",
   "study.sectionOnly": "已打开原节，未能准确标出引文。",
-  "study.finishChapter": "请先应用或取消章节调整"
+  "study.finishChapter": "请先应用或取消章节调整",
+  "study.pinDiscussion": "固定这处答疑，翻页时保留",
+  "study.pinShort": "固定",
+  "study.holdDiscussion": "答疑已固定在 {{name}} · {{location}}",
+  "study.discussionDrafts": "本窗口的未完成提问",
+  "study.continueDraft": "回到{{name}} · {{part}} · {{where}}",
+  "study.trialAt": "交互图 · 平移参数 {{a}} · 第 {{n}} 步",
+  "study.trialBefore": "交互图 · 平移参数 {{a}} · 预测"
 }

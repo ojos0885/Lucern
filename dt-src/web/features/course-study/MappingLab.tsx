@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { InlineMathText } from '@/shared/ui/InlineMathText'
 import { Slider } from '@/shared/ui/Slider'
-import { mappingExpression } from './practiceContext'
+import { mappingExpression, type Experiment } from './practiceContext'
 import type { Schema } from './api'
 
 type Point = readonly [number, number]
@@ -110,30 +110,31 @@ export function StaticGraph({ points }: { points: Points }) {
 
 export default function MappingLab({
   diagram,
+  trial,
   onMove,
 }: {
   diagram: Drawing
-  onMove?: (offset: number, frame: number) => void
+  trial?: Experiment
+  onMove?: (offset: number, frame: number, guess: string) => void
 }) {
   const { t } = useTranslation()
   const { points, offset: original, factor } = diagram
-  const [a, setA] = useState(original)
-  const [frame, setFrame] = useState(0)
-  const [guess, setGuess] = useState('')
+  const [local, setLocal] = useState<Experiment>({ offset: original, frame: 0 })
+  const { offset: a, frame, guess = '' } = trial ?? local
+  function setExperiment(offset: number, frame: number, guess: string) {
+    if (onMove) onMove(offset, frame, guess)
+    else setLocal({ offset, frame, guess })
+  }
   const mapped = mapPoints(points, a, factor)
   const x = mapped[1][0]
   const value = guess.trim().replace('−', '-')
   const valid = /^[+-]?\d+(\.\d+)?$/.test(value)
   const right = Number(value) === x
   function reset(next: number) {
-    setFrame(0)
-    setGuess('')
-    setA(next)
-    onMove?.(next, 0)
+    setExperiment(next, 0, '')
   }
   function move(next: number) {
-    setFrame(next)
-    onMove?.(a, next)
+    setExperiment(a, next, guess)
   }
   return (
     <section data-study-lab="" aria-label={t('study.graphLab')}>
@@ -173,7 +174,7 @@ export default function MappingLab({
             <input
               className="study-field w-full"
               value={guess}
-              onChange={e => setGuess(e.target.value)}
+              onChange={e => setExperiment(a, frame, e.target.value)}
               maxLength={10}
               autoComplete="off"
             />

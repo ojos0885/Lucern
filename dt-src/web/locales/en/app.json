@@ -12751,5 +12751,12 @@
   "study.chapterDraft": "This edits your draft. Confirm the plan to apply it. Your papers and work stay intact.",
   "study.toDraft": "Apply to draft",
   "study.sectionOnly": "Section open. The exact passage could not be marked.",
-  "study.finishChapter": "Apply or cancel the chapter changes first"
+  "study.finishChapter": "Apply or cancel the chapter changes first",
+  "study.pinDiscussion": "Pin this discussion while reading",
+  "study.pinShort": "Pin",
+  "study.holdDiscussion": "Pinned to {{name}} · {{location}}",
+  "study.discussionDrafts": "Unfinished questions in this window",
+  "study.continueDraft": "Resume {{name}} · {{part}} · {{where}}",
+  "study.trialAt": "Diagram · offset {{a}} · step {{n}}",
+  "study.trialBefore": "Diagram · offset {{a}} · prediction"
 }

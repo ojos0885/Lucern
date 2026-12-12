@@ -1,7 +1,7 @@
 'use client'
 
 import Tooltip from '@/shared/ui/Tooltip'
-import { lessonMath, type GuideTab } from './practiceContext'
+import { lessonMath, type Experiment, type GuideTab } from './practiceContext'
 import dynamic from 'next/dynamic'
 import { useTranslation } from 'react-i18next'
 import {
@@ -24,7 +24,8 @@ type Props = {
   practice: Practice
   tab: GuideTab
   onTab: (value: GuideTab) => void
-  onMove: (offset: number, frame: number) => void
+  trial?: Experiment
+  onMove: (offset: number, frame: number, guess: string) => void
   withMargin: boolean
   guide: Guide
   focus: number
@@ -427,10 +428,10 @@ export default function PracticeGuide(props: Props) {
           </div>
         </div>
       )}
-      {guide.diagram && (
-        <div hidden={tab !== 'figure'} className="study-scroll flex-1">
+      {guide.diagram && tab === 'figure' && (
+        <div className="study-scroll flex-1">
           <div className="practice-column">
-            <MappingLab diagram={guide.diagram} onMove={onMove} />
+            <MappingLab diagram={guide.diagram} trial={props.trial} onMove={onMove} />
           </div>
         </div>
       )}

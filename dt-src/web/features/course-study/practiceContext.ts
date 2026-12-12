@@ -1,9 +1,8 @@
-import type { Attempt } from './attempts'
+import type { Attempt, Experiment, GuideTab } from './attempts'
 import { selection } from './core'
 import type { QuestionContext } from './useQuestions'
 
-export type GuideTab = 'steps' | 'short' | 'figure'
-export type Experiment = { offset: number; frame: number }
+export type { Experiment, GuideTab } from './attempts'
 
 // Earlier lesson snapshots have spaces after commas. Keep the general prose
 // and currency rules intact and normalize numeric tuples only in our guides.
@@ -35,7 +34,15 @@ export function practiceContext(
         ? `${tabLabel} · ${guide?.method ?? ''}`
         : current?.prompt
   return {
+    location: {
+      id: view.attempt_id,
+      number: question.number,
+      focus: index,
+      tab,
+      trial: drawing ? (experiment ?? { offset: drawing.offset, frame: 0 }) : undefined,
+    },
     key: JSON.stringify([
+      view.attempt_id,
       source.material_id,
       source.revision,
       source.version,
