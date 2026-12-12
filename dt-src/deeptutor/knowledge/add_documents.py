@@ -683,10 +683,13 @@ async def bind_staged_documents(kb_dir: Path, candidate: Path, files: dict[str, 
     publication = read_publication(candidate).writable()
     mapping = {name: digest[:16] for name, digest in files.items()}
     if (
-        publication.state != "ready" or publication.documents != expected.keys()
+        publication.state != "ready"
+        or publication.documents != expected.keys()
         or publication.payload.get("path_documents") != mapping
     ):
-        raise PartialIndex(mapping, (publication.payload or {}).get("path_documents", {}), "invalid receipt")
+        raise PartialIndex(
+            mapping, (publication.payload or {}).get("path_documents", {}), "invalid receipt"
+        )
     previous = read_publication(kb_dir).writable().documents
     mounted = live.collection_ids(kb_dir.name)
     added = set()
@@ -698,9 +701,11 @@ async def bind_staged_documents(kb_dir: Path, candidate: Path, files: dict[str, 
                 raise RuntimeError("Staged document identity changed")
             added.add(doc)
             live.mount_kb(doc, kb_dir.name)
-            await settle_worker(index_native_vectors(
-                live, kb_id=kb_dir.name, doc_id=doc, chunks=live.iter_chunks(doc)
-            ))
+            await settle_worker(
+                index_native_vectors(
+                    live, kb_id=kb_dir.name, doc_id=doc, chunks=live.iter_chunks(doc)
+                )
+            )
         yield
     except BaseException:
         discard_unpublished(live, kb_dir, added)
@@ -745,7 +750,7 @@ async def add_documents(
         # The supplied paths already have their final raw-relative names.
         # The normal upload path would copy/rename them and publish progress
         # against the live KB before the caller has checked its lease.
-        from deeptutor.knowledge.indexing_run import load_run
+        from deeptutor.knowledge.indexing_run import indexing_source_key, load_run
 
         candidate = Path(base_dir) / kb_name
         if not all(
@@ -753,7 +758,6 @@ async def add_documents(
             for path in source_files
         ):
             raise ValueError("Index source outside the candidate snapshot")
-        from deeptutor.knowledge.indexing_run import indexing_source_key
 
         expected = {indexing_source_key(candidate, Path(p)) for p in source_files}
         confirmed = set()
@@ -776,10 +780,14 @@ async def add_documents(
             key for key, doc in run.get("documents", {}).items() if doc.get("status") == "completed"
         }
         if (
-            not success or run.get("state") != "completed" or not run.get("usable_version")
-            or completed != expected or confirmed != expected
+            not success
+            or run.get("state") != "completed"
+            or not run.get("usable_version")
+            or completed != expected
+            or confirmed != expected
         ):
-            raise PartialIndex(expected, confirmed & completed, run.get("state", "missing"))
+            agreed = (confirmed & completed) | ((confirmed | completed) - expected)
+            raise PartialIndex(expected, agreed, run.get("state", "missing"))
         return len(confirmed)
 
     from deeptutor.knowledge.manager import KnowledgeBaseManager

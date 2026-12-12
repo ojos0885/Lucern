@@ -82,6 +82,8 @@ def _binding(hub, kb, *, write):
         return None
     status, config = binding_status(entry)
     if status != "ready" or config is None:
+        if write:
+            raise RuntimeError(f"Configured embedding service is unavailable ({status})")
         return None
     return signature_from_config(config).hash(), config
 
@@ -106,6 +108,15 @@ def _pool(hub, sig, policy, mod, dim, *, read_only: bool = False):
     )
 
 
+class VectorIndexError(RuntimeError):
+    """Carry durable text progress even if an embedding batch failed."""
+
+    def __init__(self, cause, signature, confirmed_chunks):
+        super().__init__(str(cause) or type(cause).__name__)
+        self.signature = signature
+        self.confirmed_chunks = confirmed_chunks
+
+
 async def index_native_vectors(hub, *, kb_id, doc_id, chunks):
     """Index the supplied stable chunks. Missing bindings leave the lexical index available."""
     from deeptutor.services.doc_hub.models import CHUNK_POLICY
@@ -123,7 +134,10 @@ async def index_native_vectors(hub, *, kb_id, doc_id, chunks):
         # Coalesce cross-collection indexing of the same content before any paid embedding.
         from deeptutor.services.embedding.client import get_embedding_client
 
+        confirmed = 0
+
         async def append_rows(modality, items, batch_size, encode):
+            nonlocal confirmed
             import gc
 
             from deeptutor.services.rag.memory_governor import governor as memory_governor
@@ -151,6 +165,11 @@ async def index_native_vectors(hub, *, kb_id, doc_id, chunks):
                     if pool
                     else list(rows)
                 )
+                if modality == "text" and len(missing) < len(rows):
+                    attached = pool.confirmed_count(kb_id=kb_id, doc_id=doc_id, chunk_ids=rows)
+                    confirmed += attached
+                    if attached != len(rows) - len(missing):
+                        raise RuntimeError("Unverified vector reuse")
                 reused += len(rows) - len(missing)
                 if not missing:
                     if batch_idx % 8 == 0:
@@ -159,6 +178,8 @@ async def index_native_vectors(hub, *, kb_id, doc_id, chunks):
                     continue
                 vectors = await encode([rows[c] for c in missing])
                 if vectors is None:
+                    if modality == "text":
+                        raise ValueError("Embedding provider returned no vectors")
                     if batch_idx % 8 == 0:
                         memory_governor.sweep()
                         gc.collect()
@@ -173,15 +194,28 @@ async def index_native_vectors(hub, *, kb_id, doc_id, chunks):
                         "INSERT OR IGNORE INTO pools VALUES(?,?,?,?)",
                         (sig, CHUNK_POLICY, modality, dim),
                     )
-                pool.append(
-                    kb_id=kb_id,
-                    doc_id=doc_id,
-                    chunk_ids=missing,
-                    vectors=vectors,
-                    metadata=[
-                        {k: v for k, v in rows[c].items() if k != "chunk_id"} for c in missing
-                    ],
-                )
+                try:
+                    pool.append(
+                        kb_id=kb_id,
+                        doc_id=doc_id,
+                        chunk_ids=missing,
+                        vectors=vectors,
+                        metadata=[
+                            {k: v for k, v in rows[c].items() if k != "chunk_id"} for c in missing
+                        ],
+                    )
+                except Exception:
+                    # A writer can lose the success reply after SQLite has committed.
+                    if modality == "text":
+                        confirmed += pool.confirmed_count(
+                            kb_id=kb_id, doc_id=doc_id, chunk_ids=missing
+                        )
+                    raise
+                if modality == "text":
+                    written = pool.confirmed_count(kb_id=kb_id, doc_id=doc_id, chunk_ids=missing)
+                    confirmed += written
+                    if written != len(missing):
+                        raise RuntimeError("Unverified vector batch")
                 embedded += len(missing)
                 if batch_idx % 8 == 0:
                     memory_governor.sweep()
@@ -221,10 +255,19 @@ async def index_native_vectors(hub, *, kb_id, doc_id, chunks):
                     image_count, image_reused = await append_rows("image", images, 1, encode_image)
                     embedded += image_count
                     reused += image_reused
-            return {"mode": "vector", "embedded": embedded, "reused": reused}
+            return {
+                "mode": "vector",
+                "embedded": embedded,
+                "reused": reused,
+                "confirmed_chunks": confirmed,
+                "signature": sig,
+            }
 
         with file_write_lock(hub.root / "vector-locks" / key):
-            return asyncio.run(index_chunks())
+            try:
+                return asyncio.run(index_chunks())
+            except Exception as exc:
+                raise VectorIndexError(exc, sig, confirmed) from exc
 
     return await asyncio.to_thread(work)
 

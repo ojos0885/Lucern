@@ -14,8 +14,6 @@ import threading
 import uuid
 import weakref
 
-import numpy as np
-
 from deeptutor.services.storage.sqlite_conn import connect_sqlite, open_sqlite
 
 FP16_LIMIT = 50_000
@@ -79,12 +77,16 @@ class SlabHit:
 
 
 def _dtype(encoding, dim):
+    import numpy as np
+
     if encoding == "fp16":
         return np.dtype([("v", "<f2", (dim,))])
     return np.dtype([("v", "i1", (dim,)), ("scale", "<f4")])
 
 
 def _encode(vectors, encoding):
+    import numpy as np
+
     if encoding == "fp16":
         return np.ascontiguousarray(vectors, dtype="<f2")
     scale = np.maximum(np.max(np.abs(vectors), axis=1) / 127, np.finfo("f4").tiny)
@@ -95,6 +97,8 @@ def _encode(vectors, encoding):
 
 
 def _normalize(vectors, dim):
+    import numpy as np
+
     data = np.asarray(vectors, dtype=np.float32)
     if data.ndim != 2 or data.shape[1] != dim or not np.isfinite(data).all():
         raise ValueError("Embeddings must be finite vectors of the pool dimension")
@@ -105,6 +109,8 @@ def _normalize(vectors, dim):
 
 
 def _decode(rows, out):
+    import numpy as np
+
     out = out[: len(rows)]
     np.copyto(out, rows["v"], casting="unsafe")
     if "scale" in rows.dtype.names:
@@ -113,6 +119,8 @@ def _decode(rows, out):
 
 
 def _top(scores, slots, limit):
+    import numpy as np
+
     if not len(scores):
         return []
     if len(scores) > limit:
@@ -126,6 +134,8 @@ def _top(scores, slots, limit):
 
 
 def _strip(handle, start, count, dtype, buffer):
+    import numpy as np
+
     handle.seek(start * dtype.itemsize)
     view = memoryview(buffer).cast("B")[: count * dtype.itemsize]
     if handle.readinto(view) != len(view):
@@ -134,6 +144,8 @@ def _strip(handle, start, count, dtype, buffer):
 
 
 def _save(path, data):
+    import numpy as np
+
     with path.open("wb") as handle:
         handle.write(memoryview(np.ascontiguousarray(data)).cast("B"))
         handle.flush()
@@ -309,6 +321,16 @@ class VectorSlab:
                     (json.dumps(list(chunk_ids)),),
                 )
             }
+
+    def confirmed_count(self, *, kb_id, doc_id, chunk_ids):
+        """Count only committed live keys attached in this signature partition."""
+        with open_sqlite(self.db) as conn:
+            return conn.execute(
+                """SELECT count(*) FROM members m JOIN chunks c ON c.slot=m.slot
+                   WHERE m.kb_id=? AND m.doc_id=? AND c.is_deleted=0 AND c.chunk_id=m.chunk_id
+                   AND m.chunk_id IN (SELECT value FROM json_each(?))""",
+                (kb_id, doc_id, json.dumps(list(chunk_ids))),
+            ).fetchone()[0]
 
     def attach_existing(self, *, kb_id, doc_id, chunk_ids):
         """Reuse an immutable chunk in this owner/signature partition; return missing ids."""
@@ -614,6 +636,8 @@ class VectorSlab:
         return out
 
     def _scan(self, conn, ranges, q, limit, cutoff=0):
+        import numpy as np
+
         result = []
         if not any(start + count - 1 > cutoff for start, count, *_ in ranges):
             return []
@@ -770,6 +794,8 @@ class VectorSlab:
             }
 
     def verify_record(self, *, kb_id, doc_id):
+        import numpy as np
+
         with self._lease(), open_sqlite(self.db) as conn:
             row = conn.execute(
                 """SELECT m.slot FROM members m JOIN chunks c ON m.slot=c.slot

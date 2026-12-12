@@ -54,7 +54,9 @@ class Publication:
 
     def writable(self):
         if self.state == "damaged" or (self.state == "pending" and self.payload["documents"]):
-            raise ValueError("Unreadable document publication. Restore a confirmed receipt before writing.")
+            raise ValueError(
+                "Unreadable document publication. Restore a confirmed receipt before writing."
+            )
         return self
 
 
@@ -63,7 +65,8 @@ def _validated(payload):
         raise ValueError("Invalid document receipt schema")
     docs = payload.get("documents")
     if (
-        type(payload.get("ready")) is not bool or not isinstance(docs, list)
+        type(payload.get("ready")) is not bool
+        or not isinstance(docs, list)
         or not all(isinstance(d, str) and re.fullmatch("[0-9a-f]{16}", d) for d in docs)
         or len(set(docs)) != len(docs)
     ):
@@ -71,8 +74,15 @@ def _validated(payload):
     paths = payload.get("path_documents", {})
     members = set(docs)
     if not isinstance(paths, dict) or any(
-        not isinstance(k, str) or not k or ":" in k or "\\" in k or k.startswith("/") or ".." in PurePosixPath(k).parts
-        or PurePosixPath(k).as_posix() != k or not isinstance(v, str) or v not in members
+        not isinstance(k, str)
+        or not k
+        or ":" in k
+        or "\\" in k
+        or k.startswith("/")
+        or ".." in PurePosixPath(k).parts
+        or PurePosixPath(k).as_posix() != k
+        or not isinstance(v, str)
+        or v not in members
         for k, v in paths.items()
     ):
         raise ValueError("Invalid document path receipt")
@@ -132,24 +142,42 @@ def restore_confirmed_publication(kb_dir):
 
 
 def _commit_receipt(kb_dir, receipt, previous):
-    """Only a successful read-back may advance the recovery copy."""
+    """Advance the recovery copy only after read-back. Undo a lost write reply too."""
     target = kb_dir / _RECEIPT
+    history = kb_dir / _HISTORY
+    updating_history = False
     try:
         atomic_write_json(target, _validated(receipt))
         if read_publication(kb_dir) != Publication("ready", receipt):
             raise OSError("Publication receipt verification failed")
-        atomic_write_json(kb_dir / _HISTORY, {
-            "kb": kb_dir.name, "receipt": receipt, "sha256": _checksum(receipt),
-        })
+        updating_history = True
+        atomic_write_json(
+            history,
+            {"kb": kb_dir.name, "receipt": receipt, "sha256": _checksum(receipt)},
+        )
+        if _confirmed(kb_dir) != receipt:
+            raise OSError("Publication history verification failed")
     except BaseException:
         if previous.payload is None:
             target.unlink(missing_ok=True)
         else:
             atomic_write_json(target, previous.payload)
+        if updating_history:
+            if previous.state == "ready":
+                atomic_write_json(
+                    history,
+                    {
+                        "kb": kb_dir.name,
+                        "receipt": previous.payload,
+                        "sha256": _checksum(previous.payload),
+                    },
+                )
+            else:
+                history.unlink(missing_ok=True)
         raise
 
 
-def _publish(kb_dir, docs, *, replace, paths=None, update_summary=True):
+def _publish(kb_dir, docs, *, replace, paths=None, commit_summary=None, hub=None):
     from .catalog import compute_searchable_text_ratio
 
     kb_dir = Path(kb_dir)
@@ -165,7 +193,7 @@ def _publish(kb_dir, docs, *, replace, paths=None, update_summary=True):
         toc_source_seen: str | None = None
         printed_offset_seen: int | None = None
         outline_count_total = 0
-        hub = DocumentHub.for_kb(kb_dir)
+        hub = hub or DocumentHub.for_kb(kb_dir)
         if all_docs and hub.db_path.is_file():
             try:
                 with hub.connect(read_only=True) as conn:
@@ -212,6 +240,8 @@ def _publish(kb_dir, docs, *, replace, paths=None, update_summary=True):
                         if ratio_val is not None:
                             ratios.append(ratio_val)
             except Exception:
+                if commit_summary:
+                    raise
                 ratios = []
         overall_ratio = round(sum(ratios) / len(ratios), 4) if ratios else None
         readiness_state: str | None = None
@@ -233,12 +263,16 @@ def _publish(kb_dir, docs, *, replace, paths=None, update_summary=True):
             receipt["scan_ocr_required"] = overall_ratio < 0.05
             receipt["readiness_state"] = readiness_state
             receipt["outline_count"] = outline_count_total
-            if toc_source_seen:
+            if len(all_docs) == 1 and toc_source_seen:
                 receipt["toc_source"] = toc_source_seen
         if len(all_docs) == 1 and printed_offset_seen is not None:
             receipt["printed_page_offset"] = printed_offset_seen
+        if commit_summary:
+            if len(ratios) != len(all_docs):
+                raise ValueError("Cannot verify all documents for library aggregation")
+            commit_summary(receipt)
         _commit_receipt(kb_dir, receipt, previous)
-        if not update_summary:
+        if commit_summary:
             return receipt
         metadata_path = kb_dir / "metadata.json"
         if overall_ratio is not None and metadata_path.is_file():
@@ -334,7 +368,9 @@ def _non_pdf_extraction(source, engine, markdown, blocks):
         joined = "\n\n".join(
             txt
             for block in blocks
-            if isinstance(block, dict) and not is_page_furniture(block) and (txt := page_block_text(block))
+            if isinstance(block, dict)
+            and not is_page_furniture(block)
+            and (txt := page_block_text(block))
         )
         if joined.strip():
             return Extraction(
@@ -701,9 +737,16 @@ async def ingest_kb_sources(
     introduced = set()
     try:
         return await _prepare_and_publish(
-            hub, kb_dir, paths, introduced, replace=replace, run=run,
-            indexed_file_callback=indexed_file_callback, progress_callback=progress_callback,
-            phase_callback=phase_callback, parsing_progress_callback=parsing_progress_callback,
+            hub,
+            kb_dir,
+            paths,
+            introduced,
+            replace=replace,
+            run=run,
+            indexed_file_callback=indexed_file_callback,
+            progress_callback=progress_callback,
+            phase_callback=phase_callback,
+            parsing_progress_callback=parsing_progress_callback,
             vision_client=vision_client,
         )
     finally:
@@ -711,8 +754,18 @@ async def ingest_kb_sources(
 
 
 async def _prepare_and_publish(
-    hub, kb_dir, paths, introduced, *, replace, run, indexed_file_callback,
-    progress_callback, phase_callback, parsing_progress_callback, vision_client,
+    hub,
+    kb_dir,
+    paths,
+    introduced,
+    *,
+    replace,
+    run,
+    indexed_file_callback,
+    progress_callback,
+    phase_callback,
+    parsing_progress_callback,
+    vision_client,
 ):
     from deeptutor.services.parsing import cache as parse_cache
     from deeptutor.services.parsing import get_parse_service
@@ -912,18 +965,26 @@ async def _prepare_and_publish(
                     phase_callback("embedding")
                 except Exception:  # noqa: BLE001
                     pass
-            if doc != source_digest[:16]:
+            if doc != source_digest[:16] or (
+                run
+                and run.data["documents"][run.source_key(source)]["source_hash"] != source_digest
+            ):
                 raise ValueError("Source changed during registration")
             await _thread(mount, doc)
             if run:
                 run.document(source, "embedding", doc_id=doc, introduced=doc in introduced)
-            vectors = await settle_worker(index_native_vectors(
-                hub, kb_id=kb_dir.name, doc_id=doc, chunks=hub.iter_chunks(doc)
-            ))
+            vectors = await settle_worker(
+                index_native_vectors(
+                    hub, kb_id=kb_dir.name, doc_id=doc, chunks=hub.iter_chunks(doc)
+                )
+            )
             _emit_step(file_idx, source, "document_ready", 96)
             if run:
                 run.document(
-                    source, "prepared", doc_id=doc, embedding_reused=bool(vectors["reused"]),
+                    source,
+                    "prepared",
+                    doc_id=doc,
+                    embedding_reused=bool(vectors["reused"]),
                     confirmed_chunks=vectors.get("confirmed_chunks", 0),
                 )
             published.add(doc)
@@ -934,7 +995,10 @@ async def _prepare_and_publish(
             if run:
                 run.check()
                 run.document(
-                    source, "failed", reason=failure_code(exc), detail=_redact(str(exc)),
+                    source,
+                    "failed",
+                    reason=failure_code(exc),
+                    detail=_redact(str(exc)),
                     confirmed_chunks=getattr(exc, "confirmed_chunks", 0),
                 )
             failures.append(exc)
@@ -1113,12 +1177,14 @@ async def mount_reading_document(reading, material_id, kb_dir, *, allowed_doc_id
     introduced = {doc} - hub.collection_ids(kb_dir.name)
     try:
         await _thread(hub.mount_kb, doc, kb_dir.name, allowed_doc_ids=allowed_doc_ids)
-        vectors = await settle_worker(index_native_vectors(
-            hub,
-            kb_id=kb_dir.name,
-            doc_id=doc,
-            chunks=hub.iter_chunks(doc, allowed_doc_ids=allowed_doc_ids),
-        ))
+        vectors = await settle_worker(
+            index_native_vectors(
+                hub,
+                kb_id=kb_dir.name,
+                doc_id=doc,
+                chunks=hub.iter_chunks(doc, allowed_doc_ids=allowed_doc_ids),
+            )
+        )
         _publish(kb_dir, {doc}, replace=False, paths={target.name: doc} if has_source else {})
     finally:
         discard_unpublished(hub, kb_dir, introduced)
