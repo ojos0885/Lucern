@@ -140,7 +140,10 @@ export function Dialog({
           className,
         )}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+        <header className={cn(
+          "flex shrink-0 justify-between gap-4 border-b border-border px-5",
+          description ? "items-start py-4" : "items-center py-2.5",
+        )}>
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold leading-6">
               {title}
@@ -157,6 +160,7 @@ export function Dialog({
           <IconButton
             label={closeLabel}
             data-dialog-close="true"
+            className="min-h-11 min-w-11"
             icon={<X aria-hidden className="h-4 w-4" />}
             size="sm"
             disabled={busy}

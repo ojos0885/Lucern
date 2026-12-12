@@ -130,7 +130,6 @@
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
-.dt-study [data-dialog-close] { min-width: 44px; min-height: 44px; }
 .dt-study .lk-seg > button {
   min-height: 44px;
   font-size: var(--dt-text-body-sm);
