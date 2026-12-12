@@ -597,7 +597,9 @@ export interface Paths {
   readonly "/api/courses/{course_id}/study/consult": {
     readonly post: {
       readonly parameters: {
-        readonly query?: never;
+        readonly query?: {
+          readonly recover_only?: boolean;
+        };
         readonly header?: {
           readonly Authorization?: string | null;
         };

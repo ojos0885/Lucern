@@ -487,3 +487,77 @@ def test_revoking_a_source_during_outline_preview_hides_the_draft(study, monkeyp
     assert res.status_code == 403
     assert "Aliasing" not in res.text and "Impulse" not in res.text
     assert not s.client.get(s.url).json()["outline"]["lessons"]
+
+
+@pytest.mark.asyncio
+async def test_client_departure_cancels_generation_and_replay_never_bills_it_again(
+    study, monkeypatch
+):
+    import asyncio
+
+    from fastapi import HTTPException, Request
+
+    from deeptutor.services.course_study.models import StudyConsultation
+
+    s = study
+    start = asyncio.Event()
+    stopped = asyncio.Event()
+    attempts = []
+
+    async def held(prompt, **kwargs):
+        attempts.append("called")
+        start.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            stopped.set()
+
+    async def receive():
+        await start.wait()
+        return {"type": "http.disconnect"}
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", held)
+    body = StudyConsultation(
+        request_id="left", sources=s.sources[:1], question="Aliasing", explain=True
+    )
+    http = Request(
+        {"type": "http", "method": "POST", "path": s.url + "/consult", "headers": []}, receive
+    )
+    with pytest.raises(HTTPException) as exc:
+        await asyncio.wait_for(
+            course_study.consult_course_materials(s.course.id, body, http), timeout=4
+        )
+    assert exc.value.status_code == 499
+    assert stopped.is_set()
+    receipts = s.client.get(s.url).json()["receipts"]
+    assert len(receipts) == 1
+    assert receipts[0]["status"] == "interrupted" and not receipts[0]["metering_complete"]
+    retry = s.client.post(s.url + "/consult", json=body.model_dump())
+    assert retry.status_code == 409 and "lookup_interrupted" in retry.text
+    assert attempts == ["called"]
+
+
+def test_recovering_a_missing_response_never_starts_a_new_model_request(study, monkeypatch):
+    s = study
+    calls = []
+
+    async def local(prompt, **kwargs):
+        calls.append(prompt)
+        return '{"explanation":"From the lecture.","evidence":[{"number":1,"quote":"Aliasing is a frequency ambiguity."}]}'
+
+    monkeypatch.setattr("deeptutor.services.llm.complete", local)
+    body = {
+        "request_id": "missing",
+        "sources": s.sources[:1],
+        "question": "Aliasing",
+        "explain": True,
+    }
+    path = s.url + "/consult"
+    res = s.client.post(path + "?recover_only=true", json=body)
+    assert res.status_code == 409 and "lookup_not_started" in res.text
+    assert not calls and not s.client.get(s.url).json()["receipts"]
+    first = s.client.post(path, json=body)
+    assert first.status_code == 200
+    again = s.client.post(path + "?recover_only=true", json=body)
+    assert again.json() == first.json() and len(calls) == 1
+    assert len(s.client.get(s.url).json()["receipts"]) == 1

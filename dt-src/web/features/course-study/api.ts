@@ -29,9 +29,10 @@ export function saveLinks(scope: Scope, body: Schema["PutStudySettings"]) {
   });
 }
 
-export function consult(scope: Scope, body: Schema["StudyConsultation"], signal: AbortSignal) {
+export function consult(scope: Scope, body: Schema["StudyConsultation"], signal: AbortSignal, recoverOnly = false) {
   return apiRequest("post", "/api/courses/{course_id}/study/consult", {
     ...courseParams(scope), body, signal, timeoutMs: 75_000,
+    ...(recoverOnly ? {query:{recover_only:true}} : {}),
   });
 }
 

@@ -253,18 +253,23 @@ export function VideoStudyComposer({
         />
         {state.isStreaming ? (
           <button
+            key="stop"
             type="button"
-            className="grid size-10 shrink-0 place-items-center rounded-lg bg-[var(--muted)]"
+            className="grid size-11 shrink-0 place-items-center rounded-lg bg-muted"
             aria-label={text("stop_answer")}
-            onClick={() => void cancelStreamingTurn()}
+            onClick={(event) => {
+              event.preventDefault();
+              void cancelStreamingTurn();
+            }}
           >
             <Square size={14} />
           </button>
         ) : (
           <button
+            key="send"
             type="submit"
             disabled={!canSend}
-            className="grid size-10 shrink-0 place-items-center rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] disabled:opacity-40"
+            className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-40"
             aria-label={text("send_answer")}
           >
             <ArrowUp size={17} />

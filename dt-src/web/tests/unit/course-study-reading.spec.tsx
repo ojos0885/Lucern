@@ -1,3 +1,4 @@
+import { ApiError } from "@/shared/api/errors";
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { consult, saveNote, type Schema } from "@/features/course-study/api";
@@ -39,7 +40,7 @@ it("keeps responses and unsent drafts on the correct page, material and revision
   act(() => at().patch({ text: "Aliasing", explain: true }));
   let action!: Promise<void>;
   act(() => { action = at().ask("zh"); });
-  expect(consult).toHaveBeenCalledWith(scope, expect.objectContaining({ sources: [lecture], explain: true }), expect.any(AbortSignal));
+  expect(consult).toHaveBeenCalledWith(scope, expect.objectContaining({ sources: [lecture], explain: true }), expect.any(AbortSignal), false);
   act(() => at(other).patch({ text: "next page" }));
   expect(at(other).entry.pending).toBeUndefined();
   await act(async () => { pending.resolve(answer); await action; });
@@ -78,6 +79,7 @@ it("recovers a lost response using the same request id and saves from that looku
   await act(() => at().ask("en"));
   await act(() => at().ask("en", true));
   expect(vi.mocked(consult).mock.calls[1][1]).toEqual(vi.mocked(consult).mock.calls[0][1]);
+  expect(vi.mocked(consult).mock.calls[1][3]).toBe(true);
   act(() => at().patch({ sources: [other.initial], note: "My note" }));
   vi.mocked(saveNote).mockResolvedValue({ citations: [], note_id: "note", saved_at: 0, text: "My note", question: "Explain", explanation: "" });
   await act(() => at().remember());
@@ -97,4 +99,26 @@ it("unavailable sources cannot expose cached private excerpts and unknown cost i
   rerender(<Meter usage={[{ status: "ok", tokens: 30, currency: "USD", cost_low: 0, cost_high: 0 }]} complete />);
   expect(screen.getByText(/USD 0/)).toBeTruthy();
   expect(screen.queryByText(/study.priceUnknown/)).toBeNull();
+});
+
+it("keeps the draft, clears consent and only looks up an existing answer after stop", async () => {
+  const {result} = renderHook(() => useQuestions(scope, vi.fn()));
+  const at = () => result.current.forContext(page);
+  const pending = Promise.withResolvers<typeof answer>();
+  vi.mocked(consult).mockReturnValueOnce(pending.promise);
+  act(() => at().patch({text:"My draft",explain:true}));
+  let writing: Promise<void>;
+  act(()=>{writing=at().ask("en")});
+  act(()=>at().stop());
+  await act(async()=>{pending.resolve(answer);await writing});
+  expect(at().entry).toMatchObject({text:"My draft",explain:false,error:"study.stopped"});
+  vi.mocked(consult).mockRejectedValueOnce(new ApiError({
+    code:"missing", message:"lookup_not_started", status:409, retryable:false, scope:"turn"
+  }));
+  await act(()=>at().ask("en",true));
+  expect(vi.mocked(consult).mock.calls.at(-1)?.[3]).toBe(true);
+  expect(at().entry).toMatchObject({text:"My draft",explain:false,error:"study.notReceived"});
+  expect(at().entry.retry).toBeUndefined();
+  await act(()=>at().ask("en",true));
+  expect(consult).toHaveBeenCalledTimes(2);
 });

@@ -58,7 +58,7 @@ export function useQuestions(scope: Scope, onNote: (note: Note) => void) {
     const { key, initial, questionId, step } = context;
     const entry = pages[key];
     const question = entry?.text?.trim();
-    if (!question || active.current.has(key)) return;
+    if (!question || active.current.has(key) || (retry && !entry.retry)) return;
     const sources = entry.sources ?? [initial];
     const includeStep = sources.some(s => s.material_id === initial.material_id &&
       s.revision === initial.revision && (!s.locator || s.locator === initial.locator) && !s.quote);
@@ -73,15 +73,16 @@ export function useQuestions(scope: Scope, onNote: (note: Note) => void) {
     active.current.set(key, controller);
     patch(key, { pending: request, error: "", retry: undefined });
     try {
-      const response = await consult(scope, request, controller.signal);
-      if (controller.signal.aborted) return;
+      const response = await consult(scope, request, controller.signal, retry);
+      controller.signal.throwIfAborted();
       patch(key, {
         reply: { request, response }, text: "", note: "", explain: false,
         error: "", retry: undefined,
       });
     } catch (error) {
       const reason = controller.signal.aborted ? "study.stopped" : studyError(error);
-      patch(key, { error: reason, retry: reason === "study.interrupted" ? undefined : request });
+      const finished = reason === "study.interrupted" || reason === "study.notReceived";
+      patch(key, { error: reason, explain: false, retry: finished ? undefined : request });
     } finally {
       active.current.delete(key);
       patch(key, { pending: undefined });

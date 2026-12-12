@@ -12786,5 +12786,6 @@
   "study.anchorPage": "Lesson start",
   "study.bindCurrent": "Link this location",
   "study.askLesson": "Draft a lesson question",
-  "study.lessonPrompt": "Use the source to explain “{{name}}”. Start with the problem, give a worked example, and identify the condition that is easiest to miss. Distinguish your example from the source."
+  "study.lessonPrompt": "Use the source to explain “{{name}}”. Start with the problem, give a worked example, and identify the condition that is easiest to miss. Distinguish your example from the source.",
+  "study.notReceived": "No request was found. Your question is still here. Select the model again to request an explanation."
 }

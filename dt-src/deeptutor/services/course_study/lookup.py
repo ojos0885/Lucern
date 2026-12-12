@@ -142,7 +142,7 @@ def _find(
 
 
 def _prepare(
-    store: StudyStore, request: StudyConsultation
+    store: StudyStore, request: StudyConsultation, recover_only: bool = False
 ) -> tuple[StudySettings, StudyLookup | None]:
     with store.transaction(write=True) as records:
         require_study_aids(records)
@@ -164,6 +164,10 @@ def _prepare(
                 raise StudyError("lookup_pending", 409)
             _check_current(store, records, cached.result)
             return settings, cached.result
+        if recover_only:
+            # A transport failure can also mean the first request never arrived.
+            # The recovery button must not become an implicit new model call.
+            raise StudyError("lookup_not_started", 409)
         records.record("search", request, request.request_id, request.request_id)
         return settings, None
 
@@ -283,11 +287,13 @@ def _finish(store: StudyStore, request: StudyConsultation, result: StudyLookup) 
         )
 
 
-async def consult(store: StudyStore, request: StudyConsultation) -> StudyLookup:
+async def consult(
+    store: StudyStore, request: StudyConsultation, *, recover_only: bool = False
+) -> StudyLookup:
     if request.explain:
         assert_learning_surface("chat")
         apply_learning_policy({"capability": "reading"})
-    settings, cached = await asyncio.to_thread(_prepare, store, request)
+    settings, cached = await asyncio.to_thread(_prepare, store, request, recover_only)
     if cached:
         return cached
     matches = await asyncio.to_thread(_find_all, store, settings, request)

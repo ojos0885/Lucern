@@ -53,6 +53,7 @@ export function studyError(error: unknown, fallback = "study.failed") {
     case "paper_format": return "study.paperFormat";
     case "wrong_reference_role": return "study.wrongRole";
     case "outline_unavailable": return "study.outlineHeld";
+    case "lookup_not_started": return "study.notReceived";
     case "lookup_interrupted": return "study.interrupted";
     case "lookup_pending": return "study.pending";
     case "source_changed": return "study.changed";

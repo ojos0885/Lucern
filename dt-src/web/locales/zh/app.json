@@ -12786,5 +12786,6 @@
   "study.anchorPage": "本讲起点",
   "study.bindCurrent": "关联当前页",
   "study.askLesson": "预填本讲问题",
-  "study.lessonPrompt": "请结合原文讲解「{{name}}」，先说要解决的问题，再用一个例子说明，最后指出最容易出错的条件。请区分原文和举例。"
+  "study.lessonPrompt": "请结合原文讲解「{{name}}」，先说要解决的问题，再用一个例子说明，最后指出最容易出错的条件。请区分原文和举例。",
+  "study.notReceived": "没有找到这次请求。问题已保留，如需讲解，请重新勾选使用模型。"
 }

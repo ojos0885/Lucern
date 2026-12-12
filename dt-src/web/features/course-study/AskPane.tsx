@@ -203,11 +203,11 @@ export default function AskPane(props: AskProps) {
             {t("study.withModel")}
           </label>
           {entry.pending ? (
-            <button type="button" className="study-action" onClick={questions.stop}>
+            <button key="stop" type="button" className="study-action" onClick={event=>{event.preventDefault();questions.stop()}}>
               <Square size={14} aria-hidden />{t("study.stop")}
             </button>
           ) : (
-            <button type="submit" className={canSend ? "study-primary" : "study-action"} disabled={!canSend}>
+            <button key="send" type="submit" className={canSend ? "study-primary" : "study-action"} disabled={!canSend}>
               {entry.explain ? <Send size={16} aria-hidden /> : <Search size={16} aria-hidden />}
               {t(entry.explain ? "study.explain" : "study.find")}
             </button>

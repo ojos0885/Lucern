@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import contextmanager
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from deeptutor.services.course_study.access import put_settings
 from deeptutor.services.course_study.attempt_models import (
@@ -97,10 +98,35 @@ def put_course_study(course_id: str, payload: PutStudySettings):
         return view(store)
 
 
+async def _wait_for_disconnect(request: Request) -> None:
+    # FastAPI has already consumed and validated the full body. Waiting for
+    # ASGI disconnect costs nothing while the model is producing an answer.
+    while (await request.receive())["type"] != "http.disconnect":
+        pass
+
+
 @router.post("/consult", response_model=StudyLookup)
-async def consult_course_materials(course_id: str, payload: StudyConsultation):
+async def consult_course_materials(
+    course_id: str, payload: StudyConsultation, request: Request, recover_only: bool = False
+):
     with study_scope(course_id) as store:
-        return await consult(store, payload)
+        if recover_only or not payload.explain:
+            return await consult(store, payload, recover_only=recover_only)
+        answer = asyncio.create_task(consult(store, payload))
+        closed = asyncio.create_task(_wait_for_disconnect(request))
+        try:
+            done, _ = await asyncio.wait({answer, closed}, return_when=asyncio.FIRST_COMPLETED)
+            if answer in done:
+                return await answer
+            await closed
+            raise HTTPException(status_code=499, detail="client_disconnected")
+        finally:
+            # The usage receipt in consult's finally block must complete even
+            # when the connection disappears before we can deliver a result.
+            for task in (answer, closed):
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(answer, closed, return_exceptions=True)
 
 
 @router.post("/notes", response_model=StudyNote)

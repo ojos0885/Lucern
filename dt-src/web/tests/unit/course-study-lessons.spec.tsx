@@ -37,7 +37,7 @@ const file: Material = {
   status: 'ready',
 }
 const at = (n: number) => ({ material_id: 'doc', revision: 2, locator: n })
-const lesson: Lesson = { title: 'Lesson nine', source: at(9), id: 'abc', covered: true }
+const lesson = { title: 'Lesson nine', source: at(9), id: 'abc', covered: true } satisfies Lesson
 const scope = { courseId: 'c', workspaceId: 'house' }
 const view: StudyView = {
   materials: [file],
