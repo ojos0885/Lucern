@@ -55,7 +55,7 @@ from deeptutor.agents.loop.deterministic_audit import (
     run_tier0_audit,
     run_tier1_fast_check,
 )
-from deeptutor.agents.loop.dsml_tool_calls import DSMLStreamFilter, extract_dsml_tool_calls
+from deeptutor.agents.loop.dsml_tool_calls import DSMLStreamFilter, has_dsml_tool_calls
 from deeptutor.agents.loop.loop_state import (
     AgentLoopState,
     LLMCallResult,
@@ -106,6 +106,7 @@ from deeptutor.services.llm.stream_progress import (
     extract_reasoning_effort,
     resolve_stream_timeouts,
 )
+from deeptutor.services.llm.types import complete_tool_arguments, finish_allows_tools
 from deeptutor.services.llm.usage_frame import usage_breakdown
 from deeptutor.services.llm.utils import unreachable_endpoint_hint
 
@@ -1141,6 +1142,9 @@ class AgentLoop:
             response_output_items: list[dict[str, Any]] = []
             thinking_blocks: list[dict[str, Any]] = []
             tool_acc = ToolCallAccumulator()
+            native_seen = False
+            arguments_complete = True
+            raw_finish_reason = None
             # ``ask_user``'s arguments are the card the reader is waiting on,
             # so they are previewed as they stream. Deferred rounds are the
             # one exception: their whole output is withheld until the
@@ -1190,7 +1194,15 @@ class AgentLoop:
             think_filter = InlineThinkFilter(orphan_close_holdback=orphan_holdback)
             # DeepSeek's Anthropic-compatible endpoint can interleave
             # user-facing prose and DSML calls in one content stream.
-            dsml_filter = DSMLStreamFilter()
+            text_schemas = tool_schemas
+            if tool_schemas is None and self.tool_schemas is None:
+                text_schemas = self._tool_schema_catalog  # Native schemas were rejected.
+            dsml_filter = DSMLStreamFilter(
+                text_schemas,
+                enabled=bool(text_schemas)
+                and call_kind == "agent_loop_round"
+                and tool_choice != "none",
+            )
             visible_text_parts: list[str] = []
             output_emitted = False
 
@@ -1312,6 +1324,18 @@ class AgentLoop:
                             segment, source=self.source, stage=stage, metadata=chunk_meta
                         )
 
+            async def _consume_text(chunk: str, *, final: bool = False) -> None:
+                for piece, literal_tag in dsml_filter.scan(chunk, final=final):
+                    if not piece:
+                        continue
+                    text_parts.append(piece)
+                    if literal_tag:
+                        # A quoted "<think>" is part of the example itself.
+                        await _emit_segments(think_filter.flush())
+                        await _emit_segments([("content", piece)])
+                    else:
+                        await _emit_segments(think_filter.feed(piece))
+
             async def _maybe_emit_reasoning_progress() -> None:
                 nonlocal last_reasoning_progress_at
                 if action_started or reasoning_chars <= 0:
@@ -1418,17 +1442,25 @@ class AgentLoop:
                     if not choices:
                         continue
                     choice = choices[0]
-                    if getattr(choice, "finish_reason", None) and finish_reason != "error":
+                    if getattr(choice, "finish_reason", None) and (
+                        not finish_reason or finish_allows_tools(finish_reason)
+                    ):
                         finish_reason = str(choice.finish_reason)
                         if finish_reason.strip().lower() in {"error", "failed"}:
                             break
                     provider_fields = getattr(choice, "provider_specific_fields", None)
                     if isinstance(provider_fields, dict):
+                        if provider_fields.get("incomplete_tool_arguments"):
+                            arguments_complete = False
+                        if "raw_finish_reason" in provider_fields:
+                            raw_finish_reason = provider_fields["raw_finish_reason"]
                         # A native-provider adapter reports in-flight tool
                         # arguments here; a plain OpenAI-compatible stream
                         # reports them as ``delta.tool_calls`` fragments,
                         # handled below. Both end at the same emitter.
                         preview = provider_fields.get("tool_args_preview")
+                        if preview:
+                            native_seen = True
                         if isinstance(preview, dict) and preview.get("arguments"):
                             output_emitted = True
                         if isinstance(preview, dict) and ask_user_drafts is not None:
@@ -1513,15 +1545,13 @@ class AgentLoop:
                     content = getattr(delta, "content", None)
                     if content:
                         output_chars += len(content)
-                        text_parts.append(content)
-                        # Every round's text streams to the user; inline
-                        # <think> segments remain trace-only while DSML markup
-                        # and its argument payload never enter either channel.
-                        visible_content = dsml_filter.feed(content)
-                        if visible_content:
-                            await _emit_segments(think_filter.feed(visible_content))
+                        # A buffered protocol fragment still counts as output
+                        # for the no-replay rule, even before it becomes visible.
+                        output_emitted = True
+                        await _consume_text(content)
 
                     for tc_delta in getattr(delta, "tool_calls", None) or []:
+                        native_seen = True
                         fed_chars = tool_acc.feed(tc_delta)
                         tool_call_chars += fed_chars
                         output_chars += fed_chars
@@ -1656,9 +1686,7 @@ class AgentLoop:
                     await close_stream(response_stream)
             break
 
-        dsml_tail = dsml_filter.flush()
-        if dsml_tail:
-            await _emit_segments(think_filter.feed(dsml_tail))
+        await _consume_text("", final=True)
         if aborted_for_budget and think_filter._buffer and (
             think_filter._in_think
             or (
@@ -1737,18 +1765,28 @@ class AgentLoop:
             # instead of it).
             await ask_user_drafts.settle(tool_calls)
 
-        # Fallback: a DeepSeek deployment without native function calling emits
-        # its tool calls as DSML markup in the content channel instead of as
-        # structured ``tool_calls`` (issue #666). Always parse/clean the markup
-        # (even if the provider also emitted native deltas); prefer native calls
-        # when both representations are present to avoid double dispatch.
-        dsml_calls, cleaned_text = extract_dsml_tool_calls(text, self._tool_schema_catalog)
-        if dsml_calls:
-            if not tool_calls:
-                tool_calls = dsml_calls
-            text = cleaned_text
+        # Commit once, after native deltas and the response terminal have
+        # arrived. Never re-scan the raw transcript with a looser parser.
+        if dsml_filter.calls:
+            text = text.strip()
+            if not native_seen:
+                tool_calls = dsml_filter.calls
+                arguments_complete = not dsml_filter.invalid_arguments
+        if native_seen:
+            arguments_complete = arguments_complete and all(
+                part.get("name") and complete_tool_arguments(part.get("arguments"))
+                for part in tool_acc.ordered()
+            )
 
-        if forced_tool_choice and tool_choice == "ask_user" and not tool_calls:
+        if (
+            forced_tool_choice
+            and tool_choice == "ask_user"
+            and not tool_calls
+            and not native_seen
+            and not dsml_filter.invalid_arguments
+            and not has_dsml_tool_calls(text)
+            and finish_allows_tools(finish_reason)
+        ):
             # A few OpenAI-compatible providers either reject tool schemas or
             # accept ``tool_choice`` and then ignore it. Ask Questions is an
             # explicit UI mode, so preserve its contract by turning the
@@ -1811,6 +1849,7 @@ class AgentLoop:
             # classification lets the turn store omit it from the settled answer.
             "answer_visible": True,
             "finish_reason": finish_reason or "stop",
+            "raw_finish_reason": raw_finish_reason or finish_reason,
             "requested_max_tokens": int(max_tokens),
             "usage_reported": bool(usage_details),
             "output_chars": output_chars,
@@ -1874,6 +1913,7 @@ class AgentLoop:
             content_chars=content_chars,
             tool_call_chars=tool_call_chars,
             finish_reason=finish_reason,
+            tool_arguments_complete=arguments_complete,
             aborted_for_budget=aborted_for_budget,
             completion_metadata=completion_event_metadata,
             deferred_chunk_metadata=chunk_meta if defer_visible_output else None,

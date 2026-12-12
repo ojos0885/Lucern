@@ -23,6 +23,9 @@ class ToolCallRequest:
     arguments: dict[str, Any]
     provider_specific_fields: dict[str, Any] | None = None
     function_provider_specific_fields: dict[str, Any] | None = None
+    # Internal only. A repaired/truncated object can be useful for diagnostics
+    # or replay, but must not confer permission to execute the batch.
+    arguments_complete: bool = True
 
     def to_openai_tool_call(self) -> dict[str, Any]:
         """Serialize to an OpenAI-style tool_call payload."""

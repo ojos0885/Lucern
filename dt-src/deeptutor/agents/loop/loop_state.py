@@ -107,6 +107,7 @@ class LLMCallResult:
     tool_call_chars: int = 0
     finish_reason: str = ""
     aborted_for_budget: bool = False
+    tool_arguments_complete: bool = True
     # Completion metadata describes the round; it never revokes public text.
     # Deferred metadata is reserved for unpublished structured protocol output.
     completion_metadata: dict[str, Any] | None = None

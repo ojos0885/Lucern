@@ -3675,27 +3675,30 @@ class TurnExecutor:
                         },
                     ),
                 )
-                await self._publish_live_event(
-                    execution,
-                    StreamEvent(
-                        type=StreamEventType.DONE,
-                        source=capability_name,
-                        metadata={
-                            "status": "failed",
-                            "error_code": resolved_failure_code,
-                            "retryable": resolved_retryable,
-                        },
-                    ),
-                )
                 with contextlib.suppress(Exception):
                     await self._flush_buffered_events(execution)
-                await self._transition_execution(
+                # As with cancellation, a subscriber may resubmit immediately
+                # on DONE. Make the fenced terminal row observable first.
+                transitioned = await self._transition_execution(
                     execution,
                     "failed",
                     str(exc),
                     failure_code=resolved_failure_code,
                     retryable=resolved_retryable,
                 )
+                if transitioned:
+                    await self._publish_live_event(
+                        execution,
+                        StreamEvent(
+                            type=StreamEventType.DONE,
+                            source=capability_name,
+                            metadata={
+                                "status": "failed",
+                                "error_code": resolved_failure_code,
+                                "retryable": resolved_retryable,
+                            },
+                        ),
+                    )
         finally:
             if reference_task is not None and not reference_handed_off:
                 reference_task.cancel()

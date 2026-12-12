@@ -369,7 +369,8 @@ async def test_active_loop_bounds_source_images_across_rounds_and_retains_fallba
                 "role": "user",
                 "content": [
                     {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{count}{i}"}}
-                    for i in range(2)
+                    # Fill the four-image allowance before overflowing it.
+                    for i in range(4 if count == 1 else 2)
                 ],
             }
             return result
@@ -413,6 +414,12 @@ async def test_active_loop_bounds_source_images_across_rounds_and_retains_fallba
     monkeypatch.setattr(pipeline, "_build_openai_client", lambda: client)
     context = UnifiedContext(session_id="s", user_message="Explain source figures.")
     await _run(pipeline, context)
+    assert sum(
+        part.get("type") == "image_url"
+        for msg in attempts[1]
+        if isinstance(msg.get("content"), list)
+        for part in msg["content"]
+    ) == 4
     images = [
         part["image_url"]["url"]
         for msg in attempts[2]
@@ -1295,7 +1302,13 @@ async def test_tool_batch_limit_preserves_all_call_results(
 
     events = await _run(
         pipeline,
-        UnifiedContext(session_id="s1", user_message="Research", enabled_tools=["web_search"]),
+        UnifiedContext(
+            session_id="s1",
+            user_message="Research",
+            enabled_tools=["web_search"],
+            # Isolate the dispatch cap from the separate three-search turn budget.
+            config_overrides={"web_search_turn_budget": call_count},
+        ),
     )
 
     assert client.call_count == 2

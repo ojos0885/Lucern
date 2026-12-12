@@ -56,7 +56,11 @@ from deeptutor.services.llm.provider_core.openai_responses import (
     supports_explicit_prompt_cache,
 )
 from deeptutor.services.llm.provider_core.openai_stream import managed_openai_stream
-from deeptutor.services.llm.provider_core.response_recovery import guarded_responses
+from deeptutor.services.llm.provider_core.response_recovery import (
+    _SemanticProgress,
+    guarded_responses,
+    responses_owner,
+)
 from deeptutor.services.llm.reasoning_params import (
     build_openai_compatible_reasoning_kwargs,
 )
@@ -72,6 +76,7 @@ from deeptutor.services.llm.stream_progress import (
     extract_reasoning_effort,
     resolve_stream_timeouts,
 )
+from deeptutor.services.llm.types import complete_tool_arguments, finish_allows_tools
 from deeptutor.services.llm.usage_frame import usage_breakdown
 from deeptutor.services.provider_registry import model_overrides_for, normalize_wire_api
 from deeptutor.services.session.provider_response_state import (
@@ -238,35 +243,6 @@ def _responses_circuit_key(
 
 
 _SEMANTIC_SILENCE_REPORT_S = 90.0
-
-
-class _SemanticProgress:
-    """Separates event arrival from meaningful output so guarded_responses can bound stalled streams."""
-
-    def __init__(self) -> None:
-        self._last_output = time.monotonic()
-        self._last_event: str | None = None
-        self._reported = False
-
-    def note_output(self) -> None:
-        self._last_output = time.monotonic()
-        self._reported = False
-
-    def note_event(self, event_type: str | None) -> None:
-        self._last_event = event_type
-
-    def report_if_silent(self, window_s: float) -> None:
-        if self._reported:
-            return
-        silent_for = time.monotonic() - self._last_output
-        if silent_for < window_s:
-            return
-        self._reported = True
-        logger.warning(
-            f"LLM stream has produced no content, reasoning or tool output for "
-            f"{silent_for:.0f}s while events keep arriving (last: "
-            f"{self._last_event or 'unknown'})."
-        )
 
 
 class OpenAICompatProvider(LLMProvider):
@@ -716,7 +692,10 @@ class OpenAICompatProvider(LLMProvider):
                         break
 
         parsed_tcs: list[ToolCallRequest] = []
-        for idx, tc in enumerate(raw_tool_calls if finish_reason in {"stop", "tool_calls"} else []):
+        # On a rejected terminal keep proposals for the original-id receipts.
+        if finish_reason in {"interrupted", "error"}:
+            raw_tool_calls = []
+        for idx, tc in enumerate(raw_tool_calls):
             if not isinstance(tc, dict):
                 continue
             fn = tc.get("function") if isinstance(tc.get("function"), dict) else {}
@@ -739,8 +718,10 @@ class OpenAICompatProvider(LLMProvider):
                     id=str(tc.get("id") or f"ollama_tc_{idx}"),
                     name=name,
                     arguments=args_dict,
+                    arguments_complete=complete_tool_arguments(raw_args),
                 )
             )
+        raw_finish_reason = finish_reason
         if parsed_tcs and finish_reason == "stop":
             finish_reason = "tool_calls"
 
@@ -755,6 +736,7 @@ class OpenAICompatProvider(LLMProvider):
             content="".join(content_parts),
             tool_calls=parsed_tcs,
             finish_reason=finish_reason,
+            provider_specific_fields={"raw_finish_reason": raw_finish_reason} if parsed_tcs else {},
             usage=usage,
             reasoning_content="".join(thinking_parts) or None,
         )
@@ -1257,7 +1239,7 @@ class OpenAICompatProvider(LLMProvider):
             if getattr(m, "tool_calls", None):
                 raw_tool_calls.extend(m.tool_calls)
                 ch_finish_reason = getattr(ch, "finish_reason", None)
-                if ch_finish_reason in ("tool_calls", "stop"):
+                if not finish_allows_tools(ch_finish_reason) or finish_allows_tools(finish_reason):
                     finish_reason = ch_finish_reason
             m_content = getattr(m, "content", None)
             if not content and m_content:
@@ -1270,9 +1252,10 @@ class OpenAICompatProvider(LLMProvider):
                 args = json_repair.loads(args)
             tool_calls.append(
                 ToolCallRequest(
-                    id=_short_tool_id(),
+                    id=getattr(tc, "id", None) or _short_tool_id(),
                     name=tc.function.name,
                     arguments=args if isinstance(args, dict) else {},
+                    arguments_complete=complete_tool_arguments(tc.function.arguments),
                     provider_specific_fields=getattr(tc, "provider_specific_fields", None) or None,
                     function_provider_specific_fields=(
                         getattr(tc.function, "provider_specific_fields", None) or None
@@ -1296,7 +1279,7 @@ class OpenAICompatProvider(LLMProvider):
             content=content,
             reported_model=getattr(response, "model", None),
             tool_calls=tool_calls,
-            finish_reason=finish_reason or "stop",
+            finish_reason=finish_reason or ("interrupted" if tool_calls else "stop"),
             usage=usage,
             reasoning_content=reasoning_content,
         )
@@ -1306,7 +1289,7 @@ class OpenAICompatProvider(LLMProvider):
         content_parts: list[str] = []
         reasoning_parts: list[str] = []
         tc_bufs: dict[int, dict[str, Any]] = {}
-        finish_reason = "interrupted"
+        finish_reason = None
         usage: dict[str, int] = {}
         reported_model = None
 
@@ -1335,7 +1318,7 @@ class OpenAICompatProvider(LLMProvider):
                 usage = delta_usage
             choice = chunk.choices[0]
             ch_finish_reason = getattr(choice, "finish_reason", None)
-            if ch_finish_reason and finish_reason != "error":
+            if ch_finish_reason and (finish_reason is None or finish_allows_tools(finish_reason)):
                 finish_reason = str(ch_finish_reason).strip().lower() or "interrupted"
             if finish_reason in {"error", "failed"}:
                 finish_reason = "error"
@@ -1363,11 +1346,12 @@ class OpenAICompatProvider(LLMProvider):
                     id=b["id"] or _short_tool_id(),
                     name=b["name"],
                     arguments=json_repair.loads(b["arguments"]) if b["arguments"] else {},
+                    arguments_complete=complete_tool_arguments(b["arguments"]),
                 )
                 for _, b in sorted(tc_bufs.items())
-                if finish_reason in {"stop", "tool_calls"}
+                if finish_reason not in {None, "interrupted", "error"}
             ],
-            finish_reason=finish_reason,
+            finish_reason=finish_reason or "interrupted",
             usage=usage,
             reasoning_content=reasoning_content,
         )
@@ -1613,17 +1597,8 @@ class OpenAICompatProvider(LLMProvider):
                     if self._gpt6_policy_applies(model):
                         apply_gpt6_request_policy(body, model or self.default_model, responses=True)
                     body["stream"] = True
-                    from deeptutor.multi_user.paths import get_account_path_service
-                    from deeptutor.services.workspace.context import current_workspace_id
-
                     def owner():
-                        return (
-                            str(get_account_path_service().get_user_root()),
-                            current_workspace_id(),
-                            id(self._client),
-                            str(getattr(self._client, "base_url", self._effective_base)),
-                            getattr(self._client, "api_key", None),
-                        )
+                        return responses_owner(self._client, self._effective_base)
 
                     operation_owner = owner()
                     endpoint = str(
@@ -1698,6 +1673,7 @@ class OpenAICompatProvider(LLMProvider):
 
                         native_output_items: list[dict[str, Any]] = []
                         native_citations: list[dict[str, Any]] = []
+                        terminal_fields: dict[str, Any] = {}
                         last_tool_args: dict[str, tuple[str, str]] = {}
 
                         async def _progress_content(text: str) -> None:
@@ -1750,6 +1726,7 @@ class OpenAICompatProvider(LLMProvider):
                             on_reasoning_delta=_progress_reasoning,
                             on_provider_event=_collect_provider_event,
                             on_tool_args_delta=_progress_tool_args,
+                            terminal_fields=terminal_fields,
                         )
                     if not any(item.get("type") == "reasoning" for item in native_output_items):
                         native_output_items = [
@@ -1765,7 +1742,7 @@ class OpenAICompatProvider(LLMProvider):
                         finish_reason=finish_reason,
                         usage=usage,
                         reasoning_content=reasoning_content,
-                        provider_specific_fields=(
+                        provider_specific_fields=terminal_fields | (
                             {
                                 "native_output_items": native_output_items,
                                 "citations": native_citations,

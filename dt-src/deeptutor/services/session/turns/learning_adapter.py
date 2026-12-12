@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from deeptutor.core.stream import StreamEvent, StreamEventType
 from deeptutor.core.trace import build_trace_metadata
+from deeptutor.services.session.admission import finish_admission_write
 
 if TYPE_CHECKING:
     from deeptutor.learning.storage import MasteryPathLease
@@ -457,11 +458,13 @@ class LearningTurnAdapter:
         if lease is not None and lease.turn_id != turn_id and lease.session_id != "__path_api__":
             await self._release_superseded_lease(path_id, lease)
         try:
-            await asyncio.to_thread(
-                learning_store.acquire_path_lease,
-                path_id,
-                session_id,
-                turn_id,
+            await finish_admission_write(
+                asyncio.to_thread(
+                    learning_store.acquire_path_lease,
+                    path_id,
+                    session_id,
+                    turn_id,
+                )
             )
         except PathLeaseConflictError as exc:
             raise RuntimeError(

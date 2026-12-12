@@ -39,7 +39,7 @@ from deeptutor.services.llm.reasoning_params import (
     build_openai_compatible_reasoning_kwargs,
 )
 from deeptutor.services.llm.transport_pool import pooled_model_transport
-from deeptutor.services.llm.types import finish_was_truncated
+from deeptutor.services.llm.types import finish_allows_tools
 from deeptutor.services.provider_registry import (
     api_format_for_provider,
     api_format_from_legacy,
@@ -500,18 +500,33 @@ class _ProviderOpenAIAdapter:
                         ],
                         reasoning_content=response.reasoning_content,
                         thinking_blocks=response.thinking_blocks,
-                        provider_specific_fields=response.provider_specific_fields,
+                        provider_specific_fields=_response_fields(response),
                     ),
-                    finish_reason=(
-                        response.finish_reason
-                        if finish_was_truncated(response.finish_reason)
-                        else ("tool_calls" if response.tool_calls else response.finish_reason or "stop")
-                    ),
+                    finish_reason=_adapter_finish(response),
                 )
             ],
             usage=response.usage or None,
             reported_model=getattr(response, "reported_model", None),
         )
+
+
+def _adapter_finish(response: Any) -> str:
+    reason = response.finish_reason or "interrupted"
+    return "tool_calls" if response.tool_calls and finish_allows_tools(reason) else reason
+
+
+def _response_fields(response: Any) -> dict[str, Any]:
+    fields = dict(response.provider_specific_fields or {})
+    if response.tool_calls:
+        fields.setdefault("raw_finish_reason", response.finish_reason)
+        if any(
+            not getattr(call, "arguments_complete", True)
+            or not isinstance(call.arguments, dict)
+            or not call.name
+            for call in response.tool_calls
+        ):
+            fields["incomplete_tool_arguments"] = True
+    return fields
 
 
 def _provider_streams_tool_args(provider: Any) -> bool:
@@ -675,7 +690,7 @@ class _ProviderOpenAIStream:
                 await self._queue.put(_openai_stream_chunk(content=response.content))
             for index, tool_call in enumerate(response.tool_calls or []):
                 await self._queue.put(_openai_stream_chunk(tool_call=tool_call, index=index))
-            provider_fields = dict(response.provider_specific_fields or {})
+            provider_fields = _response_fields(response)
             if response.reasoning_content:
                 provider_fields["reasoning_content"] = response.reasoning_content
             if response.thinking_blocks:
@@ -686,11 +701,7 @@ class _ProviderOpenAIStream:
                 provider_fields["thinking_blocks"] = response.thinking_blocks
             await self._queue.put(
                 _openai_stream_chunk(
-                    finish_reason=(
-                        response.finish_reason
-                        if finish_was_truncated(response.finish_reason)
-                        else ("tool_calls" if response.tool_calls else response.finish_reason or "stop")
-                    ),
+                    finish_reason=_adapter_finish(response),
                     usage=response.usage or None,
                     provider_specific_fields=provider_fields,
                     reported_model=getattr(response, "reported_model", None),

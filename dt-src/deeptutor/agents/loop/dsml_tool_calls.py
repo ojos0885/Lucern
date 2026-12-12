@@ -17,16 +17,18 @@ Left unparsed, this markup streams to the user as the final answer and the tool
 never runs (issue #666). :func:`extract_dsml_tool_calls` turns the markup back
 into structured tool calls so the normal dispatch path executes them.
 
-Pure functions — no I/O, no LLM. The tag prefix is matched leniently
-(``<[^>]*?invoke ...>``) so the exact special-token bytes don't matter; only the
-stable ``invoke name="..."`` / ``parameter name="..."`` structure does.
+The streaming lexer distinguishes top-level actions from quoted, code and
+reasoning regions. Only recognized protocol tags can open an action.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
 import json
 import re
-from typing import Any, Iterable
+from typing import Any
+
+from deeptutor.runtime.agentic.think_stream import THINK_CLOSE_RE, THINK_OPEN_RE
 
 # A real text tool-call tag (not prose that merely mentions "tool_calls"):
 # - DeepSeek DSML (`<...DSML...>` / `<...invoke name="...">`)
@@ -53,118 +55,203 @@ _PARAM_RE = re.compile(
     r"<[^>]*?parameter\s+name\s*=\s*\"(?P<pname>[^\"]+)\"(?P<attrs>[^>]*)>(?P<pval>.*?)</[^>]*?parameter\s*>",
     re.IGNORECASE | re.DOTALL,
 )
-# The ``<...tool_calls>`` open/close wrapper, stripped from the cleaned text once
-# we have extracted the invokes inside it.
-_TOOLCALLS_WRAP_RE = re.compile(r"</?[^>]*?tool_calls\s*>", re.IGNORECASE)
-_INVOKE_OPEN_TAG_RE = re.compile(
-    r"<[^>]*?invoke\s+name\s*=\s*\"[^\"]+\"[^>]*>",
-    re.IGNORECASE,
-)
-_INVOKE_CLOSE_TAG_RE = re.compile(r"</[^>]*?invoke\s*>", re.IGNORECASE)
-_TOOLCALLS_OPEN_TAG_RE = re.compile(r"<(?!/)[^>]*?tool_calls\s*>", re.IGNORECASE)
-_TOOLCALLS_CLOSE_TAG_RE = re.compile(r"</[^>]*?tool_calls\s*>", re.IGNORECASE)
 _QWEN_OPEN_TAG_RE = re.compile(r"<tool_call\b[^>]*>", re.IGNORECASE)
 _QWEN_CLOSE_TAG_RE = re.compile(r"</tool_call\s*>", re.IGNORECASE)
 _LLAMA_OPEN_TAG_RE = re.compile(r"<function=[A-Za-z_][A-Za-z0-9_.:-]*[^>]*>", re.IGNORECASE)
 _LLAMA_CLOSE_TAG_RE = re.compile(r"</function\s*>", re.IGNORECASE)
 
-# A malformed HTML-ish fragment should not make the live stream wait forever
-# for a closing ``>``. Real DSML tags are much shorter than this ceiling.
-_MAX_PARTIAL_TAG_CHARS = 512
+# Token boundaries must not depend on the provider's chunk sizes. Hold only
+# unfinished angle tags and delimiter runs, plus the current action payload.
+_PAIRS = {"“": "”", "‘": "’", "「": "」", "『": "』", '"': '"', "'": "'"}
+_TOKENS = re.compile(r"""<[^<>\n]{0,512}>?|`+|~+|[^\n<`~>“”‘’「」『』"']+|.""", re.S)
+_PREFIX = r"(?:[｜|]+DSML[｜|]+)?"
+_WRAPPER = re.compile(rf"<(/?){_PREFIX}tool_calls\s*>", re.I)
+_INVOKE = re.compile(rf'<{_PREFIX}invoke\s+name\s*=\s*"([^"]+)"[^>]*>', re.I)
+_INVOKE_END = re.compile(rf"</{_PREFIX}invoke\s*>", re.I)
+_QUOTE = re.compile(r"<(/?)(?:blockquote|q|pre|code|example)\b[^>]*>", re.I)
 
 
 class DSMLStreamFilter:
-    """Incrementally remove complete DSML calls from streamed text.
+    """One incremental lexer for display and dispatch. Payloads are opaque."""
 
-    Only the DSML envelope and ``invoke`` blocks are suppressed. Text before,
-    between, and after calls is returned immediately, so one tool call cannot
-    redirect the rest of the round into a different output channel. Incomplete
-    invokes are released verbatim by :meth:`flush` instead of silently losing
-    provider output.
-    """
+    def __init__(
+        self, tool_schemas: Iterable[dict[str, Any]] | None = None, *, enabled: bool = True
+    ) -> None:
+        self._enabled = enabled
+        self._schemas = _parameter_schemas(tool_schemas)
+        self._tail = ""
+        self._fence = ""
+        self._closing_fence = False
+        self._inline = ""
+        self._quoted_line = False
+        self._quote_depth = 0
+        self._quote_end = ""
+        self._thinking = 0
+        self._line_start = True
+        self._space = False
+        self._previous = ""
+        self._adjacent = False
+        self._wrapper = ""
+        self._wrapped_call = False
+        self._pending: list[str] = []
+        self._end: re.Pattern[str] | None = None
+        self.calls: list[dict[str, Any]] = []
+        self.invalid_arguments = False
 
-    def __init__(self) -> None:
-        self._buffer = ""
-        self._pending_close: re.Pattern[str] | None = None
+    def _literal(self, token: str) -> str:
+        if token == "\n":
+            if self._closing_fence:
+                self._fence = ""
+            self._closing_fence = self._quoted_line = False
+            self._line_start = True
+        elif token.strip():
+            self._line_start = False
+            self._previous = token.rstrip()[-1]
+            self._adjacent = False
+        self._space = token[-1:].isspace()
+        return token
 
-    @staticmethod
-    def _clean_block(block: str) -> str:
-        calls, _ = extract_dsml_tool_calls(block)
-        if not calls:
-            return block
-        spans: list[tuple[int, int]] = []
-        for pattern in (_INVOKE_RE, _QWEN_TOOL_CALL_RE, _LLAMA_FUNC_RE):
-            for match in pattern.finditer(block):
-                spans.append((match.start(), match.end()))
-        spans.sort()
-        cleaned = block
-        for start, end in reversed(spans):
-            cleaned = cleaned[:start] + cleaned[end:]
-        return _TOOLCALLS_WRAP_RE.sub("", cleaned)
+    def _consume(self, token: str) -> str:
+        if self._end is not None:
+            self._pending.append(token)
+            if not self._end.fullmatch(token):
+                return ""
+            block = "".join(self._pending)
+            self._pending.clear()
+            self._end = None
+            call = _parse_action(block, self._schemas, len(self.calls))
+            if call is None:
+                self.invalid_arguments = True
+                return self._literal(block)
+            self.calls.append(call)
+            self._adjacent = True
+            self._line_start = False
+            return ""
+
+        if self._thinking:
+            if THINK_OPEN_RE.fullmatch(token):
+                self._thinking += 1
+            elif THINK_CLOSE_RE.fullmatch(token):
+                self._thinking -= 1
+                self._literal(token)
+                self._adjacent = True
+                return token
+            return self._literal(token)
+        if self._fence:
+            if token.strip():
+                self._closing_fence = self._line_start and token.startswith(self._fence)
+            return self._literal(token)
+        if self._inline:
+            if token == self._inline:
+                self._inline = ""
+            return self._literal(token)
+        if self._quoted_line or (self._line_start and token == ">"):
+            self._quoted_line = True
+            return self._literal(token)
+        if self._quote_end:
+            if token == self._quote_end:
+                self._quote_end = ""
+            return self._literal(token)
+        if quote := _QUOTE.fullmatch(token):
+            self._quote_depth = max(0, self._quote_depth + (-1 if quote[1] else 1))
+            return self._literal(token)
+        if self._quote_depth:
+            return self._literal(token)
+        if token in _PAIRS and (
+            token not in {"'", '"'} or self._line_start or self._space or self._previous in ":："
+        ):
+            self._quote_end = _PAIRS[token]
+        elif THINK_OPEN_RE.fullmatch(token):
+            self._thinking = 1
+        elif THINK_CLOSE_RE.fullmatch(token):
+            self._literal(token)
+            self._adjacent = True
+            return token
+        elif self._line_start and len(token) >= 3 and token[0] in "`~":
+            self._fence = token
+        elif token.startswith("`"):
+            self._inline = token
+
+        if not self._enabled:
+            return self._literal(token)
+        wrapper = _WRAPPER.fullmatch(token)
+        if wrapper and wrapper[1] and self._wrapped_call:
+            self._wrapped_call = False
+            self._adjacent = True
+            return ""
+        # A complete action may follow narration or a previous action. A
+        # space inside a prose example alone is not a protocol boundary.
+        after_sentence = self._space and self._previous in ".!?。！？"
+        envelope = wrapper and self._space and self._previous not in "\"'“‘「『:"
+        if self._line_start or self._adjacent or after_sentence or envelope:
+            if wrapper and not wrapper[1]:
+                self._wrapper = token
+                self._wrapped_call = False
+                self._adjacent = True
+                return ""
+            if _INVOKE.fullmatch(token):
+                self._end = _INVOKE_END
+            elif _QWEN_OPEN_TAG_RE.fullmatch(token):
+                self._end = _QWEN_CLOSE_TAG_RE
+            elif _LLAMA_OPEN_TAG_RE.fullmatch(token):
+                self._end = _LLAMA_CLOSE_TAG_RE
+            if self._end is not None:
+                self._pending = [token]
+                return ""
+        return self._literal(token)
+
+    def scan(self, chunk: str, *, final: bool = False) -> Iterator[tuple[str, bool]]:
+        """Yield filtered text, marking literal think tags inside examples."""
+        data, self._tail = self._tail + chunk, ""
+        visible = []
+        for match in _TOKENS.finditer(data):
+            token = match[0]
+            if not final and match.end() == len(data) and (
+                token[0] in "`~" or (
+                    token.startswith("<") and not token.endswith(">") and len(token) <= 512
+                )
+            ):
+                self._tail = token
+                break
+            before = len(self.calls)
+            literal_tag = (
+                (self._fence or self._inline or self._quoted_line or self._quote_depth
+                 or self._quote_end)
+                and (THINK_OPEN_RE.fullmatch(token) or THINK_CLOSE_RE.fullmatch(token))
+            )
+            output = self._consume(token)
+            if self._wrapper:
+                if len(self.calls) > before:
+                    self._wrapped_call = True
+                    self._wrapper = ""
+                elif output.strip():
+                    output = self._wrapper + output
+                    self._wrapper = ""
+                else:
+                    self._wrapper += output
+                    continue
+            if literal_tag:
+                if visible:
+                    yield "".join(visible), False
+                    visible.clear()
+                yield output, True
+            elif output:
+                visible.append(output)
+        if final:
+            if self._end is not None:
+                self.invalid_arguments = True
+            visible.append(self._wrapper + "".join(self._pending))
+            self._wrapper = ""
+            self._pending.clear()
+            self._end = None
+        if visible:
+            yield "".join(visible), False
 
     def feed(self, chunk: str) -> str:
-        self._buffer += chunk
-        visible: list[str] = []
-
-        while self._buffer:
-            if self._pending_close is not None:
-                close = self._pending_close.search(self._buffer)
-                if close is None:
-                    break
-                block = self._buffer[: close.end()]
-                self._buffer = self._buffer[close.end() :]
-                self._pending_close = None
-                visible.append(self._clean_block(block))
-                continue
-
-            tag_start = self._buffer.find("<")
-            if tag_start < 0:
-                visible.append(self._buffer)
-                self._buffer = ""
-                break
-            if tag_start:
-                visible.append(self._buffer[:tag_start])
-                self._buffer = self._buffer[tag_start:]
-
-            tag_end = self._buffer.find(">")
-            if tag_end < 0:
-                if len(self._buffer) <= _MAX_PARTIAL_TAG_CHARS:
-                    break
-                # This is ordinary prose containing ``<``, not a plausible
-                # DSML tag. Release one character and keep scanning.
-                visible.append(self._buffer[0])
-                self._buffer = self._buffer[1:]
-                continue
-
-            tag = self._buffer[: tag_end + 1]
-            if _TOOLCALLS_OPEN_TAG_RE.fullmatch(tag):
-                self._pending_close = _TOOLCALLS_CLOSE_TAG_RE
-                # Keep the entire envelope buffered. We only suppress it once
-                # a complete invoke was parsed; malformed provider output is
-                # released unchanged instead of losing text at the boundary.
-                continue
-            if _INVOKE_OPEN_TAG_RE.fullmatch(tag):
-                self._pending_close = _INVOKE_CLOSE_TAG_RE
-                continue
-            if _QWEN_OPEN_TAG_RE.fullmatch(tag):
-                self._pending_close = _QWEN_CLOSE_TAG_RE
-                continue
-            if _LLAMA_OPEN_TAG_RE.fullmatch(tag):
-                self._pending_close = _LLAMA_CLOSE_TAG_RE
-                continue
-            self._buffer = self._buffer[tag_end + 1 :]
-            if _TOOLCALLS_WRAP_RE.fullmatch(tag):
-                continue
-            visible.append(tag)
-
-        return "".join(visible)
+        return "".join(text for text, _ in self.scan(chunk))
 
     def flush(self) -> str:
-        """Release buffered text, cleaning any complete unwrapped call."""
-        remaining = self._buffer
-        self._buffer = ""
-        self._pending_close = None
-        return self._clean_block(remaining)
+        return "".join(text for text, _ in self.scan("", final=True))
 
 
 def _looks_like_string(attrs: str) -> bool:
@@ -271,100 +358,57 @@ def _parse_json_object_lenient(raw: str) -> dict[str, Any] | None:
         return None
 
 
+def _parse_action(
+    block: str, schemas: dict[str, dict[str, dict[str, Any]]], index: int
+) -> dict[str, Any] | None:
+    if match := _INVOKE_RE.fullmatch(block):
+        name = match["name"].strip()
+        args = {}
+        for param in _PARAM_RE.finditer(match["body"]):
+            key = param["pname"].strip()
+            args[key] = _coerce_param_value(
+                param["pval"], param["attrs"] or "", schemas.get(name, {}).get(key)
+            )
+        if _PARAM_RE.sub("", match["body"]).strip():
+            return None
+        prefix = "dsml"
+    elif match := _QWEN_TOOL_CALL_RE.fullmatch(block):
+        payload = _parse_json_object_lenient(match["body"])
+        if not payload:
+            return None
+        name = str(payload.get("name") or "").strip()
+        args = payload.get("arguments", {})
+        if isinstance(args, str):
+            args = _parse_json_object_lenient(args)
+        prefix = "qwen_tc"
+    elif match := _LLAMA_FUNC_RE.fullmatch(block):
+        name = match["name"]
+        args = _parse_json_object_lenient(match["body"].strip() or match["inline"] or "")
+        prefix = "llama_fn"
+    else:
+        return None
+    if not name or not isinstance(args, dict):
+        return None
+    return {
+        "id": f"{prefix}_{index}",
+        "name": name,
+        "arguments": json.dumps(args, ensure_ascii=False),
+    }
+
+
 def extract_dsml_tool_calls(
     text: str | None,
     tool_schemas: Iterable[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], str]:
-    """Parse DeepSeek DSML, Qwen ``<tool_call>``, and Llama ``<function=...>`` markup out of ``text``.
-
-    ``tool_schemas`` supplies JSON-Schema types for parameters. Container
-    schemas deliberately override DeepSeek's blanket ``string=true`` hint.
-    Returns ``(tool_calls, cleaned_text)``. ``tool_calls`` is empty and
-    ``cleaned_text is text`` when no well-formed call block is present, so the
-    caller can treat "no calls" as "not a text-tool-call round" and fall through
-    unchanged.
-    """
-    raw_text = text or ""
-    if not has_dsml_tool_calls(raw_text):
-        return [], raw_text
-
-    schemas_by_tool = _parameter_schemas(tool_schemas)
-    tool_calls: list[dict[str, Any]] = []
-    spans: list[tuple[int, int]] = []
-    for match in _INVOKE_RE.finditer(raw_text):
-        name = match.group("name").strip()
-        if not name:
-            continue
-        args: dict[str, Any] = {}
-        parameter_schemas = schemas_by_tool.get(name, {})
-        for param in _PARAM_RE.finditer(match.group("body")):
-            param_name = param.group("pname").strip()
-            args[param_name] = _coerce_param_value(
-                param.group("pval"),
-                param.group("attrs") or "",
-                parameter_schemas.get(param_name),
-            )
-        tool_calls.append(
-            {
-                "id": f"dsml_{len(tool_calls)}",
-                "name": name,
-                "arguments": json.dumps(args, ensure_ascii=False),
-            }
-        )
-        spans.append((match.start(), match.end()))
-
-    # Qwen2.5 / Qwen3 / Hermes `<tool_call>{"name": "...", "arguments": {...}}</tool_call>`
-    for match in _QWEN_TOOL_CALL_RE.finditer(raw_text):
-        payload = _parse_json_object_lenient(match.group("body"))
-        if not isinstance(payload, dict):
-            continue
-        name = str(payload.get("name") or "").strip()
-        if not name:
-            continue
-        raw_args = payload.get("arguments")
-        if isinstance(raw_args, str):
-            parsed_args = _parse_json_object_lenient(raw_args)
-            args_dict: dict[str, Any] = parsed_args if isinstance(parsed_args, dict) else {}
-        elif isinstance(raw_args, dict):
-            args_dict = raw_args
-        else:
-            args_dict = {}
-        tool_calls.append(
-            {
-                "id": f"qwen_tc_{len(tool_calls)}",
-                "name": name,
-                "arguments": json.dumps(args_dict, ensure_ascii=False),
-            }
-        )
-        spans.append((match.start(), match.end()))
-
-    # Llama 3.x `<function=tool_name>{"arg": ...}</function>`
-    for match in _LLAMA_FUNC_RE.finditer(raw_text):
-        name = match.group("name").strip()
-        if not name:
-            continue
-        body_raw = (match.group("body") or "").strip() or (match.group("inline") or "").strip()
-        parsed_args = _parse_json_object_lenient(body_raw)
-        if parsed_args is None:
-            continue
-        tool_calls.append(
-            {
-                "id": f"llama_fn_{len(tool_calls)}",
-                "name": name,
-                "arguments": json.dumps(parsed_args, ensure_ascii=False),
-            }
-        )
-        spans.append((match.start(), match.end()))
-
-    if not tool_calls:
-        return [], raw_text
-
-    spans.sort()
-    cleaned = raw_text
-    for start, end in reversed(spans):
-        cleaned = cleaned[:start] + cleaned[end:]
-    cleaned = _TOOLCALLS_WRAP_RE.sub("", cleaned).strip()
-    return tool_calls, cleaned
+    """Use the same lexer as the live round, including protected regions."""
+    raw = text or ""
+    if not has_dsml_tool_calls(raw):
+        return [], raw
+    scanner = DSMLStreamFilter(tool_schemas)
+    cleaned = scanner.feed(raw) + scanner.flush()
+    if not scanner.calls or scanner.invalid_arguments:
+        return [], raw
+    return scanner.calls, cleaned.strip()
 
 
 __all__ = [

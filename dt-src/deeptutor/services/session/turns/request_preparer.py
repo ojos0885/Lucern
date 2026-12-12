@@ -12,6 +12,7 @@ import uuid
 from deeptutor.core.stream import StreamEvent, StreamEventType
 from deeptutor.core.turn_request import TurnRequest
 from deeptutor.runtime.capability_routing import route_explicit_quiz_request
+from deeptutor.services.session.admission import finish_admission_write
 from deeptutor.services.session.protocol import (
     SUBMISSION_ASSISTANT_FIELD,
     SUBMISSION_PREVIOUS_TURN_FIELD,
@@ -966,11 +967,14 @@ class TurnRequestPreparer:
             payload, session=session, preferences=preferences
         )
         lease = None
+        turn_id = f"turn_{int(time.time() * 1000)}_{uuid.uuid4().hex[:10]}"
         if self.coordinator is not None:
-            turn_id = f"turn_{int(time.time() * 1000)}_{uuid.uuid4().hex[:10]}"
             lease = await self._acquire_turn_after_terminal_cleanup(turn_id, session["id"])
             if lease is None:
                 raise RuntimeError("Session already has an active or recovering turn")
+        execution: _TurnExecution | None = None
+        starting_id: str | None = None
+        starting_path = ""
         try:
             # Admission may have waited for terminal cleanup. Recheck update
             # shutdown fencing before committing the new turn.
@@ -997,75 +1001,62 @@ class TurnRequestPreparer:
                 if video_task in ("points", "article"):
                     # Re-delivery after Stop is an observation, not a second paid attempt.
                     submission_kwargs["retry_terminal"] = False
-            if lease is None:
-                turn = await self.store.create_turn(
-                    session["id"], capability=capability, **submission_kwargs
-                )
-            else:
-                turn = await self.store.begin_turn(
-                    session["id"],
-                    capability=capability,
-                    turn_id=lease.turn_id,
-                    owner_id=lease.owner_id,
-                    fencing_token=lease.fencing_token,
-                    **submission_kwargs,
-                )
-        except (Exception, asyncio.CancelledError):
-            if lease is not None and self.coordinator is not None:
-                with contextlib.suppress(Exception):
+            # Know the candidate id even if cancellation lands after COMMIT
+            # but before begin_turn can return its row. Never own a replay.
+            starting_id = lease.turn_id if lease is not None else turn_id
+            turn = await self.store.begin_turn(
+                session["id"],
+                capability=capability,
+                turn_id=starting_id,
+                owner_id=lease.owner_id if lease is not None else "",
+                fencing_token=lease.fencing_token if lease is not None else 0,
+                **submission_kwargs,
+            )
+            if turn.pop(SUBMISSION_REPLAY_FIELD, False):
+                starting_id = None
+                if lease is not None and self.coordinator is not None:
                     await self.coordinator.release_turn(lease)
-            raise
-        if turn.pop(SUBMISSION_REPLAY_FIELD, False):
-            if lease is not None and self.coordinator is not None:
-                await self.coordinator.release_turn(lease)
-            return session, turn
-        user_message_id = turn.pop(SUBMISSION_USER_FIELD, None)
-        prior_assistant_id = turn.pop(SUBMISSION_ASSISTANT_FIELD, None)
-        prior_turn_id = turn.pop(SUBMISSION_PREVIOUS_TURN_FIELD, None)
-        if user_message_id is not None:
-            payload = {
-                **payload,
-                "persist_user_message": False,
-                "regenerate": True,
-                "regenerated_from_message_id": user_message_id,
-                "superseded_turn_id": prior_turn_id,
-            }
-            if replace_assistant_message_id is None:
-                replace_assistant_message_id = prior_assistant_id
-        execution = _TurnExecution(
-            turn_id=turn["id"],
-            session_id=session["id"],
-            capability=capability,
-            payload=dict(payload),
-            lease=lease,
-        )
-        # Publish an ownership marker before trying to recover another path
-        # lease. Two start_turn calls can otherwise interleave after the first
-        # turn row is created but before its task is registered, causing the
-        # second caller to misclassify that healthy turn as a restart orphan.
-        async with self._lock:
-            update_blocked = self._turns_blocked_for_update_locked()
-            if not update_blocked:
-                self._executions[turn["id"]] = execution
-        if update_blocked:
-            with contextlib.suppress(Exception):
-                await self.store.transition_turn(
-                    turn["id"],
-                    "failed",
-                    error="DeepTutor is preparing an update; try again after it reconnects",
-                    failure_code="rejected",
+                return session, turn
+            user_message_id = turn.pop(SUBMISSION_USER_FIELD, None)
+            prior_assistant_id = turn.pop(SUBMISSION_ASSISTANT_FIELD, None)
+            prior_turn_id = turn.pop(SUBMISSION_PREVIOUS_TURN_FIELD, None)
+            if user_message_id is not None:
+                payload = {
+                    **payload,
+                    "persist_user_message": False,
+                    "regenerate": True,
+                    "regenerated_from_message_id": user_message_id,
+                    "superseded_turn_id": prior_turn_id,
+                }
+                if replace_assistant_message_id is None:
+                    replace_assistant_message_id = prior_assistant_id
+            execution = _TurnExecution(
+                turn_id=turn["id"],
+                session_id=session["id"],
+                capability=capability,
+                payload=dict(payload),
+                lease=lease,
+            )
+            # Publish an ownership marker before trying to recover another path
+            # lease. Two start_turn calls can otherwise interleave after the first
+            # turn row is created but before its task is registered, causing the
+            # second caller to misclassify that healthy turn as a restart orphan.
+            async with self._lock:
+                update_blocked = self._turns_blocked_for_update_locked()
+                if not update_blocked:
+                    self._executions[turn["id"]] = execution
+            if update_blocked:
+                raise RuntimeError(
+                    "DeepTutor is preparing an update; try again after it reconnects"
                 )
-            raise RuntimeError("DeepTutor is preparing an update; try again after it reconnects")
-        mastery_lease_acquired = False
-        if mastery_binding is not None and mastery_lease_managed:
-            try:
+            if mastery_binding is not None and mastery_lease_managed:
+                starting_path = mastery_binding.path_id
                 await self._acquire_mastery_path_lease(
                     path_id=mastery_binding.path_id,
                     session_id=session["id"],
                     turn_id=turn["id"],
                     owns_path=mastery_binding.owned_by_session,
                 )
-                mastery_lease_acquired = True
                 card_answer = payload.get("mastery_answer") or {}
                 if isinstance(card_answer, dict) and card_answer.get("question_id"):
                     # Commit before the loop starts so the tutor's first
@@ -1082,94 +1073,72 @@ class TurnRequestPreparer:
                             else {}
                         ),
                     )
-            except Exception as exc:
-                async with self._lock:
-                    self._executions.pop(turn["id"], None)
-                with contextlib.suppress(Exception):
-                    await self.store.transition_turn(
-                        turn["id"],
-                        "failed",
-                        error=str(exc),
-                        failure_code="rejected",
-                    )
-                raise
-            persisted_turn = await self.store.get_turn(turn["id"])
-            if persisted_turn is None or persisted_turn.get("status") != "running":
-                # An administrative reset/delete can cancel the placeholder
-                # while lease acquisition is in flight. Never launch a task
-                # after that cancellation has already become durable.
-                from deeptutor.learning.storage import LearningStore
+                persisted_turn = await self.store.get_turn(turn["id"])
+                if persisted_turn is None or persisted_turn.get("status") != "running":
+                    # An administrative reset/delete can cancel the placeholder
+                    # while lease acquisition is in flight. Never launch a task
+                    # after that cancellation has already become durable.
+                    raise RuntimeError("Mastery turn was cancelled while starting")
+            from deeptutor.services.llm.turn_performance import capture_turn_budget
 
-                async with self._lock:
-                    self._executions.pop(turn["id"], None)
-                with contextlib.suppress(Exception):
-                    await asyncio.to_thread(
-                        LearningStore().release_path_lease,
-                        mastery_binding.path_id,
-                        turn_id=turn["id"],
-                    )
-                raise RuntimeError("Mastery turn was cancelled while starting")
-        from deeptutor.services.llm.turn_performance import capture_turn_budget
-
-        await asyncio.to_thread(capture_turn_budget, session["id"], turn["id"])
-        session_metadata: dict[str, Any] = {
-            "session_id": session["id"],
-            "turn_id": turn["id"],
-        }
-        if video_task in ("points", "article"):
-            # This admission event is durable before the execution task starts. An
-            # immediate cancellation can precede persistence of the user message.
-            session_metadata["video_study_source"] = {
-                "readingMaterialId": payload.get("reading_material_id"),
-                "readingMaterialRevision": payload.get("reading_material_revision"),
-                "readingWorkspaceId": payload.get("reading_workspace_id"),
-                "config": {"video_study_task": video_task},
+            await asyncio.to_thread(capture_turn_budget, session["id"], turn["id"])
+            session_metadata: dict[str, Any] = {
+                "session_id": session["id"],
+                "turn_id": turn["id"],
             }
-        regenerated_from = payload.get("regenerated_from_message_id")
-        if regenerated_from is not None:
-            session_metadata["regenerated_from_message_id"] = regenerated_from
-        superseded_turn_id = payload.get("superseded_turn_id")
-        if superseded_turn_id:
-            session_metadata["superseded_turn_id"] = str(superseded_turn_id)
-        if payload.get("regenerate"):
-            session_metadata["regenerate"] = True
-        if capability_route is not None:
-            session_metadata["capability_route"] = capability_route.as_metadata()
-        initial_mastery_title = ""
-        if mastery_path_id and str(session.get("title") or "").strip() in (
-            "",
-            "New conversation",
-        ):
-            def _derive_mastery_session_title() -> str:
-                try:
-                    from deeptutor.learning import policy as learning_policy
-                    from deeptutor.learning.storage import LearningStore
+            if video_task in ("points", "article"):
+                # This admission event is durable before the execution task starts. An
+                # immediate cancellation can precede persistence of the user message.
+                session_metadata["video_study_source"] = {
+                    "readingMaterialId": payload.get("reading_material_id"),
+                    "readingMaterialRevision": payload.get("reading_material_revision"),
+                    "readingWorkspaceId": payload.get("reading_workspace_id"),
+                    "config": {"video_study_task": video_task},
+                }
+            regenerated_from = payload.get("regenerated_from_message_id")
+            if regenerated_from is not None:
+                session_metadata["regenerated_from_message_id"] = regenerated_from
+            superseded_turn_id = payload.get("superseded_turn_id")
+            if superseded_turn_id:
+                session_metadata["superseded_turn_id"] = str(superseded_turn_id)
+            if payload.get("regenerate"):
+                session_metadata["regenerate"] = True
+            if capability_route is not None:
+                session_metadata["capability_route"] = capability_route.as_metadata()
+            initial_mastery_title = ""
+            if mastery_path_id and str(session.get("title") or "").strip() in (
+                "",
+                "New conversation",
+            ):
+                def _derive_mastery_session_title() -> str:
+                    try:
+                        from deeptutor.learning import policy as learning_policy
+                        from deeptutor.learning.storage import LearningStore
 
-                    progress = LearningStore().load(mastery_path_id)
-                    if progress is None:
+                        progress = LearningStore().load(mastery_path_id)
+                        if progress is None:
+                            return ""
+                        topic_name = learning_policy.path_display_name(progress).strip()
+                        nxt = learning_policy.next_objective(progress)
+                        obj_name = str(
+                            nxt.knowledge_point_name or nxt.module_name or ""
+                        ).strip()
+                        if topic_name and obj_name:
+                            return f"{topic_name} · {obj_name}"[:80]
+                        return (topic_name or obj_name)[:80]
+                    except Exception:
                         return ""
-                    topic_name = learning_policy.path_display_name(progress).strip()
-                    nxt = learning_policy.next_objective(progress)
-                    obj_name = str(
-                        nxt.knowledge_point_name or nxt.module_name or ""
-                    ).strip()
-                    if topic_name and obj_name:
-                        return f"{topic_name} · {obj_name}"[:80]
-                    return (topic_name or obj_name)[:80]
-                except Exception:
-                    return ""
 
-            initial_mastery_title = await asyncio.to_thread(_derive_mastery_session_title)
-            if initial_mastery_title:
-                with contextlib.suppress(Exception):
-                    if await self.store.update_session_title(
-                        session["id"], initial_mastery_title, only_if_untitled=True
-                    ):
-                        session["title"] = initial_mastery_title
-                        session_metadata["title"] = initial_mastery_title
-                    else:
-                        initial_mastery_title = ""
-        try:
+                initial_mastery_title = await asyncio.to_thread(_derive_mastery_session_title)
+                if initial_mastery_title:
+                    with contextlib.suppress(Exception):
+                        if await self.store.update_session_title(
+                            session["id"], initial_mastery_title, only_if_untitled=True
+                        ):
+                            session["title"] = initial_mastery_title
+                            session_metadata["title"] = initial_mastery_title
+                        else:
+                            initial_mastery_title = ""
             await self._publish_live_event(
                 execution,
                 StreamEvent(
@@ -1203,35 +1172,79 @@ class TurnRequestPreparer:
                 from deeptutor.services.workspace.activity import acquire_activity
 
                 activity = acquire_activity()
+                runner = self._run_turn(execution)
                 try:
-                    execution.task = asyncio.create_task(self._run_turn(execution))
+                    execution.task = asyncio.create_task(runner)
                 except BaseException:
+                    runner.close()
                     activity.close()
                     raise
                 execution.task.add_done_callback(lambda _done: activity.close())
                 if execution.lease is not None and self.coordinator is not None:
-                    execution.coordination_task = asyncio.create_task(
-                        self._coordinate_execution(execution)
-                    )
-        except Exception as exc:
-            async with self._lock:
-                self._executions.pop(turn["id"], None)
-            if mastery_binding is not None and mastery_lease_acquired:
-                from deeptutor.learning.storage import LearningStore
-
-                with contextlib.suppress(Exception):
-                    await asyncio.to_thread(
-                        LearningStore().release_path_lease,
-                        mastery_binding.path_id,
-                        turn_id=turn["id"],
-                    )
-            with contextlib.suppress(Exception):
-                await self.store.update_turn_status(turn["id"], "failed", str(exc))
-            if lease is not None and self.coordinator is not None:
-                with contextlib.suppress(Exception):
-                    await self.coordinator.release_turn(lease)
+                    monitor = self._coordinate_execution(execution)
+                    try:
+                        execution.coordination_task = asyncio.create_task(monitor)
+                    except BaseException:
+                        monitor.close()
+                        raise
+        except BaseException as exc:
+            # No await separates task creation and the handoff. Once scheduled,
+            # _run_turn alone owns the row, subscribers and both leases.
+            if execution is None or execution.task is None:
+                await finish_admission_write(
+                    self._abort_turn_start(starting_id, execution, lease, starting_path, exc)
+                )
             raise
         return session, turn
+
+    async def _abort_turn_start(
+        self,
+        turn_id: str | None,
+        execution: _TurnExecution | None,
+        lease: TurnLease | None,
+        path_id: str,
+        exc: BaseException,
+    ) -> None:
+        cancelled = isinstance(exc, asyncio.CancelledError)
+        try:
+            if turn_id is not None:
+                try:
+                    await self.store.transition_turn(
+                        turn_id,
+                        "cancelled" if cancelled else "failed",
+                        expected_status="running",
+                        fencing_token=lease.fencing_token if lease is not None else 0,
+                        error="" if cancelled else str(exc),
+                        failure_code="" if cancelled else "rejected",
+                    )
+                except Exception:
+                    logger.exception("Could not terminate starting turn %s", turn_id)
+            if execution is not None:
+                if execution.flush_task is not None:
+                    execution.flush_task.cancel()
+                    with contextlib.suppress(asyncio.CancelledError, Exception):
+                        await execution.flush_task
+                async with self._lock:
+                    if self._executions.get(execution.turn_id) is execution:
+                        self._executions.pop(execution.turn_id)
+                        for subscriber in execution.subscribers:
+                            with contextlib.suppress(asyncio.QueueFull):
+                                subscriber.queue.put_nowait(None)
+            if path_id and turn_id:
+                try:
+                    from deeptutor.learning.storage import LearningStore
+
+                    await asyncio.to_thread(
+                        LearningStore().release_path_lease, path_id, turn_id=turn_id
+                    )
+                except Exception:
+                    logger.exception("Could not release path lease for turn %s", turn_id)
+        finally:
+            if lease is not None and self.coordinator is not None:
+                try:
+                    await self.coordinator.release_turn(lease)
+                except Exception:
+                    logger.exception("Could not release admission lease for turn %s", turn_id)
 
     async def _inherit_reading_knowledge_base(
         self,
