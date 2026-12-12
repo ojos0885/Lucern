@@ -164,6 +164,53 @@ def test_pdf_extracts_one_unit_per_page_with_its_own_outline(pdf_path: Path) -> 
     assert extraction.outline[2].level == 2
 
 
+@pytest.mark.parametrize("with_bookmarks", [True, False])
+def test_pdf_ingest_reuses_visible_layout_for_search_and_citations(
+    pdf_path, tmp_path, monkeypatch, with_bookmarks
+):
+    from deeptutor.reading.headings import derive_pdf_outline
+    from deeptutor.services.doc_hub.models import IRBlock
+    from deeptutor.services.pdf_backend import open_pdf, pdfium_engine
+    from deeptutor.utils.document_extractor import safe_pdf_blocks
+
+    if not with_bookmarks:
+        pdf_path = tmp_path / "no-bookmarks.pdf"
+        doc = PdfFixture()
+        for i in range(1, 4):
+            page = doc.add_page()
+            page.text((30, 45), f"Chapter {i} Vectors", fontsize=24)
+            page.text((30, 90), "The basis determines the coordinates in this vector space.")
+        doc.save(pdf_path)
+        doc.close()
+
+    # Reference both public views independently, including normalised geometry.
+    with open_pdf(pdf_path) as doc:
+        expected_outline = derive_pdf_outline(doc) if not with_bookmarks else ()
+        expected_units = tuple(page.extract_text() for page in doc)
+        expected_blocks = tuple(
+            IRBlock.from_geometry(i, "text", row[4], row[:4], (page.rect.width, page.rect.height))
+            for i, page in enumerate(doc, 1)
+            for row in safe_pdf_blocks(page)
+        )
+    assert expected_blocks and {block.locator for block in expected_blocks} == {1, 2, 3}
+
+    layouts = []
+    original = pdfium_engine.extract_page
+
+    def measured(*args, **kwargs):
+        layouts.append(kwargs["plain"])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(pdfium_engine, "extract_page", measured)
+    result = extract_material(pdf_path)
+    assert result.native_units == expected_units
+    assert result.structured_blocks == expected_blocks
+    if not with_bookmarks:
+        assert result.outline == expected_outline
+        assert len(result.outline) == 3
+    assert layouts == [True] * 3
+
+
 def test_pdf_outline_drops_bookmarks_pointing_outside_the_page_range(tmp_path: Path) -> None:
     path = _write_pdf(tmp_path / "bad_toc.pdf", ["only page"], toc=[[1, "Ghost", 1]])
     from pypdf import PdfWriter

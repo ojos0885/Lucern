@@ -35,7 +35,7 @@ import logging
 from pathlib import Path
 import re
 
-from deeptutor.reading.headings import derive_pdf_outline
+from deeptutor.reading.headings import derive_outline_from_lines, outline_lines
 from deeptutor.reading.models import OutlineEntry, ReadingError, RenderMode, UnitKind, UnitReference
 from deeptutor.utils.document_images import (
     EmbeddedImage,
@@ -228,11 +228,14 @@ def _extract_pdf(source: Path) -> Extraction:
 
     try:
         with open_pdf(source) as doc:
-            units = tuple(page.extract_text() for page in doc)
-            native_units = units
             from deeptutor.services.doc_hub.models import IRBlock
-            from deeptutor.utils.document_extractor import safe_pdf_blocks
+            from deeptutor.utils.document_extractor import pdf_block_records
 
+            outline = _pdf_outline(doc, page_count=len(doc))
+            heading_pages: list[list[tuple[str, float]]] = []
+            page_texts: list[str] = []
+            page_has_images_list: list[bool] = []
+            page_ocr_signals: list[dict[str, float]] = []
             structured_blocks = []
             page_labels = []
             try:
@@ -242,14 +245,16 @@ def _extract_pdf(source: Path) -> Extraction:
             for locator, page in enumerate(doc, 1):
                 if has_labels:
                     page_labels.append(pdf_page_label(page))
-                size = (page.rect.width, page.rect.height)
-                for block in safe_pdf_blocks(page):
+                text, lines, blocks = page.text_layout()
+                page_texts.append(text)
+                if len(outline) < 3:
+                    heading_pages.append(outline_lines(lines))
+                rect = page.rect
+                size = (rect.width, rect.height)
+                for block in pdf_block_records(blocks):
                     structured_blocks.append(
                         IRBlock.from_geometry(locator, "text", block[4], block[:4], size)
                     )
-            page_has_images_list: list[bool] = []
-            page_ocr_signals: list[dict[str, float]] = []
-            for page in doc:
                 page_has_images_list.append(bool(page.image_count()))
                 ocr_sig_fn = getattr(page, "ocr_signals", None)
                 if callable(ocr_sig_fn):
@@ -259,15 +264,15 @@ def _extract_pdf(source: Path) -> Extraction:
                         page_ocr_signals.append({})
                 else:
                     page_ocr_signals.append({})
+            native_units = units = tuple(page_texts)
             page_has_images = tuple(page_has_images_list)
-            outline = _pdf_outline(doc, page_count=len(units))
-            if len(outline) < 3:
+            if heading_pages:
                 # No bookmarks, or a "merged files" table of contents that only
                 # names the merged PDFs (page 1, page 2). The printed chapter
                 # headings are still in the text layer, so derive 章/节 rows from
                 # its typography and numbering. A scan with no text layer and no
                 # printed numbering derives nothing and keeps the empty outline.
-                derived = derive_pdf_outline(doc)
+                derived = derive_outline_from_lines(heading_pages)
                 if derived:
                     outline = derived
             title = str((doc.metadata or {}).get("title") or "").strip()

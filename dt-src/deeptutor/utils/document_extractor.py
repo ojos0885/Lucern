@@ -28,7 +28,7 @@ import logging
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import unquote
 import zipfile
 
@@ -44,6 +44,9 @@ from deeptutor.utils.document_images import (
     render_docx_text,
 )
 from deeptutor.utils.file_types import FileTypeRouter
+
+if TYPE_CHECKING:
+    from deeptutor.services.pdf_backend.types import TextBlock
 
 logger = logging.getLogger(__name__)
 
@@ -526,9 +529,14 @@ def safe_pdf_text(page: Any, *, clip=None, sort: bool = False) -> str:
 
 def safe_pdf_blocks(page: Any):
     """Yield verified layout blocks in the existing reading-index record format."""
+    yield from pdf_block_records(page.text_blocks())
+
+
+def pdf_block_records(verified_blocks: Iterable[TextBlock]):
+    """Apply the same math repair to either verified PDF backend view."""
     from deeptutor.reading.formula_repair import repair_type1_math_text
 
-    for index, block in enumerate(page.text_blocks()):
+    for index, block in enumerate(verified_blocks):
         text = repair_type1_math_text(block.text)[0]
         if text.strip():
             yield (*block.bbox.bounds, text, index, 0)
