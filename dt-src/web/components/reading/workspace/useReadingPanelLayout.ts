@@ -8,6 +8,11 @@ const NAVIGATOR_MAX = 400
 const COMPANION_MIN = 300
 const READER_MIN = 360
 const HANDLE = 5
+export const COMPANION_DOCK_QUERY = '(min-width: 1200px)'
+export function canDockCompanion(wide: boolean, frame: number, navigator: boolean) {
+  const minimum = COMPANION_MIN + READER_MIN + HANDLE + (navigator ? NAVIGATOR_MIN + HANDLE : 0)
+  return wide && (!frame || frame >= minimum)
+}
 export const READING_SIDEBAR_AUTOCOLLAPSE_MAX_WIDTH = 1600
 export const READING_TWO_COLUMN_MAX_WIDTH = 1440
 export type ReadingLayoutPreset = 'reading' | 'discussion' | 'focus'
@@ -72,7 +77,7 @@ export function useReadingPanelLayout({
   enabled,
   navigatorOpen: preferredNavigatorOpen,
   companionOpen,
-  companionDocked = true,
+  companionDocked: wide = true,
 }: {
   enabled: boolean
   navigatorOpen: boolean
@@ -88,6 +93,7 @@ export function useReadingPanelLayout({
     readWidth('dt.reader.companionWidth', 380, COMPANION_MIN, 2400)
   )
   const [focus, setFocus] = useState<{ width?: number } | null>(null)
+  const companionDocked = canDockCompanion(wide, frame, preferredNavigatorOpen)
   const dockedCompanionOpen = companionDocked && companionOpen
   const companionFocus = focus !== null && enabled && dockedCompanionOpen
   const navigatorOpen = companionFocus ? false : preferredNavigatorOpen
@@ -117,19 +123,21 @@ export function useReadingPanelLayout({
   const exitFocus = useCallback(() => setFocus(null), [])
   const toggleFocus = useCallback(() => setFocus(current => (current ? null : {})), [])
   const applyPreset = useCallback((preset: ReadingLayoutPreset) => {
-    setFocus(preset === 'discussion' && enabled ? {} : null)
-    return readingLayoutPanels(preset, enabled)
-  }, [enabled])
-  const resizeNavigator = (width: number) => {
+    setFocus(preset === 'discussion' && companionDocked ? {} : null)
+    const next = readingLayoutPanels(preset, enabled)
+    if (preset === 'reading' && !canDockCompanion(wide, frame, next.navigatorOpen)) next.companionOpen = false
+    return next
+  }, [enabled, companionDocked, wide, frame])
+  const resizeNavigator = (width: number, commit = true) => {
     setNavigatorWidth(width)
-    browserStorage.writeRaw('local', 'dt.reader.navigatorWidth', String(width))
+    if (commit) browserStorage.writeRaw('local', 'dt.reader.navigatorWidth', String(width))
   }
-  const resizeCompanion = (width: number) => {
+  const resizeCompanion = (width: number, commit = true) => {
     if (companionFocus) {
       setFocus({ width })
     } else {
       setCompanionWidth(width)
-      browserStorage.writeRaw('local', 'dt.reader.companionWidth', String(width))
+      if (commit) browserStorage.writeRaw('local', 'dt.reader.companionWidth', String(width))
     }
   }
   const measured = enabled && frame > 0
@@ -157,6 +165,7 @@ export function useReadingPanelLayout({
   return {
     ...bounds,
     gridRef,
+    companionDocked,
     gridStyle: gridTemplateColumns ? { gridTemplateColumns } : undefined,
     navigatorOpen,
     showNavigatorHandle: enabled && navigatorOpen,
@@ -181,7 +190,7 @@ export function useReadingFocusKey(
   useEffect(() => {
     if (!enabled) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      if (event.repeat || event.isComposing || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
       if (event.key.toLowerCase() !== 'f') return
       const target = event.target
       if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return

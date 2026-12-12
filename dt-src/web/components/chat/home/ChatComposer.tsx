@@ -37,6 +37,7 @@ import {
   PencilRuler,
   Plug,
   Plus,
+  Ellipsis,
   SlidersHorizontal,
   Square,
   UserRound,
@@ -1168,6 +1169,8 @@ export default memo(function ChatComposer({
   const isConfigBlocked = capabilityNeedsConfig && !capabilityConfigConfirmed;
   const hasIntent = hasContent || hasReferences;
   const showPet = pet && !docked;
+  const readingDock = Boolean(docked && scopeSelector);
+  const [expandedTools, setExpandedTools] = useState(false);
   // A turn paused on a question is technically still streaming, but the only
   // thing that can move it forward is the user's answer. Locking the composer
   // there made the interactive card the ONLY way to answer — and left the
@@ -1541,9 +1544,53 @@ export default memo(function ChatComposer({
     return () => window.removeEventListener("pointerdown", onPointerDown, true);
   }, [mathPaletteOpen]);
 
+  const resourcesButton = (
+                  <ComposerResources
+                    selectedCount={contextTreeItems.length}
+                    items={resourceItems}
+                    open={spaceMenuOpen}
+                    onOpenChange={(open) => {
+                      onSetSpaceMenuOpen(open);
+                      if (open) onPersonaSelectorOpenChange?.(false);
+                      if (!open) setAttachTextbookOpen(false);
+                    }}
+                    requestedKey={attachTextbookOpen ? "knowledge" : undefined}
+                    onBack={() => {
+                      setAttachTextbookOpen(false);
+                    }}
+                    triggerRef={spaceBtnRef}
+                    panelRef={spaceMenuRef}
+                    materials={(query) => (
+                      <ChatSpaceMenu
+                        variant="resources"
+                        query={query}
+                        selectedCounts={spaceSelectionCounts}
+                        knowledgeAvailable={false}
+                        personaAvailable={!onPersonaSelectionChange}
+                        readingAvailable={Boolean(onSelectReadingPicker)}
+                        onSelectItem={(key) => {
+                          onSetSpaceMenuOpen(false);
+                          onPersonaSelectorOpenChange?.(false);
+                          if (key === "attach") handlePickFiles();
+                          else if (key === "chat_history")
+                            onSelectHistoryPicker();
+                          else if (key === "books") onSelectBookPicker();
+                          else if (key === "reading") onSelectReadingPicker?.();
+                          else if (key === "notebooks") onSelectNotebookPicker();
+                          else if (key === "question_bank")
+                            onSelectQuestionBankPicker();
+                          else if (key === "persona") onSelectPersonaPicker();
+                          else if (key === "memory") onSelectMemoryPicker();
+                        }}
+                      />
+                    )}
+                  />
+  );
+
   return (
     <div
       ref={composerRef}
+      data-reader-input={readingDock || undefined}
       data-composer-pet-host={showPet ? "" : undefined}
       className={`relative ${spaceMenuOpen || personaSelectorOpen ? "z-[61]" : "z-20"} mx-auto w-full shrink-0 ${
         // Docked in a pane: the pane is the frame, so the composer keeps a
@@ -1565,7 +1612,7 @@ export default memo(function ChatComposer({
           <ComposerPet busy={isStreaming && !awaitingUserReply} typing={hasContent} />
         ) : null}
         <div
-          className={`${styles.surface} dt-composer-surface relative rounded-2xl border bg-[var(--card)] shadow-[0_1px_2px_rgba(0,0,0,0.025),0_10px_28px_-10px_rgba(0,0,0,0.08)] transition-colors ${
+          className={`${styles.surface} dt-composer-surface relative rounded-2xl border bg-[var(--card)] transition-colors ${
             dragging
               ? "border-[var(--primary)] bg-primary/[0.03]"
               : "border-border/55"
@@ -1583,7 +1630,7 @@ export default memo(function ChatComposer({
                 <span className="text-[13px] font-medium">
                   {t("Drop files here")}
                 </span>
-                <span className="text-[11px] text-primary/70">
+                <span className="text-xs text-primary/70">
                   {t("Images, Office docs, code & text")}
                 </span>
               </div>
@@ -1601,6 +1648,13 @@ export default memo(function ChatComposer({
             tabIndex={-1}
           />
 
+          {readingDock && (
+            <div className={styles.readerScope}>
+              {scopeSelector}
+              {resourcesButton}
+              {trayEnd}
+            </div>
+          )}
           {inputHeader}
           {!hasMessages && !hideTextbookEntry ? <TextbookEntry
             compact={compact}
@@ -1710,7 +1764,7 @@ export default memo(function ChatComposer({
             )}
 
           {attachmentError && (
-            <div className="px-4 pb-2 text-[11px] text-red-600">
+            <div className="px-4 pb-2 text-xs text-red-600">
               {attachmentError}
             </div>
           )}
@@ -1749,7 +1803,7 @@ export default memo(function ChatComposer({
               area, no pill borders — quiet text/icon buttons that surface
               on hover. */}
           <div className="px-3 pb-2 pt-0.5">
-            <div className={styles.toolbar}>
+            <div className={styles.toolbar} data-reader-tools={readingDock || undefined}>
               <div className={styles.context}>
                 <div ref={toolsRef} className="relative shrink-0">
                   <Tooltip
@@ -1812,7 +1866,7 @@ export default memo(function ChatComposer({
                         {t("Formulas & STEM Symbols")}
                       </button>
                       <div className="my-1 border-t border-border/70" role="separator" />
-                      <div className="px-3 pb-1 pt-0.5 text-[11px] font-medium text-[var(--muted-foreground)]">
+                      <div className="px-3 pb-1 pt-0.5 text-xs font-medium text-[var(--muted-foreground)]">
                         {t("Attach study context")}
                       </div>
                       {onSelectReadingPicker ? (
@@ -1869,7 +1923,7 @@ export default memo(function ChatComposer({
                         <FolderHeart size={14} strokeWidth={1.8} aria-hidden="true" className="shrink-0 text-[var(--primary)]" />
                         <span className="truncate">{t("Saved notes")}</span>
                       </button>
-                      <div className="mt-1 border-t border-border/60 px-3 py-1.5 text-[11px] text-[var(--muted-foreground)]">
+                      <div className="mt-1 border-t border-border/60 px-3 py-1.5 text-xs text-[var(--muted-foreground)]">
                         {t("Tip: type @ in the box to cite")}
                       </div>
                     </div>
@@ -1927,12 +1981,12 @@ export default memo(function ChatComposer({
                     />
                   ) : null}
                 </div>
-                {scopeSelector}
+                {!readingDock && scopeSelector}
 
                 {pedagogyMode !== "auto" && (
                   <span
                     data-testid="composer-active-pedagogy-pill"
-                    className="inline-flex h-7 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 text-[11.5px] font-medium text-[var(--primary)]"
+                    className="inline-flex h-7 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 text-xs font-medium text-[var(--primary)]"
                   >
                     <span>
                       {pedagogyMode === "coach"
@@ -1977,51 +2031,21 @@ export default memo(function ChatComposer({
                 ) : null}
 
                 {
-                  <ComposerResources
-                    selectedCount={contextTreeItems.length}
-                    items={resourceItems}
-                    open={spaceMenuOpen}
-                    onOpenChange={(open) => {
-                      onSetSpaceMenuOpen(open);
-                      if (open) onPersonaSelectorOpenChange?.(false);
-                      if (!open) setAttachTextbookOpen(false);
-                    }}
-                    requestedKey={attachTextbookOpen ? "knowledge" : undefined}
-                    onBack={() => {
-                      setAttachTextbookOpen(false);
-                    }}
-                    triggerRef={spaceBtnRef}
-                    panelRef={spaceMenuRef}
-                    materials={(query) => (
-                      <ChatSpaceMenu
-                        variant="resources"
-                        query={query}
-                        selectedCounts={spaceSelectionCounts}
-                        knowledgeAvailable={false}
-                        personaAvailable={!onPersonaSelectionChange}
-                        readingAvailable={Boolean(onSelectReadingPicker)}
-                        onSelectItem={(key) => {
-                          onSetSpaceMenuOpen(false);
-                          onPersonaSelectorOpenChange?.(false);
-                          if (key === "attach") handlePickFiles();
-                          else if (key === "chat_history")
-                            onSelectHistoryPicker();
-                          else if (key === "books") onSelectBookPicker();
-                          else if (key === "reading") onSelectReadingPicker?.();
-                          else if (key === "notebooks") onSelectNotebookPicker();
-                          else if (key === "question_bank")
-                            onSelectQuestionBankPicker();
-                          else if (key === "persona") onSelectPersonaPicker();
-                          else if (key === "memory") onSelectMemoryPicker();
-                        }}
-                      />
-                    )}
-                  />
+                  !readingDock && resourcesButton
                 }
 
               </div>
 
               <div className={styles.actions}>
+                {readingDock && (
+                  <button type="button" className={styles.readerMore}
+                    aria-label={t("More")} aria-expanded={expandedTools}
+                    onClick={() => setExpandedTools(open => !open)}>
+                    <Ellipsis size={17} aria-hidden />
+                  </button>
+                )}
+                {(!readingDock || expandedTools) && (
+                <div className={readingDock ? styles.readerOptions : "contents"}>
                 <div ref={tuningRef} className="relative shrink-0">
                   <Tooltip
                     label={t("Study & mode options")}
@@ -2057,7 +2081,7 @@ export default memo(function ChatComposer({
                       className="dt-popup-up absolute bottom-full right-0 z-popover mb-1.5 w-[332px] max-w-[calc(100vw-2rem)] space-y-3 rounded-xl border border-[var(--border)] bg-[var(--popover)] p-3 text-xs shadow-lg"
                     >
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-medium text-[var(--muted-foreground)]">
+                        <div className="text-xs font-medium text-[var(--muted-foreground)]">
                           {t("Teaching style")}
                         </div>
                         <PedagogyModeSwitch compact />
@@ -2124,7 +2148,7 @@ export default memo(function ChatComposer({
                       </div>
                       {onSelectCourse && courses.length > 0 && (
                         <div className="space-y-1.5 border-t border-border/60 pt-2">
-                          <div className="text-[11px] font-medium text-[var(--muted-foreground)]">
+                          <div className="text-xs font-medium text-[var(--muted-foreground)]">
                             {t("Course")}
                           </div>
                           <CoursePill
@@ -2156,6 +2180,8 @@ export default memo(function ChatComposer({
                   onChange={onSelectLLM} disabled={llmOptionsLoading || llmOptionsError} />
 
                 {contextBudget ? <ContextBudgetChip budget={contextBudget} /> : null}
+                </div>
+                )}
 
                 {(controls?.voice !== false || recorder.state !== "idle") && <Tooltip
                   label={recorder.state === "recording" ? t("Stop recording") : t("Record voice")}
@@ -2264,7 +2290,7 @@ export default memo(function ChatComposer({
             </div>
           </div>
         </div>
-        {trayMode || (resourceCatalog && resourceSelection && onResourceSelectionChange) || trayCreate || answerMode || trayEnd ? (
+        {(!readingDock || expandedTools) && (trayMode || (resourceCatalog && resourceSelection && onResourceSelectionChange) || trayCreate || answerMode || (!readingDock && trayEnd)) ? (
           <ComposerTray
             controls={controls}
             placement={hasMessages || docked ? "up" : "down"}
@@ -2276,7 +2302,7 @@ export default memo(function ChatComposer({
             }
             create={trayCreate}
             answer={answerMode}
-            end={trayEnd}
+            end={readingDock ? undefined : trayEnd}
           />
         ) : null}
       </div>

@@ -23,6 +23,17 @@ function openMenu() {
 }
 
 describe("reading workspace page actions below md", () => {
+  it("P1-09 uses the same keyboard presets once on a docked desktop", () => {
+    props.showLayoutStrip = true;
+    props.onApplyLayoutPreset = vi.fn();
+    render(view());
+    const reading = screen.getByRole("radio", { name: "Reading layout" });
+    fireEvent.keyDown(reading, { key: "ArrowRight" });
+    expect(screen.getByRole("radio", { name: "Reading and discussion" })).toHaveFocus();
+    expect(props.onApplyLayoutPreset).toHaveBeenCalledWith("discussion");
+    expect(openMenu().queryByRole("button", { name: "Reading layout" })).toBeNull();
+  });
+
   it.each([
     ["Reading layout", "reading"],
     ["Reading and discussion", "discussion"],

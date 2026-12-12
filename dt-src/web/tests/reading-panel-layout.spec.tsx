@@ -245,6 +245,24 @@ describe('reading panel layout', () => {
     expect(nav).toHaveAttribute('tabindex', '0')
   })
 
+  it.each(['blur', 'lostpointercapture', 'pointerup', 'pointercancel'])('P1-10 saves only the latest drag width on %s', (reason) => {
+    render(<Harness navigatorOpen={false} />)
+    measure()
+    const handle = screen.getByRole('separator', { name: 'Companion' })
+    const width = Number(handle.getAttribute('aria-valuenow'))
+    const spy = vi.spyOn(localStorage, 'setItem')
+    const writes = () => spy.mock.calls.filter(([key]) => key === 'dt.reader.companionWidth')
+    fireEvent.pointerDown(handle, { pointerId: 4, button: 0, clientX: 240 })
+    for (const clientX of [244, 251, 260]) fireEvent.pointerMove(handle, { pointerId: 4, clientX })
+    expect(writes()).toHaveLength(0)
+    if (reason === 'blur') fireEvent(window, new Event('blur'))
+    else fireEvent(handle, new PointerEvent(reason, { pointerId: 4, bubbles: true }))
+    fireEvent.pointerUp(handle, { pointerId: 4 })
+    expect(writes()).toEqual([['dt.reader.companionWidth', String(width - 20)]])
+    expect(document.body.style.userSelect).not.toBe('none')
+    spy.mockRestore()
+  })
+
   it('ends a captured drag on cancel and restores body styles on unmount', () => {
     function Resizable() {
       const [width, resize] = useState(300)

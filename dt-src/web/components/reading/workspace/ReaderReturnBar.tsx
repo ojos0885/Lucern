@@ -47,7 +47,8 @@ export function ReaderReturnBar({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat) return;
+      if (document.querySelector('[aria-modal="true"], [role="menu"], [role="listbox"]')) return;
       event.stopPropagation();
       onDismiss();
     };

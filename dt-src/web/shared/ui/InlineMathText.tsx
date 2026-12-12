@@ -2,6 +2,7 @@
 
 import "katex/dist/katex.min.css";
 import { Fragment, memo, useMemo, type ReactNode } from "react";
+import { BlockFormula } from "./BlockFormula";
 import { MathErrorRescueCard } from "@/shared/ui/MathErrorRescueCard";
 import {
   createKatexOptions,
@@ -664,13 +665,10 @@ export const InlineMathText = memo(function InlineMathText({
       );
     }
     if (isDisplay) {
-      return (
-        <span
-          key={key}
-          className="my-1.5 block overflow-x-auto text-center [&_.katex-display]:!my-0"
-          dangerouslySetInnerHTML={{ __html: rendered }}
-        />
-      );
+      // KaTeX adds a display span. BlockFormula owns that exact scrollport.
+      const display = rendered.match(/^<span class="katex-display">([\s\S]*)<\/span>$/);
+      return <BlockFormula key={key} tex={node.value}
+        dangerouslySetInnerHTML={{ __html: display?.[1] ?? rendered }} />;
     }
     return (
       <span

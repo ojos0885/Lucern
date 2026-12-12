@@ -305,6 +305,7 @@ export function ReadingComposer({
       />
     )}
     <StandaloneComposer
+      docked
       capabilities={capabilities}
       activeCapValue={activeCapabilityValue}
       onSelectCapability={selectCapability}
@@ -337,6 +338,7 @@ export function ReadingComposer({
         <button
           type="button"
           data-testid="reading-composer-btw-btn"
+          aria-label={t("phase4_ui.btw.triggerLabel", { defaultValue: "Side question" })}
           onClick={() => triggerBtw()}
           className="ml-auto inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 text-[12.5px] font-medium text-[var(--foreground-secondary)] transition-colors duration-150 motion-reduce:transition-none hover:border-[var(--primary)] hover:text-[var(--primary)] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)] sm:min-h-[28px]"
         >

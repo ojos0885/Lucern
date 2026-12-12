@@ -82,3 +82,62 @@
     white-space: nowrap;
   }
 }
+
+/* The reader can stay narrow on a wide desktop. Measure the composer itself. */
+.readerScope {
+  display: flex;
+  align-items: center;
+  gap: var(--dt-space-xs);
+  padding: var(--dt-space-xs) var(--dt-space-sm) 0;
+  min-block-size: 48px;
+}
+.readerScope [role="radiogroup"] {
+  margin-inline-end: auto;
+  flex-wrap: nowrap;
+}
+.readerScope [data-testid="reading-composer-btw-btn"] {
+  flex: none;
+  justify-content: center;
+  margin: 0;
+  padding-inline: var(--dt-space-sm);
+}
+.readerMore {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--dt-radius-md);
+}
+.readerMore[aria-expanded="true"] { background: var(--secondary); color: var(--primary); }
+.readerOptions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: var(--dt-space-xs);
+  order: 1;
+  flex: 1 0 100%;
+}
+.toolbar[data-reader-tools] { flex-wrap: nowrap; }
+.toolbar[data-reader-tools] .context { flex: 1 1 auto; }
+.toolbar[data-reader-tools] .actions {
+  flex: 0 1 auto;
+  margin-top: 0;
+  gap: var(--dt-space-xs);
+}
+.toolbar[data-reader-tools]:has(.readerOptions) { flex-wrap: wrap; }
+.toolbar[data-reader-tools]:has(.readerOptions) .actions { flex-basis: 100%; }
+@container chat-composer (max-width: 440px) {
+  .readerScope [data-testid="reading-composer-btw-btn"] span { display: none; }
+  .readerScope [data-testid="reading-composer-btw-btn"] { border-color: transparent; background: transparent; }
+}
+@container chat-composer (max-width: 350px) {
+  .readerScope [data-scope] { padding-inline: var(--dt-space-xs); }
+  .readerScope [data-scope] svg { display: none; }
+}
+@media (pointer: coarse), (hover: none) {
+  .readerMore, .readerScope button, .toolbar[data-reader-tools] :is([data-tools-trigger], [data-composer-math-trigger], [data-composer-send]) {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}

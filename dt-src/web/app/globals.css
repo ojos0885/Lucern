@@ -1381,6 +1381,11 @@ math-field[data-math-visual-field="true"]:not([data-math-visual-compact="true"])
    It is a separate semantic token from `--dt-color-primary` (青柠操作强调) on
    purpose: "this sentence came from page N" must never be confusable with
    "this control is active". */
+.dt-citation-paper {
+  background-color: var(--dt-citation-paper);
+  border-radius: var(--dt-radius-xs);
+}
+.dt-citation-paper > mark { color: var(--dt-citation-ink); }
 .dt-reader-flash {
   border-radius: var(--dt-radius-xs);
   background-color: var(--dt-color-citation-mark-wash);
@@ -1999,5 +2004,24 @@ html[data-theme-mode="dark"]:not([data-pdf-ink="adaptive"]) .dt-pdf-page[data-re
   .lk-slider::-moz-range-thumb {
     transition: none;
     transform: none;
+  }
+}
+
+/* Keep the fine seam visible and reserve the wider hit target between controls. */
+[data-reading-separator]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 12px;
+  transform: translateX(-50%);
+}
+@media (pointer: coarse), (hover: none) {
+  [data-reading-separator]::before {
+    width: 44px;
+    inset-block: 50% auto;
+    height: min(40%, 180px);
+    min-height: 44px;
+    transform: translate(-50%, -50%);
   }
 }

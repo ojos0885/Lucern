@@ -195,6 +195,16 @@ function gridColumns(): string {
 }
 
 describe("the production reading route resizes its real outline panel", () => {
+  it.each([1199, 1200, 1279, 1280, 1440, 1441])("P0-04 opens a PDF without a scrim at %ipx", async (width) => {
+    useViewport(width);
+    render(<ReadingWorkspacePage />);
+    await waitFor(() => expect(document.querySelector(".relative.grid")).toBeTruthy());
+    await act(async () => observers.at(-1)?.());
+    const handle = screen.queryByRole("separator", { name: "Resize reading companion" });
+    expect(Boolean(handle)).toBe(width >= 1200);
+    expect(screen.queryByRole("button", { name: "Close panels" })).not.toBeInTheDocument();
+  });
+
   it("sizes the SourceNavigator column at lg, where it docks and the companion does not", async () => {
     useViewport(1100);
     render(<ReadingWorkspacePage />);

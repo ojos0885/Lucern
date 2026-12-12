@@ -2533,12 +2533,11 @@ export function ReaderPane({
               <span className="mr-2 font-medium text-[var(--muted-foreground)]">
                 {t("phase1_ui.textbookBridge.quoteHighlightLabel")}
               </span>
-              <mark
-                data-quote-highlight="true"
-                className="dt-reader-flash px-1 text-[var(--foreground)]"
-              >
-                {activeQuoteHighlight.quote}
-              </mark>
+              <span className="dt-citation-paper">
+                <mark data-quote-highlight="true" className="dt-reader-flash px-1">
+                  {activeQuoteHighlight.quote}
+                </mark>
+              </span>
             </div>
             <button
               type="button"

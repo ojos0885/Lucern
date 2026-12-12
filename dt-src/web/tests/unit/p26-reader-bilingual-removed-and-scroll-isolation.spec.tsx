@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   act,
   cleanup,
+  fireEvent,
   render,
   screen,
 } from "@testing-library/react";
@@ -143,12 +144,15 @@ vi.mock("@/hooks/useResearchOutlineContinuation", () => ({
   useResearchOutlineContinuation: () => vi.fn(),
 }));
 
+const follow = vi.hoisted(() => ({ handle: vi.fn(), jump: vi.fn(), away: false }));
 vi.mock("@/hooks/useChatAutoScroll", () => ({
   useChatAutoScroll: () => ({
     containerRef: { current: null },
     endRef: { current: null },
     shouldAutoScrollRef: { current: false },
-    handleScroll: vi.fn(),
+    handleScroll: follow.handle,
+    isScrolledAway: follow.away,
+    scrollToBottom: follow.jump,
   }),
 }));
 
@@ -354,7 +358,49 @@ describe("P2.6 Bilingual UI Removal & Reader Scroll Isolation", () => {
     expect((mocks.lastPopoverAiActions ?? []).length).toBeGreaterThan(0);
   });
 
-  it("produces 0 ReadingCompanion renders and 0 localStorage history writes during rapid 1->2->3->4->5 scroll until settled after 360ms", async () => {
+  it("P1-08 delegates scroll and explicit follow to the same hook during streaming", () => {
+    follow.away = true;
+    stableChatAdapter.state.isStreaming = true;
+    try {
+      const store = createReadingLocator("ws-p26", "rm_aabbccddeeff");
+      const prefillRef = { current: null };
+      const clearSelection = vi.fn();
+      const jumpToLocator = vi.fn();
+      const openLinker = vi.fn();
+      render(
+        <ReadingActionsProvider materialId="rm_aabbccddeeff" locatorStore={store}>
+          <ReadingRangeRegion store={store} material={mocks.material}>
+            {(activeLocator, scopePageRange) => (
+              <ReadingCompanion
+                workspaceId="ws-p26"
+                routeSessionId="sess_p26"
+                material={mocks.libraryMaterial}
+                activeConversation={null}
+                linkedSessionIds={EMPTY_LINKED_SESSIONS}
+                activeLocator={activeLocator}
+                selection={null}
+                onClearSelection={clearSelection}
+                onOpenLinker={openLinker}
+                prefillInputRef={prefillRef}
+                scopePageRange={scopePageRange}
+                onJumpToLocator={jumpToLocator}
+              />
+            )}
+          </ReadingRangeRegion>
+        </ReadingActionsProvider>,
+      );
+      fireEvent.scroll(document.querySelector("[data-chat-scroll-root]")!);
+      expect(follow.handle).toHaveBeenCalledTimes(1);
+      expect(follow.jump).not.toHaveBeenCalled();
+      fireEvent.click(document.querySelector("[data-follow-pill]")!);
+      expect(follow.jump).toHaveBeenCalledWith("auto");
+    } finally {
+      follow.away = false;
+      stableChatAdapter.state.isStreaming = false;
+    }
+  });
+
+  it("produces 0 ReadingCompanion renders and 0 localStorage history writes during rapid 1->2->3->4->5 scroll until the 200ms locator and 300ms range timers settle", async () => {
     vi.useFakeTimers();
     const store = createReadingLocator("ws-p26", "rm_aabbccddeeff");
     const setItemSpy = vi.spyOn(window.localStorage, "setItem");
@@ -428,7 +474,7 @@ describe("P2.6 Bilingual UI Removal & Reader Scroll Isolation", () => {
     expect(historySetItemCalls()).toHaveLength(0);
     expect(mocks.getMaterialSectionSpan).not.toHaveBeenCalled();
 
-    // At +160ms (after ReaderPane 150ms currentLocator commit, before 300ms/350ms settle):
+    // At +160ms (before the PDF notification and history commit):
     // still 0 ReadingCompanion renders and 0 localStorage history writes!
     act(() => {
       vi.advanceTimersByTime(160);
@@ -443,8 +489,8 @@ describe("P2.6 Bilingual UI Removal & Reader Scroll Isolation", () => {
       await Promise.resolve();
     });
 
-    // 1 final commit with locator 5
-    expect(mocks.companionComposerRenders).toBe(rendersBeforeScroll + 1);
+    // History settles independently (220ms). The range is still debouncing.
+    expect(mocks.companionComposerRenders).toBe(rendersBeforeScroll);
     const writes = historySetItemCalls();
     expect(writes).toHaveLength(1);
     const savedHistory = JSON.parse(String(writes[0][1])) as {
@@ -453,6 +499,11 @@ describe("P2.6 Bilingual UI Removal & Reader Scroll Isolation", () => {
     };
     expect(savedHistory.entries[savedHistory.index]?.locator).toBe(5);
     expect(screen.getByTestId("mock-orbit-bar")).toHaveAttribute("data-locator", "5");
+    act(() => { vi.advanceTimersByTime(139); });
+    expect(mocks.companionComposerRenders).toBe(rendersBeforeScroll);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(mocks.companionComposerRenders).toBe(rendersBeforeScroll + 1);
+    expect(historySetItemCalls()).toHaveLength(1);
   });
 
   it("memoizes ReadingCompanion against unrelated parent re-renders and clears pending locatorCommitTimer on jump settlement", async () => {

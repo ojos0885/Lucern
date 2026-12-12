@@ -20,6 +20,9 @@
  * grown to a third of it.
  */
 
+import { ChatFollowPill } from "@/components/chat/home/ChatFollowPill";
+import { isTopOverlay, registerOverlay } from "@/shared/ui/overlay-stack";
+import { useMenuPopover } from "@/shared/ui/useMenuPopover";
 import dynamic from "next/dynamic";
 import {
   BookmarkPlus,
@@ -183,6 +186,8 @@ const COMPOSER_FADE =
   "linear-gradient(to bottom, #000 calc(100% - 32px), transparent)";
 
 export const ReadingCompanion = memo(function ReadingCompanion({
+  docked = true,
+  onCloseSheet,
   density = "compact",
   workspaceId,
   routeSessionId,
@@ -199,6 +204,8 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   onJumpToLocator,
   onAddMaterial,
 }: {
+  docked?: boolean;
+  onCloseSheet?: () => void;
   density?: "prose" | "compact";
   workspaceId: string;
   /** The route's session must hydrate before a billed suggestion is requested. */
@@ -414,18 +421,23 @@ export const ReadingCompanion = memo(function ReadingCompanion({
 
   const closeTurns = useCallback(() => setTurnsOpen(false), []);
 
-  // The list closes on a click-away catcher; Escape has to be wired
-  // separately, or a keyboard user who opened it has no way back out.
+  const turnsRef = useMenuPopover<HTMLDivElement>(turnsOpen, setTurnsOpen);
+  const sheet = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (!turnsOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      closeTurns();
+    const root = sheet.current;
+    if (docked || !root || !onCloseSheet) return;
+    const trigger = document.querySelector<HTMLElement>("[data-companion-trigger]");
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const unregister = registerOverlay({ root, modal: true, depth: 0, onEscape: onCloseSheet });
+    root.focus({ preventScroll: true });
+    return () => {
+      unregister();
+      if (root.contains(document.activeElement) || document.activeElement === document.body) {
+        const target = previous?.isConnected && previous !== document.body ? previous : trigger;
+        target?.focus({ preventScroll: true });
+      }
     };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [closeTurns, turnsOpen]);
+  }, [docked, onCloseSheet]);
 
   // "Ask a follow-up" on a card: the passage it answered becomes the quoted
   // context of the next question, exactly as "Ask about this" does from the
@@ -457,6 +469,8 @@ export const ReadingCompanion = memo(function ReadingCompanion({
     containerRef: messagesContainerRef,
     endRef: messagesEndRef,
     shouldAutoScrollRef,
+    isScrolledAway,
+    scrollToBottom,
     handleScroll: handleMessagesScroll,
   } = useChatAutoScroll({
     hasMessages: state.messages.length > 0,
@@ -663,14 +677,40 @@ export const ReadingCompanion = memo(function ReadingCompanion({
   );
 
   return (
-    <aside className={["absolute inset-y-0 right-0 z-30 flex w-[min(420px,100%)] min-h-0 min-w-0 flex-col bg-[var(--card)] shadow-[-18px_0_42px_rgba(0,0,0,.12)] dark:bg-[var(--background)]", sampleKind ? "lg:static lg:w-auto lg:shadow-none" : "xl:static xl:w-auto xl:shadow-none"].join(" ")}>
+    <aside
+      ref={sheet}
+      data-companion-mode={docked ? "docked" : "sheet"}
+      role={docked ? undefined : "dialog"}
+      tabIndex={docked ? undefined : -1}
+      aria-modal={docked ? undefined : true}
+      aria-label={t("Reading companion")}
+      onKeyDown={event => {
+        const root = event.currentTarget;
+        if (docked || event.key !== "Tab" || !isTopOverlay(root)) return;
+        const stops = [...root.querySelectorAll<HTMLElement>(
+          'button, input, textarea, select, a[href], [tabindex], [contenteditable="true"]',
+        )].filter(el => el.tabIndex >= 0 && !el.matches(":disabled") && el.getClientRects().length);
+        const edge = event.shiftKey ? stops[0] : stops.at(-1);
+        if (!stops.length || document.activeElement === edge || document.activeElement === root) {
+          event.preventDefault();
+          ((event.shiftKey ? stops.at(-1) : stops[0]) ?? root).focus();
+        }
+      }}
+      className={`flex min-h-0 min-w-0 flex-col bg-card ${docked
+        ? "border-l border-border"
+        : "absolute inset-y-0 right-0 z-30 w-[min(420px,100%)] border-l border-border"}`}
+    >
+      {!docked && <button type="button" aria-label={t("Close panels")} onClick={onCloseSheet}
+        className="flex size-11 shrink-0 items-center justify-center self-end rounded-lg hover:bg-secondary">
+        <X size={16} aria-hidden />
+      </button>}
       {/* No header of its own: the workspace bar above already names this
           column, and its actions live there (new conversation, quiz) or in
           the workspace ⋯ (save, export, link). The question list is the one
           thing that still opens here, over the conversation it jumps through. */}
       {head}
       {material && !isVideo && (
-        <div className="shrink-0 border-b border-[var(--border)] bg-[var(--card)] px-3.5 py-2 dark:bg-[var(--background)]">
+        <div className="shrink-0 border-b border-[var(--border)] bg-[var(--card)] px-3.5 py-2">
           <div
             role="tablist"
             aria-label={t("closedLoop.companionModeTabsLabel")}
@@ -774,8 +814,9 @@ export const ReadingCompanion = memo(function ReadingCompanion({
           {turnsOpen && (
             <div className="relative z-50 h-0">
               <div className="fixed inset-0" onClick={closeTurns} />
-              <div className="absolute right-2 top-2 w-60 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-1.5 text-[12px] shadow-[0_20px_50px_rgba(0,0,0,.18)] dark:border-[var(--border)] dark:bg-[var(--popover)]">
-                <p className="flex w-full items-center gap-1.5 px-2.5 py-2 text-[10px] font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+              <div ref={turnsRef} role="menu" aria-label={t("Jump to a question")}
+                className="absolute right-2 top-2 w-60 max-w-full rounded-xl border border-border bg-popover p-1.5 text-xs">
+                <p className="flex w-full items-center gap-1.5 px-2.5 py-2 text-xs font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
                   <ListOrdered size={11} />
                   {t("Jump to a question")}
                 </p>
@@ -784,6 +825,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                     <button
                       data-liquid-control="menu-item"
                       key={entry.key}
+                      role="menuitem"
                       type="button"
                       onClick={() => {
                         closeTurns();
@@ -791,10 +833,10 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                       }}
                       className="flex w-full items-start gap-2 rounded-md px-2.5 py-2 text-left transition hover:bg-[var(--muted)]"
                     >
-                      <span className="mt-[1px] shrink-0 text-[9px] tabular-nums text-[var(--muted-foreground)]">
+                      <span className="mt-[1px] shrink-0 text-xs tabular-nums text-[var(--muted-foreground)]">
                         {entry.ordinal}
                       </span>
-                      <span className="line-clamp-2 min-w-0 flex-1 text-[10.5px] leading-relaxed text-[var(--foreground)]">
+                      <span className="line-clamp-2 min-w-0 flex-1 text-xs leading-relaxed text-[var(--foreground)]">
                         {entry.title}
                       </span>
                     </button>
@@ -804,25 +846,14 @@ export const ReadingCompanion = memo(function ReadingCompanion({
             </div>
           )}
 
+          <div className="relative flex min-h-0 flex-1 flex-col">
           <div
             ref={messagesContainerRef}
             // Opts this scrollport into the global `overflow-anchor: none` rule;
             // without it the browser's own scroll anchoring fights the pin every
             // time a code block or KaTeX span reflows.
             data-chat-scroll-root="true"
-            onScroll={() => {
-              const container = messagesContainerRef.current;
-              if (!container) return;
-              const distanceFromBottom =
-                container.scrollHeight -
-                container.scrollTop -
-                container.clientHeight;
-              if (distanceFromBottom < 80) {
-                shouldAutoScrollRef.current = true;
-              } else if (!state.isStreaming) {
-                handleMessagesScroll();
-              }
-            }}
+            onScroll={handleMessagesScroll}
             className="min-h-0 flex-1 overflow-y-auto px-4 pb-10 pt-4 [scrollbar-gutter:stable]"
             style={{
               WebkitMaskImage: COMPOSER_FADE,
@@ -910,6 +941,9 @@ export const ReadingCompanion = memo(function ReadingCompanion({
             />
             <div ref={messagesEndRef} className="h-px" />
           </div>
+          {isScrolledAway && <ChatFollowPill isStreaming={state.isStreaming}
+            onJumpToBottom={() => scrollToBottom("auto")} />}
+          </div>
 
           <div
             ref={composerBoxRef}
@@ -939,7 +973,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                         pageTo: scopePageRange.pageTo,
                       });
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground transition-opacity hover:opacity-92"
+                    className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-92"
                   >
                     <CheckCircle2 size={12} aria-hidden="true" />
                     <span>{t("closedLoop.readingSectionEndAction")}</span>
@@ -970,14 +1004,14 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                 <div className="font-semibold text-[var(--foreground)]">
                   {t("sampleDemo.ownPdfNoModelTitle")}
                 </div>
-                <p className="text-[11px] leading-relaxed text-[var(--muted-foreground)]">
+                <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
                   {t("sampleDemo.ownPdfNoModelDesc")}
                 </p>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setConnectModalTab("apikey")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[11px] font-semibold text-[var(--primary-foreground)] transition hover:opacity-95"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 py-1 text-xs font-semibold text-[var(--primary-foreground)] transition hover:opacity-95"
                   >
                     <KeyRound size={11} aria-hidden="true" />
                     <span>{t("sampleDemo.mountRealModelBtn")}</span>
@@ -985,7 +1019,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
                   <button
                     type="button"
                     onClick={() => setConnectModalTab("local")}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[11px] font-medium text-[var(--foreground)] transition hover:bg-[var(--muted)]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--muted)]"
                   >
                     <Cpu size={11} aria-hidden="true" />
                     <span>{t("r89.wizard.tabLocal")}</span>
@@ -994,7 +1028,7 @@ export const ReadingCompanion = memo(function ReadingCompanion({
               </div>
             )}
             {!!linkedSessionIds.length && (
-              <div className="mx-4 mb-2 flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
+              <div className="mx-4 mb-2 flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
                 <Link2 size={11} />
                 {t("Using {{count}} linked conversations as context", {
                   count: linkedSessionIds.length,

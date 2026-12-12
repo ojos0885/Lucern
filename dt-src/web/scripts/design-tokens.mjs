@@ -58,9 +58,27 @@ function luminance(rgb) {
   const linear = rgb.slice(0, 3).map((n) => n / 255).map((n) => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4);
   return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
 }
+// The quote strip needs a paper backing. PDF annotations still blend with the page itself.
+function citationRoles(name) {
+  return name === "dark" ? { paper: "foreground", ink: "card" } : { paper: "card", ink: "foreground" };
+}
+function themeTokens(name) {
+  const { paper, ink } = citationRoles(name);
+  return { ...doc.themes[name], "--dt-citation-paper": `var(--${paper})`, "--dt-citation-ink": `var(--${ink})` };
+}
 const ratios = [];
 for (const name of themeNames) {
   const palette = doc.themes[name];
+  const { paper, ink } = citationRoles(name);
+  const wash = color(doc.colors["citation-mark-wash"]);
+  check(wash[3] === 0.5 && wash.slice(0, 3).every((c, i) => c === color(doc.colors["citation-mark"])[i]),
+    "Citation evidence must use the original 50% mark");
+  const backing = color(palette["--" + paper]);
+  const markLum = luminance(over(wash, backing));
+  const inkLum = luminance(color(palette["--" + ink]));
+  const contrast = (Math.max(markLum, inkLum) + 0.05) / (Math.min(markLum, inkLum) + 0.05);
+  ratios.push({ theme: name, pair: "citation-ink/composited-mark", ratio: Number(contrast.toFixed(2)) });
+  check(contrast >= 4.5, `${name} composited citation contrast ${contrast.toFixed(2)} < 4.5`);
   const get = (role) => {
     if (role === "destructive-10-on-card") {
       const fill = color(palette["--destructive"]);
@@ -193,8 +211,8 @@ vars["--dt-ease-spring"] = `cubic-bezier(${doc.motion["ease-spring"].join(", ")}
 const declarations = (object) => Object.entries(object).map(([key, value]) => `    ${key}: ${value};`).join("\n");
 const selector = { light: ".theme-light", dark: ".dark" };
 const blocks = [
-  `  :root {\n    color-scheme: light;\n${declarations(doc.themes.light)}\n  }`,
-  ...themeNames.map((name) => `  ${selector[name]} {\n    color-scheme: ${name === "dark" ? "dark" : "light"};\n${declarations(doc.themes[name])}\n  }`),
+  `  :root {\n    color-scheme: light;\n${declarations(themeTokens("light"))}\n  }`,
+  ...themeNames.map((name) => `  ${selector[name]} {\n    color-scheme: ${name === "dark" ? "dark" : "light"};\n${declarations(themeTokens(name))}\n  }`),
 ];
 // Aliases live on the same theme element as their source tokens, so nested themes resolve correctly.
 blocks.push(`  :root, ${themeNames.map((name) => selector[name]).join(", ")} {\n${declarations(vars)}\n  }`);

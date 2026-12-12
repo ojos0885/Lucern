@@ -70,6 +70,8 @@
     --dt-state-decaying-wash: #fbedeb;
     --dt-bridge-ochre: #8f5b0a;
     --dt-bridge-ochre-wash: #fbf3e0;
+    --dt-citation-paper: var(--card);
+    --dt-citation-ink: var(--foreground);
   }
 
   .theme-light {
@@ -143,6 +145,8 @@
     --dt-state-decaying-wash: #fbedeb;
     --dt-bridge-ochre: #8f5b0a;
     --dt-bridge-ochre-wash: #fbf3e0;
+    --dt-citation-paper: var(--card);
+    --dt-citation-ink: var(--foreground);
   }
 
   .dark {
@@ -215,6 +219,8 @@
     --dt-state-decaying-wash: #361c1b;
     --dt-bridge-ochre: #e6b450;
     --dt-bridge-ochre-wash: #332612;
+    --dt-citation-paper: var(--foreground);
+    --dt-citation-ink: var(--card);
   }
 
   :root, .theme-light, .dark {

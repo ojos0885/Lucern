@@ -518,7 +518,7 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   line-height: 1;
   padding-inline: 0.08em;
 }
-.md-renderer[data-md-variant] .katex-display > .katex {
+.dt-math-display > .katex-display > .katex {
   inline-size: max-content;
   min-inline-size: 100%;
   max-inline-size: none;
@@ -539,23 +539,33 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   white-space: pre-wrap;
   overflow-x: auto;
 }
-.md-renderer[data-md-variant] .dt-math-copy-control {
+.dt-math-display > .katex-display {
+  margin-block: var(--dt-space-xs);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.dt-math-display > .katex-display:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.dt-math-display > .dt-math-copy-control {
   display: flex;
+  flex-wrap: wrap;
   position: static;
   justify-content: flex-end;
   margin-block-start: 0;
-  opacity: 0.28;
+  color: var(--foreground-secondary);
 }
-.md-renderer[data-md-variant] .dt-math-display:hover .dt-math-copy-control,
-.md-renderer[data-md-variant] .dt-math-display:focus-within .dt-math-copy-control {
+.dt-math-display:hover > .dt-math-copy-control,
+.dt-math-display:focus-within > .dt-math-copy-control {
   opacity: 1;
 }
-.md-renderer[data-md-variant] .dt-math-copy-control button {
+.dt-math-display > .dt-math-copy-control button {
   min-block-size: 44px;
   font-size: var(--dt-text-caption);
 }
 @media (hover: hover) and (pointer: fine) {
-  .md-renderer[data-md-variant] .dt-math-copy-control button {
+  .dt-math-display > .dt-math-copy-control button {
     min-block-size: 22px;
   }
 }
@@ -576,7 +586,7 @@ a:is([href^="#dt-locator-"], [href^="#dt-material-"], [href^="#dt-media-time-"])
   .md-renderer[data-md-variant] .dt-answer-band { padding-inline-end: 0; }
 }
 @media (hover: none) {
-  .md-renderer[data-md-variant] .dt-math-copy-control,
+  .dt-math-display > .dt-math-copy-control,
   .md-renderer[data-md-variant] [data-math-copy] { opacity: 1; }
 }
 @media (hover: none), (pointer: coarse) {

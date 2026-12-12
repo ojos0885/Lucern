@@ -19,7 +19,7 @@ import {
 import { escapeUnknownHtmlTagsForDisplay, markdownUrlTransform, normalizeMarkdownForDisplay } from "@/lib/markdown-display";
 import { makeFileLinkRemarkPlugin, useInlineFileCardContext } from "./InlineFileCard";
 import { createMarkdownComponents, isSafeLocalImage, MarkdownCodeFallback, MarkdownInlineCode, sourceLineAttr } from "./markdown-components";
-import { MathCopyButton } from "@/shared/ui/MathCopyButton";
+import { BlockFormula } from "@/shared/ui/BlockFormula";
 import {
   buildMathPayloadFromFormula,
   openLabIntent,
@@ -76,7 +76,6 @@ export default function RichMarkdownRenderer({
   isStreaming = false,
 }: MarkdownRendererProps) {
   // Band labels are UI copy, so they go through i18n like everything else.
-  const { t } = useTranslation();
   // When `trackSourceLines` is on the consumer wants `data-source-line`
   // attributes that map back to the *original* markdown lines (e.g. for
   // editor/preview scroll sync). `normalizeMarkdownForDisplay` strips empty
@@ -164,13 +163,7 @@ export default function RichMarkdownRenderer({
         if (classes.includes("katex-display")) {
           const tex = node?.properties?.dataTex as string | undefined;
           return (
-            <span className="dt-math-display group relative block max-w-full">
-              <span className={classes} tabIndex={0} role="group" aria-label={t("Scrollable formula")} {...props}>
-                {children}
-              </span>
-              {tex ? (
-                <MathCopyButton
-                  tex={tex}
+            <BlockFormula {...props} className={classes} tex={tex}
                   onExploreInLab={async (formula) => {
                     const inReading =
                       typeof window !== "undefined" &&
@@ -185,9 +178,9 @@ export default function RichMarkdownRenderer({
                       mathPayload,
                     });
                   }}
-                />
-              ) : null}
-            </span>
+            >
+              {children}
+            </BlockFormula>
           );
         }
         return (
@@ -281,7 +274,7 @@ export default function RichMarkdownRenderer({
         />
       ),
     };
-  }, [variant, enableImages, enableMath, mhchemReady, trackSourceLines, gap, enableCode, enableMermaid, t]);
+  }, [variant, enableImages, enableMath, mhchemReady, trackSourceLines, gap, enableCode, enableMermaid]);
 
   const rootClasses = markdownRootClasses(variant);
 

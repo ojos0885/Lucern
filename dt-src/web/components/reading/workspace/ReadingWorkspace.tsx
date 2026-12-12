@@ -55,6 +55,7 @@ import {
   useReadingClosedLoopXp,
   useReadingFocusKey,
   useReadingPanelLayout,
+  COMPANION_DOCK_QUERY,
   useReadingViewportCoordinator,
 } from "./useReadingPanelLayout";
 import { ReadingCompanion } from "./ReadingCompanion";
@@ -252,8 +253,7 @@ export function ReadingWorkspacePage() {
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("dt:reading-open-btw", onOpenBtw); };
   }, []);
   const prefillInputRef = useRef<((text: string) => void) | null>(null);
-  const [isDesktopWide, setIsDesktopWide] = useState(false);
-  // The navigator docks at `lg` (1024px) and the companion at `xl` (1280px).
+  const [isDesktopWide, setIsDesktopWide] = useState<boolean | null>(null);
   const [isDocked, setIsDocked] = useState(false);
 
   // A Course Study hand-off may have written the opening line before sending
@@ -265,10 +265,11 @@ export function ReadingWorkspacePage() {
 
   useLayoutEffect(() => {
     const docked = window.matchMedia("(min-width: 1024px)");
-    const wide = window.matchMedia("(min-width: 1280px)");
+    const wide = window.matchMedia(COMPANION_DOCK_QUERY);
+    const large = window.matchMedia("(min-width: 1441px)");
     const update = () => {
-      setIsDocked(docked.matches);
-      setIsDesktopWide(wide.matches);
+      setIsDocked(docked.matches || wide.matches || large.matches);
+      setIsDesktopWide(wide.matches || large.matches);
     };
     update();
     docked.addEventListener("change", update);
@@ -324,7 +325,6 @@ export function ReadingWorkspacePage() {
     setNavigatorOpen,
   } = useReadingLearningMode(workspaceId);
   const sampleKind = detectSampleMaterialKind(activeTab?.material?.filename, activeTab?.material?.title);
-  const companionDocked = isDesktopWide || (Boolean(sampleKind) && isDocked);
   const {
     gridRef,
     applyPreset: applyPanelPreset,
@@ -332,12 +332,13 @@ export function ReadingWorkspacePage() {
     toggleFocusShortcut,
     exitFocus,
     navigatorOpen,
+    companionDocked,
     ...panels
   } = useReadingPanelLayout({
     enabled: isDocked,
     navigatorOpen: preferredNavigatorOpen,
     companionOpen,
-    companionDocked,
+    companionDocked: Boolean(isDesktopWide),
   });
   const setCompanionOpen = useCallback(
     (open: boolean) => {
@@ -346,22 +347,12 @@ export function ReadingWorkspacePage() {
     },
     [exitFocus, setPreferredCompanionOpen],
   );
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const min1200 = window.matchMedia("(min-width: 1200px)");
-    const min1280 = window.matchMedia("(min-width: 1280px)");
-    const onViewportChange = () => {
-      if (!min1200.matches && !min1280.matches) {
-        setCompanionOpen(false);
-      }
-    };
-    min1200.addEventListener("change", onViewportChange);
-    min1280.addEventListener("change", onViewportChange);
-    return () => {
-      min1200.removeEventListener("change", onViewportChange);
-      min1280.removeEventListener("change", onViewportChange);
-    };
-  }, [setCompanionOpen]);
+  const wasDocked = useRef(false);
+  useLayoutEffect(() => {
+    // Shrinking the frame must not turn a visible column into an unsolicited sheet.
+    if (wasDocked.current && !companionDocked) setCompanionOpen(false);
+    wasDocked.current = companionDocked;
+  }, [companionDocked, setCompanionOpen]);
   const {
     closeExclusivePanelsNonce,
     exclusivePanelActive,
@@ -435,22 +426,14 @@ export function ReadingWorkspacePage() {
   const sampleDemoActive = Boolean(sampleKind && hasConfiguredModel === false);
   const defaultedMaterial = useRef("");
   useLayoutEffect(() => {
-    const materialId = activeTab?.material?.material_id ?? "";
-    const key = materialId || "__init__";
-    if (defaultedMaterial.current === key || (!materialId && defaultedMaterial.current)) return;
+    if (isDesktopWide === null) return;
+    const key = activeTab?.material?.material_id || "__init__";
+    if (defaultedMaterial.current === key || (key === "__init__" && defaultedMaterial.current)) return;
     defaultedMaterial.current = key;
-    const isWide1441 = window.matchMedia("(min-width: 1441px)").matches;
-    const isWide1280 = window.matchMedia("(min-width: 1280px)").matches;
-    const isMin1200 = window.matchMedia("(min-width: 1200px)").matches;
-    if (isWide1441) {
-      if (!learning) { setNavigatorOpen(true); setCompanionOpen(true); }
-    } else if (isWide1280 || isMin1200) {
-      if (!learning) { setNavigatorOpen(false); setCompanionOpen(true); }
-    } else {
-      if (!learning) setNavigatorOpen(false);
-      setCompanionOpen(false);
-    }
-  }, [activeTab?.material?.material_id, learning, setCompanionOpen, setNavigatorOpen]);
+    if (learning) return;
+    setNavigatorOpen(companionDocked && window.matchMedia("(min-width: 1441px)").matches);
+    setCompanionOpen(companionDocked);
+  }, [activeTab?.material?.material_id, learning, isDesktopWide, companionDocked, setCompanionOpen, setNavigatorOpen]);
 
   const [modelDialogOpen, setModelDialogOpen] = useState(false);
   const requestModel = useCallback(() => {
@@ -561,13 +544,7 @@ export function ReadingWorkspacePage() {
     activeTab?.material.render_mode === "video" ||
     activeTab?.material.render_mode === "audio";
 
-  // Panels below their docking width are sheets over the document, and a
-  // sheet needs a scrim to close it by. The navigator docks at `lg`, the
-  // companion at `xl`; the scrim used to key on either one being open with a
-  // single `xl:hidden`, so at `lg` it dimmed a document the docked navigator
-  // was sitting beside and swallowed every click on the page.
-  const scrimClass =
-    companionOpen && !sampleKind ? "xl:hidden" : companionOpen || navigatorOpen ? "lg:hidden" : "";
+  const showScrim = (companionOpen && !companionDocked) || (navigatorOpen && !isDocked);
   const materialReady =
     activeTab?.material.status === "ready" && !isMedia && Boolean(material);
 
@@ -658,6 +635,7 @@ export function ReadingWorkspacePage() {
           canStartConversation={Boolean(activeConversation)}
           companionOpen={companionOpen}
           onToggleCompanion={handleToggleCompanion}
+          showLayoutStrip={companionDocked}
           activePreset={exclusivePanelActive ? null : activePreset}
           onApplyLayoutPreset={applyPreset}
         />
@@ -682,25 +660,17 @@ export function ReadingWorkspacePage() {
 
       <div
         ref={gridRef}
-        className={`relative grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] overflow-hidden ${
-          companionOpen
-            ? navigatorOpen
-              ? "grid-cols-[minmax(0,1fr)] lg:grid-cols-[210px_5px_minmax(0,1fr)] xl:grid-cols-[210px_5px_minmax(0,1fr)_5px_380px]"
-              : "grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_5px_380px]"
-            : navigatorOpen
-              ? "grid-cols-[minmax(0,1fr)] lg:grid-cols-[210px_5px_minmax(0,1fr)]"
-              : "grid-cols-[minmax(0,1fr)]"
-        }`}
+        className="relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden"
         style={panels.gridStyle}
       >
-        {scrimClass && (
+        {showScrim && (
           <button
             type="button"
-            className={`absolute inset-0 z-20 bg-[var(--overlay)] ${scrimClass}`}
+            className="absolute inset-0 z-20 bg-[var(--overlay)]"
             onClick={() => {
               // Only the panels that are sheets at this width: a docked
               // navigator has nothing to do with a tap on the scrim.
-              if (!window.matchMedia("(min-width: 1024px)").matches) {
+              if (!isDocked) {
                 setNavigatorOpen(false);
               }
               setCompanionOpen(false);
@@ -834,9 +804,11 @@ export function ReadingWorkspacePage() {
           />
         )}
 
-        {companionOpen && (
+        {isDesktopWide !== null && companionOpen && (
           <ReadingRangeRegion store={locator} material={material}>{(activeLocator, scopePageRange) => (
           <ReadingCompanion
+              docked={companionDocked}
+              onCloseSheet={handleToggleCompanion}
             workspaceId={workspaceId}
             routeSessionId={sessionIdParam}
             material={activeTab?.material ?? null}

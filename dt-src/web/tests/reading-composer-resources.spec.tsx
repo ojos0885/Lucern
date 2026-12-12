@@ -14,6 +14,7 @@ initI18n("en");
 
 const captured = vi.hoisted(() => ({
   props: null as {
+    docked?: boolean;
     scopeSelector?: ReactElement<{ value: SearchScopeKind; onChange: (kind: SearchScopeKind) => void }>;
     inheritedBook?: { name: string; onDismiss: () => void } | null;
     resourceCatalog?: ComposerResourceCatalog;
@@ -112,6 +113,13 @@ function composerWithBook(id: string) {
   return <ReadingComposer placeholder="Ask" selection={null} onSent={vi.fn()}
     onRemoveSelection={vi.fn()} linkedSessionIds={[]} material={readingBook(id)} />;
 }
+
+it("P1-07 docks the reading input and keeps its scope and book actions", () => {
+  render(composerWithBook("docked"));
+  expect(captured.props?.docked).toBe(true);
+  expect(captured.props?.scopeSelector).toBeTruthy();
+  expect(captured.props?.inheritedBook?.onDismiss).toBeTypeOf("function");
+});
 
 it("uses server snapshots before hydrating the stored scope and inherited-book dismissal", () => {
   browserStorage.writeRaw("local", "dt:search-scope", "web");

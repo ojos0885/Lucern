@@ -24,6 +24,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import type { WorkspaceMenuItem } from "@/components/reading/workspace-menu-context";
+import { SegmentedChoice } from "@/shared/ui/SegmentedChoice";
 import Tooltip from "@/shared/ui/Tooltip";
 import { useReadingStudioCopy } from "@/hooks/useReadingStudioCopy";
 import { PageToolButtons, ReadAloudButton, useMobilePageToolMenu } from "./ReadAloudButton";
@@ -49,6 +50,7 @@ export interface ReadingWorkspaceActionsProps {
   isDesktopWide?: boolean;
   companionFocus?: boolean;
   onToggleCompanionFocus?: () => void;
+  showLayoutStrip?: boolean;
   activePreset?: ReadingLayoutPreset | null;
   onApplyLayoutPreset?: (preset: ReadingLayoutPreset) => void;
 }
@@ -72,9 +74,9 @@ export function ReadingWorkspaceActions({
   onToggleCompanion,
   activePreset = "reading",
   onApplyLayoutPreset,
+  showLayoutStrip = false,
 }: ReadingWorkspaceActionsProps) {
   const { t } = useTranslation();
-  const studioCopy = useReadingStudioCopy();
   const learningLabel = learning ? t("Exit learning mode") : t("Fullscreen learning");
   const mobileTools = useMobilePageToolMenu({ materialReady, streaming, onQuiz });
 
@@ -111,67 +113,27 @@ export function ReadingWorkspaceActions({
       ...(menuSections.conversation ?? []),
     ],
   };
-  const layoutItems: WorkspaceMenuItem[] = onApplyLayoutPreset
-    ? [
-        {
-          key: "layout-reading",
-          icon: BookOpen,
-          label: t("Reading layout"),
-          onSelect: () => onApplyLayoutPreset("reading"),
-        },
-        {
-          key: "layout-discussion",
-          icon: MessagesSquare,
-          label: t("Reading and discussion"),
-          onSelect: () => onApplyLayoutPreset("discussion"),
-        },
-        {
-          key: "layout-focus",
-          icon: Focus,
-          label: t("Focus on document"),
-          onSelect: () => onApplyLayoutPreset("focus"),
-        },
-      ]
+  const layouts = [
+    { value: "reading", icon: BookOpen, label: t("Reading layout") },
+    { value: "discussion", icon: MessagesSquare, label: t("Reading and discussion") },
+    { value: "focus", icon: Focus, label: t("Focus on document") },
+  ] as const;
+  const layoutItems: WorkspaceMenuItem[] = onApplyLayoutPreset && !showLayoutStrip
+    ? layouts.map(({ value, label, icon }) => ({
+        key: `layout-${value}`, icon, label, onSelect: () => onApplyLayoutPreset(value),
+      }))
     : [];
 
   return (
     <div className="ml-auto flex shrink-0 items-center gap-0.5">
-      {onApplyLayoutPreset && (
-        <div
-          role="group"
-          aria-label={t("Reading layout")}
-          data-reading-presets="true"
-          className="mr-1.5 hidden items-center rounded-lg bg-secondary/80 p-0.5 lg:inline-flex"
-        >
-          {(
-            [
-              ["reading", "preset_reading"],
-              ["discussion", "preset_discussion"],
-              ["focus", "preset_focus"],
-            ] as const
-          ).map(([preset, labelKey]) => {
-            const selected = activePreset === preset;
-            return (
-              <button
-                key={preset}
-                type="button"
-                data-liquid-control="tab"
-                aria-pressed={selected}
-                onClick={() => onApplyLayoutPreset(preset)}
-                className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--ring)] ${
-                  selected
-                    ? "bg-[var(--background)] text-[var(--foreground)] shadow-xs"
-                    : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-                }`}
-              >
-                {studioCopy(labelKey)}
-              </button>
-            );
-          })}
+      {onApplyLayoutPreset && showLayoutStrip && (
+        <div className="mr-1.5" data-reading-presets="true">
+          <SegmentedChoice label={t("Reading layout")} value={activePreset}
+            options={layouts} onChange={onApplyLayoutPreset} />
         </div>
       )}
       {notice && (
-        <span className="hidden max-w-[220px] truncate px-2 text-[10px] text-[var(--muted-foreground)] 2xl:inline">
+        <span className="hidden max-w-[220px] truncate px-2 text-xs text-[var(--muted-foreground)] 2xl:inline">
           {notice}
         </span>
       )}
@@ -207,6 +169,7 @@ export function ReadingWorkspaceActions({
         <button
           type="button"
           data-liquid-control="icon"
+          data-companion-trigger=""
           onClick={onToggleCompanion}
           className={`flex size-7 items-center justify-center rounded-md transition hover:bg-[var(--muted)] ${
             companionOpen ? "text-[var(--primary)]" : "text-[var(--muted-foreground)]"
@@ -234,7 +197,7 @@ export function ReadingFocusBar({
   return (
     <div
       data-reading-focus-bar="true"
-      className="pointer-events-auto absolute right-4 top-3 z-20 hidden items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--popover)] px-2 py-1 text-[11px] font-medium text-[var(--popover-foreground)] shadow-sm lg:inline-flex"
+      className="pointer-events-auto absolute right-4 top-3 z-20 hidden items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--popover)] px-2 py-1 text-xs font-medium text-[var(--popover-foreground)] shadow-sm lg:inline-flex"
     >
       <button
         type="button"
