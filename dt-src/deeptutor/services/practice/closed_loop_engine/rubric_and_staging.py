@@ -2897,19 +2897,32 @@ async def generate_reading_active_brief(
         raise ValueError("material_id is required")
 
     mat_title = ""
+    unit_count = 0
     try:
         from deeptutor.reading.store import ReadingStore
 
         manifest = ReadingStore().manifest(mid)
         mat_title = str(getattr(manifest, "title", "") or "").strip()
-        if manifest.unit_count > 0:
-            target_loc = max(1, min(manifest.unit_count, target_loc))
+        unit_count = manifest.unit_count
     except Exception as exc:  # noqa: BLE001
         logger.debug("rubric_and_staging:L971 fallback skipped: %s", exc)
 
+    if unit_count and target_loc > unit_count:
+        raise ValueError("页码已失效，请重新打开资料。" if zh else "The page is no longer available.")
     excerpt, page_img_url, has_garble = _load_reading_excerpt_with_vision(
         mid, target_loc, max_chars=2400
     )
+    # render_units wraps empty pages in a diagnostic label. Neither that label
+    # nor the file name is evidence from which to manufacture a question.
+    excerpt = re.sub(r"^--- \w+ \d+ ---\s*", "", excerpt.strip())
+    if excerpt == "(empty)":
+        excerpt = ""
+    no_text = (
+        "这一页没有可核对的文字。请查看原图，或先识别本页再试。"
+        if zh else "No readable text on this page. Check the original image or recognize the page first."
+    )
+    if not excerpt and not page_img_url:
+        raise ValueError(no_text)
     # Round 64 P2.1: ScholarPhi cross-page symbol definitions injected directly into active brief
     page_symbols = load_page_symbol_definitions(mid, target_loc, excerpt=excerpt, limit=6)
     symbols_prompt_block = ""
@@ -2921,8 +2934,8 @@ async def generate_reading_active_brief(
         symbols_prompt_block = f"\n本页涉及的跨页符号定义（ScholarPhi 自动溯源）：\n{sym_lines}\n"
 
     sys_p = (
-        "你是融合了 Andy Matuschak《Orbit 助记媒介》理念的顶级学科精读导师。\n"
-        "目标：帮助学生用 3 分钟真正**主动建构**当前教材页的核心知识（杜绝逐字被动扫读却不知重点）。\n"
+        "你是学科研读导师。只依据当前原页和有明确出处的符号定义。\n"
+        "辨明图中的横纵轴、图例、单位和条件。看不清的数值明确留空。自编举例与原图分开标注。没有可用证据就返回空对象。\n"
         "要求：\n"
         "1. `skeleton`：提炼 3 句极简因果主干（每句 ≤ 42 字，串起定义→推导→结论）；\n"
         "2. `core_formula_and_boundary`：点出本页最核心的公式/定理及其成立前提边界（所有数学公式必须用 $...$ 包裹）；\n"
@@ -2934,7 +2947,7 @@ async def generate_reading_active_brief(
         '"gate_question":{"blindspot_tag":"4到12字考点","question":"题干",'
         '"choices":["正确结论","误区1","误区2","误区3"],"correct_index":0,"explanation":"2句话解析"}}'
         if zh
-        else "You are an active-reading cognitive tutor inspired by Orbit Mnemonic Medium.\n"
+        else "Use only this page and cited definitions. Name visible axes, units and conditions. Never infer unreadable numbers. Label invented examples. Return {} if unsupported.\n"
         "Synthesize this textbook page into a crisp 3-minute active-construction brief:\n"
         "1. `skeleton`: 3 concise causal backbone sentences;\n"
         "2. `core_formula_and_boundary`: the exam-critical formula/theorem and its domain boundary (wrap math in $...$);\n"
@@ -2947,7 +2960,7 @@ async def generate_reading_active_brief(
     usr_p = (
         f"教材名称：{mat_title or mid}（第 {target_loc} 页/节）\n"
         f"{symbols_prompt_block}"
-        f"页面文本节选：\n{excerpt or '(该页以图片/公式为主，请结合视觉页面或标题构造学科核心建构)'}"
+        f"页面文本节选：\n{excerpt or '(仅有原图。没有可读图像时请返回空对象。)'}"
     )
 
     llm_data = await _call_llm_json(
@@ -3004,7 +3017,11 @@ async def generate_reading_active_brief(
         from ..card_quality import has_unbalanced_math_or_markdown
         from .llm_helpers import _normalize_inline_math_text
 
+        if not excerpt:
+            raise ValueError(no_text)
+        # Never present a partial model result as a literal excerpt.
         is_offline_fallback = True
+        skeleton, core_formula, counterexample, gate_q, gate_choices, gate_tag = [], "", "", "", [], ""
         normalized_excerpt = stitch_formula_continuations(_normalize_inline_math_text(excerpt or ""))
         extractive_cloze = _build_extractive_cloze_from_text(normalized_excerpt, language=language)
         raw_lines = [
@@ -3024,6 +3041,8 @@ async def generate_reading_active_brief(
             and len(re.sub(r"\$[^$]*\$", "", ln).strip()) >= 6
         ]
         clean_lines = prose_lines or [ln for ln in raw_lines if r"\begin{" not in ln]
+        if not clean_lines and not extractive_cloze:
+            raise ValueError(no_text)
         page_label = f"{mat_title or mid} p.{target_loc}"
         fallback_topic = f"《{mat_title or mid}》第 {target_loc} 页核心结论" if zh else f"{mat_title or mid} (p.{target_loc})"
         lead_topic = _clean_snippet(clean_lines[0], 140) if clean_lines else fallback_topic
@@ -3188,7 +3207,7 @@ async def generate_reading_active_brief(
         "is_offline_fallback": is_offline_fallback,
         "extractive_cloze": extractive_cloze,
         "has_formula_garble": has_garble,
-        "vision_used": bool(page_img_url),
+        "vision_used": bool(page_img_url) and not is_offline_fallback,
     }
 
 

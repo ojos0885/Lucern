@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import ExitStack
 from pathlib import Path
 import tempfile
 from unittest.mock import AsyncMock, patch
@@ -12,6 +13,7 @@ from deeptutor.reading.symbol_glossary import (
     extract_symbol_glossary_from_units,
     normalize_math_symbol,
 )
+from deeptutor.services.storage.sqlite_conn import close_thread_local_connections
 from deeptutor.services.practice.card_quality import has_unbalanced_math_or_markdown
 from deeptutor.services.practice.closed_loop_engine.llm_helpers import (
     _clean_snippet,
@@ -73,7 +75,10 @@ def test_clean_snippet_and_reading_brief_preserve_balanced_math_on_page_25_ocr()
     assert not has_unbalanced_math_or_markdown(snip)
 
     # Offline extractive fallback produces clean balanced formulas in skeleton, core_formula, counterexample
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, ExitStack() as cleanup:
+        # Windows cannot delete the temporary directory until its idle SQLite
+        # pool handles have been released. Leave every other pool alone.
+        cleanup.callback(close_thread_local_connections, tmp)
         db_path = Path(tmp) / "practice.db"
         with (
             patch(
@@ -183,7 +188,10 @@ def test_reading_brief_no_array_leak_no_cloze_mask_and_stitches_clt_formula() ->
         "$$\n\\begin{array}{c c}{{{\\left( {\\frac{1}{n}} \\right)}} & x \\\\ y & z\\end{array}\n$$\n"
         "当总体方差未知且样本容量较大时，可用样本方差替代总体方差构造近似置信区间。"
     )
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, ExitStack() as cleanup:
+        # Windows cannot delete the temporary directory until its idle SQLite
+        # pool handles have been released. Leave every other pool alone.
+        cleanup.callback(close_thread_local_connections, tmp)
         db_path = Path(tmp) / "brief178.db"
         with (
             patch(
