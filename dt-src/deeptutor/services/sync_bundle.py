@@ -5,7 +5,14 @@ from hashlib import sha256
 from math import isfinite
 
 from deeptutor.multi_user.learning_access import notebook_entry_material_sql
-from deeptutor.services.deterministic_sync import MAX_CAPTURE_BATCH, detect_allowed_blob_type
+from deeptutor.services.deterministic_sync import (
+    MAX_CAPTURE_BATCH,
+    capture_batch_key,
+    capture_retry_metadata,
+    check_sync_scope,
+    current_sync_scope,
+    detect_allowed_blob_type,
+)
 from deeptutor.services.practice.sync_identity import ensure_tombstones, mark_tombstone
 
 SCHEMA = "lucern.sync.v2"
@@ -95,6 +102,12 @@ def merge_bundle(store, bundle, *, allowed_ids, user_id, workspace_id):
             "cognition",
         )
     )
+    scope = current_sync_scope(user_id, workspace_id)
+    check_sync_scope(bundle.get("scope"), scope)
+    for item in (*reviews, *captures):
+        check_sync_scope(item.get("scope"), scope)
+    batch_key = capture_batch_key(bundle)
+    retry = capture_retry_metadata(captures, batch_key)
     for row in (*captures, *papers, *deleted, *reviews):
         _require_source(allowed_ids, row.get("material_id"))
     digests = {item.get("blob_sha256") for item in captures if item.get("blob_sha256")}
@@ -121,9 +134,10 @@ def merge_bundle(store, bundle, *, allowed_ids, user_id, workspace_id):
             initialize_practice(prepared)
     card_stats = {}
 
-    accepted, saved, rev_count, paper_count = [], 0, 0, 0
+    saved, rev_count, paper_count = 0, 0, 0
     with store.write_transaction() as conn:
         store.preflight_review_events(reviews, connection=conn, allowed_material_ids=allowed_ids)
+        captures, replay = store.prepare_capture_batch(conn, captures, batch_key, scope)
         for item in captures:
             if existing := conn.execute(
                 "SELECT material_id FROM pocket_captures WHERE id=?", (item.get("id"),)
@@ -192,21 +206,19 @@ def merge_bundle(store, bundle, *, allowed_ids, user_id, workspace_id):
         paper_count, _ = (
             store.upsert_paper_meta_deltas(papers, connection=conn) if papers else (0, 0)
         )
-        for offset in range(0, len(captures), MAX_CAPTURE_BATCH):
-            batch = captures[offset : offset + MAX_CAPTURE_BATCH]
-            applied, count, _ = store.upsert_captures(batch, connection=conn)
-            saved += count
-            accepted.extend(c.id for c in applied)
-            accepted.extend(
-                item["id"] for item in batch if item.get("id") and item["id"] not in accepted
-            )
+        if not replay:
+            for offset in range(0, len(captures), MAX_CAPTURE_BATCH):
+                batch = captures[offset : offset + MAX_CAPTURE_BATCH]
+                _, count, _ = store.upsert_captures(batch, connection=conn)
+                saved += count
         for data in attachments.values():
             store.put_blob(data, connection=conn)
     return {
         "ok": True,
         "schema": SCHEMA,
         "captures_applied": saved,
-        "capture_acked_ids": accepted,
+        "capture_acked_ids": [item["id"] for item in captures],
+        "capture_retry": retry,
         "cards_inserted": card_stats.get("inserted_cards", 0),
         "cards_updated": card_stats.get("updated_cards", 0),
         "revlog_applied": rev_count,

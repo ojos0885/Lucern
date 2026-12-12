@@ -990,7 +990,7 @@ def merge_sync_snapshot(
     from deeptutor.services.session.sqlite_store import SQLiteSessionStore
     from deeptutor.services.sync_bundle import _require_source
 
-    from .storage import PracticeStore, initialize_practice
+    from .storage import PracticeStore, ensure_review_sequence, initialize_practice
 
     if connection is None:
         SQLiteSessionStore(db_path)
@@ -1016,6 +1016,7 @@ def merge_sync_snapshot(
         if connection is None:
             initialize_practice(conn)
             conn.execute("BEGIN IMMEDIATE")
+        ensure_review_sequence(conn)
         ensure_tombstones(conn)
         for record in records:
             item = record if isinstance(record, dict) else {"sync_key": record}
@@ -1466,8 +1467,7 @@ def merge_sync_snapshot(
                 )
                 if undone is not None and (existing_undone is None or undone < existing_undone):
                     cur = conn.execute(
-                        """UPDATE practice_review_events SET undone_at=?,
-                        sync_seq=(SELECT COALESCE(MAX(MAX(rowid,COALESCE(sync_seq,0))),0)+1 FROM practice_review_events)
+                        """UPDATE practice_review_events SET undone_at=?
                         WHERE request_id=? AND entry_id=?""",
                         (undone, req_id, local_id),
                     )

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+from functools import wraps
+import sqlite3
 from typing import Any, Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile, status
@@ -22,10 +24,38 @@ from deeptutor.services.deterministic_sync import (
     MAX_BLOB_BYTES,
     MAX_CAPTURE_BATCH,
     DeterministicSyncStore,
+    SyncStreamReadError,
+    capture_batch_key,
+    check_sync_scope,
+    current_sync_scope,
 )
 from deeptutor.services.workspace.context import current_workspace_id
 
 router = APIRouter()
+
+
+def _unavailable():
+    return HTTPException(
+        status_code=503,
+        detail="Sync stream unavailable. Retry with the same cursor and operation IDs.",
+        headers={"Retry-After": "1"},
+    )
+
+
+def _sync_errors(endpoint):
+    """Do not turn a locked database, failed page or decode error into EOF."""
+    @wraps(endpoint)
+    async def checked(*args, **kwargs):
+        try:
+            return await endpoint(*args, **kwargs)
+        except PermissionError as exc:
+            if exc.errno is not None:
+                raise _unavailable() from exc
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except (SyncStreamReadError, sqlite3.Error, OSError, ValueError, OverflowError, TypeError) as exc:
+            raise _unavailable() from exc
+
+    return checked
 
 
 def _enforce_reading_surface() -> None:
@@ -45,6 +75,9 @@ def _enforce_material_access(material_id: str) -> None:
 
 
 class PocketCaptureIn(BaseModel):
+    idempotency_key: str | None = Field(default=None, max_length=160)
+    batch_id: str | None = Field(default=None, max_length=160)
+    scope: dict[str, Any] | None = None
     id: str = Field(default="", max_length=96)
     kind: Literal["photo", "web_clip", "quick_note"] = "quick_note"
     title: str = Field(default="", max_length=200)
@@ -63,6 +96,9 @@ class PocketCaptureIn(BaseModel):
 
 
 class UnifiedDeltaSyncRequest(BaseModel):
+    idempotency_key: str | None = Field(default=None, max_length=160)
+    batch_id: str | None = Field(default=None, max_length=160)
+    scope: dict[str, Any] | None = None
     device_id: str = Field(default="", max_length=64)
     capture_cursor: int = Field(default=0, ge=0)
     captures: list[PocketCaptureIn] = Field(default_factory=list, max_length=MAX_CAPTURE_BATCH)
@@ -204,18 +240,21 @@ def list_pocket_captures(
     limit: int = Query(default=100, ge=1, le=500),
 ) -> dict[str, Any]:
     _enforce_reading_surface()
-    store = DeterministicSyncStore()
-    items, hwm = store.list_captures(
-        since_lamport=since_lamport,
-        include_deleted=include_deleted,
-        limit=limit,
-        allowed_material_ids=assigned_reading_material_ids(),
-    )
-    return {
-        "captures": [c.to_wire() for c in items],
-        "lamport_hwm": hwm,
-        "blobs": store.blob_stats(),
-    }
+    try:
+        store = DeterministicSyncStore()
+        items, hwm = store.list_captures(
+            since_lamport=since_lamport,
+            include_deleted=include_deleted,
+            limit=limit,
+            allowed_material_ids=assigned_reading_material_ids(),
+        )
+        return {
+            "captures": [c.to_wire() for c in items],
+            "lamport_hwm": hwm,
+            "blobs": store.blob_stats(),
+        }
+    except (SyncStreamReadError, sqlite3.Error, OSError) as exc:
+        raise _unavailable() from exc
 
 
 @router.post(
@@ -223,23 +262,23 @@ def list_pocket_captures(
     response_model=identity_responses.CreatePocketCaptureResponse,
     response_model_exclude_unset=True,
 )
+@_sync_errors
 async def create_pocket_capture(payload: PocketCaptureIn) -> dict[str, Any]:
     def _create_sync() -> dict[str, Any]:
         _enforce_reading_surface()
+        scope = current_sync_scope(current_account_id(), current_workspace_id())
+        check_sync_scope(payload.scope, scope)
         if payload.material_id:
             _enforce_material_access(payload.material_id)
         store = DeterministicSyncStore()
-        if payload.id:
-            _enforce_material_access(store.get_capture_material_id(payload.id) or "")
+        row = payload.model_dump(exclude={"scope", "idempotency_key", "batch_id"})
         try:
-            saved, applied, hwm = store.upsert_captures([payload.model_dump()])
+            return store.create_capture(
+                row, key=capture_batch_key(payload.model_dump()), scope=scope,
+                authorize=_enforce_material_access,
+            )
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-        return {
-            "capture": saved[0].to_wire() if saved else None,
-            "applied": applied,
-            "lamport_hwm": hwm,
-        }
 
     return await asyncio.to_thread(_create_sync)
 
@@ -267,19 +306,29 @@ async def delete_pocket_capture(capture_id: str) -> dict[str, Any]:
     response_model=identity_responses.UnifiedDeltaSyncResponse,
     response_model_exclude_unset=True,
 )
+@_sync_errors
 async def unified_delta_sync(payload: UnifiedDeltaSyncRequest) -> dict[str, Any]:
     """Deterministic delta sync (Pocket Captures + FSRS revlog + Paper metadata + Tier 3 Blob stats)."""
     _enforce_reading_surface()
+    principal = current_sync_scope(current_account_id(), current_workspace_id())
+    check_sync_scope(payload.scope, principal)
+    for item in payload.fsrs_revlog:
+        check_sync_scope(item.get("scope"), principal)
+    for capture in payload.captures:
+        check_sync_scope(capture.scope, principal)
     sync_store = DeterministicSyncStore()
 
     # Tier 2B: Pocket Captures push + delta pull (with explicit acked_ids for RT-28 safe outbox pruning)
     allowed_ids = assigned_reading_material_ids()
     scope = dict(
-        allowed_ids=allowed_ids, user_id=current_account_id(), workspace_id=current_workspace_id()
+        allowed_ids=allowed_ids, user_id=principal["owner_id"], workspace_id=principal["workspace_id"]
     )
     bundle = {
         "schema": sync_bundle.SCHEMA,
-        "captures": [c.model_dump() for c in payload.captures],
+        "scope": payload.scope,
+        "idempotency_key": payload.idempotency_key,
+        "batch_id": payload.batch_id,
+        "captures": [c.model_dump(exclude_none=True) for c in payload.captures],
         "fsrs_revlog": payload.fsrs_revlog,
         "paper_meta": payload.paper_meta,
         "cognition": payload.cognition,
@@ -306,9 +355,8 @@ async def unified_delta_sync(payload: UnifiedDeltaSyncRequest) -> dict[str, Any]
         allowed_material_ids=allowed_ids,
     )
     revlog_seq_hwm = (
-        int(revlog_deltas[-1]["server_seq"])
-        if revlog_deltas
-        else int(payload.revlog_seq_cursor or 0)
+        int(revlog_hwm) if payload.revlog_seq_cursor is not None
+        else int(revlog_deltas[-1]["server_seq"]) if revlog_deltas else 0
     )
 
     meta_applied = applied["paper_meta_applied"]
@@ -342,6 +390,7 @@ async def unified_delta_sync(payload: UnifiedDeltaSyncRequest) -> dict[str, Any]
         "captures": {
             "applied": cap_applied,
             "acked_ids": cap_acked_ids,
+            **applied["capture_retry"],
             "lamport_hwm": cap_hwm,
             "deltas": [c.to_wire() for c in cap_recs],
         },
@@ -364,6 +413,7 @@ async def unified_delta_sync(payload: UnifiedDeltaSyncRequest) -> dict[str, Any]
     response_class=WireResponse,
     responses=media_response("application/octet-stream"),
 )
+@_sync_errors
 async def export_encrypted_sync_pack(payload: EncryptedSyncExportRequest) -> Response:
     """R91 (RT-05): Export all 4 deterministic sync streams encrypted with AES-256-GCM (`.lucern-sync`)."""
     _enforce_reading_surface()
@@ -379,20 +429,24 @@ async def export_encrypted_sync_pack(payload: EncryptedSyncExportRequest) -> Res
         include_deleted=True,
         allowed_material_ids=allowed_ids,
     )
-    # Paginate ALL FSRS revlog rows via monotonic rowid cursor (zero 1000-row truncation — H01).
+    # Page through the durable sequence. Fail the whole export on any unreadable page.
     revlog_rows: list[dict[str, Any]] = []
     seq_cursor = 0
     revlog_hwm = 0.0
     while True:
         batch, _seq_hwm = sync_store.pull_fsrs_revlog_deltas(
             since_seq=seq_cursor,
+            require_existing=bool(seq_cursor),
             limit=1000,
             allowed_material_ids=allowed_ids,
         )
         if not batch:
             break
         revlog_rows.extend(batch)
-        seq_cursor = int(batch[-1]["server_seq"])
+        next_seq = int(batch[-1]["server_seq"])
+        if next_seq <= seq_cursor:
+            raise SyncStreamReadError("Review export cursor stalled")
+        seq_cursor = next_seq
         revlog_hwm = max(revlog_hwm, max(float(r.get("reviewed_at") or 0.0) for r in batch))
         if len(batch) < 1000:
             break
