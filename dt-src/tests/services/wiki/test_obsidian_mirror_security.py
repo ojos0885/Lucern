@@ -353,3 +353,171 @@ def test_obsidian_endpoints_return_403_for_non_admin_lan_companion_and_disallowe
     )
     assert r6.status_code == 200
     assert Path(r6.json()["vault_path"]).resolve() == vault.resolve()
+
+
+def test_first_time_sync_without_baseline_never_overwrites_lucern_handwritten_notes(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """C01 regression: first sync with no common baseline preserves handwritten notes on both sides."""
+    vault = tmp_path / "VaultNoBaseline"
+    vault.mkdir()
+    (vault / ".obsidian").mkdir()
+    monkeypatch.setenv("DEEPTUTOR_LINKED_FOLDER_ROOTS", str(tmp_path))
+
+    db_path = tmp_path / "chat_history.db"
+    wiki_root = tmp_path / "wiki"
+    pk = "subjects/u_calc/u_calc.limit_def"
+    vault_file = vault / "Lucern" / "Wiki" / "subjects" / "u_calc" / "u_calc.limit_def.md"
+    vault_file.parent.mkdir(parents=True, exist_ok=True)
+
+    with open_sqlite(db_path) as conn:
+        ensure_wiki_schema(conn)
+        _seed_learning_kc(conn, "u_calc.limit_def")
+        compile_page_deterministic(conn, pk, wiki_root=wiki_root)
+        initial = get_wiki_page_detail(conn, pk, wiki_root=wiki_root)
+
+        # Case 1: Both sides have different handwritten notes and NO common baseline
+        edit_user_section(
+            conn,
+            pk,
+            markdown="Lucern original handwritten proof.",
+            expected_user_hash=initial["user_section_hash"],
+            wiki_root=wiki_root,
+        )
+        vault_original = "Obsidian independent handwritten derivation."
+        vault_file.write_text(vault_original, encoding="utf-8")
+
+        # dry_run detects conflict with zero writes
+        dry_res = sync_obsidian_mirror(
+            conn,
+            vault_path=str(vault),
+            direction="bidirectional",
+            dry_run=True,
+            wiki_root=wiki_root,
+        )
+        assert len(dry_res["conflicts"]) == 1
+        assert dry_res["conflicts"][0]["reason"] == "no_baseline_divergence"
+        assert dry_res["pulled_user_edits"] == []
+        assert dry_res["pushed_files"] == []
+        assert not list(vault_file.parent.glob("*.conflict-*.md"))
+        assert (
+            conn.execute("SELECT COUNT(*) FROM wiki_obsidian_mirror_state").fetchone()[0] == 0
+        )
+
+        # Real sync writes conflict snapshot and keeps both originals intact
+        res1 = sync_obsidian_mirror(
+            conn,
+            vault_path=str(vault),
+            direction="bidirectional",
+            wiki_root=wiki_root,
+        )
+        assert len(res1["conflicts"]) == 1
+        assert res1["conflicts"][0]["reason"] == "no_baseline_divergence"
+        assert res1["pulled_user_edits"] == []
+        assert res1["pushed_files"] == []
+        after1 = get_wiki_page_detail(conn, pk, wiki_root=wiki_root)
+        assert after1["user_section_md"] == "Lucern original handwritten proof."
+        assert vault_file.read_text(encoding="utf-8") == vault_original
+
+        # Second sync within same minute must keep both originals and emit a distinct conflict file
+        res2 = sync_obsidian_mirror(
+            conn,
+            vault_path=str(vault),
+            direction="bidirectional",
+            wiki_root=wiki_root,
+        )
+        assert len(res2["conflicts"]) == 1
+        assert res2["conflicts"][0]["conflict_file_rel"] != res1["conflicts"][0]["conflict_file_rel"]
+        assert get_wiki_page_detail(conn, pk, wiki_root=wiki_root)["user_section_md"] == (
+            "Lucern original handwritten proof."
+        )
+
+        # Case 2: Compiled fence present in vault, user fence missing -> conflict, never placeholder overwrite
+        conn.execute("DELETE FROM wiki_obsidian_mirror_state")
+        vault_file.write_text(
+            '---\npage_key: subjects/u_calc/u_calc.limit_def\n---\n'
+            '<!-- lucern:compiled:start sha256="abc" -->\n## Body\n<!-- lucern:compiled:end -->\n',
+            encoding="utf-8",
+        )
+        broken_res = sync_obsidian_mirror(
+            conn,
+            vault_path=str(vault),
+            direction="bidirectional",
+            wiki_root=wiki_root,
+        )
+        assert len(broken_res["conflicts"]) == 1
+        assert broken_res["conflicts"][0]["reason"] == "missing_user_fence"
+        assert broken_res["pulled_user_edits"] == []
+        assert get_wiki_page_detail(conn, pk, wiki_root=wiki_root)["user_section_md"] == (
+            "Lucern original handwritten proof."
+        )
+
+        # Case 3: Vault is empty/placeholder while Lucern has real notes -> preserve Lucern & push
+        conn.execute("DELETE FROM wiki_obsidian_mirror_state")
+        vault_file.write_text("   \n", encoding="utf-8")
+        lucern_wins = sync_obsidian_mirror(
+            conn,
+            vault_path=str(vault),
+            direction="bidirectional",
+            wiki_root=wiki_root,
+        )
+        assert lucern_wins["conflicts"] == []
+        assert lucern_wins["pulled_user_edits"] == []
+        assert "Lucern/Wiki/subjects/u_calc/u_calc.limit_def.md" in lucern_wins["pushed_files"]
+        assert get_wiki_page_detail(conn, pk, wiki_root=wiki_root)["user_section_md"] == (
+            "Lucern original handwritten proof."
+        )
+        assert "Lucern original handwritten proof." in vault_file.read_text(encoding="utf-8")
+
+        # Case 4: Both sides have identical notes without baseline -> zero conflict, zero pull
+        conn.execute("DELETE FROM wiki_obsidian_mirror_state")
+        same_res = sync_obsidian_mirror(
+            conn,
+            vault_path=str(vault),
+            direction="bidirectional",
+            wiki_root=wiki_root,
+        )
+        assert same_res["conflicts"] == []
+        assert same_res["pulled_user_edits"] == []
+        assert get_wiki_page_detail(conn, pk, wiki_root=wiki_root)["user_section_md"] == (
+            "Lucern original handwritten proof."
+        )
+
+
+def test_first_time_sync_pulls_when_lucern_still_on_default_placeholder(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """When Lucern only holds the untouched placeholder, initial pull safely adopts Vault notes."""
+    vault = tmp_path / "VaultOnlyNotes"
+    vault.mkdir()
+    (vault / ".obsidian").mkdir()
+    monkeypatch.setenv("DEEPTUTOR_LINKED_FOLDER_ROOTS", str(tmp_path))
+
+    db_path = tmp_path / "chat_history.db"
+    wiki_root = tmp_path / "wiki"
+    pk = "subjects/u_calc/u_calc.limit_def"
+    vault_file = vault / "Lucern" / "Wiki" / "subjects" / "u_calc" / "u_calc.limit_def.md"
+    vault_file.parent.mkdir(parents=True, exist_ok=True)
+    vault_file.write_text("Only Obsidian has handwritten notes.", encoding="utf-8")
+
+    with open_sqlite(db_path) as conn:
+        ensure_wiki_schema(conn)
+        _seed_learning_kc(conn, "u_calc.limit_def")
+        compile_page_deterministic(conn, pk, wiki_root=wiki_root)
+
+        res = sync_obsidian_mirror(
+            conn,
+            vault_path=str(vault),
+            direction="pull",
+            wiki_root=wiki_root,
+        )
+        assert res["conflicts"] == []
+        assert res["pulled_user_edits"] == [pk]
+        detail = get_wiki_page_detail(conn, pk, wiki_root=wiki_root)
+        assert detail["user_section_md"] == "Only Obsidian has handwritten notes."
+        # Pull recorded common baseline hash
+        row = conn.execute(
+            "SELECT last_exported_user_hash FROM wiki_obsidian_mirror_state WHERE page_key = ?",
+            (pk,),
+        ).fetchone()
+        assert row is not None and row[0] == detail["user_section_hash"]

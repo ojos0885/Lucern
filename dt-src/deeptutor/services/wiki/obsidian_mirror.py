@@ -52,6 +52,11 @@ def _vault_id_for_path(vault_dir: Path) -> str:
     return hashlib.sha256(str(vault_dir.resolve()).encode("utf-8")).hexdigest()[:16]
 
 
+def _is_empty_or_placeholder_user(text: str | None) -> bool:
+    stripped = str(text or "").strip()
+    return not stripped or stripped == DEFAULT_USER_PLACEHOLDER.strip()
+
+
 def _resolve_mirror_root(vault_path: str) -> tuple[Path, Path]:
     vault = _validate_vault_dir(vault_path)
     mirror_root = (vault / "Lucern" / "Wiki").resolve()
@@ -342,6 +347,7 @@ def sync_obsidian_mirror(
                         )
 
                 v_compiled, v_user = extract_dual_fences(body_no_fm)
+                missing_user_fence = v_compiled is not None and v_user is None
                 if v_user is None and v_compiled is None:
                     # Plain vault file without markers: treat entire body as user edit
                     v_user = body_no_fm.strip("\r\n")
@@ -408,29 +414,74 @@ def sync_obsidian_mirror(
                             f"`obsidian_compiled_edit` **{pk}** staged pending_review={rev_id}",
                         )
 
-                # 3-Way User Fence Merge
-                vault_user_changed = (not base_user_hash and v_user_hash != lucern_user_hash) or (
-                    bool(base_user_hash) and v_user_hash != base_user_hash
+                # 3-Way User Fence Merge (C01: never silently overwrite handwritten notes without common baseline)
+                lucern_has_real_user = detail is not None and not _is_empty_or_placeholder_user(
+                    detail.get("user_section_md")
                 )
-                lucern_user_changed = bool(base_user_hash) and lucern_user_hash != base_user_hash
+                vault_has_real_user = not missing_user_fence and not _is_empty_or_placeholder_user(
+                    v_user_str
+                )
+                if not base_user_hash:
+                    if detail is None:
+                        vault_user_changed = True
+                        lucern_user_changed = False
+                        conflict_reason = ""
+                    elif missing_user_fence and lucern_has_real_user:
+                        vault_user_changed = True
+                        lucern_user_changed = True
+                        conflict_reason = "missing_user_fence"
+                    elif v_user_hash == lucern_user_hash:
+                        vault_user_changed = False
+                        lucern_user_changed = False
+                        conflict_reason = ""
+                    elif lucern_has_real_user and vault_has_real_user:
+                        vault_user_changed = True
+                        lucern_user_changed = True
+                        conflict_reason = "no_baseline_divergence"
+                    elif vault_has_real_user and not lucern_has_real_user:
+                        vault_user_changed = True
+                        lucern_user_changed = False
+                        conflict_reason = ""
+                    else:
+                        # Only Lucern has handwritten notes (vault is empty/placeholder): preserve Lucern
+                        vault_user_changed = False
+                        lucern_user_changed = lucern_has_real_user
+                        conflict_reason = ""
+                else:
+                    vault_user_changed = v_user_hash != base_user_hash
+                    lucern_user_changed = lucern_user_hash != base_user_hash
+                    if missing_user_fence and lucern_has_real_user:
+                        vault_user_changed = True
+                        lucern_user_changed = True
+                        conflict_reason = "missing_user_fence"
+                    else:
+                        conflict_reason = "dual_user_edit"
 
-                if vault_user_changed and lucern_user_changed and detail is not None and v_user_hash != lucern_user_hash:
-                    # Dual-side conflict -> write .conflict-YYYYMMDD-HHMM.md in <vault>/Lucern/Wiki/
+                if (
+                    vault_user_changed
+                    and lucern_user_changed
+                    and detail is not None
+                    and (missing_user_fence or v_user_hash != lucern_user_hash)
+                ):
+                    # Dual-side / no-baseline conflict -> write unique .conflict-*.md in <vault>/Lucern/Wiki/
                     stamp = datetime.now(tz=timezone.utc).strftime("%Y%m%d-%H%M")
-                    conflict_rel = parsed.rel_path[:-3] + f".conflict-{stamp}.md"
+                    conflict_rel = parsed.rel_path[:-3] + f".conflict-{stamp}-{uuid.uuid4().hex[:6]}.md"
                     conflict_path = _safe_join(mirror_root, conflict_rel)
                     conflicts.append(
                         {
                             "page_key": pk,
                             "conflict_file_rel": conflict_rel,
-                            "reason": "dual_user_edit",
+                            "reason": conflict_reason or "dual_user_edit",
                         }
                     )
                     if not dry_run:
+                        vault_snapshot_md = (
+                            body_no_fm.strip("\r\n") if missing_user_fence else v_user_str
+                        )
                         conflict_md = (
                             f"# Conflict for {pk} ({stamp})\n\n"
                             "## Obsidian Vault Version\n\n"
-                            f"{v_user_str}\n\n"
+                            f"{vault_snapshot_md}\n\n"
                             "## Lucern Version\n\n"
                             f"{detail['user_section_md']}\n"
                         )
@@ -452,8 +503,8 @@ def sync_obsidian_mirror(
                                 pk,
                                 parsed.rel_path,
                                 detail["compiled_rev"],
-                                lucern_fence_hash,
-                                lucern_user_hash,
+                                base_fence_hash,
+                                base_user_hash,
                                 int(vault_target.stat().st_mtime_ns) if vault_target.is_file() else 0,
                                 conflict_rel,
                                 now,
@@ -461,7 +512,7 @@ def sync_obsidian_mirror(
                         )
                         append_wiki_audit_log(
                             wroot,
-                            f"`obsidian_conflict` **{pk}** file={conflict_rel}",
+                            f"`obsidian_conflict` **{pk}** reason={conflict_reason or 'dual_user_edit'} file={conflict_rel}",
                         )
                     continue
 
@@ -484,6 +535,35 @@ def sync_obsidian_mirror(
                         )
                         lucern_fence_hash = detail["compiled_hash"]
                         lucern_user_hash = detail["user_section_hash"]
+                        if clean_dir == "pull":
+                            mtime_ns = int(vault_target.stat().st_mtime_ns) if vault_target.is_file() else 0
+                            conn.execute(
+                                """INSERT INTO wiki_obsidian_mirror_state (
+                                       user_id, workspace_id, vault_id, page_key, rel_vault_path,
+                                       last_exported_rev, last_exported_fence_hash, last_exported_user_hash,
+                                       last_vault_mtime_ns, conflict_status, conflict_file_rel, last_synced_at
+                                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'clean', '', ?)
+                                   ON CONFLICT(user_id, workspace_id, vault_id, page_key) DO UPDATE SET
+                                       last_exported_rev = excluded.last_exported_rev,
+                                       last_exported_fence_hash = excluded.last_exported_fence_hash,
+                                       last_exported_user_hash = excluded.last_exported_user_hash,
+                                       last_vault_mtime_ns = excluded.last_vault_mtime_ns,
+                                       conflict_status = 'clean',
+                                       conflict_file_rel = '',
+                                       last_synced_at = excluded.last_synced_at""",
+                                (
+                                    uid,
+                                    ws,
+                                    vault_id,
+                                    pk,
+                                    parsed.rel_path,
+                                    detail["compiled_rev"],
+                                    detail["compiled_hash"],
+                                    detail["user_section_hash"],
+                                    mtime_ns,
+                                    now,
+                                ),
+                            )
 
             # Outbound push (push or bidirectional): write/restore authoritative frontmatter + compiled fence
             if detail is not None and clean_dir in {"push", "bidirectional"}:
