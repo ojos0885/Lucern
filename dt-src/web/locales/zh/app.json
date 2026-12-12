@@ -12077,5 +12077,7 @@
   "library.openingBook": "正在打开阅读…",
   "pocket.queueFull": "已有 500 条复习记录待同步。请先同步，再给这张卡评分。",
   "pocket.queueStorageError": "无法确认复习记录已保存。请检查设备存储空间后重试。",
-  "pocket.unclaimedReviews": "旧版离线复习记录缺少归属信息，已留在本机，待认领后才能同步。"
+  "pocket.unclaimedReviews": "旧版离线复习记录缺少归属信息，已留在本机，待认领后才能同步。",
+  "syncStatus.incomplete": "同步未完成 · 点击重试",
+  "syncStatus.history": "上次拉取 {{pull}} · 上次推送 {{push}} · 上次完整同步 {{full}}"
 }

@@ -8,7 +8,15 @@ export interface RollingBackupItem {
   created_at: number;
 }
 
+export interface WebDavRound {
+  generation?: string;
+  round_id?: string;
+}
+
 export interface WebDavConfig {
+  generation?: string;
+  last_round_status?: string;
+  scope?: { auth_mode: string; owner_id: string; workspace_id: string };
   enabled: boolean;
   preset: WebDavPreset;
   base_url: string;
@@ -49,8 +57,9 @@ export interface WebDavTestResponse {
   detail?: string;
 }
 
-export interface WebDavPushResponse {
-  ok?: boolean;
+export interface WebDavPushResponse extends WebDavRound {
+  ok: true;
+  round_complete?: boolean;
   card_count?: number;
   event_count?: number;
   bytes_uploaded?: number;
@@ -58,8 +67,8 @@ export interface WebDavPushResponse {
   detail?: string;
 }
 
-export interface WebDavPullResponse {
-  ok?: boolean;
+export interface WebDavPullResponse extends WebDavRound {
+  ok: true;
   inserted_cards?: number;
   updated_states?: number;
   detail?: string;
@@ -73,7 +82,7 @@ export interface WebDavRollbackResponse {
 export class WebDavSyncError extends Error {
   readonly status: number;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, readonly missing?: WebDavRound) {
     super(message);
     this.name = "WebDavSyncError";
     this.status = status;
@@ -93,6 +102,14 @@ function toWebDavPreset(value: unknown): WebDavPreset {
 }
 
 function normalizeWebDavConfig(raw: Record<string, unknown>): WebDavConfig {
+  const scope = raw.scope;
+  if (typeof raw.enabled !== "boolean" || ("ok" in raw && raw.ok !== true) ||
+      (raw.generation !== undefined && typeof raw.generation !== "string") ||
+      (raw.last_round_status !== undefined && typeof raw.last_round_status !== "string") ||
+      (scope !== undefined && (!isRecord(scope) || typeof scope.owner_id !== "string" ||
+        typeof scope.auth_mode !== "string" || typeof scope.workspace_id !== "string"))) {
+    throw new WebDavSyncError("Invalid WebDAV configuration", 502);
+  }
   const rawBackups = Array.isArray(raw.rolling_backups) ? raw.rolling_backups : [];
   const rolling_backups: RollingBackupItem[] = rawBackups
     .map((item) => {
@@ -107,7 +124,10 @@ function normalizeWebDavConfig(raw: Record<string, unknown>): WebDavConfig {
     .filter((bk) => bk.filename.length > 0);
 
   return {
-    enabled: Boolean(raw.enabled),
+    enabled: raw.enabled,
+    scope: scope as WebDavConfig["scope"],
+    generation: typeof raw.generation === "string" ? raw.generation : undefined,
+    last_round_status: typeof raw.last_round_status === "string" ? raw.last_round_status : undefined,
     preset: toWebDavPreset(raw.preset),
     base_url: typeof raw.base_url === "string" ? raw.base_url : "",
     remote_folder:
@@ -128,27 +148,48 @@ function normalizeWebDavConfig(raw: Record<string, unknown>): WebDavConfig {
   };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
 async function readJsonPayload(res: Response): Promise<Record<string, unknown>> {
-  const parsed: unknown = await res.json().catch(() => ({}));
-  if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-    return parsed as Record<string, unknown>;
+  const parsed: unknown = await res.json().catch(() => null);
+  if (!isRecord(parsed)) throw new WebDavSyncError("Invalid WebDAV response", res.status);
+  return parsed;
+}
+
+function throwIfNotOk(res: Response, data: Record<string, unknown>, action = false): void {
+  if (res.ok && (!action || data.ok === true)) return;
+  const detail = data.detail;
+  if (res.status === 404 && isRecord(detail) && detail.code === "webdav_snapshot_missing" &&
+      typeof detail.generation === "string" && detail.generation &&
+      typeof detail.round_id === "string" && detail.round_id) {
+    throw new WebDavSyncError("Snapshot missing", 404, {
+      generation: detail.generation, round_id: detail.round_id,
+    });
   }
-  return {};
+  throw new WebDavSyncError(
+    typeof detail === "string" && detail.trim() ? detail : `HTTP ${res.status}`, res.status,
+  );
 }
 
-function throwIfNotOk(res: Response, data: Record<string, unknown>): void {
-  if (res.ok) return;
-  const detail =
-    typeof data.detail === "string" && data.detail.trim()
-      ? data.detail
-      : `HTTP ${res.status}`;
-  throw new WebDavSyncError(detail, res.status);
+function requestOptions(round: WebDavRound, signal?: AbortSignal): RequestInit {
+  const headers = new Headers();
+  if (round.generation) headers.set("X-Lucern-WebDAV-Generation", round.generation);
+  if (round.round_id) headers.set("X-Lucern-WebDAV-Round", round.round_id);
+  return { method: "POST", headers, signal };
 }
 
-export async function getWebDavConfig(): Promise<WebDavConfig> {
+function checkResult(data: Record<string, unknown>, fields: string[]) {
+  if (fields.some(key => typeof data[key] !== "number" || !Number.isFinite(data[key]) || data[key] < 0)) {
+    throw new WebDavSyncError("Incomplete WebDAV response", 502);
+  }
+}
+
+export async function getWebDavConfig(signal?: AbortSignal): Promise<WebDavConfig> {
   const res = await apiFetch(
     apiUrl("/api/question-notebook/practice/sync/webdav/config"),
-    { cache: "no-store" },
+    { cache: "no-store", signal },
   );
   const data = await readJsonPayload(res);
   throwIfNotOk(res, data);
@@ -183,46 +224,52 @@ export async function testWebDavConfig(
     },
   );
   const data = await readJsonPayload(res);
-  throwIfNotOk(res, data);
+  throwIfNotOk(res, data, true);
   return {
-    ok: Boolean(data.ok),
+    ok: true,
     status: typeof data.status === "string" ? data.status : undefined,
     detail: typeof data.detail === "string" ? data.detail : undefined,
   };
 }
 
-export async function pushWebDavSync(): Promise<WebDavPushResponse> {
+export async function pushWebDavSync(
+  round: WebDavRound = {}, signal?: AbortSignal,
+): Promise<WebDavPushResponse> {
   const res = await apiFetch(
-    apiUrl("/api/question-notebook/practice/sync/webdav/push"),
-    { method: "POST" },
+    apiUrl("/api/question-notebook/practice/sync/webdav/push"), requestOptions(round, signal),
   );
   const data = await readJsonPayload(res);
-  throwIfNotOk(res, data);
+  throwIfNotOk(res, data, true);
+  checkResult(data, ["card_count", "event_count", "bytes_uploaded", "pushed_at"]);
+  if (round.round_id && (data.round_complete !== true || data.generation !== round.generation)) {
+    throw new WebDavSyncError("WebDAV round not confirmed", 409);
+  }
   return {
-    ok: typeof data.ok === "boolean" ? data.ok : undefined,
-    card_count: typeof data.card_count === "number" ? data.card_count : undefined,
-    event_count:
-      typeof data.event_count === "number" ? data.event_count : undefined,
-    bytes_uploaded:
-      typeof data.bytes_uploaded === "number" ? data.bytes_uploaded : undefined,
-    pushed_at: typeof data.pushed_at === "number" ? data.pushed_at : undefined,
+    ok: true, round_complete: data.round_complete === true,
+    card_count: Number(data.card_count), event_count: Number(data.event_count),
+    bytes_uploaded: Number(data.bytes_uploaded), pushed_at: Number(data.pushed_at),
     detail: typeof data.detail === "string" ? data.detail : undefined,
   };
 }
 
-export async function pullWebDavSync(): Promise<WebDavPullResponse> {
+export async function pullWebDavSync(
+  round: WebDavRound = {}, signal?: AbortSignal,
+): Promise<WebDavPullResponse> {
   const res = await apiFetch(
-    apiUrl("/api/question-notebook/practice/sync/webdav/pull"),
-    { method: "POST" },
+    apiUrl("/api/question-notebook/practice/sync/webdav/pull"), requestOptions(round, signal),
   );
   const data = await readJsonPayload(res);
-  throwIfNotOk(res, data);
+  throwIfNotOk(res, data, true);
+  checkResult(data, ["inserted_cards", "updated_states", "pulled_at"]);
+  if (round.generation && (data.generation !== round.generation ||
+      typeof data.round_id !== "string" || !data.round_id)) {
+    throw new WebDavSyncError("Missing WebDAV pull receipt", 409);
+  }
   return {
-    ok: typeof data.ok === "boolean" ? data.ok : undefined,
-    inserted_cards:
-      typeof data.inserted_cards === "number" ? data.inserted_cards : undefined,
-    updated_states:
-      typeof data.updated_states === "number" ? data.updated_states : undefined,
+    ok: true,
+    generation: typeof data.generation === "string" ? data.generation : undefined,
+    round_id: typeof data.round_id === "string" ? data.round_id : undefined,
+    inserted_cards: Number(data.inserted_cards), updated_states: Number(data.updated_states),
     detail: typeof data.detail === "string" ? data.detail : undefined,
   };
 }
@@ -239,9 +286,9 @@ export async function rollbackWebDavSync(
     },
   );
   const data = await readJsonPayload(res);
-  throwIfNotOk(res, data);
+  throwIfNotOk(res, data, true);
   return {
-    ok: typeof data.ok === "boolean" ? data.ok : undefined,
+    ok: true,
     detail: typeof data.detail === "string" ? data.detail : undefined,
   };
 }
