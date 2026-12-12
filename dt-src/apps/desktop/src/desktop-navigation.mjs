@@ -151,6 +151,7 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     finally { capturing = false; }
   };
   function dispose() {
+    if (!observing) return;
     painted(false);
     if (observing && !contents.isDestroyed()) contents.send('desktop:end-content-observation', id);
     observing = false;
@@ -179,7 +180,7 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     }
     settle(allowed);
   }
-  function cancel() { release(false); }
+  function cancel() { controller.abort(); release(false); }
   signal.addEventListener('abort', cancel, { once: true });
   requests.onBeforeRequest({ urls: ['http://127.0.0.1/*', 'ws://127.0.0.1/*'] }, (details, done) => {
     const request = new URL(details.url);
@@ -207,4 +208,50 @@ export function prepareDesktopPage(contents, url, backend, ipc, signal = AbortSi
     }
   }).catch(() => false);
   return { available, loaded, release, frame, dispose };
+}
+
+export async function handoffDesktopPage({ preload, navigate, paint, health, runtimeId, current, mount, timeout = 30000 }) {
+  let stage = 'navigation';
+  let expired = false;
+  let timer;
+  const assertCurrent = () => {
+    if (expired || !current()) throw new Error(`Desktop handoff superseded during ${stage}`);
+  };
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      expired = true;
+      reject(new Error(`Desktop handoff timed out during ${stage}`));
+    }, timeout);
+  });
+  const positive = async promise => {
+    if (await promise !== true) throw new Error('No usable frame');
+  };
+  const load = async () => {
+    if (!preload || !await preload.loaded) {
+      assertCurrent();
+      if (!await navigate()) throw new Error('Desktop navigation failed');
+    }
+    assertCurrent();
+    stage = 'first paint';
+    await positive(paint());
+  };
+  const handoff = async () => {
+    const candidates = [load()];
+    if (preload) candidates.push(positive(preload.frame));
+    try { await Promise.any(candidates); }
+    catch { throw new Error(`No usable desktop frame during ${stage}`); }
+    assertCurrent();
+    stage = 'backend health';
+    const result = await health();
+    assertCurrent();
+    if (!runtimeId || result?.runtimeId !== runtimeId || result.healthy !== true) {
+      throw new Error('Desktop runtime health or identity mismatch');
+    }
+    stage = 'mount';
+    await mount(assertCurrent);
+    assertCurrent();
+    return true;
+  };
+  try { return await Promise.race([handoff(), deadline]); }
+  finally { expired = true; clearTimeout(timer); preload?.dispose(); }
 }

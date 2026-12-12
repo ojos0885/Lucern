@@ -50,6 +50,7 @@ export interface DesktopUpdateState {
   percent: number;
   installer_path: string;
   manifest_path?: string;
+  manifest_sha256?: string;
   error: string;
   updated_at: string;
 }
@@ -68,7 +69,8 @@ interface DesktopUpdatePreloadBridge {
   updateCapabilities?: () => Promise<DesktopUpdateCapabilities>;
   stageRuntimeUpdate?: (input: {
     manifestPath: string;
-  }) => Promise<{ ok: boolean; runtimeId: string; coreVersion: string }>;
+    manifestSha256?: string;
+  }) => Promise<{ ok: boolean; runtimeId?: string; coreVersion?: string; code?: string }>;
   restartForUpdate?: (input: {
     mode: "runtime" | "installer";
     installerPath?: string;
@@ -298,7 +300,7 @@ export async function applyDesktopUpdate(): Promise<DesktopUpdateState> {
       preferRuntime = Boolean(caps?.runtimeHotSwitch);
       shellVersion = caps?.shellVersion || "";
     } catch {
-      preferRuntime = false;
+      throw new Error("report_failed");
     }
   }
   const response = await apiFetch(apiUrl("/api/system/update/desktop/apply"), {
@@ -320,6 +322,7 @@ export async function completeDesktopRuntimeStaging(payload: {
   ok: boolean;
   runtime_id?: string;
   error?: string;
+  manifest_sha256?: string;
   fallback_to_installer?: boolean;
 }): Promise<DesktopUpdateState> {
   const response = await apiFetch(
@@ -347,36 +350,40 @@ export function ensureDesktopRuntimeStaged(
   ) {
     return Promise.resolve(state);
   }
-  const key = state.manifest_path;
+  const key = state.manifest_sha256 || state.manifest_path;
   const existing = stagingInFlight.get(key);
   if (existing) return existing;
 
   const task = (async () => {
     const bridge = getDesktopUpdateBridge();
+    let report: Parameters<typeof completeDesktopRuntimeStaging>[0];
     if (!bridge?.stageRuntimeUpdate) {
-      return await completeDesktopRuntimeStaging({
-        ok: false,
-        error: "privateUpdates.stageFailed",
-        fallback_to_installer: true,
-      });
+      report = { ok: false, error: "staging_unsupported", fallback_to_installer: true };
+    } else {
+      try {
+        const result = await bridge.stageRuntimeUpdate({
+          manifestPath: state.manifest_path!, manifestSha256: state.manifest_sha256,
+        });
+        const code = result?.code || "integrity_failed";
+        report = result?.ok && result.runtimeId
+          ? { ok: true, runtime_id: result.runtimeId }
+          : { ok: false, error: code, fallback_to_installer: ["shell_incompatible", "staging_unsupported"].includes(code) };
+      } catch {
+        report = { ok: false, error: "report_failed", fallback_to_installer: false };
+      }
     }
-    try {
-      const result = await bridge.stageRuntimeUpdate({
-        manifestPath: state.manifest_path!,
-      });
-      return await completeDesktopRuntimeStaging({
-        ok: true,
-        runtime_id: result?.runtimeId || "",
-      });
-    } catch (cause) {
-      const detail =
-        cause instanceof Error ? cause.message : "privateUpdates.stageFailed";
-      return await completeDesktopRuntimeStaging({
-        ok: false,
-        error: detail,
-        fallback_to_installer: true,
-      });
+    report.manifest_sha256 = state.manifest_sha256;
+    // A lost acknowledgement must never be reinterpreted as a failed installation.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await completeDesktopRuntimeStaging(report);
+      } catch {
+        const observed = await fetchDesktopUpdateStatus().catch(() => null);
+        if (observed && observed.status !== "staging") return observed;
+        if (observed && (observed.manifest_sha256 || observed.manifest_path) !== key) break;
+      }
     }
+    throw new Error("report_failed");
   })().finally(() => {
     stagingInFlight.delete(key);
   });

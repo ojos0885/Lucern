@@ -1,5 +1,5 @@
 import { isWindowsBrandSplashEnabled, startWindowsBrandSplash } from './win-brand-splash.mjs';
-import { prepareDesktopPage, safeLoadDesktopURL } from './desktop-navigation.mjs';
+import { handoffDesktopPage, prepareDesktopPage, safeLoadDesktopURL } from './desktop-navigation.mjs';
 import { startupMetrics } from './startup-metrics.mjs';
 import { createBackupHost, supervisorRequest } from './backup-host.mjs';
 import { exportDesktopDiagnostics } from './diagnostics-export.mjs';
@@ -20,6 +20,8 @@ import {
   bundleConfig,
   installBundle,
   resolveBootSelection,
+  stagingErrorCode,
+  verifyRuntimeFiles,
   stageRuntimeUpdate,
   startupRuntime,
   verifyManifest,
@@ -149,9 +151,10 @@ const gpuCrashTimestamps = [];
 
 const t = (key, values) => translate(ui.language, key, values);
 
-async function writeJSON(file, data) {
+async function writeJSON(file, data, check = () => {}) {
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
   await writeFile(`${file}.tmp`, JSON.stringify(data, null, 2), { mode: 0o600 });
+  check();
   await rename(`${file}.tmp`, file);
 }
 
@@ -195,7 +198,7 @@ async function waitForSettledFrame(contents, timeoutMs = 60) {
   await Promise.race([raf, timer]);
 }
 
-async function revealMainWindow() {
+async function revealMainWindow(check = () => {}) {
   if (handoffDone || revealing || quitting) return;
   revealing = true;
   try {
@@ -230,6 +233,7 @@ async function revealMainWindow() {
         await waitForSettledFrame(view?.webContents ?? window.webContents, 60);
         if (quitting || !window || window.isDestroyed()) return;
       }
+      check();
       handoffDone = true;
       window.setIgnoreMouseEvents?.(false);
       window.setSkipTaskbar?.(false);
@@ -322,7 +326,9 @@ function watchInterface() {
   } catch { /* The folder appears after the core's first init; boot() tries again. */ }
 }
 
+let contentGeneration = 0;
 function hideContent() {
+  contentGeneration++;
   preparedPage?.release(false);
   preparedPage = undefined;
   if (!view) return;
@@ -357,7 +363,9 @@ function createContent(url) {
     isLocal: target => target.startsWith(origin + '/') || target.startsWith('blob:' + origin + '/'),
     openOutside: openExternalHttps,
   });
+  const rendererOwner = worker;
   content.on('render-process-gone', (_event, details) => {
+    if (view?.webContents !== content || rendererOwner !== worker || quitting) return;
     const reason = details?.reason ?? 'crashed';
     void logStartupFailure(new Error(`Main renderer gone (${reason})`));
     const lastUrl = content.getURL() || state.entryURL || state.url;
@@ -369,7 +377,7 @@ function createContent(url) {
     const decision = rendererBreaker.recordFailure();
     if (decision.allowRestart && lastUrl && !quitting) {
       setTimeout(() => {
-        if (!quitting && worker?.connected) void openContent(lastUrl).catch(() => status({ phase: 'error', step: null, message: t('pageGone') }));
+        if (!quitting && worker === rendererOwner && worker?.connected && view?.webContents === content) void openContent(lastUrl).catch(() => status({ phase: 'error', step: null, message: t('pageGone') }));
       }, decision.delayMs);
       return;
     }
@@ -390,39 +398,54 @@ function createContent(url) {
   return content;
 }
 
-async function openContent(url) {
+async function openContent(url, runtimeId = worker?.runtimeId) {
   const owner = worker;
-  const current = preparedPage?.owner === owner && preparedPage?.url === url ? preparedPage : undefined;
-  const content = current ? view.webContents : createContent(url);
-  current?.release(true);
+  const shellWindow = window;
+  const preload = preparedPage?.owner === owner && preparedPage?.url === url ? preparedPage : undefined;
+  const content = preload ? view.webContents : createContent(url);
+  const generation = ++contentGeneration;
+  const current = () => generation === contentGeneration && owner === worker && owner?.connected &&
+    owner.runtimeId === runtimeId && window === shellWindow && !window?.isDestroyed() &&
+    view?.webContents === content && !content.isDestroyed() && !quitting;
+  const check = () => { if (!current()) throw new Error('Desktop handoff superseded'); };
+  preload?.release(true);
   preparedPage = undefined;
-  const afterLoad = async () => {
-    if (!current || !await current.loaded) await safeLoadDesktopURL(content, url);
-    layout();
-    return afterDesktopContentPaint(content, 8000);
-  };
-  const painted = current ? await Promise.race([current.frame, afterLoad()]) : await afterLoad();
-  const finishPaint = ready => {
-    if (view?.webContents !== content || quitting) return;
-    current?.dispose();
-    content.setBackgroundThrottling?.(true);
-    window.webContents.setBackgroundThrottling?.(true);
-    if (ready) void markStartup('paint').catch(() => {});
-  };
-  if (view?.webContents === content && !quitting) {
-    view.setVisible?.(true);
-    layout();
-    await revealMainWindow();
-    if (painted) finishPaint(true);
-    else {
-      const latePaint = afterDesktopContentPaint(content, 120000);
-      if (current) void current.frame.then(ready => { if (ready) finishPaint(true); });
-      void latePaint.then(finishPaint, () => finishPaint(false));
-    }
-  }
-  if (owner === worker && owner?.connected && view?.webContents === content && !quitting) {
+  try {
+    await handoffDesktopPage({
+      preload, runtimeId, current,
+      navigate: () => safeLoadDesktopURL(content, url),
+      paint: () => { layout(); return afterDesktopContentPaint(content, 24000); },
+      health: () => supervisorRequest(owner, 'runtime-health'),
+      mount: async assertCurrent => {
+        view.setVisible?.(true);
+        layout();
+        await revealMainWindow(assertCurrent);
+        assertCurrent();
+        content.setBackgroundThrottling?.(true);
+        window.webContents.setBackgroundThrottling?.(true);
+      },
+    });
+    check();
     owner.send({ type: 'content-ready' });
+    void markStartup('paint').catch(() => {});
+    return check;
+  } catch (error) {
+    if (generation === contentGeneration && owner === worker && window === shellWindow && !quitting) {
+      status({ phase: 'error', step: null, message: redactText(error.message) });
+      await revealMainWindow();
+      await logStartupFailure(error);
+    }
+    throw error;
   }
+}
+
+async function commitRuntime(ready, installed, transaction, saveActive = true) {
+  const runtimeId = installed.manifest.runtimeId;
+  if (transaction && transaction.candidate.runtimeId !== runtimeId) throw new Error('Runtime candidate changed');
+  const check = await openContent(ready.entryURL ?? ready.url, runtimeId);
+  check();
+  if (saveActive) await writeJSON(activeFile, installed.manifest, check);
+  if (transaction) await writeJSON(transactionFile, { ...transaction, phase: 'complete' }, check);
 }
 
 function trustedShell(event) {
@@ -480,6 +503,7 @@ async function launchRuntime(installed, launchOptions = {}) {
       DEEPTUTOR_ELECTRON_PID: String(process.pid),
     },
   });
+  child.runtimeId = installed.manifest.runtimeId;
   worker = child;
   supervisorBreaker.markStarted();
   const stderr = createRedactingWriter(line => process.stderr.write(line));
@@ -581,10 +605,10 @@ async function startupManifest(saved, transaction) {
   const { current, upgrade, seedError, replaceUntrusted } = startupRuntime({
     saved, seed: bundled, transaction, publicKey,
   });
-  if (!current) return { manifestFile: seed, replaceUntrusted };
+  if (!current) return { manifestFile: seed, selected: bundled, replaceUntrusted };
   if (seedError) console.error(redactText(seedError?.stack ?? seedError));
   const installed = path.join(userRoot, 'runtimes', current.runtimeId, 'installed.json');
-  return upgrade ? { manifestFile: seed, previous: current, installed } : { manifestFile: installed };
+  return upgrade ? { manifestFile: seed, selected: bundled, previous: current, installed } : { manifestFile: installed, selected: current };
 }
 
 function backupForUpgrade(installed) {
@@ -760,7 +784,7 @@ async function boot() {
     const loadInstalledOrFallback = async (manifest, fallbackManifest) => {
       const installedManifestFile = path.join(userRoot, 'runtimes', manifest.runtimeId, 'installed.json');
       try {
-        return await installBundle(installedManifestFile, userRoot, publicKey, step => status({ step }));
+        return await installBundle(installedManifestFile, userRoot, publicKey, step => status({ step }), manifest);
       } catch (error) {
         await logStartupFailure(error);
         if (builtIn && (!fallbackManifest || fallbackManifest.runtimeId === builtIn.runtimeId)) {
@@ -768,7 +792,7 @@ async function boot() {
         }
         if (fallbackManifest) {
           const fallbackFile = path.join(userRoot, 'runtimes', fallbackManifest.runtimeId, 'installed.json');
-          return await installBundle(fallbackFile, userRoot, publicKey, step => status({ step }));
+          return await installBundle(fallbackFile, userRoot, publicKey, step => status({ step }), fallbackManifest);
         }
         throw error;
       }
@@ -789,15 +813,18 @@ async function boot() {
       needsBackup = false;
       rollbackManifest = null;
     } else {
-      const { manifestFile, previous, installed, replaceUntrusted } = await startupManifest(saved, previousTransaction);
-      try { active = await installBundle(manifestFile, userRoot, publicKey, step => status({ step })); }
+      const { manifestFile, selected, previous, installed, replaceUntrusted } = await startupManifest(saved, previousTransaction);
+      try { active = await installBundle(manifestFile, userRoot, publicKey, step => status({ step }), selected); }
       catch (error) {
         if (!previous) throw error;
         await logStartupFailure(error);
-        active = await installBundle(installed, userRoot, publicKey, step => status({ step }));
+        active = await installBundle(installed, userRoot, publicKey, step => status({ step }), previous);
       }
       needsBackup = replaceUntrusted || Boolean(previous && active.manifest.runtimeId !== previous.runtimeId);
       rollbackManifest = previous ?? null;
+    }
+    if (active.manifest === builtIn && builtIn.criticalFiles) {
+      await verifyRuntimeFiles(active.destination, builtIn.criticalFiles);
     }
     if (quitting) return;
     if (existsSync(path.join(userRoot, 'restore-transaction.json'))) await nativeShellReady;
@@ -829,12 +856,8 @@ async function boot() {
     if (quitting) return;
     const ready = await launchRuntime(active, launchOptions);
     if (quitting) return;
-    if (!builtIn || builtIn.runtimeId !== active.manifest.runtimeId || (saved && saved.runtimeId !== active.manifest.runtimeId)) {
-      await writeJSON(activeFile, active.manifest);
-    }
-    if (selection.clearStaging || promotedFromStaging) {
-      await rm(stagingFile, { force: true }).catch(() => {});
-    }
+    const saveActive = !builtIn || builtIn.runtimeId !== active.manifest.runtimeId ||
+      (saved && saved.runtimeId !== active.manifest.runtimeId);
     if (promotedFromStaging) {
       await session.fromPartition('persist:deeptutor').clearCache().catch(() => {});
     }
@@ -843,8 +866,10 @@ async function boot() {
     publish();
     watchInterface();
     await refreshInterface();
-    await openContent(ready.entryURL ?? ready.url);
-    if (transaction) await writeJSON(transactionFile, { ...transaction, phase: 'complete' });
+    await commitRuntime(ready, active, transaction, saveActive);
+    if (selection.clearStaging || promotedFromStaging) {
+      await rm(stagingFile, { force: true }).catch(() => {});
+    }
     clearTimeout(diskGcTimer);
     diskGcTimer = setTimeout(() => {
       if (quitting) return;
@@ -905,9 +930,7 @@ async function installUpdate() {
     transaction = { phase: 'testing', previous: active.manifest, candidate: next.manifest, backup };
     await writeJSON(transactionFile, transaction);
     const ready = await launchRuntime(next);
-    await openContent(ready.entryURL ?? ready.url);
-    await writeJSON(activeFile, next.manifest);
-    await writeJSON(transactionFile, { ...transaction, phase: 'complete' });
+    await commitRuntime(ready, next, transaction);
     active = next;
     buildMenu();
     publish();
@@ -1359,22 +1382,18 @@ if (singleInstanceAction === 'exit-immediately') {
   });
   ipcMain.handle('desktop:stage-runtime-update', async (event, input) => {
     pathPicker.assertTrustedContent(event);
-    if (quitting) throw new Error('Desktop app is shutting down.');
-    const manifestPath = resolveTrustedUpdateDownloadPath(input?.manifestPath);
-    if (!manifestPath.toLowerCase().endsWith('.json') || !existsSync(manifestPath)) {
-      throw new Error('Verified runtime manifest file was not found.');
+    if (quitting) return { ok: false, code: 'report_failed' };
+    try {
+      const manifestPath = resolveTrustedUpdateDownloadPath(input?.manifestPath);
+      if (!manifestPath.toLowerCase().endsWith('.json')) throw new Error('Invalid update manifest');
+      const staged = await stageRuntimeUpdate({
+        manifestFile: manifestPath, userRoot, publicKey, currentManifest: active?.manifest ?? null,
+        shellVersion: app.getVersion(), manifestSha256: input?.manifestSha256,
+      });
+      return { ok: true, runtimeId: staged.manifest.runtimeId, coreVersion: staged.manifest.coreVersion ?? '' };
+    } catch (error) {
+      return { ok: false, code: stagingErrorCode(error) };
     }
-    const staged = await stageRuntimeUpdate({
-      manifestFile: manifestPath,
-      userRoot,
-      publicKey,
-      currentManifest: active?.manifest ?? null,
-    });
-    return {
-      ok: true,
-      runtimeId: staged.manifest.runtimeId,
-      coreVersion: staged.manifest.coreVersion ?? '',
-    };
   });
   ipcMain.handle('desktop:restart-for-update', async (event, input) => {
     pathPicker.assertTrustedContent(event);

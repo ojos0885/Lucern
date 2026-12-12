@@ -2,7 +2,7 @@ import { createPrivateKey, generateKeyPairSync, sign } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile, access } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { canonicalManifest, sha256 } from '../src/bundles.mjs';
+import { canonicalManifest, criticalPaths, sha256 } from '../src/bundles.mjs';
 import { systemTar } from '../src/platform.mjs';
 import { appRoot, loadTarget } from './lib/target.mjs';
 import { assertSigningKey } from './lib/signing.mjs';
@@ -46,6 +46,8 @@ if (target.platform === 'darwin') {
 execFileSync(systemTar(), ['-czf', path.join(target.seed, archive), '-C', target.runtime, '.'], { stdio: 'inherit', env: { ...process.env, COPYFILE_DISABLE: '1' } });
 const manifest = {
   formatVersion: 1, protocolVersion: 1, platform: target.platform, arch: target.arch,
+  criticalFiles: Object.fromEntries(await Promise.all(criticalPaths(target.platform).map(async name =>
+    [name, await sha256(path.join(target.runtime, name))]))),
   runtimeId, coreVersion, commit, archive, sha256: await sha256(path.join(target.seed, archive)),
 };
 manifest.signature = sign(null, Buffer.from(canonicalManifest(manifest)), privateKey).toString('base64');

@@ -900,6 +900,7 @@ class DesktopUpdateState:
     percent: int = 0
     installer_path: str = ""
     manifest_path: str = ""
+    manifest_sha256: str = ""
     error: str = ""
     updated_at: str = ""
 
@@ -971,6 +972,7 @@ class DesktopInstallerUpdater:
         self._launcher_fn = launcher_fn or _launch_windows_installer
         self._timeout = timeout
         self._state = DesktopUpdateState()
+        self._runtime_id = ""
         self._active_release: ReleaseInfo | None = None
         self._task: asyncio.Task[None] | None = None
         self._lock = asyncio.Lock()
@@ -1092,13 +1094,9 @@ class DesktopInstallerUpdater:
         release: ReleaseInfo,
         *,
         shell_version: str = "",
-    ) -> DesktopUpdateState | None:
-        """Download and verify Plan 2 signed core runtime bundle.
-
-        Returns ``None`` when the manifest requires a newer Electron shell so the caller
-        can cleanly fall back to Plan 1 (silent NSIS installer).
-        """
-        manifest_url = _trusted_release_asset_url(release.runtime_manifest_url)
+    ) -> DesktopUpdateState:
+        """Check transport hashes. Only the shell may interpret signed version constraints."""
+        manifest_url =        manifest_url = _trusted_release_asset_url(release.runtime_manifest_url)
         archive_url = _trusted_release_asset_url(release.runtime_archive_url)
         checksums_url = _trusted_release_asset_url(release.checksums_url)
         manifest_name = Path(release.runtime_manifest_name or "").name
@@ -1151,13 +1149,10 @@ class DesktopInstallerUpdater:
                 ):
                     raise UpdateRequestError("privateUpdates.checksumMismatch")
 
-                min_shell = str(manifest.get("minShellVersion") or "").strip()
-                if min_shell and shell_version:
-                    try:
-                        if _version_tuple(min_shell) > _version_tuple(shell_version):
-                            return None
-                    except ValueError:
-                        return None
+                # Do not select an installer from an unsigned minShellVersion.
+                self._runtime_id = str(manifest.get("runtimeId") or "")
+                if not self._runtime_id or manifest.get("coreVersion") != release.version.lstrip("v"):
+                    raise UpdateRequestError("privateUpdates.checksumMismatch")
 
                 reused = False
                 if archive_path.is_file():
@@ -1195,6 +1190,7 @@ class DesktopInstallerUpdater:
                 percent=100,
                 installer_path=str(archive_path),
                 manifest_path=str(manifest_path),
+                manifest_sha256=actual_manifest_sha,
                 error="",
             )
         except UpdateRequestError:
@@ -1318,9 +1314,7 @@ class DesktopInstallerUpdater:
         self._active_release = release
         if prefer_runtime and self._has_runtime_assets(release):
             try:
-                runtime_state = await self._run_runtime_bundle(release, shell_version=shell_version)
-                if runtime_state is not None:
-                    return runtime_state
+                return await self._run_runtime_bundle(release, shell_version=shell_version)
             except UpdateRequestError as exc:
                 # Fail closed on checksum mismatch or untrusted download host.
                 return self._set_state(status="failed", strategy="runtime", error=str(exc))
@@ -1377,15 +1371,28 @@ class DesktopInstallerUpdater:
         *,
         ok: bool,
         error: str = "",
-        fallback_to_installer: bool = True,
+        fallback_to_installer: bool = False,
+        runtime_id: str = "",
+        manifest_sha256: str = "",
     ) -> DesktopUpdateState:
+        state = self._state
+        if manifest_sha256 and (
+            not _SHA256_HEX.fullmatch(manifest_sha256)
+            or not hmac.compare_digest(manifest_sha256, state.manifest_sha256)
+        ):
+            raise UpdateRequestError("privateUpdates.notReadyToRestart")
+        if state.strategy != "runtime" or state.status != "staging":
+            if state.status in {"ready_to_restart", "failed"} or state.strategy == "installer":
+                return state  # A previous report already advanced the same operation.
+            raise UpdateRequestError("privateUpdates.notReadyToRestart")
         if ok:
-            if self._state.status not in {"staging", "ready_to_restart"} or self._state.strategy != "runtime":
+            if runtime_id and runtime_id != self._runtime_id:
                 raise UpdateRequestError("privateUpdates.notReadyToRestart")
             return self._set_state(status="ready_to_restart", percent=100, error="")
         release = self._active_release
         if (
             fallback_to_installer
+            and error in {"shell_incompatible", "staging_unsupported"}
             and os.name == "nt"
             and release is not None
             and self._has_installer_assets(release)

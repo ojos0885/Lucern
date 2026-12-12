@@ -1,18 +1,31 @@
-import { createHash, verify } from 'node:crypto';
+import { createHash, randomUUID, verify } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { readFile, mkdir, rename, rm, access, writeFile } from 'node:fs/promises';
+import { readFile, mkdir, rename, rm, open, lstat, mkdtemp, copyFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-import { pipeline } from 'node:stream/promises';
-import { runtimeLayout, systemTar } from './platform.mjs';
+import { runtimeLayout } from './platform.mjs';
+import { privateDirectory, checkedDirectory } from './private-paths.mjs';
+import { inspectArchive } from './runtime-archive.mjs';
 
-const exec = promisify(execFile);
 export function canonicalManifest(manifest) {
   return JSON.stringify(Object.fromEntries(Object.entries(manifest).filter(([key]) => key !== 'signature').sort(([a], [b]) => a.localeCompare(b))));
 }
 
 class InvalidRuntimeSignature extends Error {}
+
+export function stagingErrorCode(error) {
+  if (error instanceof InvalidRuntimeSignature) return 'signature_invalid';
+  if (error.code === 'shell_incompatible') return error.code;
+  if (['ENOSPC', 'EPERM', 'EACCES', 'EROFS', 'EBUSY', 'EIO'].includes(error.code)) return 'disk_or_permission';
+  return 'integrity_failed';
+}
+
+function freezeManifest(value) {
+  if (value && typeof value === 'object') {
+    for (const child of Object.values(value)) freezeManifest(child);
+    Object.freeze(value);
+  }
+  return value;
+}
 
 export function verifyManifest(manifest, publicKey, architecture = process.arch, platform = process.platform) {
   if (!manifest || manifest.formatVersion !== 1 || manifest.protocolVersion !== 1
@@ -23,7 +36,7 @@ export function verifyManifest(manifest, publicKey, architecture = process.arch,
   if (!verify(null, Buffer.from(canonicalManifest(manifest)), publicKey, Buffer.from(manifest.signature ?? '', 'base64'))) {
     throw new InvalidRuntimeSignature('The core bundle signature is invalid');
   }
-  return manifest;
+  return freezeManifest(manifest);
 }
 
 function versionParts(value) {
@@ -67,7 +80,8 @@ export function startupRuntime({ saved, seed, transaction, publicKey }) {
     try { bundled = verifyManifest(seed, publicKey); }
     catch (error) { seedError = error; }
   }
-  const failed = Boolean(transaction?.failed) && transaction.candidate?.runtimeId === bundled?.runtimeId;
+  const failed = (transaction?.failed || transaction?.phase === 'recovered') &&
+    transaction.candidate?.runtimeId === bundled?.runtimeId;
   return { current, upgrade: newerRuntime(bundled, current) && !failed, seedError };
 }
 
@@ -77,49 +91,70 @@ export async function sha256(filename) {
   return hash.digest('hex');
 }
 
-export async function installBundle(manifestFile, root, publicKey, progress = () => {}) {
-  const manifest = verifyManifest(JSON.parse(await readFile(manifestFile, 'utf8')), publicKey);
-  const destination = path.join(root, 'runtimes', manifest.runtimeId);
-  try {
-    const existing = JSON.parse(await readFile(path.join(destination, 'installed.json'), 'utf8'));
-    if (existing.sha256 === manifest.sha256 && existing.signature === manifest.signature) {
-      await checkLayout(destination);
-      return { manifest, destination };
+export function criticalPaths(platform) {
+  const { python, node } = runtimeLayout(platform);
+  return [python, node, 'core/deeptutor_cli/main.py', 'web/server.js'];
+}
+
+export async function verifyRuntimeFiles(root, digests, platform = process.platform) {
+  for (const name of criticalPaths(platform)) {
+    const file = path.join(root, name);
+    await checkedDirectory(path.dirname(file));
+    if (!(await lstat(file)).isFile() || !digests?.[name] || await sha256(file) !== digests[name]) {
+      throw new Error('Runtime entry point failed integrity verification');
     }
-    throw new Error('A different core is already installed under this runtime ID; use a new runtime ID');
-  } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  progress('verifying');
-  const archive = path.join(path.dirname(manifestFile), manifest.archive);
-  if (await sha256(archive) !== manifest.sha256) throw new Error('The core bundle checksum does not match; download it again');
-  await mkdir(path.dirname(destination), { recursive: true, mode: 0o700 });
-  const staging = `${destination}.installing`;
-  await rm(staging, { recursive: true, force: true });
-  await mkdir(staging, { mode: 0o700 });
-  try {
-    progress('firstLaunch');
-    // Only locally signed, hash-verified artifacts reach extraction.
-    // Windows' system tar can mangle non-ASCII command-line paths. Node opens
-    // the archive and sets the working directory using Unicode-aware OS APIs.
-    const extraction = exec(systemTar(), ['-xzf', '-'], { cwd: staging, timeout: 600000, windowsHide: true });
-    const [input, result] = await Promise.allSettled([
-      pipeline(createReadStream(archive), extraction.child.stdin), extraction,
-    ]);
-    if (result.status === 'rejected') throw result.reason;
-    if (input.status === 'rejected') throw input.reason;
-    await checkLayout(staging);
-    await writeFile(path.join(staging, 'installed.json'), JSON.stringify(manifest, null, 2));
-    await rename(staging, destination);
-    return { manifest, destination };
-  } catch (error) {
-    await rm(staging, { recursive: true, force: true });
-    throw error;
   }
 }
 
-async function checkLayout(root) {
-  const { python, node } = runtimeLayout();
-  for (const relative of [python, node, 'core/deeptutor_cli/main.py', 'web/server.js']) {
-    await access(path.join(root, relative));
+export async function installBundle(manifestFile, root, publicKey, progress = () => {}, selected) {
+  const manifest = verifyManifest(selected ?? JSON.parse(await readFile(manifestFile, 'utf8')), publicKey);
+  return installVerified(manifest, manifestFile, root, progress);
+}
+
+async function installVerified(manifest, manifestFile, root, progress) {
+  const parent = path.join(root, 'runtimes');
+  const destination = path.join(parent, manifest.runtimeId);
+  await checkedDirectory(destination);
+  const installedFile = path.join(destination, 'installed.json');
+  const existing = await readFile(installedFile, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  if (existing !== null) {
+    const saved = JSON.parse(existing);
+    if (saved.signature !== manifest.signature || canonicalManifest(saved) !== canonicalManifest(manifest)) {
+      throw new Error('A different core is already installed under this runtime ID; use a new runtime ID');
+    }
+    let digests = manifest.criticalFiles;
+    if (!digests) {
+      // Older signed manifests only bind the archive. Never trust a writable hash cache.
+      const handle = await open(path.join(destination, '.verified.tar.gz'), 'r');
+      try { digests = await inspectArchive(handle, manifest.sha256, null, criticalPaths()); }
+      finally { await handle.close(); }
+    }
+    await verifyRuntimeFiles(destination, digests);
+    return { manifest, destination };
+  }
+  progress('verifying');
+  await mkdir(parent, { recursive: true, mode: 0o700 });
+  const scratch = await mkdtemp(path.join(parent, '.install-'));
+  try {
+    await privateDirectory(scratch);
+    const staging = path.join(scratch, 'runtime');
+    await mkdir(staging, { mode: 0o700 });
+    const pinned = path.join(scratch, 'archive');
+    await copyFile(path.join(path.dirname(manifestFile), manifest.archive), pinned);
+    const handle = await open(pinned, 'r');
+    let digests;
+    try { digests = await inspectArchive(handle, manifest.sha256, staging, criticalPaths(), progress); }
+    finally { await handle.close(); }
+    await verifyRuntimeFiles(staging, manifest.criticalFiles ?? digests);
+    if (!manifest.criticalFiles) await rename(pinned, path.join(staging, '.verified.tar.gz'));
+    await writeFile(path.join(staging, 'installed.json'), JSON.stringify(manifest, null, 2), { flag: 'wx', mode: 0o600 });
+    await rename(staging, destination);
+    return { manifest, destination };
+  } finally {
+    await rm(scratch, { recursive: true, force: true, maxRetries: 3 });
   }
 }
 
@@ -130,13 +165,27 @@ export async function stageRuntimeUpdate({
   userRoot,
   publicKey,
   currentManifest = null,
+  shellVersion,
+  manifestSha256,
   progress = () => {},
 }) {
-  const manifest = verifyManifest(JSON.parse(await readFile(manifestFile, 'utf8')), publicKey);
+  const bytes = await readFile(manifestFile);
+  if (bytes.length > 65536 || (manifestSha256 && createHash('sha256').update(bytes).digest('hex') !== manifestSha256)) {
+    throw new Error('Downloaded manifest changed before staging');
+  }
+  const manifest = verifyManifest(JSON.parse(bytes.toString('utf8')), publicKey);
+  if (manifest.minShellVersion) {
+    if (!/^\d+\.\d+\.\d+$/.test(manifest.minShellVersion) || !versionParts(shellVersion)) {
+      throw new Error('Invalid shell version constraint');
+    }
+    if (newerRuntime({ runtimeId: 'required', coreVersion: manifest.minShellVersion }, { coreVersion: shellVersion })) {
+      throw Object.assign(new Error('A newer desktop shell is required'), { code: 'shell_incompatible' });
+    }
+  }
   if (currentManifest && !newerRuntime(manifest, currentManifest)) {
     throw new Error('The downloaded update is not newer than the active runtime');
   }
-  const installed = await installBundle(manifestFile, userRoot, publicKey, progress);
+  const installed = await installVerified(manifest, manifestFile, userRoot, progress);
   const stagingPath = path.join(userRoot, STAGING_RUNTIME_FILE);
   const payload = {
     formatVersion: 1,
@@ -145,8 +194,11 @@ export async function stageRuntimeUpdate({
     stagedAt: new Date().toISOString(),
   };
   await mkdir(path.dirname(stagingPath), { recursive: true, mode: 0o700 });
-  await writeFile(`${stagingPath}.tmp`, JSON.stringify(payload, null, 2), { mode: 0o600 });
-  await rename(`${stagingPath}.tmp`, stagingPath);
+  const temp = `${stagingPath}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temp, JSON.stringify(payload, null, 2), { mode: 0o600, flag: 'wx' });
+    await rename(temp, stagingPath);
+  } finally { await rm(temp, { force: true }); }
   return { ...installed, stagingPath };
 }
 
@@ -180,7 +232,10 @@ export function resolveBootSelection({ builtIn, saved, staged, transaction, publ
     }
   }
 
-  const failedCandidateId = transaction?.failed ? transaction.candidate?.runtimeId : null;
+  // A power loss during testing can leave the original staging pointer in
+  // place. An interrupted candidate must not promote itself again on rollback.
+  const failedCandidateId = transaction?.failed || transaction?.phase === 'recovered'
+    ? transaction.candidate?.runtimeId : null;
 
   // Determine the base runtime before considering staged updates.
   let base = null;

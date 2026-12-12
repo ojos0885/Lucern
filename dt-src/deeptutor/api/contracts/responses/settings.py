@@ -1327,6 +1327,7 @@ class GetDesktopUpdateStatusResponse(ResponsePayload):
     percent: int
     installer_path: str
     manifest_path: str = ""
+    manifest_sha256: str = ""
     error: str
     updated_at: str
 

@@ -177,3 +177,38 @@ test('learning-browser-preload defers desktop:usable-frame and desktop:visible-c
   await new Promise(r => setTimeout(r, 20));
   assert.ok(sent.some(m => m.channel === 'desktop:usable-frame' && m.args[0] === 'nonce-1'));
 });
+
+import { handoffDesktopPage } from '../src/desktop-navigation.mjs';
+
+const handoff = overrides => handoffDesktopPage({
+  navigate: async () => true, paint: async () => true, current: () => true,
+  runtimeId: 'new', health: async () => ({ runtimeId: 'new', healthy: true }),
+  mount: async () => {}, timeout: 150, ...overrides,
+});
+
+test('expired preload cannot win handoff before a positive frame', async () => {
+  let resolve, mounted = false;
+  const pending = handoff({
+    preload: { loaded: false, frame: Promise.resolve(false), dispose() {} },
+    paint: () => new Promise(done => { resolve = done; }),
+    mount: () => { mounted = true; },
+  });
+  await new Promise(done => setImmediate(done));
+  assert.equal(mounted, false);
+  resolve(true);
+  assert.equal(await pending, true);
+  await assert.rejects(handoff({ paint: () => false }), /No usable/);
+});
+
+test('handoff watchdog covers navigation, first paint and mount and rejects stale workers', async () => {
+  const hung = () => new Promise(() => {});
+  for (const phase of ['navigate', 'paint', 'mount']) {
+    await assert.rejects(handoff({ [phase]: hung, timeout: 15 }), /timed out/);
+  }
+  assert.equal(await afterDesktopContentPaint({ isDestroyed: () => false, executeJavaScript: hung }, 15), false);
+  for (const result of [{runtimeId: 'old', healthy: true}, {runtimeId: 'new', healthy: false}]) {
+    await assert.rejects(handoff({ health: () => result }), /mismatch/);
+  }
+  let current = true;
+  await assert.rejects(handoff({ current: () => current, mount: () => { current = false; } }), /superseded/);
+});

@@ -445,6 +445,30 @@ export class SourceRuntime extends EventEmitter {
     await this.group.stop();
   }
 
+  async ownedBackendReady() {
+    const owner = this.settlement;
+    const child = this.backend;
+    if (!owner || !this.group.alive(child)) return false;
+    try {
+      const response = await fetch(`http://127.0.0.1:${owner.port}/health/ready`, {
+        headers: { 'x-deeptutor-instance': owner.instance }, redirect: 'error',
+        signal: AbortSignal.any([this.controller.signal, AbortSignal.timeout(2500)]),
+      });
+      if (!response.ok) return false;
+      const data = await response.json();
+      // auth_enabled is returned only when the backend recognized this instance.
+      return data.status === 'ready' && typeof data.auth_enabled === 'boolean' &&
+        this.settlement === owner && child === this.backend && this.group.alive(child);
+    } catch { return false; }
+  }
+
+  async runtimeHealth() {
+    const frontend = this.frontend;
+    const healthy = await this.ownedBackendReady() && this.state.phase === 'ready' &&
+      frontend === this.frontend && this.group.alive(frontend);
+    return { healthy, runtimeId: this.config.runtimeId };
+  }
+
   async contentReady() {
     const owned = this.warmup;
     if (!owned || this.state.phase !== 'ready') return;

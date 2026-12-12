@@ -323,3 +323,28 @@ def test_launcher_available_uses_the_read_only_process_probe(monkeypatch) -> Non
 
     assert app_update.launcher_available() is True
     assert probed == [4242]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("error", ["signature_invalid", "integrity_failed", "disk_or_permission", "report_failed", "unknown"])
+async def test_runtime_staging_refuses_untrusted_installer_fallback(error, monkeypatch):
+    updater = app_update.DesktopInstallerUpdater()
+    updater._active_release = object()
+    monkeypatch.setattr(updater, "_has_installer_assets", lambda release: True)
+    updater._set_state(status="staging", strategy="runtime")
+    failed = await updater.complete_runtime_staging(ok=False, error=error, fallback_to_installer=True)
+    assert failed.status == "failed" and failed.error == error
+    assert await updater.complete_runtime_staging(ok=False, error="shell_incompatible", fallback_to_installer=True) == failed
+
+
+@pytest.mark.asyncio
+async def test_runtime_staging_checks_identity_and_replays_completion_idempotently():
+    updater = app_update.DesktopInstallerUpdater()
+    updater._runtime_id = "expected"
+    updater._set_state(status="staging", strategy="runtime", manifest_sha256="a" * 64)
+    for kwargs in ({"runtime_id": "old"}, {"manifest_sha256": "b" * 64}):
+        with pytest.raises(app_update.UpdateRequestError):
+            await updater.complete_runtime_staging(ok=True, **kwargs)
+    ready = await updater.complete_runtime_staging(ok=True, runtime_id="expected")
+    assert ready.status == "ready_to_restart"
+    assert await updater.complete_runtime_staging(ok=True, runtime_id="expected") == ready

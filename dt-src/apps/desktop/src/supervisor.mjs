@@ -20,7 +20,9 @@ process.on('message', async message => {
   if (message.type === 'maintenance' && !stopping) {
     if (message.operation === 'vault-unlock') registerLogSecret(message.payload?.kek_b64);
     try {
-      const value = await maintenanceRequest(runtime?.settlement, message.operation, message.payload);
+      const value = message.operation === 'runtime-health'
+        ? await runtime.runtimeHealth()
+        : await maintenanceRequest(runtime?.settlement, message.operation, message.payload);
       send({type:'maintenance-result', id:message.id, value});
     } catch (error) { send({type:'maintenance-result', id:message.id, error:redactText(error.message)}); }
     return;

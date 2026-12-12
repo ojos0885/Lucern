@@ -43,7 +43,7 @@ export async function maintenanceRequest(connection, operation, payload = {}) {
 }
 
 export function supervisorRequest(child, operation, payload = {}) {
-  if (!child?.connected || !operations.has(operation))
+  if (!child?.connected || (!operations.has(operation) && operation !== 'runtime-health'))
     return Promise.reject(new Error('Desktop service is offline.'));
   return new Promise((resolve, reject) => {
     const id = randomUUID();

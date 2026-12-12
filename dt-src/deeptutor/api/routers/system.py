@@ -161,7 +161,8 @@ class DesktopRuntimeStageRequest(BaseModel):
     ok: bool
     runtime_id: str = ""
     error: str = ""
-    fallback_to_installer: bool = True
+    manifest_sha256: str = ""
+    fallback_to_installer: bool = False
 
 
 class DesktopUpdateRestartRequest(BaseModel):
@@ -440,6 +441,8 @@ async def complete_desktop_runtime_stage(request: DesktopRuntimeStageRequest) ->
         state = await get_desktop_installer_updater().complete_runtime_staging(
             ok=request.ok,
             error=request.error,
+            runtime_id=request.runtime_id,
+            manifest_sha256=request.manifest_sha256,
             fallback_to_installer=request.fallback_to_installer,
         )
     except (UpdateInProgressError, UpdateRequestError) as exc:

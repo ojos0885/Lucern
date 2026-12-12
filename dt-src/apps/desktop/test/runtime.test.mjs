@@ -5,6 +5,8 @@ import http from 'node:http';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { localURL, externalURL, validateConfig } from '../src/config.mjs';
 import {
@@ -14,6 +16,7 @@ import {
   newerRuntime,
   resolveBootSelection,
   sha256,
+  stagingErrorCode,
   stageRuntimeUpdate,
   startupRuntime,
   verifyManifest,
@@ -164,6 +167,8 @@ test('a signed bundle installs from and into paths containing spaces and Chinese
   const installed = await installBundle(manifestFile, path.join(root, '用户 data'), publicKey);
   assert.equal(await readFile(path.join(installed.destination, layout.python), 'utf8'), 'test runtime file');
   assert.deepEqual((await installBundle(manifestFile, path.join(root, '用户 data'), publicKey)).manifest, manifest);
+  await writeFile(path.join(installed.destination, layout.python), 'changed');
+  await assert.rejects(installBundle(manifestFile, path.join(root, '用户 data'), publicKey), /integrity/);
 });
 
 test('stopping attach mode never stops the attached server', async t => {
@@ -246,8 +251,14 @@ test('Plan 2 stageRuntimeUpdate stages newer signed bundle in parallel and rejec
     userRoot,
     publicKey,
     currentManifest: currentOld,
+    progress(step) {
+      if (step === 'verifying') writeFileSync(manifestFile, '{}');
+      if (step === 'firstLaunch') writeFileSync(path.join(dlDir, archiveName), 'replaced');
+    },
   });
+  assert.ok(Object.isFrozen(staged.manifest));
   assert.equal(staged.manifest.runtimeId, manifest.runtimeId);
+  await writeFile(manifestFile, JSON.stringify(manifest));
   const stagingJson = JSON.parse(await readFile(path.join(userRoot, STAGING_RUNTIME_FILE), 'utf8'));
   assert.equal(stagingJson.stagingRuntimeId, manifest.runtimeId);
   assert.equal(stagingJson.manifest.coreVersion, '1.0.2');
@@ -317,6 +328,13 @@ test('resolveBootSelection handles fresh builtIn, Plan 2 staged hot-switch, roll
   });
   assert.equal(rolledBack.source, 'builtIn');
   assert.equal(rolledBack.manifest.runtimeId, v101.runtimeId);
+  const interrupted = resolveBootSelection({
+    builtIn: v101, saved: v101, publicKey,
+    staged: { stagingRuntimeId: v102.runtimeId, manifest: v102 },
+    transaction: { phase: 'recovered', previous: v101, candidate: v102 },
+  });
+  assert.equal(interrupted.manifest.runtimeId, v101.runtimeId);
+  assert.equal(interrupted.clearStaging, true);
   assert.equal(rolledBack.clearStaging, true);
 
   // 5. Future Plan 1 Setup.exe upgrade (builtIn 1.1.0 > saved 1.0.2) switches to new pre-expanded builtIn
@@ -330,4 +348,49 @@ test('Windows NSIS installer supports silent /S /AUTOSTART relaunch without brea
   const nsi = await readFile(new URL('../platforms/windows-x64/installer.nsi', import.meta.url), 'utf8');
   assert.match(nsi, /!include "FileFunc\.nsh"/);
   assert.match(nsi, /Function \.onInstSuccess[\s\S]*IfSilent[\s\S]*\/AUTOSTART[\s\S]*Exec '"\$INSTDIR\\\$\{EXE\}"'/);
+});
+
+function testArchive(name, type, target = '') {
+  const header = Buffer.alloc(512);
+  header.write(name);
+  header.write('0000755', 100);
+  header.write('00000000000', 124);
+  header.fill(32, 148, 156);
+  header.write(type, 156);
+  header.write(target, 157);
+  header.write(header.reduce((a, b) => a + b, 0).toString(8).padStart(6, '0') + '\0 ', 148);
+  return gzipSync(Buffer.concat([header, Buffer.alloc(1024)]));
+}
+
+test('signed staging rejects traversal, escaping links, special files and changed transport hashes', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'archive boundary '));
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 3 }));
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+  const manifestFile = path.join(dir, 'runtime.json');
+  const archive = path.join(dir, 'core.tar.gz');
+  const options = { userRoot: dir, manifestFile, publicKey, shellVersion: '1.0.0' };
+  const manifest = {
+    formatVersion: 1, protocolVersion: 1, platform: process.platform, arch: process.arch,
+    runtimeId: 'test', archive: 'core.tar.gz', coreVersion: '1.0.2',
+  };
+  const publish = async () => {
+    manifest.signature = sign(null, Buffer.from(canonicalManifest(manifest)), privateKey).toString('base64');
+    await writeFile(manifestFile, JSON.stringify(manifest));
+  };
+  for (const args of [['../outside', '0'], ['dir/link', '2', '../../escape'], ['link', '1', '/escape'], ['device', '3']]) {
+    await writeFile(archive, testArchive(...args));
+    manifest.sha256 = await sha256(archive);
+    await publish();
+    await assert.rejects(stageRuntimeUpdate(options), /unsafe/i);
+  }
+  await assert.rejects(readFile(path.join(dir, STAGING_RUNTIME_FILE)), { code: 'ENOENT' });
+  await assert.rejects(stageRuntimeUpdate({ ...options, manifestSha256: '0'.repeat(64) }), /changed/);
+  await writeFile(archive, 'replaced');
+  await assert.rejects(stageRuntimeUpdate(options), /checksum/);
+  manifest.minShellVersion = '2.0.0';
+  await writeFile(manifestFile, JSON.stringify(manifest));
+  await assert.rejects(stageRuntimeUpdate(options), error => stagingErrorCode(error) === 'signature_invalid');
+  await publish();
+  await assert.rejects(stageRuntimeUpdate(options), error => stagingErrorCode(error) === 'shell_incompatible');
+  assert.equal(stagingErrorCode({ code: 'ENOSPC' }), 'disk_or_permission');
 });

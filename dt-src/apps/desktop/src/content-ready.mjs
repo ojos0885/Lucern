@@ -21,7 +21,9 @@ export async function afterDesktopContentPaint(contents, timeout = 4000) {
   if (contents.isDestroyed()) return false;
   const selectorJson = JSON.stringify(DESKTOP_USABLE_SELECTOR);
   const settlingJson = JSON.stringify(DESKTOP_SETTLING_SELECTOR);
-  return contents.executeJavaScript(`new Promise(resolve => {
+  let watchdog;
+  const deadline = new Promise(resolve => { watchdog = setTimeout(() => resolve(false), timeout); });
+  const renderer = contents.executeJavaScript(`new Promise(resolve => {
     const settling = () => Boolean(document.querySelector?.(${settlingJson}));
     const usable = () => !document.hidden && !settling() && [...document.querySelectorAll(${selectorJson})].some(el => {
       const rect = el.getBoundingClientRect();
@@ -54,4 +56,6 @@ export async function afterDesktopContentPaint(contents, timeout = 4000) {
     observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
     check();
   })`).catch(() => false);
+  try { return await Promise.race([renderer, deadline]) === true && !contents.isDestroyed(); }
+  finally { clearTimeout(watchdog); }
 }

@@ -363,7 +363,7 @@ async def test_desktop_updater_plan2_runtime_hot_switch_and_min_shell_fallback(t
     assert ready.status == "ready_to_restart"
     assert ready.strategy == "runtime"
 
-    # 2. Shell too old for minShellVersion -> automatically falls back to Plan 1 installer staging
+    # Transport checks cannot trust a shell requirement before Electron verifies Ed25519.
     newer_shell_manifest = json.dumps({**manifest_obj, "minShellVersion": "2.0.0"}).encode("utf-8")
     newer_shell_sha = hashlib.sha256(newer_shell_manifest).hexdigest()
     newer_sums = (
@@ -378,7 +378,19 @@ async def test_desktop_updater_plan2_runtime_hot_switch_and_min_shell_fallback(t
         ),
     )
     fb_state = await fb_updater.run(rel, prefer_runtime=True, shell_version="1.0.1", stage_only=True)
-    assert fb_state.status == "ready_to_restart"
-    assert fb_state.strategy == "installer"
-    assert fb_state.installer_path.endswith(installer_name)
-
+    assert fb_state.status == "staging"
+    assert fb_state.manifest_sha256 == newer_shell_sha
+    assert fb_state.strategy == "runtime"
+    if updates.os.name == "nt":
+        reported = await fb_updater.complete_runtime_staging(
+            ok=False, error="shell_incompatible", fallback_to_installer=True, manifest_sha256=newer_shell_sha,
+        )
+        assert reported.strategy == "installer"
+        download = fb_updater._task
+        replay = await fb_updater.complete_runtime_staging(
+            ok=False, error="shell_incompatible", fallback_to_installer=True, manifest_sha256=newer_shell_sha,
+        )
+        assert replay.strategy == "installer" and fb_updater._task is download
+        assert download is not None
+        finished = await download
+        assert finished.status == "ready_to_restart" and finished.installer_path.endswith(installer_name)
