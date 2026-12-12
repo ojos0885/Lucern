@@ -49,6 +49,93 @@ _IS_UNSEEN_BANK_SQL = """(r.entry_id IS NULL
     AND (n.origin_type = 'external_import' OR n.source = 'import'))"""
 
 
+def ensure_review_sequence(conn: sqlite3.Connection) -> None:
+    """Install one transactional clock for all writers, including bulk SQL imports.
+
+    Keep the counter after deletes. On first use move the *entire* legacy
+    stream above its old high water, including ties and nonzero undo rows.
+    Reserve a new JS-safe range even if the old highest row was deleted.
+    """
+    def ready() -> bool:
+        return conn.execute(
+            """SELECT count(*) FROM sqlite_master WHERE
+               (type='table' AND name='practice_review_clock') OR
+               (type='trigger' AND tbl_name='practice_review_events' AND
+                name IN ('practice_review_seq_insert', 'practice_review_seq_change'))"""
+        ).fetchone()[0] == 3
+
+    if ready():
+        return
+    own = not conn.in_transaction
+    if own:
+        conn.execute("BEGIN IMMEDIATE")
+    try:
+        if not ready():
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(practice_review_events)")}
+            if "sync_seq" not in columns:
+                conn.execute("ALTER TABLE practice_review_events ADD COLUMN sync_seq INTEGER NOT NULL DEFAULT 0")
+            if "undone_at" not in columns:
+                conn.execute("ALTER TABLE practice_review_events ADD COLUMN undone_at REAL")
+            conn.execute(
+                """CREATE TABLE IF NOT EXISTS practice_review_clock(
+                    id INTEGER PRIMARY KEY CHECK(id=1),
+                    high_water INTEGER NOT NULL CHECK(high_water BETWEEN 0 AND 9007199254740991))"""
+            )
+            conn.execute("INSERT OR IGNORE INTO practice_review_clock VALUES(1, ?)", (1 << 40,))
+            conn.execute(
+                """UPDATE practice_review_clock SET high_water=MAX(high_water,
+                    COALESCE((SELECT MAX(rowid) FROM practice_review_events),0),
+                    COALESCE((SELECT MAX(sync_seq) FROM practice_review_events),0))"""
+            )
+            conn.execute(
+                """WITH numbered AS MATERIALIZED (
+                    SELECT rowid AS rid, row_number() OVER (
+                        ORDER BY MAX(rowid,COALESCE(sync_seq,0)),rowid
+                    ) AS pos FROM practice_review_events
+                )
+                UPDATE practice_review_events AS e SET sync_seq=
+                    (SELECT high_water FROM practice_review_clock) + numbered.pos
+                FROM numbered WHERE e.rowid=numbered.rid"""
+            )
+            conn.execute(
+                """UPDATE practice_review_clock SET high_water=high_water+
+                   (SELECT count(*) FROM practice_review_events)"""
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_review_sync_seq ON practice_review_events(sync_seq)"
+            )
+            # AFTER INSERT replaces even an imported foreign sequence. Both
+            # changes roll back with the outer statement. Never use executescript
+            # here: it would commit the caller's in-progress sync bundle.
+            tick = """
+                BEGIN
+                    SELECT CASE WHEN NOT EXISTS(
+                        SELECT 1 FROM practice_review_clock WHERE id=1 AND high_water<9007199254740991
+                    ) THEN RAISE(ABORT,'Review sequence unavailable') END;
+                    UPDATE practice_review_clock SET high_water=high_water+1 WHERE id=1;
+                    UPDATE practice_review_events SET sync_seq=(
+                        SELECT high_water FROM practice_review_clock WHERE id=1
+                    ) WHERE rowid=NEW.rowid;
+                END"""
+            conn.execute(
+                """CREATE TRIGGER IF NOT EXISTS practice_review_seq_insert
+                   AFTER INSERT ON practice_review_events""" + tick
+            )
+            conn.execute(
+                """CREATE TRIGGER IF NOT EXISTS practice_review_seq_change
+                   AFTER UPDATE OF undone_at,rating,answer,reviewed_at,outcome_json ON practice_review_events
+                   WHEN NEW.undone_at IS NOT OLD.undone_at OR NEW.rating IS NOT OLD.rating
+                     OR NEW.answer IS NOT OLD.answer OR NEW.reviewed_at IS NOT OLD.reviewed_at
+                     OR NEW.outcome_json IS NOT OLD.outcome_json""" + tick
+            )
+        if own:
+            conn.commit()
+    except BaseException:
+        if own:
+            conn.rollback()
+        raise
+
+
 def _ensure_review_event_hint_columns(conn: sqlite3.Connection) -> None:
     """T6 answer record: how much help the learner used before answering.
 
@@ -70,8 +157,6 @@ def _ensure_review_event_hint_columns(conn: sqlite3.Connection) -> None:
         ("response_time_before", "REAL"),
         ("mastery_undo_json", "TEXT"),
         ("growth_undo_json", "TEXT"),
-        # R23-MED-01: Monotonic sequence bumped on post-sync Undo so incremental /api/sync/delta always propagates Undo.
-        ("sync_seq", "INTEGER NOT NULL DEFAULT 0"),
         # M8-Review: Rich attempt archive binding, session-scoped recap, cram mode, misconception aggregation
         ("artifact_id", "TEXT NOT NULL DEFAULT ''"),
         ("session_run_id", "TEXT NOT NULL DEFAULT ''"),
@@ -80,6 +165,7 @@ def _ensure_review_event_hint_columns(conn: sqlite3.Connection) -> None:
     ):
         if name not in columns:
             conn.execute(f"ALTER TABLE practice_review_events ADD COLUMN {name} {ddl}")
+    ensure_review_sequence(conn)
 
 
 def _ensure_grade_token_columns(conn: sqlite3.Connection) -> None:
@@ -2799,6 +2885,7 @@ class PracticeStore:
         now = time.time() if now is None else validate_review_time(now)
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
+            ensure_review_sequence(conn)
             from deeptutor.services.cognition.practice import assert_entry_accessible
 
             entry = assert_entry_accessible(conn, entry_id)
@@ -2918,6 +3005,7 @@ class PracticeStore:
         now = time.time() if now is None else validate_review_time(now)
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
+            ensure_review_sequence(conn)
             from deeptutor.services.cognition.practice import assert_entry_accessible
 
             assert_entry_accessible(conn, entry_id)
@@ -2969,13 +3057,9 @@ class PracticeStore:
                 or event_outcome.get("cram_only")
             )
             if is_cram_event:
-                seq_row = conn.execute(
-                    "SELECT MAX(CASE WHEN COALESCE(sync_seq, 0) > rowid THEN sync_seq ELSE rowid END) FROM practice_review_events"
-                ).fetchone()
-                next_sync_seq = int(seq_row[0] if seq_row and seq_row[0] is not None else 0) + 1
                 conn.execute(
-                    "UPDATE practice_review_events SET undone_at=?, sync_seq=? WHERE request_id=?",
-                    (now, next_sync_seq, request_id),
+                    "UPDATE practice_review_events SET undone_at=? WHERE request_id=?",
+                    (now, request_id),
                 )
                 from .feedback_engine import get_momentum_state
 
@@ -3057,13 +3141,9 @@ class PracticeStore:
                     "UPDATE notebook_entries SET response_time=? WHERE id=?",
                     (event["response_time_before"], entry_id),
                 )
-            seq_row = conn.execute(
-                "SELECT MAX(CASE WHEN COALESCE(sync_seq, 0) > rowid THEN sync_seq ELSE rowid END) FROM practice_review_events"
-            ).fetchone()
-            next_sync_seq = int(seq_row[0] if seq_row and seq_row[0] is not None else 0) + 1
             conn.execute(
-                "UPDATE practice_review_events SET undone_at=?, sync_seq=? WHERE request_id=?",
-                (now, next_sync_seq, request_id),
+                "UPDATE practice_review_events SET undone_at=? WHERE request_id=?",
+                (now, request_id),
             )
             # Revert only the schedule still owned by this credit in reverse ID order. A later
             # prerequisite review, edit or deferment owns its current state.

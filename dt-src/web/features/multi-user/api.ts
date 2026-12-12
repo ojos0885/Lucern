@@ -22,30 +22,34 @@ export async function fetchAdminResources(): Promise<MultiUserResources> {
   return (await res.json()) as MultiUserResources;
 }
 
-export async function fetchUserGrant(userId: string): Promise<GrantPayload> {
+export type GrantSnapshot = { grant: GrantPayload; revision?: string };
+
+export class GrantRevisionConflict extends Error {}
+
+export async function fetchUserGrant(userId: string): Promise<GrantSnapshot> {
   const res = await apiFetch(
     apiUrl(`/api/multi-user/users/${encodeURIComponent(userId)}/grants`),
   );
   if (!res.ok)
     throw new Error(await readError(res, "Failed to load user grant"));
-  const data = await res.json();
-  return data.grant as GrantPayload;
+  return (await res.json()) as GrantSnapshot;
 }
 
 export async function saveUserGrant(
   userId: string,
   grant: GrantPayload,
-): Promise<GrantPayload> {
+  expectedRevision?: string,
+): Promise<GrantSnapshot> {
   const res = await apiFetch(
     apiUrl(`/api/multi-user/users/${encodeURIComponent(userId)}/grants`),
     {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ grant }),
+      body: JSON.stringify({ grant, expected_revision: expectedRevision }),
     },
   );
+  if (res.status === 409) throw new GrantRevisionConflict();
   if (!res.ok)
     throw new Error(await readError(res, "Failed to save user grant"));
-  const data = await res.json();
-  return data.grant as GrantPayload;
+  return (await res.json()) as GrantSnapshot;
 }

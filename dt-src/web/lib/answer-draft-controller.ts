@@ -1,5 +1,6 @@
 import { readAnswerDraft, saveAnswerDraft, type AnswerDraft, type DraftScope } from './answer-drafts'
 import { browserStorage } from '@/shared/storage'
+import { recoveryPrincipalVersion } from './recovery-principal'
 import { randomUuid } from './random-uuid'
 
 type Payload = Record<string, unknown>
@@ -28,20 +29,23 @@ export class AnswerDraftController {
   private generation = 0
   private localKey: string | null
   private token = randomUuid()
+  private readonly ownerVersion = recoveryPrincipalVersion()
+  private ownsRequest = () => this.localKey !== null && this.ownerVersion === recoveryPrincipalVersion() && this.isCurrent()
 
   constructor(readonly scope: DraftScope, readonly key: string, readonly workspaceId: string, owner: string | null,
-    private ownsRequest: () => boolean = () => true) {
+    private isCurrent: () => boolean = () => true) {
     this.localKey = owner === null ? null : 'deeptutor.answerDraft.v1.' +
       [owner, workspaceId, scope, key].map(encodeURIComponent).join(':')
   }
   getSnapshot = () => this.snapshot
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
   private publish(patch: Partial<DraftSnapshot>) {
+    if (!this.ownsRequest()) return
     this.snapshot = { ...this.snapshot, ...patch }
     this.listeners.forEach(fn => fn())
   }
   private persist(force = false): boolean {
-    if (!this.localKey || !this.pending) return false
+    if (!this.ownsRequest() || !this.localKey || !this.pending) return false
     const prior = browserStorage.readRaw('local', this.localKey)
     if (!force && prior) {
       try { if ((JSON.parse(prior) as LocalDraft).token !== this.token) return false } catch { return false }
@@ -51,7 +55,7 @@ export class AnswerDraftController {
     } satisfies LocalDraft))
   }
   private clearLocal() {
-    if (!this.localKey) return
+    if (!this.ownsRequest() || !this.localKey) return
     try {
       const raw = browserStorage.readRaw('local', this.localKey)
       if (raw && (JSON.parse(raw) as LocalDraft).token === this.token) browserStorage.removeRaw('local', this.localKey)
@@ -59,6 +63,7 @@ export class AnswerDraftController {
   }
 
   start = async () => {
+    if (!this.ownsRequest()) return
     if (!this.initialized) {
       this.initialized = true
       try {
@@ -112,6 +117,10 @@ export class AnswerDraftController {
   }
 
   update = (payload: Payload, status = '') => {
+    if (!this.ownsRequest()) {
+      if (!this.localKey) this.snapshot = { ...this.snapshot, phase: 'error' }
+      return
+    }
     this.generation += 1
     this.token = randomUuid()
     this.pending = { payload, status }
@@ -150,11 +159,13 @@ export class AnswerDraftController {
   }
   retry = async () => { await this.running; await this.reconcile() }
   keepLocal = async () => {
+    if (!this.ownsRequest()) return
     this.base = this.remote?.updated_at ?? 0
     this.publish({ phase: 'saving', localSaved: this.persist() })
     await this.flush()
   }
   restoreServer = () => {
+    if (!this.ownsRequest()) return
     this.pending = null; this.sent = undefined; this.base = this.remote?.updated_at ?? 0; this.clearLocal()
     this.publish({ phase: this.remote ? 'saved' : 'idle', payload: this.remote?.payload ?? {},
       restored: true, localSaved: false, savedAt: this.base })

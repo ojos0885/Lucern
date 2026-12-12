@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import ipaddress
 import json
+import logging
 from pathlib import Path
 import re
 import secrets
@@ -82,48 +83,120 @@ def _normalize_profile_entry(raw: Any) -> dict[str, Any] | None:
     }
 
 
-def _read_registry_unlocked() -> dict[str, Any]:
-    path = _registry_file()
-    raw: dict[str, Any] = {}
-    if path.is_file():
-        try:
-            loaded = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                raw = loaded
-        except Exception:
-            raw = {}
+class FamilyRegistryError(RuntimeError):
+    """Never overwrite or synthesize identities when the registry is uncertain."""
 
-    profiles: list[dict[str, Any]] = []
-    seen_ids: set[str] = set()
-    raw_profiles = raw.get("profiles")
-    if isinstance(raw_profiles, list):
-        for item in raw_profiles:
-            norm = _normalize_profile_entry(item)
-            if norm is not None and norm["id"] not in seen_ids:
-                seen_ids.add(norm["id"])
-                profiles.append(norm)
 
-    if LOCAL_ADMIN_ID not in seen_ids:
-        profiles.insert(0, _default_primary_profile())
-        seen_ids.add(LOCAL_ADMIN_ID)
-    else:
-        profiles.sort(key=lambda item: (0 if item["id"] == LOCAL_ADMIN_ID else 1))
+class FamilyProfileRevoked(LookupError):
+    """A previously issued cookie must be replaced by an explicit selection."""
 
-    active_id = str(raw.get("active_profile_id") or LOCAL_ADMIN_ID).strip()
-    if active_id not in seen_ids:
-        active_id = LOCAL_ADMIN_ID
 
+def _last_good_file() -> Path:
+    return _system_root() / "family_profiles.last-good.json"
+
+
+def _present(path: Path) -> bool:
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def _has_profile_history() -> bool:
+    from .paths import USERS_ROOT
+
+    if _present(_last_good_file()):
+        return True
+    if _present(USERS_ROOT) and any(p.name.startswith("fp_") for p in USERS_ROOT.iterdir()):
+        return True
+    pointer = _active_ui_pointer_file()
+    if not _present(pointer):
+        return False
+    data = json.loads(pointer.read_text(encoding="utf-8"))
+    return not isinstance(data, dict) or data.get("profile_id") != LOCAL_ADMIN_ID
+
+
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise FamilyRegistryError("Duplicate family registry field")
+    return result
+
+
+def _validate_registry(raw: Any) -> dict[str, Any]:
+    if (
+        not isinstance(raw, dict) or type(raw.get("schema_version")) is not int
+        or raw["schema_version"] != 1
+        or not isinstance(raw.get("profiles"), list) or not raw["profiles"]
+    ):
+        raise FamilyRegistryError("Invalid family registry structure")
+    profiles = []
+    seen: set[str] = set()
+    for item in raw["profiles"]:
+        entry = _normalize_profile_entry(item)
+        if (
+            entry is None or entry["id"] != item["id"] or entry["id"] in seen
+            or any(not isinstance(item.get(k, ""), str)
+                   for k in ("name", "grade_band", "avatar_color", "created_at"))
+            or item.get("is_default", entry["is_default"]) is not entry["is_default"]
+        ):
+            raise FamilyRegistryError("Invalid or duplicate family profile")
+        profiles.append(entry)
+        seen.add(entry["id"])
+    # Older validated exports may contain only the children.
+    if LOCAL_ADMIN_ID not in seen:
+        if raw.get("active_profile_id") != LOCAL_ADMIN_ID or "revoked_profiles" in raw:
+            raise FamilyRegistryError("Missing primary family profile")
+        profiles.append(_default_primary_profile())
+        seen.add(LOCAL_ADMIN_ID)
+    profiles.sort(key=lambda item: item["id"] != LOCAL_ADMIN_ID)
+    active = raw.get("active_profile_id")
+    revoked = raw.get("revoked_profiles", {})
+    if (
+        not isinstance(active, str) or active not in seen or not isinstance(revoked, dict)
+        or any(pid in seen or not FAMILY_PROFILE_ID_RE.fullmatch(pid)
+               or type(generation) is not int or generation < 1
+               for pid, generation in revoked.items())
+    ):
+        raise FamilyRegistryError("Invalid family profile selection or revocations")
     return {
         "schema_version": 1,
-        "active_profile_id": active_id,
+        "active_profile_id": active,
         "profiles": profiles,
+        "revoked_profiles": revoked,
     }
+
+
+def _read_registry_unlocked() -> dict[str, Any]:
+    path = _registry_file()
+    try:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            if _present(path) or _has_profile_history():
+                raise FamilyRegistryError("Missing family registry with prior profile data")
+            return {
+                "schema_version": 1,
+                "active_profile_id": LOCAL_ADMIN_ID,
+                "profiles": [_default_primary_profile()],
+                "revoked_profiles": {},
+            }
+        return _validate_registry(json.loads(text, object_pairs_hook=_unique_fields))
+    except (OSError, ValueError, RecursionError) as exc:
+        raise FamilyRegistryError("Unable to read family registry") from exc
 
 
 def _write_registry_unlocked(registry: dict[str, Any]) -> None:
     path = _registry_file()
+    text = json.dumps(_validate_registry(registry), indent=2, ensure_ascii=False)
     path.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write_text(path, json.dumps(registry, indent=2, ensure_ascii=False))
+    atomic_write_text(path, text)
+    # Recovery aid only. Never automatically reinstate a deleted identity.
+    try:
+        atomic_write_text(_last_good_file(), text)
+    except OSError:
+        logging.getLogger(__name__).exception("Could not refresh verified family registry copy")
 
 
 def list_family_profiles() -> dict[str, Any]:
@@ -156,9 +229,12 @@ def create_family_profile(
 
     with _REGISTRY_LOCK:
         registry = _read_registry_unlocked()
+        from .paths import USERS_ROOT
+
         existing_ids = {item["id"] for item in registry["profiles"]}
+        existing_ids.update(registry["revoked_profiles"])
         pid = f"fp_{secrets.token_hex(6)}"
-        while pid in existing_ids:
+        while pid in existing_ids or _present(USERS_ROOT / pid):
             pid = f"fp_{secrets.token_hex(6)}"
         entry = {
             "id": pid,
@@ -224,8 +300,12 @@ def delete_family_profile(profile_id: str) -> bool:
         registry["profiles"] = [item for item in registry["profiles"] if item["id"] != pid]
         if len(registry["profiles"]) == before:
             return False
+        revoked = registry["revoked_profiles"]
+        revoked[pid] = max(revoked.values(), default=0) + 1
         if registry["active_profile_id"] == pid:
             registry["active_profile_id"] = LOCAL_ADMIN_ID
+        # The deleting browser need not own the desktop pointer.
+        _write_pointer_unlocked(profile_id=registry["active_profile_id"])
         _write_registry_unlocked(registry)
         return True
 
@@ -239,6 +319,7 @@ def set_active_family_profile_id(profile_id: str) -> dict[str, Any]:
             raise KeyError("Profile not found")
         registry["active_profile_id"] = pid
         _write_registry_unlocked(registry)
+        _write_pointer_unlocked(profile_id=pid)
         return dict(target)
 
 
@@ -295,20 +376,17 @@ def _is_lan_companion_request(conn_or_req: Any) -> bool:
     return False
 
 
-def resolve_local_family_user(conn_or_req: Any) -> CurrentUser:
+def resolve_local_family_user(conn_or_req: Any, *, registry: dict[str, Any] | None = None) -> CurrentUser:
     """Resolve the active local family profile from cookie on loopback desktop requests.
 
     Hard security lock: active ONLY when ``not AUTH_ENABLED``, peer & forwarded
     frontend host are loopback, no LAN companion is active, and the ``dt_local_profile``
     cookie matches ``^fp_[a-z0-9]{8,24}$`` in ``family_profiles.json``.
-    Otherwise silently falls back to ``local_admin_user()``.
+    Known retired IDs require reselection. Unissued cookies retain legacy handling.
     """
-    try:
-        from deeptutor.services import auth as auth_service
+    from deeptutor.services import auth as auth_service
 
-        if bool(getattr(auth_service, "AUTH_ENABLED", False)):
-            return local_admin_user()
-    except Exception:
+    if auth_service.AUTH_ENABLED:
         return local_admin_user()
 
     if conn_or_req is None:
@@ -320,6 +398,8 @@ def resolve_local_family_user(conn_or_req: Any) -> CurrentUser:
     if not is_effective_loopback_request(conn_or_req):
         return local_admin_user()
 
+    if registry is None:
+        registry = list_family_profiles()
     cookies = getattr(conn_or_req, "cookies", None)
     if not isinstance(cookies, dict) and not hasattr(cookies, "get"):
         return local_admin_user()
@@ -328,9 +408,15 @@ def resolve_local_family_user(conn_or_req: Any) -> CurrentUser:
     if not pid or pid == LOCAL_ADMIN_ID or not FAMILY_PROFILE_ID_RE.fullmatch(pid):
         return local_admin_user()
 
-    registry = list_family_profiles()
     entry = next((item for item in registry["profiles"] if item["id"] == pid), None)
     if entry is None:
+        from .paths import USERS_ROOT
+
+        try:
+            if pid in registry["revoked_profiles"] or _present(USERS_ROOT / pid):
+                raise FamilyProfileRevoked("Profile removed. Select a family profile again.")
+        except OSError as exc:
+            raise FamilyRegistryError("Unable to verify family membership") from exc
         return local_admin_user()
 
     return CurrentUser(
@@ -367,9 +453,18 @@ def write_active_profile_ui_pointer(
     profile_id: str | None = None,
 ) -> dict[str, Any]:
     """Atomically write ``data/system/active_profile_ui.json`` for the desktop shell."""
-    pid = str(profile_id or "").strip()
-    if not pid:
-        pid = str(list_family_profiles().get("active_profile_id") or LOCAL_ADMIN_ID)
+    with _REGISTRY_LOCK:
+        registry = _read_registry_unlocked()
+        pid = str(profile_id or "").strip() or registry["active_profile_id"]
+        if not any(item["id"] == pid for item in registry["profiles"]):
+            raise FamilyProfileRevoked("Cannot publish UI state for a removed profile")
+        return _write_pointer_unlocked(profile_id=pid, theme=theme, language=language)
+
+
+def _write_pointer_unlocked(
+    *, profile_id: str, theme: str | None = None, language: str | None = None
+) -> dict[str, Any]:
+    pid = profile_id
 
     if theme is None or language is None:
         if pid == LOCAL_ADMIN_ID:

@@ -2,6 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import {
+  BEFORE_FAMILY_CHANGE,
+  recoveryPrincipalVersion,
+  subscribeRecoveryPrincipal,
+} from "@/lib/recovery-principal";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
 
 import {
@@ -11,13 +16,14 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
   type RefObject,
 } from "react";
 import {
   currentWorkspaceDraftLocation,
-  saveWorkspaceDraft,
-  readWorkspaceDraft,
+  saveWorkspaceDraft as saveDraft,
+  readWorkspaceDraft as readDraft,
   type WorkspaceDraft,
   type WorkspaceDraftLocation,
 } from "@/lib/workspace-drafts";
@@ -227,7 +233,7 @@ const SEND_STATE_CLASS: Record<SendState, string> = {
   streaming: "bg-[var(--primary)] text-[var(--primary-foreground)]",
 };
 
-export default memo(function ChatComposer({
+function ChatComposer({
   taskSessionId,
   draftTaskIds = [],
   onDraftTaskIdsChange,
@@ -705,6 +711,15 @@ export default memo(function ChatComposer({
   const restoreBaseRef = useRef<WorkspaceDraft | undefined | null>(null);
   const suppressDraftSaveRef = useRef(false);
 
+  // Capture before debounce and queueing. A later mount can have the same
+  // owner and location but must never accept a callback from this mount.
+  const [draftVersion] = useState(recoveryPrincipalVersion);
+  const readWorkspaceDraft = useCallback((workspace: string, path: string) =>
+    draftVersion === recoveryPrincipalVersion() ? readDraft(workspace, path) : Promise.resolve(undefined),
+  [draftVersion]);
+  const saveWorkspaceDraft = useCallback((draft: WorkspaceDraft, workspace: string, path: string) =>
+    draftVersion === recoveryPrincipalVersion() ? saveDraft(draft, workspace, path) : Promise.resolve(),
+  [draftVersion]);
   const draftWritesRef = useRef<Promise<void>>(Promise.resolve());
   const enqueueDraftWrite = useCallback((write: () => Promise<void>) => {
     const pending = draftWritesRef.current.catch(() => {}).then(write);
@@ -766,7 +781,7 @@ export default memo(function ChatComposer({
       draftDirtyRef.current = true;
       console.warn("[ChatComposer] workspace draft autosave failed", error);
     }
-  }, [collectDraft, enqueueDraftWrite]);
+  }, [collectDraft, enqueueDraftWrite, readWorkspaceDraft, saveWorkspaceDraft]);
 
   const scheduleDraftSave = useCallback(() => {
     if (!restoredDraftRef.current && !restoreFailedRef.current) return;
@@ -785,7 +800,7 @@ export default memo(function ChatComposer({
     if (!restoredDraftRef.current) {
       void restore
         .then((draft) => {
-          if (!alive || restoredDraftRef.current) return;
+          if (!alive || draftVersion !== recoveryPrincipalVersion() || restoredDraftRef.current) return;
           restoredDraftRef.current = true;
           if (!draft) {
             if (interactedBeforeRestoreRef.current) scheduleDraftSave();
@@ -865,9 +880,11 @@ export default memo(function ChatComposer({
       );
     };
     window.addEventListener("deeptutor:before-workspace-switch", save);
+    window.addEventListener(BEFORE_FAMILY_CHANGE, save);
     return () => {
       alive = false;
       window.removeEventListener("deeptutor:before-workspace-switch", save);
+      window.removeEventListener(BEFORE_FAMILY_CHANGE, save);
       if (draftSaveTimerRef.current) {
         clearTimeout(draftSaveTimerRef.current);
         draftSaveTimerRef.current = null;
@@ -897,7 +914,8 @@ export default memo(function ChatComposer({
         console.warn("[ChatComposer] could not preserve draft after unmount", error);
       });
     };
-  }, [cancelDraftSave, collectDraft, enqueueDraftWrite, saveDraftInBackground, scheduleDraftSave]);
+  }, [cancelDraftSave, collectDraft, draftVersion, enqueueDraftWrite, readWorkspaceDraft,
+    saveDraftInBackground, saveWorkspaceDraft, scheduleDraftSave]);
 
   // Attachments are part of the same draft. Their signature is a cheap way to
   // react to add/remove without re-saving on every parent render.
@@ -1124,7 +1142,7 @@ export default memo(function ChatComposer({
       return true;
     },
     [awaitingUserReply, capabilityConfigConfirmed, capabilityNeedsConfig,
-      cancelDraftSave, enqueueDraftWrite, focusTextarea, isStreaming, onRequestConfigConfirm, onSend, pendingLens],
+      cancelDraftSave, enqueueDraftWrite, focusTextarea, isStreaming, onRequestConfigConfirm, onSend, pendingLens, saveWorkspaceDraft],
   );
 
   // The post-login toast offers "Resend" for a message that was typed while the
@@ -2325,4 +2343,17 @@ export default memo(function ChatComposer({
       </div>
     </div>
   );
+}
+
+// A delayed restore and the in-memory input belong to a single identity epoch.
+export default memo(function ScopedChatComposer(props: Parameters<typeof ChatComposer>[0]) {
+  const version = useSyncExternalStore(subscribeRecoveryPrincipal, recoveryPrincipalVersion, () => 0);
+  const previous = useRef(version);
+  useLayoutEffect(() => {
+    if (previous.current !== version && previous.current > 0) {
+      for (let i = props.attachments.length - 1; i >= 0; i--) props.onRemoveAttachment(i);
+    }
+    previous.current = version;
+  }, [version, props.attachments, props.onRemoveAttachment]);
+  return <ChatComposer key={version} {...props} />;
 });

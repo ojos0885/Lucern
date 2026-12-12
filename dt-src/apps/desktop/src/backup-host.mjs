@@ -177,6 +177,14 @@ export function createBackupHost(options) {
         copy('Files: ', '文件数：') + summary.files,
         copy('Bytes: ', '字节数：') + summary.total_bytes,
         summary.profile,
+        summary.external_attachments && copy(
+          'Files in the external attachment folder are excluded. Transfer them separately.',
+          '备份未包含独立附件目录，请单独迁移其中的文件。',
+        ),
+        summary.unclaimed_family_profiles?.length && copy(
+          'Unclaimed family profile IDs (no automatic matching) ',
+          '以下家庭档案 ID 待认领，不会按姓名自动匹配 ',
+        ) + summary.unclaimed_family_profiles.join(', '),
         ...privateImpactLabels(summary, language?.()),
       ]
         .filter(Boolean)

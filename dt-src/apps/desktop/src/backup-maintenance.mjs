@@ -1,10 +1,12 @@
-import { createHash } from 'node:crypto';
+import { inspectUpgradeBackup, sealFullSnapshot, snapshotIdentity, targetKey } from './upgrade-rollback.mjs';
+export { recoverCoreStateV2Backup, recoverUpgradeBackup, snapshotIdentity } from './upgrade-rollback.mjs';
 import { execFile } from 'node:child_process';
-import { copyFile, cp, mkdir, readdir, readFile, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rename, rm, rmdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
-const execFileAsync = promisify(execFile);
+const run = promisify(execFile);
+const execFileAsync = (python, args, options) => run(python, ['-B', ...args], options);
 
 const SQLITE_EXTENSIONS = new Set(['.sqlite3', '.sqlite', '.db']);
 const SKIP_DIRS = new Set(['node_modules', '.git', '__pycache__', '.venv', 'backups']);
@@ -93,128 +95,112 @@ function parseBackupTimestamp(name, fallbackMs) {
   return fallbackMs;
 }
 
-/**
- * Retain only the newest `keep` (default 2) `before-*` upgrade backup folders
- * so repeated desktop updates never bloat user storage silently.
- */
-export async function pruneUpgradeBackups(backupsDir, keep = 2) {
+// The Electron process can run disk GC between publication and upgrade.json.
+// Pin that short window as well as the durable transaction reference.
+const newest = new Map();
+const publishing = new Set();
+
+export async function pruneUpgradeBackups(backupsDir, keep = 2, { pinned = [] } = {}) {
   let entries;
-  try {
-    entries = await readdir(backupsDir, { withFileTypes: true });
-  } catch (error) {
+  try { entries = await readdir(backupsDir, { withFileTypes: true }); }
+  catch (error) {
     if (error?.code === 'ENOENT') return { kept: [], removed: [] };
     throw error;
   }
-  const snapshots = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory() || !entry.name.startsWith('before-')) continue;
-    const fullPath = path.join(backupsDir, entry.name);
-    const info = await stat(fullPath).catch(() => null);
-    snapshots.push({
-      name: entry.name,
-      fullPath,
-      sortKey: parseBackupTimestamp(entry.name, info?.mtimeMs ?? 0),
-    });
-  }
-  snapshots.sort((a, b) => b.sortKey - a.sortKey || b.name.localeCompare(a.name));
-  const maxKeep = Math.max(0, Number(keep) || 0);
-  const kept = snapshots.slice(0, maxKeep).map(item => item.name);
-  const removed = [];
-  for (const stale of snapshots.slice(maxKeep)) {
-    await rm(stale.fullPath, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
-    removed.push(stale.name);
-  }
-  return { kept, removed };
-}
-
-async function sha256File(filePath) {
-  const hash = createHash('sha256');
-  hash.update(await readFile(filePath));
-  return hash.digest('hex');
-}
-
-/**
- * In-place atomic rollback for `core-state-v2` snapshots (ADR-A2 §3.1, Trap #1).
- * Never renames or copies the 15GB runtimeHome directory; verifies every snapshot
- * SHA-256 first, moves only affected live files to `backups/interrupted-<ts>/`,
- * removes stale SQLite sidecars, and atomically swaps each entry into place.
- */
-export async function recoverCoreStateV2Backup({ backupDir, runtimeHome, userRoot, now = Date.now() }) {
-  const manifestPath = path.join(backupDir, 'backup-manifest.json');
-  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-  if (manifest?.formatVersion !== 2 || manifest?.kind !== 'core-state-v2' || !Array.isArray(manifest.entries)) {
-    throw new Error('Invalid core-state-v2 backup manifest');
-  }
-  const resolvedHome = path.resolve(runtimeHome);
-  const resolvedBackup = path.resolve(backupDir);
-
-  // 1. Verify every snapshot entry checksum BEFORE mutating any live file.
-  const verified = [];
-  for (const entry of manifest.entries) {
-    const src = path.resolve(resolvedBackup, entry.relPath);
-    if (!src.startsWith(resolvedBackup + path.sep)) {
-      throw new Error(`Unsafe snapshot path: ${entry.relPath}`);
+  const pins = new Set([...pinned, newest.get(targetKey(backupsDir))].filter(Boolean).map(targetKey));
+  const before = entries.filter(e => e.isDirectory() && e.name.startsWith('before-'));
+  const stop = { kept: before.map(e => e.name), removed: [], blocked: true };
+  let pending = false;
+  const protectInterrupted = new Set();
+  const metadata = async file => {
+    try {
+      const value = JSON.parse(await readFile(file, 'utf8'));
+      if (!value || typeof value.phase !== 'string') throw new Error('Invalid transaction');
+      return value;
+    } catch (error) {
+      if (error.code === 'ENOENT') return null;
+      throw error;
     }
-    const actualHash = await sha256File(src);
-    if (actualHash !== entry.sha256) {
-      throw new Error(`Snapshot checksum mismatch for ${entry.relPath}`);
-    }
-    const target = entry.scope === 'main'
-      ? path.resolve(resolvedHome, 'data', entry.dataRelPath)
-      : path.resolve(entry.targetPath);
-    if (entry.scope === 'main' && !target.startsWith(path.join(resolvedHome, 'data') + path.sep)) {
-      throw new Error(`Unsafe rollback target: ${entry.dataRelPath}`);
-    }
-    verified.push({ entry, src, target });
-  }
-
-  const interruptedDir = path.join(userRoot, 'backups', `interrupted-${now}`);
-  await mkdir(interruptedDir, { recursive: true });
-
-  // 2. Move affected live files aside, purge SQLite WAL/SHM/journal sidecars, atomic rename back.
-  let restoredCount = 0;
-  for (const { entry, src, target } of verified) {
-    const targetStat = await stat(target).catch(error => (error.code === 'ENOENT' ? null : Promise.reject(error)));
-    if (targetStat) {
-      const displaced = path.join(interruptedDir, entry.relPath);
-      await mkdir(path.dirname(displaced), { recursive: true });
-      await rename(target, displaced).catch(async () => {
-        await copyFile(target, displaced);
-        await unlink(target);
-      });
-    }
-    if (entry.kind === 'sqlite') {
-      for (const suffix of ['-wal', '-shm', '-journal']) {
-        await unlink(`${target}${suffix}`).catch(error => {
-          if (error.code !== 'ENOENT') throw error;
-        });
+  };
+  try {
+    const tx = await metadata(path.join(path.dirname(backupsDir), 'upgrade.json'));
+    if (tx?.backup) pins.add(targetKey(tx.backup));
+    if (tx?.snapshotId) pins.add(targetKey(path.join(backupsDir, tx.snapshotId)));
+    pending = !!tx && !['complete', 'recovered'].includes(tx.phase);
+    if (pending && !tx.backup && !tx.snapshotId) return stop;
+    for (const entry of entries) {
+      if (!entry.isDirectory() || !entry.name.startsWith('interrupted-')) continue;
+      const record = await metadata(path.join(backupsDir, entry.name, 'exchange.json'));
+      if (record && record.phase !== 'complete') {
+        if (!record.snapshotId) return stop;
+        pins.add(targetKey(path.join(backupsDir, record.snapshotId)));
+        protectInterrupted.add(entry.name);
       }
     }
-    await mkdir(path.dirname(target), { recursive: true });
-    const tmp = `${target}.lucern-rb-${now}.tmp`;
-    await copyFile(src, tmp);
-    await rename(tmp, target);
-    restoredCount += 1;
+  } catch {
+    // Unreadable references cannot give GC permission to remove any snapshot.
+    return stop;
   }
 
-  if (manifest.rebuild_fts_on_rollback) {
-    const marker = path.join(resolvedHome, 'data', 'user', '.runtime', 'rebuild-fts-pending.json');
-    await mkdir(path.dirname(marker), { recursive: true });
-    await writeFile(
-      marker,
-      JSON.stringify({ requestedAt: new Date(now).toISOString(), sourceBackup: path.basename(resolvedBackup) }, null, 2) + '\n',
-      'utf8',
-    );
+  const snapshots = [];
+  for (const entry of before) {
+    const full = path.join(backupsDir, entry.name);
+    const info = await stat(full);
+    const pinned = pins.has(targetKey(full)) || publishing.has(targetKey(full));
+    let valid = false, empty = false;
+    try {
+      const checked = await inspectUpgradeBackup(full);
+      valid = checked.sealed && checked.manifest.entries.length > 0;
+    } catch {
+      // Damaged or unrecognized data is retained for manual inspection.
+      // Empty legacy placeholders may fill spare slots but never displace a valid copy.
+      empty = (await readdir(full)).length === 0;
+    }
+    snapshots.push({ name: entry.name, full, valid, pinned, empty,
+      time: parseBackupTimestamp(entry.name, info.mtimeMs) });
   }
-  return {
-    kind: 'core-state-v2',
-    restoredCount,
-    interruptedDir,
-    rebuildFtsPending: Boolean(manifest.rebuild_fts_on_rollback),
-  };
+  snapshots.sort((a, b) => Number(b.pinned) - Number(a.pinned) || Number(b.valid) - Number(a.valid)
+    || b.time - a.time || b.name.localeCompare(a.name));
+  const budget = Math.max(1, Math.floor(Number(keep) || 0));
+  const kept = [], removed = [];
+  let count = 0, verified = 0;
+  for (const item of snapshots) {
+    const justPublished = newest.get(targetKey(backupsDir)) === item.full || publishing.has(targetKey(item.full));
+    if (item.pinned || justPublished || !verified || count < budget || (!item.valid && !item.empty)) {
+      kept.push(item.name);
+      if (item.valid) { verified++; count++; }
+      else if (item.empty) count++;
+      continue;
+    }
+    if (item.empty) await rmdir(item.full);
+    else await rm(item.full, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    removed.push(item.name);
+  }
+  return { kept, removed, pending, protectInterrupted };
 }
 
-export async function createSafeUpgradeBackup({
+async function finishSnapshot(backupsDir, result, keep) {
+  // A bundled older builder may return only kind and formatVersion. Bind
+  // the actual verified bytes on creation, never synthesize a missing manifest.
+  const expected = result.snapshotId === undefined && result.manifestSha256 === undefined ? {} : result;
+  const verified = await inspectUpgradeBackup(result.backup, expected);
+  if (result.kind && result.kind !== verified.kind) throw new Error('Unexpected upgrade snapshot kind');
+  newest.set(targetKey(backupsDir), verified.backup);
+  const pruned = await pruneUpgradeBackups(backupsDir, keep, { pinned: [verified.backup] });
+  return { ...result, ...snapshotIdentity(verified), pruned: { kept: pruned.kept, removed: pruned.removed } };
+}
+
+export async function createSafeUpgradeBackup(options) {
+  const { userRoot, runtimeId, now = Date.now() } = options;
+  if (!runtimeId || /[\\/:]/.test(runtimeId) || !Number.isSafeInteger(now)) throw new Error('Invalid snapshot ID');
+  const key = targetKey(path.join(userRoot, 'backups', `before-${runtimeId}-${now}`));
+  if (publishing.has(key)) throw new Error('Upgrade snapshot already being created');
+  publishing.add(key);
+  try { return await createSnapshot({ ...options, now }); }
+  finally { publishing.delete(key); }
+}
+
+async function createSnapshot({
   runtimeHome,
   userRoot,
   runtimeId,
@@ -252,8 +238,11 @@ export async function createSafeUpgradeBackup({
       env,
     });
     const parsed = JSON.parse(stdout);
-    const pruned = await pruneUpgradeBackups(backupsDir, keep);
-    return { ...parsed, pruned };
+    if (targetKey(parsed.backup) !== targetKey(path.join(backupsDir, `before-${runtimeId}-${now}`))
+        || parsed.kind !== 'core-state-v2' || parsed.formatVersion !== 2) {
+      throw new Error('Unexpected upgrade snapshot identity');
+    }
+    return finishSnapshot(backupsDir, parsed, keep);
   }
 
   // Fallback path when no sourcePath is supplied (legacy direct checkpoint callers).
@@ -263,7 +252,9 @@ export async function createSafeUpgradeBackup({
     throw new Error(`SQLite checkpoint failed (${checkpoint.checkpointed}/${checkpoint.checked}): ${checkpoint.errors.join('; ')}`);
   }
   await mkdir(backupsDir, { recursive: true });
-  await cp(runtimeHome, backup, { recursive: true });
-  const pruned = await pruneUpgradeBackups(backupsDir, keep);
-  return { backup, checkpoint, pruned };
+  const staging = path.join(backupsDir, '.staging-' + path.basename(backup));
+  await cp(runtimeHome, staging, { recursive: true, force: false, errorOnExist: true });
+  await sealFullSnapshot(staging, runtimeId, path.basename(backup));
+  await rename(staging, backup);
+  return finishSnapshot(backupsDir, { backup, checkpoint }, keep);
 }

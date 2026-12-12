@@ -41,6 +41,11 @@ from deeptutor.learning.storage import LearningStore
 from deeptutor.multi_user.learning_access import (
     assert_learning_material,
     assert_learning_material_mutation,
+    assigned_reading_content,
+    current_learning_policy,
+    forget_personal_upload,
+    learning_material_allowed,
+    record_personal_upload,
 )
 from deeptutor.multi_user.learning_access import (
     assigned_reading_material_ids as _assigned_material_ids,
@@ -652,6 +657,27 @@ def _new_material_id() -> str:
     return f"rm_{uuid.uuid4().hex[:12]}"
 
 
+async def _separate_upload(
+    store: ReadingStore, catalog: ReadingCatalogStore, manifest: Any, background_tasks: BackgroundTasks
+) -> MaterialDetail:
+    """An independent personal row shares bytes but has its own notes and position."""
+    record = catalog.upsert_material(
+        content_id=manifest.material_id,
+        material_id=_new_material_id(),
+        filename=manifest.filename,
+        title=manifest.title,
+        source_kind=SourceKind.FILE,
+        mime=manifest.mime,
+        render_mode=manifest.render_mode,
+        status=IngestionStatus.READY,
+    )
+    record_personal_upload(record.material_id)
+    rm_manifest = store.manifest(record.material_id)
+    await asyncio.to_thread(store._sync_fts_material, rm_manifest)
+    _schedule_media_captions(background_tasks, store, record.material_id)
+    return await _detail_off_loop(store, rm_manifest)
+
+
 def _schedule_media_captions(
     background_tasks: BackgroundTasks, store: ReadingStore, material_id: str
 ) -> None:
@@ -708,8 +734,7 @@ def _http_error(exc: Exception) -> HTTPException:
 
 
 def _material_allowed(material_id: str) -> bool:
-    assigned = _assigned_material_ids()
-    return assigned is None or material_id in assigned
+    return learning_material_allowed(material_id)
 
 
 def _enforce_learning_materials(*material_ids: str) -> None:
@@ -1390,6 +1415,8 @@ async def open_video_study(
             video_id, url_material_id(url), payload.title.strip(), new_collection=payload.new_collection,
             allowed_ids=allowed_ids,
         )
+        if existing is None or material.material_id != existing.material_id:
+            record_personal_upload(material.material_id)
         source_playlist = playlist_id(payload.url)
         if source_playlist:
             try:
@@ -1426,6 +1453,8 @@ def import_urls(
     try:
         urls = [normalize_url(url) for url in payload.urls]
         materials = [service.queue_url(url, reuse=payload.reuse) for url in urls]
+        for material in materials:
+            record_personal_upload(material.material_id)
         workspace_id = payload.workspace_id.strip()
         if workspace_id:
             for material in materials:
@@ -1986,6 +2015,7 @@ async def upload_material(
     if filename.lower().endswith(".epub.zip"):
         filename = filename[: -len(".zip")]
 
+    digest = hashlib.sha256() if current_learning_policy() is not None else None
     tmp_dir = Path(tempfile.mkdtemp(prefix="dt-reading-"))
     tmp_path = tmp_dir / Path(filename).name
     written = 0
@@ -2002,15 +2032,28 @@ async def upload_material(
                         ),
                     )
                 sink.write(chunk)
+                if digest is not None:
+                    digest.update(chunk)
         if written == 0:
             raise HTTPException(status_code=400, detail=f"{filename} is empty.")
 
         store = _store()
+        if digest is not None:
+            # Match ReadingStore's content ID before ingestion can update metadata
+            # or replace a protected copy during a repair.
+            mid = digest.hexdigest()[:16]
+            if assigned_reading_content(mid):
+                assert_learning_material(mid)
+                existing = store.manifest(mid)
+                if reuse:
+                    return await _detail_off_loop(store, existing)
+                return await _separate_upload(store, _catalog(), existing, background_tasks)
         if Path(filename).suffix.lower() in _MEDIA_EXTENSIONS:
             service = ReadingIngestionService(store, _catalog())
             # Keep the source playable immediately. The learner chooses local
             # transcription or imports subtitles before any audio leaves the device.
             record = await service.queue_media(tmp_path, filename=filename, defer_transcription=True)
+            record_personal_upload(record.material_id)
             try:
                 from deeptutor.services.settings.beta_telemetry import record_beta_event
 
@@ -2061,6 +2104,7 @@ async def upload_material(
                     )
                 except Exception:  # noqa: BLE001
                     logger.debug("Beta telemetry first_material_imported skipped", exc_info=True)
+                record_personal_upload(result.material_id)
                 _schedule_media_captions(background_tasks, store, result.material_id)
                 return await _detail_off_loop(store, store.manifest(result.material_id))
 
@@ -2085,25 +2129,10 @@ async def upload_material(
             catalog = _catalog()
             if reuse or catalog.get_material(manifest.material_id) is None:
                 catalog.register_manifest(manifest)
+                record_personal_upload(manifest.material_id)
                 _schedule_media_captions(background_tasks, store, manifest.material_id)
                 return await _detail_off_loop(store, manifest)
-            # A separate material over the same extracted content: the bytes
-            # are stored once, while annotations and reading position are kept
-            # apart because the user asked for a second, independent copy.
-            record = catalog.upsert_material(
-                content_id=manifest.material_id,
-                material_id=_new_material_id(),
-                filename=manifest.filename,
-                title=manifest.title,
-                source_kind=SourceKind.FILE,
-                mime=manifest.mime,
-                render_mode=manifest.render_mode,
-                status=IngestionStatus.READY,
-            )
-            rm_manifest = store.manifest(record.material_id)
-            await asyncio.to_thread(store._sync_fts_material, rm_manifest)
-            _schedule_media_captions(background_tasks, store, record.material_id)
-            return await _detail_off_loop(store, rm_manifest)
+            return await _separate_upload(store, catalog, manifest, background_tasks)
     except HTTPException:
         raise
     except Exception as exc:
@@ -2349,17 +2378,19 @@ async def remove_epub_pairing(pairing_id: str) -> dict[str, Any]:
 def delete_material(material_id: str) -> dict[str, Any]:
     store = _store()
     catalog = _catalog()
-    record = catalog.get_material(material_id)
-    removed_from = catalog.collections_for_material(material_id) if record else []
     try:
-        assert_learning_material_mutation(material_id)
         from deeptutor.video_learning.workbench.transcript_store import delete_transcript_cues
 
         with store._locked(material_id):
-            shared = record is not None and catalog.count_materials_for_content(record.content_id) > 1
+            record = catalog.get_material(material_id)
+            removed_from = catalog.collections_for_material(material_id) if record else []
+            shared = record is not None and (
+                catalog.count_materials_for_content(record.content_id) > 1
+                or (record.content_id != material_id and assigned_reading_content(record.content_id))
+            )
+            assert_learning_material_mutation(material_id, state_only=shared)
             if shared and record is not None:
-                # A sibling material still reads this content: drop this row, its FTS5 index
-                # entries, and only the annotations that belong to it.
+                # Only the logical material and its personal state belong to this upload.
                 store.delete_material_state(material_id, content_id=record.content_id)
                 store._delete_fts_material(material_id)
                 removed = catalog.delete_material(material_id)
@@ -2370,6 +2401,7 @@ def delete_material(material_id: str) -> dict[str, Any]:
                 removed = staged or bool(record and catalog.delete_material(material_id))
             if removed:
                 delete_transcript_cues(store.root, material_id)
+                forget_personal_upload(material_id)
     except Exception as exc:
         raise _http_error(exc) from exc
     if not removed:

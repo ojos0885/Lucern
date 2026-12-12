@@ -10,7 +10,7 @@ import { DesktopVault, envelopeHelper, vaultIpcGate, withoutVaultEnv } from './v
 import { app, clipboard, crashReporter, safeStorage, BrowserWindow, WebContentsView, Menu, ipcMain, shell, dialog, session, nativeTheme, powerMonitor, screen } from 'electron';
 import { execFile, fork, spawn } from 'node:child_process';
 import { existsSync, readFileSync, unlinkSync, watch, writeFileSync } from 'node:fs';
-import { mkdir, readFile, writeFile, rename, rm, cp, appendFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rename, rm, appendFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
@@ -37,7 +37,7 @@ import { attachContentLayout } from './content-layout.mjs';
 import { attachLearningBrowser } from './learning-browser.mjs';
 import { createPathPickerHandlers } from './path-picker.mjs';
 import { inspectClipboardKey, confirmClipboardKey } from './clipboard-key.mjs';
-import { createSafeUpgradeBackup, recoverCoreStateV2Backup } from './backup-maintenance.mjs';
+import { createSafeUpgradeBackup, recoverUpgradeBackup, snapshotIdentity } from './backup-maintenance.mjs';
 import { CrashLoopBreaker, isQuitSignalArgv, resolveQuitFlagAction } from './crash-breaker.mjs';
 import { runDesktopDiskGc } from './disk-gc.mjs';
 import { adjustViewZoom, reloadViewSafely } from './view-zoom.mjs';
@@ -636,7 +636,8 @@ async function recoverInterruptedUpgrade() {
   const transaction = await readJSON(transactionFile);
   if (!transaction || transaction.phase !== 'testing') return;
   status({ phase: 'starting', step: 'recovering' });
-  if (transaction.backup) {
+  if (transaction.backup || transaction.kind || transaction.snapshotId || transaction.manifestSha256 ||
+      transaction.formatVersion !== undefined) {
     const candidate = verifyManifest(transaction.candidate, publicKey);
     let recovery = active;
     if (!recovery) {
@@ -645,17 +646,15 @@ async function recoverInterruptedUpgrade() {
       else recovery = await installBundle(path.join(userRoot, 'runtimes', candidate.runtimeId, 'installed.json'),
         userRoot, publicKey, undefined, candidate);
     }
-    await requireIdle(recovery);
-    const manifestPath = path.join(transaction.backup, 'backup-manifest.json');
-    const v2Manifest = await readJSON(manifestPath).catch(() => null);
-    if (v2Manifest?.formatVersion === 2 && v2Manifest?.kind === 'core-state-v2') {
-      // ADR-A2 §0 Trap #1: in-place atomic entry rollback, zero 15GB media movement.
-      await recoverCoreStateV2Backup({ backupDir: transaction.backup, runtimeHome, userRoot });
-    } else {
-      try { await rename(runtimeHome, `${runtimeHome}.interrupted-${Date.now()}`); }
-      catch (error) { if (error.code !== 'ENOENT') throw error; }
-      await cp(transaction.backup, runtimeHome, { recursive: true });
-    }
+    await recoverUpgradeBackup({
+      transaction, runtimeHome, userRoot,
+      beforeExchange: async identity => {
+        await requireIdle(recovery);
+        // Bind verified older transactions before any live file is changed.
+        Object.assign(transaction, identity);
+        await writeJSON(transactionFile, transaction);
+      },
+    });
   }
   await writeJSON(activeFile, transaction.previous);
   await writeJSON(transactionFile, { ...transaction, phase: 'recovered' });
@@ -914,14 +913,13 @@ async function boot() {
     if (existsSync(path.join(userRoot, 'restore-transaction.json'))) await nativeShellReady;
     if (await desktopBackup.recover()) return;
     if (needsBackup) {
-      let backup;
+      let identity = {};
       if (existsSync(runtimeHome)) {
         status({ phase: 'starting', step: 'updating' });
         await requireIdle(active);
-        const safe = await backupForUpgrade(active);
-        backup = safe.backup;
+        identity = snapshotIdentity(await backupForUpgrade(active));
       }
-      transaction = { phase: 'testing', previous: rollbackManifest, candidate: active.manifest, backup };
+      transaction = { phase: 'testing', previous: rollbackManifest, candidate: active.manifest, ...identity };
       await writeJSON(transactionFile, transaction);
     }
     if (quitting) return;
@@ -1012,8 +1010,8 @@ async function installUpdate() {
     status({ phase: 'starting', step: 'updating' });
     await stopWorker({ requireRelease: true });
     await requireIdle(active);
-    const { backup } = await backupForUpgrade(next);
-    transaction = { phase: 'testing', previous: active.manifest, candidate: next.manifest, backup };
+    const identity = snapshotIdentity(await backupForUpgrade(next));
+    transaction = { phase: 'testing', previous: active.manifest, candidate: next.manifest, ...identity };
     await writeJSON(transactionFile, transaction);
     const ready = await launchRuntime(next);
     await commitRuntime(ready, next, transaction);

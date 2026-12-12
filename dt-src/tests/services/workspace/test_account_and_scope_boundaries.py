@@ -10,24 +10,31 @@ import pytest
 from deeptutor.multi_user.paths import get_current_path_service
 from deeptutor.services.session import get_sqlite_session_store
 from deeptutor.services.workspace.context import workspace_context
-from tests.services.workspace.test_data_scope import account as account
+from tests.services.workspace import test_data_scope
+
+account = test_data_scope.account
 
 
 def test_knowledge_library_lists_only_the_viewing_workspace(account, monkeypatch):
     from deeptutor.multi_user import knowledge_access
     from deeptutor.services.workspace import knowledge
 
+    # The library page includes all account stores, regardless of their name.
+    # Private stores still belong exclusively to their viewing workspace.
     catalog = [
         {"id": "account:kb:general", "name": "general", "workspace_id": ""},
+        {"id": "account:kb:atlas", "name": "atlas", "workspace_id": ""},
+        {"id": "workspace:ws_b:kb:private", "name": "private", "workspace_id": "ws_b"},
         {"id": "workspace:ws_a:kb:physics", "name": "physics", "workspace_id": "ws_a"},
     ]
     monkeypatch.setattr(knowledge, "knowledge_catalog", lambda: catalog)
     request = knowledge.library_request.set(True)
     try:
         for viewer, expected in (
-            ("", ["general"]),
-            ("ws_a", ["physics"]),
-            (None, ["general", "physics"]),
+            ("", ["general", "atlas"]),
+            ("ws_a", ["general", "atlas", "physics"]),
+            ("ws_b", ["general", "atlas", "private"]),
+            (None, ["general", "atlas", "private", "physics"]),
         ):
             token = knowledge.library_viewer.set(viewer)
             try:
@@ -37,6 +44,26 @@ def test_knowledge_library_lists_only_the_viewing_workspace(account, monkeypatch
             assert names == expected
     finally:
         knowledge.library_request.reset(request)
+
+
+def test_knowledge_catalog_excludes_archived_and_runtime_respects_empty_selection(account):
+    from deeptutor.multi_user.knowledge_access import (
+        current_kb_manager,
+        list_visible_knowledge_bases,
+    )
+    from deeptutor.services.workspace.knowledge import knowledge_catalog
+
+    old = account.create_workspace("Old")["workspace_id"]
+    with workspace_context(old):
+        current_kb_manager().register_connected_entry(
+            "archived", {"type": "obsidian", "vault_path": "/unused"}
+        )
+    assert any(row["workspace_id"] == old for row in knowledge_catalog())
+    account.update_workspace(old, archived=True)
+    assert all(row["workspace_id"] != old for row in knowledge_catalog())
+    empty = account.create_workspace("Empty", resources={"knowledge_bases": []})
+    with workspace_context(empty["workspace_id"]):
+        assert list_visible_knowledge_bases() == []
 
 
 def test_learning_journal_moves_with_workspace_data(account):

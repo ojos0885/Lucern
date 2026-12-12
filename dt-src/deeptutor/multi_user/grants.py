@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
+from collections.abc import Callable
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from copy import deepcopy
 from dataclasses import dataclass
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -206,10 +208,12 @@ def learner_grant(user_id: str) -> dict[str, Any]:
 
 def load_grant(user_id: str) -> dict[str, Any]:
     path = grant_path(user_id)
-    if not path.exists():
-        return empty_grant(user_id)
     try:
         stored = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        if path.is_symlink():
+            raise GrantStorageError(f"Missing grant link target for user {user_id}") from exc
+        return empty_grant(user_id)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise GrantStorageError(f"Cannot read grant for user {user_id}") from exc
     if not isinstance(stored, dict):
@@ -257,15 +261,44 @@ def _validated_grant(user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     return grant
 
 
+class GrantRevisionConflict(Exception):
+    """The submitted editor snapshot has been superseded."""
+
+
+def grant_revision(grant: dict[str, Any]) -> str:
+    """Compare normalized content independently of layout and schema versioning."""
+    canonical = json.dumps(grant, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+Grant = dict[str, Any]
+GrantUpdate = Grant | Callable[[Grant], Grant]
+Publisher = Callable[[str, Grant], AbstractContextManager | None]
+
+
 def _write_grant(
-    user_id: str, payload: dict[str, Any], *, with_receipt: bool
-) -> tuple[dict[str, Any], GrantWriteReceipt | None]:
-    grant = _validated_grant(user_id, payload)
+    user_id: str,
+    payload: GrantUpdate,
+    *,
+    with_receipt: bool,
+    expected_revision: str | None = None,
+    publish: Publisher | None = None,
+) -> tuple[Grant, GrantWriteReceipt | None]:
     path = grant_path(user_id)
-    written_text = json.dumps(grant, indent=2, ensure_ascii=False)
     with _grant_write_lock(path):
+        if callable(payload) or expected_revision is not None:
+            current = load_grant(user_id)
+            if expected_revision is not None and expected_revision != grant_revision(current):
+                raise GrantRevisionConflict("Grant changed. Reload before saving.")
+            if callable(payload):
+                payload = payload(current)
+        grant = _validated_grant(user_id, payload)
+        written_text = json.dumps(grant, indent=2, ensure_ascii=False)
         previous_text = path.read_text(encoding="utf-8") if with_receipt and path.exists() else None
-        atomic_write_text(path, written_text)
+        # Copy validation, publication and any compensation share the writer lock.
+        publication = publish(user_id, grant) if publish else None
+        with publication or nullcontext():
+            atomic_write_text(path, written_text)
         receipt = (
             GrantWriteReceipt(previous_text, written_text, _file_identity(path))
             if with_receipt
@@ -277,29 +310,40 @@ def _write_grant(
     return grant, receipt
 
 
-def save_grant(user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
-    grant, _receipt = _write_grant(user_id, payload, with_receipt=False)
+def save_grant(
+    user_id: str,
+    payload: GrantUpdate,
+    *,
+    expected_revision: str | None = None,
+    publish: Publisher | None = None,
+) -> Grant:
+    grant, _receipt = _write_grant(
+        user_id, payload, with_receipt=False, expected_revision=expected_revision, publish=publish
+    )
     return grant
 
 
-def assign_reading_materials(user_id: str, material_ids: list[str]) -> dict[str, Any]:
-    """Update only the assigned material IDs while preserving concurrent changes to other grants."""
-    path = grant_path(user_id)
-    with _grant_write_lock(path):
-        grant = load_grant(user_id)
+def assign_reading_materials(
+    user_id: str, material_ids: list[str], *, publish: Publisher | None = None
+) -> Grant:
+    """Replace only the assigned material IDs in the latest grant."""
+
+    def assign(grant: Grant) -> Grant:
         if not isinstance(grant.get("learning_policy"), dict):
             grant["learning_policy"] = learner_grant(user_id)["learning_policy"]
         grant["learning_policy"]["reading"]["material_ids"] = sorted(set(material_ids))
-        grant = _validated_grant(user_id, grant)
-        atomic_write_text(path, json.dumps(grant, indent=2, ensure_ascii=False))
         return grant
+
+    return save_grant(user_id, assign, publish=publish)
 
 
 def save_grant_with_receipt(
-    user_id: str, payload: dict[str, Any]
-) -> tuple[dict[str, Any], GrantWriteReceipt]:
+    user_id: str, payload: GrantUpdate, *, expected_revision: str | None = None
+) -> tuple[Grant, GrantWriteReceipt]:
     """Save a grant and capture the previous state for conditional rollback."""
-    grant, receipt = _write_grant(user_id, payload, with_receipt=True)
+    grant, receipt = _write_grant(
+        user_id, payload, with_receipt=True, expected_revision=expected_revision
+    )
     assert receipt is not None
     return grant, receipt
 

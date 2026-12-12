@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from pathlib import Path
 from typing import Any
 
 from .context import get_current_user
@@ -79,6 +80,56 @@ def learning_surface_allowed(surface: str) -> bool:
     return True
 
 
+def _upload_dir() -> Path:
+    from .paths import get_current_path_service
+
+    return get_current_path_service().get_workspace_feature_dir("reading") / ".personal-uploads"
+
+
+def _personal_upload(material_id: str) -> bool:
+    from .material_copies import has_assignment
+
+    if not material_id or not material_id.replace("_", "").isalnum():
+        return False
+    folder = _upload_dir()
+    return (folder / material_id).is_file() and not has_assignment(folder.parent / material_id)
+
+
+def assigned_reading_content(content_id: str) -> bool:
+    """Recognize protected bytes even when the personal alias is the only catalog row."""
+    from .material_copies import has_assignment
+
+    policy = current_learning_policy()
+    if policy is None:
+        return False
+    reading = policy.get("reading") or {}
+    return content_id in reading.get("material_ids", []) or has_assignment(
+        _upload_dir().parent / content_id
+    )
+
+
+def record_personal_upload(material_id: str) -> None:
+    """Record a successful upload in this workspace, never reclassify an assignment."""
+    policy = current_learning_policy()
+    reading = (policy or {}).get("reading") or {}
+    if not reading.get("allow_upload") or material_id in reading.get("material_ids", []):
+        return
+    from deeptutor.reading.store import ReadingStore
+
+    from .material_copies import has_assignment
+
+    mid = ReadingStore._validate_id(material_id)
+    folder = _upload_dir()
+    if not has_assignment(folder.parent / mid):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / mid).touch()
+
+
+def forget_personal_upload(material_id: str) -> None:
+    if material_id.replace("_", "").isalnum() and not get_current_user().is_admin:
+        (_upload_dir() / material_id).unlink(missing_ok=True)
+
+
 def assigned_reading_material_ids() -> set[str] | None:
     """Resolve the account's material allowlist once when enumerating sources."""
     policy = current_learning_policy()
@@ -88,7 +139,13 @@ def assigned_reading_material_ids() -> set[str] | None:
     if not isinstance(reading, dict):
         return None
     assigned = set(reading.get("material_ids") or [])
-    return None if "*" in assigned else assigned
+    if "*" in assigned:
+        return None
+    if reading.get("allow_upload"):
+        folder = _upload_dir()
+        if folder.is_dir():
+            assigned.update(path.name for path in folder.iterdir() if _personal_upload(path.name))
+    return assigned
 
 
 def assert_learning_material(material_id: str, *, upload: bool = False) -> None:
@@ -106,6 +163,8 @@ def assert_learning_material(material_id: str, *, upload: bool = False) -> None:
         return
     assigned = set(reading.get("material_ids") or (["*"] if not has_reading else []))
     if "*" not in assigned and str(material_id or "") not in assigned:
+        if reading.get("allow_upload") and _personal_upload(material_id):
+            return
         raise PermissionError("This reading material is not assigned to this learning account.")
 
 
@@ -118,15 +177,26 @@ def learning_material_allowed(material_id: str) -> bool:
     return True
 
 
-def assert_learning_material_mutation(material_id: str) -> None:
-    """Protect administrator-assigned material from learner-side deletion."""
+def assert_learning_material_mutation(material_id: str, *, state_only: bool = False) -> None:
+    """Upload permission never conveys ownership of an assigned content directory."""
     policy = current_learning_policy()
     if policy is None:
         return
-    reading = policy.get("reading") if isinstance(policy.get("reading"), dict) else {}
-    if not bool(reading.get("allow_upload")):
-        raise PermissionError("This learning account cannot modify assigned reading materials.")
+    reading = policy.get("reading") or {}
+    assigned = set(reading.get("material_ids") or [])
+    denied = "This learning account cannot modify assigned reading materials."
+    if not reading.get("allow_upload") or material_id in assigned:
+        raise PermissionError(denied)
     assert_learning_material(material_id)
+    from deeptutor.reading.store import ReadingStore
+
+    from .material_copies import has_assignment
+
+    content = ReadingStore()._dir(material_id)
+    if content.name in assigned or has_assignment(content):
+        # A separate upload can share bytes but owns only its catalog row and notes.
+        if not (state_only and material_id != content.name and _personal_upload(material_id)):
+            raise PermissionError(denied)
 
 
 def allowed_reading_extensions() -> set[str] | None:
@@ -324,12 +394,14 @@ def notebook_entry_acl_sql(
 __all__ = [
     "allowed_reading_extensions",
     "apply_learning_policy",
+    "assigned_reading_content",
     "assigned_reading_material_ids",
     "assert_learning_material",
     "assert_learning_material_mutation",
     "assert_learning_path_access",
     "assert_learning_surface",
     "current_learning_policy",
+    "forget_personal_upload",
     "is_learning_path_allowed",
     "learning_material_allowed",
     "learning_path_material_ids",
@@ -337,4 +409,5 @@ __all__ = [
     "learning_surface_allowed",
     "notebook_entry_acl_sql",
     "notebook_entry_material_sql",
+    "record_personal_upload",
 ]

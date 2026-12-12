@@ -1,9 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { apiRequest } from "@/shared/api/typed-client";
-import { browserStorage } from "@/shared/storage";
+import { useSearchParams } from "next/navigation";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
+import { AUTH_STATUS_UPDATED_EVENT, cachedAuthStatusSnapshot } from "@/lib/auth";
+import { activeWorkspaceId, workspaceIdOf } from "@/lib/workspace-scope";
+import {
+  enqueuePocketReview,
+  flushPocketQueue,
+  pocketPartition,
+  PocketQueueFull,
+  readPocketQueue,
+  type OfflineRevlogEntry,
+  type PocketQueue,
+  type PocketScope,
+} from "@/lib/pocket-review-queue";
 import { createPocketCapture, uploadSyncBlob } from "@/lib/deterministic-sync";
 import {
   getPracticeQueue,
@@ -13,43 +26,10 @@ import {
 } from "@/lib/practice-api";
 import { randomUuid } from "@/lib/random-uuid";
 
+export { POCKET_OFFLINE_REVLOG_KEY, type OfflineRevlogEntry } from "@/lib/pocket-review-queue";
+
 type PocketMode = "capture" | "flashcards";
 type PocketGrade = "again" | "hard" | "good" | "easy";
-
-export type OfflineRevlogEntry = {
-  request_id: string;
-  entry_id: number;
-  sync_key?: string;
-  rating: PocketGrade;
-  reviewed_at: number;
-  answer: string;
-  outcome_json: string;
-};
-
-function toSyncDeltaRevlogItem(entry: OfflineRevlogEntry): {
-  request_id: string;
-  entry_id: number;
-  sync_key?: string;
-  rating: PocketGrade;
-  reviewed_at: number;
-  answer: string;
-  outcome_json: string;
-} {
-  return {
-    request_id: entry.request_id,
-    entry_id: entry.entry_id,
-    ...(entry.sync_key ? { sync_key: entry.sync_key } : {}),
-    rating: entry.rating,
-    reviewed_at: entry.reviewed_at,
-    answer: entry.answer,
-    outcome_json: entry.outcome_json,
-  };
-}
-
-export const POCKET_OFFLINE_REVLOG_KEY = "lucern.pocket.offline_revlog.v1";
-const POCKET_OFFLINE_IDB_NAME = "lucern_pocket_offline_db";
-const POCKET_OFFLINE_IDB_STORE = "revlog_queue";
-const MAX_OFFLINE_REVLOG_ITEMS = 500;
 
 const SHA256_K = [
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -161,110 +141,6 @@ export async function computeEntrySyncKey(entry: {
   return hex.slice(0, 24);
 }
 
-function readLocalStorageQueue(): OfflineRevlogEntry[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = browserStorage.readRaw("local", POCKET_OFFLINE_REVLOG_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is OfflineRevlogEntry =>
-        Boolean(item) &&
-        typeof item === "object" &&
-        typeof (item as OfflineRevlogEntry).request_id === "string" &&
-        typeof (item as OfflineRevlogEntry).entry_id === "number",
-    );
-  } catch {
-    return [];
-  }
-}
-
-function writeLocalStorageQueue(items: OfflineRevlogEntry[]): void {
-  if (typeof window === "undefined") return;
-  try {
-    const bounded =
-      items.length > MAX_OFFLINE_REVLOG_ITEMS
-        ? items.slice(-MAX_OFFLINE_REVLOG_ITEMS)
-        : items;
-    if (bounded.length === 0) {
-      browserStorage.removeRaw("local", POCKET_OFFLINE_REVLOG_KEY);
-    } else {
-      browserStorage.writeRaw("local", POCKET_OFFLINE_REVLOG_KEY, JSON.stringify(bounded));
-    }
-  } catch {
-    // Ignore storage quota / private mode errors
-  }
-}
-
-function openOfflineIdb(): Promise<IDBDatabase | null> {
-  if (typeof indexedDB === "undefined") return Promise.resolve(null);
-  return new Promise((resolve) => {
-    try {
-      const req = indexedDB.open(POCKET_OFFLINE_IDB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(POCKET_OFFLINE_IDB_STORE)) {
-          db.createObjectStore(POCKET_OFFLINE_IDB_STORE, { keyPath: "request_id" });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
-    } catch {
-      resolve(null);
-    }
-  });
-}
-
-async function readOfflineRevlogQueue(): Promise<OfflineRevlogEntry[]> {
-  const db = await openOfflineIdb();
-  if (!db) return readLocalStorageQueue();
-  try {
-    const items = await new Promise<OfflineRevlogEntry[]>((resolve) => {
-      const tx = db.transaction(POCKET_OFFLINE_IDB_STORE, "readonly");
-      const store = tx.objectStore(POCKET_OFFLINE_IDB_STORE);
-      const req = store.getAll();
-      req.onsuccess = () =>
-        resolve(Array.isArray(req.result) ? (req.result as OfflineRevlogEntry[]) : []);
-      req.onerror = () => resolve([]);
-    });
-    db.close();
-    if (items.length > 0) {
-      return items.sort((a, b) => a.reviewed_at - b.reviewed_at);
-    }
-    return readLocalStorageQueue();
-  } catch {
-    db.close();
-    return readLocalStorageQueue();
-  }
-}
-
-async function writeOfflineRevlogQueue(items: OfflineRevlogEntry[]): Promise<void> {
-  const bounded =
-    items.length > MAX_OFFLINE_REVLOG_ITEMS
-      ? items.slice(-MAX_OFFLINE_REVLOG_ITEMS)
-      : items;
-  writeLocalStorageQueue(bounded);
-  const db = await openOfflineIdb();
-  if (!db) return;
-  try {
-    await new Promise<void>((resolve) => {
-      const tx = db.transaction(POCKET_OFFLINE_IDB_STORE, "readwrite");
-      const store = tx.objectStore(POCKET_OFFLINE_IDB_STORE);
-      store.clear();
-      for (const item of bounded) {
-        store.put(item);
-      }
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    });
-  } catch {
-    // localStorage mirror already persisted
-  } finally {
-    db.close();
-  }
-}
-
 function buildL1PocketOutcomeJson(): string {
   return JSON.stringify({
     self_report: true,
@@ -311,7 +187,36 @@ async function compressPhotoForUpload(file: File): Promise<Blob> {
   }
 }
 
+function ownerId(enabled: boolean, user?: string | null, profile?: string | null) {
+  const id = enabled ? user : profile || user;
+  return !enabled && id === "local-admin" ? "local" : id;
+}
+
 export function PocketCaptureStudio() {
+  const { t } = useTranslation();
+  return (
+    <Suspense fallback={<p role="status">{t("Loading...")}</p>}>
+      <ScopedPocketStudio />
+    </Suspense>
+  );
+}
+
+function ScopedPocketStudio() {
+  const auth = useAuthStatus();
+  const query = useSearchParams();
+  const workspace = (query && workspaceIdOf(query)) ?? activeWorkspaceId();
+  const owner = ownerId(auth.enabled, auth.userId, auth.activeFamilyProfileId);
+  const ready = auth.statusAvailable && !auth.loading && (!auth.enabled || auth.authenticated);
+  const scope = useMemo<PocketScope | null>(() => ready && owner ? Object.freeze({
+    auth_mode: auth.enabled ? "authenticated" : "local",
+    owner_id: owner,
+    workspace_id: workspace,
+  }) : null, [ready, owner, workspace, auth.enabled]);
+  // Discard cards and references as well as the visible count on a scope switch.
+  return <PocketSession key={scope ? pocketPartition(scope) : "unavailable"} scope={scope} />;
+}
+
+function PocketSession({ scope }: { scope: PocketScope | null }) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<PocketMode>("capture");
   const [photo, setPhoto] = useState<File | null>(null);
@@ -339,80 +244,102 @@ export function PocketCaptureStudio() {
   const [syncNoticeIsError, setSyncNoticeIsError] = useState(false);
   const flushingRef = useRef(false);
 
-  const enqueueOfflineItem = useCallback(async (item: OfflineRevlogEntry) => {
-    const existing = await readOfflineRevlogQueue();
-    if (existing.some((entry) => entry.request_id === item.request_id)) {
-      setQueuedCount(existing.length);
-      return;
+  const [unclaimed, setUnclaimed] = useState(false);
+  const live = useRef(false);
+  const grading = useRef(false);
+  const current = useCallback(() =>
+    Boolean(scope && live.current && activeWorkspaceId() === scope.workspace_id), [scope]);
+
+  const displayQueue = useCallback((pending: PocketQueue) => {
+    if (!current()) return;
+    setQueuedCount(pending.items.length);
+    setUnclaimed(pending.unclaimed);
+  }, [current]);
+
+  const refreshQueue = useCallback(async () => {
+    if (!scope || !current()) return;
+    try {
+      displayQueue(await readPocketQueue(scope));
+    } catch {
+      if (!current()) return;
+      setSyncNotice(t("pocket.queueStorageError"));
+      setSyncNoticeIsError(true);
     }
-    const next = [...existing, item];
-    await writeOfflineRevlogQueue(next);
-    setQueuedCount(Math.min(next.length, MAX_OFFLINE_REVLOG_ITEMS));
-  }, []);
+  }, [current, displayQueue, scope, t]);
 
   const flushOfflineQueue = useCallback(async () => {
-    if (flushingRef.current) return;
-    const pending = await readOfflineRevlogQueue();
-    setQueuedCount(pending.length);
-    if (pending.length === 0) return;
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
-
+    if (flushingRef.current || !scope || !current()) return;
     flushingRef.current = true;
     setFlushingQueue(true);
-    setSyncNotice("");
-    setSyncNoticeIsError(false);
     try {
-      const resp = await apiRequest("post", "/api/sync/delta", {
-        body: {
+      const result = await flushPocketQueue(scope, current, async (items) => {
+        const body = {
           device_id: "pocket-web",
           capture_cursor: 0,
           captures: [],
-          fsrs_revlog: pending.map(toSyncDeltaRevlogItem),
-        },
+          scope,
+          fsrs_revlog: items.map(item => ({ ...item })),
+        };
+        const resp = await apiRequest("post", "/api/sync/delta", {
+          workspaceId: scope.workspace_id, body,
+        });
+        const ids = resp?.fsrs_and_meta?.revlog_acked_ids;
+        return Array.isArray(ids) ? ids : [];
       });
-      const ackedRaw = resp?.fsrs_and_meta?.revlog_acked_ids;
-      const ackedSet = new Set(Array.isArray(ackedRaw) ? ackedRaw : []);
-      const remaining = pending.filter((item) => !ackedSet.has(item.request_id));
-      const syncedCount = pending.length - remaining.length;
-      await writeOfflineRevlogQueue(remaining);
-      setQueuedCount(remaining.length);
-      if (remaining.length === 0 && syncedCount > 0) {
-        setSyncNotice(t("pocket.syncQueuedOk", { count: syncedCount }));
-        setSyncNoticeIsError(false);
-      } else if (remaining.length > 0) {
+      if (!current()) return;
+      if (!result) {
+        await refreshQueue();
+        return;
+      }
+      displayQueue(result.queue);
+      setSyncNotice(result.partial ? t("pocket.syncQueuedFailed")
+        : t("pocket.syncQueuedOk", { count: result.synced }));
+      setSyncNoticeIsError(result.partial);
+    } catch {
+      if (current()) {
         setSyncNotice(t("pocket.syncQueuedFailed"));
         setSyncNoticeIsError(true);
+        await refreshQueue();
       }
-    } catch {
-      setSyncNotice(t("pocket.syncQueuedFailed"));
-      setSyncNoticeIsError(true);
     } finally {
       flushingRef.current = false;
       setFlushingQueue(false);
     }
-  }, [t]);
+  }, [current, displayQueue, refreshQueue, scope, t]);
 
   useEffect(() => {
-    let activeMount = true;
-    void readOfflineRevlogQueue().then((items) => {
-      if (activeMount) setQueuedCount(items.length);
-    });
-    const onOnline = () => {
-      void flushOfflineQueue();
+    if (!scope) return;
+    live.current = true;
+    const onPrincipal = () => {
+      const status = cachedAuthStatusSnapshot();
+      live.current = Boolean(status && (!status.enabled || status.authenticated) &&
+        status.enabled === (scope.auth_mode === "authenticated") &&
+        ownerId(status.enabled, status.user_id, status.active_family_profile_id) === scope.owner_id);
     };
-    if (typeof window !== "undefined") {
-      window.addEventListener("online", onOnline);
-    }
+    window.addEventListener(AUTH_STATUS_UPDATED_EVENT, onPrincipal);
     return () => {
-      activeMount = false;
-      if (typeof window !== "undefined") {
-        window.removeEventListener("online", onOnline);
-      }
+      live.current = false;
+      window.removeEventListener(AUTH_STATUS_UPDATED_EVENT, onPrincipal);
     };
-  }, [flushOfflineQueue]);
+  }, [scope]);
+
+  useEffect(() => {
+    if (!scope) return;
+    void refreshQueue();
+    const onOnline = () => { void flushOfflineQueue(); };
+    const changed = (event: StorageEvent) => {
+      if (event.key === pocketPartition(scope)) void refreshQueue();
+    };
+    window.addEventListener("storage", changed);
+    window.addEventListener("online", onOnline);
+    return () => {
+      window.removeEventListener("storage", changed);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [flushOfflineQueue, refreshQueue, scope]);
 
   async function loadFlashcards(force = false) {
-    if (queueLoading) return;
+    if (queueLoading || !current()) return;
     if (queueLoaded && !force) return;
     setQueueLoading(true);
     setQueueError("");
@@ -463,15 +390,18 @@ export function PocketCaptureStudio() {
     entry: PracticeQuestion["entry"],
     rating: PocketGrade,
   ) {
-    if (submittingGrade) return;
+    if (grading.current || !scope || !current()) return;
+    grading.current = true;
     setSubmittingGrade(true);
     setGradeError("");
     setSyncNotice("");
     setSyncNoticeIsError(false);
     try {
       const syncKey = await computeEntrySyncKey(entry);
+      if (!current()) return;
       const requestId = `pocket:${randomUuid()}`;
       const revlogItem: OfflineRevlogEntry = {
+        scope,
         request_id: requestId,
         entry_id: entry.id,
         ...(syncKey ? { sync_key: syncKey } : {}),
@@ -481,41 +411,22 @@ export function PocketCaptureStudio() {
         outcome_json: buildL1PocketOutcomeJson(),
       };
 
-      const isOffline =
-        typeof navigator !== "undefined" && navigator.onLine === false;
-      if (isOffline) {
-        await enqueueOfflineItem(revlogItem);
-        setFlipped(false);
-        setRefError("");
-        setCardIndex((prev) => prev + 1);
-        return;
-      }
-
-      try {
-        const resp = await apiRequest("post", "/api/sync/delta", {
-          body: {
-            device_id: "pocket-web",
-            capture_cursor: 0,
-            captures: [],
-            fsrs_revlog: [toSyncDeltaRevlogItem(revlogItem)],
-          },
-        });
-        const ackedIds = resp?.fsrs_and_meta?.revlog_acked_ids;
-        if (!Array.isArray(ackedIds) || !ackedIds.includes(requestId)) {
-          await enqueueOfflineItem(revlogItem);
-        }
-      } catch {
-        await enqueueOfflineItem(revlogItem);
-      }
-
+      // Write before sending. A lost response or closed tab reuses this same receipt.
+      const pending = await enqueuePocketReview(revlogItem);
+      if (!current()) return;
+      displayQueue(pending);
+      if (navigator.onLine !== false) await flushOfflineQueue();
+      if (!current()) return;
       setFlipped(false);
       setRefError("");
       setCardIndex((prev) => prev + 1);
     } catch (err) {
-      setGradeError(
-        err instanceof Error ? err.message : t("Could not save review grade. Try again."),
-      );
+      if (current()) {
+        setGradeError(err instanceof PocketQueueFull
+          ? t("pocket.queueFull") : t("pocket.queueStorageError"));
+      }
     } finally {
+      grading.current = false;
       setSubmittingGrade(false);
     }
   }
@@ -584,12 +495,19 @@ export function PocketCaptureStudio() {
           role="radio"
           data-testid="pocket-tab-flashcards"
           aria-checked={mode === "flashcards"}
+          disabled={!scope}
           onClick={() => handleSelectMode("flashcards")}
           className="flex-1"
         >
           {t("Due Flashcards")}
         </button>
       </div>
+
+      {unclaimed && (
+        <p role="status" className="text-sm" data-testid="pocket-unclaimed">
+          {t("pocket.unclaimedReviews")}
+        </p>
+      )}
 
       {(queuedCount > 0 || syncNotice) && (
         <div

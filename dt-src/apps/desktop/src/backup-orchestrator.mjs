@@ -132,6 +132,17 @@ async function transferRuntime(from, to) {
   }
 }
 
+async function checkFamilyRegistry(root, summary) {
+  if (summary.family_profiles_sha256 === undefined) return;
+  const rel = 'system/family_profiles.json';
+  await ensureSafeAncestors(root, rel);
+  const file = path.join(root, rel);
+  if (!(await inspect(file))?.isFile() ||
+      createHash('sha256').update(await readFile(file)).digest('hex') !== summary.family_profiles_sha256) {
+    throw new Error('Restored family profile registry is missing or changed.');
+  }
+}
+
 // Bind confirmation to the validated, path-rewritten image. Never buffer a book in memory.
 async function stageDigest(root, summary) {
   const hash = createHash('sha256');
@@ -153,6 +164,7 @@ async function stageDigest(root, summary) {
     }
   }
   await visit(root);
+  await checkFamilyRegistry(root, summary);
   if (files.size !== summary.files || (summary.required_databases ?? []).some(db => !files.has(db))) {
     throw new Error('Restore stage does not match its manifest.');
   }
@@ -372,6 +384,7 @@ export class BackupOrchestrator {
       // On crash recovery an empty directory must not get a chance to
       // manufacture fresh databases during startup and pass the count.
       if (!(await inspect(this.data))?.isDirectory()) throw new Error('Missing restored data.');
+      await checkFamilyRegistry(this.data, tx.summary);
       for (const rel of tx.summary.required_databases ?? []) {
         if (typeof rel !== 'string' || rel.split('/').some(p => !p || p === '.' || p === '..' || /[\\:]/.test(p))) {
           throw new Error('Invalid restore manifest path.');

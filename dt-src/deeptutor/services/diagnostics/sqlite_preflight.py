@@ -18,6 +18,11 @@ import time
 from typing import Any
 
 from deeptutor.runtime.runtime_lock import read_clean_shutdown
+from deeptutor.services.file_io import atomic_write_json, file_write_lock
+from deeptutor.services.storage.store_registry import (
+    SUPPORTED_STORE_VERSIONS as SUPPORTED_STORE_VERSIONS,
+    newer_store_schema,
+)
 from deeptutor.services.backup.engine import _no_links, _requires_index_backup
 from deeptutor.services.diagnostics.cloud_sync_detector import (
     downgrade_cloud_dir_sqlite_to_delete,
@@ -50,38 +55,6 @@ CLASS_B_NAMES = frozenset(
 )
 
 CONDITIONAL_FTS_NAMES = frozenset({"reading_fts.sqlite3", "doc_fts.sqlite3"})
-
-# Known maximum supported lucern_store_versions per feature in this release.
-SUPPORTED_STORE_VERSIONS: dict[str, int] = {
-    "paper_workbench_cache": 1,
-    "paper_audit": 2,
-    "deterministic_sync": 1,
-    "vision_ocr_cache": 1,
-    "reading_outcomes": 1,
-    "paper_api_cache": 1,
-    "paper_graph_cache": 1,
-    "paper_evidence_matrix": 1,
-    "paper_matrix": 1,
-    "paper_matrix_v2": 1,
-    "matrix_overrides": 1,
-    "lab_snapshots": 1,
-    "stem_atlas_cognition": 1,
-    "practice_fire_fusion": 1,
-    "encoding_ladder": 2,
-    "review_taxonomy": 1,
-    "practice_attempt_archive": 1,
-    "pdf_region_patches": 1,
-    "zotero_sync": 1,
-    "citation_stance": 1,
-    "personal_wiki": 1,
-    "reading_orbit": 1,
-    "mistake_triage_v1": 1,
-    "bilingual_overlay_cache": 1,
-    "exam_heatmap": 1,
-    "session_director": 1,
-    "calc_drill": 1,
-    "focus_ledger": 1,
-}
 
 _SUMMARY_LOCK = threading.Lock()
 _LAST_PREFLIGHT_SUMMARY: dict[str, Any] = {
@@ -323,22 +296,7 @@ def _probe_database(db_path: Path, *, deep: bool, skip_quick_check: bool = False
             journal_row = conn.execute("PRAGMA journal_mode").fetchone()
             journal_mode = str(journal_row[0]).lower() if journal_row else "unknown"
 
-            # Check lucern_store_versions for newer-than-app schema (ADR-A2 §4.4)
-            newer_schema: dict[str, Any] | None = None
-            has_versions = conn.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='lucern_store_versions'"
-            ).fetchone()
-            if has_versions:
-                for feature, ver in conn.execute("SELECT feature, version FROM lucern_store_versions").fetchall():
-                    supported = SUPPORTED_STORE_VERSIONS.get(str(feature), 1)
-                    if int(ver) > supported:
-                        newer_schema = {
-                            "db": str(db_path),
-                            "feature": str(feature),
-                            "found_version": int(ver),
-                            "supported_version": supported,
-                        }
-                        break
+            newer_schema = newer_store_schema(conn, db_path)
             return {
                 "healthy": True,
                 "error": "",
@@ -634,6 +592,9 @@ def quarantine_and_recover_class_a(
     t1 = recover_tier1_sqlite3_cli(quarantined_db, q_dir / f"recovered-tier1-{db_path.name}")
     t2 = recover_tier2_python(quarantined_db, q_dir / f"recovered-tier2-{db_path.name}")
     t3 = _find_tier3_snapshots(user_root, home, db_path)
+    for tier in (t1, t2):
+        if tier.get("ok"):
+            tier["sha256"] = _sha256(_no_links(Path(tier["path"])))
 
     incident = {
         "schema": "lucern.quarantine.v1",
@@ -647,26 +608,113 @@ def quarantine_and_recover_class_a(
         "tier2": t2,
         "tier3_snapshots": t3,
     }
-    (q_dir / "incident.json").write_text(json.dumps(incident, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    atomic_write_json(q_dir / "incident.json", incident)
+    atomic_write_json(q_dir / "pending", {"incident_sha256": _sha256(q_dir / "incident.json")})
     return incident
 
 
-def apply_recovered_database(incident_dir: Path, recovered_path: Path) -> dict[str, Any]:
-    """Verify integrity_check==ok on recovered DB and atomically os.replace back to original_path."""
-    incident = json.loads((Path(incident_dir) / "incident.json").read_text(encoding="utf-8"))
-    original = Path(incident["original_path"])
-    candidate = Path(recovered_path)
-    ok, counts = _verify_recovered_db(candidate)
-    if not ok:
-        raise sqlite3.DatabaseError(f"Recovered candidate failed integrity_check: {candidate}")
-    for suffix in ("-wal", "-shm", "-journal"):
-        original.with_name(original.name + suffix).unlink(missing_ok=True)
-    tmp = original.with_name(f".{original.name}.apply.tmp")
-    original.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(candidate, tmp)
-    os.replace(tmp, original)
-    (Path(incident_dir) / "pending").unlink(missing_ok=True)
-    return {"applied": True, "original_path": str(original), "table_counts": counts}
+def _require_vacant(original: Path) -> None:
+    # Even a lone journal may belong to a newer database. Never probe the live
+    # path with SQLite or remove sidecars as part of applying an old incident.
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        if _no_links(original.with_name(original.name + suffix)).exists():
+            raise ValueError("Recovery target or SQLite sidecar already exists. Preserve it.")
+
+
+def _pending_incident(directory: Path, home: Path, ext_roots=None) -> tuple[dict, Path]:
+    pending = _no_links(directory / "pending")
+    if _no_links(directory / "applied.json").exists() or not pending.is_file():
+        raise ValueError("Recovery incident is already applied or no longer pending.")
+    contents = _no_links(directory / "incident.json").read_bytes()
+    # Older v1 incidents used an empty sentinel. New ones also bind the exact
+    # manifest bytes to the marker written after the candidates were produced.
+    marker = pending.read_bytes()
+    if marker and json.loads(marker) != {"incident_sha256": hashlib.sha256(contents).hexdigest()}:
+        raise ValueError("Recovery incident checksum mismatch.")
+    incident = json.loads(contents)
+    if not isinstance(incident, dict) or incident.get("schema") != "lucern.quarantine.v1":
+        raise ValueError("Invalid recovery incident.")
+    raw = Path(incident.get("original_path") or "")
+    if not raw.is_absolute() or ".." in raw.parts:
+        raise ValueError("Invalid original database path.")
+    original = _no_links(raw)
+    data = home / "data"
+    if original.is_relative_to(data / ".quarantine"):
+        raise ValueError("Invalid quarantine destination.")
+    if not original.is_relative_to(data):
+        if ext_roots is None:
+            _, ext_roots = _discover_databases(home)
+        if not any(original.is_relative_to(root) for root in ext_roots):
+            raise ValueError("Unregistered recovery destination.")
+    _require_vacant(original)
+    quarantined = _no_links(directory / original.name)
+    if (
+        str(quarantined) != incident.get("quarantined_path")
+        or not quarantined.is_file()
+        or _sha256(quarantined) != incident.get("quarantined_sha256")
+    ):
+        raise ValueError("Unverified quarantined database.")
+    for tier in ("tier1", "tier2"):
+        record = incident.get(tier) or {}
+        if not isinstance(record, dict) or (
+            record.get("ok") and (
+                _no_links(Path(record.get("path") or "")) != directory / f"recovered-{tier}-{original.name}"
+            )
+        ):
+            raise ValueError("Unverified recovery path.")
+    return incident, original
+
+
+def apply_recovered_database(
+    incident_dir: Path, recovered_path: Path, *, home: Path | None = None
+) -> dict[str, Any]:
+    """Consume a pending incident once. An occupied destination always wins."""
+    from tempfile import NamedTemporaryFile
+
+    directory = _no_links(incident_dir)
+    home = _no_links(home) if home is not None else directory.parent.parent.parent
+    if directory.parent != home / "data" / ".quarantine" or not directory.is_dir():
+        raise ValueError("Recovery incident does not belong to this home.")
+    # Serialize across incidents as well as threads/processes: two different
+    # quarantines can name the same original database.
+    with file_write_lock(_no_links(directory.parent / ".apply.lock")):
+        incident, original = _pending_incident(directory, home)
+        candidate = _no_links(recovered_path)
+        for tier in ("tier1", "tier2"):
+            record = incident.get(tier) or {}
+            if record.get("ok") is True and candidate == directory / f"recovered-{tier}-{original.name}":
+                break
+        else:
+            raise ValueError("Candidate is not a successful recovery for this incident.")
+        if not candidate.is_file() or any(
+            _no_links(candidate.with_name(candidate.name + suffix)).exists()
+            for suffix in ("-wal", "-shm", "-journal")
+        ):
+            raise ValueError("Expected a standalone recovered database.")
+        digest = _sha256(candidate)
+        if record.get("sha256", digest) != digest:
+            raise ValueError("Recovery candidate checksum mismatch.")
+        # Stage on the destination volume. Only this private copy is opened
+        # by SQLite. Check what will actually be published, including row counts.
+        with NamedTemporaryFile(dir=original.parent, prefix=".apply-", delete=False) as handle:
+            tmp = Path(handle.name)
+        try:
+            shutil.copyfile(candidate, tmp)
+            ok, counts = _verify_recovered_db(tmp)
+            if not ok or counts != record.get("table_counts") or _sha256(tmp) != digest:
+                raise sqlite3.DatabaseError("Recovered database failed verification.")
+            with tmp.open("r+b") as handle:
+                os.fsync(handle.fileno())
+            _require_vacant(original)
+            os.replace(tmp, original)
+        finally:
+            tmp.unlink(missing_ok=True)
+        result = {"applied": True, "original_path": str(original), "table_counts": counts}
+        # If a crash interrupts either write, the live file or the receipt
+        # prevents a subsequent call from overwriting the newly online copy.
+        atomic_write_json(directory / "applied.json", {**result, "sha256": digest, "tier": tier})
+        (directory / "pending").unlink()
+        return result
 
 
 def run_sqlite_preflight(home: Path, user_root: Path | None = None) -> dict[str, Any]:
@@ -704,19 +752,7 @@ def run_sqlite_preflight(home: Path, user_root: Path | None = None) -> dict[str,
         if not directory.is_dir() or directory.is_symlink() or not (directory / "pending").exists():
             continue
         try:
-            incident = json.loads(_no_links(directory / "incident.json").read_text(encoding="utf-8"))
-            original = _no_links(Path(incident["original_path"]))
-            quarantined = _no_links(directory / original.name)
-            if not quarantined.is_file() or _sha256(quarantined) != incident["quarantined_sha256"]:
-                raise ValueError("Unverified quarantined database")
-            for tier in ("tier1", "tier2"):
-                recovery = incident.get(tier) or {}
-                if recovery.get("ok") and _no_links(Path(recovery["path"])) != directory / f"recovered-{tier}-{original.name}":
-                    raise ValueError("Unverified recovery path")
-            if (directory / original.name != Path(incident["quarantined_path"])
-                    or not any(original.is_relative_to(root) for root in [home / "data", *ext_roots])
-                    or ".." in original.parts or original.exists()):
-                raise ValueError("Unresolved quarantine location")
+            incident, _ = _pending_incident(directory, home, ext_roots)
             incidents.append(incident)
         except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
             blocked.append({"db": str(directory), "status": "incomplete", "error": str(exc)})
@@ -928,7 +964,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--apply-recovery", nargs=2, metavar=("INCIDENT_DIR", "RECOVERED_DB"), default=None)
     args = parser.parse_args(argv)
     if args.apply_recovery:
-        res = apply_recovered_database(Path(args.apply_recovery[0]), Path(args.apply_recovery[1]))
+        try:
+            res = apply_recovered_database(
+                Path(args.apply_recovery[0]), Path(args.apply_recovery[1]), home=Path(args.home)
+            )
+        except (ValueError, TypeError, OSError, sqlite3.Error) as exc:
+            print(json.dumps({"applied": False, "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+            return 1
     else:
         res = run_sqlite_preflight(Path(args.home), Path(args.user_root) if args.user_root else None)
     print(json.dumps(res, ensure_ascii=False))

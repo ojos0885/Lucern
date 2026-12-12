@@ -1,5 +1,6 @@
 import { readdir, readFile, rm, stat, truncate } from 'node:fs/promises';
 import path from 'node:path';
+import { pruneUpgradeBackups } from './backup-maintenance.mjs';
 import { withRestoreGcLease } from './backup-orchestrator.mjs';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -147,37 +148,25 @@ export async function gcCrashDumps(
   return { removed, keptCount, totalBytes };
 }
 
-/**
- * Prune backups/interrupted-* (keep latest 1, expire > 7d) and core-state-v2 before-* (keep latest 3).
- * Legacy v1 runtimeHome.interrupted-* directories are NEVER silently deleted.
- */
-export async function gcUpgradeBackups(userRoot, { now = Date.now(), keepV2 = 3 } = {}) {
+/** Use the same verified retention policy as snapshot creation. */
+export async function gcUpgradeBackups(userRoot, { now = Date.now(), keepV2 = 3, pinned = [] } = {}) {
   const backupsDir = path.join(userRoot, 'backups');
-  const entries = await readdir(backupsDir, { withFileTypes: true }).catch(() => []);
-  const v2Snapshots = [];
+  const result = await pruneUpgradeBackups(backupsDir, keepV2, { pinned });
+  const { removed } = result;
+  if (result.blocked || result.pending) return { removed };
   const interrupted = [];
+  const entries = await readdir(backupsDir, { withFileTypes: true }).catch(error => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
   for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
+    if (!entry.isDirectory() || !entry.name.startsWith('interrupted-') ||
+        result.protectInterrupted?.has(entry.name)) continue;
     const full = path.join(backupsDir, entry.name);
-    const info = await stat(full).catch(() => null);
-    if (!info) continue;
-    if (entry.name.startsWith('before-')) {
-      const manifest = await readJsonSafe(path.join(full, 'backup-manifest.json'));
-      if (manifest?.kind === 'core-state-v2') {
-        v2Snapshots.push({ name: entry.name, full, mtimeMs: info.mtimeMs });
-      }
-    } else if (entry.name.startsWith('interrupted-')) {
-      interrupted.push({ name: entry.name, full, mtimeMs: info.mtimeMs });
-    }
+    const info = await stat(full);
+    interrupted.push({ name: entry.name, full, mtimeMs: info.mtimeMs });
   }
-  v2Snapshots.sort((a, b) => b.mtimeMs - a.mtimeMs || b.name.localeCompare(a.name));
   interrupted.sort((a, b) => b.mtimeMs - a.mtimeMs || b.name.localeCompare(a.name));
-
-  const removed = [];
-  for (const stale of v2Snapshots.slice(keepV2)) {
-    await rm(stale.full, { recursive: true, force: true });
-    removed.push(stale.name);
-  }
   for (let i = 0; i < interrupted.length; i += 1) {
     if (i >= 1 || now - interrupted[i].mtimeMs > 7 * DAY_MS) {
       await rm(interrupted[i].full, { recursive: true, force: true });

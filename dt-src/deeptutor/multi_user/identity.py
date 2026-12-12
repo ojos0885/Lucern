@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
@@ -494,6 +495,15 @@ def set_password(username: str, hashed_password: str) -> dict[str, Any] | None:
         return deepcopy(record)
 
 
+_on_disabled: Callable[[str], None] | None = None
+
+
+def register_disabled_user_handler(handler: Callable[[str], None]) -> None:
+    """The API owns live transports. Keep identity independent of its event loop."""
+    global _on_disabled
+    _on_disabled = handler
+
+
 def set_disabled(username: str, disabled: bool) -> bool:
     """Disable or re-enable an account, bumping token_version and revoking device credentials."""
     if not USERS_FILE.exists():
@@ -509,6 +519,8 @@ def set_disabled(username: str, disabled: bool) -> bool:
         user_id = str(record.get("id") or "")
         _write_users(users)
     if disabled and user_id:
+        if _on_disabled is not None:
+            _on_disabled(user_id)
         try:
             from .device_credentials import revoke_device_credentials_for_user
 

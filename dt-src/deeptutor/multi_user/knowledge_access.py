@@ -90,6 +90,26 @@ def _assigned_admin_names() -> set[str]:
 
 def resolve_kb(kb_ref: str, *, require_write: bool = False) -> KnowledgeResource:
     from deeptutor.services.workspace.context import current_workspace_id
+    from deeptutor.services.workspace.knowledge import library_request, library_viewer, parse_kb_id
+
+    resource = _resolve_reference(kb_ref, require_write=require_write)
+    if require_write and parse_kb_id(kb_ref) is None:
+        # Management requests run at the account root with the original viewer
+        # captured separately. Guard the final ID after selection and move aliases.
+        viewing_workspace = library_request.get() and library_viewer.get()
+        if (current_workspace_id() or viewing_workspace) and (
+            resource.id.startswith("account:kb:")
+            or (viewing_workspace and resource.id.startswith((USER_PREFIX, ADMIN_PREFIX)))
+        ):
+            raise AccessError(
+                status_code=409,
+                detail=f"Shared knowledge base. Use explicit ID account:kb:{resource.name} to modify it.",
+            )
+    return resource
+
+
+def _resolve_reference(kb_ref: str, *, require_write: bool) -> KnowledgeResource:
+    from deeptutor.services.workspace.context import current_workspace_id
     from deeptutor.services.workspace.knowledge import (
         canonical_kb_id,
         learning_source_kbs,
@@ -270,55 +290,45 @@ def manager_for_resource(resource: KnowledgeResource) -> KnowledgeBaseManager:
 
 
 def list_visible_knowledge_bases() -> list[dict[str, Any]]:
-    from deeptutor.services.workspace.context import current_workspace_id
+    from deeptutor.services.workspace.context import current_workspace_id, get_workspace_scope
     from deeptutor.services.workspace.knowledge import (
-        canonical_kb_id,
+        knowledge_bindings,
         knowledge_catalog,
         library_request,
         library_viewer,
         move_aliases,
-        parse_kb_id,
     )
     from deeptutor.services.workspace.resources import current_resources
 
     if library_request.get():
         viewer = library_viewer.get()
-        catalog_rows = knowledge_catalog()
+        rows = knowledge_catalog()
         if viewer is None:
-            return catalog_rows
-        return [item for item in catalog_rows if item["workspace_id"] in {viewer, ""}]
+            return rows
+        # Library management lists physical stores independently of runtime grants.
+        visible = knowledge_bindings(viewer, None, (row["id"] for row in rows), {})
+        return [row for row in rows if row["id"] in visible]
+
+    origin = current_workspace_id()
     selected = current_resources().knowledge_bases
-    if selected is None:
-        own = _list_visible_knowledge_bases()
-        origin = current_workspace_id()
-        moved_refs = {
-            canonical_kb_id(old_id)
-            for old_id in move_aliases()
-            if (parsed := parse_kb_id(old_id)) is not None and parsed[0] == origin
-        }
-        if not origin and not moved_refs:
-            return own
-        catalog_rows = knowledge_catalog()
-        catalog = {item["id"]: item for item in catalog_rows}
-        existing = {item["id"] for item in own}
-        extra: list[dict[str, Any]] = []
-        if origin:
-            extra.extend(
-                item
-                for item in catalog_rows
-                if item.get("workspace_id") == ""
-                and not item.get("assigned")
-                and item["id"] not in existing
-            )
-            existing.update(item["id"] for item in extra)
-        if moved_refs:
-            extra.extend(catalog[rid] for rid in sorted(moved_refs - existing) if rid in catalog)
-        return own + extra
+    if selected == []:
+        return []
+    aliases = move_aliases()
+    own = _list_visible_knowledge_bases() if selected is None else []
+    if selected is None and not origin and not aliases:
+        return own
     catalog = {item["id"]: item for item in knowledge_catalog()}
-    return [
+    scope = get_workspace_scope()
+    visible = knowledge_bindings(
+        origin, selected, catalog, aliases, active=scope is None or not scope.archived
+    )
+    if selected is not None:
+        return [catalog[rid] for rid in visible]
+    # Keep legacy local IDs and administrator grants from the scoped manager.
+    return own + [
         catalog[rid]
-        for rid in dict.fromkeys(canonical_kb_id(ref) for ref in selected)
-        if rid in catalog
+        for rid, binding in visible.items()
+        if binding != "local" and not catalog[rid].get("assigned")
     ]
 
 

@@ -128,7 +128,14 @@ def _forward_closure(
         ids.update(prefs)
     book_sessions = set()
     books = []
-    for path in paths.get_book_dir().glob("book_*/*.json"):
+    # Use the same fail-closed enumeration as the actual snapshot. A transient
+    # scan failure here must not silently drop a dependent conversation.
+    from deeptutor.services.workspace.data_migration import _files
+
+    book_root = paths.get_book_dir()
+    for path in _files(book_root):
+        if path.parent.parent != book_root or not path.parent.name.startswith("book_"):
+            continue
         if path.name not in {"manifest.json", "inputs.json"}:
             continue
         try:
@@ -240,7 +247,9 @@ def _forward_closure(
             if feature not in selected or feature in scanned:
                 continue
             scanned.add(feature)
-            for path in (paths.get_workspace_dir() / feature).rglob("*.json"):
+            for path in _files(paths.get_workspace_dir() / feature):
+                if path.suffix.lower() != ".json":
+                    continue
                 try:
                     document = json.loads(read_text(path))
                 except (OSError, ValueError) as exc:

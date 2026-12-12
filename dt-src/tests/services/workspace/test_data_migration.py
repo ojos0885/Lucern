@@ -123,12 +123,25 @@ def test_export_checksums_and_symlink_exclusion(account, tmp_path):
     try:
         (root / "link").symlink_to(secret)
     except OSError as exc:
-        if getattr(exc, "winerror", None) == 1314:
-            pytest.skip("Windows account cannot create symlinks")
-        raise
-    assert next(row for row in discover()["features"] if row["feature"] == "book")["error"]
-    with pytest.raises(WorkspaceError, match="Symbolic"):
-        export_data("", ["book"])
+        if getattr(exc, "winerror", None) != 1314:
+            raise
+        # Restricted Windows accounts can still create real NTFS reparse points.
+        import _winapi
+
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        secret.rename(outside / secret.name)
+        _winapi.CreateJunction(str(outside), str(root / "link"))
+    try:
+        assert next(row for row in discover()["features"] if row["feature"] == "book")["error"]
+        with pytest.raises(WorkspaceError, match="Symbolic"):
+            export_data("", ["book"])
+    finally:
+        link = root / "link"
+        if link.is_symlink():
+            link.unlink()
+        else:
+            link.rmdir()
 
 
 @pytest.mark.asyncio
@@ -183,7 +196,7 @@ async def test_move_chat_preserves_presented_file_and_denies_source(account):
 
 
 @pytest.mark.asyncio
-async def test_crash_after_session_commit_can_restore_both_stores(account, monkeypatch):
+async def test_crash_after_session_commit_finishes_forward(account, monkeypatch):
     from deeptutor.services.workspace import session_transfer
     from deeptutor.services.workspace.data_migration import (
         assert_no_pending_recovery,
@@ -208,10 +221,12 @@ async def test_crash_after_session_commit_can_restore_both_stores(account, monke
     assert op["status"] == "transferring"
     with pytest.raises(WorkspaceError, match="recovery"):
         assert_no_pending_recovery()
-    assert recover_operation(op["id"])["status"] == "recovered"
-    assert (await store.get_messages(session["id"]))[0]["content"] == "retained"
-    with workspace_context(target):
+    for _ in range(2):
+        assert recover_operation(op["id"])["status"] == "completed"
         assert await get_sqlite_session_store().get_session(session["id"]) is None
+        with workspace_context(target):
+            messages = await get_sqlite_session_store().get_messages(session["id"])
+            assert [m["content"] for m in messages] == ["retained"]
     assert_no_pending_recovery()
 
 

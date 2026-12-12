@@ -3,26 +3,24 @@
 from __future__ import annotations
 
 import asyncio
-from copy import deepcopy
-import os
+from contextlib import AbstractContextManager
 from pathlib import Path
-import shutil
 from typing import Any
-import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, StrictBool, field_validator
 
 from deeptutor.api.contracts.responses import identity as identity_responses
-from deeptutor.api.routers.auth import require_admin, require_auth
+from deeptutor.api.routers.auth import require_admin, require_auth, revoke_user_websockets
 from deeptutor.modules.catalog import module_enabled, require_module
 from deeptutor.multi_user.audit import log_admin_action, log_guardian_action
-from deeptutor.multi_user.context import get_current_user
 from deeptutor.multi_user.device_credentials import revoke_device_credentials_for_user
 from deeptutor.multi_user.grants import (
     LEARNING_AGE_BANDS,
     LEARNING_SURFACES,
+    GrantRevisionConflict,
     assign_reading_materials,
+    grant_revision,
     learner_grant,
     load_grant,
     normalize_grant,
@@ -60,6 +58,7 @@ router = APIRouter()
 
 class GrantPayload(BaseModel):
     grant: dict[str, Any]
+    expected_revision: str | None = None
 
 
 class GuardianAuthorizationPayload(BaseModel):
@@ -93,6 +92,7 @@ class GuardianMaterialsPayload(BaseModel):
 
 
 class GuardianRestrictionsPayload(BaseModel):
+    expected_revision: str | None = None
     age_band: str
     allow_upload: StrictBool
     allowed_surfaces: list[str]
@@ -221,39 +221,20 @@ def _admin_reading_summary() -> list[dict[str, Any]]:
     return [manifest.to_dict() for manifest in store.list_materials()]
 
 
-def _stage_assigned_materials(user_id: str, grant: dict[str, Any]) -> None:
-    """Copy newly assigned admin books without touching learner-owned state."""
-    policy = grant.get("learning_policy")
-    reading = policy.get("reading") if isinstance(policy, dict) else None
-    if not isinstance(reading, dict):
-        return
-    material_ids = set(reading.get("material_ids") or [])
-    material_ids.discard("*")
+def _stage_assigned_materials(
+    user_id: str, grant: dict[str, Any]
+) -> AbstractContextManager | None:
+    reading = (grant.get("learning_policy") or {}).get("reading") or {}
+    material_ids = set(reading.get("material_ids") or []) - {"*"}
     if not material_ids:
-        return
-
+        return None
     require_module("reading")
-    from deeptutor.reading import ReadingStore
+    from deeptutor.multi_user.material_copies import publish_materials
 
-    admin_root = _reading_root(get_admin_path_service())
-    admin_store = ReadingStore(admin_root)
-    user_service = get_path_service_for_scope(scope_for_user(user_id, is_admin=False))
-    target_root = _reading_root(user_service)
-    target_root.mkdir(parents=True, exist_ok=True)
-    for material_id in sorted(material_ids):
-        try:
-            admin_store.manifest(material_id)
-        except Exception as exc:
-            raise ValueError(f"Unknown admin reading material: {material_id}") from exc
-        target = target_root / material_id
-        if target.exists():
-            continue
-        stage = target_root / f".{material_id}.{uuid.uuid4().hex[:8]}.staging"
-        try:
-            shutil.copytree(admin_root / material_id, stage)
-            os.replace(stage, target)
-        finally:
-            shutil.rmtree(stage, ignore_errors=True)
+    target = get_path_service_for_scope(scope_for_user(user_id, is_admin=False))
+    return publish_materials(
+        user_id, material_ids, _reading_root(get_admin_path_service()), _reading_root(target)
+    )
 
 
 def _validate_reading_policy(grant: dict[str, Any]) -> None:
@@ -569,10 +550,11 @@ def assign_guardian_materials(
     if unknown is not None:
         raise HTTPException(status_code=400, detail=f"Unknown approved reading material: {unknown}")
     try:
-        _stage_assigned_materials(
-            learner_user_id, {"learning_policy": {"reading": {"material_ids": payload.book_ids}}}
+        grant = assign_reading_materials(
+            learner_user_id, payload.book_ids, publish=_stage_assigned_materials
         )
-        grant = assign_reading_materials(learner_user_id, payload.book_ids)
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail="Could not publish assigned materials") from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     _log_supervisor_action(
@@ -598,8 +580,11 @@ def _guardian_restrictions(grant: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _restriction_grant(learner_user_id: str, learner_record: dict[str, Any]) -> dict[str, Any]:
-    grant = load_grant(learner_user_id)
+def _restriction_grant(
+    learner_user_id: str, learner_record: dict[str, Any], *, grant: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    if grant is None:
+        grant = load_grant(learner_user_id)
     if grant.get("learning_policy") is None and learner_record.get("preset") == "learner":
         return learner_grant(learner_user_id)
     return grant
@@ -617,7 +602,10 @@ def get_guardian_restrictions(
     _learner_username, learner_record, actor_user_id, is_admin = _require_guardian_access(
         current, learner_user_id, "manage_restrictions"
     )
-    restrictions = _guardian_restrictions(_restriction_grant(learner_user_id, learner_record))
+    grant = load_grant(learner_user_id)
+    restrictions = _guardian_restrictions(
+        _restriction_grant(learner_user_id, learner_record, grant=grant)
+    )
     _log_supervisor_action(
         "guardian_restrictions_view",
         actor_user_id=actor_user_id,
@@ -625,6 +613,7 @@ def get_guardian_restrictions(
         is_admin=is_admin,
     )
     return {
+        "revision": grant_revision(grant),
         "restrictions": restrictions,
         "available_extensions": [
             extension.manifest.model_dump() for extension in _reading_extensions()
@@ -653,33 +642,34 @@ async def put_guardian_restrictions(
                 status_code=400,
                 detail=f"Unknown reading extensions: {', '.join(unknown_extensions)}",
             )
-        grant = deepcopy(_restriction_grant(learner_user_id, learner_record))
-        policy = grant.get("learning_policy")
-        if not isinstance(policy, dict):
-            # Assigning guardian restrictions is what makes an account a learning
-            # account. Seed the default learning policy; the preset is switched
-            # only after the updated grant has passed validation and been saved.
-            grant = deepcopy(learner_grant(learner_user_id))
-            policy = grant.get("learning_policy")
-        if not isinstance(policy, dict):
-            raise HTTPException(status_code=409, detail="Learner account has no learning policy")
-        reading = policy.get("reading")
-        if not isinstance(reading, dict):
-            reading = {}
-            policy["reading"] = reading
-        policy["age_band"] = payload.age_band
-        policy["allowed_surfaces"] = payload.allowed_surfaces
-        reading["allow_upload"] = payload.allow_upload
-        reading["extensions"] = payload.extensions
+
+        def update(grant: dict[str, Any]) -> dict[str, Any]:
+            if grant.get("learning_policy") is None:
+                defaults = learner_grant(learner_user_id)
+                grant["learning_policy"] = defaults["learning_policy"]
+                # Preserve existing assignments when converting a standard account.
+                for key in ("enabled_tools", "exec_enabled"):
+                    if grant.get(key) is None:
+                        grant[key] = defaults[key]
+            policy = grant["learning_policy"]
+            policy["age_band"] = payload.age_band
+            policy["allowed_surfaces"] = payload.allowed_surfaces
+            policy["reading"]["allow_upload"] = payload.allow_upload
+            policy["reading"]["extensions"] = payload.extensions
+            return grant
+
         needs_preset_update = learner_record.get("preset") != "learner"
         try:
-            grant = normalize_grant(learner_user_id, grant)
-            validate_grant(grant)
-            _validate_reading_policy(grant)
             if needs_preset_update:
-                grant, receipt = save_grant_with_receipt(learner_user_id, grant)
+                grant, receipt = save_grant_with_receipt(
+                    learner_user_id, update, expected_revision=payload.expected_revision
+                )
             else:
-                grant = save_grant(learner_user_id, grant)
+                grant = save_grant(
+                    learner_user_id, update, expected_revision=payload.expected_revision
+                )
+        except GrantRevisionConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         except OSError as exc:
@@ -718,7 +708,7 @@ async def put_guardian_restrictions(
             is_admin=is_admin,
             summary=restrictions,
         )
-        return {"restrictions": restrictions}
+        return {"restrictions": restrictions, "revision": grant_revision(grant)}
 
     return await asyncio.to_thread(_update_sync)
 
@@ -728,21 +718,17 @@ async def put_guardian_restrictions(
     response_model=identity_responses.ResetLearnerCredentialsResponse,
     response_model_exclude_unset=True,
 )
-def reset_learner_credentials(
+async def reset_learner_credentials(
     learner_user_id: str,
     payload: GuardianCredentialResetPayload,
     current: object = Depends(require_auth),
 ) -> dict[str, Any]:
-    learner_username, _learner_record, actor_user_id, is_admin = _require_guardian_access(
-        current, learner_user_id, "reset_credentials"
+    actor_user_id, is_admin, revoked_devices = await asyncio.to_thread(
+        _reset_credentials, learner_user_id, payload, current
     )
-    revoked_devices = revoke_device_credentials_for_user(
-        learner_user_id,
-        revoked_by=actor_user_id,
-    )
-    if set_password(learner_username, hash_password(payload.new_password)) is None:
-        raise HTTPException(status_code=404, detail="User not found")
-    _log_supervisor_action(
+    await revoke_user_websockets(learner_user_id, reason="Credentials reset by guardian")
+    await asyncio.to_thread(
+        _log_supervisor_action,
         "guardian_credential_reset",
         actor_user_id=actor_user_id,
         learner_user_id=learner_user_id,
@@ -755,6 +741,21 @@ def reset_learner_credentials(
     return {"ok": True, "device_credentials_revoked": revoked_devices}
 
 
+def _reset_credentials(
+    learner_user_id: str, payload: GuardianCredentialResetPayload, current: object
+) -> tuple[str, bool, int]:
+    learner_username, _learner_record, actor_user_id, is_admin = _require_guardian_access(
+        current, learner_user_id, "reset_credentials"
+    )
+    revoked_devices = revoke_device_credentials_for_user(
+        learner_user_id,
+        revoked_by=actor_user_id,
+    )
+    if set_password(learner_username, hash_password(payload.new_password)) is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return actor_user_id, is_admin, revoked_devices
+
+
 @router.get(
     "/users/{user_id}/grants",
     response_model=identity_responses.GetUserGrantsResponse,
@@ -762,7 +763,8 @@ def reset_learner_credentials(
 )
 def get_user_grants(user_id: str, _: object = Depends(require_admin)) -> dict[str, Any]:
     _require_assignable_user(user_id)
-    return {"grant": load_grant(user_id)}
+    grant = load_grant(user_id)
+    return {"grant": grant, "revision": grant_revision(grant)}
 
 
 @router.put("/users/{user_id}/grants")
@@ -781,8 +783,16 @@ def put_user_grants(
             raise ValueError("Learner accounts must retain a learning policy.")
         validate_grant(grant)
         _validate_reading_policy(grant)
-        _stage_assigned_materials(user_id, grant)
-        grant = save_grant(user_id, grant)
+        grant = save_grant(
+            user_id,
+            grant,
+            expected_revision=payload.expected_revision,
+            publish=_stage_assigned_materials,
+        )
+    except GrantRevisionConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail="Could not save grant and materials") from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     log_admin_action(
@@ -798,7 +808,7 @@ def put_user_grants(
             "learning_policy": grant.get("learning_policy"),
         },
     )
-    return {"grant": grant}
+    return {"grant": grant, "revision": grant_revision(grant)}
 
 
 @router.get(

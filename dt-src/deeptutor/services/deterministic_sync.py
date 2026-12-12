@@ -11,7 +11,8 @@ Architecture (No heavy CRDT bloat):
 from __future__ import annotations
 
 from contextlib import closing, contextmanager, nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import wraps
 import hashlib
 import json
 import math
@@ -27,6 +28,7 @@ from urllib.parse import urlparse
 import uuid
 
 from deeptutor.services.path_service import get_path_service
+from deeptutor.services.practice.sync_identity import card_maps, record_conflict, resolve_card
 from deeptutor.services.storage.sqlite_conn import connect_sqlite
 from deeptutor.services.storage.store_registry import SQLiteStoreRegistry, adopt_chat_database
 
@@ -96,6 +98,109 @@ def validate_sha256_hex(digest: str) -> str:
     return cleaned
 
 
+class SyncStreamReadError(RuntimeError):
+    """A failed read is retryable and must never be acknowledged as EOF."""
+
+
+def _read_stream(function):
+    @wraps(function)
+    def checked(*args, **kwargs):
+        try:
+            return function(*args, **kwargs)
+        except SyncStreamReadError:
+            raise
+        except (sqlite3.Error, OSError, RuntimeError, ValueError, TypeError,
+                OverflowError, IndexError, KeyError) as exc:
+            raise SyncStreamReadError(f"Cannot read {function.__name__}. Retry sync.") from exc
+
+    return checked
+
+
+def _tags(value):
+    tags = json.loads(value)
+    if not isinstance(tags, list):
+        raise ValueError("Invalid paper tags")
+    return tags
+
+
+def _review_outcome(value):
+    if not isinstance(value, str) or not isinstance(json.loads(value), dict):
+        raise ValueError("Invalid review outcome")
+    return value
+
+
+def current_sync_scope(user_id: str, workspace_id: str) -> dict[str, str]:
+    from deeptutor.services.auth import AUTH_ENABLED
+
+    return {
+        "auth_mode": "authenticated" if AUTH_ENABLED else "local",
+        "owner_id": user_id,
+        "workspace_id": workspace_id,
+    }
+
+
+def check_sync_scope(declared, actual):
+    if declared is None:
+        return  # Older clients did not label their batches.
+    if not isinstance(declared, dict):
+        raise PermissionError("Invalid Pocket scope")
+    owner = declared.get("owner_id", declared.get("user_id"))
+    if (declared.get("auth_mode") != actual["auth_mode"]
+            or owner != actual["owner_id"] or declared.get("user_id", owner) != owner
+            or declared.get("workspace_id") != actual["workspace_id"]):
+        raise PermissionError("Pocket scope changed. Return to the original account and workspace.")
+
+
+def capture_batch_key(payload):
+    values = [payload.get(name) for name in ("idempotency_key", "batch_id")]
+    if any(v is not None and (not isinstance(v, str) or len(v) > 160) for v in values):
+        raise ValueError("Invalid capture batch key")
+    keys = {v.strip() for v in values if v and v.strip()}
+    if len(keys) > 1:
+        raise ValueError("Conflicting capture batch keys")
+    return next(iter(keys), "")
+
+
+def capture_retry_metadata(items, key):
+    safe = bool(key) or all(str(item.get("id") or "").strip() for item in items)
+    return {"retry_safe": True} if safe else {
+        "retry_safe": False,
+        "retry_warning": "Retry may create duplicates. Supply stable IDs or an idempotency_key.",
+    }
+
+
+def _deletion_id(cid, logical, updated):
+    return hashlib.sha256(json.dumps([cid, logical, updated]).encode()).hexdigest()
+
+
+def _version_digest(payload):
+    text = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _tie_decision(conn, kind, key, prior, incoming, result):
+    """Return (incoming wins, publish a new decision) for an equal source revision."""
+    left, right = _version_digest(prior), _version_digest(incoming)
+    if left == right:
+        result["status"] = "duplicate"
+        return False, False
+    # Prefer a confirmed retraction to an older client's missing warning.
+    def rank(row, digest):
+        return (bool(row.get("is_retracted")), row.get("retraction_checked_at", 0),
+                bool(row.get("doi")), bool(row.get("arxiv_id")), digest)
+
+    won = rank(incoming, right) > rank(prior, left)
+    before = conn.total_changes
+    conflict = record_conflict(conn, kind, key, "equal_version", prior if won else incoming,
+                               right if won else left)
+    result.update(status="conflict_won" if won else "conflict_lost", conflict=conflict)
+    return won, conn.total_changes != before
+
+
+def capture_feedback(results):
+    return {"item_results": results, "conflicts": [r["conflict"] for r in results if "conflict" in r]}
+
+
 @dataclass(frozen=True, slots=True)
 class PocketCaptureRecord:
     id: str
@@ -113,6 +218,8 @@ class PocketCaptureRecord:
     updated_at: int
     lamport_ts: int
     deleted: bool = False
+    delete_version: str = ""
+    restore_of: str = ""
 
     def to_wire(self) -> dict[str, Any]:
         return {
@@ -131,6 +238,8 @@ class PocketCaptureRecord:
             "updated_at": self.updated_at,
             "lamport_ts": self.lamport_ts,
             "deleted": self.deleted,
+            **({"delete_version": self.delete_version} if self.delete_version else {}),
+            **({"restore_of": self.restore_of} if self.restore_of else {}),
         }
 
 
@@ -335,9 +444,10 @@ class DeterministicSyncStore:
         if row is None:
             return None
         path = self._blob_path(digest, str(row["ext"]))
-        if not path.is_file():
+        try:
+            return path.read_bytes(), str(row["mime"])
+        except FileNotFoundError:
             return None
-        return path.read_bytes(), str(row["mime"])
 
     def has_blob(self, sha256: str) -> dict[str, Any] | None:
         digest = validate_sha256_hex(sha256)
@@ -370,6 +480,16 @@ class DeterministicSyncStore:
     # ── Tier 2: Pocket Photo-Inbox & Web-Clipper Captures (Lamport LWW) ─────
 
     @staticmethod
+    def _capture_columns(conn):
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(pocket_captures)")}
+        if "source_lamport" not in cols:
+            conn.execute("ALTER TABLE pocket_captures ADD COLUMN source_lamport INTEGER")
+        if "delete_version" not in cols:
+            conn.execute("ALTER TABLE pocket_captures ADD COLUMN delete_version TEXT")
+        if "restore_of" not in cols:
+            conn.execute("ALTER TABLE pocket_captures ADD COLUMN restore_of TEXT")
+
+    @staticmethod
     def _row_to_capture(row: sqlite3.Row) -> PocketCaptureRecord:
         tags_raw = str(row["tags_csv"] or "").strip()
         tags = [t for t in tags_raw.split(",") if t] if tags_raw else []
@@ -389,8 +509,14 @@ class DeterministicSyncStore:
             updated_at=int(row["updated_at"]),
             lamport_ts=int(row["lamport_ts"]),
             deleted=bool(row["deleted"]),
+            delete_version=(
+                (row["delete_version"] if "delete_version" in row.keys() else "")
+                or _deletion_id(row["id"], row["lamport_ts"], row["updated_at"])
+            ) if row["deleted"] else "",
+            restore_of=(row["restore_of"] or "") if "restore_of" in row.keys() else "",
         )
 
+    @_read_stream
     def list_captures(
         self,
         *,
@@ -435,6 +561,7 @@ class DeterministicSyncStore:
                 hwm = max((int(r["lamport_ts"]) for r in rows), default=0)
         return [self._row_to_capture(r) for r in rows], max(0, hwm)
 
+    @_read_stream
     def export_all_captures(
         self,
         *,
@@ -466,11 +593,96 @@ class DeterministicSyncStore:
             hwm = max((int(r["lamport_ts"]) for r in rows), default=0)
         return [self._row_to_capture(r) for r in rows], max(0, hwm)
 
+    @staticmethod
+    def prepare_capture_batch(conn, items, key, scope):
+        """Resolve positions before chunking. The receipt and writes commit together."""
+        if not conn.in_transaction:
+            raise RuntimeError("Capture receipts require a transaction")
+        if not items:
+            return [], False
+        if key:
+            # Existing v1 databases skip _init_schema in SQLiteStoreRegistry.
+            # Install the additive receipt table inside the first keyed write.
+            conn.execute(
+                """CREATE TABLE IF NOT EXISTS pocket_capture_receipts (
+                    scope TEXT NOT NULL,
+                    batch_key TEXT NOT NULL,
+                    fingerprint TEXT NOT NULL,
+                    ids_json TEXT NOT NULL,
+                    PRIMARY KEY(scope, batch_key)
+                )"""
+            )
+            namespace = json.dumps(scope, sort_keys=True)
+            fingerprint = hashlib.sha256(
+                json.dumps(items, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+            ).hexdigest()
+            prior = conn.execute(
+                "SELECT fingerprint, ids_json FROM pocket_capture_receipts WHERE scope=? AND batch_key=?",
+                (namespace, key),
+            ).fetchone()
+            if prior:
+                if prior[0] != fingerprint:
+                    raise ValueError("Capture batch key already used for a different payload")
+                ids = json.loads(prior[1])
+                return [dict(item, id=cid) for item, cid in zip(items, ids, strict=True)], True
+        ids = [str(item.get("id") or "").strip()[:96] or f"cap-{uuid.uuid4().hex}" for item in items]
+        if key:
+            conn.execute(
+                "INSERT INTO pocket_capture_receipts(scope,batch_key,fingerprint,ids_json) VALUES(?,?,?,?)",
+                (namespace, key, fingerprint, json.dumps(ids)),
+            )
+        return [dict(item, id=cid) for item, cid in zip(items, ids, strict=True)], False
+
+    @staticmethod
+    def capture_results(conn, scope, key, results, replay, items):
+        # Preserve per-item conflict decisions even when the first response is lost.
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(pocket_capture_receipts)")}
+        if "results_json" not in cols:
+            conn.execute("ALTER TABLE pocket_capture_receipts ADD COLUMN results_json TEXT")
+        pk = (json.dumps(scope, sort_keys=True), key)
+        if replay:
+            stored = conn.execute(
+                "SELECT results_json FROM pocket_capture_receipts WHERE scope=? AND batch_key=?", pk
+            ).fetchone()[0]
+            return json.loads(stored) if stored else [
+                {"id": item["id"], "status": "replayed"} for item in items
+            ]
+        conn.execute("UPDATE pocket_capture_receipts SET results_json=? WHERE scope=? AND batch_key=?",
+                     (json.dumps(results), *pk))
+        return results
+
+    def create_capture(self, row, *, key, scope, authorize):
+        results = []
+        # Preserve fingerprints of batches acknowledged before restore support.
+        row = {k: v for k, v in row.items() if k not in {"restore_of", "delete_version"} or v}
+        with self.write_transaction() as conn:
+            items, replay = self.prepare_capture_batch(conn, [row], key, scope)
+            cid = items[0]["id"]
+            authorize(self.get_capture_material_id(cid, connection=conn) or "")
+            if replay:
+                applied = 0
+                hwm = self._next_lamport_unlocked(conn) - 1
+            else:
+                _, applied, hwm = self.upsert_captures(items, connection=conn, results=results)
+            if key:
+                results = self.capture_results(conn, scope, key, results, replay, items)
+            stored = conn.execute("SELECT * FROM pocket_captures WHERE id=?", (cid,)).fetchone()
+            capture = self._row_to_capture(stored).to_wire() if stored else None
+        return {
+            "capture": capture,
+            "acked_ids": [cid],
+            "applied": applied,
+            "lamport_hwm": hwm,
+            **capture_feedback(results),
+            **capture_retry_metadata([row], key),
+        }
+
     def upsert_captures(
         self,
         raw_items: Sequence[dict[str, Any]],
         *,
         connection: sqlite3.Connection | None = None,
+        results: list | None = None,
     ) -> tuple[list[PocketCaptureRecord], int, int]:
         if len(raw_items) > MAX_CAPTURE_BATCH:
             raise ValueError(f"Capture batch exceeds limit ({MAX_CAPTURE_BATCH}).")
@@ -479,9 +691,10 @@ class DeterministicSyncStore:
         saved: list[PocketCaptureRecord] = []
         applied = 0
         with self.write_transaction(connection) as conn:
+            self._capture_columns(conn)
             next_lamport = self._next_lamport_unlocked(conn)
             for raw in raw_items:
-                cid = str(raw.get("id") or f"cap-{uuid.uuid4().hex[:12]}").strip()[:96]
+                cid = str(raw.get("id") or "").strip()[:96] or f"cap-{uuid.uuid4().hex}"
                 kind = str(raw.get("kind") or "quick_note").strip()
                 if kind not in VALID_CAPTURE_KINDS:
                     raise ValueError(f"Unsupported capture kind: {kind!r}")
@@ -490,33 +703,27 @@ class DeterministicSyncStore:
                 if blob_sha:
                     blob_sha = validate_sha256_hex(blob_sha)
                 client_lamport = max(0, int(raw.get("lamport_ts") or 0))
-                created_at = int(raw.get("created_at") or now_ms)
-                updated_at = int(raw.get("updated_at") or now_ms)
+                updated_at = int(raw["updated_at"]) if raw.get("updated_at") is not None else now_ms
+                created_at = int(raw["created_at"]) if raw.get("created_at") is not None else updated_at
+                result = {"id": cid, "status": "applied"}
+                if results is not None:
+                    results.append(result)
                 deleted = bool(raw.get("deleted", False))
 
                 existing = conn.execute(
-                    "SELECT lamport_ts, updated_at, deleted FROM pocket_captures WHERE id = ?",
+                    "SELECT * FROM pocket_captures WHERE id = ?",
                     (cid,),
                 ).fetchone()
-                if existing is not None:
-                    ex_l = int(existing["lamport_ts"])
-                    ex_u = int(existing["updated_at"])
-                    ex_d = bool(existing["deleted"])
-                    if client_lamport > 0:
-                        if (client_lamport, updated_at, 1 if deleted else 0) <= (
-                            ex_l,
-                            ex_u,
-                            1 if ex_d else 0,
-                        ):
-                            continue
-                    else:
-                        # Default/zero lamport must never silently clobber newer or equal server state.
-                        if updated_at <= ex_u or (ex_d and not deleted):
-                            continue
-
+                if client_lamport > 2**63 - 1:
+                    raise ValueError("Capture version exceeds SQLite integer range")
                 clamped_client = min(client_lamport, next_lamport + MAX_CLIENT_LAMPORT_SKEW)
                 eff_lamport = max(next_lamport, clamped_client)
-                next_lamport = eff_lamport + 1
+                restore = str(raw.get("restore_of") or "")
+                token = str(raw.get("delete_version") or "")
+                if (restore and not _SHA256_HEX_RE.fullmatch(restore)) or (
+                    token and not _SHA256_HEX_RE.fullmatch(token)
+                ):
+                    raise ValueError("Invalid deletion receipt")
                 tags_raw = raw.get("tags") or []
                 clean_tags = [
                     str(t).strip().replace(",", "")[:32]
@@ -539,14 +746,70 @@ class DeterministicSyncStore:
                     updated_at=updated_at,
                     lamport_ts=eff_lamport,
                     deleted=deleted,
+                    delete_version=(token or _deletion_id(cid, client_lamport, updated_at)) if deleted else "",
+                    restore_of="" if deleted else restore,
                 )
+                if existing is not None:
+                    old = self._row_to_capture(existing)
+                    # Submitted version and local delivery cursor have different jobs.
+                    old_clock = existing["source_lamport"]
+                    if old_clock is None:
+                        old_clock = old.lamport_ts
+                    if old.restore_of and not deleted and not restore:
+                        rec = replace(rec, restore_of=old.restore_of)
+                    prior = {**old.to_wire(), "lamport_ts": old_clock}
+                    incoming = {**rec.to_wire(), "lamport_ts": client_lamport}
+                    if old.deleted and not deleted and restore != old.delete_version:
+                        result.update(status="blocked_by_delete", delete_version=old.delete_version,
+                                      conflict=record_conflict(conn, "capture", cid, "deleted", incoming,
+                                                               old.delete_version))
+                        continue
+                    restoring = old.deleted and not deleted
+                    if deleted and old.restore_of == rec.delete_version:
+                        result["status"] = "duplicate"
+                        continue
+                    if old.deleted and rec.deleted and old.delete_version == rec.delete_version:
+                        # A transported copy can have another server's delivery cursor.
+                        if all(prior.get(k) == v for k, v in incoming.items() if k != "lamport_ts"):
+                            result["status"] = "duplicate"
+                            continue
+                    if raw.get("updated_at") is None and all(
+                        prior.get(k) == v for k, v in incoming.items()
+                        if k not in {"created_at", "updated_at", "lamport_ts", "delete_version"}
+                    ):
+                        result["status"] = "duplicate"
+                        continue
+                    if not restoring and (not deleted or old.deleted):
+                        version = (client_lamport, updated_at, deleted)
+                        previous = (old_clock, old.updated_at, old.deleted)
+                        if client_lamport == 0 and updated_at != old.updated_at:
+                            older = updated_at < old.updated_at
+                        else:
+                            older = version < previous
+                        if older:
+                            result["status"] = "stale"
+                            continue
+                        if version == previous:
+                            won, publish = _tie_decision(conn, "capture", cid, prior, incoming, result)
+                            if not won:
+                                # Notify prior cursors once, even when the local value won.
+                                if publish:
+                                    conn.execute("UPDATE pocket_captures SET lamport_ts=? WHERE id=?",
+                                                 (eff_lamport, cid))
+                                    next_lamport = eff_lamport + 1
+                                continue
+                    if restoring:
+                        result["status"] = "restored"
+                    elif deleted and not old.deleted and (client_lamport, updated_at) <= (old_clock, old.updated_at):
+                        result["conflict"] = record_conflict(conn, "capture", cid, "deleted", prior, rec.delete_version)
+                next_lamport = eff_lamport + 1
                 conn.execute(
                     """
                     INSERT INTO pocket_captures (
                         id, kind, title, content, source_url, blob_sha256, blob_mime,
                         material_id, locator, tags_csv, device_id, created_at,
-                        updated_at, lamport_ts, deleted
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        updated_at, lamport_ts, deleted, source_lamport, delete_version, restore_of
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(id) DO UPDATE SET
                         kind = excluded.kind,
                         title = excluded.title,
@@ -558,6 +821,10 @@ class DeterministicSyncStore:
                         locator = excluded.locator,
                         tags_csv = excluded.tags_csv,
                         device_id = excluded.device_id,
+                        created_at = excluded.created_at,
+                        source_lamport = excluded.source_lamport,
+                        delete_version = excluded.delete_version,
+                        restore_of = excluded.restore_of,
                         updated_at = excluded.updated_at,
                         lamport_ts = excluded.lamport_ts,
                         deleted = excluded.deleted
@@ -578,6 +845,7 @@ class DeterministicSyncStore:
                         rec.updated_at,
                         rec.lamport_ts,
                         1 if rec.deleted else 0,
+                        client_lamport, rec.delete_version, rec.restore_of,
                     ),
                 )
                 saved.append(rec)
@@ -602,20 +870,15 @@ class DeterministicSyncStore:
         cid = str(capture_id or "").strip()
         if not cid:
             return False, 0
-        now_ms = int(time.time() * 1000)
-        with _WRITE_LOCK, closing(self._connect()) as conn:
-            next_lamport = self._next_lamport_unlocked(conn)
-            cur = conn.execute(
-                """
-                UPDATE pocket_captures
-                SET deleted = 1, updated_at = ?, lamport_ts = ?
-                WHERE id = ? AND deleted = 0
-                """,
-                (now_ms, next_lamport, cid),
-            )
-            conn.commit()
-            hwm = self._next_lamport_unlocked(conn) - 1
-            return cur.rowcount > 0, max(0, hwm)
+        with self.write_transaction() as conn:
+            row = conn.execute("SELECT * FROM pocket_captures WHERE id=?", (cid,)).fetchone()
+            if row and row["deleted"]:
+                return False, self._next_lamport_unlocked(conn) - 1
+            item = self._row_to_capture(row).to_wire() if row else {"id": cid}
+            item.update(deleted=True, updated_at=int(time.time() * 1000),
+                        lamport_ts=self._next_lamport_unlocked(conn))
+            _, applied, hwm = self.upsert_captures([item], connection=conn)
+            return bool(applied), hwm
 
     # ── Tier 2C (R91 · RT-05): Paper Meta Lamport LWW + FSRS Revlog Idempotent Replay ──
 
@@ -624,6 +887,7 @@ class DeterministicSyncStore:
         items: Sequence[dict[str, Any]],
         *,
         connection: sqlite3.Connection | None = None,
+        results: list | None = None,
     ) -> tuple[int, int]:
         """Lamport LWW merge for Paper Meta stream (`verdict`, `pass_stage`, `citekey`, `tags`)."""
         import json as _json
@@ -631,6 +895,8 @@ class DeterministicSyncStore:
         now_ms = int(time.time() * 1000)
         applied = 0
         with self.write_transaction(connection) as conn:
+            if not any(r[1] == "source_lamport" for r in conn.execute("PRAGMA table_info(sync_paper_meta)")):
+                conn.execute("ALTER TABLE sync_paper_meta ADD COLUMN source_lamport INTEGER")
             row_mx = conn.execute(
                 "SELECT COALESCE(MAX(lamport_ts), 0) AS mx FROM sync_paper_meta"
             ).fetchone()
@@ -640,45 +906,51 @@ class DeterministicSyncStore:
                 if not mid:
                     continue
                 client_l = max(0, int(raw.get("lamport_ts") or 0))
-                updated_at = int(raw.get("updated_at") or now_ms)
+                updated_at = int(raw["updated_at"]) if raw.get("updated_at") is not None else now_ms
                 existing = conn.execute(
                     """
-                    SELECT lamport_ts, updated_at, doi, arxiv_id, is_retracted,
-                           retraction_notice, retraction_checked_at, integrity_status
+                    SELECT *
                     FROM sync_paper_meta WHERE material_id = ?
                     """,
                     (mid,),
                 ).fetchone()
+                result = {"id": mid, "status": "applied"}
+                if results is not None:
+                    results.append(result)
+                tie = False
                 if existing is not None:
-                    ex_l = int(existing["lamport_ts"])
+                    source = existing["source_lamport"]
+                    ex_l = int(source if source is not None else existing["lamport_ts"])
                     ex_u = int(existing["updated_at"])
-                    if client_l > 0:
-                        if (client_l, updated_at) <= (ex_l, ex_u):
-                            continue
-                    elif updated_at <= ex_u:
+                    tie = (client_l, updated_at) == (ex_l, ex_u)
+                    if not tie and ((client_l > 0 and (client_l, updated_at) < (ex_l, ex_u))
+                                    or (client_l == 0 and updated_at <= ex_u)):
+                        result["status"] = "stale"
                         continue
                 clamped_client = min(client_l, next_lamport + MAX_CLIENT_LAMPORT_SKEW)
                 eff_l = max(next_lamport, clamped_client)
-                next_lamport = eff_l + 1
                 tags = raw.get("tags") if isinstance(raw.get("tags"), list) else []
                 clean_tags = [str(t).strip()[:32] for t in tags if str(t).strip()][:12]
+                # Compare complete submitted revisions on a tie. Inheriting
+                # from the first arrival here would make its digest order-dependent.
+                fallback = None if tie else existing
                 # BUG-03: Preserve academic IDs and retraction alerts across devices (never wipe on legacy payload)
                 doi_val = str(
-                    raw.get("doi") if "doi" in raw else (existing["doi"] if existing else "")
+                    raw.get("doi") if "doi" in raw else (fallback["doi"] if fallback else "")
                 ).strip()[:200]
                 arxiv_val = str(
                     raw.get("arxiv_id")
                     if "arxiv_id" in raw
-                    else (existing["arxiv_id"] if existing else "")
+                    else (fallback["arxiv_id"] if fallback else "")
                 ).strip()[:80]
                 if "is_retracted" in raw:
                     retracted_val = 1 if bool(raw.get("is_retracted")) else 0
                 else:
-                    retracted_val = int(existing["is_retracted"] or 0) if existing else 0
+                    retracted_val = int(fallback["is_retracted"] or 0) if fallback else 0
                 # Guard: if an older client without retraction_checked_at sends is_retracted=False, keep confirmed retraction!
                 if (
-                    existing is not None
-                    and int(existing["is_retracted"] or 0) == 1
+                    fallback is not None
+                    and int(fallback["is_retracted"] or 0) == 1
                     and retracted_val == 0
                     and not raw.get("retraction_checked_at")
                 ):
@@ -686,13 +958,13 @@ class DeterministicSyncStore:
                 notice_val = str(
                     raw.get("retraction_notice")
                     if "retraction_notice" in raw
-                    else (existing["retraction_notice"] if existing else "")
+                    else (fallback["retraction_notice"] if fallback else "")
                 ).strip()[:500]
                 raw_checked = raw.get("retraction_checked_at")
                 checked_at_val = float(
                     raw_checked
                     if raw_checked not in (None, "")
-                    else (existing["retraction_checked_at"] if existing else 0.0)
+                    else (fallback["retraction_checked_at"] if fallback else 0.0)
                 )
                 status_val = str(
                     raw.get("integrity_status")
@@ -700,19 +972,40 @@ class DeterministicSyncStore:
                     else (
                         "retracted"
                         if retracted_val
-                        else (existing["integrity_status"] if existing else "unverified")
+                        else (fallback["integrity_status"] if fallback else "unverified")
                     )
                 ).strip()[:32]
                 if retracted_val:
                     status_val = "retracted"
+                values = {
+                    "material_id": mid, "verdict": str(raw.get("verdict") or "unread")[:32],
+                    "pass_stage": max(0, min(3, int(raw.get("pass_stage") or 0))),
+                    "citekey": str(raw.get("citekey") or "")[:64],
+                    "tags_json": _json.dumps(clean_tags, ensure_ascii=False),
+                    "doi": doi_val, "arxiv_id": arxiv_val, "is_retracted": retracted_val,
+                    "retraction_notice": notice_val, "retraction_checked_at": checked_at_val,
+                    "integrity_status": status_val, "updated_at": updated_at, "source_lamport": client_l,
+                }
+                if tie:
+                    prior = {k: existing[k] for k in values}
+                    prior["source_lamport"] = client_l
+                    won, publish = _tie_decision(conn, "paper_meta", mid, prior, values, result)
+                    if not won:
+                        if publish:
+                            conn.execute("UPDATE sync_paper_meta SET lamport_ts=? WHERE material_id=?", (eff_l, mid))
+                            next_lamport = eff_l + 1
+                        continue
+                next_lamport = eff_l + 1
                 conn.execute(
                     """
                     INSERT INTO sync_paper_meta (
                         material_id, verdict, pass_stage, citekey, tags_json,
                         doi, arxiv_id, is_retracted, retraction_notice,
-                        retraction_checked_at, integrity_status, updated_at, lamport_ts
+                        retraction_checked_at, integrity_status, updated_at, source_lamport, lamport_ts
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (:material_id,:verdict,:pass_stage,:citekey,:tags_json,:doi,:arxiv_id,
+                            :is_retracted,:retraction_notice,:retraction_checked_at,:integrity_status,
+                            :updated_at,:source_lamport,:lamport_ts)
                     ON CONFLICT(material_id) DO UPDATE SET
                         verdict = excluded.verdict,
                         pass_stage = excluded.pass_stage,
@@ -725,23 +1018,10 @@ class DeterministicSyncStore:
                         retraction_checked_at = excluded.retraction_checked_at,
                         integrity_status = excluded.integrity_status,
                         updated_at = excluded.updated_at,
+                        source_lamport = excluded.source_lamport,
                         lamport_ts = excluded.lamport_ts
                     """,
-                    (
-                        mid,
-                        str(raw.get("verdict") or "unread")[:32],
-                        max(0, min(3, int(raw.get("pass_stage") or 0))),
-                        str(raw.get("citekey") or "")[:64],
-                        _json.dumps(clean_tags, ensure_ascii=False),
-                        doi_val,
-                        arxiv_val,
-                        retracted_val,
-                        notice_val,
-                        checked_at_val,
-                        status_val,
-                        updated_at,
-                        eff_l,
-                    ),
+                    {**values, "lamport_ts": eff_l},
                 )
                 applied += 1
             hwm_row = conn.execute(
@@ -750,6 +1030,7 @@ class DeterministicSyncStore:
             hwm = int(hwm_row["mx"] if hwm_row else 0)
         return applied, hwm
 
+    @_read_stream
     def list_paper_meta_deltas(
         self,
         *,
@@ -757,8 +1038,6 @@ class DeterministicSyncStore:
         allowed_material_ids: set[str] | None = None,
         limit: int = 200,
     ) -> tuple[list[dict[str, Any]], int]:
-        import json as _json
-
         clauses = ["lamport_ts > ?"]
         params: list[Any] = [max(0, int(since_lamport or 0))]
         if allowed_material_ids is not None:
@@ -784,17 +1063,14 @@ class DeterministicSyncStore:
             hwm = int(rows[-1]["lamport_ts"]) if rows else max(0, int(since_lamport or 0))
         out: list[dict[str, Any]] = []
         for r in rows:
-            try:
-                tags = _json.loads(str(r["tags_json"] or "[]"))
-            except ValueError:
-                tags = []
+            tags = _tags(r["tags_json"])
             out.append(
                 {
                     "material_id": str(r["material_id"]),
                     "verdict": str(r["verdict"]),
                     "pass_stage": int(r["pass_stage"] or 0),
                     "citekey": str(r["citekey"] or ""),
-                    "tags": tags if isinstance(tags, list) else [],
+                    "tags": tags,
                     "doi": str(r["doi"] or ""),
                     "arxiv_id": str(r["arxiv_id"] or ""),
                     "is_retracted": bool(int(r["is_retracted"] or 0)),
@@ -807,14 +1083,13 @@ class DeterministicSyncStore:
             )
         return out, hwm
 
+    @_read_stream
     def export_all_paper_meta(
         self,
         *,
         allowed_material_ids: set[str] | None = None,
     ) -> tuple[list[dict[str, Any]], int]:
         """Return ALL paper-meta records ordered by (lamport_ts, material_id) without page cap truncation (H01)."""
-        import json as _json
-
         clauses: list[str] = []
         params: list[Any] = []
         if allowed_material_ids is not None:
@@ -839,17 +1114,14 @@ class DeterministicSyncStore:
             hwm = max((int(r["lamport_ts"]) for r in rows), default=0)
         out: list[dict[str, Any]] = []
         for r in rows:
-            try:
-                tags = _json.loads(str(r["tags_json"] or "[]"))
-            except ValueError:
-                tags = []
+            tags = _tags(r["tags_json"])
             out.append(
                 {
                     "material_id": str(r["material_id"]),
                     "verdict": str(r["verdict"]),
                     "pass_stage": int(r["pass_stage"] or 0),
                     "citekey": str(r["citekey"] or ""),
-                    "tags": tags if isinstance(tags, list) else [],
+                    "tags": tags,
                     "doi": str(r["doi"] or ""),
                     "arxiv_id": str(r["arxiv_id"] or ""),
                     "is_retracted": bool(int(r["is_retracted"] or 0)),
@@ -868,26 +1140,16 @@ class DeterministicSyncStore:
     @staticmethod
     def _build_entry_sync_key_maps(
         conn: sqlite3.Connection,
-    ) -> tuple[dict[int, str], dict[str, int]]:
+    ) -> tuple[dict[int, str], dict[str, int | None]]:
         """Map local SQLite ``notebook_entries.id`` <-> canonical cross-device ``sync_key``."""
         has_ne = conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
         ).fetchone()
         if not has_ne:
             return {}, {}
-        from deeptutor.services.practice.webdav_sync import _entry_sync_key
-
-        id_to_key: dict[int, str] = {}
-        key_to_id: dict[str, int] = {}
         entries = conn.cursor()
         entries.row_factory = sqlite3.Row
-        for row in entries.execute("SELECT * FROM notebook_entries ORDER BY id ASC"):
-            rd = dict(row)
-            eid = int(rd["id"])
-            skey = _entry_sync_key(rd)
-            id_to_key[eid] = skey
-            key_to_id.setdefault(skey, eid)
-        return id_to_key, key_to_id
+        return card_maps(entries.execute("SELECT * FROM notebook_entries"))
 
     @staticmethod
     def _recompute_fsrs_states_unlocked(
@@ -1286,6 +1548,7 @@ class DeterministicSyncStore:
                     ),
                 )
 
+    @_read_stream
     def pull_fsrs_revlog_deltas(
         self,
         *,
@@ -1294,129 +1557,133 @@ class DeterministicSyncStore:
         limit: int = 300,
         session_db_path: Path | None = None,
         allowed_material_ids: set[str] | None = None,
-    ) -> tuple[list[dict[str, Any]], float]:
-        """Pull FSRS review-log rows (`practice_review_events`) with monotonic Undo sync_seq, ACL filtering & tie-safe HWM."""
-        cursor = float(since_seq if since_seq is not None else since_reviewed_at or 0)
+        require_existing: bool = False,
+    ) -> tuple[list[dict[str, Any]], int | float]:
+        """Scan one durable sequence or the legacy timestamp cursor with unsplit ties."""
+        from deeptutor.services.practice.storage import ensure_review_sequence
+
+        cursor = int(since_seq) if since_seq is not None else float(since_reviewed_at or 0)
         allowed_material_ids = self._review_material_scope(allowed_material_ids)
         db_path = self._resolve_session_db(session_db_path)
-        if not db_path or not db_path.is_file():
-            return [], cursor
         try:
-            with closing(connect_sqlite(db_path, timeout=5.0, row_factory=sqlite3.Row)) as conn:
-                exists = conn.execute(
-                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_review_events'"
+            db_path.stat()
+        except FileNotFoundError:
+            if require_existing:
+                raise SyncStreamReadError("Review database disappeared during export. Retry sync.")
+            return [], cursor
+        with closing(connect_sqlite(db_path, timeout=5.0, row_factory=sqlite3.Row)) as conn:
+            exists = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='practice_review_events'"
+            ).fetchone()
+            if not exists:
+                if require_existing:
+                    raise SyncStreamReadError("Review table disappeared during export. Retry sync.")
+                return [], cursor
+            ensure_review_sequence(conn)
+            conn.execute("BEGIN")
+            ev_cols = {
+                str(r[1])
+                for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()
+            }
+            conn.create_function("valid_undo", 1, parse_valid_undone_at, deterministic=True)
+            ts_expr = "MAX(e.reviewed_at, COALESCE(valid_undo(e.undone_at), e.reviewed_at))"
+            has_nb = bool(
+                conn.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
                 ).fetchone()
-                if not exists:
-                    return [], cursor
-                ev_cols = {
-                    str(r[1])
-                    for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()
-                }
-                has_undone = "undone_at" in ev_cols
-                has_sync_seq = "sync_seq" in ev_cols
-                undone_expr = "e.undone_at" if has_undone else "NULL AS undone_at"
-                seq_expr = (
-                    "CASE WHEN COALESCE(e.sync_seq, 0) > e.rowid THEN e.sync_seq ELSE e.rowid END"
-                    if has_sync_seq
-                    else "e.rowid"
-                )
-                if has_undone:
-                    conn.create_function("valid_undo", 1, parse_valid_undone_at, deterministic=True)
-                ts_expr = (
-                    "MAX(e.reviewed_at, COALESCE(valid_undo(e.undone_at), e.reviewed_at))"
-                    if has_undone
-                    else "e.reviewed_at"
-                )
-                has_nb = bool(
+            )
+            nb_has_mid = (
+                has_nb
+                and "material_id"
+                in {str(r[1]) for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()}
+            )
+            id_to_key, _ = self._build_entry_sync_key_maps(conn)
+            eff_limit = max(1, min(1000, int(limit)))
+            scope, params = self._notebook_scope(conn, allowed_material_ids)
+            if allowed_material_ids is not None and not nb_has_mid:
+                return [], cursor
+            mat_join = "JOIN notebook_entries n ON n.id = e.entry_id" if nb_has_mid else ""
+            extra = "".join(
+                ", e." + column if column in ev_cols else ", 0 AS " + column
+                for column in ("hint_level_used", "answer_revealed")
+            )
+            if since_seq is not None:
+                # A legacy high row may have been deleted before migration.
+                # A cursor beyond this database's durable clock must rescan.
+                high = conn.execute("SELECT high_water FROM practice_review_clock WHERE id=1").fetchone()
+                if high is None:
+                    raise SyncStreamReadError("Review clock missing. Retry sync.")
+                if since_seq > high[0]:
+                    if require_existing:
+                        raise SyncStreamReadError("Review clock regressed during export. Retry sync.")
+                    since_seq = 0
+                raw_rows = conn.execute(
+                    f"""
+                    SELECT e.sync_seq AS server_seq, ({ts_expr}) AS effective_ts,
+                           e.request_id, e.entry_id, e.rating, e.answer, e.reviewed_at,
+                           e.outcome_json, e.undone_at{extra}
+                    FROM practice_review_events e
+                    {mat_join}
+                    WHERE {scope} AND e.sync_seq > ?
+                    ORDER BY e.sync_seq ASC
+                    LIMIT ?
+                    """,  # nosec B608
+                    (*params, max(0, int(since_seq)), eff_limit),
+                ).fetchall()
+                rows = raw_rows
+                hwm = int(rows[-1]["server_seq"]) if rows else max(0, int(since_seq))
+            else:
+                raw_rows = list(
                     conn.execute(
-                        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='notebook_entries'"
-                    ).fetchone()
-                )
-                nb_has_mid = (
-                    has_nb
-                    and "material_id"
-                    in {str(r[1]) for r in conn.execute("PRAGMA table_info(notebook_entries)").fetchall()}
-                )
-                id_to_key, _ = self._build_entry_sync_key_maps(conn)
-                eff_limit = max(1, min(1000, int(limit)))
-                scope, params = self._notebook_scope(conn, allowed_material_ids)
-                if allowed_material_ids is not None and not nb_has_mid:
-                    return [], cursor
-                mat_join = "JOIN notebook_entries n ON n.id = e.entry_id" if nb_has_mid else ""
-                extra = "".join(
-                    ", e." + column if column in ev_cols else ", 0 AS " + column
-                    for column in ("hint_level_used", "answer_revealed")
-                )
-                if since_seq is not None:
-                    raw_rows = conn.execute(
                         f"""
-                        SELECT ({seq_expr}) AS server_seq, ({ts_expr}) AS effective_ts,
+                        SELECT e.sync_seq AS server_seq, ({ts_expr}) AS effective_ts,
                                e.request_id, e.entry_id, e.rating, e.answer, e.reviewed_at,
-                               e.outcome_json, {undone_expr}{extra}
+                               e.outcome_json, e.undone_at{extra}
                         FROM practice_review_events e
                         {mat_join}
-                        WHERE {scope} AND ({seq_expr}) > ?
-                        ORDER BY ({seq_expr}) ASC
+                        WHERE {scope} AND ({ts_expr}) > ?
+                        ORDER BY ({ts_expr}) ASC, e.sync_seq ASC
                         LIMIT ?
                         """,  # nosec B608
-                        (*params, max(0, int(since_seq)), eff_limit),
+                        (*params, float(since_reviewed_at or 0.0), eff_limit),
                     ).fetchall()
-                    rows = raw_rows
-                    hwm = float(rows[-1]["server_seq"]) if rows else float(max(0, int(since_seq)))
-                else:
-                    raw_rows = list(
-                        conn.execute(
-                            f"""
-                            SELECT ({seq_expr}) AS server_seq, ({ts_expr}) AS effective_ts,
-                                   e.request_id, e.entry_id, e.rating, e.answer, e.reviewed_at,
-                                   e.outcome_json, {undone_expr}{extra}
-                            FROM practice_review_events e
-                            {mat_join}
-                            WHERE {scope} AND ({ts_expr}) > ?
-                            ORDER BY ({ts_expr}) ASC, ({seq_expr}) ASC
-                            LIMIT ?
-                            """,  # nosec B608
-                            (*params, float(since_reviewed_at or 0.0), eff_limit),
-                        ).fetchall()
-                    )
-                    rows = raw_rows
-                    # M14: Never split a same-timestamp tie across pages when using legacy `since_reviewed_at` cursor.
-                    if len(rows) == eff_limit:
-                        boundary_ts = float(rows[-1]["effective_ts"])
-                        boundary_seq = int(rows[-1]["server_seq"])
-                        tie_rows = conn.execute(
-                            f"""
-                            SELECT ({seq_expr}) AS server_seq, ({ts_expr}) AS effective_ts,
-                                   e.request_id, e.entry_id, e.rating, e.answer, e.reviewed_at,
-                                   e.outcome_json, {undone_expr}{extra}
-                            FROM practice_review_events e
-                            {mat_join}
-                            WHERE {scope} AND ({ts_expr}) = ? AND ({seq_expr}) > ?
-                            ORDER BY ({seq_expr}) ASC
-                            """,  # nosec B608
-                            (*params, boundary_ts, boundary_seq),
-                        ).fetchall()
-                        if tie_rows:
-                            rows.extend(tie_rows)
-                    hwm = float(rows[-1]["effective_ts"]) if rows else float(since_reviewed_at or 0.0)
-            return [
-                {
-                    "server_seq": int(r["server_seq"]),
-                    "request_id": str(r["request_id"]),
-                    "entry_id": int(r["entry_id"]),
-                    "sync_key": id_to_key.get(int(r["entry_id"]), ""),
-                    "rating": str(r["rating"]),
-                    "hint_level_used": int(r["hint_level_used"] or 0),
-                    "answer_revealed": int(r["answer_revealed"] or 0),
-                    "answer": str(r["answer"] or ""),
-                    "reviewed_at": float(r["reviewed_at"]),
-                    "outcome_json": str(r["outcome_json"] or "{}"),
-                    "undone_at": parse_valid_undone_at(r["undone_at"]),
-                }
-                for r in rows
-            ], hwm
-        except Exception:
-            return [], cursor
+                )
+                rows = raw_rows
+                # M14: Never split a same-timestamp tie across pages when using legacy `since_reviewed_at` cursor.
+                if len(rows) == eff_limit:
+                    boundary_ts = float(rows[-1]["effective_ts"])
+                    boundary_seq = int(rows[-1]["server_seq"])
+                    tie_rows = conn.execute(
+                        f"""
+                        SELECT e.sync_seq AS server_seq, ({ts_expr}) AS effective_ts,
+                               e.request_id, e.entry_id, e.rating, e.answer, e.reviewed_at,
+                               e.outcome_json, e.undone_at{extra}
+                        FROM practice_review_events e
+                        {mat_join}
+                        WHERE {scope} AND ({ts_expr}) = ? AND e.sync_seq > ?
+                        ORDER BY e.sync_seq ASC
+                        """,  # nosec B608
+                        (*params, boundary_ts, boundary_seq),
+                    ).fetchall()
+                    if tie_rows:
+                        rows.extend(tie_rows)
+                hwm = float(rows[-1]["effective_ts"]) if rows else float(since_reviewed_at or 0.0)
+        return [
+            {
+                "server_seq": int(r["server_seq"]),
+                "request_id": str(r["request_id"]),
+                "entry_id": int(r["entry_id"]),
+                "sync_key": id_to_key.get(int(r["entry_id"]), ""),
+                "rating": str(r["rating"]),
+                "hint_level_used": int(r["hint_level_used"] or 0),
+                "answer_revealed": int(r["answer_revealed"] or 0),
+                "answer": str(r["answer"] or ""),
+                "reviewed_at": float(r["reviewed_at"]),
+                "outcome_json": _review_outcome(r["outcome_json"]),
+                "undone_at": parse_valid_undone_at(r["undone_at"]),
+            }
+            for r in rows
+        ], hwm
 
     @staticmethod
     def _review_material_scope(requested):
@@ -1481,7 +1748,7 @@ class DeterministicSyncStore:
                 continue
             key = str(event.get("sync_key") or "").strip()
             if key:
-                entry_id = key_to_id.get(key)
+                entry_id = resolve_card(key_to_id, key)
             else:
                 try:
                     entry_id = int(event.get("entry_id"))
@@ -1511,6 +1778,13 @@ class DeterministicSyncStore:
         recompute ``practice_review_state`` via FSRS-6, and return ``acked`` ONLY after commit."""
         if not events:
             return 0, []
+        if connection is None and any(event.get("scope") is not None for event in events):
+            from deeptutor.multi_user.context import current_account_id
+            from deeptutor.services.workspace.context import current_workspace_id
+
+            actual = current_sync_scope(current_account_id(), current_workspace_id())
+            for event in events:
+                check_sync_scope(event.get("scope"), actual)
         db_path = self._resolve_session_db(session_db_path)
         if connection is None and (not db_path or not db_path.is_file()):
             return 0, []
@@ -1526,23 +1800,18 @@ class DeterministicSyncStore:
                 ).fetchone()
                 if not exists:
                     return 0, []
+                from deeptutor.services.practice.storage import ensure_review_sequence
+
+                ensure_review_sequence(conn)
                 ev_cols = {
                     str(r[1])
                     for r in conn.execute("PRAGMA table_info(practice_review_events)").fetchall()
                 }
-                has_undone_col = "undone_at" in ev_cols
-                has_sync_seq_col = "sync_seq" in ev_cols
                 id_to_key, key_to_id = self._build_entry_sync_key_maps(conn)
                 existing_entry_ids = set(id_to_key.keys())
                 self.preflight_review_events(
                     events, connection=conn, allowed_material_ids=allowed_material_ids
                 )
-
-                def _next_sync_seq() -> int:
-                    row_s = conn.execute(
-                        "SELECT MAX(CASE WHEN COALESCE(sync_seq, 0) > rowid THEN sync_seq ELSE rowid END) FROM practice_review_events"
-                    ).fetchone()
-                    return int((row_s[0] if row_s and row_s[0] is not None else 0)) + 1
 
                 for ev in events:
                     req_id = str(ev.get("request_id") or "").strip()[:120]
@@ -1552,7 +1821,7 @@ class DeterministicSyncStore:
                     skey = str(ev.get("sync_key") or "").strip()
                     resolved_entry_id: int | None = None
                     if skey:
-                        resolved_entry_id = key_to_id.get(skey)
+                        resolved_entry_id = resolve_card(key_to_id, skey)
                     elif ev.get("entry_id") is not None:
                         try:
                             candidate_id = int(ev.get("entry_id"))
@@ -1567,13 +1836,10 @@ class DeterministicSyncStore:
                     except (TypeError, ValueError):
                         continue
                     undone_at = parse_valid_undone_at(ev.get("undone_at"))
-                    outcome_str = str(ev.get("outcome_json") or "{}")[:8000]
-                    try:
-                        parsed_ev_meta = json.loads(outcome_str)
-                        if not isinstance(parsed_ev_meta, dict):
-                            parsed_ev_meta = {}
-                    except ValueError:
-                        parsed_ev_meta = {}
+                    outcome_str = str(ev.get("outcome_json") or "{}")
+                    parsed_ev_meta = json.loads(outcome_str)
+                    if not isinstance(parsed_ev_meta, dict):
+                        raise ValueError("Invalid review outcome")
                     ev_is_cram = 1 if (ev.get("is_cram") or parsed_ev_meta.get("cram_only") is True) else 0
                     ev_run_id = str(
                         ev.get("session_run_id") or parsed_ev_meta.get("session_run_id") or ""
@@ -1582,103 +1848,18 @@ class DeterministicSyncStore:
                         ev.get("misconception_code") or parsed_ev_meta.get("misconception_code") or ""
                     )[:64]
 
-                    if has_undone_col:
-                        prev_row = conn.execute(
-                            "SELECT entry_id, undone_at, outcome_json FROM practice_review_events WHERE request_id = ?",
-                            (req_id,),
-                        ).fetchone()
-                        if prev_row and prev_row["entry_id"] != resolved_entry_id:
-                            raise ValueError("Review receipt belongs to a different card")
-                        if prev_row is None:
-                            if has_sync_seq_col:
-                                nseq = _next_sync_seq()
-                                cur = conn.execute(
-                                    """
-                                    INSERT OR IGNORE INTO practice_review_events
-                                        (request_id, entry_id, rating, answer, reviewed_at, outcome_json, undone_at, sync_seq)
-                                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                                    """,
-                                    (
-                                        req_id,
-                                        resolved_entry_id,
-                                        rating,
-                                        str(ev.get("answer") or "")[:2000],
-                                        reviewed_at,
-                                        outcome_str,
-                                        undone_at,
-                                        nseq,
-                                    ),
-                                )
-                            else:
-                                cur = conn.execute(
-                                    """
-                                    INSERT OR IGNORE INTO practice_review_events
-                                        (request_id, entry_id, rating, answer, reviewed_at, outcome_json, undone_at)
-                                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                                    """,
-                                    (
-                                        req_id,
-                                        resolved_entry_id,
-                                        rating,
-                                        str(ev.get("answer") or "")[:2000],
-                                        reviewed_at,
-                                        outcome_str,
-                                        undone_at,
-                                    ),
-                                )
-                            pending_acked.append(req_id)
-                            if cur.rowcount > 0:
-                                applied += 1
-                                if not ev_is_cram:
-                                    affected_entries.add(resolved_entry_id)
-                                if {"hint_level_used", "answer_revealed"} <= ev_cols:
-                                    conn.execute(
-                                        "UPDATE practice_review_events SET hint_level_used=?, answer_revealed=? WHERE request_id=?",
-                                        (
-                                            int(ev.get("hint_level_used") or 0),
-                                            int(bool(ev.get("answer_revealed"))),
-                                            req_id,
-                                        ),
-                                    )
-                                if {"is_cram", "session_run_id", "misconception_code"} <= ev_cols:
-                                    conn.execute(
-                                        "UPDATE practice_review_events SET is_cram=?, session_run_id=?, misconception_code=? WHERE request_id=?",
-                                        (ev_is_cram, ev_run_id, ev_mc_code, req_id),
-                                    )
-                        else:
-                            pending_acked.append(req_id)
-                            if (
-                                undone_at is not None
-                                and parse_valid_undone_at(prev_row["undone_at"]) is None
-                            ):
-                                if has_sync_seq_col:
-                                    nseq = _next_sync_seq()
-                                    conn.execute(
-                                        "UPDATE practice_review_events SET undone_at = ?, sync_seq = ? WHERE request_id = ? AND entry_id = ?",
-                                        (undone_at, nseq, req_id, resolved_entry_id),
-                                    )
-                                else:
-                                    conn.execute(
-                                        "UPDATE practice_review_events SET undone_at = ? WHERE request_id = ? AND entry_id = ?",
-                                        (undone_at, req_id, resolved_entry_id),
-                                    )
-                                applied += 1
-                                prev_is_cram = bool(ev_is_cram)
-                                if not prev_is_cram and prev_row["outcome_json"]:
-                                    try:
-                                        p_prev = json.loads(str(prev_row["outcome_json"]))
-                                        if isinstance(p_prev, dict) and p_prev.get("cram_only") is True:
-                                            prev_is_cram = True
-                                    except ValueError:
-                                        pass
-                                if not prev_is_cram:
-                                    affected_entries.add(resolved_entry_id)
-                    else:
+                    prev_row = conn.execute(
+                        "SELECT entry_id, undone_at, outcome_json FROM practice_review_events WHERE request_id = ?",
+                        (req_id,),
+                    ).fetchone()
+                    if prev_row and prev_row["entry_id"] != resolved_entry_id:
+                        raise ValueError("Review receipt belongs to a different card")
+                    if prev_row is None:
                         cur = conn.execute(
                             """
                             INSERT OR IGNORE INTO practice_review_events
-                                (request_id, entry_id, rating, answer, reviewed_at, outcome_json)
-                            VALUES (?, ?, ?, ?, ?, ?)
+                                (request_id, entry_id, rating, answer, reviewed_at, outcome_json, undone_at)
+                            VALUES (?, ?, ?, ?, ?, ?, ?)
                             """,
                             (
                                 req_id,
@@ -1687,6 +1868,7 @@ class DeterministicSyncStore:
                                 str(ev.get("answer") or "")[:2000],
                                 reviewed_at,
                                 outcome_str,
+                                undone_at,
                             ),
                         )
                         pending_acked.append(req_id)
@@ -1708,6 +1890,27 @@ class DeterministicSyncStore:
                                     "UPDATE practice_review_events SET is_cram=?, session_run_id=?, misconception_code=? WHERE request_id=?",
                                     (ev_is_cram, ev_run_id, ev_mc_code, req_id),
                                 )
+                    else:
+                        pending_acked.append(req_id)
+                        if (
+                            undone_at is not None
+                            and parse_valid_undone_at(prev_row["undone_at"]) is None
+                        ):
+                            conn.execute(
+                                "UPDATE practice_review_events SET undone_at = ? WHERE request_id = ? AND entry_id = ?",
+                                (undone_at, req_id, resolved_entry_id),
+                            )
+                            applied += 1
+                            prev_is_cram = bool(ev_is_cram)
+                            if not prev_is_cram and prev_row["outcome_json"]:
+                                try:
+                                    p_prev = json.loads(str(prev_row["outcome_json"]))
+                                    if isinstance(p_prev, dict) and p_prev.get("cram_only") is True:
+                                        prev_is_cram = True
+                                except ValueError:
+                                    pass
+                            if not prev_is_cram:
+                                affected_entries.add(resolved_entry_id)
 
                 if affected_entries:
                     self._recompute_fsrs_states_unlocked(

@@ -8,6 +8,8 @@
  *   three-tier Lamport delta sync (`/api/sync/delta`).
  */
 
+import { recoveryPrincipal, recoveryPrincipalVersion } from "@/lib/recovery-principal";
+import { activeWorkspaceId } from "@/lib/workspace-scope";
 import { apiRequest } from "@/shared/api/typed-client";
 import { apiFetch, apiUrl } from "@/shared/api/client";
 import { readPrincipalLocal, writePrincipalLocal } from "@/lib/principal-storage";
@@ -80,6 +82,30 @@ export interface UnifiedDeltaResponse {
 
 const OUTBOX_KEY = "dt.sync.pocketOutbox.v1";
 const CURSOR_KEY = "dt.sync.captureCursor.v1";
+
+// Check again after every asynchronous boundary before submitting data or
+// exposing a receipt to an outbox/cursor writer (including A -> B -> A).
+function captureGuard() {
+  const generation = recoveryPrincipalVersion();
+  const owner = recoveryPrincipal();
+  const workspace = activeWorkspaceId();
+  function check() {
+    if (!owner || generation !== recoveryPrincipalVersion() ||
+        owner !== recoveryPrincipal() || workspace !== activeWorkspaceId()) {
+      throw new DOMException("Capture scope changed", "AbortError");
+    }
+  }
+  check();
+  return check;
+}
+
+async function captureReceipt<T>(res: Response, check: () => void): Promise<T> {
+  check();
+  if (!res.ok) throw new Error(await parseErr(res));
+  const value = await res.json() as T;
+  check();
+  return value;
+}
 
 export function detectSafariWebKit(ua?: string): boolean {
   const agent =
@@ -196,15 +222,18 @@ async function parseErr(res: Response): Promise<string> {
 }
 
 export async function uploadSyncBlob(file: Blob, filename = "capture.png"): Promise<BlobUploadResponse> {
+  const check = captureGuard();
   // Fast HEAD deduplication when WebCrypto SHA-256 is available in Secure Context.
   try {
     const arr = await file.arrayBuffer();
     const sha = await computeSha256Hex(arr);
+    check();
     if (sha) {
       const headRes = await apiFetch(syncBlobUrl(sha), {
         method: "HEAD",
         skipAuthRedirect: true,
       });
+      check();
       if (headRes.ok) {
         return {
           sha256: sha,
@@ -218,14 +247,14 @@ export async function uploadSyncBlob(file: Blob, filename = "capture.png"): Prom
     // fall through to normal upload
   }
 
+  check();
   const form = new FormData();
   form.append("file", file, filename);
   const res = await apiFetch(apiUrl("/api/sync/blobs"), {
     method: "POST",
     body: form,
   });
-  if (!res.ok) throw new Error(await parseErr(res));
-  return (await res.json()) as BlobUploadResponse;
+  return captureReceipt(res, check);
 }
 
 export async function listPocketCaptures(params?: {
@@ -236,10 +265,13 @@ export async function listPocketCaptures(params?: {
   lamport_hwm: number;
   blobs: { blob_count: number; total_bytes: number };
 }> {
-  return apiRequest("get", "/api/sync/captures", {
+  const check = captureGuard();
+  const result = await apiRequest("get", "/api/sync/captures", {
     query: { since_lamport: params?.sinceLamport, limit: params?.limit },
     skipAuthRedirect: true,
   });
+  check();
+  return result;
 }
 
 export async function createPocketCapture(payload: {
@@ -253,26 +285,22 @@ export async function createPocketCapture(payload: {
   tags?: string[];
   device_id?: string;
 }): Promise<{ capture: PocketCaptureItem | null; applied: number; lamport_hwm: number }> {
+  const check = captureGuard();
   const res = await apiFetch(apiUrl("/api/sync/captures"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error(await parseErr(res));
-  return (await res.json()) as {
-    capture: PocketCaptureItem | null;
-    applied: number;
-    lamport_hwm: number;
-  };
+  return captureReceipt(res, check);
 }
 
 export async function deletePocketCapture(captureId: string): Promise<{ deleted: boolean; lamport_hwm: number }> {
+  const check = captureGuard();
   const res = await apiFetch(
     apiUrl(`/api/sync/captures/${encodeURIComponent(captureId)}`),
     { method: "DELETE" },
   );
-  if (!res.ok) throw new Error(await parseErr(res));
-  return (await res.json()) as { deleted: boolean; lamport_hwm: number };
+  return captureReceipt(res, check);
 }
 
 export async function runUnifiedDeltaSync(payload: {
@@ -280,6 +308,7 @@ export async function runUnifiedDeltaSync(payload: {
   captureCursor?: number;
   captures?: Partial<PocketCaptureItem>[];
 }): Promise<UnifiedDeltaResponse> {
+  const check = captureGuard();
   const res = await apiFetch(apiUrl("/api/sync/delta"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -289,8 +318,7 @@ export async function runUnifiedDeltaSync(payload: {
       captures: payload.captures ?? [],
     }),
   });
-  if (!res.ok) throw new Error(await parseErr(res));
-  return (await res.json()) as UnifiedDeltaResponse;
+  return captureReceipt(res, check);
 }
 
 export function readPocketOutbox(): Partial<PocketCaptureItem>[] {
