@@ -15,6 +15,7 @@ from ..shell import (
     _seg_group,
 )
 
+
 def _build_phys_mag_boundary_circle(params: dict[str, Any]) -> str:
     bound = _safe_str(params.get("bound"), "single")
     if bound not in ("single", "parallel", "circle"):
@@ -261,7 +262,7 @@ def _build_phys_em_rod_coupled(params: dict[str, Any]) -> str:
         "var asyY=md==='pull'?(310-pullH):(md==='double'?211:112);"
         "if(va){va.setAttribute('y1',asyY.toFixed(1));va.setAttribute('y2',asyY.toFixed(1));}"
         "if(md==='pull'){if(sn)sn.textContent='终速 v_m = FR/(B²L²)';if(kv)kv.textContent=vm.toFixed(2)+' m/s';if(kq)kq.textContent='q = ΔΦ / R';if(o1)o1.textContent='终速 v_m='+vm.toFixed(2)+' m/s | a₀='+F.toFixed(1)+' m/s²';if(o2)o2.textContent='焦耳热 Q = F·x - 0.5·m·v_m²';}"
-        "else if(md==='coast'){if(sn)sn.textContent='减速终距 x_max = mv₀R/(B²L²)';if(kv)kv.textContent='x ∝ R/B²';if(kq)kq.textContent=(10*B/R).toFixed(2)+' C';if(o1)o1.textContent='动量定理: BLq = m·v₀ (q='+(10*B/R).toFixed(2)+'C)';if(o2)o2.textContent='全焦耳热 Q = 0.5·m·v₀²';}"
+        "else if(md==='coast'){var qCoast=10/Math.max(0.1,B);if(sn)sn.textContent='减速终距 x_max = mv₀R/(B²L²)';if(kv)kv.textContent='x ∝ R/B²';if(kq)kq.textContent=qCoast.toFixed(2)+' C';if(o1)o1.textContent='动量定理: BLq = m·v₀ (q='+qCoast.toFixed(2)+'C, 与R无关)';if(o2)o2.textContent='全焦耳热 Q = 0.5·m·v₀²';}"
         "else if(md==='cap'){var ac=F/(1+B*B);if(sn)sn.textContent='含容匀加速 a = F/(m+CB²L²)';if(kv)kv.textContent=ac.toFixed(2)+' m/s²';if(kq)kq.textContent='q = CBLv';if(o1)o1.textContent='匀加速 a='+ac.toFixed(2)+' m/s² (C=1F)';if(o2)o2.textContent='电容电荷 q=CBLv | 回路无稳定焦耳热';}"
         "else{if(sn)sn.textContent='等宽双杆动量守恒至共速';if(kv)kv.textContent='v_共 = v₀ / 2';if(kq)kq.textContent='q = ΔΦ_net/R';if(o1)o1.textContent='共速 v_共 = v₀ / 2 (等质量)';if(o2)o2.textContent='串联双杆焦耳热分配 Qₐ:Q_b = Rₐ:R_b';}}"
         "[sb,sr,sf].forEach(function(el){if(el)el.addEventListener('input',upd);});"

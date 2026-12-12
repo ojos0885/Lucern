@@ -1,4 +1,4 @@
-"""Staged Content & Topology Quality Gate (QG-1..6) for STEM Atlas & Problems.
+"""Staged Content & Topology Quality Gate QG-1..7 (incl. QG-3b) for STEM Atlas & Problems.
 
 Supports fast CI mode (3 seeds, < 25s) and full symbolic verification mode
 (20..50 seeds, default 25) activated via ``--full-symbolic`` or
@@ -20,14 +20,32 @@ import sys
 import time
 from typing import Any, Literal
 
-from ._svg_sanitize import audit_html_or_svg_fallback
 from deeptutor.learning.models import StepScaffoldProblemSpec
 from deeptutor.services.practice.card_quality import has_unbalanced_math_or_markdown
 from deeptutor.services.practice.stem_verifiers import dispatch_stem_answer
 
+from ._svg_sanitize import audit_html_or_svg_fallback
 from .bridge_resolver import check_bridge_topology
 from .diagnostic_templates import DiagnosticItem
 from .html_templates import KIT_V2_TEMPLATE_IDS, render_visualizer_template
+from .invariants import (
+    ALL_10_SUBJECTS,
+    INVARIANT_BASELINE_EXEMPTIONS,
+    SOURCE_SLICE_BOOK_WHITELIST,
+    InvariantViolation,
+    audit_derived_ast,
+    audit_variant_pool_cartesian,
+    check_inv1_independent_solver,
+    check_inv1_raw_bank_spec_cartesian,
+    check_inv2_conservation,
+    check_inv4_statutory_constants,
+    check_inv5_spec,
+    check_inv5_step1_repetition,
+    check_inv6_cross_unit_and_redlines,
+    check_inv7_source_slices,
+    is_invariant_exempt,
+    options_equivalent,
+)
 from .loader import AtlasKcSpec, AtlasRegistry, get_atlas_registry
 from .validator import (
     get_universal_misconception_codes,
@@ -36,7 +54,7 @@ from .validator import (
     validate_v2_atlas,
 )
 
-ALL_QG_STAGES: tuple[str, ...] = ("QG-1", "QG-2", "QG-3", "QG-4", "QG-5", "QG-6")
+ALL_QG_STAGES: tuple[str, ...] = ("QG-1", "QG-2", "QG-3", "QG-3b", "QG-4", "QG-5", "QG-6", "QG-7")
 FAST_MODE_TIME_BUDGET_S = 25.0
 
 _FORBIDDEN_LEAK_RE = re.compile(
@@ -355,6 +373,9 @@ def _resolve_distractor_text(raw_key: str, options: list[str] | dict[str, str]) 
 def _run_qg3(
     materialized: list[tuple[int | None, StepScaffoldProblemSpec | DiagnosticItem]],
     registry: AtlasRegistry | None = None,
+    *,
+    reference_solvers: dict[str, str | Callable[[dict[str, Any]], Any]] | None = None,
+    require_independent_solver: bool = False,
 ) -> StageResult:
     t0 = time.perf_counter()
     errors: list[str] = []
@@ -362,7 +383,12 @@ def _run_qg3(
 
     for seed, obj in materialized:
         if isinstance(obj, StepScaffoldProblemSpec):
-            if obj.symbolic_proof_mode == "rubric_and_audit":
+            ext_solver = None
+            if reference_solvers:
+                ext_solver = reference_solvers.get(obj.problem_id) or reference_solvers.get(obj.atlas_kc_id)
+            has_declared_solver = bool(ext_solver or obj.reference_solver.strip())
+
+            if obj.symbolic_proof_mode == "rubric_and_audit" and not has_declared_solver:
                 checked += 1
                 continue
 
@@ -372,45 +398,74 @@ def _run_qg3(
                 if step.checker:
                     primary_checker = step.checker
 
-            # Positive self-proof on final_answer
             checked += 1
-            res_final = _call_dispatch_stem_answer(
-                obj.final_answer,
-                obj.final_answer,
-                subject_id=obj.subject_id,
-                checker=primary_checker,
-                question=obj.stem_zh,
+            must_independent = (
+                has_declared_solver or require_independent_solver or obj.audit_status == "verified"
             )
-            if res_final is None or not res_final.passed:
-                errors.append(
-                    f"QG-3 final_answer self-proof failed on {obj.problem_id} (seed={seed}): "
-                    f"answer={obj.final_answer!r}, res={res_final}"
-                )
 
-            # Negative distractor rejection on final_options
-            for opt in obj.final_options:
-                opt_text = str(opt.get("text", "")).strip()
-                is_corr = str(opt.get("is_correct", "")).strip().lower() == "true"
-                has_misc = bool(str(opt.get("misconception_code", "")).strip())
-                if is_corr or (not has_misc and opt_text == obj.final_answer.strip()):
-                    continue
-                if opt_text == obj.final_answer.strip():
-                    errors.append(
-                        f"QG-3 distractor exact collision with final_answer on {obj.problem_id}: {opt_text!r}"
-                    )
-                    continue
-                neg_res = _call_dispatch_stem_answer(
+            if must_independent:
+                # Explicitly forbid reflexive dispatch(ans, ans): cross-check via independent solver!
+                inv1_violations = check_inv1_independent_solver(
+                    obj,
+                    params=obj.instantiated_params or None,
+                    reference_solver=ext_solver,
+                    require_independent_solver=True,
+                )
+                for v in inv1_violations:
+                    errors.append(f"QG-3 {v.format_error()} (seed={seed})")
+            else:
+                # Legacy pending_review specs without reference_solver: retain self-proof + negative checks
+                res_final = _call_dispatch_stem_answer(
                     obj.final_answer,
-                    opt_text,
+                    obj.final_answer,
                     subject_id=obj.subject_id,
                     checker=primary_checker,
                     question=obj.stem_zh,
                 )
-                if neg_res is not None and neg_res.passed:
+                if res_final is None or not res_final.passed:
                     errors.append(
-                        f"QG-3 negative distractor collision on {obj.problem_id} (seed={seed}): "
-                        f"distractor {opt_text!r} falsely passed against {obj.final_answer!r}"
+                        f"QG-3 final_answer self-proof failed on {obj.problem_id} (seed={seed}): "
+                        f"answer={obj.final_answer!r}, res={res_final}"
                     )
+
+            # Negative distractor rejection + pairwise distractor collision on final_options
+            distractor_texts: list[str] = []
+            skipped_correct = False
+            final_clean = obj.final_answer.strip()
+            for opt in obj.final_options:
+                opt_text = str(opt.get("text", "")).strip()
+                is_corr = str(opt.get("is_correct", "")).strip().lower() == "true"
+                has_misc = bool(str(opt.get("misconception_code", "")).strip())
+                if not skipped_correct and (is_corr or (not has_misc and opt_text == final_clean)):
+                    skipped_correct = True
+                    continue
+                if opt_text:
+                    distractor_texts.append(opt_text)
+                if opt_text == obj.final_answer.strip() or options_equivalent(opt_text, obj.final_answer):
+                    errors.append(
+                        f"QG-3 distractor exact collision with final_answer on {obj.problem_id}: {opt_text!r}"
+                    )
+                    continue
+                if not must_independent:
+                    neg_res = _call_dispatch_stem_answer(
+                        obj.final_answer,
+                        opt_text,
+                        subject_id=obj.subject_id,
+                        checker=primary_checker,
+                        question=obj.stem_zh,
+                    )
+                    if neg_res is not None and neg_res.passed:
+                        errors.append(
+                            f"QG-3 negative distractor collision on {obj.problem_id} (seed={seed}): "
+                            f"distractor {opt_text!r} falsely passed against {obj.final_answer!r}"
+                        )
+            for i in range(len(distractor_texts)):
+                for j in range(i + 1, len(distractor_texts)):
+                    if options_equivalent(distractor_texts[i], distractor_texts[j]):
+                        errors.append(
+                            f"QG-3 pairwise distractor collision on {obj.problem_id} (seed={seed}): "
+                            f"{distractor_texts[i]!r} == {distractor_texts[j]!r}"
+                        )
 
             # Per-step positive self-proof + negative distractor rejection
             for step in obj.steps:
@@ -501,12 +556,219 @@ def _run_qg3(
                             f"QG-3 diagnostic negative distractor collision on {obj.template_id} "
                             f"(seed={seed}): distractor {d_text!r} falsely passed against {corr_text!r}"
                         )
+                # Pairwise distractor distinctness check (`w_i == w_j`)
+                d_vals = [obj.options.get(k, "").strip() for k in seen_d_keys if obj.options.get(k, "").strip()]
+                for i in range(len(d_vals)):
+                    for j in range(i + 1, len(d_vals)):
+                        if options_equivalent(d_vals[i], d_vals[j]):
+                            errors.append(
+                                f"QG-3 diagnostic pairwise distractor collision on {obj.template_id} "
+                                f"(seed={seed}): {d_vals[i]!r} == {d_vals[j]!r}"
+                            )
 
     return StageResult(
         stage="QG-3",
         passed=not errors,
         checked=checked,
         errors=tuple(errors),
+        elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+    )
+
+
+def _record_invariant_violations(
+    violations: Sequence[InvariantViolation],
+    *,
+    errors: list[str],
+    warnings: list[str],
+    respect_baseline_exemptions: bool,
+) -> None:
+    for v in violations:
+        if respect_baseline_exemptions and is_invariant_exempt(v.invariant, v.subject_id):
+            warnings.append(f"[EXEMPT-BASELINE] {v.format_error()}")
+        else:
+            errors.append(v.format_error())
+
+
+def _run_qg3b(
+    materialized: list[tuple[int | None, StepScaffoldProblemSpec | DiagnosticItem]],
+    *,
+    raw_bank_specs: Sequence[dict[str, Any]] | None = None,
+    reference_solvers: dict[str, str | Callable[[dict[str, Any]], Any]] | None = None,
+    require_independent_solver: bool = False,
+    respect_baseline_exemptions: bool = False,
+) -> StageResult:
+    """QG-3b: Independent solver (INV-1), discipline conservation (INV-2), and derived/Cartesian safety (INV-3)."""
+    t0 = time.perf_counter()
+    errors: list[str] = []
+    warnings: list[str] = []
+    checked = 0
+
+    for seed, obj in materialized:
+        if isinstance(obj, StepScaffoldProblemSpec):
+            checked += 1
+            ext_solver = None
+            if reference_solvers:
+                ext_solver = reference_solvers.get(obj.problem_id) or reference_solvers.get(obj.atlas_kc_id)
+            inv1_v = check_inv1_independent_solver(
+                obj,
+                params=obj.instantiated_params or None,
+                reference_solver=ext_solver,
+                require_independent_solver=require_independent_solver,
+            )
+            _record_invariant_violations(
+                inv1_v,
+                errors=errors,
+                warnings=warnings,
+                respect_baseline_exemptions=respect_baseline_exemptions,
+            )
+            inv2_v = check_inv2_conservation(obj)
+            _record_invariant_violations(
+                inv2_v,
+                errors=errors,
+                warnings=warnings,
+                respect_baseline_exemptions=respect_baseline_exemptions,
+            )
+
+    if raw_bank_specs:
+        for raw_spec in raw_bank_specs:
+            if not isinstance(raw_spec, dict):
+                continue
+            checked += 1
+            sid = str(raw_spec.get("subject_id") or "").strip()
+            item_id = str(raw_spec.get("sub_kc_id") or raw_spec.get("problem_id") or "raw_spec").strip()
+            inv3_v, _total, _valid = audit_variant_pool_cartesian(
+                raw_spec.get("variant_pool"),
+                subject_id=sid,
+                item_id=item_id,
+            )
+            _record_invariant_violations(
+                inv3_v,
+                errors=errors,
+                warnings=warnings,
+                respect_baseline_exemptions=respect_baseline_exemptions,
+            )
+            raw_ext_solver = (
+                (reference_solvers.get(item_id) or reference_solvers.get(str(raw_spec.get("problem_id") or "")))
+                if reference_solvers
+                else None
+            )
+            inv1_raw_v = check_inv1_raw_bank_spec_cartesian(
+                raw_spec,
+                reference_solver=raw_ext_solver,
+                max_samples=50,
+            )
+            _record_invariant_violations(
+                inv1_raw_v,
+                errors=errors,
+                warnings=warnings,
+                respect_baseline_exemptions=respect_baseline_exemptions,
+            )
+
+    return StageResult(
+        stage="QG-3b",
+        passed=not errors,
+        checked=checked,
+        errors=tuple(errors),
+        warnings=tuple(warnings),
+        elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+    )
+
+
+def _run_qg7(
+    materialized: list[tuple[int | None, StepScaffoldProblemSpec | DiagnosticItem]],
+    *,
+    registry: AtlasRegistry | None = None,
+    check_source_slices: bool = True,
+    source_slices_dir: Path | None = None,
+    respect_baseline_exemptions: bool = False,
+) -> StageResult:
+    """QG-7: Permanent INV-4 (constants), INV-5 (format/collisions/step1), INV-6 (cross-unit/redlines), INV-7 (source_slices)."""
+    t0 = time.perf_counter()
+    errors: list[str] = []
+    warnings: list[str] = []
+    checked = 0
+
+    specs: list[StepScaffoldProblemSpec] = []
+    for _seed, obj in materialized:
+        if isinstance(obj, StepScaffoldProblemSpec):
+            checked += 1
+            specs.append(obj)
+            sid = obj.subject_id
+            pid = obj.problem_id
+            # Derive unit_id from atlas_kc_id (e.g. `h_phys.u01.t01.s1` -> `h_phys.u01`)
+            parts = [p for p in obj.atlas_kc_id.split(".") if p]
+            unit_id = f"{parts[0]}.{parts[1]}" if len(parts) >= 2 and parts[1].startswith("u") else ""
+
+            # Positive-assertion texts (exclude distractors so misconception distractors don't trigger redlines)
+            pos_texts: list[tuple[str, str]] = [
+                ("stem_zh", obj.stem_zh),
+                ("final_answer", obj.final_answer),
+                ("stem_and_final", f"{obj.stem_zh} {obj.final_answer}"),
+            ]
+            for s in obj.steps:
+                pos_texts.append((f"{s.step_id}.prompt_zh", s.prompt_zh))
+                pos_texts.append((f"{s.step_id}.expected_answer", s.expected_answer))
+                if s.prompt_zh.strip() and s.expected_answer.strip():
+                    pos_texts.append((f"{s.step_id}.prompt_and_expected", f"{s.prompt_zh} {s.expected_answer}"))
+                pos_texts.append((f"{s.step_id}.why_zh", s.why_zh))
+
+            inv4_v = check_inv4_statutory_constants(
+                pos_texts,
+                subject_id=sid,
+                item_id=pid,
+                params=obj.instantiated_params or None,
+            )
+            _record_invariant_violations(
+                inv4_v,
+                errors=errors,
+                warnings=warnings,
+                respect_baseline_exemptions=respect_baseline_exemptions,
+            )
+
+            inv5_v = check_inv5_spec(obj)
+            _record_invariant_violations(
+                inv5_v,
+                errors=errors,
+                warnings=warnings,
+                respect_baseline_exemptions=respect_baseline_exemptions,
+            )
+
+            inv6_v = check_inv6_cross_unit_and_redlines(
+                pos_texts,
+                subject_id=sid,
+                unit_id=unit_id,
+                item_id=pid,
+                check_cross_unit=bool(unit_id),
+            )
+            _record_invariant_violations(
+                inv6_v,
+                errors=errors,
+                warnings=warnings,
+                respect_baseline_exemptions=respect_baseline_exemptions,
+            )
+
+    if specs:
+        inv5_step1_v = check_inv5_step1_repetition(specs, max_repeats=2)
+        _record_invariant_violations(
+            inv5_step1_v,
+            errors=errors,
+            warnings=warnings,
+            respect_baseline_exemptions=respect_baseline_exemptions,
+        )
+
+    if check_source_slices:
+        checked += 1
+        # INV-7 has ZERO exemptions — always hard-blocking!
+        inv7_v = check_inv7_source_slices(source_slices_dir=source_slices_dir)
+        for v in inv7_v:
+            errors.append(v.format_error())
+
+    return StageResult(
+        stage="QG-7",
+        passed=not errors,
+        checked=checked,
+        errors=tuple(errors),
+        warnings=tuple(warnings),
         elapsed_ms=(time.perf_counter() - t0) * 1000.0,
     )
 
@@ -741,8 +1003,14 @@ def run_quality_gate(
     seed_count: int | None = None,
     stages: tuple[str, ...] = ALL_QG_STAGES,
     audit_fn: Callable[..., Any] | None = None,
+    raw_bank_specs: Sequence[dict[str, Any]] | None = None,
+    reference_solvers: dict[str, str | Callable[[dict[str, Any]], Any]] | None = None,
+    require_independent_solver: bool = False,
+    check_source_slices: bool = True,
+    source_slices_dir: Path | None = None,
+    respect_baseline_exemptions: bool = False,
 ) -> QualityGateReport:
-    """Run staged ``QG-1..6`` quality gate in fast (3-seed) or full-symbolic (20..50-seed) mode."""
+    """Run staged ``QG-1..7`` (incl. ``QG-3b``) quality gate in fast (3-seed) or full-symbolic (20..50-seed) mode."""
     gate_t0 = time.perf_counter()
     mode, seeds = resolve_qg_mode(full_symbolic=full_symbolic, seed_count=seed_count)
 
@@ -763,13 +1031,34 @@ def run_quality_gate(
     if "QG-2" in stage_set:
         stage_results["QG-2"] = _run_qg2(materialized, det_errors, mode, gate_t0)
     if "QG-3" in stage_set:
-        stage_results["QG-3"] = _run_qg3(materialized, registry=active_reg)
+        stage_results["QG-3"] = _run_qg3(
+            materialized,
+            registry=active_reg,
+            reference_solvers=reference_solvers,
+            require_independent_solver=require_independent_solver,
+        )
+    if "QG-3b" in stage_set:
+        stage_results["QG-3b"] = _run_qg3b(
+            materialized,
+            raw_bank_specs=raw_bank_specs,
+            reference_solvers=reference_solvers,
+            require_independent_solver=require_independent_solver,
+            respect_baseline_exemptions=respect_baseline_exemptions,
+        )
     if "QG-4" in stage_set:
         stage_results["QG-4"] = _run_qg4(materialized)
     if "QG-5" in stage_set:
         stage_results["QG-5"] = _run_qg5(materialized, tpl_ids, audit_fn=audit_fn)
     if "QG-6" in stage_set:
         stage_results["QG-6"] = _run_qg6(active_reg)
+    if "QG-7" in stage_set:
+        stage_results["QG-7"] = _run_qg7(
+            materialized,
+            registry=active_reg,
+            check_source_slices=check_source_slices,
+            source_slices_dir=source_slices_dir,
+            respect_baseline_exemptions=respect_baseline_exemptions,
+        )
 
     overall_passed = all(res.passed for res in stage_results.values())
     return QualityGateReport(
@@ -782,7 +1071,7 @@ def run_quality_gate(
 
 
 def _main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run staged STEM Quality Gate QG-1..6")
+    parser = argparse.ArgumentParser(description="Run staged STEM Quality Gate QG-1..7 (incl. QG-3b)")
     parser.add_argument(
         "--full-symbolic",
         action="store_true",
@@ -823,7 +1112,7 @@ def _main(argv: list[str] | None = None) -> int:
             f"{k}:{'OK' if v.passed else 'ERR'}({v.checked})"
             for k, v in report.stages.items()
         )
-        print(f"QG-1..6 {status} [{report.mode}, seeds={report.seed_count}, {report.elapsed_ms:.1f}ms] -> {stage_bits}")
+        print(f"QG-1..7 {status} [{report.mode}, seeds={report.seed_count}, {report.elapsed_ms:.1f}ms] -> {stage_bits}")
         for res in report.stages.values():
             for err in res.errors:
                 print(f"  ERROR: {err}", file=sys.stderr)
@@ -835,11 +1124,26 @@ if __name__ == "__main__":
 
 
 __all__ = [
+    "ALL_10_SUBJECTS",
     "ALL_QG_STAGES",
     "FAST_MODE_TIME_BUDGET_S",
+    "INVARIANT_BASELINE_EXEMPTIONS",
+    "SOURCE_SLICE_BOOK_WHITELIST",
+    "InvariantViolation",
     "QualityGateReport",
     "StageResult",
+    "audit_derived_ast",
+    "audit_variant_pool_cartesian",
+    "check_inv1_independent_solver",
+    "check_inv1_raw_bank_spec_cartesian",
+    "check_inv2_conservation",
+    "check_inv4_statutory_constants",
+    "check_inv5_spec",
+    "check_inv5_step1_repetition",
+    "check_inv6_cross_unit_and_redlines",
+    "check_inv7_source_slices",
     "is_full_symbolic_env",
+    "is_invariant_exempt",
     "resolve_qg_mode",
     "run_quality_gate",
 ]

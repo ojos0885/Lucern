@@ -35,8 +35,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":6.0,"a":1.5,"d0":15.0}
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {
+          "theta": 28,
+          "mu": 0.22,
+          "alpha": 5,
+          "mode": "incline"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -96,8 +101,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_accel","v0":8.0,"a":2.0,"d0":20.0}
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {
+          "theta": 36,
+          "mu": 0.34,
+          "alpha": 20,
+          "mode": "triangle"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -137,8 +147,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":10.0,"a":2.5,"d0":25.0}
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {
+          "theta": 44,
+          "mu": 0.46,
+          "alpha": 35,
+          "mode": "incline"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -177,8 +192,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_accel","v0":12.0,"a":3.0,"d0":30.0}
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {
+          "theta": 52,
+          "mu": 0.13,
+          "alpha": -10,
+          "mode": "triangle"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -227,8 +247,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":14.0,"a":3.5,"d0":35.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 6.0,
+          "m2": 1.5,
+          "v1": 7.0,
+          "v2": -2.0,
+          "e": 0.25
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -268,8 +294,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_accel","v0":16.0,"a":4.0,"d0":40.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 7.0,
+          "m2": 3.5,
+          "v1": 5.0,
+          "v2": 1.0,
+          "e": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -308,8 +340,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":6.0,"a":1.5,"d0":45.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 2.0,
+          "m2": 5.5,
+          "v1": 3.0,
+          "v2": -2.0,
+          "e": 0.75
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -349,8 +387,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_accel","v0":8.0,"a":2.0,"d0":50.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 3.0,
+          "m2": 2.5,
+          "v1": 6.0,
+          "v2": 1.0,
+          "e": 1.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -388,8 +432,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":10.0,"a":2.5,"d0":15.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 4.0,
+          "m2": 5.5,
+          "v1": 5.0,
+          "v2": 2.0,
+          "e": 0.25
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -429,8 +479,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_accel","v0":12.0,"a":3.0,"d0":20.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 5.0,
+          "m2": 2.5,
+          "v1": 3.0,
+          "v2": -1.0,
+          "e": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -468,8 +524,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":14.0,"a":3.5,"d0":25.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 6.0,
+          "m2": 4.5,
+          "v1": 6.0,
+          "v2": 2.0,
+          "e": 0.75
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -508,8 +570,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_accel","v0":16.0,"a":4.0,"d0":30.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 7.0,
+          "m2": 3.5,
+          "v1": 6.0,
+          "v2": -1.0,
+          "e": 0.25
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -548,8 +616,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":6.0,"a":1.5,"d0":35.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 2.0,
+          "m2": 5.5,
+          "v1": 4.0,
+          "v2": 2.0,
+          "e": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -589,8 +663,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_accel","v0":4.0,"a":2.0,"d0":40.0}
+        "template_id": "phys_fbd_incline_v1",
+        "default_params": {
+          "theta": 48,
+          "mu": 0.42,
+          "alpha": 32,
+          "mode": "incline"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -630,8 +709,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":10.0,"a":2.5,"d0":45.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 4.0,
+          "m2": 4.5,
+          "v1": 5.0,
+          "v2": 2.0,
+          "e": 1.0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -672,7 +757,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":2.0,"m2":4.0,"mu":0.25,"theta":25}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 2.0,
+          "m2": 4.0,
+          "mu": 0.25,
+          "theta": 25
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -712,7 +803,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":3.0,"m2":6.0,"mu":0.3,"theta":30}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 3.0,
+          "m2": 6.0,
+          "mu": 0.3,
+          "theta": 30
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -751,7 +848,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":4.0,"m2":8.0,"mu":0.35,"theta":35}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 4.0,
+          "m2": 8.0,
+          "mu": 0.35,
+          "theta": 35
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -789,7 +892,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":5.0,"m2":5.0,"mu":0.1,"theta":40}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 5.0,
+          "m2": 5.0,
+          "mu": 0.1,
+          "theta": 40
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -827,7 +936,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":6.0,"m2":7.0,"mu":0.15,"theta":45}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 6.0,
+          "m2": 7.0,
+          "mu": 0.15,
+          "theta": 45
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -865,7 +980,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":2.0,"m2":4.0,"mu":0.2,"theta":50}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 2.0,
+          "m2": 4.0,
+          "mu": 0.2,
+          "theta": 50
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -906,7 +1027,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"atwood","m1":3.0,"m2":6.0,"mu":0.25,"theta":20}
+        "default_params": {
+          "mode": "atwood",
+          "m1": 3.0,
+          "m2": 6.0,
+          "mu": 0.25,
+          "theta": 20
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -947,7 +1074,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":1.15,"m2":8.0,"mu":0.3,"theta":25}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 1.15,
+          "m2": 8.0,
+          "mu": 0.3,
+          "theta": 25
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -988,7 +1121,13 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_connected_pulley_sys_v1",
-        "default_params": {"mode":"incline_pulley","m1":5.0,"m2":5.0,"mu":0.35,"theta":30}
+        "default_params": {
+          "mode": "incline_pulley",
+          "m1": 5.0,
+          "m2": 5.0,
+          "mu": 0.35,
+          "theta": 30
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1029,7 +1168,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":1.02,"vb":6.0,"mu":0.2}
+        "default_params": {
+          "v0": 1.02,
+          "vb": 6.0,
+          "mu": 0.2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1070,7 +1213,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":0.34,"vb":8.0,"mu":0.25,"L":8.5}
+        "default_params": {
+          "v0": 0.34,
+          "vb": 8.0,
+          "mu": 0.25,
+          "L": 8.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1111,7 +1259,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":0.0,"vb":8.0,"mu":0.25,"L":4.6}
+        "default_params": {
+          "v0": 0.0,
+          "vb": 8.0,
+          "mu": 0.25,
+          "L": 4.6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1152,7 +1305,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_conveyor_plank_v1",
-        "default_params": {"v0":0.17,"vb":2.0,"mu":0.25}
+        "default_params": {
+          "v0": 0.17,
+          "vb": 2.0,
+          "mu": 0.25
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1192,8 +1349,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":4.0,"a":3.5,"d0":35.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 6.0,
+          "m2": 5.5,
+          "v1": 5.0,
+          "v2": -2.0,
+          "e": 0.25
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1232,8 +1395,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_accel","v0":4.0,"a":4.0,"d0":40.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 7.0,
+          "m2": 2.5,
+          "v1": 3.0,
+          "v2": 1.0,
+          "e": 0.5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -1273,8 +1442,14 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_kinematics_chase_vt_v1",
-        "default_params": {"mode":"chase_const","v0":4.0,"a":1.5,"d0":45.0}
+        "template_id": "phys_collision_mom_energy_v1",
+        "default_params": {
+          "m1": 2.0,
+          "m2": 4.5,
+          "v1": 6.0,
+          "v2": -2.0,
+          "e": 0.75
+        }
       },
       "template_quality": "dedicated_verified"
     }

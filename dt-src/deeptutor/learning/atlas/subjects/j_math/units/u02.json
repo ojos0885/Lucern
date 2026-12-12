@@ -31,8 +31,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "math_cong_transform_v1",
-        "default_params": {"mode":"general_path","rot":30}
+        "template_id": "math_solid_net_view_v1",
+        "default_params": {
+          "mode": "three_view",
+          "pattern": "231",
+          "view": "all"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -69,7 +73,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_solid_net_view_v1",
-        "default_params": {"mode":"cube_net","pattern":"231","view":"front"}
+        "default_params": {
+          "mode": "cube_net",
+          "pattern": "231",
+          "view": "front"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -106,7 +114,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_solid_net_view_v1",
-        "default_params": {"mode":"cube_net","pattern":"222","view":"left"}
+        "default_params": {
+          "mode": "cube_net",
+          "pattern": "222",
+          "view": "left"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -141,7 +153,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":60}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 60
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -178,7 +193,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":77},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 77
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u02.t02.shortest_seg"
       },
@@ -218,7 +236,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":110}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 110
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -255,7 +276,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":20},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 20
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u02.t03.trisect_ratio"
       },
@@ -296,7 +320,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":24}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 24
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -333,7 +360,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":21},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 21
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u02.t03.collinear_dual"
       },
@@ -372,7 +402,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":45}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 45
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -409,7 +442,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":30}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 30
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -446,7 +482,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"bisector","angle":110},
+        "default_params": {
+          "mode": "bisector",
+          "angle": 110
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u02.t04.angle_bisector_dual"
       },
@@ -486,7 +525,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":75}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 75
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -524,7 +566,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":22}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 22
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -563,7 +608,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":23}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 23
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -601,7 +649,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":25}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 25
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -639,7 +690,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":26},
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 26
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u02.t06.double_midpoint"
       },
@@ -679,7 +733,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"bisector","angle":20},
+        "default_params": {
+          "mode": "bisector",
+          "angle": 20
+        },
         "optional_upgrade_engine": "lucern_geom_v1",
         "scene_id": "j_math.u02.t06.double_bisector"
       },
@@ -720,7 +777,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"fz_u","angle":27}
+        "default_params": {
+          "mode": "fz_u",
+          "angle": 27
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -757,7 +817,10 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "math_angle_parallel_v1",
-        "default_params": {"mode":"bisector","angle":125}
+        "default_params": {
+          "mode": "bisector",
+          "angle": 125
+        }
       },
       "template_quality": "dedicated_verified"
     }

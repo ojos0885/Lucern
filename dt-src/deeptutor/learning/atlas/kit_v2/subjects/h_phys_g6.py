@@ -331,10 +331,10 @@ def _build_phys_thermo_pv_ideal_gas(params: dict[str, Any]) -> str:
       <text class="ts lk-halo" x="507" y="294" text-anchor="middle">Q</text>
       <text class="ts lk-halo" x="551" y="294" text-anchor="middle">W<tspan dy="0.25em" font-size="0.72em">外</tspan></text>
       <text class="ve-el lk-halo" id="tpv-elbl" x="507" y="106" text-anchor="middle">Q = ΔU + W<tspan dy="0.25em" font-size="0.72em">外</tspan></text>
-      <text class="ts lk-halo" id="tpv-foot" x="320" y="366" text-anchor="middle">1 mol 单原子理想气体 | pV = nRT</text>
+      <text class="ts lk-halo" id="tpv-foot" x="320" y="366" text-anchor="middle">人教版 ΔU = W内 + Q (W内 = -W外)</text>
     </svg>
   </div>
-  <figcaption><span class="fig-n"></span><i>p</i>-<i>V</i> 图像下方面积代表<strong>体积功 <i>W</i></strong>；绝热曲线因对外做功温度下降而比等温线更陡峭，卡诺热机效率仅取决于高低温热源 1 - <i>T</i><sub>C</sub>/<i>T</i><sub>H</sub>。</figcaption>
+  <figcaption><span class="fig-n"></span><i>p</i>-<i>V</i> 图像下方面积代表<strong>体积功 <i>W</i><sub>外</sub></strong>；人教版教材采用 <strong>&Delta;<i>U</i> = <i>W</i><sub>内</sub> + <i>Q</i></strong>（外界对气体做功 <i>W</i><sub>内</sub> = &minus;<i>W</i><sub>外</sub> 为正），与工科 <i>Q</i> = &Delta;<i>U</i> + <i>W</i><sub>外</sub> 完全等价。</figcaption>
   <ol class="ve-cap">
     <li>理想气体内能仅是温度 <i>T</i> 的函数（<i>&Delta;U</i> = 1.5<i>nR&Delta;T</i>）；等温膨胀温度不变故 <i>&Delta;U</i> = 0，吸热全部对外做功。</li>
     <li>等容过程体积不变故 <i>W</i> = 0，压强升高伴随温度升高与吸热；绝热膨胀 <i>Q</i> = 0，内能减小。</li>
@@ -380,9 +380,9 @@ def _build_phys_thermo_pv_ideal_gas(params: dict[str, Any]) -> str:
         + "var pName={isotherm:'等温',isobar:'等压',isochore:'等容',adiabatic:'绝热',carnot:'卡诺循环'}[pr]||pr;"
         + "if(tit)tit.textContent=pr==='carnot'?'卡诺循环 (闭合环面积 = 净功 W)':('p-V 曲线: '+pName+' (T₂='+T2.toFixed(0)+' K)');"
         + "if(elbl)elbl.textContent=pr==='carnot'?('效率 η = '+((W/Math.max(1,R*T1*Math.log(Math.max(1.2,r))))*100).toFixed(1)+'%'):'Q = ΔU + W外';"
-        + "if(ft)ft.textContent='1 mol 单原子气体 | T₁='+T1+'K → T₂='+T2.toFixed(0)+'K';"
+        + "if(ft)ft.textContent='1 mol 单原子气体 | T₁='+T1+'K→T₂='+T2.toFixed(0)+'K | 人教版 W内='+(-W).toFixed(0)+' J';"
         + "if(k1)k1.textContent='内能 ΔU = '+dU.toFixed(0)+' J';"
-        + "if(k2)k2.textContent='对外功 W = '+W.toFixed(0)+' J';"
+        + "if(k2)k2.textContent='对外功 W外 = '+W.toFixed(0)+' J (人教 W内='+(-W).toFixed(0)+' J)';"
         + "if(k3)k3.textContent='吸放热 Q = '+Q.toFixed(0)+' J ('+(Q>1?'吸热':(Q<-1?'放热':'绝热'))+')';}"
         + "_bs('tpv-proc',upd);"
         + "[stk,svr].forEach(function(el){if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});"
@@ -534,8 +534,8 @@ def _build_phys_wheatstone_halfdeflect(params: dict[str, Any]) -> str:
   <button type="button" id="whd-reset" data-go="reset" aria-label="重置 Reset">重置</button>
 </section>
 <div class="lk-kpi-bar" aria-live="polite">
-  <span class="lk-kpi" id="whd-k1">测量值 R<sub>测</sub> = 95.2 Ω</span>
-  <span class="lk-kpi" id="whd-k2">系统误差: 偏小 -4.8%</span>
+  <span class="lk-kpi" id="whd-k1">测量值 R<sub>测</sub> = 96.7 Ω</span>
+  <span class="lk-kpi" id="whd-k2">系统误差: 偏小 -3.33%</span>
   <span class="lk-kpi" id="whd-k3">表针偏角: 50.0% 满偏</span>
 </div>
 <figure id="fig-1" class="ve-steps" data-start="1">
@@ -591,7 +591,10 @@ def _build_phys_wheatstone_halfdeflect(params: dict[str, Any]) -> str:
         + "function upd(){var md=_gs('whd-mode','half_deflect'),rv=srv?+srv.value:100,rx=srx?+srx.value:100,ev=sev?+sev.value:3.0;"
         + "if(rvv)rvv.textContent=rv.toFixed(0)+' Ω';if(rxv)rxv.textContent=rx.toFixed(0)+' Ω';if(evv)evv.textContent=ev.toFixed(1)+' V';"
         + "var frac=0.5,errPct=0;"
-        + "if(md==='half_deflect'){var r1=ev*1000-rx,rMeas=(r1*rx)/(r1+rx+0.5*rx);errPct=(rMeas-rx)/rx*100;frac=0.5+0.25*(rv-rMeas)/200;frac=Math.max(0.05,Math.min(0.95,frac));"
+        # Exact Kirchhoff solution for parallel half-deflection (Ig = E / (R1 + Rg), here Ig = 1 mA => R1 = 1000*E - Rg):
+        # Closing S2 puts R2 in parallel with Rg: I_galv = [E / (R1 + R2*Rg/(R2+Rg))] * [R2/(R2+Rg)] = 0.5 * E/(R1+Rg)
+        # => 2*R2*(R1+Rg) = R1*R2 + R1*Rg + R2*Rg => R2*(R1+Rg) = R1*Rg => R_meas = (R1 * Rg) / (R1 + Rg).
+        + "if(md==='half_deflect'){var r1=ev*1000-rx,rMeas=(r1*rx)/(r1+rx);errPct=(rMeas-rx)/rx*100;frac=((r1+rx)*rv)/(r1*(rv+rx)+rv*rx);frac=Math.max(0.05,Math.min(0.95,frac));"
         + "if(c1)c1.textContent='R₁='+r1.toFixed(0)+'Ω';if(c2)c2.textContent='R′='+rv.toFixed(0)+'Ω';if(cg)cg.textContent='G';"
         + "if(tit)tit.textContent='半偏法测电流表内阻 (R测 < R真)';if(dlbl)dlbl.textContent='表针偏转 '+(frac*100).toFixed(1)+'%';"
         + "if(blbl)blbl.textContent='系统误差 '+errPct.toFixed(2)+'% (偏小)';if(ft)ft.textContent='电动势 E 越大 → R₁ 越大 → 偏小误差越小';"

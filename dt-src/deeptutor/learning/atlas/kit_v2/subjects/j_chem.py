@@ -19,6 +19,7 @@ from ..shell import (
     _slider,
 )
 
+
 def _build_jchem_micro_balance(params: dict[str, Any]) -> str:
     rxn = _safe_str(params.get("reaction_id"), "h2_o2")
     if rxn not in ("h2_o2", "ch4_o2", "kmno4"):
@@ -287,12 +288,12 @@ def _build_jchem_gas_apparatus(params: dict[str, Any]) -> str:
         <path d="M98 118 L98 142 L56 268 Q52 280 65 280 L171 280 Q184 280 180 268 L138 142 L138 118 Z" fill="var(--surface)" stroke="var(--text)" stroke-width="2.2" stroke-linejoin="round" filter="url(#ga-glow)"></path>
         <path d="M72 220 L164 220 L177 268 Q180 277 169 277 L67 277 Q56 277 59 268 Z" fill="url(#ga-g-info)" opacity="0.88"></path>
         <line x1="72" y1="220" x2="164" y2="220" stroke="var(--info)" stroke-width="1.5" stroke-dasharray="4 3"></line>
-        <circle cx="92" cy="268" r="4" fill="var(--muted)" opacity="0.7"></circle>
-        <circle cx="112" cy="270" r="4.5" fill="var(--muted)" opacity="0.7"></circle>
-        <circle cx="136" cy="267" r="4" fill="var(--muted)" opacity="0.7"></circle>
+        <circle cx="92" cy="268" r="4" fill="var(--text-dim)" opacity="0.7"></circle>
+        <circle cx="112" cy="270" r="4.5" fill="var(--text-dim)" opacity="0.7"></circle>
+        <circle cx="136" cy="267" r="4" fill="var(--text-dim)" opacity="0.7"></circle>
         <circle cx="128" cy="242" r="2.2" fill="var(--surface)" stroke="var(--info)" stroke-width="1.2"></circle>
         <circle cx="135" cy="229" r="2.6" fill="var(--surface)" stroke="var(--info)" stroke-width="1.2"></circle>
-        <rect x="96" y="109" width="44" height="14" rx="3" fill="var(--muted)" opacity="0.55" stroke="var(--text)" stroke-width="1.4"></rect>
+        <rect x="96" y="109" width="44" height="14" rx="3" fill="var(--text-dim)" opacity="0.55" stroke="var(--text)" stroke-width="1.4"></rect>
         <path d="M98 58 L120 58 L112 76 L106 76 Z" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"></path>
         <line x1="109" y1="76" x2="109" y2="256" stroke="var(--accent)" stroke-width="2.6"></line>
         <text class="ts" x="64" y="213" font-size="11" fill="var(--info)">液封</text>
@@ -303,11 +304,11 @@ def _build_jchem_gas_apparatus(params: dict[str, Any]) -> str:
         <line x1="40" y1="284" x2="122" y2="284" stroke="var(--text)" stroke-width="3" stroke-linecap="round"></line>
         <line x1="56" y1="86" x2="56" y2="284" stroke="var(--text)" stroke-width="2.8" stroke-linecap="round"></line>
         <line x1="56" y1="146" x2="96" y2="146" stroke="var(--text)" stroke-width="2.4"></line>
-        <rect x="92" y="137" width="10" height="19" rx="2" fill="var(--muted)" opacity="0.7" stroke="var(--text)" stroke-width="1.4"></rect>
+        <rect x="92" y="137" width="10" height="19" rx="2" fill="var(--text-dim)" opacity="0.7" stroke="var(--text)" stroke-width="1.4"></rect>
         <g transform="rotate(9 124 150)">
           <path d="M62 136 L176 136 L176 164 L62 164 A14 14 0 0 1 62 136 Z" fill="var(--surface)" stroke="var(--text)" stroke-width="2.2" filter="url(#ga-glow)"></path>
-          <path d="M56 150 Q62 161 98 161 L96 151 Q76 149 56 150 Z" fill="var(--muted)" opacity="0.65"></path>
-          <rect x="172" y="138" width="12" height="24" rx="2.5" fill="var(--muted)" opacity="0.65" stroke="var(--text)" stroke-width="1.4"></rect>
+          <path d="M56 150 Q62 161 98 161 L96 151 Q76 149 56 150 Z" fill="var(--text-dim)" opacity="0.65"></path>
+          <rect x="172" y="138" width="12" height="24" rx="2.5" fill="var(--text-dim)" opacity="0.65" stroke="var(--text)" stroke-width="1.4"></rect>
         </g>
         <path d="M180 158 L206 162 L206 96 L292 96 L292 110" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"></path>
         <path d="M72 278 L112 278 L106 238 L78 238 Z" fill="var(--surface)" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"></path>
@@ -322,7 +323,7 @@ def _build_jchem_gas_apparatus(params: dict[str, Any]) -> str:
         <path d="M280 116 L280 132 L264 140 L264 270 Q264 280 274 280 L342 280 Q352 280 352 270 L352 140 L336 132 L336 116 Z" fill="var(--surface)" stroke="var(--text)" stroke-width="2.2" stroke-linejoin="round"></path>
         <rect x="267" y="198" width="82" height="79" rx="5" fill="url(#ga-g-info)" opacity="0.85"></rect>
         <line x1="267" y1="198" x2="349" y2="198" stroke="var(--info)" stroke-width="1.4" stroke-dasharray="4 3"></line>
-        <rect x="278" y="109" width="60" height="13" rx="3" fill="var(--muted)" opacity="0.55" stroke="var(--text)" stroke-width="1.4"></rect>
+        <rect x="278" y="109" width="60" height="13" rx="3" fill="var(--text-dim)" opacity="0.55" stroke="var(--text)" stroke-width="1.4"></rect>
         <line x1="292" y1="96" x2="292" y2="254" stroke="var(--accent)" stroke-width="2.6"></line>
         <circle cx="292" cy="240" r="2.4" fill="var(--surface)" stroke="var(--info)" stroke-width="1.2"></circle>
         <circle cx="298" cy="222" r="2.8" fill="var(--surface)" stroke="var(--info)" stroke-width="1.2"></circle>
@@ -334,7 +335,7 @@ def _build_jchem_gas_apparatus(params: dict[str, Any]) -> str:
         <path id="ga-flow" d="M324 96 L324 80 L470 80 L470 112" fill="none" stroke="var(--ok)" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="6 3"></path>
         <path d="M452 116 L452 132 L434 140 L434 270 Q434 280 444 280 L548 280 Q558 280 558 270 L558 140 L540 132 L540 116 Z" fill="var(--surface)" stroke="var(--text)" stroke-width="2.3" stroke-linejoin="round" filter="url(#ga-glow)"></path>
         <rect id="ga-water" x="437" y="146" width="118" height="131" rx="6" fill="url(#ga-g-info)" opacity="0.88" style="display:none"></rect>
-        <rect x="450" y="109" width="92" height="13" rx="3" fill="var(--muted)" opacity="0.55" stroke="var(--text)" stroke-width="1.4"></rect>
+        <rect x="450" y="109" width="92" height="13" rx="3" fill="var(--text-dim)" opacity="0.55" stroke="var(--text)" stroke-width="1.4"></rect>
         <line id="ga-t-long" x1="470" y1="80" x2="470" y2="256" stroke="var(--ok)" stroke-width="3"></line>
         <line id="ga-t-short" x1="522" y1="80" x2="522" y2="148" stroke="var(--text)" stroke-width="3"></line>
         <text class="ts" x="458" y="103" text-anchor="end" font-size="11">a 长管</text>
@@ -345,7 +346,7 @@ def _build_jchem_gas_apparatus(params: dict[str, Any]) -> str:
           <rect x="577" y="252" width="34" height="24" rx="2" fill="url(#ga-g-info)" opacity="0.85"></rect>
           <text class="ts" x="594" y="297" text-anchor="middle" font-size="11">接水</text>
         </g>
-        <text class="ts" id="ga-exhaust-lbl" x="522" y="68" text-anchor="middle" font-size="11" fill="var(--muted)">排空气 ↑</text>
+        <text class="ts" id="ga-exhaust-lbl" x="522" y="68" text-anchor="middle" font-size="11" fill="var(--text-dim)">排空气 ↑</text>
         <text class="ts" x="496" y="314" text-anchor="middle">万能瓶收集装置</text>
         <text class="th" id="ga-svg-lbl" x="320" y="362" text-anchor="middle">CO₂ · 长进短出 匹配合法</text>
       </g>

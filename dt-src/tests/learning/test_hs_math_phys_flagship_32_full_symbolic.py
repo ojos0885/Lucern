@@ -677,6 +677,8 @@ def test_hs_all_194_kc_templates_and_all_kept_banks_hygiene_and_numeric_domain()
             " ",
             s,
         )
+        # Preserve symbolic LaTeX variable subscripts (e.g. `v_{x/2}`, `v_{t/2}`) from false leak flags
+        s = re.sub(r"(?<=[A-Za-z])_\{[^{}]+\}", "", s)
         return re.sub(r"\\[A-Za-z]+", " ", s)
 
     def _iter_spec_texts(sp_obj: Any) -> list[tuple[str, str]]:

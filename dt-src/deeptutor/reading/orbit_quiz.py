@@ -294,10 +294,14 @@ def _build_prompt_from_kc_links(
                 variant = variants[(start_idx + offset) % len(variants)]
                 if not isinstance(variant, dict):
                     continue
+                if str(variant.get("audit_status") or "").strip().lower() == "quarantined":
+                    continue
                 spec_dict = (
                     variant.get("spec") if isinstance(variant.get("spec"), dict) else variant
                 )
                 if not isinstance(spec_dict, dict):
+                    continue
+                if str(spec_dict.get("audit_status") or "").strip().lower() == "quarantined":
                     continue
                 params: dict[str, Any] = {}
                 raw_env: dict[str, Any] = {}

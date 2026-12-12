@@ -16,6 +16,7 @@ from ..shell import (
     _seg_group,
 )
 
+
 def _build_hmath_trig_wave(params: dict[str, Any]) -> str:
     amp = _safe_float(params.get("A", 2.0), 2.0, lo=0.5, hi=3.0)
     omega = _safe_float(params.get("omega", 2.0), 2.0, lo=0.5, hi=4.0)
@@ -118,7 +119,7 @@ def _build_hmath_trig_wave(params: dict[str, Any]) -> str:
         "if(zp)zp.setAttribute('cx',zx.toFixed(1));"
         "if(rl){rl.setAttribute('x1','360');rl.setAttribute('x2',zx.toFixed(1));}"
         "if(ml)ml.textContent=mode==='shift_first'?'中间波: y=sin(x+φ)':'中间波: y=sin(ωx)';"
-        "if(sl)sl.textContent='真实左移: '+sh.toFixed(2)+' rad';"
+        "if(sl)sl.textContent=(sh<0?'真实左移: '+(-sh).toFixed(2):(sh>0?'真实右移: '+sh.toFixed(2):'无平移: 0.00'))+' rad';"
         "if(eq)eq.textContent='y = '+A.toFixed(1)+' sin('+w.toFixed(1)+'x + '+ph.toFixed(2)+')';"
         "if(pe)pe.textContent='周期 T='+(2*Math.PI/w).toFixed(2)+' | 压缩后平移='+sh.toFixed(2);}"
         "if(pb){var btns=pb.querySelectorAll('button');for(var i=0;i<btns.length;i++){(function(bt){bt.addEventListener('click',function(){mode=bt.getAttribute('data-val')||bt.value;for(var j=0;j<btns.length;j++){btns[j].setAttribute('aria-pressed',btns[j]===bt?'true':'false');}upd();});})(btns[i]);}}"

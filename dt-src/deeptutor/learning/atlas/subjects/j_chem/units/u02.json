@@ -34,7 +34,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":78,"o2":3}
+        "default_params": {
+          "mode": "o2",
+          "temp": 78,
+          "o2": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -71,7 +75,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":80,"fuel":1,"o2":21}
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "fuel": 1,
+          "o2": 21
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -109,7 +118,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":80,"o2":23,"fuel":1}
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "o2": 23,
+          "fuel": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -159,7 +173,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":240,"fuel":1,"o2":21}
+        "default_params": {
+          "mode": "o2",
+          "temp": 240,
+          "fuel": 1,
+          "o2": 21
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -197,7 +216,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":80,"fuel":0,"o2":15}
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "fuel": 0,
+          "o2": 15
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -235,7 +259,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":80,"o2":23,"fuel":0}
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "o2": 23,
+          "fuel": 0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -273,7 +302,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":80,"o2":23,"fuel":0}
+        "default_params": {
+          "mode": "fire",
+          "temp": 80,
+          "o2": 23,
+          "fuel": 0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -310,7 +344,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":80,"o2":18}
+        "default_params": {
+          "mode": "fire",
+          "temp": 80,
+          "o2": 18
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -347,7 +385,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":80,"o2":19}
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "o2": 19
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -384,7 +426,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":20,"o2":23,"fuel":1}
+        "default_params": {
+          "mode": "o2",
+          "temp": 20,
+          "o2": 23,
+          "fuel": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -422,7 +469,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"o2","temp":80,"fuel":0,"o2":21}
+        "default_params": {
+          "mode": "o2",
+          "temp": 80,
+          "fuel": 0,
+          "o2": 21
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -460,7 +512,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"carbon","temp":240,"o2":20}
+        "default_params": {
+          "mode": "carbon",
+          "temp": 240,
+          "o2": 20
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -498,7 +554,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":240,"o2":23,"fuel":0}
+        "default_params": {
+          "mode": "fire",
+          "temp": 240,
+          "o2": 23,
+          "fuel": 0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -536,7 +597,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":240,"o2":23,"fuel":1}
+        "default_params": {
+          "mode": "fire",
+          "temp": 240,
+          "o2": 23,
+          "fuel": 1
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -574,7 +640,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":80,"fuel":1,"o2":21}
+        "default_params": {
+          "mode": "fire",
+          "temp": 80,
+          "fuel": 1,
+          "o2": 21
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -611,7 +682,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":20,"o2":23,"fuel":0}
+        "default_params": {
+          "mode": "fire",
+          "temp": 20,
+          "o2": 23,
+          "fuel": 0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -649,7 +725,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_combustion_carbon_cycle_v1",
-        "default_params": {"mode":"fire","temp":21,"o2":23,"fuel":0}
+        "default_params": {
+          "mode": "fire",
+          "temp": 21,
+          "o2": 23,
+          "fuel": 0
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -685,8 +766,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":6,"stage":2}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "long_in",
+          "title_zh": "实验室制氧反应原理（高锰酸钾、过氧化氢、氯酸钾）"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -723,8 +808,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":1,"stage":3}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "water_short_in",
+          "title_zh": "催化剂一变两不变（改速率不改产量，质量与性质不变）"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -761,8 +850,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":2,"stage":4}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "short_in",
+          "title_zh": "验证过氧化氢分解催化剂的三步完整对照实验"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -801,7 +894,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"O2","ub_in":"long_in","title_zh":"固固加热型与固液常温型制氧发生装置选择依据及试管口放棉花/略向下倾斜原因"}
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "long_in",
+          "title_zh": "固固加热型与固液常温型制氧发生装置选择依据及试管口放棉花/略向下倾斜原因"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -839,7 +936,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"O2","ub_in":"water_short_in","title_zh":"排水法与向上排空气法收集氧气的选择、纯度/干燥度对比及检验/验满操作区分"}
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "water_short_in",
+          "title_zh": "排水法与向上排空气法收集氧气的选择、纯度/干燥度对比及检验/验满操作区分"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -877,7 +978,11 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "jchem_gas_apparatus_v1",
-        "default_params": {"target_gas":"H2","ub_in":"short_in"}
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "water_short_in",
+          "title_zh": "加热制氧查装定点收离熄顺序与防倒吸故障诊断"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -914,8 +1019,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":6,"stage":4}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "long_in",
+          "title_zh": "工业分离液态空气制氧原理（沸点不同，物理变化）"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -953,8 +1062,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":1,"stage":1}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "water_short_in",
+          "title_zh": "简易供氧器（过碳酸钠与二氧化锰）工作原理"
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -991,8 +1104,12 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "jchem_water_electrolysis_lab_v1",
-        "default_params": {"mode":"electrolysis","charge_q":2,"stage":2}
+        "template_id": "jchem_gas_apparatus_v1",
+        "default_params": {
+          "target_gas": "O2",
+          "ub_in": "short_in",
+          "title_zh": "不同制氧剂便携性安全性成本与速率工程权衡"
+        }
       },
       "template_quality": "dedicated_verified"
     }

@@ -36,7 +36,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":4.5,"metal":"Cs","n_upper":2}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 4.5,
+          "metal": "Cs",
+          "n_upper": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -75,7 +80,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":5.0,"metal":"Na","n_upper":3}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 5.0,
+          "metal": "Na",
+          "n_upper": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -115,7 +125,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":5.5,"metal":"Zn","n_upper":4}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 5.5,
+          "metal": "Zn",
+          "n_upper": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -156,7 +171,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":6.0,"metal":"Pt","n_upper":5}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 6.0,
+          "metal": "Pt",
+          "n_upper": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -197,7 +217,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":6.5,"metal":"Cs","n_upper":6}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 6.5,
+          "metal": "Cs",
+          "n_upper": 6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -236,7 +261,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":7.0,"metal":"Na","n_upper":2}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 7.0,
+          "metal": "Na",
+          "n_upper": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -277,7 +307,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":7.5,"metal":"Zn","n_upper":3}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 7.5,
+          "metal": "Zn",
+          "n_upper": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -315,7 +350,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":8.0,"metal":"Pt","n_upper":4}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 8.0,
+          "metal": "Pt",
+          "n_upper": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -354,7 +394,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":8.5,"metal":"Cs","n_upper":5}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 8.5,
+          "metal": "Cs",
+          "n_upper": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -393,7 +438,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":9.0,"metal":"Na","n_upper":6}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 9.0,
+          "metal": "Na",
+          "n_upper": 6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -430,7 +480,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":9.5,"metal":"Zn","n_upper":2}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 9.5,
+          "metal": "Zn",
+          "n_upper": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -468,7 +523,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":10.0,"metal":"Pt","n_upper":3}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 10.0,
+          "metal": "Pt",
+          "n_upper": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -507,7 +567,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"photoelectric","freq":4.5,"metal":"Cs","n_upper":4}
+        "default_params": {
+          "mode": "photoelectric",
+          "freq": 4.5,
+          "metal": "Cs",
+          "n_upper": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -547,7 +612,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"bohr","freq":5.0,"metal":"Na","n_upper":5}
+        "default_params": {
+          "mode": "bohr",
+          "freq": 5.0,
+          "metal": "Na",
+          "n_upper": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -586,7 +656,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"bohr","freq":5.5,"metal":"Zn","n_upper":6}
+        "default_params": {
+          "mode": "bohr",
+          "freq": 5.5,
+          "metal": "Zn",
+          "n_upper": 6
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -626,7 +701,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"bohr","freq":6.0,"metal":"Pt","n_upper":2}
+        "default_params": {
+          "mode": "bohr",
+          "freq": 6.0,
+          "metal": "Pt",
+          "n_upper": 2
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -667,7 +747,12 @@
       "visualizer_binding": {
         "engine": "html_kit_v2",
         "template_id": "phys_modern_photoelectric_v1",
-        "default_params": {"mode":"bohr","freq":6.5,"metal":"Cs","n_upper":3}
+        "default_params": {
+          "mode": "bohr",
+          "freq": 6.5,
+          "metal": "Cs",
+          "n_upper": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -707,8 +792,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":2.0,"m2":3.0}
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {
+          "mode": "decay",
+          "freq": 4.5,
+          "metal": "Na",
+          "n_upper": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -746,8 +836,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":4.0,"v2":-4.0,"m2":3.0}
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {
+          "mode": "decay",
+          "freq": 5.5,
+          "metal": "Zn",
+          "n_upper": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -785,8 +880,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":5.0,"m2":3.0,"v2":-2.0}
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {
+          "mode": "decay",
+          "freq": 6.5,
+          "metal": "Pt",
+          "n_upper": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -824,8 +924,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":5.0,"m2":3.0,"v2":-4.0}
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {
+          "mode": "decay",
+          "freq": 7.5,
+          "metal": "Cs",
+          "n_upper": 3
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -864,8 +969,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":3.0,"m2":1.0,"v1":5.0}
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {
+          "mode": "decay",
+          "freq": 8.5,
+          "metal": "Na",
+          "n_upper": 4
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -906,8 +1016,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":3.0,"m2":1.0,"v2":2.0}
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {
+          "mode": "decay",
+          "freq": 9.5,
+          "metal": "Zn",
+          "n_upper": 5
+        }
       },
       "template_quality": "dedicated_verified"
     },
@@ -946,8 +1061,13 @@
       },
       "visualizer_binding": {
         "engine": "html_kit_v2",
-        "template_id": "phys_collision_mom_energy_v1",
-        "default_params": {"e":1.0,"m1":5.0,"m2":3.0,"v2":2.0}
+        "template_id": "phys_modern_photoelectric_v1",
+        "default_params": {
+          "mode": "decay",
+          "freq": 10.5,
+          "metal": "Pt",
+          "n_upper": 6
+        }
       },
       "template_quality": "dedicated_verified"
     }

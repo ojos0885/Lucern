@@ -16,6 +16,7 @@ from pydantic import (
 )
 
 TemplateQuality = Literal["generic", "module_level", "dedicated_verified"]
+AuditStatus = Literal["verified", "quarantined", "pending_review"]
 MasteryTier = Literal[
     "unseen",
     "placement_provisional",
@@ -41,6 +42,16 @@ def normalize_template_quality(value: str | None) -> TemplateQuality:
     if norm == "module_level":
         return "module_level"
     return "generic"
+
+
+def normalize_audit_status(value: str | None) -> AuditStatus:
+    """Normalize problem audit status into the canonical 3-state enum."""
+    norm = str(value or "").strip().lower()
+    if norm == "verified":
+        return "verified"
+    if norm == "quarantined":
+        return "quarantined"
+    return "pending_review"
 
 _KNOWLEDGE_TYPE_LEGACY: dict[str, str] = {
     "记忆型": "memory",
@@ -963,6 +974,9 @@ class StepScaffoldProblemSpec(BaseModel):
     final_options: list[dict[str, str]] = Field(default_factory=list)
     concept_rubric: list[dict[str, Any]] = Field(default_factory=list)
     symbolic_proof_mode: Literal["sympy_proved", "plugin_proved", "rubric_and_audit"] = "sympy_proved"
+    audit_status: AuditStatus = "pending_review"
+    reference_solver: str = ""
+    instantiated_params: dict[str, Any] = Field(default_factory=dict)
     diagram_svg: str = ""
     lab_param_overrides: dict[str, Any] = Field(default_factory=dict)
 
@@ -970,6 +984,11 @@ class StepScaffoldProblemSpec(BaseModel):
     @classmethod
     def _normalize_tq(cls, value: Any) -> TemplateQuality:
         return normalize_template_quality(value if isinstance(value, str) or value is None else str(value))
+
+    @field_validator("audit_status", mode="before")
+    @classmethod
+    def _normalize_as(cls, value: Any) -> AuditStatus:
+        return normalize_audit_status(value if isinstance(value, str) or value is None else str(value))
 
 
 class LessonPhaseState(BaseModel):
@@ -1405,6 +1424,7 @@ class LearningProgress(BaseModel):
 
 __all__ = [
     "TemplateQuality",
+    "AuditStatus",
     "MasteryTier",
     "ConfidenceTier",
     "DisciplineFamily",
@@ -1413,6 +1433,7 @@ __all__ = [
     "KaoyanTrack",
     "UNIV_MATH_SUBJECTS",
     "normalize_template_quality",
+    "normalize_audit_status",
     "PathKind",
     "StopLineVerificationMode",
     "StopLineStatus",

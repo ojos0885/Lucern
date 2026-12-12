@@ -468,12 +468,24 @@ def get_source_slice_refs(kc_id: str) -> list[dict[str, Any]]:
     return list(_load_source_slices_subject(sid).get(str(kc_id).strip(), ()))
 
 
-def get_variant_specs(kc_id: str) -> list[dict[str, Any]]:
+def _is_quarantined_row(row: Any) -> bool:
+    if not isinstance(row, dict):
+        return False
+    if str(row.get("audit_status") or "").strip().lower() == "quarantined":
+        return True
+    spec = row.get("spec")
+    return isinstance(spec, dict) and str(spec.get("audit_status") or "").strip().lower() == "quarantined"
+
+
+def get_variant_specs(kc_id: str, *, include_quarantined: bool = False) -> list[dict[str, Any]]:
     """Return Stage 2C-3B verified variant specs for ``kc_id`` (sharded), or ``[]``."""
     sid = _extract_subject_id(kc_id)
     if not sid:
         return []
-    return list(_load_variants_subject(sid).get(str(kc_id).strip(), ()))
+    rows = list(_load_variants_subject(sid).get(str(kc_id).strip(), ()))
+    if include_quarantined:
+        return rows
+    return [r for r in rows if not _is_quarantined_row(r)]
 
 
 def instantiate_diagram_v2_svg(
@@ -1014,20 +1026,26 @@ def get_international_whiteboard(kc_id: str) -> dict[str, Any] | None:
     return None
 
 
-def get_feynman_card(kc_id: str) -> dict[str, Any] | None:
+def get_feynman_card(kc_id: str, *, include_quarantined: bool = False) -> dict[str, Any] | None:
     """Return the pre-baked Feynman intuition card for ``kc_id``, or ``None``."""
     sid = _extract_subject_id(kc_id)
     if not sid:
         return None
-    return _load_feynman_subject(sid).get(str(kc_id).strip())
+    row = _load_feynman_subject(sid).get(str(kc_id).strip())
+    if not include_quarantined and _is_quarantined_row(row):
+        return None
+    return row
 
 
-def get_tutor_tree(kc_id: str) -> dict[str, Any] | None:
+def get_tutor_tree(kc_id: str, *, include_quarantined: bool = False) -> dict[str, Any] | None:
     """Return the pre-baked tutor tree record for ``kc_id``, or ``None``."""
     sid = _extract_subject_id(kc_id)
     if not sid:
         return None
-    return _load_trees_subject(sid).get(str(kc_id).strip())
+    row = _load_trees_subject(sid).get(str(kc_id).strip())
+    if not include_quarantined and _is_quarantined_row(row):
+        return None
+    return row
 
 
 def get_step_branch(kc_id: str, step_id: str) -> dict[str, Any] | None:
@@ -1068,13 +1086,21 @@ def get_misconception_branch(kc_id: str, code: str) -> dict[str, Any] | None:
     return None
 
 
-def get_unit_boss_problems(subject_id: str, unit_id: str) -> list[dict[str, Any]]:
+def get_unit_boss_problems(
+    subject_id: str,
+    unit_id: str,
+    *,
+    include_quarantined: bool = False,
+) -> list[dict[str, Any]]:
     """Return all capstone boss problems for ``(subject_id, unit_id)``, or ``[]``."""
     clean_sid = str(subject_id or "").strip()
     clean_uid = str(unit_id or "").strip()
     if not clean_sid or not clean_uid or not _SAFE_SUBJECT_RE.fullmatch(clean_sid):
         return []
-    return list(_load_boss_subject(clean_sid).get(clean_uid, ()))
+    rows = list(_load_boss_subject(clean_sid).get(clean_uid, ()))
+    if include_quarantined:
+        return rows
+    return [r for r in rows if not _is_quarantined_row(r)]
 
 
 def get_bridge_micro_lesson(edge_id: str) -> dict[str, Any] | None:

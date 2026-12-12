@@ -36,7 +36,9 @@ from typing import Any, Literal
 import uuid
 
 from deeptutor.learning.atlas import offline_tutor_store
-from deeptutor.learning.atlas._svg_sanitize import sanitize_diagram_svg as _sanitize_diagram_svg_impl
+from deeptutor.learning.atlas._svg_sanitize import (
+    sanitize_diagram_svg as _sanitize_diagram_svg_impl,
+)
 from deeptutor.learning.atlas.choice_sanitizer import (
     _EXPLICIT_SPOILER_BLACKLIST_RE,
     normalize_spaced_inline_math,
@@ -52,7 +54,6 @@ from deeptutor.learning.lesson_phase import (
     LessonPhaseMachine,
     discipline_from_subject,
 )
-from deeptutor.learning.whiteboard_compiler import normalize_chem_board_text
 from deeptutor.learning.models import (
     CbmConfidence,
     KnowledgePoint,
@@ -68,6 +69,7 @@ from deeptutor.learning.models import (
     StepScaffoldSessionState,
 )
 from deeptutor.learning.storage import LearningStore
+from deeptutor.learning.whiteboard_compiler import normalize_chem_board_text
 from deeptutor.services.practice.learner_model import (
     BKT_P_INIT,
     _bkt_step,
@@ -1277,6 +1279,11 @@ def _materialize_variant_row_spec(
     raw_spec = variant_row.get("spec")
     if not isinstance(raw_spec, dict):
         return None
+    if (
+        str(variant_row.get("audit_status") or "").strip().lower() == "quarantined"
+        or str(raw_spec.get("audit_status") or "").strip().lower() == "quarantined"
+    ):
+        return None
     payload = dict(raw_spec)
     kid = str(payload.get("sub_kc_id") or payload.get("atlas_kc_id") or atlas_kc_id).strip()
     subject_id = str(
@@ -1292,6 +1299,8 @@ def _materialize_variant_row_spec(
     variant_pool = payload.get("variant_pool")
     if variant_pool is not None:
         params, raw_env = AtlasRegistry._instantiate_variant_pool(kid, variant_pool, seed=seed)
+        if raw_env or params:
+            payload.setdefault("instantiated_params", dict(raw_env or params))
 
     if "stem_zh" not in payload and ("stem_zh_template" in payload or "stem_zh_template" in params):
         stem_tmpl = str(params.get("stem_zh_template") or payload.get("stem_zh_template") or "")
@@ -1548,7 +1557,12 @@ class StepScaffoldRuntime:
                 )
                 unit_bank = self.registry.load_unit_bank(subject_id, unit_id) if unit_id else {}
                 raw_entry = unit_bank.get(atlas_kc_id) if isinstance(unit_bank, dict) else None
-                if isinstance(raw_entry, dict) and isinstance(raw_entry.get("unseen_transfer"), dict):
+                if (
+                    isinstance(raw_entry, dict)
+                    and str(raw_entry.get("audit_status") or "").strip().lower() != "quarantined"
+                    and isinstance(raw_entry.get("unseen_transfer"), dict)
+                    and str(raw_entry["unseen_transfer"].get("audit_status") or "").strip().lower() != "quarantined"
+                ):
                     transfer_spec = _normalize_raw_transfer_entry(
                         raw_entry["unseen_transfer"],
                         atlas_kc_id=atlas_kc_id,
@@ -2046,22 +2060,37 @@ class StepScaffoldRuntime:
                     unit_bank.get(kc_obj.atlas_kc_id) if kc_obj is not None else None
                 )
                 if isinstance(entry, list):
-                    has_variants = len(entry) > 1 or any(
-                        isinstance(item, dict) and item.get("variant_pool") is not None
+                    active_items = [
+                        item
                         for item in entry
+                        if isinstance(item, dict)
+                        and str(item.get("audit_status") or "").strip().lower() != "quarantined"
+                    ]
+                    has_variants = len(active_items) > 1 or any(
+                        item.get("variant_pool") is not None for item in active_items
                     )
-                elif isinstance(entry, dict):
+                elif isinstance(entry, dict) and str(entry.get("audit_status") or "").strip().lower() != "quarantined":
                     if entry.get("variant_pool") is not None:
                         has_variants = True
                     elif isinstance(entry.get("variants"), list):
-                        has_variants = len(entry["variants"]) > 1 or any(
-                            isinstance(item, dict) and item.get("variant_pool") is not None
+                        active_vars = [
+                            item
                             for item in entry["variants"]
+                            if isinstance(item, dict)
+                            and str(item.get("audit_status") or "").strip().lower() != "quarantined"
+                        ]
+                        has_variants = len(active_vars) > 1 or any(
+                            item.get("variant_pool") is not None for item in active_vars
                         )
                     elif isinstance(entry.get("specs"), list):
-                        has_variants = len(entry["specs"]) > 1 or any(
-                            isinstance(item, dict) and item.get("variant_pool") is not None
+                        active_specs = [
+                            item
                             for item in entry["specs"]
+                            if isinstance(item, dict)
+                            and str(item.get("audit_status") or "").strip().lower() != "quarantined"
+                        ]
+                        has_variants = len(active_specs) > 1 or any(
+                            item.get("variant_pool") is not None for item in active_specs
                         )
         if not has_variants:
             return False, None
@@ -2734,7 +2763,9 @@ class StepScaffoldRuntime:
             result_payload["intervention_prompt"] = intervention_prompt
         if include_counterexample_preset and not grade.is_correct and grade.misconception_code:
             try:
-                from deeptutor.learning.atlas.kit_v2.counterexamples import get_counterexample_preset
+                from deeptutor.learning.atlas.kit_v2.counterexamples import (
+                    get_counterexample_preset,
+                )
 
                 preset = get_counterexample_preset(grade.misconception_code)
                 if preset is not None:

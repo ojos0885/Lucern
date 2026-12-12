@@ -255,7 +255,15 @@ _SAFE_MATH_ATTRS: dict[str, Any] = {
 _LATEX_ARG_CMDS_RE = re.compile(
     r"\\(?:frac|dfrac|tfrac|sqrt|text|mathrm|mathbf|overline|underline|hat|vec|bar|tilde)(?:\[[^\]]*\])?$"
 )
-_LATEX_FRAC_SECOND_ARG_RE = re.compile(r"\\(?:frac|dfrac|tfrac)\{[^{}]*\}$")
+_LATEX_TEXT_LITERAL_CMDS_RE = re.compile(
+    r"\\(?:text|mathrm|mathbf|operatorname|mathcal|mathbb|mathsf|mathtt)$"
+)
+_LATEX_SCRIPT_OP_BASE_RE = re.compile(r"\\(?:int|iint|iiint|oint|sum|prod|lim|bigcup|bigcap)$")
+_LATEX_CHEM_SUB_BASE_RE = re.compile(r"\\(?:text|mathrm)\{[A-Za-z]{1,6}\}$")
+_LATEX_MATRIX_OP_BASE_RE = re.compile(
+    r"(?:[A-Z\)\]]|\\(?:mathbf|mathrm|vec|hat|bar|tilde|overline)\{[^{}]+\})$"
+)
+_LATEX_FRAC_SECOND_ARG_RE = re.compile(r"\\(?:frac|dfrac|tfrac|cfrac)\{[^{}]*\}$")
 _LATEX_TEXT_SPAN_RE = re.compile(r"\\(?:text|mathrm|mathbf)\{[^{}]*\}")
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
@@ -1894,22 +1902,102 @@ class AtlasRegistry:
         return _format_template_value(evaluated)
 
     @staticmethod
-    def _is_latex_command_arg(text: str, brace_start: int, inner: str) -> tuple[bool, bool]:
-        """Return `(is_cmd_arg, should_skip_symbolic_frac)` for `{inner}` at `brace_start`."""
-        before = text[:brace_start]
+    def _ends_with_latex_frac_first_arg(before: str) -> bool:
+        """Return True if `before` ends with `\\frac{...}` (including nested braces like `\\frac{{a}}`)."""
         if _LATEX_FRAC_SECOND_ARG_RE.search(before):
+            return True
+        if not before.endswith("}"):
+            return False
+        depth = 0
+        idx = len(before) - 1
+        while idx >= 0:
+            ch = before[idx]
+            if ch == "}":
+                depth += 1
+            elif ch == "{":
+                depth -= 1
+                if depth == 0:
+                    prefix = before[:idx]
+                    return prefix.endswith(("\\frac", "\\dfrac", "\\tfrac", "\\cfrac"))
+            idx -= 1
+        return False
+
+    @classmethod
+    def _is_latex_command_arg(cls, text: str, brace_start: int, inner: str) -> tuple[bool, bool]:
+        """Return `(is_cmd_arg, should_skip_symbolic)` for `{inner}` at `brace_start`."""
+        before = text[:brace_start]
+        if _LATEX_TEXT_LITERAL_CMDS_RE.search(before):
+            # Never interpolate bare single-brace LaTeX text/unit/operator commands such as
+            # `\text{ K}`, `\text{ m}`, `\text{p}K_a`, `\text{n}`, `\mathrm{tr}`.
+            # (Double braces `\text{{{var}}}` or nested `{var}` inside `\text{ {var}}` still work.)
+            return True, True
+        if cls._ends_with_latex_frac_first_arg(before):
             if len(inner) == 1 and inner.isalpha():
                 return True, True
             return True, False
         if _LATEX_ARG_CMDS_RE.search(before):
             if (
-                before.endswith(("\\frac", "\\dfrac", "\\tfrac"))
+                before.endswith(("\\frac", "\\dfrac", "\\tfrac", "\\cfrac"))
                 and len(inner) == 1
                 and inner.isalpha()
             ):
                 return True, True
             return True, False
         return False, False
+
+    @staticmethod
+    def _unescaped_latex_script_op(before: str) -> str:
+        """Return `'_'` or `'^'` if `before` ends with an unescaped LaTeX script operator."""
+        if not before or before[-1] not in {"_", "^"}:
+            return ""
+        bs = 0
+        idx = len(before) - 2
+        while idx >= 0 and before[idx] == "\\":
+            bs += 1
+            idx -= 1
+        return before[-1] if (bs % 2 == 0) else ""
+
+    @classmethod
+    def _resolve_latex_script_placeholder(
+        cls,
+        script_op: str,
+        before: str,
+        inner: str,
+        params: dict[str, Any],
+    ) -> str | None:
+        """Resolve `{inner}` directly following unescaped `_` or `^` without breaking LaTeX scripts.
+
+        Rules:
+        - NEVER AST-evaluate arithmetic/symbolic expressions inside `_{...}` or `^{...}`
+          (e.g. `$v_{x/2}$`, `$x_{n+1}$`, `$2^{n-1}$`, `$x^{-p}$`, `$y^{(k)}$`, `$P_{n-1}[x]$`).
+        - For subscripts `_{key}` where `key` is a direct parameter name, protect symbolic
+          variable subscripts like `$E_{p1}$`, `$E_{p2}$`, `$v_{x}$`, `$\\vec{v}_{x}$`,
+          `$\\mathbf{E}_{x}$` unless the subscript is an explicit template variable (`_` in key,
+          e.g. `a_coeff`), follows a chemical element text base (`\\text{C}_{a}`, `\\mathrm{H}_{b}`),
+          or follows an operator base (`\\int_{a}`, `\\sum_{k}`).
+        - For superscripts `^{key}`, protect matrix/operator superscripts like `$A^{T}$`, `$(AB)^{T}$`,
+          `$M^{H}$` while allowing direct parameter keys (e.g. `{a}^{n}`, `x^{b}`, `e^{pa_tex}`,
+          `\\int_{0}^{c}`).
+        """
+        direct_key: str | None = None
+        if inner in params:
+            direct_key = inner
+        else:
+            normalized = inner.replace("__", "_")
+            if normalized in params:
+                direct_key = normalized
+        if direct_key is None:
+            return None
+        base = before[:-1]
+        if script_op == "_":
+            if "_" in direct_key:
+                return _format_template_value(params[direct_key])
+            if _LATEX_CHEM_SUB_BASE_RE.search(base) or _LATEX_SCRIPT_OP_BASE_RE.search(base):
+                return _format_template_value(params[direct_key])
+            return None
+        if direct_key in {"T", "H"} and _LATEX_MATRIX_OP_BASE_RE.search(base):
+            return None
+        return _format_template_value(params[direct_key])
 
     @classmethod
     def _format_bank_template_text(
@@ -1940,6 +2028,27 @@ class AtlasRegistry:
                 end_b = _find_matching_brace(cleaned, i)
                 if end_b != -1:
                     inner = cleaned[i + 1 : end_b]
+                    before = cleaned[:i]
+                    script_op = cls._unescaped_latex_script_op(before)
+                    if script_op:
+                        rep = cls._resolve_latex_script_placeholder(script_op, before, inner, params)
+                        if rep is not None:
+                            # Keep braces for multi-char or signed values (`e^{-0.4}`, `C_{12}`);
+                            # emit single ASCII alphanumeric directly (`C_1`, `3^4`) for compatibility
+                            # with chemistry/LaTeX single-token script conventions.
+                            if len(rep) == 1 and rep.isascii() and rep.isalnum():
+                                out.append(rep)
+                            else:
+                                out.append("{" + rep + "}")
+                            i = end_b + 1
+                            continue
+                        # Preserve flat LaTeX script groups verbatim (e.g. `_{x/2}`, `^{n+1}`, `_{p1}`).
+                        # If `inner` contains nested braces (e.g. `^{-p{a}}`, `^{-{k}}`), fall through
+                        # so inner `{var}` placeholders are still interpolated inside the outer braces.
+                        if "{" not in inner:
+                            out.append(cleaned[i : end_b + 1])
+                            i = end_b + 1
+                            continue
                     is_cmd_arg, skip_symbolic = cls._is_latex_command_arg(cleaned, i, inner)
                     if not skip_symbolic:
                         rep = cls._resolve_template_placeholder(inner, params, eval_env)
@@ -1950,6 +2059,10 @@ class AtlasRegistry:
                                 out.append(rep)
                             i = end_b + 1
                             continue
+                    elif is_cmd_arg and "{" not in inner:
+                        out.append(cleaned[i : end_b + 1])
+                        i = end_b + 1
+                        continue
             out.append(cleaned[i])
             i += 1
         return "".join(out)
@@ -2139,13 +2252,22 @@ class AtlasRegistry:
             return constraint_pair
         return fallback_pair if fallback_pair is not None else ({}, {})
 
+    @staticmethod
+    def _is_quarantined_entry(entry: Any) -> bool:
+        return isinstance(entry, dict) and str(entry.get("audit_status") or "").strip().lower() == "quarantined"
+
     def get_sub_kc_bank_spec(
         self,
         sub_kc_id: str,
         *,
         seed: int | str = 0,
+        include_quarantined: bool = False,
     ) -> StepScaffoldProblemSpec | None:
-        """Resolve and validate one `StepScaffoldProblemSpec` from unit banks on demand."""
+        """Resolve and validate one `StepScaffoldProblemSpec` from unit banks on demand.
+
+        Entries marked ``audit_status == "quarantined"`` are excluded by default so
+        callers safely degrade to L2 ``kc_templates``.
+        """
         kid = str(sub_kc_id or "").strip()
         if not kid:
             return None
@@ -2176,6 +2298,9 @@ class AtlasRegistry:
         if entry is None:
             return None
 
+        if not include_quarantined and self._is_quarantined_entry(entry):
+            return None
+
         if isinstance(entry, list):
             candidates = entry
         elif isinstance(entry, dict) and isinstance(entry.get("variants"), list):
@@ -2186,6 +2311,9 @@ class AtlasRegistry:
             candidates = [entry]
         else:
             return None
+
+        if not include_quarantined:
+            candidates = [c for c in candidates if not self._is_quarantined_entry(c)]
 
         if not candidates:
             return None
@@ -2207,6 +2335,8 @@ class AtlasRegistry:
         variant_pool = payload.get("variant_pool")
         if variant_pool is not None:
             params, raw_env = self._instantiate_variant_pool(kid, variant_pool, seed=seed)
+            if raw_env or params:
+                payload.setdefault("instantiated_params", dict(raw_env or params))
 
         if "stem_zh" not in payload and ("stem_zh_template" in payload or "stem_zh_template" in params):
             stem_tmpl = str(params.get("stem_zh_template") or payload.get("stem_zh_template") or "")
