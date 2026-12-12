@@ -141,10 +141,30 @@ class StudyOutline(StudyModel):
     syllabus_version: str = ""
 
 
+class StudyPageRange(StudyModel):
+    first: int = Field(ge=1, le=1_000_000, strict=True)
+    last: int = Field(ge=1, le=1_000_000, strict=True)
+
+    @model_validator(mode="after")
+    def bounded(self):
+        if not 0 <= self.last - self.first < 100:
+            raise ValueError("Choose between one and one hundred consecutive units.")
+        return self
+
+
 class ProposeStudyOutline(StudyModel):
+    page_range: StudyPageRange | None = None
     goal: str = Field(default="", max_length=400)
     sources: list[StudySelection] = Field(default_factory=list, max_length=8)
     language: StudyLanguage = "zh"
+
+    @model_validator(mode="after")
+    def unambiguous_range(self):
+        if self.page_range is not None and (
+            len(self.sources) != 1 or self.sources[0].locator is not None
+        ):
+            raise ValueError("A page range requires one whole course material.")
+        return self
 
 
 class ConfirmStudyOutline(StudyMutation):

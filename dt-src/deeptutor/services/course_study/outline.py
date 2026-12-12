@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections import Counter
+import re
+
 from deeptutor.reading.models import ReadingError
 from deeptutor.services.courses import StudyCourse, SyllabusConflictError
 
@@ -10,6 +13,8 @@ from .access import (
     check_excerpt,
     check_path,
     describe_source,
+    read_unit,
+    require_link,
     require_study_aids,
 )
 from .lookup import visible_note
@@ -17,6 +22,7 @@ from .models import (
     ConfirmStudyOutline,
     CourseStudyView,
     ProposeStudyOutline,
+    StudyLanguage,
     StudyLesson,
     StudyNote,
     StudyOutline,
@@ -101,6 +107,37 @@ def view(store: StudyStore, *, overview: bool = False) -> CourseStudyView:
         )
 
 
+_PAGE_MARK = re.compile(
+    r"^(?:(?:p(?:age)?|slide|section)\.?\s*|第\s*)?\d+\s*(?:[页节张]|(?:/|of)\s*\d+)?$", re.I
+)
+
+
+def page_titles(texts: list[str], *, first: int, unit: str, language: StudyLanguage) -> list[str]:
+    """Take a short line verbatim or label the unit. Never shift an empty page."""
+    rows: list[list[str]] = []
+    for text in texts:
+        candidates = []
+        for raw in text[:1200].splitlines()[:12]:
+            line = raw.strip().lstrip("#").strip()
+            if (
+                2 <= len(line) <= 88
+                and not _PAGE_MARK.fullmatch(line)
+                and any(c.isalpha() for c in line)
+                and not any(char in line for char in "$\\{}<>")
+            ):
+                candidates.append(line)
+        rows.append(candidates)
+    running = Counter(line for candidates in rows for line in set(candidates[:2]))
+    labels = {"slide": ("张", "Slide"), "page": ("页", "Page")}
+    zh, en = labels.get(unit, ("节", "Section"))
+    result = []
+    for locator, candidates in enumerate(rows, first):
+        fallback = f"第 {locator} {zh}" if language == "zh" else f"{en} {locator}"
+        title = next((line for line in candidates if running[line] < 2), fallback)
+        result.append(title)
+    return result
+
+
 def propose_outline(store: StudyStore, body: ProposeStudyOutline) -> StudyOutline:
     """Return editable headings only. No model call, queue or course-index writes."""
     if not (body.goal or body.sources):
@@ -129,6 +166,28 @@ def propose_outline(store: StudyStore, body: ProposeStudyOutline) -> StudyOutlin
     seen: set[tuple[str, int]] = set()
     for source in body.sources:
         manifest = check_excerpt(store, settings, source)
+        if span := body.page_range:
+            link = require_link(settings, source)
+            if link.role not in {"lecture", "textbook"}:
+                raise StudyError("wrong_reference_role")
+            if span.last > manifest.unit_count or len(lessons) + span.last - span.first + 1 > 100:
+                raise StudyError("invalid_locator")
+            locators = range(span.first, span.last + 1)
+            titles = page_titles(
+                [read_unit(store, source, n)[:1200] for n in locators],
+                first=span.first,
+                unit=manifest.unit,
+                language=body.language,
+            )
+            for n, title in zip(locators, titles, strict=True):
+                lessons.append(
+                    StudyLesson(
+                        id=uid("lesson"),
+                        title=title,
+                        source=source.model_copy(update={"locator": n}),
+                    )
+                )
+            continue
         try:
             rows = [
                 (e.locator, e.title)
@@ -155,6 +214,15 @@ def propose_outline(store: StudyStore, body: ProposeStudyOutline) -> StudyOutlin
                 break
         if len(lessons) >= 100:
             break
+    # Reading the selected pages must not hold the course write lock. Re-check
+    # ownership, source editions and the independent-work lock before returning.
+    with store.transaction() as records:
+        require_study_aids(records)
+        _, current_settings = records.settings()
+        for source in body.sources:
+            check_excerpt(store, current_settings, source)
+        if current_settings != settings:
+            raise StudyError("version_conflict", 409)
     return previous.model_copy(update={"lessons": lessons})
 
 

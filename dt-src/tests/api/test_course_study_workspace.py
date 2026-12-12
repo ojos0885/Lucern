@@ -404,3 +404,86 @@ def test_citing_detached_axes_or_a_page_label_does_not_substantiate_a_reading():
         }
     )
     assert _locate_evidence([source], good)[0].offset == 50 + source.quote.index("Only")
+
+
+def test_page_lessons_are_addressable_repeatable_and_preview_only(study):
+    s = study
+    url = s.url + "/outline/preview"
+    request = {"language": "en", "sources": [s.sources[0]], "page_range": {"first": 1, "last": 2}}
+    for _ in range(2):
+        res = s.client.post(url, json=request)
+        assert res.status_code == 200, res.text
+        rows = res.json()["lessons"]
+        assert [row["source"]["locator"] for row in rows] == [1, 2]
+        assert "Impulse" in rows[0]["title"]
+        assert "Aliasing" in rows[1]["title"]
+        assert all(not row["covered"] for row in rows)
+    assert s.service.get(s.course.id).syllabus == []
+    assert not s.client.get(s.url).json()["outline"]["lessons"]
+    second = s.client.post(url, json={**request, "page_range": {"first": 2, "last": 2}})
+    assert [row["source"]["locator"] for row in second.json()["lessons"]] == [2]
+
+
+def test_page_outline_cannot_widen_a_selection_or_change_its_source(study):
+    s = study
+    url = s.url + "/outline/preview"
+    request = {"sources": [s.sources[0]], "page_range": {"first": 1, "last": 2}}
+    for patch in [
+        {"sources": []},
+        {"sources": s.sources[:2]},
+        {"sources": [{**s.sources[0], "locator": 1}]},
+        {"sources": [{**s.sources[0], "locator": 2, "quote": "Only selection."}]},
+        {"page_range": {"first": 2, "last": 1}},
+        {"page_range": {"first": 1, "last": 3}},
+        {"page_range": {"first": 0, "last": 2}},
+        {"page_range": {"first": 1, "last": 101}},
+        {"page_range": {"first": True, "last": 2}},
+    ]:
+        assert s.client.post(url, json={**request, **patch}).status_code == 422
+    stale = s.client.post(url, json={**request, "sources": [{**s.sources[0], "revision": 42}]})
+    assert stale.status_code == 409
+    foreign = s.client.post(
+        url, json={**request, "sources": [{**s.sources[0], "material_id": "foreign"}]}
+    )
+    assert foreign.status_code == 403
+
+
+def test_page_title_skips_repeated_running_heads_but_keeps_empty_pages():
+    from deeptutor.services.course_study.outline import page_titles
+
+    rows = [
+        "Course handout\nPage 8\nRow operations\nA detail",
+        "Course handout\nPage 9\nDeterminants\nAnother detail",
+        "",
+        "  \n ",
+    ]
+    assert page_titles(rows, first=8, unit="page", language="en") == [
+        "Row operations",
+        "Determinants",
+        "Page 10",
+        "Page 11",
+    ]
+    assert page_titles(["", ""], first=9, unit="slide", language="zh") == ["第 9 张", "第 10 张"]
+    assert page_titles(["", ""], first=9, unit="section", language="zh") == ["第 9 节", "第 10 节"]
+
+
+def test_revoking_a_source_during_outline_preview_hides_the_draft(study, monkeypatch):
+    from deeptutor.services.course_study import outline
+
+    s = study
+    original = outline.page_titles
+
+    def revoke(texts, **kwargs):
+        body = {**s.put, "request_id": "remove-link", "base_version": 1, "materials": s.links[1:]}
+        response = s.client.put(s.url, json=body)
+        assert response.status_code == 200
+        return original(texts, **kwargs)
+
+    monkeypatch.setattr(outline, "page_titles", revoke)
+    res = s.client.post(
+        s.url + "/outline/preview",
+        json={"sources": [s.sources[0]], "page_range": {"first": 1, "last": 2}},
+    )
+    assert res.status_code == 403
+    assert "Aliasing" not in res.text and "Impulse" not in res.text
+    assert not s.client.get(s.url).json()["outline"]["lessons"]

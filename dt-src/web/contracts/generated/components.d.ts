@@ -26883,6 +26883,7 @@ export interface components {
        * @enum {string}
        */
       readonly language?: "zh" | "en";
+      readonly page_range?: components["schemas"]["StudyPageRange"] | null;
       /** Sources */
       readonly sources?: readonly components["schemas"]["StudySelection"][];
     };
@@ -32767,6 +32768,13 @@ export interface components {
       } | null;
       /** Pack Id */
       readonly pack_id?: string | null;
+    };
+    /** StudyPageRange */
+    readonly StudyPageRange: {
+      /** First */
+      readonly first: number;
+      /** Last */
+      readonly last: number;
     };
     /** StudyReceipt */
     readonly StudyReceipt: {
@@ -44054,6 +44062,8 @@ export type SchemaStudyPackExportRequest =
 
 export type SchemaStudyPackImportRequest =
   components["schemas"]["StudyPackImportRequest"];
+
+export type SchemaStudyPageRange = components["schemas"]["StudyPageRange"];
 
 export type SchemaStudyReceipt = components["schemas"]["StudyReceipt"];
 

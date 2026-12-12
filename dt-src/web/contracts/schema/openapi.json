@@ -62421,6 +62421,16 @@
             "title": "Language",
             "type": "string"
           },
+          "page_range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyPageRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sources": {
             "items": {
               "$ref": "#/components/schemas/StudySelection"
@@ -76422,6 +76432,29 @@
           }
         },
         "title": "StudyPackImportRequest",
+        "type": "object"
+      },
+      "StudyPageRange": {
+        "additionalProperties": false,
+        "properties": {
+          "first": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "First",
+            "type": "integer"
+          },
+          "last": {
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Last",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "first",
+          "last"
+        ],
+        "title": "StudyPageRange",
         "type": "object"
       },
       "StudyReceipt": {
