@@ -57,7 +57,7 @@ env:
   PUBLISH: ${{ github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: desktop-release-${{ inputs.tag || github.event.release.tag_name || github.ref }}

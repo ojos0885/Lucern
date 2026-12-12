@@ -583,8 +583,6 @@ def scan_optional_video(
             video_vendor=True,
         )
         inspect_native(dist, name, target, review)
-    if runtime:
-        check_windows_crt(runtime, target, review)
         if name == "av":
             for file in dist.files or ():
                 basename = file.name.casefold()

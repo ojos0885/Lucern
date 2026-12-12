@@ -119,6 +119,71 @@ def make_snapshot(tmp_path, package_license="MIT"):
     (runtime / "core").mkdir(parents=True)
     (runtime / "core/THIRD_PARTY_NOTICES.md").write_text("samplepkg\n", encoding="utf-8")
     (source / "THIRD_PARTY_NOTICES.md").write_text("samplepkg\n", encoding="utf-8")
+    packs_dir = source / "deeptutor/learning/atlas/packs"
+    intl_dir = packs_dir / "intl-open-core-v1"
+    cn_dir = packs_dir / "cn-stem-10-v2"
+    intl_dir.mkdir(parents=True, exist_ok=True)
+    sample_asset = intl_dir / "sample_pattern.json"
+    sample_asset_bytes = b'{"title": "Sample Cleanroom Pattern"}\n'
+    sample_asset.write_bytes(sample_asset_bytes)
+    prov_bytes = json.dumps(
+        {
+            "schema_version": "lucern.license_provenance.v1",
+            "pack_id": "intl-open-core-v1",
+            "license": "Apache-2.0",
+            "cleanroom_declaration": [
+                {"id": f"decl_{i}", "statement": f"Synthetic attestation {i}", "attested": True}
+                for i in range(1, 7)
+            ],
+            "items": [
+                {
+                    "path": "sample_pattern.json",
+                    "license": "Apache-2.0",
+                    "upstream_source": "Synthetic test fixture",
+                }
+            ],
+        },
+        indent=2,
+    ).encode("utf-8")
+    (intl_dir / "LICENSE_PROVENANCE.json").write_bytes(prov_bytes)
+    write_json(
+        intl_dir / "SHA256SUMS.json",
+        {
+            "schema_version": "lucern.sha256sums.v1",
+            "pack_id": "intl-open-core-v1",
+            "algorithm": "sha256",
+            "files": {
+                "LICENSE_PROVENANCE.json": hashlib.sha256(prov_bytes).hexdigest(),
+                "sample_pattern.json": hashlib.sha256(sample_asset_bytes).hexdigest(),
+            },
+        },
+    )
+    write_json(
+        intl_dir / "pack.manifest.json",
+        {
+            "schema_version": "lucern.curriculum_pack.v1",
+            "pack_id": "intl-open-core-v1",
+            "pack_version": "1.0.0",
+            "title": "Sample Open-Core Pack",
+            "distribution_tier": "open_core",
+            "license_spdx": "Apache-2.0",
+            "license_provenance_path": "LICENSE_PROVENANCE.json",
+            "sha256sums_path": "SHA256SUMS.json",
+            "subjects": [],
+        },
+    )
+    write_json(
+        cn_dir / "pack.manifest.json",
+        {
+            "schema_version": "lucern.curriculum_pack.v1",
+            "pack_id": "cn-stem-10-v2",
+            "pack_version": "2.0.0",
+            "title": "Sample CN Pack",
+            "distribution_tier": "dual_license",
+            "license_spdx": "Apache-2.0 AND LicenseRef-Lucern-CN-Content",
+            "subjects": [],
+        },
+    )
     write_json(
         runtime / "BUILD_INFO.json",
         {"target": "windows-x64", "python": "3.12.13", "bundleProfile": "lean"},
@@ -335,3 +400,48 @@ def test_source_scan_never_approves_a_release_but_reports_each_deferred_item(tmp
         "U4-LXML-GNU-ICONV",
         "U4-WINDOWS-CPP-RUNTIME",
     }
+
+
+def test_full_profile_scans_optional_video_vendor_and_checks_av_inside_loop(tmp_path):
+    """D1 regression: full profile never hits NameError on runtime and checks av even when other packages sort after it."""
+    source, runtime = make_snapshot(tmp_path)
+    (source / "requirements/video-local.txt").write_text("av==19.0.2\nyt-dlp==2026.10.26\n", encoding="utf-8")
+    (runtime / "core/THIRD_PARTY_NOTICES.md").write_text("samplepkg\nFFmpeg\n", encoding="utf-8")
+    (source / "THIRD_PARTY_NOTICES.md").write_text("samplepkg\nFFmpeg\n", encoding="utf-8")
+    write_json(
+        runtime / "BUILD_INFO.json",
+        {
+            "target": "windows-x64",
+            "python": "3.12.13",
+            "bundleProfile": "full",
+            "includedLocalAsr": True,
+        },
+    )
+    vendor = runtime / "python/Lib/site-packages/deeptutor_video_vendor"
+    av_info = vendor / "av-19.0.2.dist-info"
+    av_info.mkdir(parents=True)
+    (av_info / "METADATA").write_text(
+        "Metadata-Version: 2.4\nName: av\nVersion: 19.0.2\nLicense-Expression: LGPL-3.0-or-later\n",
+        encoding="utf-8",
+    )
+    av_libs = vendor / "av/av.libs"
+    av_libs.mkdir(parents=True)
+    (av_libs / "avcodec-61.dll").write_bytes(b"MZ synthetic avcodec")
+    (av_info / "RECORD").write_text("av/av.libs/avcodec-61.dll,,\n", encoding="utf-8")
+    yt_info = vendor / "yt_dlp-2026.10.26.dist-info"
+    yt_info.mkdir(parents=True)
+    (yt_info / "METADATA").write_text(
+        "Metadata-Version: 2.4\nName: yt-dlp\nVersion: 2026.10.26\nLicense-Expression: Unlicense\n",
+        encoding="utf-8",
+    )
+
+    rc, report = run_release(source, runtime, tmp_path)
+    assert rc == 0, report["errors"]
+    assert report["releaseApproved"] is True
+
+    # Adding libx264 inside av must still be caught even though yt-dlp sorts after av.
+    (av_libs / "libx264-164.dll").write_bytes(b"MZ synthetic libx264")
+    (av_info / "RECORD").write_text("av/av.libs/libx264-164.dll,,\n", encoding="utf-8")
+    rc_bad, report_bad = run_release(source, runtime, tmp_path)
+    assert rc_bad == 1
+    assert any("libx264" in err for err in report_bad["errors"])

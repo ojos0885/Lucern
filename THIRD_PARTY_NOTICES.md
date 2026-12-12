@@ -2,7 +2,7 @@
 
 ## PDF reading
 
-- pypdfium2 provides the Python bindings. Its distribution includes Apache-2.0 and BSD-3-Clause license texts, the PDFium notice, and licenses for the libraries compiled into the native binary. The corresponding texts are retained under `pypdfium2-*.dist-info/licenses/` in the Python runtime. [Bindings and build sources](https://github.com/pypdfium2-team/pypdfium2), [PDFium source and license](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/LICENSE).
+- pypdfium2 provides the Python bindings. Its distribution includes Apache-2.0, BSD-3-Clause, and CC-BY-4.0 (documentation/auxiliary material) notices, the PDFium notice, and licenses for the libraries compiled into the native binary. The corresponding texts are retained under `pypdfium2-*.dist-info/licenses/` in the Python runtime. [Bindings and build sources](https://github.com/pypdfium2-team/pypdfium2), [PDFium source and license](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/LICENSE), [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).
 - pypdf reads and writes PDF structure under BSD-3-Clause. [Source and license](https://github.com/py-pdf/pypdf).
 - pdfplumber is available for layout extraction under the MIT license. Its PDF parser, pdfminer.six, is also MIT-licensed. [pdfplumber source](https://github.com/jsvine/pdfplumber), [pdfminer.six source](https://github.com/pdfminer/pdfminer.six).
 
