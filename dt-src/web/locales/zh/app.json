@@ -12343,5 +12343,6 @@
   "study.status.no_match": "在所选范围内未找到可用原文。可换个关键词，或打开原件核对图表。",
   "study.status.unverified": "讲解未能核对出处，仅显示原文。",
   "study.status.unavailable": "模型暂时不可用，仍可核对原文。",
-  "study.status.interrupted": "调用中断"
+  "study.status.interrupted": "调用中断",
+  "study.undatedHint": "年份可留空。未注明年份的试卷可在本课练习，不计入年度统计。"
 }

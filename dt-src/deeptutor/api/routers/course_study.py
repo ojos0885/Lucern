@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from deeptutor.services.course_study.access import put_settings
 from deeptutor.services.course_study.lookup import consult, save_note
@@ -15,11 +15,24 @@ from deeptutor.services.course_study.models import (
     PutStudySettings,
     SaveStudyNote,
     StudyConsultation,
+    StudyKey,
     StudyLookup,
     StudyNote,
     StudyOutline,
 )
 from deeptutor.services.course_study.outline import confirm_outline, propose_outline, view
+from deeptutor.services.course_study.paper_models import (
+    ConfirmPaper,
+    PaperIndex,
+    PaperView,
+    PreviewPaper,
+)
+from deeptutor.services.course_study.papers import (
+    confirm_paper,
+    paper_index,
+    preview_paper,
+    read_paper,
+)
 from deeptutor.services.course_study.store import StudyError, StudyStore
 
 router = APIRouter(prefix="/{course_id}/study")
@@ -70,3 +83,29 @@ def preview_course_study_outline(course_id: str, payload: ProposeStudyOutline):
 def confirm_course_study_outline(course_id: str, payload: ConfirmStudyOutline):
     with study_scope(course_id) as store:
         return confirm_outline(store, payload)
+
+
+@router.get("/papers", response_model=PaperIndex)
+def list_study_papers(course_id: str):
+    with study_scope(course_id) as store:
+        return paper_index(store)
+
+
+@router.post("/papers/preview", response_model=PaperView)
+def analyze_study_paper(course_id: str, payload: PreviewPaper):
+    with study_scope(course_id) as store:
+        return preview_paper(store, payload)
+
+
+@router.get("/papers/{material_id}", response_model=PaperView)
+def read_study_paper(
+    course_id: str, material_id: StudyKey, version: int | None = Query(default=None, ge=1)
+):
+    with study_scope(course_id) as store:
+        return read_paper(store, material_id, version)
+
+
+@router.put("/papers/{material_id}", response_model=PaperView)
+def review_study_paper(course_id: str, material_id: StudyKey, payload: ConfirmPaper):
+    with study_scope(course_id) as store:
+        return confirm_paper(store, material_id, payload)

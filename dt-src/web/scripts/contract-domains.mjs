@@ -25,6 +25,10 @@ const studyOperations = new Set([
   "POST /api/courses/{course_id}/study/notes",
   "POST /api/courses/{course_id}/study/outline/preview",
   "POST /api/courses/{course_id}/study/outline/confirm",
+  "GET /api/courses/{course_id}/study/papers",
+  "POST /api/courses/{course_id}/study/papers/preview",
+  "GET /api/courses/{course_id}/study/papers/{material_id}",
+  "PUT /api/courses/{course_id}/study/papers/{material_id}",
 ]);
 
 export function createContractBudget() {

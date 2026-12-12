@@ -4875,6 +4875,24 @@ export interface components {
     } & {
       readonly [key: string]: unknown;
     };
+    /** ConfirmPaper */
+    readonly ConfirmPaper: {
+      /** Base Version */
+      readonly base_version: number;
+      /**
+       * Change
+       * @default
+       */
+      readonly change?: string;
+      /** Fingerprint */
+      readonly fingerprint: string;
+      /** Items */
+      readonly items: readonly components["schemas"]["PaperItem"][];
+      /** Request Id */
+      readonly request_id: string;
+      /** Revision */
+      readonly revision: number;
+    };
     /** ConfirmSplitRequest */
     readonly ConfirmSplitRequest: {
       /** Confirmed */
@@ -23770,6 +23788,202 @@ export interface components {
       /** Text */
       readonly text?: string | null;
     };
+    /** PaperCount */
+    readonly PaperCount: {
+      /**
+       * Available
+       * @default true
+       */
+      readonly available?: boolean;
+      /**
+       * Complete Marks
+       * @default false
+       */
+      readonly complete_marks?: boolean;
+      /** Duplicate Of */
+      readonly duplicate_of?: string | null;
+      /** Material Id */
+      readonly material_id: string;
+      /** Origins */
+      readonly origins?: readonly components["schemas"]["PaperOrigin"][];
+      /** Revision */
+      readonly revision: number;
+      /**
+       * Role
+       * @enum {string}
+       */
+      readonly role: "paper" | "assignment";
+      /** Title */
+      readonly title: string;
+      /** Total Marks */
+      readonly total_marks?: number | null;
+      /**
+       * Version
+       * @default 0
+       */
+      readonly version?: number;
+      /** Year */
+      readonly year?: number | null;
+    };
+    /** PaperIndex */
+    readonly PaperIndex: {
+      /** Dated Count */
+      readonly dated_count: number;
+      /** Held Count */
+      readonly held_count: number;
+      /** Paper Count */
+      readonly paper_count: number;
+      /** Papers */
+      readonly papers: readonly components["schemas"]["PaperCount"][];
+      /** Ready Count */
+      readonly ready_count: number;
+      /** Unique Count */
+      readonly unique_count: number;
+      /** Years */
+      readonly years: readonly number[];
+    };
+    /** PaperItem */
+    readonly PaperItem: {
+      /**
+       * Checked
+       * @default false
+       */
+      readonly checked?: boolean;
+      /** Concepts */
+      readonly concepts?: readonly string[];
+      /**
+       * Conditions
+       * @default
+       */
+      readonly conditions?: string;
+      /** Dependencies */
+      readonly dependencies?: readonly components["schemas"]["PaperPrerequisite"][];
+      /** Item Id */
+      readonly item_id: string;
+      /** Level */
+      readonly level?: ("basic" | "standard" | "advanced") | null;
+      /**
+       * Level Reason
+       * @default
+       */
+      readonly level_reason?: string;
+      /** Marks */
+      readonly marks?: number | null;
+      /**
+       * Method
+       * @default
+       */
+      readonly method?: string;
+      /**
+       * Needs Figure
+       * @default false
+       */
+      readonly needs_figure?: boolean;
+      /** Number */
+      readonly number: string;
+      /** Parent Id */
+      readonly parent_id?: string | null;
+      /** Prompt */
+      readonly prompt: string;
+      /** Regions */
+      readonly regions: readonly components["schemas"]["PaperRegion"][];
+      readonly rubric?: components["schemas"]["StudySelection"] | null;
+      readonly solution?: components["schemas"]["StudySelection"] | null;
+    };
+    /** PaperOrigin */
+    readonly PaperOrigin: {
+      /** Concepts */
+      readonly concepts: readonly string[];
+      /** Identity */
+      readonly identity: string;
+      /** Issues */
+      readonly issues: readonly string[];
+      /** Item Id */
+      readonly item_id: string;
+      /** Marks */
+      readonly marks?: number | null;
+      /** Material Id */
+      readonly material_id: string;
+      /** Method */
+      readonly method: string;
+      /** Number */
+      readonly number: string;
+      /** Page */
+      readonly page: number;
+      /** Ready */
+      readonly ready: boolean;
+      /** Revision */
+      readonly revision: number;
+      /** Version */
+      readonly version: number;
+    };
+    /** PaperPrerequisite */
+    readonly PaperPrerequisite: {
+      /** Item Id */
+      readonly item_id: string;
+      /**
+       * Use
+       * @enum {string}
+       */
+      readonly use: "given" | "result";
+    };
+    /** PaperRegion */
+    readonly PaperRegion: {
+      /** Box */
+      readonly box: readonly number[];
+      /**
+       * Kind
+       * @default question
+       * @enum {string}
+       */
+      readonly kind?: "question" | "figure" | "table";
+      /** Page */
+      readonly page: number;
+    };
+    /** PaperView */
+    readonly PaperView: {
+      /**
+       * Change
+       * @default
+       */
+      readonly change?: string;
+      /** Fingerprint */
+      readonly fingerprint: string;
+      /** Issues */
+      readonly issues: {
+        readonly [key: string]: readonly string[];
+      };
+      /** Items */
+      readonly items: readonly components["schemas"]["PaperItem"][];
+      /** Material Id */
+      readonly material_id: string;
+      /** Pages */
+      readonly pages: number;
+      /** Ready Count */
+      readonly ready_count: number;
+      /** Reviewed At */
+      readonly reviewed_at?: number | null;
+      /** Revision */
+      readonly revision: number;
+      /**
+       * Role
+       * @enum {string}
+       */
+      readonly role: "paper" | "assignment";
+      /** Title */
+      readonly title: string;
+      /** Unattached Pages */
+      readonly unattached_pages: readonly number[];
+      /**
+       * Unlinked References
+       * @default 0
+       */
+      readonly unlinked_references?: number;
+      /** Version */
+      readonly version: number;
+      /** Year */
+      readonly year?: number | null;
+    };
     /** ParseA4WorksheetPhotoEndpointResponse */
     readonly ParseA4WorksheetPhotoEndpointResponse: {
       /** Detail */
@@ -26117,6 +26331,19 @@ export interface components {
       readonly workspace_id: string;
     } & {
       readonly [key: string]: unknown;
+    };
+    /** PreviewPaper */
+    readonly PreviewPaper: {
+      /**
+       * Language
+       * @default zh
+       * @enum {string}
+       */
+      readonly language?: "zh" | "en";
+      /** Material Id */
+      readonly material_id: string;
+      /** Revision */
+      readonly revision: number;
     };
     /** PreviewSetupShortcodeRequest */
     readonly PreviewSetupShortcodeRequest: {
@@ -39248,6 +39475,8 @@ export type SchemaConceptMapAiRequest =
 export type SchemaConfidenceBreakdown =
   components["schemas"]["ConfidenceBreakdown"];
 
+export type SchemaConfirmPaper = components["schemas"]["ConfirmPaper"];
+
 export type SchemaConfirmSplitRequest =
   components["schemas"]["ConfirmSplitRequest"];
 
@@ -42106,6 +42335,21 @@ export type SchemaPageRepairContextResponse =
 export type SchemaPageRepairRequest =
   components["schemas"]["PageRepairRequest"];
 
+export type SchemaPaperCount = components["schemas"]["PaperCount"];
+
+export type SchemaPaperIndex = components["schemas"]["PaperIndex"];
+
+export type SchemaPaperItem = components["schemas"]["PaperItem"];
+
+export type SchemaPaperOrigin = components["schemas"]["PaperOrigin"];
+
+export type SchemaPaperPrerequisite =
+  components["schemas"]["PaperPrerequisite"];
+
+export type SchemaPaperRegion = components["schemas"]["PaperRegion"];
+
+export type SchemaPaperView = components["schemas"]["PaperView"];
+
 export type SchemaParseA4WorksheetPhotoEndpointResponse =
   components["schemas"]["ParseA4WorksheetPhotoEndpointResponse"];
 
@@ -42328,6 +42572,8 @@ export type SchemaPreviewKnowledgeMoveResponse =
 
 export type SchemaPreviewKnowledgeMoveResponseAssignmentsItem =
   components["schemas"]["PreviewKnowledgeMoveResponseAssignmentsItem"];
+
+export type SchemaPreviewPaper = components["schemas"]["PreviewPaper"];
 
 export type SchemaPreviewSetupShortcodeRequest =
   components["schemas"]["PreviewSetupShortcodeRequest"];

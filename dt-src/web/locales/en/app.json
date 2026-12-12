@@ -12343,5 +12343,6 @@
   "study.status.no_match": "No usable text found in these sources. Try another keyword or check figures in the original.",
   "study.status.unverified": "Citations could not be verified. Showing excerpts only.",
   "study.status.unavailable": "Model unavailable. Excerpts are still available.",
-  "study.status.interrupted": "Interrupted"
+  "study.status.interrupted": "Interrupted",
+  "study.undatedHint": "Leave the year blank if unknown. Undated papers are available for course practice and excluded from annual totals."
 }

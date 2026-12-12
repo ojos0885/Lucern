@@ -224,10 +224,10 @@ export function ExamSetManagerDrawer({
           kaoyan_track: newTrack,
           members: chosenIds.map((id) => {
             const mat = materials.find((m) => m.material_id === id);
-            const yr = Number.parseInt(yearByMaterial[id] ?? "", 10);
+            const yr = Number(yearByMaterial[id]);
             return {
               material_id: id,
-              exam_year: Number.isFinite(yr) && yr >= 1980 ? yr : 2024,
+              exam_year: Number.isInteger(yr) && yr >= 1980 && yr <= 2100 ? yr : null,
               paper_label: mat?.title || mat?.filename || id,
             };
           }),
@@ -563,7 +563,8 @@ export function ExamSetManagerDrawer({
                             type="number"
                             min={1980}
                             max={2100}
-                            value={yearByMaterial[mat.material_id] ?? "2024"}
+                            placeholder={t("study.yearUnknown")}
+                            value={yearByMaterial[mat.material_id] ?? ""}
                             onChange={(e) =>
                               setYearByMaterial((prev) => ({
                                 ...prev,
@@ -574,7 +575,7 @@ export function ExamSetManagerDrawer({
                               name: mat.title || mat.filename,
                               defaultValue: "Exam year for {{name}}",
                             })}
-                            className="h-7 w-20 rounded border border-[var(--input)] bg-[var(--card)] px-2 text-right text-[12px] tabular-nums"
+                            className="min-h-11 w-32 rounded border border-[var(--input)] bg-[var(--card)] px-2 text-right text-[12px] tabular-nums"
                           />
                         </li>
                       );
@@ -591,6 +592,7 @@ export function ExamSetManagerDrawer({
                 >
                   {t("examHeatmap.common.cancel", { defaultValue: "Cancel" })}
                 </button>
+                <p className="mr-auto self-center text-xs text-muted-foreground">{t("study.undatedHint")}</p>
                 <button
                   type="submit"
                   data-testid="exam-set-submit-btn"
