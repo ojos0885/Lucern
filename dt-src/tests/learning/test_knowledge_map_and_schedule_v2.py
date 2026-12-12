@@ -435,30 +435,30 @@ async def test_outcomes_metadata_filter_cheatsheet_pinned_notes_and_btw_core_car
     assert not missing_root.exists()
 
     # Now create populated cognition DB -> core_memory_card_text attaches to user prompt only
-    mem_db = tmp_path / "mem_chat.sqlite3"
-    SQLiteSessionStore(mem_db)
-    from deeptutor.services.cognition.identity import scope_keys
-    from deeptutor.services.cognition.schema import ensure_cognition_schema
+    from deeptutor.services.cognition.memory_claims import MemoryScope
+    from deeptutor.services.cognition.store import append_cognitive_evidence, resolve_or_mint_kc
 
-    u_id, w_id = scope_keys(None, None)
+    scope = MemoryScope.current()
+    mem_db = scope.database
     now_ts = time.time()
-    with sqlite3.connect(str(mem_db)) as conn:
-        ensure_cognition_schema(conn)
-        conn.execute(
-            "INSERT INTO cognitive_kcs (kc_id, user_id, workspace_id, canonical_slug, display_name, domain_tag, status, created_at, updated_at) "
-            "VALUES ('kc1', ?, ?, 'chain-rule-inner', '链式求导漏内层导数', 'u_calc', 'active', ?, ?)",
-            (u_id, w_id, now_ts, now_ts),
+    with scope.connect() as conn:
+        owner = {"user_id": scope.user, "workspace_id": scope.workspace}
+        kc_id = resolve_or_mint_kc(
+            conn, **owner, label="链式求导漏内层导数", domain_tag="u_calc"
         )
-        conn.execute(
-            """
-            INSERT INTO learner_kc_state (
-                kc_id, user_id, workspace_id, bkt_p_known, bkt_p_init,
-                fsrs_stability_days, fsrs_consecutive_lapses, epistemic_tier, last_evidence_at, updated_at
-            ) VALUES ('kc1', ?, ?, 0.4, 0.25, 2.0, 2, 'misconception_active', ?, ?)
-            """,
-            (u_id, w_id, now_ts, now_ts),
-        )
-        conn.commit()
+        for index in range(2):
+            append_cognitive_evidence(
+                conn, **owner,
+                event={
+                    "kc_id": kc_id,
+                    "source_brain": "practice",
+                    "source_ref_id": f"chain-rule-{index}",
+                    "event_kind": "quiz_attempt",
+                    "grading_tier": "deterministic",
+                    "is_correct": 0,
+                    "observed_at": now_ts - 1 + index,
+                },
+            )
 
     captured.clear()
     btw_with_mem = await btw_service.answer_btw_question(

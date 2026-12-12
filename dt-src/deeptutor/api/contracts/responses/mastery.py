@@ -755,6 +755,7 @@ class StepSubmitResponse(StrictMasteryPayload):
     mastery_updated: bool = False
     mastery_tier: MasteryTier = "unseen"
     verified_attempts_incremented: bool = False
+    assisted: bool = False
     phase: Literal[
         "p1_hook",
         "p2_build",
@@ -1057,6 +1058,7 @@ WhiteboardLessonDeckResponse = WhiteboardLessonDeck
 
 
 class QuickCheckGradeRequest(StrictMasteryPayload):
+    deck_id: str | None = Field(default=None, min_length=1, max_length=512)
     kp_id: str = Field(min_length=1, max_length=160)
     check_id: str = Field(min_length=1, max_length=200)
     frame_id: str = Field(min_length=1, max_length=120)

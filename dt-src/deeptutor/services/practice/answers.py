@@ -49,22 +49,52 @@ def _strip_outer_math(text: str, *, preserve_scripts: bool = False) -> str:
     return value
 
 
-def _parse_numeric_equivalent(text: str, *, strip_lhs: bool = True) -> Fraction | None:
-    cleaned = _strip_outer_math(text)
+_SPACED_DIGITS = re.compile(r"\d+(?:[ \u00a0\u202f\u2009]+\d+)+")
+_GROUPED_SPACES = re.compile(r"\d{1,3}(?:[ \u00a0\u202f\u2009]\d{3})+")
+
+
+def normalize_digit_groups(text: str) -> str:
+    """Join thousands groups only. A decimal tail or malformed group is not a number."""
+    def join(match: re.Match[str]) -> str:
+        if match.start() and text[match.start() - 1] in ".eE":
+            return match[0]
+        if _GROUPED_SPACES.fullmatch(match[0]):
+            return "".join(match[0].split())
+        return match[0]
+
+    return _SPACED_DIGITS.sub(join, text)
+
+
+def invalid_numeric_literal(text: str) -> bool:
+    """Block malformed scalars before an optional parser can erase their boundaries."""
+    raw = _strip_outer_math(text).replace("−", "-")
+    if re.search(r"\d\s+\d|\d\s+\.\s*\d|\d\.\s+\d", normalize_digit_groups(raw)):
+        return True
+    value = raw.removesuffix("%").strip()
+    if _PLAIN_NUM_RE.fullmatch(value) or _PLAIN_FRAC_RE.fullmatch(value):
+        return _parse_numeric_equivalent(value) is None
+    frac = _SIMPLE_FRAC_RE.fullmatch(value)
+    return bool(frac and _parse_numeric_equivalent(frac[2]) == 0)
+
+
+def _parse_numeric_equivalent(text: str, *, strip_lhs: bool = False) -> Fraction | None:
+    cleaned = _strip_outer_math(text).replace("−", "-")
     if strip_lhs and "=" in cleaned:
-        lhs, rhs = cleaned.split("=", 1)
-        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_\\^{}]*", lhs.strip()):
-            cleaned = rhs.strip()
+        from .math_verifier import _split_math_lhs
+
+        _, cleaned = _split_math_lhs(cleaned)
     if not cleaned or len(cleaned) > _MAX_NUMERIC_LENGTH:
         return None
+    cleaned = normalize_digit_groups(cleaned)
     cleaned = _GROUPED_INTEGER_RE.sub(lambda match: match[0].replace(",", ""), cleaned)
+    cleaned = re.sub(r"(^|/)\s*([+-])\s+(?=[.\d])", r"\1\2", cleaned)
     is_percent = cleaned.endswith("%")
     if is_percent:
         cleaned = cleaned[:-1].strip()
     frac_match = _SIMPLE_FRAC_RE.fullmatch(cleaned)
     if frac_match:
-        num = _parse_numeric_equivalent(frac_match.group(1), strip_lhs=strip_lhs)
-        den = _parse_numeric_equivalent(frac_match.group(2), strip_lhs=strip_lhs)
+        num = _parse_numeric_equivalent(frac_match.group(1))
+        den = _parse_numeric_equivalent(frac_match.group(2))
         if num is None or den is None or den == 0:
             return None
         val = num / den
@@ -76,14 +106,13 @@ def _parse_numeric_equivalent(text: str, *, strip_lhs: bool = True) -> Fraction 
             return None
         val = Fraction(plain_frac.group(1)) / den
         return val / 100 if is_percent else val
-    compact = re.sub(r"\s+", "", cleaned)
-    match = _PLAIN_NUM_RE.fullmatch(compact)
+    match = _PLAIN_NUM_RE.fullmatch(cleaned)
     if match:
         exponent = match[1]
         if exponent is not None and abs(int(exponent)) > _MAX_SCIENTIFIC_EXPONENT:
             return None
         try:
-            val = Fraction(compact)
+            val = Fraction(cleaned)
             return val / 100 if is_percent else val
         except (ValueError, ZeroDivisionError):
             return None
@@ -150,6 +179,8 @@ def check_answer_detailed(
         else None
     )
     answer_type = str(entry.get("answer_type") or "").strip()
+    if not answer_type and kind in {"numeric", "calculation", "equation"}:
+        answer_type = kind
     quantity_kind = str(entry.get("quantity_kind") or "default").strip() or "default"
     enforce_target_unit = bool(entry.get("enforce_target_unit", False))
     unit_suffix = entry.get("unit_suffix")

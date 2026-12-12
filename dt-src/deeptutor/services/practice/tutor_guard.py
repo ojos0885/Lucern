@@ -2231,17 +2231,38 @@ async def evaluate_student_followup_attempt(
                      json.dumps(outcome, ensure_ascii=False), json.dumps(state, ensure_ascii=False)),
                 )
         elif not is_correct:
-            # One draft per guided exercise, including after a discard or a replay.
+            from .card_inbox import _card_fingerprint, _find_active_card, _record_source
+
+            # A retry of this exercise must still respect an earlier discard.
             draft_id = "tf_" + hashlib.sha256(root_turn_id.encode()).hexdigest()[:24]
-            conn.execute(
-                """INSERT INTO practice_staged_cards(
-                    draft_id, session_id, turn_id, material_id, knowledge_point_id, question,
-                    question_type, correct_answer, explanation, source_excerpt, status, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, 'fill_in_blank', ?, ?, ?, 'pending', ?)
-                ON CONFLICT(draft_id) DO NOTHING""",
-                (draft_id, session_id, root_turn_id, material_id, kp, canon_q, final_ans,
-                 expl, s_text[:400], now),
-            )
+            fp = _card_fingerprint(canon_q, final_ans, material_id, "chat")
+            prior = conn.execute(
+                """SELECT draft_id FROM practice_staged_cards WHERE draft_id=?
+                   UNION ALL SELECT c.draft_id FROM practice_staged_card_sources s
+                   JOIN practice_staged_cards c ON c.draft_id=s.draft_id
+                   WHERE s.source_kind='chat' AND s.turn_id=? AND c.fingerprint=? LIMIT 1""",
+                (draft_id, root_turn_id, fp),
+            ).fetchone()
+            if prior:
+                draft_id = prior["draft_id"]
+            else:
+                existing = _find_active_card(conn, fp, material_id, "fill_in_blank")
+                if existing is not None:
+                    draft_id = existing["draft_id"]
+                else:
+                    conn.execute(
+                        """INSERT INTO practice_staged_cards(
+                            draft_id, session_id, turn_id, material_id, knowledge_point_id, question,
+                            question_type, correct_answer, explanation, source_excerpt, status,
+                            created_at, fingerprint
+                        ) VALUES (?, ?, ?, ?, ?, ?, 'fill_in_blank', ?, ?, ?, 'pending', ?, ?)""",
+                        (draft_id, session_id, root_turn_id, material_id, kp, canon_q, final_ans,
+                         expl, s_text[:400], now, fp),
+                    )
+                _record_source(conn, draft_id, {
+                    "source_kind": "chat", "session_id": session_id, "turn_id": root_turn_id,
+                    "material_id": material_id, "source_excerpt": s_text[:400], "created_at": now,
+                })
         conn.execute(
             """UPDATE practice_turn_reference_solutions SET student_attempt_graded=1,
                student_attempt_correct=?, updated_at=? WHERE turn_id=?""",

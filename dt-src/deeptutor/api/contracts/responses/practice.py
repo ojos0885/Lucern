@@ -204,6 +204,7 @@ class GetUnifiedTodayLearningQueueResponseBreakdown(ResponsePayload):
 
 
 class GetUnifiedTodayLearningQueueResponseItemsItem(ResponsePayload):
+    content_workspace_id: str | None = None
     href: str
     id: str
     kc_id: str
@@ -2284,6 +2285,7 @@ class GetClosedBookRetestsResponse(ResponsePayload):
 
 
 class PostRegisterClosedBookResponse(ResponsePayload):
+    blocked: bool | None = None
     due_at: int | float = None
     entry_id: int = None
     gate_triggered: bool
@@ -2296,6 +2298,7 @@ class PostRegisterClosedBookResponse(ResponsePayload):
 
 
 class PostSubmitClosedBookResponse(ResponsePayload):
+    blocked: bool | None = None
     already_passed: bool = None
     attempts: int = None
     closed_book_passed: bool

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   getPracticeQuestion,
   listPracticeAppeals,
@@ -111,6 +111,27 @@ function scheduleIdlePrefetch(task: () => void): () => void {
   };
 }
 
+export function practicePrefetchQueue(
+  items: readonly { kind: string; id: string; content_workspace_id?: string | null }[],
+  scope: string,
+) {
+  const ids: number[] = [];
+  const workspaces: string[] = [];
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (item.kind !== "practice") continue;
+    const id = Number(String(item.id).replace(/^(?:practice|entry)[:_-]/, ""));
+    const ws = item.content_workspace_id?.trim() || scope.trim();
+    if (!Number.isSafeInteger(id) || id <= 0 || !ws || ws === "*") continue;
+    const key = JSON.stringify([ws, id]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    ids.push(id);
+    workspaces.push(ws);
+  }
+  return { ids, workspaces };
+}
+
 export function useNextCardPrefetch({
   queueIds,
   currentIndex,
@@ -135,7 +156,9 @@ export function useNextCardPrefetch({
   fetchQuestionRef.current = prefetchQuestion;
   fetchAppealsRef.current = prefetchAppeals;
 
-  const queueSignature = useMemo(() => queueIds.join(","), [queueIds]);
+  const queueSignature = JSON.stringify(
+    queueIds.map((id, index) => [id, resolveWorkspaceId?.(id, index) ?? workspaceId]),
+  );
   const clampedLookahead = Math.max(1, Math.min(3, Math.floor(lookahead || 2)));
 
   useEffect(() => {

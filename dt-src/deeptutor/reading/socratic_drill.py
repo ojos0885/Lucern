@@ -14,6 +14,7 @@ import time
 from typing import Any, Literal
 import uuid
 
+from deeptutor.learning.grading import is_structured_value, polarity_conflict
 from deeptutor.reading.models import MaterialNotFound, ReadingError
 from deeptutor.reading.paper_guard import enforce_paper_fsrs_guard, resolve_material_kind
 from deeptutor.reading.socratic_drill_models import (
@@ -82,27 +83,45 @@ def _resolve_drill_tier() -> tuple[str, bool, bool]:
         return "frontier", False, False
 
 
-def _tokenize(text: str) -> set[str]:
-    cleaned = re.sub(r"[^A-Za-z0-9\u4e00-\u9fff]+", " ", (text or "").casefold())
-    tokens: set[str] = set()
-    for part in cleaned.split():
-        if re.match(r"^[\u4e00-\u9fff]+$", part):
-            if len(part) <= 2:
-                tokens.add(part)
-            else:
-                for idx in range(len(part) - 1):
-                    tokens.add(part[idx : idx + 2])
-        elif len(part) >= 1:
-            tokens.add(part)
-    return tokens
+def _statement(text: str) -> str:
+    value = re.sub(r"\s+", " ", text.strip(" \t\n。.!！?？"))
+    value = re.sub(r"(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])", "", value)
+    return value if is_structured_value(value) else value.casefold()
 
 
-def _concept_overlap(answer: str, expected_key_points: list[str], evidence_quote: str) -> float:
-    ref_tokens = _tokenize(" ".join(expected_key_points) + " " + evidence_quote)
-    ans_tokens = _tokenize(answer)
-    if not ref_tokens or not ans_tokens:
-        return 0.0
-    return len(ref_tokens & ans_tokens) / max(1, min(len(ref_tokens), 8))
+def _covers_key_points(item: SocraticDrillItemServer, answer_text: str) -> bool:
+    """Require each claim, including its conditions. Never count shared characters as proof."""
+    answer = _statement(answer_text)
+    question = _statement(item.question)
+    points = [_statement(point) for point in item.expected_key_points if point.strip()]
+    if not answer or not points or answer == question or answer_text.rstrip().endswith(("?", "？")):
+        return False
+    if any(_statement(attempt.get("answer_text", "")) == answer for attempt in item.attempts[:-1]):
+        return False
+    if polarity_conflict(answer, " ".join(points)) or re.search(
+        r"说法错误|不成立|说法不对|恰好相反|\b(?:incorrect|opposite)\b", answer, re.I
+    ):
+        return False
+    for point in points:
+        if answer == point:
+            continue
+        # A short predicate can complete a relation whose subjects the question already supplies.
+        if answer in {"成正比", "成反比", "增大", "减小", "升高", "降低"} and point.endswith(answer):
+            if point[:-len(answer)] in question:
+                continue
+        if is_structured_value(point):
+            # A bare symbol or number inside a longer calculation is not a result.
+            if not re.search(r"[=<>]", point):
+                return False
+            left, right = r"(?<![\w.+*/^-])", r"(?![\w.+*/^-])"
+        else:
+            if len(point) < 2:
+                return False
+            left, right = r"(?<![A-Za-z0-9_])", r"(?![A-Za-z0-9_])"
+        if re.search(left + re.escape(point) + right, answer):
+            continue
+        return False
+    return True
 
 
 def _split_sentences(text: str) -> list[str]:
@@ -499,89 +518,34 @@ class SocraticDrillService:
         answer_text: str,
     ) -> dict[str, Any]:
         zh = session.language == "zh"
-        overlap = _concept_overlap(answer_text, item.expected_key_points, item.evidence_quote)
-        is_second_round = item.followup_count >= item.max_followups
-        if is_second_round:
-            if overlap >= 0.25 or len(answer_text.strip()) >= 28:
-                return {
-                    "verdict": "slip",
-                    "what_is_solid": (
-                        "追问后已能自行修正并覆盖核心机制。"
-                        if zh
-                        else "Self-corrected on follow-up without needing choices."
-                    ),
-                    "misalignment": "",
-                    "missing_link": "",
-                    "needs_followup": False,
-                    "followup_prompt": "",
-                    "blindspot_summary": "",
-                }
+        skipped = _is_explicit_skip(answer_text)
+        if not skipped and _covers_key_points(item, answer_text):
             return {
-                "verdict": "misconception",
-                "what_is_solid": "",
-                "misalignment": (
-                    item.common_misconception or "追问后仍未命中关键机制与前提条件。"
-                    if zh
-                    else item.common_misconception or "Core mechanism and boundary remain missing after follow-up."
-                ),
-                "missing_link": "; ".join(item.expected_key_points),
-                "needs_followup": False,
-                "followup_prompt": "",
-                "blindspot_summary": (
-                    f"盲区定位（p.{item.locator}）：{'; '.join(item.expected_key_points)}"
-                    if zh
-                    else f"Blindspot (p.{item.locator}): {'; '.join(item.expected_key_points)}"
-                )[:400],
-            }
-
-        if overlap >= 0.45:
-            return {
-                "verdict": "solid",
-                "what_is_solid": (
-                    "准确抓住了核心机制与关键依据。"
-                    if zh
-                    else "Accurately captures the core mechanism and source condition."
-                ),
+                "verdict": "slip" if item.followup_count else "solid",
+                "what_is_solid": "回答覆盖了关键依据。" if zh else "Your answer covers the key points.",
                 "misalignment": "",
                 "missing_link": "",
                 "needs_followup": False,
                 "followup_prompt": "",
                 "blindspot_summary": "",
             }
-        if overlap >= 0.15:
-            return {
-                "verdict": "partial",
-                "what_is_solid": (
-                    "提到了部分关键词，方向基本正确。"
-                    if zh
-                    else "Mentions relevant terms on the right track."
-                ),
-                "misalignment": "",
-                "missing_link": "; ".join(item.expected_key_points),
-                "needs_followup": True,
-                "followup_prompt": (
-                    f"再追问一步：请明确说明其中的关键条件（围绕 {item.expected_key_points[0][:40]}）？"
-                    if zh
-                    else f"One follow-up: state the exact condition or link behind {item.expected_key_points[0][:60]}."
-                ),
-                "blindspot_summary": "",
-            }
+
+        ask = not skipped and item.followup_count < item.max_followups
+        if skipped:
+            message = "已跳过，留待复习。" if zh else "Skipped for later review."
+        else:
+            message = "现有回答不足以核验，请复习后再试。" if zh else "Insufficient evidence. Review and try again."
         return {
-            "verdict": "misconception",
+            "verdict": "unclear",
             "what_is_solid": "",
-            "misalignment": (
-                item.common_misconception or "回答偏离了核心机制。"
-                if zh
-                else item.common_misconception or "Response misses the core mechanism."
-            ),
-            "missing_link": "; ".join(item.expected_key_points),
-            "needs_followup": False,
-            "followup_prompt": "",
-            "blindspot_summary": (
-                f"需要补齐：{'; '.join(item.expected_key_points)}"
-                if zh
-                else f"Review key link: {'; '.join(item.expected_key_points)}"
-            )[:400],
+            "misalignment": "" if ask else message,
+            "missing_link": "",
+            "needs_followup": ask,
+            "followup_prompt": (
+                "能用自己的话说明关键条件和关系的方向吗？" if zh
+                else "Can you explain the key conditions and the direction of the relationship?"
+            ) if ask else "",
+            "blindspot_summary": "",
         }
 
     async def _grade_answer(
@@ -591,27 +555,15 @@ class SocraticDrillService:
         answer_text: str,
         input_mode: str,
     ) -> dict[str, Any]:
-        zh = session.language == "zh"
         if _is_explicit_skip(answer_text):
-            return {
-                "verdict": "misconception",
-                "what_is_solid": "",
-                "misalignment": (
-                    "学习者主动跳过本题，存在待补齐概念盲区。"
-                    if zh
-                    else "Explicit skip or unknown response; recorded as a blindspot to review."
-                ),
-                "missing_link": "; ".join(item.expected_key_points),
-                "needs_followup": False,
-                "followup_prompt": "",
-                "blindspot_summary": "; ".join(item.expected_key_points)[:400],
-            }
+            return self._grade_answer_offline(session, item, answer_text)
 
+        zh = session.language == "zh"
         sys_prompt = (
             "You grade one open-ended SocraticDrill answer against the hidden rubric. "
             "Output ONLY valid JSON with keys: verdict ('solid'|'partial'|'misconception'|'slip'|'unclear'), "
             "what_is_solid, misalignment, missing_link, needs_followup (bool), followup_prompt, blindspot_summary. "
-            "If followup_count >= max_followups, set needs_followup=false and resolve as 'solid', 'slip', or 'misconception'. "
+            "If followup_count >= max_followups, set needs_followup=false and use 'unclear' when evidence is insufficient. "
             f"Respond in {'Chinese (zh)' if zh else 'English (en)'}."
         )
         user_prompt = (
@@ -651,17 +603,19 @@ class SocraticDrillService:
                 else ["verdict", "what_is_solid", "misalignment", "missing_link", "needs_followup"]
             ),
         }
-        raw = await self._call_llm_json(
-            system_prompt=sys_prompt,
-            user_prompt=user_prompt,
-            max_tokens=grade_max_tokens,
-            schema=grade_schema,
-        )
-        if not isinstance(raw, dict):
+        try:
+            raw = await self._call_llm_json(
+                system_prompt=sys_prompt,
+                user_prompt=user_prompt,
+                max_tokens=grade_max_tokens,
+                schema=grade_schema,
+            )
+        except TimeoutError:
+            raw = None
+        verdict = str(raw.get("verdict") or "").strip().lower() if isinstance(raw, dict) else ""
+        if verdict not in _VALID_VERDICTS:
             return self._grade_answer_offline(session, item, answer_text)
 
-        raw_verdict = str(raw.get("verdict") or "").strip().lower()
-        verdict: DrillVerdict = raw_verdict if raw_verdict in _VALID_VERDICTS else "partial"  # type: ignore[assignment]
         return {
             "verdict": verdict,
             "what_is_solid": str(raw.get("what_is_solid") or "").strip(),
@@ -884,25 +838,29 @@ class SocraticDrillService:
         if target_item.resolved:
             raise ReadingError("This drill item is already resolved.")
 
+        skipped = _is_explicit_skip(answer_text)
         target_item.attempts.append(
             {
                 "answer_text": answer_text,
+                "skipped": "true" if skipped else "false",
                 "input_mode": input_mode,
                 "attempt_no": str(len(target_item.attempts) + 1),
             }
         )
         grade = await self._grade_answer(session, target_item, answer_text, input_mode)
         verdict: DrillVerdict = grade["verdict"]
-        needs_followup = bool(grade["needs_followup"]) or verdict in {"partial", "unclear"}
+        needs_followup = not skipped and (bool(grade["needs_followup"]) or verdict in {"partial", "unclear"})
 
-        # Enforce strict max_followups = 1 cap
+        # The cap ends questioning, not uncertainty. Only a complete correction
+        # can supersede a partial model response at this boundary.
         if target_item.followup_count >= target_item.max_followups:
             needs_followup = False
-            if verdict in {"partial", "unclear"}:
-                overlap = _concept_overlap(
-                    answer_text, target_item.expected_key_points, target_item.evidence_quote
-                )
-                verdict = "slip" if (not grade["misalignment"] and overlap >= 0.25) else "misconception"
+            if verdict == "partial":
+                if not grade["misalignment"]:
+                    grade = self._grade_answer_offline(session, target_item, answer_text)
+                    verdict = grade["verdict"]
+                else:
+                    verdict = "unclear"
 
         if needs_followup:
             target_item.followup_count += 1
@@ -1000,6 +958,8 @@ class SocraticDrillService:
                 raise MaterialNotFound(f"Drill item not found: {iid}")
             if not found.resolved:
                 raise ReadingError(f"Drill item must be resolved before memory opt-in: {iid}")
+            if found.final_verdict == "unclear":
+                raise ReadingError("Unverified responses cannot be recorded as incorrect answers.")
             selected.append(found)
 
         now = time.time()

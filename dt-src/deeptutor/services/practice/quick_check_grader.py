@@ -4,26 +4,33 @@ Hard invariants:
 - NEVER imports ``PracticeStore`` write methods or any BKT/FSRS promotion functions.
 - NEVER mutates ``verified_mastered``, ``p_mastery``, ``practice_review_state``, or FIRe.
 - Updates ONLY ``LearningProgress.familiar_progress``, ``whiteboard_last_frame``,
-  ``quick_check_passed_ids``, and ``lesson_phase_states`` capped at ``p3_l0_demo``.
+  ``whiteboard_deck_ids``, ``quick_check_passed_ids``, and ``lesson_phase_states`` capped at ``p3_l0_demo``.
 """
 
 from __future__ import annotations
 
+from collections import Counter, OrderedDict
 from collections.abc import Sequence
 import logging
 import re
+import threading
 import time
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from deeptutor.learning.atlas import offline_tutor_store
+from deeptutor.learning.grading import (
+    has_negation,
+    incomplete_or_opposite,
+    is_structured_value,
+    polarity_conflict,
+)
 from deeptutor.learning.models import LessonPhaseState
 from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.whiteboard_compiler import WhiteboardQuickCheckSpec, compile_whiteboard_deck
-from deeptutor.services.practice.math_verifier import latex_to_python_v2
+from deeptutor.learning.whiteboard_compiler import WhiteboardLessonDeck, WhiteboardQuickCheckSpec
+from deeptutor.services.practice.grading import grade_deterministic
 from deeptutor.services.practice.offloading_guard import evaluate_offloading_guard
-from deeptutor.services.practice.stem_verifiers import dispatch_stem_answer
 from deeptutor.services.practice.tutor_guard import detect_runtime_answer_leakage
 
 logger = logging.getLogger(__name__)
@@ -33,21 +40,14 @@ _SPOKEN_PREFIX_RE = re.compile(
     r"等于\s*[:：]?|应该是\s*|我觉得(?:是)?\s*|我认为(?:是)?\s*|选\s*)+",
     re.IGNORECASE,
 )
-_TRAILING_ZH_QUANTIFIER_RE = re.compile(r"(个|条|种|次|倍|元|米|秒|克|摩尔|mol)$", re.IGNORECASE)
+_TRAILING_ZH_QUANTIFIER_RE = re.compile(r"(?<=\d)(?:个|条|种|次)$")
 _PUNCT_WS_RE = re.compile(r"[\s，,。\.!！?？;；:：、\"'“”‘’（）()\[\]【】`]+")
-_MATH_LIKE_RE = re.compile(r"(?:^[-+]?\d+(?:\.\d+)?(?:/\d+)?$|[=+\-*/^$\\]|\\frac|\\sqrt)")
 _ENGLISH_SPOKEN_PREFIX_RE = re.compile(
     r"^\s*(?:"
     r"i\s+(?:think|believe|guess|suppose)\s+(?:that\s+)?|"
     r"(?:(?:the|my)\s+)?(?:final\s+)?answer\s*(?:(?:is|should\s+be|would\s+be)\b\s*[:：=]?\s*|[:：=]\s*)|"
     r"it\s*(?:'s|is)\s+(?:probably\s+|likely\s+)?"
     r")+",
-    re.IGNORECASE,
-)
-_NEGATION_POLARITY_RE = re.compile(
-    r"(?:\b(?:not|no|never|neither|nor|none|nothing|nowhere|cannot|false|wrong)\b|"
-    r"\b[a-z]+n['’]t\b|"
-    r"(?:不是|没有|并非|绝非|并不|不会|不能|不可|[不无]))",
     re.IGNORECASE,
 )
 
@@ -79,64 +79,62 @@ def _norm_prose(raw: str) -> str:
     return _PUNCT_WS_RE.sub("", str(raw or "")).casefold()
 
 
-def _is_math_expected(expected: str, sympy_expr: str | None) -> bool:
-    if sympy_expr and str(sympy_expr).strip():
-        return True
-    s = str(expected or "").strip()
-    if not s:
-        return False
-    return bool(_MATH_LIKE_RE.search(s))
+class WhiteboardReloadRequired(ValueError):
+    """The submitted frame/check pair is not uniquely identified in an issued lesson."""
 
 
-_CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+# Store only detached question specs. Restarts, expiry and eviction require a refresh,
+# never reconstruction using a potentially different (e.g. offline) lesson.
+_SNAPSHOT_LIMIT = 256
+_SNAPSHOT_TTL = 30 * 60
+_SnapshotKey = tuple[str, str, str, str]
+_Snapshot = tuple[float, dict[tuple[str, str], WhiteboardQuickCheckSpec]]
+_snapshots: OrderedDict[_SnapshotKey, _Snapshot] = OrderedDict()
+_snapshot_lock = threading.Lock()
 
 
-def _sympy_equivalent(candidate: str, target: str) -> bool | None:
-    if _CJK_CHAR_RE.search(candidate) or _CJK_CHAR_RE.search(target):
-        return None
-    try:
-        import sympy as sp
-
-        lhs_py = latex_to_python_v2(candidate)
-        rhs_py = latex_to_python_v2(target)
-        if not lhs_py or not rhs_py:
-            return None
-        lhs = sp.sympify(lhs_py)
-        rhs = sp.sympify(rhs_py)
-        diff = sp.simplify(lhs - rhs)
-        if diff == 0:
-            return True
-        if lhs.is_number and rhs.is_number:
-            return abs(complex(lhs.evalf()) - complex(rhs.evalf())) < 1e-6
-        return False
-    except Exception:
-        return None
+def remember_whiteboard_deck(store: LearningStore, deck: WhiteboardLessonDeck) -> None:
+    frame_counts = Counter(f.frame_id for f in deck.frames)
+    check_counts = Counter(f.quick_check.check_id for f in deck.frames if f.quick_check)
+    checks = {}
+    for frame in deck.frames:
+        qc = frame.quick_check
+        if (
+            qc is not None and qc.check_id and frame.frame_id
+            and qc.kc_id == deck.kp_id and qc.anchor_frame_id == frame.frame_id
+            and qc.question_zh.strip()
+            and (qc.expected_answer_canonical.strip() or any(v.strip() for v in qc.accepted_variants)
+                 or qc.sympy_expr or qc.must_include_any)
+            and frame_counts[frame.frame_id] == check_counts[qc.check_id] == 1
+        ):
+            checks[frame.frame_id, qc.check_id] = qc.model_copy(deep=True)
+    key = (store.event_scope, deck.path_id, deck.kp_id, deck.deck_id)
+    with _snapshot_lock:
+        now = time.monotonic()
+        while _snapshots and next(iter(_snapshots.values()))[0] <= now:
+            _snapshots.popitem(last=False)
+        _snapshots[key] = (now + _SNAPSHOT_TTL, checks)
+        _snapshots.move_to_end(key)
+        while len(_snapshots) > _SNAPSHOT_LIMIT:
+            _snapshots.popitem(last=False)
 
 
 def _resolve_quick_check_spec(
-    *,
-    path_id: str,
-    kp_id: str,
-    check_id: str,
-    frame_id: str,
-    progress: Any = None,
-) -> tuple[WhiteboardQuickCheckSpec | None, int, str]:
-    deck = compile_whiteboard_deck(kp_id, path_id=path_id, progress=progress)
-    total_checks = sum(1 for fr in deck.frames if fr.quick_check is not None)
-    matched: WhiteboardQuickCheckSpec | None = None
-    for fr in deck.frames:
-        qc = fr.quick_check
-        if qc is None:
-            continue
-        if qc.check_id == check_id or fr.frame_id == frame_id:
-            matched = qc
-            break
-    if matched is None:
-        for fr in deck.frames:
-            if fr.quick_check is not None:
-                matched = fr.quick_check
-                break
-    return matched, max(1, total_checks), (matched.anchor_block_id if matched else f"{frame_id}_board")
+    store: LearningStore, path_id: str, kp_id: str, deck_id: str | None,
+    frame_id: str, check_id: str,
+) -> tuple[str, WhiteboardQuickCheckSpec, set[str]]:
+    scope = (store.event_scope, path_id, kp_id)
+    with _snapshot_lock:
+        key = (
+            (*scope, deck_id) if deck_id is not None
+            else next((k for k in reversed(_snapshots) if k[:3] == scope), None)
+        )
+        if key is not None and key in _snapshots:
+            expires, checks = _snapshots[key]
+            match = checks.get((frame_id, check_id))
+            if expires > time.monotonic() and match is not None:
+                return key[3], match, {cid for _, cid in checks}
+    raise WhiteboardReloadRequired("Reload the whiteboard lesson before retrying this check.")
 
 
 def _tier1_sympy_grade(
@@ -145,40 +143,30 @@ def _tier1_sympy_grade(
     kp_id: str,
     spec: WhiteboardQuickCheckSpec,
 ) -> tuple[Literal["correct", "partial", "misconception", "uncertain"] | None, str]:
-    if not cleaned_answer or not _is_math_expected(spec.expected_answer_canonical, spec.sympy_expr):
+    primary = spec.expected_answer_canonical.strip() or next(
+        (value for value in spec.accepted_variants if value.strip()), ""
+    )
+    if not cleaned_answer or not (is_structured_value(primary) or spec.sympy_expr):
         return None, ""
 
-    candidates = [cleaned_answer]
-    no_unit = _TRAILING_ZH_QUANTIFIER_RE.sub("", cleaned_answer).strip()
-    if no_unit and no_unit != cleaned_answer:
-        candidates.append(no_unit)
-
-    targets = [t for t in (spec.expected_answer_canonical, spec.sympy_expr) if t and str(t).strip()]
+    # Grade whole values, including units and case, with the canonical domain
+    # verifier. A failed or unsupported value cannot drop into prose matching.
     subject_id = kp_id.split(".", 1)[0] if "." in kp_id else ""
-
-    for cand in candidates:
-        for tgt in targets:
-            res = dispatch_stem_answer(
-                tgt,
-                cand,
-                question=spec.question_zh,
-                subject_id=subject_id,
-                language="zh",
-                allow_sympy=True,
-            )
-            if res is not None and res.passed is True:
-                return "correct", str(res.misconception_code or "")
-            eq = _sympy_equivalent(cand, tgt)
-            if eq is True:
-                return "correct", ""
-
-    # Check if both clearly parsed as unequal numeric/symbolic values
-    for cand in candidates:
-        for tgt in targets:
-            eq = _sympy_equivalent(cand, tgt)
-            if eq is False:
-                return "misconception", ""
-    return None, ""
+    answer = _TRAILING_ZH_QUANTIFIER_RE.sub("", cleaned_answer)
+    mismatch = None
+    for target in dict.fromkeys((primary, spec.sympy_expr, *spec.accepted_variants)):
+        if not target or not str(target).strip():
+            continue
+        result = grade_deterministic(
+            target, answer, question=spec.question_zh, subject_id=subject_id, language="zh"
+        )
+        if result.correct is True:
+            return "correct", ""
+        if result.correct is False and mismatch is None:
+            mismatch = result
+    if mismatch is not None:
+        return "misconception", str(mismatch.details.get("misconception_code") or "")
+    return "uncertain", ""
 
 
 def _tier2_anchor_grade(
@@ -187,6 +175,8 @@ def _tier2_anchor_grade(
     kp_id: str,
     spec: WhiteboardQuickCheckSpec,
 ) -> tuple[Literal["correct", "partial", "misconception", "uncertain"] | None, str | None]:
+    if is_structured_value(spec.expected_answer_canonical) or spec.sympy_expr:
+        return _tier1_sympy_grade(cleaned_answer, kp_id=kp_id, spec=spec)
     norm_ans = _norm_prose(cleaned_answer)
     if not norm_ans:
         return None, None
@@ -218,31 +208,40 @@ def _tier2_anchor_grade(
             if trigger and _norm_prose(trigger) and _norm_prose(trigger) in norm_ans:
                 return "misconception", code or None
 
-    # 3. Canonical & accepted variants
-    targets = [spec.expected_answer_canonical, *spec.accepted_variants]
-    for tgt in targets:
-        nt = _norm_prose(tgt)
-        if not nt:
-            continue
-        if norm_ans == nt:
-            return "correct", None
-        if len(nt) >= 2 and (nt in norm_ans or (len(norm_ans) >= 2 and norm_ans in nt)):
-            # Guard against opposite negation
-            if ("不" in cleaned_answer) != ("不" in tgt) or ("无" in cleaned_answer) != ("无" in tgt):
-                continue
+    # 3. Only complete, polarity-consistent variants count as a match.
+    targets = [t for t in (spec.expected_answer_canonical, *spec.accepted_variants) if t.strip()]
+    for target in targets:
+        if is_structured_value(target):
+            if cleaned_answer == target:
+                return "correct", None
+        elif norm_ans == _norm_prose(target) and not polarity_conflict(cleaned_answer, target):
             return "correct", None
 
-    # 4. must_include_any groups
-    groups = [g for g in spec.must_include_any if g]
+    if targets and incomplete_or_opposite(cleaned_answer, targets[0]):
+        return "uncertain", None
+
+    # 4. Keyword groups cannot override polarity, or reward a piece of a value.
+    groups = [[kw for kw in group if kw.strip()] for group in spec.must_include_any]
+    groups = [group for group in groups if group]
     if groups:
-        hits = sum(
-            1
-            for grp in groups
-            if any(_norm_prose(kw) and _norm_prose(kw) in norm_ans for kw in grp)
-        )
+        if not targets and has_negation(cleaned_answer) and not any(
+            has_negation(kw) for group in groups for kw in group
+        ):
+            return "uncertain", None
+
+        def matches(keyword: str) -> bool:
+            if is_structured_value(keyword):
+                return cleaned_answer == keyword
+            if keyword.isascii():
+                pattern = r"(?<![a-z0-9_])" + re.escape(keyword) + r"(?![a-z0-9_])"
+                return bool(re.search(pattern, cleaned_answer, re.I))
+            token = _norm_prose(keyword)
+            return bool(token) and token in norm_ans
+
+        hits = sum(any(matches(kw) for kw in group) for group in groups)
         if hits == len(groups):
             return "correct", None
-        if hits > 0:
+        if hits:
             return "partial", None
 
     return None, None
@@ -364,6 +363,7 @@ async def grade_quick_check(
     check_id: str,
     frame_id: str,
     learner_answer: str,
+    deck_id: str | None = None,
     guidance_policy: str | None = None,
     language: Literal["zh", "en"] = "zh",
     learning_store: LearningStore | None = None,
@@ -373,7 +373,14 @@ async def grade_quick_check(
     """Grade a 15s whiteboard Quick Check across Tier 1/2/3 with zero FSRS/mastery pollution."""
     started = time.perf_counter()
     store = learning_store or LearningStore()
-    progress = store.load(path_id) if path_id else None
+    if path_id:
+        issued = _resolve_quick_check_spec(store, path_id, kp_id, deck_id, frame_id, check_id)
+        version, spec, valid_ids = issued
+    elif quick_check_spec is not None:
+        spec = quick_check_spec
+    else:
+        raise WhiteboardReloadRequired("Missing whiteboard lesson.")
+    anchor_block = spec.anchor_block_id
 
     if not guidance_policy:
         try:
@@ -383,28 +390,7 @@ async def grade_quick_check(
         except Exception:
             guidance_policy = "guided_flexible"
 
-    if quick_check_spec is not None:
-        spec = quick_check_spec
-        total_checks = 1
-        anchor_block = spec.anchor_block_id
-    else:
-        resolved, total_checks, anchor_block = _resolve_quick_check_spec(
-            path_id=path_id,
-            kp_id=kp_id,
-            check_id=check_id,
-            frame_id=frame_id,
-            progress=progress,
-        )
-        spec = resolved or WhiteboardQuickCheckSpec(
-            check_id=check_id,
-            kc_id=kp_id,
-            question_zh=kp_id,
-            expected_answer_canonical="",
-            anchor_frame_id=frame_id,
-            anchor_block_id=anchor_block,
-        )
-
-    cleaned = strip_conversational_prefixes(learner_answer)
+    cleaned = _strip_pure_conversational_prefixes(learner_answer)
 
     verdict: Literal["correct", "partial", "misconception", "uncertain"] | None = None
     tier_hit: Literal["tier1_sympy", "tier2_anchor", "tier3_tutor"] = "tier1_sympy"
@@ -441,35 +427,36 @@ async def grade_quick_check(
             allow_llm=allow_llm,
         )
 
-    # Zero-pollution progress persistence (ONLY familiar_progress, whiteboard_last_frame, quick_check_passed_ids, lesson_phase_states<=p3_l0_demo)
-    prev_familiar = float((progress.familiar_progress.get(kp_id, 0.0) if progress else 0.0) or 0.0)
-    passed_list = list((progress.quick_check_passed_ids.get(kp_id, []) if progress else []))
-    if verdict == "correct" and check_id not in passed_list:
-        passed_list.append(check_id)
-    if verdict == "correct":
-        computed_fam = min(1.0, round(0.4 + 0.6 * (len(passed_list) / max(1, total_checks)), 2))
-    elif verdict == "partial":
-        computed_fam = 0.35
-    else:
-        computed_fam = 0.25
-    new_familiar = round(max(prev_familiar, computed_fam), 2)
-
-    if progress is not None and path_id:
+    new_familiar = 1.0 if verdict == "correct" else 0.0
+    if path_id:
         with store.transaction(path_id, create=False) as tx:
-            tx_prog = tx.progress
-            tx_prog.familiar_progress[kp_id] = new_familiar
-            tx_prog.whiteboard_last_frame[kp_id] = frame_id
-            existing_passed = list(tx_prog.quick_check_passed_ids.get(kp_id) or [])
-            if verdict == "correct" and check_id not in existing_passed:
-                existing_passed.append(check_id)
-            tx_prog.quick_check_passed_ids[kp_id] = existing_passed
-
-            cur_phase_state = tx_prog.lesson_phase_states.get(kp_id)
-            if cur_phase_state is None:
-                tx_prog.lesson_phase_states[kp_id] = LessonPhaseState(phase="p3_l0_demo")
-            elif cur_phase_state.phase in {"p1_hook", "p2_build"}:
-                cur_phase_state.phase = "p3_l0_demo"
-            tx.touch()
+            # Recheck after a possible model wait, including a legacy client's current deck.
+            if issued != _resolve_quick_check_spec(store, path_id, kp_id, deck_id, frame_id, check_id):
+                raise WhiteboardReloadRequired("The whiteboard lesson changed. Reload and retry.")
+            progress = tx.progress
+            previous = progress.whiteboard_deck_ids.get(kp_id)
+            raw_ids = progress.quick_check_passed_ids.get(kp_id, [])
+            passed = set(raw_ids) & valid_ids if previous in (None, version) else set()
+            new_familiar = min(1.0, max(0.0, progress.familiar_progress.get(kp_id, 0.0)))
+            fresh_pass = verdict == "correct" and check_id not in passed
+            if fresh_pass:
+                passed.add(check_id)
+                score = round(0.4 + 0.6 * len(passed) / len(valid_ids), 2)
+                new_familiar = max(new_familiar, score)
+                phase = progress.lesson_phase_states.get(kp_id)
+                if phase is None:
+                    progress.lesson_phase_states[kp_id] = LessonPhaseState(phase="p3_l0_demo")
+                elif phase.phase in {"p1_hook", "p2_build"}:
+                    phase.phase = "p3_l0_demo"
+            if (
+                fresh_pass or previous != version or raw_ids != sorted(passed)
+                or progress.whiteboard_last_frame.get(kp_id) != frame_id
+            ):
+                progress.familiar_progress[kp_id] = new_familiar
+                progress.whiteboard_last_frame[kp_id] = frame_id
+                progress.whiteboard_deck_ids[kp_id] = version
+                progress.quick_check_passed_ids[kp_id] = sorted(passed)
+                tx.touch()
 
     elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
     return QuickCheckGradeResult(
@@ -496,10 +483,6 @@ def _strip_pure_conversational_prefixes(raw: str) -> str:
         cleaned = _ENGLISH_SPOKEN_PREFIX_RE.sub("", cleaned).strip()
         cleaned = strip_conversational_prefixes(cleaned)
     return cleaned
-
-
-def _has_negation_polarity(text: str) -> bool:
-    return bool(_NEGATION_POLARITY_RE.search(str(text or "")))
 
 
 def grade_short_answer_pure(
@@ -581,31 +564,6 @@ def grade_short_answer_pure(
         else:
             verdict = "uncertain"
             tier_hit = "none"
-
-    if verdict in ("correct", "partial"):
-        non_empty_targets = [
-            str(t).strip()
-            for t in (expected_answer, *accepted_variants, sympy_expr or "")
-            if str(t or "").strip()
-        ]
-        learner_neg = _has_negation_polarity(cleaned)
-        if non_empty_targets:
-            any_target_neg = any(_has_negation_polarity(t) for t in non_empty_targets)
-            all_targets_neg = all(_has_negation_polarity(t) for t in non_empty_targets)
-            if (learner_neg and not any_target_neg) or (not learner_neg and all_targets_neg):
-                verdict = "misconception"
-                tier_hit = "none"
-                matched_code = None
-        elif learner_neg:
-            rubric_has_neg = any(
-                _has_negation_polarity(kw)
-                for grp in must_include_any
-                for kw in grp
-            )
-            if not rubric_has_neg:
-                verdict = "misconception"
-                tier_hit = "none"
-                matched_code = None
 
     feedback_zh, feedback_en = _build_safe_feedback(
         verdict=verdict,

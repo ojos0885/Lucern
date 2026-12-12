@@ -4,8 +4,7 @@ Addresses the #1 D14–D30 churn cause in FSRS/Anki apps ("backlog bankruptcy"
 after missing 3+ days) without corrupting memory science:
 
 1. **Backlog Smoothing (`smooth_overdue_backlog`)**:
-   - Keeps the most rescuable cards (highest retrievability right above the
-     forgetting cliff) scheduled for TODAY (`keep_today`, default 15).
+   - Keeps the highest-risk due cards (lowest current retrievability) scheduled for TODAY (`keep_today`, default 15).
    - Smoothly spreads remaining overdue backlog across the next ``spread_days``
      (3 or 5 days).
    - **Strict FSRS invariant**: modifies ONLY ``due_at`` and ``version`` — NEVER
@@ -32,6 +31,7 @@ from .scheduler import (
     DAY,
     DEFAULT_DAILY_BUDGET,
     compute_card_retrievability,
+    validate_review_time,
     day_bounds,
     load_study_target,
 )
@@ -310,11 +310,11 @@ def smooth_overdue_backlog(
 
     days = max(2, min(14, int(spread_days or 3)))
     keep = max(5, min(60, int(keep_today or 15)))
-    now_ts = float(now) if now is not None else time.time()
+    now_ts = validate_review_time(now) if now is not None else time.time()
     try:
-        start_today, end_today = day_bounds(timezone_name or "UTC", now_ts)
+        start_today, _ = day_bounds(timezone_name or "UTC", now_ts)
     except ValueError:
-        start_today, end_today = day_bounds("UTC", now_ts)
+        start_today, _ = day_bounds("UTC", now_ts)
 
     if not db_path.exists():
         return {
@@ -353,18 +353,18 @@ def smooth_overdue_backlog(
         rows = conn.execute(
             f"""
             SELECT r.entry_id, r.due_at, r.interval_days, r.stability, r.difficulty,
-                   r.review_count, r.last_review_at, r.version
+                   r.review_count, r.last_review_at, r.effective_anchor_at, r.version
             FROM practice_review_state r
             JOIN notebook_entries n ON n.id = r.entry_id
             LEFT JOIN sessions s ON s.id = n.session_id
             WHERE COALESCE(r.suspended, 0) = 0
               AND r.due_at IS NOT NULL
-              AND r.due_at < ?
+              AND r.due_at <= ?
               AND (n.session_id IS NULL OR s.deleted_at IS NULL)
               AND {paper_guard}
               {acl_sql}
             """,  # nosec B608 - fixed scope SQL; values bound
-            (end_today, *acl_params),
+            (now_ts, *acl_params),
         ).fetchall()
 
         if len(rows) <= keep:
@@ -376,14 +376,16 @@ def smooth_overdue_backlog(
                 "per_day_counts": {},
             }
 
-        # Rank descending by retrievability so "rescue-cliff" cards stay TODAY while
-        # deep backlog spreads smoothly across day+1 .. day+spread_days.
+        # Protect the least retrievable due cards. Later-today cards never consume this quota.
+        from .fsrs_optimizer_local import get_active_fsrs_weights
+
+        weights = get_active_fsrs_weights(db_path)
         scored = []
         for r in rows:
             rd = dict(r)
-            retr = compute_card_retrievability(rd, now_ts)
+            retr = compute_card_retrievability(rd, now_ts, weights=weights)
             scored.append((retr, float(rd["due_at"]), int(rd["entry_id"]), int(rd.get("version") or 0)))
-        scored.sort(key=lambda item: (-item[0], -item[1], item[2]))
+        scored.sort()
 
         kept_today = keep
         overflow = scored[keep:]
@@ -391,19 +393,20 @@ def smooth_overdue_backlog(
         conn.execute("BEGIN IMMEDIATE")
         overflow_len = len(overflow)
         for idx, (_retr, _old_due, entry_id, ver) in enumerate(overflow):
-            # Contiguous descending-retrievability blocks: day +1d always receives the
-            # highest-retrievability overflow cards closest to the rescue cliff.
+            # The riskiest remaining cards get the earliest available day.
             day_offset = min(days, (idx * days) // max(1, overflow_len) + 1)  # +1 .. +days
             # Place cleanly near morning of target local day (+9h after midnight)
             target_due = start_today + day_offset * DAY + 9 * 3600
-            conn.execute(
+            changed = conn.execute(
                 """
                 UPDATE practice_review_state
-                SET due_at = ?, version = ?
-                WHERE entry_id = ?
+                SET due_at = ?, version = version + 1
+                WHERE entry_id = ? AND version = ? AND due_at = ? AND COALESCE(suspended, 0) = 0
                 """,
-                (target_due, ver + 1, entry_id),
+                (target_due, entry_id, ver, _old_due),
             )
+            if changed.rowcount != 1:
+                continue
             bucket_key = f"+{day_offset}d"
             per_day_counts[bucket_key] = per_day_counts.get(bucket_key, 0) + 1
             rescheduled += 1

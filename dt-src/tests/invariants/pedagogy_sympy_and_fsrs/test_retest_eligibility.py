@@ -51,7 +51,7 @@ def test_codex_h01_h02_and_r13_med01_closed_book_gate_e2e(
     now = 1_700_000_000.0
     gate = register_hint_assisted_solve(
         db_path,
-        entry_id=701,
+        entry_id=0,  # Standalone question with no notebook row.
         kc_id="kc_contract_law",
         question="什么是债务履行导致的债的消灭？",
         expected_answer="债务人按照约定履行全部义务，使债权目的实现，债权债务关系终止",
@@ -113,7 +113,7 @@ def test_hints_cap_mastery_until_delayed_independent_solve(tmp_path: Path) -> No
     # SYN-34 (WP-P2.2): 24h closed-book hard gate blocks mastery & FSRS stability until 0-hint pass
     gate = register_hint_assisted_solve(
         db,
-        entry_id=11,
+        entry_id=0,  # Standalone question with no notebook row.
         kc_id="kc_chain_rule",
         question="Differentiate sin(3x)",
         expected_answer="3*cos(3*x)",
@@ -173,7 +173,7 @@ def test_retest_rejects_reversed_antonyms(tmp_path: Path, monkeypatch: pytest.Mo
     # Antonym swap ("递增" vs "递减") MUST fail closed-book check
     g = register_hint_assisted_solve(
         db_path,
-        entry_id=955,
+        entry_id=0,  # Standalone question with no notebook row.
         kc_id="kc_mono",
         question="导数恒大于零说明函数具有什么单调性？",
         expected_answer="函数在该开区间内严格单调递增",

@@ -27,6 +27,10 @@ from deeptutor.learning.scheduler import (
     fsrs_power_forgetting_curve,
     fsrs_stability_from_interval,
     fsrs_step_dsr,
+    normalize_fsrs_weights,
+    validate_desired_retention,
+    validate_review_count,
+    validate_review_time,
 )
 
 logger = logging.getLogger(__name__)
@@ -137,9 +141,10 @@ def compute_card_retrievability(
     weights: Sequence[float] | None = None,
 ) -> float:
     """Compute current memory retrievability in [0, 1] for a practice review state using true FSRS-6 stability & decay."""
+    now = validate_review_time(now)
     if not state:
         return 1.0
-    review_count = int(state.get("review_count") or 0)
+    review_count = validate_review_count(state.get("review_count", 0))
     anchor = _effective_anchor(state.get("last_review_at"), state.get("effective_anchor_at"))
     if review_count <= 0 or anchor is None:
         return 1.0
@@ -170,9 +175,10 @@ def enrich_state_with_fsrs(
     now: float,
     *,
     interleaved: bool = False,
+    weights: Sequence[float] | None = None,
 ) -> dict:
     """Attach live FSRS retrievability telemetry without mutating DB state snapshots."""
-    retrievability = compute_card_retrievability(state, now)
+    retrievability = compute_card_retrievability(state, now, weights=weights)
     return {
         **state,
         "retrievability": retrievability,
@@ -201,7 +207,7 @@ def compute_exam_aware_retention(
 ) -> float:
     """Raise FSRS desired retention smoothly as an active exam deadline nears,
     while enforcing the workload-safe [0.80, 0.90] circuit breaker within 21 days."""
-    base = min(0.97, max(0.75, float(base_retention or DEFAULT_DESIRED_RETENTION)))
+    base = min(0.97, max(0.75, validate_desired_retention(base_retention)))
     if days_to_exam is None or days_to_exam < 0 or days_to_exam > 180:
         return round(base, 3)
     if days_to_exam <= 21:
@@ -978,19 +984,20 @@ def schedule(
     """
     if rating not in _RATING_TO_GRADE:
         raise ValueError("Unknown review rating")
-    w = (
-        tuple(float(x) for x in weights)
-        if weights is not None and len(weights) in (19, 21)
-        else DEFAULT_FSRS_WEIGHTS
-    )
+    now = validate_review_time(now)
+    desired_retention = validate_desired_retention(desired_retention)
+    w = normalize_fsrs_weights(weights)
     decay = fsrs_decay_for_weights(w)
     import math
 
+    for field in ("last_review_at", "effective_anchor_at", "interval_days", "stability", "difficulty", "ease"):
+        if state.get(field) is not None and not math.isfinite(float(state[field])):
+            raise ValueError(f"Non-finite review state: {field}")
     interval = float(state.get("interval_days", 1.0))
     ease = float(state.get("ease", 2.5))
     streak = int(state.get("streak", 0))
     lapses = int(state.get("lapses", 0))
-    review_count = int(state.get("review_count", 0))
+    review_count = validate_review_count(state.get("review_count", 0))
     last_review_at = state.get("last_review_at")
     is_mistake = bool(state.get("is_mistake"))
     raw_card_state = str(state.get("card_state") or "").strip().lower()
@@ -1000,7 +1007,7 @@ def schedule(
         prev_card_state = "new" if review_count <= 0 else "review"
 
     has_prior_stability = state.get("stability") is not None or review_count > 0
-    s_prev = _resolve_stability(state, DEFAULT_DESIRED_RETENTION) if has_prior_stability else float(w[2])
+    s_prev = _resolve_stability(state, DEFAULT_DESIRED_RETENTION, decay=decay) if has_prior_stability else float(w[2])
     d_norm = _resolve_difficulty_norm(state)
     d10_prev = _norm_to_d10(d_norm)
 

@@ -25,26 +25,39 @@ def recording_state_path() -> Path:
 
 
 def get_recording_state() -> dict[str, Any]:
-    path = recording_state_path()
-    if not path.exists():
-        return {"paused": False, "updated_at": None}
+    """Only an absent switch means first use. Never repair a read failure by writing."""
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {"paused": False, "updated_at": None}
-    if not isinstance(raw, dict):
-        return {"paused": False, "updated_at": None}
-    return {
-        "paused": bool(raw.get("paused", False)),
-        "updated_at": raw.get("updated_at") if isinstance(raw.get("updated_at"), str) else None,
-    }
+        path = recording_state_path()
+        try:
+            text = path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            # A dangling link or a race with a replacement isn't a new account.
+            try:
+                path.lstat()
+            except FileNotFoundError:
+                return {"paused": False, "updated_at": None}
+            raise
+        raw = json.loads(text)
+        if not isinstance(raw, dict) or type(raw.get("paused")) is not bool:
+            raise ValueError("Invalid recording switch")
+        return {
+            "paused": raw["paused"],
+            "updated_at": raw.get("updated_at") if isinstance(raw.get("updated_at"), str) else None,
+        }
+    except Exception:  # Path resolution, decoding and validation all fail closed.
+        return {
+            "paused": True,
+            "updated_at": None,
+            "reason": "recording_state_unreadable",
+            "recovery": "Restore access to recording_state.json or explicitly resume recording.",
+        }
 
 
 def is_memory_recording_paused() -> bool:
     try:
-        return bool(get_recording_state().get("paused", False))
-    except Exception:  # noqa: BLE001 — never crash caller on path resolution edge
-        return False
+        return get_recording_state().get("paused") is not False
+    except Exception:
+        return True
 
 
 def set_recording_state(*, paused: bool) -> dict[str, Any]:

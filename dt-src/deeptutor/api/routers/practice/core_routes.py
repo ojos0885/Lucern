@@ -514,6 +514,9 @@ async def queue(
         asyncio.to_thread(practice.states_batch, ids),
     )
     now = time.time()
+    from deeptutor.services.practice.fsrs_optimizer_local import get_active_fsrs_weights
+
+    weights = await asyncio.to_thread(get_active_fsrs_weights, practice.db_path)
     prev_topic = ""
     ws_id = current_workspace_id()
     from ..question_notebook import _entry_material_id
@@ -534,7 +537,7 @@ async def queue(
         questions.append(
             {
                 "entry": entry,
-                "state": enrich_state_with_fsrs(raw_state, now, interleaved=interleaved),
+                "state": enrich_state_with_fsrs(raw_state, now, interleaved=interleaved, weights=weights),
                 "assessment_modality": classify_entry_modality(entry).modality,
                 "content_workspace_id": ws_id,
             }
@@ -1308,7 +1311,10 @@ async def practice_question(entry_id: int):
         asyncio.to_thread(pstore.state, entry_id),
         asyncio.to_thread(pstore.confirmation_context, entry_id, entry, now),
     )
-    enriched = enrich_state_with_fsrs(state, now)
+    from deeptutor.services.practice.fsrs_optimizer_local import get_active_fsrs_weights
+
+    weights = await asyncio.to_thread(get_active_fsrs_weights, pstore.db_path)
+    enriched = enrich_state_with_fsrs(state, now, weights=weights)
     enriched.update(conf_ctx)
     profile = classify_entry_modality(entry)
     return {

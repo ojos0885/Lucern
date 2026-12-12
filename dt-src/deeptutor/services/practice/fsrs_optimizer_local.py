@@ -10,10 +10,10 @@ data hygiene and holdout validation gates:
   * Includes LLM-graded passes & fails symmetrically.
   * Never includes FIRe implicit credit postponements.
 - Q12 Trigger & Holdout Gate:
-  * Auto-fits once valid review count >= 400, and refits every +200 valid reviews or 7 days
-    on background idle.
-  * Evaluates chronological 80/20 holdout Log-Loss: activates personalized weights ONLY if
-    holdout Log-Loss strictly improves over `DEFAULT_FSRS_WEIGHTS`.
+  * Requires 400 effective observations and at least 20 cards with delayed transitions.
+    A card contributes at most one seed and 20 transitions.
+  * Chronological holdout needs both outcomes, improvement by event and by card,
+    and safe transfer to unseen schedules.
   * Supports 1-click reset to default weights at any time.
 """
 
@@ -30,9 +30,13 @@ from typing import Any, Sequence
 
 from deeptutor.learning.scheduler import (
     DEFAULT_FSRS_WEIGHTS,
+    FSRS_WEIGHT_BOUNDS as _WEIGHT_BOUNDS,
+    checked_fsrs_weights,
     fsrs_decay_for_weights,
     fsrs_power_forgetting_curve,
     fsrs_step_dsr,
+    normalize_fsrs_weights,
+    validate_review_time,
 )
 from deeptutor.services.storage.sqlite_conn import open_sqlite
 
@@ -42,31 +46,6 @@ DAY = 86400.0
 MIN_VALID_REVIEWS_FOR_FIT = 400
 REFIT_DELTA_REVIEWS = 200
 REFIT_INTERVAL_SECONDS = 7 * DAY
-
-# Safe physiological bounds for the 21 FSRS-6 parameters (first 19 also cover legacy FSRS-5)
-_WEIGHT_BOUNDS: tuple[tuple[float, float], ...] = (
-    (0.05, 6.0),   # w0: initial S (again)
-    (0.15, 10.0),  # w1: initial S (hard)
-    (0.40, 18.0),  # w2: initial S (good)
-    (1.00, 45.0),  # w3: initial S (easy)
-    (1.50, 9.5),   # w4: initial D base
-    (0.05, 2.5),   # w5: initial D exp slope
-    (0.05, 3.8),   # w6: D delta
-    (0.00, 0.65),  # w7: D mean reversion
-    (0.20, 3.5),   # w8: recall S growth exp
-    (0.01, 0.80),  # w9: recall S saturation
-    (0.10, 2.5),   # w10: recall R gain
-    (0.20, 3.5),   # w11: forget S base
-    (0.01, 0.80),  # w12: forget D power
-    (0.05, 0.90),  # w13: forget S power
-    (0.10, 3.5),   # w14: forget R exp
-    (0.05, 1.00),  # w15: hard penalty
-    (1.00, 4.50),  # w16: easy bonus
-    (0.00, 1.50),  # w17: short-term S exp
-    (0.00, 1.50),  # w18: short-term offset
-    (0.00, 0.80),  # w19: FSRS-6 short-term stability saturation power
-    (0.10, 0.80),  # w20: FSRS-6 trainable forgetting decay magnitude
-)
 
 _RATING_GRADE_MAP = {"again": 1, "hard": 2, "good": 3, "easy": 4}
 _IN_FLIGHT_PATHS: set[str] = set()
@@ -100,7 +79,7 @@ def _clamp_weights(weights: Sequence[float]) -> tuple[float, ...]:
         raw = weights[idx] if idx < len(weights) else DEFAULT_FSRS_WEIGHTS[idx]
         v = float(raw)
         if not math.isfinite(v):
-            v = float(DEFAULT_FSRS_WEIGHTS[idx])
+            raise ValueError("Non-finite optimizer candidate")
         out.append(round(min(hi, max(lo, v)), 5))
     # Enforce monotonic initial stabilities w0 <= w1 <= w2 <= w3
     for i in range(1, 4):
@@ -148,7 +127,7 @@ def _extract_clean_sequences_by_key(
     allowed_material_ids: set[str] | None = None,
     ws_id: str = "",
 ) -> tuple[dict[tuple[str, str, int], list[tuple[float, int, int]]], int]:
-    """Extract per-card chronological clean review sequences keyed by `(ws_id, kc_id, entry_id)`."""
+    """Extract per-card chronological clean review sequences keyed by workspace and physical card, retaining the legacy key shape."""
     from deeptutor.multi_user.learning_access import assigned_reading_material_ids
     from deeptutor.services.cognition.identity import scope_keys
 
@@ -179,11 +158,19 @@ def _extract_clean_sequences_by_key(
         )
         sequences: dict[tuple[str, str, int], list[tuple[float, int, int]]] = {}
         valid = 0
-        for kc, entry, stamp, rating, correct, hint in rows:
+        for _kc, entry, stamp, rating, correct, hint in rows:
+            if entry is None or entry <= 0:
+                continue  # KC-only markers are not independent cards.
+            try:
+                stamp = validate_review_time(stamp)
+            except (TypeError, ValueError, OverflowError):
+                continue
             hit = int(bool(correct) and hint == 0 and rating != 1)
             grade = (rating or 3) if hit else 1
-            eid_key = int(entry) if entry is not None else -1
-            sequences.setdefault((ws_id, str(kc or ""), eid_key), []).append((stamp, grade, hit))
+            if grade not in (1, 2, 3, 4):
+                continue
+            # One physical card can change KC; its contribution limit must survive that change.
+            sequences.setdefault((ws_id, "", int(entry)), []).append((stamp, grade, hit))
             valid += 1
         if valid or conn.execute("SELECT 1 FROM cognitive_evidence_log LIMIT 1").fetchone():
             return sequences, valid
@@ -235,7 +222,7 @@ def _extract_clean_sequences_by_key(
             out = json.loads(r["outcome_json"] or "{}")
         except (TypeError, ValueError):
             out = {}
-        if bool(out.get("self_report")):
+        if not isinstance(out, dict) or bool(out.get("self_report")):
             continue
         corr = out.get("correct")
         if corr not in (True, False):
@@ -258,7 +245,10 @@ def _extract_clean_sequences_by_key(
             else:
                 hit = 1
 
-        ts = float(r["reviewed_at"] or 0.0)
+        try:
+            ts = validate_review_time(r["reviewed_at"])
+        except (TypeError, ValueError, OverflowError):
+            continue
         by_card.setdefault((ws_id, "", int(r["entry_id"])), []).append((ts, grade, hit))
         valid_count += 1
 
@@ -363,7 +353,7 @@ def evaluate_sequence_log_loss(
 ) -> tuple[float, int]:
     """Compute mean Binary Cross-Entropy (Log-Loss) on delayed transitions (`elapsed >= 0.5d`)
     whose review timestamp falls within `[min_cutoff_ts, max_cutoff_ts)`."""
-    w = _clamp_weights(weights)
+    w = normalize_fsrs_weights(weights)
     decay = fsrs_decay_for_weights(w)
     loss_sum = 0.0
     n_obs = 0
@@ -587,6 +577,74 @@ def _fit_weights_coordinate_descent(
     return _clamp_weights(best)
 
 
+# One observation seeds the state. Only delayed retrievals supply a training target.
+_MAX_HISTORY_PER_CARD = 21
+_MIN_CARDS = 20
+
+
+def _fit_sample(histories):
+    sample = []
+    count = 0
+    for history in histories:
+        seq = history[-_MAX_HISTORY_PER_CARD:]
+        delayed = sum(b[0] - a[0] >= DAY / 2 for a, b in zip(seq, seq[1:]))
+        if delayed:
+            sample.append(seq)
+            count += 1 + delayed
+    return sample, count
+
+
+def _holdout_boundary(histories) -> float | None:
+    transitions = sorted(
+        (b[0], card, b[2])
+        for card, seq in enumerate(histories)
+        for a, b in zip(seq, seq[1:])
+        if b[0] - a[0] >= DAY / 2
+    )
+    if len(histories) < _MIN_CARDS or not transitions:
+        return None
+    # Equal timestamps stay on the same side. Neither outcome may be supplied
+    # by a single outlying card on either side of the chronological split.
+    cutoff = transitions[len(transitions) * 4 // 5][0]
+    for training, minimum, cards in ((True, 120, 16), (False, 30, 8)):
+        rows = [(card, hit) for ts, card, hit in transitions if (ts < cutoff) == training]
+        if len(rows) < minimum or len({c for c, _ in rows}) < cards:
+            return None
+        if any(len({c for c, h in rows if h == outcome}) < 2 for outcome in (0, 1)):
+            return None
+    return cutoff
+
+
+def _holdout_scores(histories, weights, cutoff: float) -> tuple[float, float]:
+    scores = [evaluate_sequence_log_loss([seq], weights, min_cutoff_ts=cutoff) for seq in histories]
+    scores = [(loss, n) for loss, n in scores if n]
+    if not scores:
+        return math.inf, math.inf
+    return (
+        sum(loss * n for loss, n in scores) / sum(n for _, n in scores),
+        sum(loss for loss, _ in scores) / len(scores),
+    )
+
+
+def _safe_transfer(weights: Sequence[float]) -> bool:
+    """Probe unseen states before activating a global profile, before the 365-day cap."""
+    if weights is None or checked_fsrs_weights(weights) is None:
+        return False
+    for stability in (1.0, 7.0, 30.0, 90.0):
+        for difficulty in (2.0, 5.0, 9.0):
+            for gap in (0.1, stability, stability * 2):
+                for grade in (1, 2, 3, 4):
+                    state = dict(stability_days=stability, difficulty_d10=difficulty,
+                                 elapsed_days=gap, grade=grade)
+                    baseline = fsrs_step_dsr(**state, weights=DEFAULT_FSRS_WEIGHTS)[0]
+                    candidate = fsrs_step_dsr(**state, weights=weights)[0]
+                    if not math.isfinite(candidate) or not 0.1 <= candidate / baseline <= 3.0:
+                        return False
+                    if baseline < 180 and candidate >= 365:
+                        return False
+    return True
+
+
 def fit_personalized_fsrs_weights(
     db_path: Path,
     *,
@@ -598,7 +656,7 @@ def fit_personalized_fsrs_weights(
     prefer_torch: bool = False,
 ) -> dict[str, Any]:
     """Fit FSRS-6 weights on local (or cross-workspace aggregated) history and activate ONLY if chronological holdout Log-Loss improves."""
-    moment = time.time() if now is None else float(now)
+    moment = time.time() if now is None else validate_review_time(now)
     use_agg = _should_aggregate_all(db_path, aggregate_all)
     with open_sqlite(db_path, timeout=15) as conn:
         conn.row_factory = sqlite3.Row
@@ -615,6 +673,7 @@ def fit_personalized_fsrs_weights(
             "SELECT * FROM practice_personalized_fsrs WHERE singleton_id = 1"
         ).fetchone()
 
+    histories, valid_count = _fit_sample(histories)
     if valid_count < min_reviews:
         return get_personalized_fsrs_profile(
             db_path,
@@ -643,37 +702,14 @@ def fit_personalized_fsrs_weights(
                 aggregate_all=use_agg,
             )
 
-    # Collect all delayed review timestamps to form an exact 80/20 chronological split
-    delayed_timestamps: list[float] = []
-    for seq in histories:
-        prev_ts = seq[0][0]
-        for ts, _, _ in seq[1:]:
-            if (ts - prev_ts) / DAY >= 0.5:
-                delayed_timestamps.append(ts)
-            prev_ts = ts
-    delayed_timestamps.sort()
-    if len(delayed_timestamps) < 20:
+    split_ts = _holdout_boundary(histories)
+    if split_ts is None:
         return get_personalized_fsrs_profile(
-            db_path,
-            min_reviews=min_reviews,
-            allowed_material_ids=allowed_material_ids,
+            db_path, min_reviews=min_reviews, allowed_material_ids=allowed_material_ids,
             aggregate_all=use_agg,
         )
 
-    split_idx = max(10, min(len(delayed_timestamps) - 5, int(len(delayed_timestamps) * 0.8)))
-    split_ts = delayed_timestamps[split_idx]
-
-    default_ll, holdout_n = evaluate_sequence_log_loss(
-        histories, DEFAULT_FSRS_WEIGHTS, min_cutoff_ts=split_ts
-    )
-    if holdout_n < 5:
-        return get_personalized_fsrs_profile(
-            db_path,
-            min_reviews=min_reviews,
-            allowed_material_ids=allowed_material_ids,
-            aggregate_all=use_agg,
-        )
-
+    default_ll, default_card_ll = _holdout_scores(histories, DEFAULT_FSRS_WEIGHTS, split_ts)
     optimizer_backend = "coordinate_descent"
     if prefer_torch:
         optimizer_backend = "torch"
@@ -703,9 +739,24 @@ def fit_personalized_fsrs_weights(
             )
             cand_weights = tuple(DEFAULT_FSRS_WEIGHTS)
 
-    cand_ll, _ = evaluate_sequence_log_loss(histories, cand_weights, min_cutoff_ts=split_ts)
-    improved = bool(cand_ll + 1e-4 < default_ll)
-    chosen_weights = cand_weights if improved else tuple(DEFAULT_FSRS_WEIGHTS)
+    if _safe_transfer(cand_weights):
+        cand_ll, card_ll = _holdout_scores(histories, cand_weights, split_ts)
+    else:
+        cand_ll = card_ll = math.inf
+    improved = cand_ll + 1e-4 < default_ll and card_ll < default_card_ll
+    if improved and existing is not None and existing["active"]:
+        prior = _read_db_profile_cached(db_path)["weights"]
+        if prior is not None:
+            prev_ll, prev_card_ll = _holdout_scores(histories, prior, split_ts)
+            improved = cand_ll < prev_ll and card_ll < prev_card_ll
+    if not improved:
+        profile = get_personalized_fsrs_profile(
+            db_path, min_reviews=min_reviews, allowed_material_ids=allowed_material_ids,
+            aggregate_all=use_agg,
+        )
+        profile["optimizer_backend"] = optimizer_backend
+        return profile
+    chosen_weights = cand_weights
 
     with open_sqlite(db_path, timeout=15) as conn:
         conn.row_factory = sqlite3.Row
@@ -816,7 +867,7 @@ def reset_personalized_fsrs_weights(
     db_path: Path, *, now: float | None = None, allowed_material_ids: set[str] | None = None
 ) -> dict[str, Any]:
     """Q12: 1-click restore to default FSRS-5 weights."""
-    moment = time.time() if now is None else float(now)
+    moment = time.time() if now is None else validate_review_time(now)
     with open_sqlite(db_path, timeout=10) as conn:
         ensure_personalized_fsrs_table(conn)
         conn.execute(
@@ -904,9 +955,7 @@ def _read_db_profile_cached(db_path: Path) -> dict[str, Any]:
                         if active_val == 1 and reset_at_val is None:
                             parsed = json.loads(row["weights_json"] or "[]")
                             if isinstance(parsed, list) and len(parsed) in (19, 21):
-                                from deeptutor.learning.scheduler import normalize_fsrs_weights
-
-                                meta["weights"] = normalize_fsrs_weights(_clamp_weights(parsed))
+                                meta["weights"] = checked_fsrs_weights(parsed)
     except Exception:  # noqa: BLE001
         logger.debug("Failed to read personalized FSRS weights metadata", exc_info=True)
     _PROFILE_META_CACHE[key] = (now, revision, meta)
@@ -998,14 +1047,14 @@ def get_personalized_fsrs_profile(
 ) -> dict[str, Any]:
     use_agg = _should_aggregate_all(db_path, aggregate_all)
     if not db_path.exists():
-        valid_count = 0
+        histories = []
         if use_agg:
-            _, valid_count = extract_cross_workspace_card_histories(
+            histories, _ = extract_cross_workspace_card_histories(
                 db_path, allowed_material_ids=allowed_material_ids
             )
         return {
             "active": False,
-            "valid_reviews": valid_count,
+            "valid_reviews": _fit_sample(histories)[1],
             "min_reviews_required": min_reviews,
             "default_holdout_log_loss": None,
             "personalized_holdout_log_loss": None,
@@ -1016,11 +1065,11 @@ def get_personalized_fsrs_profile(
         conn.row_factory = sqlite3.Row
         ensure_personalized_fsrs_table(conn)
         if use_agg:
-            _, valid_count = extract_cross_workspace_card_histories(
+            histories, _ = extract_cross_workspace_card_histories(
                 db_path, allowed_material_ids=allowed_material_ids
             )
         else:
-            _, valid_count = extract_clean_card_histories(
+            histories, _ = extract_clean_card_histories(
                 conn, allowed_material_ids=allowed_material_ids
             )
         row = conn.execute(
@@ -1029,7 +1078,7 @@ def get_personalized_fsrs_profile(
     if row is None:
         return {
             "active": False,
-            "valid_reviews": valid_count,
+            "valid_reviews": _fit_sample(histories)[1],
             "min_reviews_required": min_reviews,
             "default_holdout_log_loss": None,
             "personalized_holdout_log_loss": None,
@@ -1039,17 +1088,15 @@ def get_personalized_fsrs_profile(
     active = bool(int(row["active"] or 0) == 1 and row["reset_at"] is None)
     try:
         parsed_w = json.loads(row["weights_json"] or "[]")
-        w_list = (
-            list(_clamp_weights(parsed_w))
-            if len(parsed_w) in (19, 21)
-            else list(DEFAULT_FSRS_WEIGHTS)
-        )
+        checked = checked_fsrs_weights(parsed_w) if isinstance(parsed_w, list) else None
     except (TypeError, ValueError):
-        w_list = list(DEFAULT_FSRS_WEIGHTS)
+        checked = None
+    active = active and checked is not None
+    w_list = list(checked if active else DEFAULT_FSRS_WEIGHTS)
     return {
         "active": active,
         "fsrs_version": 6 if len(w_list) == 21 else 5,
-        "valid_reviews": valid_count,
+        "valid_reviews": _fit_sample(histories)[1],
         "min_reviews_required": min_reviews,
         "default_holdout_log_loss": (
             float(row["default_holdout_log_loss"])
@@ -1100,13 +1147,14 @@ def maybe_schedule_idle_fsrs_refit(
                     "SELECT valid_reviews_at_fit, fitted_at, reset_at FROM practice_personalized_fsrs WHERE singleton_id = 1"
                 ).fetchone()
                 if use_agg:
-                    _, approx_n = extract_cross_workspace_card_histories(
+                    histories, _ = extract_cross_workspace_card_histories(
                         db_path, allowed_material_ids=captured_allowed
                     )
                 else:
-                    _, approx_n = extract_clean_card_histories(
+                    histories, _ = extract_clean_card_histories(
                         conn, allowed_material_ids=captured_allowed
                     )
+            _, approx_n = _fit_sample(histories)
             if approx_n < MIN_VALID_REVIEWS_FOR_FIT:
                 return
             if row is not None and row["reset_at"] is not None:

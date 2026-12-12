@@ -2318,6 +2318,7 @@ export function MasteryStudy({
           (activeKcId || waypoint.id) ? (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-2 sm:p-2.5">
               <WhiteboardLectureStage
+                key={JSON.stringify([effectiveWorkspaceId, pathId, activeKcId || waypoint.id])}
                 pathId={pathId}
                 kpId={activeKcId || waypoint.id}
                 kpTitle={activePointName || displayName}

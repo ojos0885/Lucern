@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from functools import lru_cache
 import math
 import os
 import time
@@ -253,7 +254,7 @@ class SpacedRepetitionScheduler:
     ) -> RepetitionState:
         intervals = self._rounds(knowledge_type)
         first_interval = float(intervals[0])
-        moment = time.time() if now is None else now
+        moment = time.time() if now is None else validate_review_time(now)
         desired = (
             self.desired_retention
             if desired_retention is None
@@ -306,8 +307,10 @@ class SpacedRepetitionScheduler:
         days_to_exam: int | None = None,
     ) -> RepetitionState:
         """Apply fractional FIRe implicit review credit without polluting explicit review logs."""
+        moment = validate_review_time(evidence.timestamp if now is None else now)
+        validate_review_count(state.review_count)
+        validate_desired_retention(state.desired_retention)
         self.hydrate(state, knowledge_type)
-        moment = evidence.timestamp if now is None else now
         gamma = float(getattr(evidence, "fire_gamma", 0.0) or 0.0)
         if gamma <= 0.0:
             hop = int(getattr(evidence, "fire_hop", 1) or 1)
@@ -351,10 +354,12 @@ class SpacedRepetitionScheduler:
         *,
         now: float | None = None,
     ) -> RepetitionState:
+        event_moment = validate_review_time(evidence.timestamp if now is None else now)
+        validate_review_count(state.review_count)
+        validate_desired_retention(state.desired_retention)
         self.hydrate(state, knowledge_type)
         if evidence.source == "fire_implicit":
             return self.apply_fire_credit(state, knowledge_type, evidence, now=now)
-        event_moment = evidence.timestamp if now is None else now
         # A delayed cross-surface write keeps its source timestamp for audit,
         # but cannot move the learner's last review backwards in time.
         moment = (
@@ -471,7 +476,9 @@ class SpacedRepetitionScheduler:
         return state
 
     def retrievability(self, state: RepetitionState, *, now: float | None = None) -> float:
-        moment = time.time() if now is None else now
+        moment = time.time() if now is None else validate_review_time(now)
+        validate_review_count(state.review_count)
+        validate_desired_retention(state.desired_retention)
         stability = max(state.stability, _EPS)
         eff = _effective_anchor(state.last_review_at, state.effective_anchor_at)
         anchor = eff if eff is not None else state.next_review_at
@@ -486,7 +493,7 @@ class SpacedRepetitionScheduler:
         *,
         now: float | None = None,
     ) -> float:
-        moment = time.time() if now is None else now
+        moment = time.time() if now is None else validate_review_time(now)
         recall = self.retrievability(state, now=moment)
         risk = 1.0 - recall
         if moment > state.next_review_at:
@@ -507,7 +514,7 @@ class SpacedRepetitionScheduler:
         now: float | None = None,
         latest_evidence: LearningEvidence | None = None,
     ) -> str:
-        moment = time.time() if now is None else now
+        moment = time.time() if now is None else validate_review_time(now)
         unit = self._seconds_per_unit()
         recall = self.retrievability(state, now=moment)
         parts: list[str] = []
@@ -551,7 +558,7 @@ class SpacedRepetitionScheduler:
     ) -> list[ReviewTask]:
         from deeptutor.learning.policy import is_kp_folded
 
-        moment = time.time() if now is None else now
+        moment = time.time() if now is None else validate_review_time(now)
         error_kps = _error_kp_ids(progress)
         latest_evidence: dict[str, LearningEvidence] = {}
         for event in progress.learning_evidence:
@@ -599,7 +606,7 @@ class SpacedRepetitionScheduler:
         retry. Do not count a settings edit as an assessment (#1541).
         """
         desired = validate_desired_retention(desired_retention)
-        moment = time.time() if now is None else now
+        moment = time.time() if now is None else validate_review_time(now)
         for kp_id, state in progress.repetition_states.items():
             kp_type = progress.knowledge_types.get(kp_id, KnowledgeType.MEMORY)
             self.hydrate(state, kp_type)
@@ -650,7 +657,7 @@ class SpacedRepetitionScheduler:
         Strategy switches use this so an immediately projected queue matches
         what replaying the same durable evidence produces later.
         """
-        moment = time.time() if now is None else now
+        moment = time.time() if now is None else validate_review_time(now)
         desired = validate_desired_retention(progress.desired_retention)
         evidence_by_kp: dict[str, list[LearningEvidence]] = {}
         for evidence in progress.learning_evidence:
@@ -782,25 +789,75 @@ _FSRS_DECAY: float = -DEFAULT_FSRS_WEIGHTS[20]
 _FSRS_FACTOR: float = (0.9 ** (1.0 / _FSRS_DECAY)) - 1.0  # Ensures R(t=S, S) == 0.90 exactly
 
 
-def normalize_fsrs_weights(weights: Sequence[float] | None) -> tuple[float, ...]:
-    """Normalize a 21-weight FSRS-6 or legacy 19-weight FSRS-5 vector into 21-weight FSRS-6."""
-    if weights is None:
-        return DEFAULT_FSRS_WEIGHTS
-    raw = tuple(float(x) for x in weights)
-    if len(raw) == 21:
-        return raw
+# Safe physiological bounds for the 21 FSRS-6 parameters (first 19 also cover legacy FSRS-5)
+FSRS_WEIGHT_BOUNDS: tuple[tuple[float, float], ...] = (
+    (0.05, 6.0),   # w0: initial S (again)
+    (0.15, 10.0),  # w1: initial S (hard)
+    (0.40, 18.0),  # w2: initial S (good)
+    (1.00, 45.0),  # w3: initial S (easy)
+    (1.50, 9.5),   # w4: initial D base
+    (0.05, 2.5),   # w5: initial D exp slope
+    (0.05, 3.8),   # w6: D delta
+    (0.00, 0.65),  # w7: D mean reversion
+    (0.20, 3.5),   # w8: recall S growth exp
+    (0.01, 0.80),  # w9: recall S saturation
+    (0.10, 2.5),   # w10: recall R gain
+    (0.20, 3.5),   # w11: forget S base
+    (0.01, 0.80),  # w12: forget D power
+    (0.05, 0.90),  # w13: forget S power
+    (0.10, 3.5),   # w14: forget R exp
+    (0.05, 1.00),  # w15: hard penalty
+    (1.00, 4.50),  # w16: easy bonus
+    (0.00, 1.50),  # w17: short-term S exp
+    (0.00, 1.50),  # w18: short-term offset
+    (0.00, 0.80),  # w19: FSRS-6 short-term stability saturation power
+    (0.10, 0.80),  # w20: FSRS-6 trainable forgetting decay magnitude
+)
+
+
+def validate_review_time(value: float) -> float:
+    moment = float(value)
+    if isinstance(value, bool) or not math.isfinite(moment) or not 0 <= moment < 253402300800:
+        raise ValueError("Invalid review timestamp")
+    return moment
+
+
+def validate_review_count(value: int) -> int:
+    if type(value) is not int or not 0 <= value < 2**63 - 1:
+        raise ValueError("Invalid review_count")
+    return value
+
+
+@lru_cache(maxsize=256)
+def _checked_vector(raw: tuple[float, ...]) -> tuple[float, ...] | None:
     if len(raw) == 19:
-        return raw + DEFAULT_FSRS_WEIGHTS[19:21]
-    raise ValueError("FSRS requires 21 (FSRS-6) or 19 (legacy FSRS-5) model weights")
+        raw += DEFAULT_FSRS_WEIGHTS[19:]
+    if len(raw) != 21 or not all(
+        lo <= x <= hi for x, (lo, hi) in zip(raw, FSRS_WEIGHT_BOUNDS)
+    ):
+        return None
+    return raw
+
+
+def checked_fsrs_weights(weights: Sequence[float] | None) -> tuple[float, ...] | None:
+    """Migrate FSRS-5 with the same two defaults for storage and direct calls."""
+    if weights is None or weights is DEFAULT_FSRS_WEIGHTS:
+        return DEFAULT_FSRS_WEIGHTS
+    try:
+        raw = tuple(weights)
+        if any(type(x) not in (int, float) for x in raw):
+            return None
+        return _checked_vector(raw)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def normalize_fsrs_weights(weights: Sequence[float] | None) -> tuple[float, ...]:
+    return checked_fsrs_weights(weights) or DEFAULT_FSRS_WEIGHTS
 
 
 def fsrs_decay_for_weights(weights: Sequence[float] | None = None) -> float:
-    """Resolve signed power-law decay exponent ``-w20`` (FSRS-6) or ``-0.5`` (legacy 19-weight FSRS-5)."""
-    if weights is None:
-        return _FSRS_DECAY
-    if len(weights) >= 21:
-        return -min(0.80, max(0.05, float(weights[20])))
-    return -0.5
+    return -normalize_fsrs_weights(weights)[20]
 
 
 def fsrs_factor_for_decay(decay: float) -> float:
@@ -838,7 +895,7 @@ def fsrs_next_interval(
     decay: float | None = None,
 ) -> float:
     """Exact inverse of the FSRS-6 power-law forgetting curve in days."""
-    r = min(max(float(desired_retention), MIN_DESIRED_RETENTION), MAX_DESIRED_RETENTION)
+    r = validate_desired_retention(desired_retention)
     s = max(float(stability), _EPS)
     d = _FSRS_DECAY if decay is None else min(-0.05, max(-0.95, float(decay)))
     f = _FSRS_FACTOR if decay is None else fsrs_factor_for_decay(d)
@@ -855,7 +912,7 @@ def fsrs_stability_from_interval(
     """Recover FSRS stability S corresponding to a target interval at desired_retention."""
     if interval_days <= 0:
         return DEFAULT_FSRS_WEIGHTS[0]
-    r = min(max(float(desired_retention), MIN_DESIRED_RETENTION), MAX_DESIRED_RETENTION)
+    r = validate_desired_retention(desired_retention)
     d = _FSRS_DECAY if decay is None else min(-0.05, max(-0.95, float(decay)))
     f = _FSRS_FACTOR if decay is None else fsrs_factor_for_decay(d)
     denom = ((r ** (1.0 / d)) - 1.0) / f
@@ -895,9 +952,11 @@ def fsrs_step_dsr(
 
     Returns ``(new_stability_days, new_difficulty_d10, pre_review_retrievability)``.
     """
-    w = tuple(float(x) for x in weights)
-    decay = fsrs_decay_for_weights(w)
-    w19 = float(w[19]) if len(w) >= 20 else 0.0
+    if not all(math.isfinite(x) for x in (stability_days, difficulty_d10, elapsed_days)):
+        raise ValueError("Non-finite FSRS transition")
+    w = normalize_fsrs_weights(weights)
+    decay = -w[20]
+    w19 = w[19]
     g = max(1, min(4, int(grade)))
     s_prev = max(0.1, float(stability_days))
     d_prev = min(10.0, max(1.0, float(difficulty_d10)))
@@ -964,7 +1023,8 @@ def compute_fire_fsrs_update(
     s_cur = max(0.1, float(stability_days))
     d10 = min(10.0, max(1.0, float(difficulty_d10)))
     w_capped = min(0.60, max(0.0, float(w_eff)))
-    t_now = float(now)
+    t_now = validate_review_time(now)
+    r_target = validate_desired_retention(desired_retention)
     due_cur = float(old_due_at)
 
     if w_capped <= 0.0:
@@ -1027,7 +1087,6 @@ def compute_fire_fsrs_update(
     # Fractional virtual anchor advancement (never sets t_eff == now)
     t_eff = t_anc + min(0.85, w_capped) * max(0.0, t_now - t_anc)
 
-    r_target = min(max(float(desired_retention), MIN_DESIRED_RETENTION), MAX_DESIRED_RETENTION)
     i_old = fsrs_next_interval(s_cur, r_target, decay=decay)
     i_new = fsrs_next_interval(s_new, r_target, decay=decay)
     overdue_days = max(0.0, (t_now - due_cur) / unit)
@@ -1098,11 +1157,7 @@ class FSRSScheduler(SpacedRepetitionScheduler):
             desired_retention=desired_retention,
             interval_sequences=interval_sequences,
         )
-        if weights is not None and len(weights) not in (19, 21):
-            raise ValueError("FSRS requires 21 (FSRS-6) or 19 (legacy FSRS-5) model weights")
-        self.weights: tuple[float, ...] = (
-            tuple(float(x) for x in weights) if weights is not None else DEFAULT_FSRS_WEIGHTS
-        )
+        self.weights = normalize_fsrs_weights(weights)
         self._decay: float = fsrs_decay_for_weights(self.weights)
 
     def _stability_from_interval(self, interval_days: float, desired_retention: float) -> float:
@@ -1122,7 +1177,7 @@ class FSRSScheduler(SpacedRepetitionScheduler):
         now: float | None = None,
         desired_retention: float | None = None,
     ) -> RepetitionState:
-        moment = time.time() if now is None else now
+        moment = time.time() if now is None else validate_review_time(now)
         desired = (
             self.desired_retention
             if desired_retention is None
@@ -1156,7 +1211,9 @@ class FSRSScheduler(SpacedRepetitionScheduler):
         )
 
     def retrievability(self, state: RepetitionState, *, now: float | None = None) -> float:
-        moment = time.time() if now is None else now
+        moment = time.time() if now is None else validate_review_time(now)
+        validate_review_count(state.review_count)
+        validate_desired_retention(state.desired_retention)
         stability = max(state.stability, _EPS)
         eff = _effective_anchor(state.last_review_at, state.effective_anchor_at)
         anchor = eff if eff is not None else state.next_review_at
@@ -1171,10 +1228,12 @@ class FSRSScheduler(SpacedRepetitionScheduler):
         *,
         now: float | None = None,
     ) -> RepetitionState:
+        event_moment = validate_review_time(evidence.timestamp if now is None else now)
+        validate_review_count(state.review_count)
+        validate_desired_retention(state.desired_retention)
         self.hydrate(state, knowledge_type)
         if evidence.source == "fire_implicit":
             return self.apply_fire_credit(state, knowledge_type, evidence, now=now)
-        event_moment = evidence.timestamp if now is None else now
         moment = (
             max(event_moment, state.last_review_at)
             if state.last_review_at is not None

@@ -888,7 +888,16 @@ async def grade_subjective_submission(
         save_scratchpad_image,
     )
     from deeptutor.services.practice.math_verifier import check_symbolic_equivalence
+    from deeptutor.services.practice.step_verifier import (
+        _scrub_spoiler,
+        check_step_limit,
+        is_step_number,
+        split_derivation_steps,
+        valid_step_diagnosis,
+        verify_derivation_steps,
+    )
     from deeptutor.services.practice.storage import PracticeStore
+    from deeptutor.utils.latex.text_safe import truncate_math_safe
 
     zh = language.lower().startswith("zh")
     entry_id = int(entry["id"])
@@ -941,10 +950,6 @@ async def grade_subjective_submission(
 
     async def _try_deterministic_grade(ans_override: str | None = None) -> dict[str, Any] | None:
         from deeptutor.services.practice.grading import GradeResult, grade_deterministic
-        from deeptutor.services.practice.step_verifier import (
-            split_derivation_steps,
-            verify_derivation_steps,
-        )
 
         eff_ans = (ans_override if ans_override is not None else ans_text).strip()
         if not eff_ans:
@@ -1092,10 +1097,10 @@ async def grade_subjective_submission(
         if (
             det_steps is not None
             and (det_steps_tier == "deterministic_sympy" or det_steps_tier.startswith("stem_"))
-            and not det_steps.get("all_valid")
-            and det_steps.get("earliest_error_step")
+            and det_steps.get("all_valid") is False
+            and is_step_number(det_steps.get("earliest_error_step"), len(raw_split_steps))
         ):
-            k_err = int(det_steps["earliest_error_step"])
+            k_err = det_steps["earliest_error_step"]
             n_steps = max(1, len(det_steps["steps"]))
             valid_prefix = max(0, k_err - 1)
             earned_pts = round(max(2.0, 8.0 * (valid_prefix / n_steps)), 1) if valid_prefix > 0 else 2.0
@@ -1203,6 +1208,9 @@ async def grade_subjective_submission(
                 "feedback_summary": sym_summary,
             }
 
+        if det_steps is not None and det_steps.get("all_valid") is not True:
+            # A matching final value alone cannot certify an unverified derivation.
+            return None
         if det.correct is True:
             is_rubric_fast_path = (
                 checker.startswith("rubric.")
@@ -1472,7 +1480,9 @@ async def grade_subjective_submission(
         '"earliest_error_step":null,"earliest_error_text":"","error_category":"complete","bug_tag":"","feedback_summary":"...","rephrase_question":"..."}'
     )
     from deeptutor.services.practice.encoding_ladder import build_key_point_checklist
-    from deeptutor.services.practice.step_verifier import split_derivation_steps
+
+    answer_steps = split_derivation_steps(ans_text)
+    check_step_limit(answer_steps, zh=zh)
 
     kp_checklist = build_key_point_checklist(expected, explanation, zh=zh) if expected else []
     checklist_block = (
@@ -1522,9 +1532,13 @@ async def grade_subjective_submission(
     summary = ""
 
     if isinstance(llm_res, dict) and isinstance(llm_res.get("rubric_items"), list) and llm_res["rubric_items"]:
-        raw_steps = llm_res.get("transcribed_steps")
-        if isinstance(raw_steps, list):
-            transcribed_steps = [str(s).strip() for s in raw_steps if str(s).strip()][:12]
+        raw_steps = llm_res.get("transcribed_steps", [])
+        if not isinstance(raw_steps, list) or any(not isinstance(s, str) or not s.strip() for s in raw_steps):
+            raise RubricUnavailableError("无法核验转录步骤，请重试。" if zh else "Cannot verify the transcript. Try again.")
+        if raw_steps:
+            transcribed_steps = [s.strip() for s in raw_steps]
+            check_step_limit(transcribed_steps, zh=zh)
+            check_step_limit(split_derivation_steps("\n".join(transcribed_steps)), zh=zh)
         for r in llm_res["rubric_items"][:6]:
             if not isinstance(r, dict) or not r.get("criterion"):
                 continue
@@ -1546,19 +1560,18 @@ async def grade_subjective_submission(
                     "comment": str(r.get("comment") or "").strip()[:220],
                 }
             )
-        if llm_res.get("earliest_error_step") is not None:
-            try:
-                es = int(llm_res["earliest_error_step"])
-                if es >= 1:
-                    earliest_step = es
-            except (TypeError, ValueError):
-                pass
+        basis_steps = transcribed_steps if img_url and transcribed_steps else answer_steps
+        if rubric_items and not valid_step_diagnosis(llm_res, len(basis_steps)):
+            raise RubricUnavailableError(
+                "步骤诊断暂时无法核验，请重试。" if zh else "Step diagnosis is unverified. Try again."
+            )
+        earliest_step = llm_res.get("earliest_error_step")
         earliest_text = str(llm_res.get("earliest_error_text") or "").strip()[:180]
-        raw_cat = str(llm_res.get("error_category") or "").strip().lower()
-        if raw_cat in ("reading_misread", "premise_misuse", "algebra_slip", "complete"):
-            error_cat = raw_cat
+        error_cat = llm_res.get("error_category")
         bug_tag = str(llm_res.get("bug_tag") or "").strip()[:32]
-        summary = str(llm_res.get("feedback_summary") or "").strip()[:360]
+        summary = truncate_math_safe(
+            _scrub_spoiler(str(llm_res.get("feedback_summary") or ""), expected, zh=zh), 360
+        )
 
     if not rubric_items:
         if img_url:
@@ -1601,6 +1614,11 @@ async def grade_subjective_submission(
                 if det_out is not None:
                     det_out["vision_tier_used"] = "l4_archived_text_fallback"
                     return det_out
+            if isinstance(llm_res, dict):
+                # A malformed diagnosis is not evidence for an incorrect first step.
+                raise RubricUnavailableError(
+                    "步骤诊断暂时无法核验，请重试。" if zh else "Step diagnosis is unverified. Try again."
+                )
             l4_bug_tag = (
                 "手写照片已存档（待补录关键式）"
                 if zh
@@ -1679,14 +1697,14 @@ async def grade_subjective_submission(
     else:
         passed = score_ratio >= 0.85 and all(item["hit"] for item in rubric_items if float(item["points"]) >= 4.0)
 
+    if (earliest_step is None) != passed:
+        raise RubricUnavailableError(
+            "步骤诊断与评分不一致，请重试。" if zh else "Step diagnosis and score disagree. Try again."
+        )
+
     det_step_verdicts: list[dict[str, Any]] = []
     if transcribed_steps:
         try:
-            from deeptutor.services.practice.step_verifier import (
-                _scrub_spoiler,
-                verify_derivation_steps,
-            )
-
             det_audit = await verify_derivation_steps(
                 "\n".join(transcribed_steps),
                 expected_answer=expected,
@@ -1698,14 +1716,9 @@ async def grade_subjective_submission(
             )
             if isinstance(det_audit, dict):
                 raw_es = det_audit.get("earliest_error_step")
-                det_es = int(raw_es) if isinstance(raw_es, int) and raw_es >= 1 else None
-                det_tier = str(det_audit.get("verification_tier") or "")
-                det_failed = det_es is not None or (
-                    det_audit.get("all_valid") is False and det_tier != "heuristic"
-                )
-                if det_failed:
+                if is_step_number(raw_es, len(det_audit.get("steps") or [])) and det_audit.get("all_valid") is False:
                     passed = False
-                    earliest_step = det_es or earliest_step or 1
+                    earliest_step = raw_es
                     raw_det_steps = det_audit.get("steps")
                     total_det_steps = max(
                         len(raw_det_steps) if isinstance(raw_det_steps, list) and raw_det_steps else len(transcribed_steps),
@@ -1742,13 +1755,13 @@ async def grade_subjective_submission(
                             misconception_code = str(det_mc.get("code") or "").strip()[:64]
                         det_hint = str(det_audit.get("socratic_followup") or "").strip()
                     if det_hint:
-                        summary = _scrub_spoiler(det_hint, expected, zh=zh)[:360]
+                        summary = truncate_math_safe(_scrub_spoiler(det_hint, expected, zh=zh), 360)
                     if isinstance(raw_det_steps, list) and raw_det_steps:
                         for i, item in enumerate(raw_det_steps, start=1):
                             st_status = str(item.get("status") or "unverified")
                             st_hint = str(item.get("hint") or "")
                             if st_status == "error" and st_hint:
-                                st_hint = _scrub_spoiler(st_hint, expected, zh=zh)[:160]
+                                st_hint = truncate_math_safe(_scrub_spoiler(st_hint, expected, zh=zh), 160)
                             elif st_status == "unverified" and i > earliest_step and not st_hint:
                                 st_hint = (
                                     f"待先修正第 {earliest_step} 步。"
@@ -1816,18 +1829,15 @@ async def grade_subjective_submission(
         gmode = "multimodal_rubric" if img_url else "ai_rubric"
 
     # Compute step_verdicts before persisting artifact and issuing grade token.
-    basis_steps = transcribed_steps if len(transcribed_steps) >= 2 else split_derivation_steps(ans_text)
     step_verdicts: list[dict[str, Any]] = det_step_verdicts
     if not step_verdicts and len(basis_steps) >= 2:
-        from deeptutor.services.practice.step_verifier import _scrub_spoiler
-
         eff_err = None if passed else earliest_step
-        safe_summary = _scrub_spoiler(summary, expected, zh=zh) if expected else summary
+        safe_summary = truncate_math_safe(summary, 160)
         for s_idx, s_txt in enumerate(basis_steps, start=1):
             if eff_err is None or s_idx < eff_err:
                 step_verdicts.append({"index": s_idx, "text": s_txt, "status": "valid", "hint": ""})
             elif s_idx == eff_err:
-                step_verdicts.append({"index": s_idx, "text": s_txt, "status": "error", "hint": safe_summary[:160]})
+                step_verdicts.append({"index": s_idx, "text": s_txt, "status": "error", "hint": safe_summary})
             else:
                 step_verdicts.append(
                     {

@@ -237,7 +237,7 @@ def test_r14_med01_closed_book_adversarial_negation_parity(
     # 1. CPA compound noun containing '无' + clause negation '不需要'
     g1 = register_hint_assisted_solve(
         db_path,
-        entry_id=801,
+        entry_id=0,  # Standalone question with no notebook row.
         kc_id="kc_intangible",
         question="使用寿命有限的无形资产如何进行会计处理？",
         expected_answer="使用寿命有限的无形资产应当在使用寿命内系统合理摊销",
@@ -257,7 +257,7 @@ def test_r14_med01_closed_book_adversarial_negation_parity(
     # 2. Chinese '没有' negation
     g2 = register_hint_assisted_solve(
         db_path,
-        entry_id=802,
+        entry_id=0,  # Standalone question with no notebook row.
         kc_id="kc_meiyou",
         question="什么是债务履行导致的债的消灭？",
         expected_answer="债务人按照约定履行全部义务使债权目的实现",
@@ -277,7 +277,7 @@ def test_r14_med01_closed_book_adversarial_negation_parity(
     # 3. English contraction "doesn't" negation
     g3 = register_hint_assisted_solve(
         db_path,
-        entry_id=803,
+        entry_id=0,  # Standalone question with no notebook row.
         kc_id="kc_en_contraction",
         question="What does uniform convergence require?",
         expected_answer="Uniform convergence requires bounded supremum error across the domain",
@@ -297,7 +297,7 @@ def test_r14_med01_closed_book_adversarial_negation_parity(
     # 4. Authentic CPA paraphrase with compound noun MUST STILL PASS
     g4 = register_hint_assisted_solve(
         db_path,
-        entry_id=804,
+        entry_id=0,  # Standalone question with no notebook row.
         kc_id="kc_intangible_ok",
         question="使用寿命有限的无形资产如何处理？",
         expected_answer="使用寿命有限的无形资产应当在使用寿命内系统合理摊销",

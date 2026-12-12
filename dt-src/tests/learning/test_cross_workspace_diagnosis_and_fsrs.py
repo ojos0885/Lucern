@@ -463,9 +463,10 @@ def test_get_cached_personalized_weights_cross_db_fitted_at_and_reset_priority(
     db_remote = tmp_path / "ws_remote.db"
     db_isolated = tmp_path / "ws_isolated.db"
 
-    w_stale = [round(0.25 + 0.01 * i, 4) for i in range(21)]
-    w_fresh = [round(0.85 + 0.01 * i, 4) for i in range(21)]
-    w_after_reset = [round(0.55 + 0.01 * i, 4) for i in range(21)]
+    # Exercise recency with valid profiles. Out-of-range vectors are rejected as a unit.
+    w_stale = [*DEFAULT_FSRS_WEIGHTS[:20], 0.25]
+    w_fresh = [*DEFAULT_FSRS_WEIGHTS[:20], 0.35]
+    w_after_reset = [*DEFAULT_FSRS_WEIGHTS[:20], 0.55]
     exp_fresh = normalize_fsrs_weights(fsrs_opt._clamp_weights(w_fresh))
     exp_after_reset = normalize_fsrs_weights(fsrs_opt._clamp_weights(w_after_reset))
 

@@ -30,7 +30,11 @@ def test_fsrs_fit_in_flight_cannot_overwrite_reset(tmp_path, monkeypatch):
     from deeptutor.services.practice import fsrs_optimizer_local as optimizer
 
     path = SQLiteSessionStore(db_path=tmp_path / "reset-during-fit.db").db_path
-    history = [[(float(day) * DAY, 3, 1) for day in range(30)]]
+    # Keep this a real in-flight reset, with enough delayed events in both classes.
+    history = [
+        [(float(day) * DAY, 3 if card % 3 else 1, int(card % 3 != 0)) for day in range(10)]
+        for card in range(50)
+    ]
     monkeypatch.setattr(
         optimizer,
         "extract_clean_card_histories",
@@ -39,13 +43,17 @@ def test_fsrs_fit_in_flight_cannot_overwrite_reset(tmp_path, monkeypatch):
     weights = tuple(optimizer.DEFAULT_FSRS_WEIGHTS)
     fitted = (weights[0] + 0.01, *weights[1:])
 
+    resets = []
+
     def reset_while_fitting(*args):
+        resets.append(True)
         optimizer.reset_personalized_fsrs_weights(path)
         return fitted
 
     monkeypatch.setattr(optimizer, "_fit_weights_coordinate_descent", reset_while_fitting)
     monkeypatch.setattr(optimizer, "evaluate_sequence_log_loss", lambda rows, w, **kw: (0.4 if w == fitted else 0.5, 10))
     profile = optimizer.fit_personalized_fsrs_weights(path, force=True)
+    assert resets == [True]
     assert profile["active"] is False
     assert optimizer.get_active_fsrs_weights(path) == weights
 

@@ -374,9 +374,12 @@ def _strip_latex_chem(s: str) -> str:
     t = _unwrap_ion_guard_shell(t)
     # Step 1: Unicode charge/superscripts -> ^... BEFORE NFKC
     t = _protect_unicode_superscripts(t)
+    # An explicit subscript always counts atoms. Only following baseline digits
+    # may specify charge (SO₄2-). Mark a bare sign as unit charge before NFKC
+    # would collapse Fe₃+ into the ambiguous legacy spelling Fe3+.
     t = re.sub(
-        r"([₀-₉]+)([+-])(?=\s*$|\s*(?:[=,;)+→⇌⇄]|->|-->|\\(?:xlongequal|stackrel|xrightarrow|xrightleftharpoons|longrightarrow|rightarrow|rightleftharpoons)\b))",
-        lambda m: f"^{m.group(1).translate(_UNICODE_SUB)}{m.group(2)}",
+        r"([₀-₉]+)([0-9]*)([+−-])(?=\s*$|\s*(?:[=,;)+→⇌⇄]|->|-->|\\(?:xlongequal|stackrel|xrightarrow|xrightleftharpoons|longrightarrow|rightarrow|rightleftharpoons)\b))",
+        lambda m: f"{m[1].translate(_UNICODE_SUB)}^{m[2]}{m[3]}",
         t,
     )
     # Step 2: NFKC (turns Unicode subscripts ₀-₉ -> 0-9, fullwidth -> ASCII)
@@ -2620,6 +2623,16 @@ def verify_formula_valence(
             if ep is not None:
                 if ep[0] == stu_coeff and ep[1] == stu_canon:
                     return _sv_ok("离子符号匹配（区分大小写）。", exp_raw, stu_raw)
+                misplaced = re.fullmatch(r"(\d*[A-Z][a-z]?)([₀-₉]+)([+−-])", shell)
+                if misplaced:
+                    as_charge = f"{misplaced[1]}^{misplaced[2].translate(_UNICODE_SUB)}{misplaced[3]}"
+                    if parse_species(as_charge) == ep:
+                        return _sv_fail(
+                            "jc_ion_charge_sign_pos",
+                            details="下标表示原子个数。若要表示离子电荷，请将电荷数写在右上角。",
+                            expected_answer=exp_raw,
+                            zh=zh,
+                        )
                 return _sv_fail("jc_valence_vs_ion_notation", details=f"离子符号或电荷不匹配（期望 {ep[1]}，实际 {stu_canon}）。", expected_answer=exp_raw, zh=zh)
         rad_entry = JCHEM_RADICALS.get(body_no_chg)
         if rad_entry and rad_entry[0] == stu_charge // stu_coeff:

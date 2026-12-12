@@ -25,6 +25,16 @@ from .pedagogy import (
 
 logger = logging.getLogger(__name__)
 
+
+def _legacy_step_fallback(tag: str, diagnosis: str) -> bool:
+    """Old rows have no provenance column. Exclude the known synthesized templates on read."""
+    return bool(
+        re.fullmatch(r"第\d+步等价变形/边界失守|Step \d+ Non-Equivalent Transition", tag.strip())
+        or "出现了非等价变形或遗漏了限制条件（标准目标为" in diagnosis
+        or "introduces an invalid transition or drops a domain constraint." in diagnosis
+    )
+
+
 def list_active_blindspots(
     db_path: Path,
     *,
@@ -178,6 +188,8 @@ def list_active_blindspots(
                     step_rows = []
                 for srow in step_rows:
                     btag = str(srow["bug_tag"]).strip()
+                    if _legacy_step_fallback(btag, str(srow["diagnosis"])):
+                        continue
                     overlap = len(query_tokens & _tokenize_keywords(f"{btag} {srow['diagnosis']}"))
                     candidates.append(
                         {
@@ -306,6 +318,17 @@ def restore_dismissed_blindspot_tag(db_path: Path, tag: str) -> bool:
         return cur.rowcount > 0
 
 
+def record_verified_practice_observation(db_path, **observation):
+    """One scoped evidence event drives both KC state and temporal memory."""
+    from deeptutor.services.memory.recording import is_memory_recording_paused
+
+    if is_memory_recording_paused():
+        return []
+    from deeptutor.services.cognition.objectives import record_practice_observation
+
+    return record_practice_observation(db_path, **observation)
+
+
 def record_practice_cognitive_transition(
     *,
     concept_label: str,
@@ -315,11 +338,15 @@ def record_practice_cognitive_transition(
     evidence_ref: str = "",
     concept_key: str | None = None,
 ) -> dict[str, Any] | None:
-    """Write a bi-temporal cognitive edge into Graphiti-inspired temporal_cognition."""
+    """Legacy narrative observations have no independent verification."""
     from deeptutor.services.memory.recording import is_memory_recording_paused
 
     if is_memory_recording_paused():
         return None
+    if evidence_ref.startswith(("micro_check:", "transfer:", "step_diag:")):
+        # The event writer already projects these sources. A second free-text
+        # edge could neither be revoked with the event nor prove its material.
+        return {"skipped": True, "source": "cognitive_evidence_log", "evidence_ref": evidence_ref}
     label = " ".join(str(concept_label or "").split()).strip()
     if not label:
         return None
@@ -328,7 +355,7 @@ def record_practice_cognitive_transition(
 
         return record_cognitive_state(
             concept_label=label[:120],
-            epistemic_state=epistemic_state,
+            epistemic_state="fragile" if epistemic_state == "fragile" else "provisional",
             summary=summary,
             surface=surface,
             concept_key=concept_key,

@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -491,7 +492,90 @@ function renderMicroChart(
   }
 }
 
-export function WhiteboardLectureStage({
+type QuickDraft = {
+  input: string;
+  result: QuickCheckGradeResponse | null;
+  skipped: boolean;
+};
+
+type RequestKind = "initial" | "upgrade" | "grade" | "highlights" | "pin";
+
+function useWhiteboardRequests(identity: string) {
+  const requests = useRef({
+    identity, epoch: 0, initial: 0, upgrade: 0, grade: 0, highlights: 0, pin: 0,
+  });
+  const invalidate = useCallback(() => {
+    requests.current.epoch++;
+  }, []);
+  useLayoutEffect(() => {
+    requests.current.identity = identity;
+    return invalidate;
+  }, [identity, invalidate]);
+  const begin = useCallback((kind: RequestKind) => {
+    const current = requests.current;
+    const { epoch, identity: owner } = current;
+    const token = ++current[kind];
+    return () => current.epoch === epoch && current.identity === owner && current[kind] === token;
+  }, []);
+  return { begin, invalidate };
+}
+
+function bookmarkKey(workspaceId: string | undefined, deck: WhiteboardLessonDeck) {
+  return "lucern:whiteboard:position:" + JSON.stringify([
+    workspaceId, deck.path_id, deck.kp_id, deck.deck_id,
+  ]);
+}
+
+function readPosition(key: string, deck: WhiteboardLessonDeck, fallback = 0) {
+  const server = deck.frames.findIndex((frame) => frame.frame_id === deck.last_frame_id);
+  try {
+    const local = JSON.parse(window.localStorage.getItem(key) ?? "null");
+    // A different valid server checkpoint supersedes the last local browsing session.
+    if (local && (server < 0 || local.serverFrame === deck.last_frame_id)) {
+      const index = deck.frames.findIndex((frame) => frame.frame_id === local.frame);
+      if (index >= 0) return index;
+    }
+  } catch {
+    // Private browsing and malformed bookmarks must not block lesson loading.
+  }
+  return server >= 0 ? server : fallback;
+}
+
+function writePosition(key: string, frame: string, serverFrame: string | null) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify({ frame, serverFrame }));
+  } catch {
+    // Storage can be unavailable. Drafts still live in this lesson's memory.
+  }
+}
+
+function isCompleteUpgrade(deck: WhiteboardLessonDeck) {
+  const phases = ["p1_hook", "p2_build", "p2_build", "p3_l0_demo"];
+  return (
+    deck.source_mode === "cloud_llm_stream" &&
+    deck.total_frames === phases.length &&
+    deck.frames.length === phases.length &&
+    new Set(deck.frames.map((frame) => frame.frame_id)).size === phases.length &&
+    deck.frames.every((frame, index) =>
+      frame.frame_id && frame.frame_index === index + 1 && frame.lesson_phase === phases[index] &&
+      frame.keypoint_zh.trim() && frame.narration.spoken_narration_zh.trim() &&
+      frame.blocks.some((block) => block.kind === "board_markdown" && block.markdown.trim()) &&
+      (!frame.quick_check || (
+        frame.quick_check.check_id && frame.quick_check.kc_id === deck.kp_id &&
+        frame.quick_check.anchor_frame_id === frame.frame_id &&
+        frame.quick_check.question_zh.trim() && frame.quick_check.expected_answer_canonical.trim()
+      )),
+    )
+  );
+}
+
+export function WhiteboardLectureStage(props: WhiteboardLectureStageProps) {
+  const { workspaceId, pathId, kpId, language, internationalMode } = props;
+  const key = JSON.stringify([workspaceId, pathId, kpId, language, internationalMode]);
+  return <WhiteboardLesson key={key} {...props} />;
+}
+
+function WhiteboardLesson({
   pathId,
   kpId,
   kpTitle,
@@ -553,19 +637,40 @@ export function WhiteboardLectureStage({
   const parentOverlayDepth = useContext(OverlayDepth);
   const drawerDepth = parentOverlayDepth + 1;
 
-  const loadHighlights = useCallback(() => {
+  const frames = useMemo(() => deck?.frames ?? [], [deck?.frames]);
+  const currentFrame = frames[framePos] ?? null;
+  const identity = JSON.stringify([
+    workspaceId, pathId, kpId, deck?.deck_id, currentFrame?.frame_id,
+    currentFrame?.quick_check?.check_id,
+  ]);
+  const { begin, invalidate } = useWhiteboardRequests(identity);
+  const drafts = useRef(new Map<string, QuickDraft>());
+  const serverFrame = useRef<string | null>(null);
+  const progressCallback = useRef(onFamiliarProgressChange);
+  useLayoutEffect(() => {
+    progressCallback.current = onFamiliarProgressChange;
+  }, [onFamiliarProgressChange]);
+
+  const loadHighlights = useCallback(async () => {
     if (!pathId || internationalMode) return;
-    void listWhiteboardHighlights({ pathId, kpId, workspaceId })
-      .then((rows) => {
-        setHighlights(Array.isArray(rows) ? rows : []);
-      })
-      .catch(() => {
-        /* non-fatal */
-      });
-  }, [internationalMode, kpId, pathId, workspaceId]);
+    const current = begin("highlights");
+    try {
+      const rows = await listWhiteboardHighlights({ pathId, kpId, workspaceId });
+      if (current()) setHighlights(Array.isArray(rows) ? rows : []);
+    } catch {
+      // Keep existing highlights on transient errors.
+    }
+  }, [begin, internationalMode, kpId, pathId, workspaceId]);
+
+  useEffect(() => {
+    if (deck && !upgradingAi) void loadHighlights();
+  }, [deck, framePos, loadHighlights, upgradingAi]);
 
   const handleUpgradeToAiLesson = useCallback(async () => {
     if (!pathId || !kpId || internationalMode || upgradingAi) return;
+    invalidate();
+    const current = begin("upgrade");
+    setQcGrading(false);
     setUpgradingAi(true);
     try {
       const upgraded = await fetchWhiteboardLessonDeck(pathId, kpId, {
@@ -573,27 +678,35 @@ export function WhiteboardLectureStage({
         workspaceId,
         aiLive: true,
       });
+      if (!current()) return;
+      if (
+        upgraded.path_id !== pathId || upgraded.kp_id !== kpId ||
+        !upgraded.deck_id || !isCompleteUpgrade(upgraded)
+      ) {
+        throw new Error();
+      }
+      drafts.current.clear();
+      serverFrame.current = upgraded.last_frame_id ?? null;
+      const pos = readPosition(bookmarkKey(workspaceId, upgraded), upgraded, Math.min(framePos, 3));
       setDeck(upgraded);
-      setFramePos(0);
+      setFramePos(pos);
       setQcInput("");
       setQcResult(null);
       setQcSkipped(false);
-      if (upgraded.source_mode === "cloud_llm_stream") {
-        notify(
-          t("whiteboard.upgradeAiSuccess", {
-            defaultValue: "已生成 AI 深度精讲板书",
-          }),
-          { tone: "success" },
-        );
-      } else {
-        notify(
-          t("whiteboard.upgradeAiFallback", {
-            defaultValue: "暂未检测到可用 AI 模型，已为你保留离线精讲板书。",
-          }),
-          { tone: "info" },
-        );
+      setQcGrading(false);
+      const progress = upgraded.familiar_progress ?? 0;
+      if (progress > familiarProgress) {
+        setFamiliarProgress(progress);
+        progressCallback.current?.(progress);
       }
+      notify(
+        t("whiteboard.upgradeAiSuccess", {
+          defaultValue: "已生成 AI 深度精讲板书",
+        }),
+        { tone: "success" },
+      );
     } catch {
+      if (!current()) return;
       notify(
         t("whiteboard.upgradeAiFallback", {
           defaultValue: "暂未检测到可用 AI 模型，已为你保留离线精讲板书。",
@@ -601,58 +714,37 @@ export function WhiteboardLectureStage({
         { tone: "info" },
       );
     } finally {
-      setUpgradingAi(false);
+      if (current()) setUpgradingAi(false);
     }
-  }, [internationalMode, kpId, language, pathId, t, upgradingAi, workspaceId]);
+  }, [
+    begin, familiarProgress, framePos, internationalMode, invalidate, kpId,
+    language, pathId, t, upgradingAi, workspaceId,
+  ]);
 
   useEffect(() => {
     if ((!pathId && !internationalMode) || !kpId) return;
-    let alive = true;
-    setLoading(true);
-    setUpgradingAi(false);
-    setLoadError(null);
-    setFramePos(0);
-    setQcInput("");
-    setQcResult(null);
-    setQcSkipped(false);
-    setTutorDrawerOpen(false);
-    setActiveByrneRefs(null);
-    setLabCapabilities([]);
-    setExportRequestId(null);
-    setSvgSaving(false);
-    setSvgWikiNotice(null);
-    setChallengeState(null);
-
-    const deckPromise = internationalMode
-      ? fetchInternationalWhiteboard(kpId, workspaceId)
-      : fetchWhiteboardLessonDeck(pathId, kpId, { language, workspaceId });
-
-    void deckPromise
-      .then((data) => {
-        if (!alive) return;
+    const current = begin("initial");
+    async function load() {
+      try {
+        const data = internationalMode
+          ? await fetchInternationalWhiteboard(kpId, workspaceId)
+          : await fetchWhiteboardLessonDeck(pathId, kpId, { language, workspaceId });
+        if (!current()) return;
+        if (!data.deck_id || data.kp_id !== kpId || (!internationalMode && data.path_id !== pathId)) return;
+        serverFrame.current = data.last_frame_id ?? null;
         setDeck(data);
-        const initialProgress =
-          typeof data.familiar_progress === "number" ? data.familiar_progress : 0;
+        setFramePos(readPosition(bookmarkKey(workspaceId, data), data));
+        const initialProgress = data.familiar_progress ?? 0;
         setFamiliarProgress(initialProgress);
-        onFamiliarProgressChange?.(initialProgress);
-        if (data.last_frame_id && data.frames?.length) {
-          const idx = data.frames.findIndex((f) => f.frame_id === data.last_frame_id);
-          if (idx >= 0) setFramePos(idx);
-        }
-      })
-      .catch((err) => {
-        if (!alive) return;
-        setLoadError(err instanceof Error ? err.message : String(err));
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-
-    loadHighlights();
-    return () => {
-      alive = false;
-    };
-  }, [internationalMode, kpId, language, loadHighlights, onFamiliarProgressChange, pathId, workspaceId]);
+        progressCallback.current?.(initialProgress);
+      } catch (err) {
+        if (current()) setLoadError(err instanceof Error ? err.message : String(err));
+      } finally {
+        if (current()) setLoading(false);
+      }
+    }
+    void load();
+  }, [begin, internationalMode, kpId, language, pathId, workspaceId]);
 
   useEffect(() => {
     return () => {
@@ -687,8 +779,6 @@ export function WhiteboardLectureStage({
     });
   }, [tutorDrawerOpen, drawerDepth]);
 
-  const frames = useMemo(() => deck?.frames ?? [], [deck?.frames]);
-  const currentFrame = frames[framePos] ?? null;
   const totalFrames = frames.length;
   const isFinalFrame = totalFrames > 0 && framePos === totalFrames - 1;
   const hasActiveQuickCheck = Boolean(currentFrame?.quick_check && !qcSkipped);
@@ -718,14 +808,8 @@ export function WhiteboardLectureStage({
   const activeKeyframe: SandboxedKitKeyframe | null = useMemo(() => {
     const kfs = pinnedLab?.step_keyframes;
     if (!pinnedLab || !Array.isArray(kfs) || kfs.length === 0) return null;
-    const targetIdx = currentFrame?.frame_index ?? framePos + 1;
-    return (
-      kfs.find((kf) => kf.frame_index === targetIdx) ??
-      kfs.find((kf) => kf.frame_index === framePos + 1) ??
-      kfs[framePos] ??
-      null
-    );
-  }, [currentFrame?.frame_index, framePos, pinnedLab]);
+    return kfs.find((kf) => kf.frame_index === currentFrame?.frame_index) ?? null;
+  }, [currentFrame?.frame_index, pinnedLab]);
 
   useEffect(() => {
     const refs = activeKeyframe?.highlight_refs;
@@ -861,6 +945,7 @@ export function WhiteboardLectureStage({
       })
       .filter(Boolean);
     const body = bodyLines.join("\n\n") || title;
+    const current = begin("pin");
     try {
       await saveWhiteboardHighlight(
         {
@@ -881,12 +966,14 @@ export function WhiteboardLectureStage({
         },
         workspaceId,
       );
+      if (!current()) return;
       showPinnedToast();
-      loadHighlights();
+      void loadHighlights();
     } catch {
       /* non-fatal */
     }
   }, [
+    begin,
     blockAnchorIds,
     currentFrame,
     kpId,
@@ -910,6 +997,7 @@ export function WhiteboardLectureStage({
     ) => {
       if (!currentFrame) return;
       const body = summarizeSpecForPin(block.normalized_spec) || block.title_zh;
+      const current = begin("pin");
       try {
         await saveWhiteboardHighlight(
           {
@@ -930,39 +1018,44 @@ export function WhiteboardLectureStage({
           },
           workspaceId,
         );
+        if (!current()) return;
         showPinnedToast();
-        loadHighlights();
+        void loadHighlights();
       } catch {
         /* non-fatal */
       }
     },
-    [currentFrame, kpId, loadHighlights, pathId, showPinnedToast, workspaceId],
+    [begin, currentFrame, kpId, loadHighlights, pathId, showPinnedToast, workspaceId],
   );
 
   const goToFrame = useCallback(
     (nextIdx: number) => {
-      if (nextIdx < 0 || nextIdx >= totalFrames) return;
+      if (!deck || !currentFrame || nextIdx < 0 || nextIdx >= totalFrames || nextIdx === framePos) return;
+      invalidate();
+      setUpgradingAi(false);
+      setQcGrading(false);
+      drafts.current.set(currentFrame.frame_id, {
+        input: qcInput, result: qcResult, skipped: qcSkipped,
+      });
+      const next = frames[nextIdx];
+      const draft = drafts.current.get(next.frame_id);
       setFramePos(nextIdx);
-      setQcInput("");
-      setQcResult(null);
-      setQcSkipped(false);
-      const nextHasQc = Boolean(frames[nextIdx]?.quick_check);
-      setPersistentVisualOpen(!(isNarrowViewport && nextHasQc));
+      setQcInput(draft?.input ?? "");
+      setQcResult(draft?.result ?? null);
+      setQcSkipped(draft?.skipped ?? false);
+      writePosition(bookmarkKey(workspaceId, deck), next.frame_id, serverFrame.current);
+      setPersistentVisualOpen(!(isNarrowViewport && next.quick_check && !draft?.skipped));
       resetViewport();
-      const ratio = (nextIdx + 1) / Math.max(1, totalFrames);
-      if (ratio > familiarProgress) {
-        const clamped = Math.min(0.85, Math.round(ratio * 100) / 100);
+      const ratio = (nextIdx + 1) / totalFrames;
+      const clamped = Math.min(0.85, Math.round(ratio * 100) / 100);
+      if (clamped > familiarProgress) {
         setFamiliarProgress(clamped);
-        onFamiliarProgressChange?.(clamped);
+        progressCallback.current?.(clamped);
       }
     },
     [
-      familiarProgress,
-      frames,
-      isNarrowViewport,
-      onFamiliarProgressChange,
-      resetViewport,
-      totalFrames,
+      currentFrame, deck, familiarProgress, framePos, frames, invalidate, isNarrowViewport,
+      qcInput, qcResult, qcSkipped, resetViewport, totalFrames, workspaceId,
     ],
   );
 
@@ -1039,12 +1132,15 @@ export function WhiteboardLectureStage({
 
   const handleQuickCheckSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!currentFrame?.quick_check || !qcInput.trim() || qcGrading) return;
+    if (!deck || !currentFrame?.quick_check || !qcInput.trim() || qcGrading || upgradingAi) return;
+    const current = begin("grade");
+    setQcResult(null);
     setQcGrading(true);
     try {
       const res = await gradeWhiteboardQuickCheck(
         pathId,
         {
+          deck_id: deck.deck_id,
           kp_id: kpId,
           check_id: currentFrame.quick_check.check_id,
           frame_id: currentFrame.frame_id,
@@ -1053,12 +1149,16 @@ export function WhiteboardLectureStage({
         },
         workspaceId,
       );
+      if (!current() || res.kp_id !== kpId || res.check_id !== currentFrame.quick_check.check_id) return;
+      serverFrame.current = currentFrame.frame_id;
+      writePosition(bookmarkKey(workspaceId, deck), currentFrame.frame_id, serverFrame.current);
       setQcResult(res);
-      if (typeof res.familiar_progress === "number") {
+      if (res.familiar_progress > familiarProgress) {
         setFamiliarProgress(res.familiar_progress);
-        onFamiliarProgressChange?.(res.familiar_progress);
+        progressCallback.current?.(res.familiar_progress);
       }
     } catch (err) {
+      if (!current()) return;
       setQcResult({
         check_id: currentFrame.quick_check.check_id,
         kp_id: kpId,
@@ -1071,7 +1171,7 @@ export function WhiteboardLectureStage({
         mutates_fsrs: false,
       });
     } finally {
-      setQcGrading(false);
+      if (current()) setQcGrading(false);
     }
   };
 
@@ -1580,7 +1680,11 @@ export function WhiteboardLectureStage({
           <button
             type="button"
             data-testid="wb-quick-check-skip-btn"
-            onClick={() => setQcSkipped(true)}
+            onClick={() => {
+              begin("grade");
+              setQcGrading(false);
+              setQcSkipped(true);
+            }}
             className="text-[12.5px] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
           >
             {t("whiteboard.quickCheckSkip", { defaultValue: "Skip" })}
@@ -1602,7 +1706,12 @@ export function WhiteboardLectureStage({
             type="text"
             data-testid="wb-quick-check-input"
             value={qcInput}
-            onChange={(e) => setQcInput(e.target.value)}
+            onChange={(e) => {
+              begin("grade");
+              setQcGrading(false);
+              setQcResult(null);
+              setQcInput(e.target.value);
+            }}
             placeholder={t("whiteboard.quickCheckPlaceholder", {
               defaultValue: "Enter answer or brief reasoning…",
             })}
@@ -1611,7 +1720,7 @@ export function WhiteboardLectureStage({
           <button
             type="submit"
             data-testid="wb-quick-check-submit-btn"
-            disabled={qcGrading || !qcInput.trim()}
+            disabled={qcGrading || upgradingAi || !qcInput.trim()}
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--dt-radius-md)] bg-[var(--primary)] px-3.5 text-[13px] font-semibold text-[var(--primary-foreground)] disabled:opacity-50"
           >
             {qcGrading ? (

@@ -907,7 +907,12 @@ def audit_tutor_response_leakage(
 def _add_column_if_missing(conn: sqlite3.Connection, table: str, column: str, ddl_tail: str) -> None:
     cols = {row[1] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
     if column not in cols:
-        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl_tail}")
+        try:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl_tail}")
+        except sqlite3.OperationalError:
+            # Another inbox writer may have completed this migration while we waited.
+            if column not in {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}:
+                raise
 
 
 def ensure_closed_loop_tables(conn: sqlite3.Connection) -> None:
@@ -1010,6 +1015,21 @@ def ensure_closed_loop_tables(conn: sqlite3.Connection) -> None:
             created_at REAL NOT NULL,
             decided_at REAL
         );
+        CREATE TABLE IF NOT EXISTS practice_staged_card_sources (
+            draft_id TEXT NOT NULL,
+            source_key TEXT NOT NULL,
+            source_kind TEXT NOT NULL,
+            session_id TEXT NOT NULL,
+            turn_id TEXT NOT NULL,
+            material_id TEXT NOT NULL,
+            material_title TEXT NOT NULL,
+            locator INTEGER NOT NULL,
+            source_excerpt TEXT NOT NULL,
+            created_at REAL NOT NULL,
+            PRIMARY KEY (draft_id, source_key)
+        );
+        CREATE INDEX IF NOT EXISTS idx_staged_card_sources_turn
+            ON practice_staged_card_sources(turn_id, source_kind);
         CREATE INDEX IF NOT EXISTS idx_staged_cards_status
             ON practice_staged_cards(status, created_at DESC);
         """
@@ -1032,6 +1052,13 @@ def ensure_closed_loop_tables(conn: sqlite3.Connection) -> None:
     _add_column_if_missing(conn, "practice_staged_cards", "quality_issues_json", "TEXT NOT NULL DEFAULT '[]'")
     _add_column_if_missing(conn, "practice_staged_cards", "occlusion_json", "TEXT NOT NULL DEFAULT ''")
     _add_column_if_missing(conn, "practice_staged_cards", "fingerprint", "TEXT NOT NULL DEFAULT ''")
+    # Legacy duplicates stay intact. Only new, active identities are constrained.
+    conn.execute("""CREATE UNIQUE INDEX IF NOT EXISTS idx_staged_cards_active_v2
+        ON practice_staged_cards(fingerprint)
+        WHERE substr(fingerprint, 1, 3) = 'v2:' AND status IN ('pending','accepted','auto_enqueued')""")
+    conn.execute("""CREATE INDEX IF NOT EXISTS idx_staged_cards_legacy_content
+        ON practice_staged_cards(material_id, question_type, created_at DESC)
+        WHERE fingerprint='' OR length(fingerprint)=24""")
     from ..tutor_guard import ensure_tutor_guard_tables
 
     ensure_tutor_guard_tables(conn)

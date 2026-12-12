@@ -137,8 +137,14 @@ vi.mock("@/lib/learning-api", async (orig) => {
   return {
     ...actual,
     fetchOfflineKcPack: testMocks.fetchOfflineKcPack,
+    fetchMasteryTopicIndex: async () => [],
   };
 });
+
+// Only the two deferred session lists should control the order of the sidebar refreshes.
+vi.mock("@/lib/reading-workspace-api", () => ({
+  fetchReadingCollectionIndex: async () => [],
+}));
 
 beforeAll(() => {
   const i18n = initI18n("zh");

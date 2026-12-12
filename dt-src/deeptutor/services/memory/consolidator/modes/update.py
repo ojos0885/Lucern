@@ -23,6 +23,7 @@ import json
 import logging
 
 from deeptutor.services.memory import paths
+from deeptutor.services.memory.recording import is_memory_recording_paused
 from deeptutor.services.memory import snapshot as snap
 from deeptutor.services.memory.consolidator.chunker import (
     chunk_with_boundary,
@@ -77,6 +78,18 @@ class UpdateResult:
 # ── Public entry ────────────────────────────────────────────────────────
 
 
+async def _paused_update(layer, key, on_event):
+    await emit(on_event, {"stage": "paused", "layer": layer, "key": key})
+    return UpdateResult(
+        layer=layer,
+        key=key,
+        chunks_processed=0,
+        facts_added=0,
+        refs_dropped=0,
+        no_new_input=True,
+    )
+
+
 async def run_update(
     layer: Layer,
     key: str,
@@ -93,22 +106,13 @@ async def run_update(
     installed as a scoped LLM config for the duration of the run so
     every internal :func:`call_llm` resolves to the right provider.
     """
-    from deeptutor.services.memory.recording import is_memory_recording_paused
     from deeptutor.services.model_selection.runtime import (
         activate_llm_selection,
         reset_llm_selection,
     )
 
     if is_memory_recording_paused():
-        await emit(on_event, {"stage": "paused", "layer": layer, "key": key})
-        return UpdateResult(
-            layer=layer,
-            key=key,
-            chunks_processed=0,
-            facts_added=0,
-            refs_dropped=0,
-            no_new_input=True,
-        )
+        return await _paused_update(layer, key, on_event)
 
     settings = load_memory_settings()
     token = None
@@ -178,6 +182,8 @@ async def _run_update_l2(
         },
     )
 
+    if is_memory_recording_paused():
+        return await _paused_update("L2", surface, on_event)
     if not new_entities:
         # Still persist a fresh meta so the "last_update_at" timestamp
         # moves; this signals "we checked, nothing new".
@@ -297,6 +303,8 @@ async def _run_update_l2(
                 ExtractedFact(text=fact.text, refs=kept_refs, section=fact.section)
             )
 
+        if is_memory_recording_paused():
+            return await _paused_update("L2", surface, on_event)
         added_now = _append_facts_to_doc(doc, kept_in_chunk, sections)
         facts_added += len(added_now)
         new_entry_ids.extend(added_now)
@@ -321,6 +329,8 @@ async def _run_update_l2(
             },
         )
 
+    if is_memory_recording_paused():
+        return await _paused_update("L2", surface, on_event)
     save_l2_meta(surface, seen_entity_refs=seen_now)
 
     await emit(
@@ -411,6 +421,8 @@ async def _run_update_l3(
         },
     )
 
+    if is_memory_recording_paused():
+        return await _paused_update("L3", slot, on_event)
     if new_count == 0:
         save_l3_meta(slot, seen_l2_entry_ids=seen_now)
         if settings.merge.auto_after_update:
@@ -528,6 +540,8 @@ async def _run_update_l3(
                 ExtractedFact(text=fact.text, refs=kept_refs, section=fact.section)
             )
 
+        if is_memory_recording_paused():
+            return await _paused_update("L3", slot, on_event)
         added_now = _append_facts_to_doc(doc, kept_in_chunk, sections)
         facts_added += len(added_now)
         new_entry_ids.extend(added_now)
@@ -552,6 +566,8 @@ async def _run_update_l3(
             },
         )
 
+    if is_memory_recording_paused():
+        return await _paused_update("L3", slot, on_event)
     save_l3_meta(slot, seen_l2_entry_ids=seen_now)
     await emit(
         on_event,

@@ -1,19 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { ExamPageLink, useExamPages } from "./ExamPageLink";
 import {
   AlertTriangle,
   Archive,
   CheckCircle2,
-  ExternalLink,
   Loader2,
   ScanText,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   fetchExamSetInbox,
-  openExamEvidenceInReader,
   patchExamEvidence,
   type ExamEvidencePdfAnchor,
   type ExamInboxItem,
@@ -43,10 +41,10 @@ export function MappingInboxModal({
   onJumpToPdf,
 }: MappingInboxModalProps) {
   const { t } = useTranslation();
-  const router = useRouter();
   const requestKey = setId ? `${setId}:${workspaceId ?? ""}` : "";
   const [loadedKey, setLoadedKey] = useState("");
   const [items, setItems] = useState<ExamInboxItem[]>([]);
+  const pages = useExamPages(open && loadedKey === requestKey ? items : undefined);
   const [ocrPages, setOcrPages] = useState<ExamOcrNeededPage[]>([]);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -155,14 +153,6 @@ export function MappingInboxModal({
     } finally {
       setBusyId(null);
     }
-  };
-
-  const handleJump = (anchor: ExamEvidencePdfAnchor) => {
-    if (onJumpToPdf) {
-      onJumpToPdf(anchor);
-      return;
-    }
-    openExamEvidenceInReader(anchor, (href) => router.push(href));
   };
 
   return (
@@ -314,20 +304,8 @@ export function MappingInboxModal({
                         {item.filename}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      data-testid={`inbox-jump-${item.evidence_id}`}
-                      onClick={() => handleJump(item.pdf_anchor)}
-                      className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-[12px] font-medium text-[var(--primary)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--accent)]"
-                    >
-                      <ExternalLink size={12} aria-hidden="true" />
-                      <span>
-                        {t("examHeatmap.provenance.jumpToPdfBtn", {
-                          page: item.page_1based,
-                          defaultValue: "Open p.{{page}}",
-                        })}
-                      </span>
-                    </button>
+                    <ExamPageLink item={item} pages={pages} onJump={onJumpToPdf}
+                      testId={`inbox-jump-${item.evidence_id}`} />
                   </div>
 
                   {item.quote_snippet ? (

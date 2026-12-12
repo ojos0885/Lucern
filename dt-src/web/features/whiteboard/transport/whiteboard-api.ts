@@ -320,6 +320,7 @@ export interface WhiteboardLessonDeck {
 }
 
 export interface QuickCheckGradeRequest {
+  deck_id?: string;
   kp_id: string;
   check_id: string;
   frame_id: string;

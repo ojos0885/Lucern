@@ -67,10 +67,12 @@ vi.mock("@/lib/learning-library", () => ({
 }));
 
 vi.mock("@/lib/api", () => ({
-  apiFetch: vi.fn().mockResolvedValue({
+  apiFetch: vi.fn(async (path: string) => ({
     ok: true,
-    json: async () => ({ ui: { default_knowledge_base: "" } }),
-  }),
+    json: async () => path.includes("/reading/materials/rm_a1b2c3d4e5f6")
+      ? { material_id: "rm_a1b2c3d4e5f6", has_raw_view: true, unit_count: 3 }
+      : { ui: { default_knowledge_base: "" } },
+  })),
   apiUrl: (p: string) => p,
 }));
 
@@ -641,7 +643,7 @@ describe("E1 T2 Exam Heatmap UI & Contracts", () => {
     });
   });
 
-  it("ExamProvenancePopover shows inferred_default notice and jumps to PDF", () => {
+  it("ExamProvenancePopover shows inferred_default notice and jumps to PDF", async () => {
     const onJump = vi.fn();
     render(
       <ExamProvenancePopover
@@ -653,7 +655,7 @@ describe("E1 T2 Exam Heatmap UI & Contracts", () => {
     );
 
     expect(screen.getByTestId("exam-provenance-inferred-notice")).toBeTruthy();
-    fireEvent.click(screen.getByTestId("exam-provenance-jump-ev_01j9k999xyz1"));
+    fireEvent.click(await screen.findByTestId("exam-provenance-jump-ev_01j9k999xyz1"));
     expect(onJump).toHaveBeenCalledWith(SAMPLE_ANCHOR);
   });
 

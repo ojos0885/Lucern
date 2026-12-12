@@ -157,6 +157,16 @@ async def batch_decide_staged_cards(
     return {"action": action, "count": len(results), "results": results}
 
 
+def _turn_already_staged(conn: sqlite3.Connection, turn_id: str) -> bool:
+    # A duplicate of a reading card records the chat turn only in provenance.
+    return bool(turn_id) and conn.execute(
+        """SELECT 1 FROM practice_staged_cards WHERE turn_id=?
+           UNION ALL SELECT 1 FROM practice_staged_card_sources
+           WHERE source_kind='chat' AND turn_id=? LIMIT 1""",
+        (turn_id, turn_id),
+    ).fetchone() is not None
+
+
 async def auto_draft_staged_cards_from_turn(
     db_path: Path,
     *,
@@ -187,13 +197,8 @@ async def auto_draft_staged_cards_from_turn(
     with open_sqlite(db_path, timeout=6) as conn:
         conn.row_factory = sqlite3.Row
         ensure_closed_loop_tables(conn)
-        if turn_id:
-            exists = conn.execute(
-                "SELECT 1 FROM practice_staged_cards WHERE turn_id = ? LIMIT 1",
-                (turn_id,),
-            ).fetchone()
-            if exists is not None:
-                return []
+        if _turn_already_staged(conn, turn_id):
+            return []
 
     zh = language.lower().startswith("zh")
     sys_p = (
@@ -220,6 +225,8 @@ async def auto_draft_staged_cards_from_turn(
     usr_p = f"学习者提问：{u_text[:1000]}\n\n导师讲解：{a_text[:2400]}{ref_block}"
     llm_res = await _call_llm_json(sys_p, usr_p, timeout_sec=10.0, temperature=0.2)
 
+    from ..card_inbox import _card_fingerprint, _find_active_card, _record_source
+
     drafted: list[dict[str, Any]] = []
     raw_cards = (llm_res or {}).get("cards") if isinstance(llm_res, dict) else None
     if isinstance(raw_cards, list):
@@ -232,8 +239,8 @@ async def auto_draft_staged_cards_from_turn(
                 drafted.append(
                     {
                         "knowledge_point_id": (str(item.get("knowledge_point") or "").strip() or ref_kp)[:48],
-                        "question": q[:800],
-                        "correct_answer": ans[:300],
+                        "question": q,
+                        "correct_answer": ans,
                         "explanation": (str(item.get("explanation") or "").strip() or ref_expl)[:600],
                         "source_excerpt": _clean_snippet(a_text, 180),
                     }
@@ -243,8 +250,8 @@ async def auto_draft_staged_cards_from_turn(
         drafted.append(
             {
                 "knowledge_point_id": (ref_kp or _clean_snippet(u_text, 28))[:48],
-                "question": (ref_canon_q or u_text)[:800],
-                "correct_answer": ref_final[:300],
+                "question": ref_canon_q or u_text,
+                "correct_answer": ref_final,
                 "explanation": (ref_expl or _clean_snippet(a_text, 220))[:600],
                 "source_excerpt": f"{ref_canon_q or u_text} -> {ref_final}",
             }
@@ -359,9 +366,7 @@ async def auto_draft_staged_cards_from_turn(
         initialize_practice(conn)
         conn.commit()
         conn.execute("BEGIN IMMEDIATE")
-        if turn_id and conn.execute(
-            "SELECT 1 FROM practice_staged_cards WHERE turn_id=? LIMIT 1", (turn_id,),
-        ).fetchone():
+        if _turn_already_staged(conn, turn_id):
             return []
         from deeptutor.reading.paper_guard import enforce_paper_fsrs_guard
 
@@ -369,7 +374,19 @@ async def auto_draft_staged_cards_from_turn(
             material_id or "",
             source="auto_draft_staged_cards",
         ).allowed
+        conn.row_factory = sqlite3.Row
         for card in drafted:
+            # Resolve identity before writing either the notebook row or the draft.
+            fp = _card_fingerprint(card["question"], card["correct_answer"], material_id, "chat")
+            source = {
+                "source_kind": "chat", "session_id": session_id, "turn_id": turn_id,
+                "material_id": material_id, "material_title": material_title, "locator": locator,
+                "source_excerpt": card["source_excerpt"], "created_at": now,
+            }
+            existing = _find_active_card(conn, fp, material_id, "fill_in_blank")
+            if existing is not None:
+                _record_source(conn, existing["draft_id"], source)
+                continue
             draft_id = "stg_" + uuid.uuid4().hex[:18]
             auto_enqueue = bool(card.get("auto_enqueue_eligible")) and paper_auto_ok
             committed_entry_id: int | None = None
@@ -464,8 +481,8 @@ async def auto_draft_staged_cards_from_turn(
                 """INSERT INTO practice_staged_cards(
                     draft_id, session_id, turn_id, material_id, material_title, locator,
                     knowledge_point_id, question, question_type, correct_answer,
-                    explanation, source_excerpt, status, committed_entry_id, created_at, decided_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'fill_in_blank', ?, ?, ?, ?, ?, ?, ?)""",
+                    explanation, source_excerpt, status, committed_entry_id, created_at, decided_at, fingerprint
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'fill_in_blank', ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     draft_id,
                     session_id,
@@ -482,8 +499,10 @@ async def auto_draft_staged_cards_from_turn(
                     committed_entry_id,
                     now,
                     decided_at_val,
+                    fp,
                 ),
             )
+            _record_source(conn, draft_id, source)
             created.append(
                 {
                     "draft_id": draft_id,

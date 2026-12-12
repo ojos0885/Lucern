@@ -597,6 +597,12 @@ def test_l2_targeted_rollback_and_cbm_quadrants(tmp_path: Path) -> None:
     assert r1["rollback_target_phase"] == "p4_l1_scaffold"
     assert r1["rollback_step_index"] == 1
 
+    fixed = runtime.submit_step(
+        session_id=l2["session_id"], step_id=l2["steps"][0]["step_id"],
+        answer="5", confidence="certain",
+    )
+    assert fixed["is_correct"] and fixed["assisted"]
+
     # Step 2 wrong with conceptual-root misconception + unsure -> calibrated_miss & p2_build rollback
     r2 = runtime.submit_step(
         session_id=l2["session_id"],
@@ -715,6 +721,11 @@ def test_learning_store_only_service_persists_full_progress_and_recovers_verifie
         learning_store=store,
         registry=reg,
     )
+    first = submit_step_scaffold_answer(
+        session_id=l2["session_id"], step_id=l2["steps"][0]["step_id"],
+        answer="5", confidence="certain", path_id="p_rt", learning_store=store, registry=reg,
+    )
+    assert first["is_correct"]
     res_fail = submit_step_scaffold_answer(
         session_id=l2["session_id"],
         step_id=l2["steps"][1]["step_id"],
@@ -729,8 +740,8 @@ def test_learning_store_only_service_persists_full_progress_and_recovers_verifie
     reloaded = store.load("p_rt")
     assert reloaded is not None
     assert reloaded.lesson_phase_states["j_math.m1.k1"].phase == "p2_build"
-    assert len(reloaded.quiz_attempts) == 1
-    assert len(reloaded.learning_evidence) == 1
+    assert len(reloaded.quiz_attempts) == 2
+    assert len(reloaded.learning_evidence) == 2
     assert "j_math.m1.k1" in reloaded.mastery_levels
 
     # 3) Submit 2 independent correct L2 steps across fresh per-request runtimes (no cognition DB)
@@ -763,6 +774,11 @@ def test_learning_store_only_service_persists_full_progress_and_recovers_verifie
             learning_store=store,
             registry=reg,
         )
+        first = submit_step_scaffold_answer(
+            session_id=l2_ok2["session_id"], step_id=l2_ok2["steps"][0]["step_id"],
+            answer="5", confidence="certain", path_id="p_rt", learning_store=store, registry=reg,
+        )
+        assert first["is_correct"]
         sub_b = submit_step_scaffold_answer(
             session_id=l2_ok2["session_id"],
             step_id=l2_ok2["steps"][1]["step_id"],

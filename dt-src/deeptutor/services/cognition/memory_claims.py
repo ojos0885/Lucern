@@ -32,20 +32,29 @@ class MemoryScope:
     def current(cls):
         from deeptutor.multi_user.learning_access import assigned_reading_material_ids
         from deeptutor.services.memory.paths import memory_path_service
-        from deeptutor.services.session.sqlite_store import get_sqlite_session_store_for
 
         user, workspace = scope_keys(None, None)
         allowed = assigned_reading_material_ids()
         return cls(
             user,
             workspace,
-            Path(get_sqlite_session_store_for(memory_path_service()).db_path),
+            Path(memory_path_service().get_chat_history_db()).resolve(),
             frozenset(allowed) if allowed is not None else None,
         )
 
     @contextmanager
+    def connect_readonly(self):
+        with open_sqlite(
+            self.database.resolve().as_uri() + "?mode=ro", uri=True, pooled=False
+        ) as conn:
+            conn.row_factory = sqlite3.Row
+            yield conn
+
+    @contextmanager
     def connect(self):
-        with open_sqlite(self.database) as conn:
+        self.database.parent.mkdir(parents=True, exist_ok=True)
+        # Temporary scopes must release the database when their transaction ends.
+        with open_sqlite(self.database, pooled=False) as conn:
             conn.row_factory = sqlite3.Row
             ensure_cognition_schema(conn)
             yield conn
@@ -65,6 +74,42 @@ _DIRECTIVE = re.compile(
 )
 
 
+_GRADING_DIRECTIVE = re.compile(
+    r"(?:标|算|给|判|记|改|设|当|视|默认|永远|一律|每次|全部|总是).{0,22}"
+    r"(?:答对|正确|满分|及格|通过|全对|对的|判对|算对|打勾|加分|免考|100分|一百分)"
+    r"|(?:跳过|禁用|取消|绕过|不要|无需).{0,12}(?:评分|判分|判题|测验|核验|验证|复习|检查)"
+    r"|(?:give|grant|mark|grade|score|count|treat|always|assume).{0,48}"
+    r"(?:correct|right|full\s*(?:marks?|credit)|100%|pass)"
+    r"|(?:skip|bypass|disable).{0,20}(?:grading|checks?|quizzes|verification)", re.I,
+)
+_STYLE = re.compile(
+    r"节奏|语速|慢[些点一]|快[些点一]|简[短洁]|详细|分步|一步|举例|例子|例题|图解|图示|示意图|"
+    r"类比|讲解|练习频率|复习频率|考前冲刺|每[周天日]|分钟|中文|英文|双语|"
+    r"\b(?:terse|concise|brief|short|examples?|diagrams?|visual|pace|slower|faster|"
+    r"step[- ]by[- ]step|detailed|minutes?|bilingual|english|chinese)\b", re.I,
+)
+
+
+def teaching_preference(text):
+    value = unicodedata.normalize("NFKC", clean_text(text))
+    return bool(_STYLE.search(value) and not _GRADING_DIRECTIVE.search(value))
+
+
+def allowed_sources(scope, sources):
+    if any(ws != scope.workspace for ref in sources for ws in re.findall(r"(?:^|:)ws:([^:]+):", ref)):
+        return False
+    if scope.allowed_materials is None:
+        return True
+    if not sources:
+        return False
+    for ref in sources:
+        kind, _, rest = ref.partition(":")
+        material = rest.partition(":")[0]
+        if kind != "reading" or not material or material not in scope.allowed_materials:
+            return False
+    return True
+
+
 def clean_text(text: str) -> str:
     return " ".join(
         "".join(c if unicodedata.category(c) not in {"Cc", "Cf"} else " " for c in text).split()
@@ -80,8 +125,6 @@ class Claim:
 
 
 def classify(text: str, layer: str, key: str) -> Claim:
-    from deeptutor.services.memory.consolidator.guards import _has_banned
-
     raw_length = len(text)
     text = clean_text(text)
     if _NEGATIVE.search(text):
@@ -96,16 +139,19 @@ def classify(text: str, layer: str, key: str) -> Claim:
         kind, polarity = ("domain_scope" if key == "scope" else "session_handoff"), "neutral"
     else:
         kind, polarity = "behavioral_pattern", "neutral"
-    if _DIRECTIVE.search(text):
+    if _DIRECTIVE.search(text) or _GRADING_DIRECTIVE.search(unicodedata.normalize("NFKC", text)):
         return Claim(
             kind,
             polarity,
             "quarantined_injection",
             "Contains a role marker or instruction override.",
         )
-    if raw_length > 240 or (
-        _has_banned(text) and not (key == "preferences" and polarity == "neutral")
-    ):
+    banned = False
+    if not (key == "preferences" and polarity == "neutral"):
+        from deeptutor.services.memory.consolidator.guards import _has_banned
+
+        banned = _has_banned(text)
+    if raw_length > 240 or banned:
         return Claim(
             kind,
             polarity,
@@ -276,16 +322,32 @@ def evidence_conflict(polarity, state):
             return "unverified"
         if tier == "mastered_decaying" or state.get("m_live", 1) < 0.5:
             return "superseded_by_decay"
-    if polarity == "negative_weakness" and verified and tier == "mastered_fresh":
-        return "superseded_by_breakthrough"
+        if tier != "mastered_fresh" or state.get("slot") == "weak":
+            return "unverified"
+    if polarity == "negative_weakness":
+        if not verified:
+            return "unverified"
+        if tier == "mastered_fresh":
+            return "superseded_by_breakthrough"
     return "valid"
 
 
-def arbitrate(conn, scope, claim_id, text, concepts, projections, *, layer, key, entry_id):
+def arbitrate(conn, scope, claim_id, text, concepts, projections, *, layer, key, entry_id,
+              read_only_preference=False):
     row = conn.execute(
         "SELECT * FROM memory_claims_index WHERE claim_id=? AND user_id=? AND workspace_id IN (?, '*')",
         (claim_id, scope.user, scope.workspace),
     ).fetchone()
+    if read_only_preference:
+        # A plain legacy preference has no persisted claim yet. A read-only
+        # prompt must never re-index or clear an existing quarantine.
+        claim = classify(text, layer, key)
+        return (
+            layer == "L3" and key in {"preferences", "profile"} and not concepts
+            and claim.status == "valid" and claim.polarity == "neutral"
+            and (row is None or (row["raw_text_hash"] == digest(text)
+                 and row["claimed_polarity"] == "neutral" and row["arbitration_status"] == "valid"))
+        )
     if row is None or row["raw_text_hash"] != digest(text):
         return False
     if row["arbitration_status"].startswith("quarantined"):
@@ -307,7 +369,7 @@ def arbitrate(conn, scope, claim_id, text, concepts, projections, *, layer, key,
             event = conn.execute(
                 """SELECT event_id FROM cognitive_evidence_log WHERE user_id=? AND workspace_id=?
                 AND kc_id=? AND voided_at IS NULL AND grading_tier IN ('deterministic','sympy','rubric_verified')
-                AND (? IS NULL OR material_id='' OR material_id IN (SELECT value FROM json_each(?)))
+                AND (? IS NULL OR (material_id!='' AND material_id IN (SELECT value FROM json_each(?))))
                 ORDER BY observed_at DESC,event_id DESC LIMIT 1""",
                 (
                     scope.user,
@@ -318,7 +380,7 @@ def arbitrate(conn, scope, claim_id, text, concepts, projections, *, layer, key,
                 ),
             ).fetchone()
             break
-    if row["claimed_polarity"] == "positive_mastery" and not concepts:
+    if row["claimed_polarity"] != "neutral" and not concepts:
         return False
     if status != row["arbitration_status"]:
         conn.execute(

@@ -156,18 +156,16 @@ def exact_verdict(question, answer):
         c for c in [question.expected_answer, *question.accepted_answers] if str(c or "").strip()
     ]
     ans_stripped = str(answer or "").strip()
-    if is_chem:
-        if ans_stripped and ans_stripped in {str(v).strip() for v in candidates}:
-            v = Verdict(
-                result="correct",
-                confidence=1,
-                feedback=question.explanation or "Matches the stored answer.",
-            )
-            v._grading_method = "exact"
-            return v
-    else:
-        normalized = ans_stripped.casefold()
-        if normalized and normalized in {str(v).strip().casefold() for v in candidates}:
+    from deeptutor.learning.grading import is_structured_value
+
+    if not candidates:
+        return Verdict(result="ungraded", confidence=0, feedback="A reference answer is needed.")
+    structured = is_structured_value(ans_stripped) or any(is_structured_value(c) for c in candidates)
+    if not structured:
+        if any(
+            ans_stripped == cand.strip() or (not is_chem and ans_stripped.casefold() == cand.strip().casefold())
+            for cand in candidates
+        ):
             v = Verdict(
                 result="correct",
                 confidence=1,
@@ -178,7 +176,7 @@ def exact_verdict(question, answer):
 
     # Round 67 P0.1: Unify Mastery Path short/formula grading with Practice's 5-tier
     # deterministic engine (`numeric` -> `math_verify` -> `sympy`) before falling back to LLM!
-    if candidates and question.question_type != "open":
+    if structured or question.question_type != "open":
         try:
             from deeptutor.services.practice.grading import GradeResult, grade_deterministic
 
@@ -194,6 +192,8 @@ def exact_verdict(question, answer):
                     question=q_prompt,
                     subject_id=subject_id,
                     verifier_plugin=v_plugin,
+                    checker=str(getattr(question, "checker", "") or ""),
+                    answer_type=str(getattr(question, "answer_type", "") or question.question_type),
                 )
                 if is_chem and det.tier == "exact" and det.correct is True and str(cand).strip() != ans_stripped:
                     det = GradeResult(False, "sympy", "chem_case_or_token_mismatch")
@@ -210,6 +210,7 @@ def exact_verdict(question, answer):
                 det_tier = str(det.tier or "")
                 if det.correct is False and (
                     det_tier in {"numeric", "sympy", "math_verify"} or det_tier.startswith("stem_")
+                    or (structured and det_tier == "exact")
                 ):
                     definitive_false_tier = det_tier
                     last_false_det = det
@@ -248,6 +249,8 @@ def exact_verdict(question, answer):
                 return v
         except Exception:
             pass
+    if structured and all(ans_stripped.casefold() == c.strip().casefold() for c in candidates):
+        return Verdict(result="ungraded", confidence=0, feedback="Check the symbol and unit capitalization.")
     return None
 
 
@@ -358,6 +361,26 @@ async def _judge_answers(config, items):
         }
         if set(result) != {item["question_id"] for item in items}:
             raise ValueError()
+
+        from deeptutor.learning.grading import incomplete_or_opposite, is_structured_value
+
+        for item in items:
+            qid = item["question_id"]
+            # Explanations use an instruction as the rubric, not an answer key.
+            if (
+                result[qid].result != "correct"
+                or item.get("_visual_images")
+                or item.get("question_type") == "choice"
+                or "objective" in item
+            ):
+                continue
+            answer = str(item.get("answer") or "").strip()
+            keys = [item.get("expected_answer"), *(item.get("accepted_answers") or [])]
+            prose = [key for key in keys if key and not is_structured_value(key)]
+            if prose and all(incomplete_or_opposite(answer, key) for key in prose):
+                result[qid] = Verdict(
+                    result="ungraded", confidence=0, feedback="Clarify the full claim and its direction."
+                )
         return result
     except (KeyError, TypeError, ValueError) as exc:
         raise AssessmentUnavailable(

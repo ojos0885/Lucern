@@ -122,7 +122,7 @@ async def test_expired_question_and_annotation_tokens_cannot_commit(tmp_path, mo
         ("Text " + "\ufffd" * 15, False, "garbled_text", "garbled_text"),
         ("x\ny\nz\n+\n1", False, "clean", "formula_review"),
         ("x\ny\nz\n+\n1\n2", False, "formula_review", "formula_review"),
-        ("Given $x + y = 12", False, "formula_review", "clean"),
+        ("Given $x + y = 12", False, "formula_review", "formula_review"),  # OCR v7: unclosed math
     ],
 )
 def test_pdf_classification_is_shared(

@@ -295,6 +295,7 @@ async def test_100_quick_checks_notes_and_daily_toggles_zero_sqlite_pollution(
                 row = json.loads(line)
                 kid = (row.get("sub_kc_ids") or [row.get("topic_id")])[0]
                 deck = compile_whiteboard_deck(kid, path_id="path_zero")
+                quick_check_grader.remember_whiteboard_deck(lstore, deck)
                 for fr in deck.frames:
                     if fr.quick_check is not None:
                         qc_samples.append(
@@ -327,19 +328,6 @@ async def test_100_quick_checks_notes_and_daily_toggles_zero_sqlite_pollution(
         assert dto.mutates_verified_mastered is False
         assert dto.mutates_fsrs is False
 
-    # Test strict_lock never leaks expected answer on uncertain response
-    strict_res = await grade_quick_check(
-        path_id="path_zero",
-        kp_id="h_math.u01.t01.s1",
-        check_id=qc_samples[0][1],
-        frame_id=qc_samples[0][2],
-        learner_answer="不知道",
-        guidance_policy="strict_lock",
-        learning_store=lstore,
-    )
-    assert strict_res.verdict == "uncertain"
-    assert "自律锁" in strict_res.feedback_zh
-
     # Also run API routes: whiteboard-frames, quick-check/grade, outcomes kind="note", daily-tasks/toggle
     monkeypatch.setattr(mastery_router, "LearningStore", lambda: lstore)
     monkeypatch.setattr(mastery_router, "_DEFAULT_LEARNING_STORE_CLS", lambda: lstore)
@@ -359,6 +347,24 @@ async def test_100_quick_checks_notes_and_daily_toggles_zero_sqlite_pollution(
     deck_resp = client.get("/api/mastery-paths/topics/path_zero/whiteboard-frames/h_math.u01.t01.s1")
     assert deck_resp.status_code == 200
     assert deck_resp.json()["source_mode"] == "offline_s2d_a3"
+
+    # Submit the actual issued math check instead of borrowing a different subject's ids.
+    deck = deck_resp.json()
+    frame = next(f for f in deck["frames"] if f["quick_check"])
+    check = frame["quick_check"]
+    request = {
+        "deck_id": deck["deck_id"], "kp_id": deck["kp_id"],
+        "check_id": check["check_id"], "frame_id": frame["frame_id"],
+        "guidance_policy": "strict_lock", "learner_answer": "不知道",
+    }
+    grade_url = "/api/mastery-paths/topics/path_zero/quick-check/grade"
+    strict_res = QuickCheckGradeResponse.model_validate(client.post(grade_url, json=request).json())
+    assert strict_res.verdict == "uncertain"
+    assert "自律锁" in strict_res.feedback_zh
+    assert check["expected_answer_canonical"] not in strict_res.feedback_zh
+    assert strict_res.familiar_progress == 0.0
+    request["learner_answer"] = check["expected_answer_canonical"]
+    assert client.post(grade_url, json=request).json()["verdict"] == "correct"
 
     assert client.get("/api/mastery-paths/topics/../bad/whiteboard-frames/h_math.u01.t01.s1").status_code in {400, 404}
 

@@ -24,6 +24,7 @@ import re
 import sqlite3
 import time
 from typing import Any, Literal
+import unicodedata
 import uuid
 
 from deeptutor.services.practice.card_quality import (
@@ -59,18 +60,71 @@ def _card_fingerprint(
     material_id: str,
     source_kind: str,
     *,
+    question_type: str = "fill_in_blank",
     locator: int = 0,
     occlusion: dict[str, Any] | None = None,
 ) -> str:
-    norm_q = re.sub(r"\s+", " ", (question or "").strip().casefold())[:240]
-    norm_a = re.sub(r"\s+", " ", (answer or "").strip().casefold())[:160]
-    occ_salt = ""
-    if isinstance(occlusion, dict):
-        bbox = occlusion.get("bbox")
-        active_id = str(occlusion.get("active_box_id") or "")
-        occ_salt = f"|loc={int(locator or 0)}|bbox={bbox}|box={active_id}"
-    raw = f"{source_kind}|{(material_id or '').strip().casefold()}|{norm_q}|{norm_a}{occ_salt}"
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+    """Identity precedes display condensation. Source is provenance, not identity."""
+    def normalize(text: str) -> str:
+        return unicodedata.normalize("NFC", re.sub(r"\s+", " ", (text or "").strip()))
+
+    region = [int(locator or 0), occlusion] if occlusion else None
+    raw = json.dumps(
+        [(material_id or "").strip(), question_type, normalize(question), normalize(answer), region],
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    )
+    return "v2:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _record_source(conn: sqlite3.Connection, draft_id: str, source: dict[str, Any]) -> None:
+    fields = (
+        source["source_kind"], (source.get("session_id") or "card_inbox_session").strip(),
+        (source.get("turn_id") or "").strip(), (source.get("material_id") or "").strip(),
+        (source.get("material_title") or "").strip()[:240], max(0, int(source.get("locator") or 0)),
+        (source.get("source_excerpt") or "").strip()[:2000],
+    )
+    key = hashlib.sha256(json.dumps(fields, ensure_ascii=False).encode("utf-8")).hexdigest()
+    conn.execute(
+        """INSERT INTO practice_staged_card_sources (
+               draft_id, source_key, source_kind, session_id, turn_id, material_id,
+               material_title, locator, source_excerpt, created_at
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(draft_id, source_key) DO NOTHING""",
+        (draft_id, key, *fields, source["created_at"]),
+    )
+
+
+def _find_active_card(
+    conn: sqlite3.Connection, fp: str, material_id: str, question_type: str,
+) -> sqlite3.Row | None:
+    row = conn.execute(
+        """SELECT * FROM practice_staged_cards
+           WHERE fingerprint=? AND substr(fingerprint, 1, 3) = 'v2:'
+             AND status IN ('pending','accepted','auto_enqueued')""", (fp,),
+    ).fetchone()
+    if row is not None:
+        return row
+    # Compare actual legacy content under the writer lock. A truncated legacy hash is
+    # never enough to merge cards. Promote only the matching row, leaving history intact.
+    for row in conn.execute(
+        """SELECT * FROM practice_staged_cards
+           WHERE (fingerprint='' OR length(fingerprint)=24) AND material_id=? AND question_type=?
+             AND status IN ('pending','accepted','auto_enqueued') ORDER BY created_at DESC""",
+        (material_id.strip(), question_type),
+    ):
+        try:
+            region = json.loads(row["occlusion_json"] or "null")
+        except ValueError:
+            continue
+        if fp == _card_fingerprint(
+            row["question"], row["correct_answer"], row["material_id"], row["source_kind"],
+            question_type=question_type, locator=row["locator"], occlusion=region,
+        ):
+            conn.execute("UPDATE practice_staged_cards SET fingerprint=? WHERE draft_id=?",
+                         (fp, row["draft_id"]))
+            _record_source(conn, row["draft_id"], dict(row))
+            return row
+    return None
 
 
 def _has_unclosed_latex(text: str) -> bool:
@@ -223,9 +277,10 @@ def stage_card_to_inbox(
 
     fp = _card_fingerprint(
         q_clean,
-        a_clean,
+        correct_answer,
         material_id,
         source_kind,
+        question_type=question_type,
         locator=int(locator or 0),
         occlusion=norm_occlusion,
     )
@@ -242,14 +297,15 @@ def stage_card_to_inbox(
 
     with closing(connect_sqlite(db_path, timeout=8.0, row_factory=sqlite3.Row)) as conn, conn:
         ensure_closed_loop_tables(conn)
-        existing = conn.execute(
-            """SELECT draft_id, status, question, correct_answer, quality_score, source_kind
-               FROM practice_staged_cards
-               WHERE fingerprint = ? AND status IN ('pending', 'accepted', 'auto_enqueued')
-               ORDER BY created_at DESC LIMIT 1""",
-            (fp,),
-        ).fetchone()
+        conn.execute("BEGIN IMMEDIATE")
+        source = {
+            "source_kind": source_kind, "session_id": session_id, "turn_id": turn_id,
+            "material_id": material_id, "material_title": material_title, "locator": locator,
+            "source_excerpt": source_excerpt, "created_at": now,
+        }
+        existing = _find_active_card(conn, fp, material_id, question_type)
         if existing is not None:
+            _record_source(conn, existing["draft_id"], source)
             return {
                 "draft_id": str(existing["draft_id"]),
                 "deduplicated": True,
@@ -287,6 +343,7 @@ def stage_card_to_inbox(
                 fp,
             ),
         )
+        _record_source(conn, draft_id, source)
 
     return {
         "draft_id": draft_id,
@@ -512,6 +569,16 @@ def get_card_inbox_overview(
                ORDER BY created_at DESC LIMIT ?""",  # nosec B608 - fixed scope SQL; values bound
             (*acl_params, max(1, min(100, int(limit)))),
         ).fetchall()
+        sources: dict[str, list[dict[str, Any]]] = {}
+        if rows:
+            ids = [row["draft_id"] for row in rows]
+            placeholders = ",".join("?" for _ in ids)
+            for source in conn.execute(
+                f"""SELECT draft_id, source_kind, session_id, turn_id, locator, created_at
+                    FROM practice_staged_card_sources WHERE draft_id IN ({placeholders})
+                    ORDER BY created_at""", ids,
+            ):
+                sources.setdefault(source["draft_id"], []).append(dict(source))
         pending_count = int(
             conn.execute(
                 f"SELECT COUNT(*) FROM practice_staged_cards c WHERE status = 'pending' AND ({condition})",  # nosec B608
@@ -533,6 +600,7 @@ def get_card_inbox_overview(
     items: list[dict[str, Any]] = []
     for row in rows:
         d = dict(row)
+        d["sources"] = sources.get(d["draft_id"], [])
         try:
             d["quality_issues"] = json.loads(d.get("quality_issues_json") or "[]")
         except ValueError:

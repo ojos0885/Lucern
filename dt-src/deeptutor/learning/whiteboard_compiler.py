@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 from collections import deque
+import hashlib
 import math
 import re
 from typing import Annotated, Any, Literal, Mapping, Union
@@ -18,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from deeptutor.learning.atlas import offline_tutor_store
 from deeptutor.learning.models import LearningProgress
 from deeptutor.services.asset_path_resolver import resolve_asset_path
+from deeptutor.utils.latex.text_safe import iter_math_segments
 
 AnatomyTone = Literal["focal", "info", "ok", "risk"]
 MicroChartKind = Literal[
@@ -1368,11 +1370,13 @@ def _truncate_preserving_math(text: str, limit: int) -> str:
     if len(text) <= limit:
         return text
     cut = max(1, limit - 1)
-    # Never slice inside a $...$ inline math span
-    for m in re.finditer(r"\$[^$\n]+\$", text):
-        if m.start() < cut < m.end():
-            cut = m.start() if m.start() >= 4 else m.end()
+    offset = 0
+    for is_math, segment in iter_math_segments(text):
+        end = offset + len(segment)
+        if is_math and offset < cut < end:
+            cut = offset if offset >= 4 else end
             break
+        offset = end
     if cut >= len(text):
         return text
     return text[:cut].rstrip() + "…"
@@ -1956,6 +1960,8 @@ class WhiteboardLessonFrame(StrictWhiteboardModel):
 class WhiteboardLessonDeck(StrictWhiteboardModel):
     schema_version: Literal[1] = 1
     deck_id: str
+    familiar_progress: float = Field(default=0.0, ge=0.0, le=1.0)
+    last_frame_id: str | None = None
     path_id: str
     kp_id: str
     topic_id: str | None = None
@@ -4542,7 +4548,8 @@ def _compile_source_a(
         raw_qc = rf.get("quick_check")
         if isinstance(raw_qc, Mapping) and str(raw_qc.get("question_zh") or "").strip():
             check_id = str(raw_qc.get("check_id") or f"{kp_id}:{frame_id}:qc").strip()
-            expected_canon = str(raw_qc.get("expected_answer_canonical") or "").strip()
+            answer = raw_qc.get("expected_answer_canonical")
+            expected_canon = str(answer).strip() if answer is not None else ""
             q_zh_raw = board_norm_fn(_clean_student_heading(raw_qc.get("question_zh") or ""))
             q_zh = _sanitize_offline_quick_check(q_zh_raw, expected_canon, board_md)
             if q_zh:
@@ -5529,6 +5536,32 @@ def compile_international_whiteboard_deck(kc_id: str) -> WhiteboardLessonDeck | 
     return enrich_whiteboard_deck_audio(deck)
 
 
+def restore_whiteboard_progress(
+    deck: WhiteboardLessonDeck, progress: LearningProgress | None
+) -> WhiteboardLessonDeck:
+    familiar, last = 0.0, None
+    if progress is not None and progress.book_id == deck.path_id:
+        familiar = min(1.0, max(0.0, progress.familiar_progress.get(deck.kp_id, 0.0)))
+        version = progress.whiteboard_deck_ids.get(deck.kp_id)
+        candidate = progress.whiteboard_last_frame.get(deck.kp_id)
+        if version in (None, deck.deck_id) and any(f.frame_id == candidate for f in deck.frames):
+            last = candidate
+    return deck.model_copy(update={"familiar_progress": familiar, "last_frame_id": last})
+
+
+def _versioned_deck(
+    deck: WhiteboardLessonDeck, progress: LearningProgress | None
+) -> WhiteboardLessonDeck:
+    # No per-user resume data or machine-dependent audio URLs in the content identity.
+    content = deck.model_dump_json(exclude={
+        "deck_id": True, "last_frame_id": True, "familiar_progress": True,
+        "frames": {"__all__": {"narration": {"audio_url", "tts_fallback_mode"}}},
+    })
+    digest = hashlib.sha256(content.encode()).hexdigest()[:32]
+    deck = deck.model_copy(update={"deck_id": f"deck:{digest}"})
+    return restore_whiteboard_progress(deck, progress)
+
+
 def compile_whiteboard_deck(
     kp_id: str,
     *,
@@ -5555,7 +5588,7 @@ def compile_whiteboard_deck(
             topic_id=clean_topic,
             subject_id=clean_subj,
         )
-        return enrich_whiteboard_deck_audio(deck)
+        return _versioned_deck(enrich_whiteboard_deck_audio(deck), progress)
 
     # Source C: custom PDF path (no Atlas subject)
     if progress is not None and (not progress.atlas_subject_id or progress.atlas_subject_id == "general"):
@@ -5565,7 +5598,7 @@ def compile_whiteboard_deck(
             progress=progress,
             source_mode=stream_mode,
         )
-        return enrich_whiteboard_deck_audio(deck)
+        return _versioned_deck(enrich_whiteboard_deck_audio(deck), progress)
 
     # Source B: 0-API deterministic compilation from Feynman + TutorTree + DiagramV2
     deck = _compile_source_b(
@@ -5575,7 +5608,35 @@ def compile_whiteboard_deck(
         subject_id=clean_subj,
         progress=progress,
     )
-    return enrich_whiteboard_deck_audio(deck)
+    return _versioned_deck(enrich_whiteboard_deck_audio(deck), progress)
+
+
+_AI_PHASES: tuple[LessonPhaseLiteral, ...] = ("p1_hook", "p2_build", "p2_build", "p3_l0_demo")
+_MATH_DELIMITER = re.compile(r"(?<!\\)(?:\$|\\[()[\]])")
+
+
+def _checked_board_text(text: str) -> str:
+    """Reject stray, nested or mismatched delimiters before normalization/truncation."""
+    for is_math, part in iter_math_segments(text):
+        if is_math:
+            width = 1 if part.startswith("$") and not part.startswith("$$") else 2
+            part = part[width:-width]
+            if not part.strip():
+                raise ValueError("empty formula")
+        if _MATH_DELIMITER.search(part):
+            raise ValueError("unbalanced formula")
+    return text
+
+
+def _ai_text(item: Mapping[str, Any], key: str, default: str = "") -> str:
+    value = item.get(key)
+    if value is None:
+        value = item.get(f"{key}_zh")
+    if value is None:
+        return default
+    if not isinstance(value, str):
+        raise ValueError(f"invalid {key}")
+    return _checked_board_text(value.strip())
 
 
 async def compile_ai_whiteboard_deck(
@@ -5617,7 +5678,9 @@ async def compile_ai_whiteboard_deck(
     if client is None:
         return base_deck
 
-    is_chem = _is_chemistry_context(kp_id, base_deck.subject_id or subject_id)
+    is_chem = (base_deck.subject_id or subject_id) in {"h_chem", "j_chem"} or kp_id.startswith(
+        ("h_chem.", "j_chem.")
+    )
     board_norm_fn = normalize_chem_board_text if is_chem else _normalize_board_katex
     outline_lines = [
         f"帧{f.frame_index}：{f.keypoint_zh}" for f in base_deck.frames[:4]
@@ -5629,7 +5692,7 @@ async def compile_ai_whiteboard_deck(
         f"你是顶级理科名师，请用{lang_label}为学生编写一堂结构严谨、通俗深刻的 4 帧白板精讲课。"
         "严格输出合法 JSON（不要 markdown 代码块外多余文字；JSON 字符串内的 LaTeX 反斜杠必须双写如 \\\\frac、\\\\times），格式为："
         '{"feynman_intuition": "一句话直觉总纲", "frames": ['
-        '{"keypoint": "本帧标题(<=14字)", "board_markdown": "包含核心定义、关键推导、1个完整具体例题(给出具体函数/数值)与易错辨析的 Markdown 板书，公式必须使用 $...$ 或 $$...$$", '
+        '{"frame_index": 1, "lesson_phase": "p1_hook", "keypoint": "本帧标题(<=14字)", "board_markdown": "包含核心定义、关键推导、1个完整具体例题(给出具体函数/数值)与易错辨析的 Markdown 板书，公式必须使用 $...$ 或 $$...$$", '
         '"spoken_narration": "自然口语讲解(60-120字)", '
         '"quick_check": {"question": "条件完备、可直接作答的 15 秒小测(可为null)", "expected_answer": "标准答案", "praise": "答对鼓励语", "nudge": "答错温和提示"}'
         "]}"
@@ -5640,7 +5703,7 @@ async def compile_ai_whiteboard_deck(
         f"已有大纲：{' / '.join(outline_lines)}\n"
         f"费曼直觉参考：{base_intuition}\n"
         "要求：\n"
-        "1. 恰好 4 帧：第 1 帧核心直觉与严格定义；第 2 帧方法拆解与带具体数据的例题；第 3 帧典型易错点与反例辨析；第 4 帧方法总结与迁移口诀。\n"
+        "1. 恰好 4 帧，frame_index 从 1 到 4，lesson_phase 依次为 p1_hook、p2_build、p2_build、p3_l0_demo：第 1 帧核心直觉与严格定义；第 2 帧方法拆解与带具体数据的例题；第 3 帧典型易错点与反例辨析；第 4 帧方法总结与迁移口诀。\n"
         "2. 严禁空泛一句话敷衍，每帧 board_markdown 保持 120–260 字，条理清晰。\n"
         "3. quick_check 必须自洽（若涉及具体函数或数值，题干中必须明确给出定义）。"
     )
@@ -5689,9 +5752,9 @@ async def compile_ai_whiteboard_deck(
             )
             return base_deck
         ai_frames_raw = parsed.get("frames")
-        if not isinstance(ai_frames_raw, list) or len(ai_frames_raw) < 2:
+        if not isinstance(ai_frames_raw, list) or len(ai_frames_raw) != len(_AI_PHASES):
             wb_logger.warning(
-                "Whiteboard AI deep lecture returned insufficient frames for kp=%s",
+                "Whiteboard AI deep lecture returned invalid frame count for kp=%s",
                 kp_id,
             )
             return base_deck
@@ -5716,72 +5779,80 @@ async def compile_ai_whiteboard_deck(
             preserved_visuals[bf.frame_index] = vis
 
     built_frames: list[WhiteboardLessonFrame] = []
-    total_ai = min(4, len(ai_frames_raw))
-    for idx, item in enumerate(ai_frames_raw[:4], start=1):
-        if not isinstance(item, Mapping):
-            continue
-        frame_id = f"ai_f{idx}"
-        phase: LessonPhaseLiteral = (
-            "p1_hook" if idx == 1 else ("p3_l0_demo" if idx == total_ai else "p2_build")
-        )
-        kp_txt = board_norm_fn(
-            _truncate_preserving_math(
-                _clean_student_heading(str(item.get("keypoint") or item.get("keypoint_zh") or f"第 {idx} 帧")),
-                24,
-            )
-        )
-        md_raw = str(item.get("board_markdown") or item.get("board_markdown_zh") or "").strip()
-        if not md_raw:
-            continue
-        md_clean = board_norm_fn(_clean_board_markdown_headings(md_raw))
-        board_id = f"{frame_id}_board"
-        blocks: list[WhiteboardBlock] = [
-            ConceptHeadingBlock(id=f"{frame_id}_head", title=kp_txt, subtitle=""),
-            BoardMarkdownBlock(id=board_id, markdown=md_clean, tone="neutral"),
-        ]
-        for vb in preserved_visuals.get(idx, ()):
-            blocks.append(vb)
-
-        qc_spec: WhiteboardQuickCheckSpec | None = None
-        raw_qc = item.get("quick_check")
-        if isinstance(raw_qc, Mapping):
-            q_str = board_norm_fn(_clean_student_heading(str(raw_qc.get("question") or raw_qc.get("question_zh") or "")))
-            exp_str = str(raw_qc.get("expected_answer") or raw_qc.get("expected_answer_canonical") or "").strip()
-            if q_str and exp_str:
+    if not all(isinstance(item, Mapping) for item in ai_frames_raw):
+        return base_deck
+    # Legacy replies omit slot metadata throughout. A partially labelled sequence
+    # cannot identify the missing slot safely.
+    for key in ("frame_index", "index", "lesson_phase", "phase", "frame_id"):
+        if sum(key in item for item in ai_frames_raw) not in (0, len(_AI_PHASES)):
+            return base_deck
+    try:
+        for idx, (phase, item) in enumerate(zip(_AI_PHASES, ai_frames_raw, strict=True), start=1):
+            frame_id = f"ai_f{idx}"
+            # Older model replies carry only list order. Never compact or reorder slots.
+            for key in ("frame_index", "index"):
+                if key in item and (type(item[key]) is not int or item[key] != idx):
+                    return base_deck
+            if any(item.get(key, phase) != phase for key in ("phase", "lesson_phase")):
+                return base_deck
+            if item.get("frame_id", frame_id) not in (frame_id, f"f{idx}"):
+                return base_deck
+            title = board_norm_fn(_clean_student_heading(_ai_text(item, "keypoint")))
+            board = board_norm_fn(_clean_board_markdown_headings(_ai_text(item, "board_markdown")))
+            if not title.strip() or not board.strip():
+                return base_deck
+            kp_txt = _truncate_preserving_math(_checked_board_text(title), 24)
+            md_clean = _truncate_preserving_math(_checked_board_text(board), 2000)
+            board_id = f"{frame_id}_board"
+            blocks: list[WhiteboardBlock] = [
+                ConceptHeadingBlock(id=f"{frame_id}_head", title=kp_txt, subtitle=""),
+                BoardMarkdownBlock(id=board_id, markdown=md_clean, tone="neutral"),
+                *preserved_visuals.get(idx, ()),
+            ]
+            qc_spec = None
+            raw_qc = item.get("quick_check")
+            if raw_qc is not None:
+                if not isinstance(raw_qc, Mapping):
+                    return base_deck
+                question = board_norm_fn(_clean_student_heading(_ai_text(raw_qc, "question")))
+                answer = raw_qc.get("expected_answer")
+                if answer is None:
+                    answer = raw_qc.get("expected_answer_canonical")
+                if type(answer) not in (int, float, str) or not question or not str(answer).strip():
+                    return base_deck
+                if isinstance(answer, float) and not math.isfinite(answer):
+                    return base_deck
                 check_id = f"{kp_id}:{frame_id}:qc"
-                blocks.append(QuickCheckAnchorBlock(id=f"{frame_id}_qc_anchor", check_id=check_id, prompt=q_str))
+                blocks.append(QuickCheckAnchorBlock(
+                    id=f"{frame_id}_qc_anchor", check_id=check_id, prompt=question,
+                ))
                 qc_spec = WhiteboardQuickCheckSpec(
                     check_id=check_id,
                     kc_id=kp_id,
-                    question_zh=q_str,
-                    expected_answer_canonical=exp_str,
-                    accepted_variants=[],
-                    praise_zh=board_norm_fn(str(raw_qc.get("praise") or "思路清晰，完全正确！").strip()),
-                    gentle_nudge_zh=board_norm_fn(str(raw_qc.get("nudge") or "再结合板书中的例题步骤检查一下关键条件。").strip()),
+                    question_zh=question,
+                    expected_answer_canonical=_checked_board_text(str(answer).strip()),
+                    praise_zh=board_norm_fn(_ai_text(raw_qc, "praise", "思路清晰，完全正确！")),
+                    gentle_nudge_zh=board_norm_fn(_ai_text(raw_qc, "nudge", "再结合板书中的例题步骤检查一下关键条件。")),
                     anchor_frame_id=frame_id,
                     anchor_block_id=board_id,
                 )
-
-        nar_str = str(item.get("spoken_narration") or item.get("spoken_narration_zh") or kp_txt).strip()
-        narration = _build_narration(nar_str, frame_id=frame_id, block_id=board_id)
-        built_frames.append(
-            WhiteboardLessonFrame(
+            spoken = _ai_text(item, "spoken_narration", kp_txt)
+            built_frames.append(WhiteboardLessonFrame(
                 frame_id=frame_id,
-                frame_index=len(built_frames) + 1,
+                frame_index=idx,
                 lesson_phase=phase,
                 keypoint_zh=kp_txt,
                 blocks=blocks,
-                narration=narration,
+                narration=_build_narration(spoken, frame_id=frame_id, block_id=board_id),
                 quick_check=qc_spec,
-            )
-        )
-
-    if not built_frames:
+            ))
+        ai_intuition = board_norm_fn(
+            _clean_student_heading(_ai_text(parsed, "feynman_intuition"))
+        ) or base_deck.feynman_intuition_zh
+    except (ValueError, TypeError) as exc:
+        wb_logger.warning("Rejected invalid whiteboard lesson for kp=%s: %s", kp_id, exc)
         return base_deck
 
-    ai_intuition = board_norm_fn(
-        _clean_student_heading(str(parsed.get("feynman_intuition") or ""))
-    ) or base_deck.feynman_intuition_zh
     total_ms = sum(f.narration.duration_ms for f in built_frames)
     upgraded = base_deck.model_copy(
         update={
@@ -5792,7 +5863,8 @@ async def compile_ai_whiteboard_deck(
             "feynman_intuition_zh": ai_intuition,
         }
     )
-    return enrich_whiteboard_deck_audio(upgraded)
+    # Offline clips describe the base lesson, never the newly authored narration.
+    return _versioned_deck(upgraded, progress)
 
 
 def deck_to_sse_events(deck: WhiteboardLessonDeck) -> list[dict[str, Any]]:

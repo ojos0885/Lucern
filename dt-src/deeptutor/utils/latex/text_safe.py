@@ -12,6 +12,7 @@ and subtitle/markdown sanitization:
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from typing import Callable
 
 _DISPLAY_ONLY_ENV_RE = re.compile(
@@ -248,6 +249,22 @@ def extract_math_safe_window(
     return snippet
 
 
+def iter_math_segments(text: str) -> Iterator[tuple[bool, str]]:
+    """Yield (is_math, segment) without splitting delimiters, including quantities like $5 m$.
+
+    Feedback may contain a unit separated by a space. Keep these spans intact even
+    when the looser document-processing currency heuristic would skip them.
+    """
+    cursor = 0
+    for match in _MATH_SPAN_RE.finditer(text):
+        if match.start() > cursor:
+            yield False, text[cursor:match.start()]
+        yield True, match[0]
+        cursor = match.end()
+    if cursor < len(text):
+        yield False, text[cursor:]
+
+
 def sub_outside_math(
     pattern: str | re.Pattern[str],
     repl: str | Callable[[re.Match[str]], str],
@@ -356,6 +373,7 @@ __all__ = [
     "compact_ocr_latex_in_markdown",
     "extract_math_safe_window",
     "has_broken_latex_env_or_braces",
+    "iter_math_segments",
     "split_sentences_math_safe",
     "stitch_formula_continuations",
     "sub_outside_math",

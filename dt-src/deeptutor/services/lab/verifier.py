@@ -25,12 +25,16 @@ from deeptutor.services.practice.math_verifier import (
     latex_to_python_expr,
 )
 from deeptutor.services.practice.step_verifier import (
+    MAX_DERIVATION_STEPS,
+    check_step_limit,
+    is_step_number,
     split_derivation_steps,
+    unverified_derivation,
     verify_derivation_steps,
 )
 
 MAX_EXPR_CHARS = 220
-MAX_STEPS = 16
+MAX_STEPS = MAX_DERIVATION_STEPS
 MAX_AST_NODES = 120
 MAX_FREE_SYMBOLS = 4
 RATE_LIMIT_MAX_REQUESTS = 30
@@ -181,11 +185,11 @@ async def verify_lab_steps(
     steps = split_derivation_steps(raw_text)
     if not steps:
         raise LabVerificationError("Provide at least one derivation step.", status_code=400)
-    if len(steps) > MAX_STEPS:
-        raise LabVerificationError(
-            f"Derivation exceeds maximum {MAX_STEPS} steps.",
-            status_code=400,
-        )
+    zh = language.lower().startswith("zh")
+    try:
+        check_step_limit(steps, zh=zh)
+    except ValueError as exc:
+        raise LabVerificationError(str(exc), status_code=400) from exc
     for idx, step in enumerate(steps, start=1):
         _check_expr_complexity(step, f"step {idx}")
     if expected_answer.strip():
@@ -193,13 +197,16 @@ async def verify_lab_steps(
 
     sem = _get_loop_semaphore()
     async with sem:
-        result = await verify_derivation_steps(
-            raw_text,
-            expected_answer=expected_answer,
-            question=question,
-            language=language,
-            allow_llm=False,
-        )
+        if importlib.util.find_spec("sympy") is None:
+            result = unverified_derivation(steps, zh=zh)
+        else:
+            result = await verify_derivation_steps(
+                raw_text,
+                expected_answer=expected_answer,
+                question=question,
+                language=language,
+                allow_llm=False,
+            )
 
     raw_steps = result.get("steps") or []
     typed_steps = []
@@ -215,12 +222,23 @@ async def verify_lab_steps(
             )
 
     earliest = result.get("earliest_error_step")
+    confirmed_error = (
+        result.get("all_valid") is False
+        and is_step_number(earliest, len(typed_steps))
+        and typed_steps[earliest - 1]["status"] == "error"
+    )
+    complete = (
+        result.get("all_valid") is True
+        and earliest is None
+        and len(typed_steps) == len(steps)
+        and all(item["status"] == "valid" for item in typed_steps)
+    )
     return {
         "steps": typed_steps,
-        "earliest_error_step": int(earliest) if isinstance(earliest, int) else None,
-        "error_category": str(result.get("error_category") or ""),
+        "earliest_error_step": earliest if confirmed_error else None,
+        "error_category": str(result.get("error_category")) if confirmed_error or complete else "unverified",
         "socratic_followup": str(result.get("socratic_followup") or ""),
-        "all_valid": bool(result.get("all_valid", False)),
+        "all_valid": complete,
         "verification_tier": str(result.get("verification_tier") or "deterministic_sympy"),
     }
 

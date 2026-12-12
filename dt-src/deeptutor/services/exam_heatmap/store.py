@@ -699,6 +699,10 @@ class ExamHeatmapStore:
                     # Manual user-verified mapping must NEVER be overwritten by re-parse.
                     continue
 
+                page = rec.get("page_1based")
+                if type(page) is not int or page < 1:
+                    raise ValueError("Exam evidence requires a known positive page number")
+
                 ev_id = (
                     str(existing["evidence_id"])
                     if existing is not None
@@ -727,7 +731,7 @@ class ExamHeatmapStore:
                             str(rec.get("filename") or doc_id),
                             int(rec["exam_year"]),
                             str(rec.get("question_type") or "unknown"),
-                            max(1, int(rec["page_1based"])),
+                            page,
                             cont_json,
                             bbox_json,
                             quote,
@@ -762,7 +766,7 @@ class ExamHeatmapStore:
                             int(rec["exam_year"]),
                             q_no,
                             str(rec.get("question_type") or "unknown"),
-                            max(1, int(rec["page_1based"])),
+                            page,
                             cont_json,
                             bbox_json,
                             quote,

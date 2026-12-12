@@ -1220,7 +1220,7 @@ def test_r64_unified_fsrs_cbm_fire_bitemporal_and_islands(temp_store, tmp_path, 
     assert saved_target["exam_date"] == near_exam
     assert saved_target["days_to_exam"] == 7
     assert saved_target["daily_budget"] == 15
-    assert saved_target["desired_retention"] >= 0.95
+    assert saved_target["desired_retention"] == 0.90  # D-21 workload cap
 
     uncapped = schedule(
         {"interval_days": 12.0, "ease": 2.6, "streak": 3, "lapses": 0, "review_count": 3, "last_review_at": now - 12 * DAY, "version": 3, "is_mistake": 1},

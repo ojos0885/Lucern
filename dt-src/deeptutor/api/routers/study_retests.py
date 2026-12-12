@@ -43,6 +43,7 @@ async def _bound_card_material(entry_id: int, supplied: str) -> str:
 
 
 class ClosedBookRegisterRequest(BaseModel):
+    solve_event_id: str | None = Field(default=None, min_length=1, max_length=200)
     entry_id: int = Field(default=0, ge=0)
     kc_id: str = Field(default="", max_length=120)
     material_id: str = Field(default="", max_length=120)
@@ -98,18 +99,22 @@ async def get_closed_book_retests(include_upcoming: bool = Query(default=True)):
 async def post_register_closed_book(payload: ClosedBookRegisterRequest):
     """WP-P2.2 / SYN-34: Trigger 24h closed-book gate & FSRS stability cap when hints_used > 0."""
     material_id = await _bound_card_material(payload.entry_id, payload.material_id)
-    return await asyncio.to_thread(
-        register_hint_assisted_solve,
-        _db_path(),
-        entry_id=payload.entry_id,
-        kc_id=payload.kc_id,
-        material_id=material_id,
-        question=payload.question,
-        expected_answer=payload.expected_answer,
-        hints_used=payload.hints_used,
-        misconception_code=payload.misconception_code,
-        retest_delay_hours=payload.retest_delay_hours,
-    )
+    try:
+        return await asyncio.to_thread(
+            register_hint_assisted_solve,
+            _db_path(),
+            entry_id=payload.entry_id,
+            kc_id=payload.kc_id,
+            material_id=material_id,
+            question=payload.question,
+            expected_answer=payload.expected_answer,
+            hints_used=payload.hints_used,
+            misconception_code=payload.misconception_code,
+            solve_event_id=payload.solve_event_id,
+            retest_delay_hours=payload.retest_delay_hours,
+        )
+    except LookupError as exc:
+        raise HTTPException(404, "Question not found") from exc
 
 
 @router.post(

@@ -344,6 +344,8 @@ class MemoryStore:
                     ],
                 )
             if report.accepted:
+                if is_memory_recording_paused():
+                    return ApplyReport(accepted=False, reason="memory recording is paused")
                 try:
                     await asyncio.to_thread(
                         indexed_document_write, path, serialize(doc), authority=4, expected=original

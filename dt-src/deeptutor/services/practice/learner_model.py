@@ -1977,7 +1977,10 @@ def compute_kc_mastery_states(
                        MIN(CASE WHEN hint_level = 0 AND answer_revealed = 0 AND is_correct IS NOT NULL
                                      AND evidence_weight > 0 AND grading_tier IN ('deterministic', 'sympy', 'rubric_verified')
                                 THEN observed_at END) AS first_verified_at,
-                       SUM(CASE WHEN hint_level > 0 AND answer_revealed = 0 THEN 1 ELSE 0 END) AS assisted_n,
+                       SUM(CASE WHEN (hint_level > 0 AND answer_revealed = 0)
+                                    OR (source_brain = 'mastery_path' AND event_id LIKE 'step:%'
+                                        AND evidence_weight = 0)
+                                THEN 1 ELSE 0 END) AS assisted_n,
                        SUM(CASE WHEN source_ref_id LIKE 'placement%' THEN 1 ELSE 0 END) AS placement_n
                 FROM cognitive_evidence_log
                 WHERE user_id = ? AND workspace_id = ? AND voided_at IS NULL AND event_kind != 'undo_reversal'
@@ -2060,12 +2063,16 @@ def compute_kc_mastery_states(
                 str(r[1])
                 for r in conn.execute("PRAGMA table_info(practice_review_state)").fetchall()
             }
+            from .fsrs_optimizer_local import get_active_fsrs_weights
+
+            weights = get_active_fsrs_weights(db_path)
+            anchor_expr = "r.effective_anchor_at" if "effective_anchor_at" in rs_cols else "NULL AS effective_anchor_at"
             stab_expr = "r.stability" if "stability" in rs_cols else "NULL AS stability"
             lapses_expr = "r.lapses" if "lapses" in rs_cols else "0 AS lapses"
             card_rows = conn.execute(
                 f"""
                 SELECT n.id, n.knowledge_point_id, n.section_title, n.material_title, n.question_type,
-                       r.due_at, r.interval_days, {stab_expr}, {lapses_expr},
+                       r.due_at, r.interval_days, {stab_expr}, {lapses_expr}, {anchor_expr},
                        r.last_review_at, r.is_mistake, r.review_count
                 FROM notebook_entries n
                 LEFT JOIN sessions s ON s.id = n.session_id
@@ -2112,7 +2119,7 @@ def compute_kc_mastery_states(
                     if slot["next_review_at"] is None or due_f < slot["next_review_at"]:
                         slot["next_review_at"] = due_f
                 if row["last_review_at"] is not None:
-                    slot["r_sum"] += compute_card_retrievability(dict(row), moment)
+                    slot["r_sum"] += compute_card_retrievability(dict(row), moment, weights=weights)
                     slot["r_n"] += 1
 
         # Chronological verified & assisted review observations (exclude self-report, revealed, undone, cram)
@@ -2759,6 +2766,11 @@ def get_unified_today_queue(
             scope_filter=scope_filter,
         )
         if due_ids:
+            from deeptutor.services.workspace.context import current_workspace_id
+            from .fsrs_optimizer_local import get_active_fsrs_weights
+
+            source_workspace = current_workspace_id()
+            weights = get_active_fsrs_weights(db_path)
             placeholders = ",".join("?" * len(due_ids))
             with closing(sqlite3.connect(db_path, timeout=6)) as conn, conn:
                 conn.row_factory = sqlite3.Row
@@ -2766,7 +2778,8 @@ def get_unified_today_queue(
                     int(r["id"]): dict(r)
                     for r in conn.execute(
                         f"""SELECT n.id, n.question, n.knowledge_point_id, n.section_title,
-                                   n.material_title, r.interval_days, r.last_review_at, r.due_at
+                                   n.material_title, r.interval_days, r.last_review_at, r.due_at,
+                                   r.stability, r.effective_anchor_at, COALESCE(r.review_count, 0) AS review_count
                             FROM notebook_entries n
                             LEFT JOIN practice_review_state r ON r.entry_id = n.id
                             WHERE n.id IN ({placeholders})""",
@@ -2787,10 +2800,11 @@ def get_unified_today_queue(
                 kc_info = kc_states.get(kc_id) or {}
                 if kc_info.get("label"):
                     covered_labels.add(str(kc_info["label"]).casefold())
-                r_now = compute_card_retrievability(row, moment)
+                r_now = compute_card_retrievability(row, moment, weights=weights)
                 items.append(
                     {
                         "kind": "practice",
+                        "content_workspace_id": source_workspace or None,
                         "id": str(eid),
                         "kc_id": kc_id,
                         "kc_label": kc_info.get("label") or kc_id,
@@ -2970,7 +2984,7 @@ def apply_closed_book_mastery_cap(
     kc_states: Sequence[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Cap mastery probability & block 'mastered' status for any KC with pending/failed closed-book retest."""
-    blocked_kcs: set[str] = set()
+    blocked_kcs: set[tuple[str, str]] = set()
     if db_path.exists():
         with closing(sqlite3.connect(db_path, timeout=6)) as conn:
             if not conn.execute(
@@ -2978,17 +2992,21 @@ def apply_closed_book_mastery_cap(
             ).fetchone():
                 return [dict(item, closed_book_blocked=False) for item in kc_states]
             rows = conn.execute(
-                """SELECT DISTINCT kc_id FROM practice_closed_book_retests
+                """SELECT DISTINCT kc_id,material_id FROM practice_closed_book_retests
                    WHERE status IN ('pending', 'failed') AND kc_id != ''"""
             ).fetchall()
-            blocked_kcs = {str(r[0]) for r in rows}
+            blocked_kcs = {(str(r[0]), str(r[1])) for r in rows}
 
     capped: list[dict[str, Any]] = []
     for raw in kc_states:
         item = dict(raw)
         kc = str(item.get("kc_id") or item.get("id") or "")
-        if kc and kc in blocked_kcs:
-            raw_prob = float(item.get("mastery_prob", item.get("mastery", 0.5)) or 0.5)
+        material = item.get("material_id")
+        blocked = ((kc, material) in blocked_kcs if material is not None
+                   else any(key == kc for key, _ in blocked_kcs))
+        if kc and blocked:
+            prob = item.get("mastery_prob", item.get("mastery"))
+            raw_prob = 0.5 if prob is None else float(prob)
             item["mastery_prob"] = round(min(raw_prob, CLOSED_BOOK_MASTERY_CAP), 4)
             if "mastery" in item:
                 item["mastery"] = item["mastery_prob"]
