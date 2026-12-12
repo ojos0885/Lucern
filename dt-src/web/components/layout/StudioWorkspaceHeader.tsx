@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -44,14 +43,12 @@ import {
   findStemAtlasSubject,
   STEM_ATLAS_SUBJECTS,
 } from "@/features/pedagogy/data/stem-atlas-catalog";
-import { commitStemPlacement } from "@/features/pedagogy/transport/stem-atlas-api";
 import type { MasteryTopic } from "@/lib/learning-api";
 import {
-  invalidateLearningLibraryCache,
   learningLibrary,
 } from "@/lib/learning-library";
 import { MASTERY_HOME, masteryTopicRoute } from "@/lib/learning-routes";
-import { scopedUrl } from "@/lib/workspace-scope";
+import { activeWorkspaceId, scopedUrl } from "@/lib/workspace-scope";
 import {
   getServerStudioTaskSnapshot,
   getServerZenModeSnapshot,
@@ -190,76 +187,54 @@ export function StudioWorkspaceHeader() {
   const showSubjectFocus =
     !pathname.startsWith("/settings") && !pathname.startsWith("/help");
 
-  const subjectJumpBusyRef = useRef(false);
-
-  const handleSelectSubjectFocus = useCallback(
-    (nextSubjectId: string) => {
-      setSubjectId(nextSubjectId);
-      setSubjectOpen(false);
-      if (subjectJumpBusyRef.current) {
-        return;
-      }
-      subjectJumpBusyRef.current = true;
-      void (async () => {
-        try {
-          const lib = await learningLibrary<MasteryTopic>("mastery");
-          const existing = (lib.items ?? []).find(
-            (item) =>
-              (item.atlas_subject_id || "").trim() === nextSubjectId &&
-              (!item.metadata?.status || item.metadata.status === "active"),
-          );
-          if (existing?.path_id) {
-            const target = scopedUrl(
-              masteryTopicRoute(existing.path_id, existing.content_workspace_id),
-              existing.content_workspace_id || undefined,
-            );
-            if (!pathname.includes(encodeURIComponent(existing.path_id))) {
-              router.push(target);
-            }
-            return;
-          }
-          const created = (await commitStemPlacement(
-            {
-              path_id: "",
-              subject_id: nextSubjectId,
-              zero_base_fast_start: true,
-              language: zh ? "zh" : "en",
-            },
-            active || undefined,
-          )) as { path_id?: string; content_workspace_id?: string };
-          if (created?.path_id) {
-            invalidateLearningLibraryCache("mastery");
-            router.push(
-              scopedUrl(
-                masteryTopicRoute(created.path_id, created.content_workspace_id),
-                created.content_workspace_id || active || undefined,
-              ),
-            );
-            return;
-          }
-          router.push(
-            scopedUrl(
-              `${MASTERY_HOME}?subject=${encodeURIComponent(nextSubjectId)}`,
-              active || undefined,
-            ),
-          );
-        } catch {
-          router.push(
-            scopedUrl(
-              `${MASTERY_HOME}?subject=${encodeURIComponent(nextSubjectId)}`,
-              active || undefined,
-            ),
-          );
-        } finally {
-          subjectJumpBusyRef.current = false;
-        }
-      })();
-    },
-    [active, pathname, router, setSubjectId, zh],
-  );
-
   const [wsOpen, setWsOpen] = useState(false);
   const [subjectOpen, setSubjectOpen] = useState(false);
+  const jumpSequence = useRef(0);
+  const visitContext = useMemo(
+    () => ({ workspace: active, pathname, subjectId, subjectOpen }),
+    [active, pathname, subjectId, subjectOpen],
+  );
+  const [pendingVisit, setPendingVisit] = useState<typeof visitContext | null>(null);
+  const lookingUp = pendingVisit === visitContext;
+  useEffect(() => () => { jumpSequence.current += 1; }, [visitContext]);
+
+  function selectFocus(next?: string) {
+    jumpSequence.current += 1;
+    if (next) setSubjectId(next);
+    else clearSubject();
+    setSubjectOpen(false);
+    subjectRef.current?.querySelector<HTMLElement>('[aria-haspopup="menu"]')?.focus({ preventScroll: true });
+  }
+
+  // A filter never leaves the document. Only the explicit action looks up a course.
+  async function visitSubject() {
+    if (!activeSubject || lookingUp) return;
+    const ticket = ++jumpSequence.current;
+    const workspace = active;
+    const subject = activeSubject.subjectId;
+    const directory = scopedUrl(`${MASTERY_HOME}?subject=${encodeURIComponent(subject)}`, workspace);
+    setPendingVisit(visitContext);
+    let target = directory;
+    try {
+      const { items } = await learningLibrary<MasteryTopic>("mastery");
+      const existing = items.find(item =>
+        item.atlas_subject_id?.trim() === subject &&
+        (!item.content_workspace_id || item.content_workspace_id === workspace) &&
+        (!item.metadata?.status || item.metadata.status === "active"),
+      );
+      if (existing?.path_id) {
+        target = scopedUrl(masteryTopicRoute(existing.path_id, workspace), workspace);
+      }
+    } catch {
+      // The directory has its own visible load error and retry action.
+      target = directory;
+    }
+    if (ticket !== jumpSequence.current || activeWorkspaceId() !== workspace) return;
+    setPendingVisit(null);
+    setSubjectOpen(false);
+    router.push(target);
+  }
+
   const [themeOpen, setThemeOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -479,10 +454,7 @@ export function StudioWorkspaceHeader() {
                     <button
                       type="button"
                       data-testid="header-subject-focus-clear"
-                      onClick={() => {
-                        clearSubject();
-                        setSubjectOpen(false);
-                      }}
+                      onClick={() => selectFocus()}
                       className="inline-flex min-h-[24px] items-center gap-1 rounded px-1.5 text-[12px] font-medium text-[var(--primary)] hover:bg-[var(--muted)]"
                     >
                       <X size={12} aria-hidden="true" />
@@ -494,10 +466,7 @@ export function StudioWorkspaceHeader() {
                   type="button"
                   role="menuitemradio"
                   aria-checked={!isScoped}
-                  onClick={() => {
-                    clearSubject();
-                    setSubjectOpen(false);
-                  }}
+                  onClick={() => selectFocus()}
                   className="dt-menu-item min-h-[36px]"
                 >
                   <span className="min-w-0 flex-1 truncate">
@@ -515,7 +484,7 @@ export function StudioWorkspaceHeader() {
                         type="button"
                         role="menuitemradio"
                         aria-checked={selected}
-                        onClick={() => handleSelectSubjectFocus(subj.subjectId)}
+                        onClick={() => selectFocus(subj.subjectId)}
                         className="dt-menu-item min-h-[36px]"
                       >
                         <span className="min-w-0 flex-1 truncate">
@@ -526,6 +495,21 @@ export function StudioWorkspaceHeader() {
                     );
                   })}
                 </div>
+                {activeSubject && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="header-subject-visit"
+                    className="dt-menu-item min-h-11 border-t border-border text-primary"
+                    disabled={lookingUp}
+                    onClick={() => void visitSubject()}
+                  >
+                    <BookOpen size={15} aria-hidden />
+                    {lookingUp ? t("Loading...") : t("navigation.visitFocusedCourse", {
+                      subject: zh ? activeSubject.nameZh : activeSubject.nameEn,
+                    })}
+                  </button>
+                )}
               </div>
             )}
           </div>

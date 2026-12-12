@@ -17,8 +17,8 @@ import {
 import { RESPONSE_LANGUAGE_OPTIONS, useUiSettings } from "@/features/settings/store";
 import { useSettings } from "@/features/settings/store/SettingsStore";
 import { useStudioSettingsCopy } from "@/hooks/useStudioSettingsCopy";
-import { useEffect, useState } from "react";
-import { apiFetch, apiUrl } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import { loadDefaultTextbook, saveDefaultTextbook } from "@/lib/default-textbook";
 import { listKnowledgeBases } from "@/features/knowledge/api/catalog";
 import { learningLibrary } from "@/lib/learning-library";
 import type { ReadingLibraryMaterial } from "@/lib/reading-workspace-api";
@@ -63,29 +63,31 @@ function LanguageSelect({
   );
 }
 
-/** L2: pick the bookshelf textbook or knowledge base new conversations start from (or none). */
-function DefaultTextbookSelect() {
+export function DefaultTextbookSelect() {
   const { t } = useTranslation();
   const [value, setValue] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
+  const [retryValue, setRetryValue] = useState<string | null>(null);
+  const saving = useRef(false);
   const [materials, setMaterials] = useState<Array<{ id: string; title: string }>>([]);
   const [names, setNames] = useState<string[]>([]);
   const [status, setStatus] = useState("");
   useEffect(() => {
     let cancelled = false;
     void (async () => {
+      setLoading(true);
+      setLoadFailed(false);
       try {
-        const [settingsResponse, bases, shelf] = await Promise.all([
-          apiFetch(apiUrl("/api/settings")),
-          listKnowledgeBases().catch(() => []),
-          learningLibrary<ReadingLibraryMaterial>("materials").catch(() => ({ items: [] })),
+        const [confirmed, bases, shelf] = await Promise.all([
+          loadDefaultTextbook(),
+          listKnowledgeBases(),
+          learningLibrary<ReadingLibraryMaterial>("materials"),
         ]);
         if (cancelled) return;
-        if (settingsResponse.ok) {
-          const payload = (await settingsResponse.json()) as {
-            ui?: { default_knowledge_base?: string };
-          };
-          setValue(String(payload?.ui?.default_knowledge_base ?? "").trim());
-        }
+        setValue(confirmed);
         const shelfRows = (Array.isArray(shelf?.items) ? shelf.items : [])
           .filter((item) => item.status === "ready")
           .map((item) => ({
@@ -102,37 +104,53 @@ function DefaultTextbookSelect() {
             .sort((a, b) => a.localeCompare(b)),
         );
       } catch {
-        // Fail closed: no list, no default — the setting simply stays empty.
+        if (!cancelled) setLoadFailed(true);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    return () => { cancelled = true; };
+  }, [attempt]);
+
   const persist = async (next: string) => {
-    setValue(next);
+    if (saving.current) return;
+    saving.current = true;
+    setPending(next);
+    setRetryValue(null);
     setStatus("");
     try {
-      const response = await apiFetch(apiUrl("/api/settings/default-knowledge-base"), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: next }),
-      });
-      if (response.ok) setStatus(t("Saved"));
+      await saveDefaultTextbook(next);
+      setValue(next);
+      setStatus(t("Saved"));
     } catch {
-      // The select keeps the learner's choice on screen; the server re-validates.
+      setRetryValue(next);
+    } finally {
+      saving.current = false;
+      setPending(null);
     }
   };
+  if (loading) return <span role="status">{t("Loading...")}</span>;
+  if (loadFailed) return (
+    <span role="alert" className="flex flex-wrap items-center gap-2 text-sm text-[var(--danger-text)]">
+      {t("settings.booksLoadFailed")}
+      <button type="button" className="min-h-11 underline" onClick={() => setAttempt(n => n + 1)}>
+        {t("Retry")}
+      </button>
+    </span>
+  );
+  const retryName = materials.find(item => item.id === retryValue)?.title || retryValue || t("No default textbook");
   const knownValues = new Set([
     ...materials.map((m) => m.id),
     ...names,
   ]);
   return (
-    <span className="flex items-center gap-2">
+    <span className="flex min-w-0 flex-wrap items-center gap-2">
       <select
+        disabled={pending !== null}
+        aria-busy={pending !== null}
         aria-label={t("Default textbook")}
         className={`${selectClass} min-w-[220px]`}
-        value={value}
+        value={pending ?? value}
         onChange={(event) => void persist(event.currentTarget.value)}
       >
         <option value="" className={selectOptionClass}>
@@ -162,9 +180,17 @@ function DefaultTextbookSelect() {
           </option>
         ) : null}
       </select>
-      {status ? (
-        <span className="text-xs text-[var(--muted-foreground)]">{status}</span>
-      ) : null}
+      <span role="status" className="text-xs text-muted-foreground">
+        {pending !== null ? t("settings.bookSaving") : status}
+      </span>
+      {retryValue !== null && (
+        <span role="alert" className="text-sm text-[var(--danger-text)]">
+          {t("settings.bookSaveFailed", { name: retryName })}
+          <button type="button" className="ms-2 min-h-11 underline" onClick={() => void persist(retryValue)}>
+            {t("Retry")}
+          </button>
+        </span>
+      )}
     </span>
   );
 }

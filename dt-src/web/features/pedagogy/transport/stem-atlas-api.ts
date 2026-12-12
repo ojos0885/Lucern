@@ -1,5 +1,5 @@
 import { apiRequest } from "@/shared/api/typed-client";
-import type { CbmConfidence } from "@/lib/learning-api";
+import type { components } from "@/contracts/generated/api";
 
 export interface StemPlacementItem {
   item_id: string;
@@ -37,12 +37,9 @@ export interface StemPlacementSummary {
   message?: string;
 }
 
-export interface StemPlacementStartRequest {
+export type StemPlacementStartRequest = components["schemas"]["StemPlacementStartRequest"] & {
   path_id: string;
-  subject_id?: string;
-  zero_base_fast_start?: boolean;
-  language?: "zh" | "en";
-}
+};
 
 export interface StemPlacementStartResponse {
   session_token: string;
@@ -56,14 +53,10 @@ export interface StemPlacementStartResponse {
   summary?: StemPlacementSummary | null;
 }
 
-export interface StemPlacementAnswerRequest {
+export type StemPlacementAnswerRequest = components["schemas"]["StemPlacementAnswerRequest"] & {
   session_token: string;
   item_id: string;
-  answer?: string;
-  skipped?: boolean;
-  confidence?: CbmConfidence;
-  language?: "zh" | "en";
-}
+};
 
 export interface StemPlacementAnswerFeedback {
   passed: boolean;
@@ -85,17 +78,13 @@ export interface StemPlacementAnswerResponse {
   can_commit?: boolean;
 }
 
-export interface StemPlacementCommitRequest {
-  session_token?: string;
+export type StemPlacementCommitRequest = components["schemas"]["StemPlacementCommitRequest"] & {
   path_id: string;
-  subject_id?: string;
-  zero_base_fast_start?: boolean;
-  language?: "zh" | "en";
-}
+};
 
-export interface DetourPopRequest {
+export type DetourPopRequest = components["schemas"]["DetourPopRequest"] & {
   scope: "top" | "all";
-}
+};
 
 export interface DetourPopResponse {
   status: string;
@@ -105,24 +94,19 @@ export interface DetourPopResponse {
   next_kp_name?: string;
 }
 
-/**
- * Start an adaptive STEM Atlas placement session (or trigger 1-click zero-base
- * fast start). Note: Track 2C registers these routes concurrently; route casts
- * keep `typecheck` clean until the Integrator regenerates OpenAPI contracts,
- * while preserving static route literals for `routes:check`.
- */
+// The placement endpoints return open JSON objects. Keep request and route checking generated.
 export function startStemPlacement(
   payload: StemPlacementStartRequest,
   workspaceId?: string,
 ): Promise<StemPlacementStartResponse> {
   return apiRequest(
     "post",
-    "/api/mastery-paths/stem-atlas/placement/start" as never,
+    "/api/mastery-paths/stem-atlas/placement/start",
     {
       body: payload,
       fallbackMessage: "Failed to start STEM placement",
       ...(workspaceId !== undefined ? { workspaceId } : {}),
-    } as never,
+    },
   ) as unknown as Promise<StemPlacementStartResponse>;
 }
 
@@ -132,12 +116,12 @@ export function answerStemPlacement(
 ): Promise<StemPlacementAnswerResponse> {
   return apiRequest(
     "post",
-    "/api/mastery-paths/stem-atlas/placement/answer" as never,
+    "/api/mastery-paths/stem-atlas/placement/answer",
     {
       body: payload,
       fallbackMessage: "Failed to submit STEM placement answer",
       ...(workspaceId !== undefined ? { workspaceId } : {}),
-    } as never,
+    },
   ) as unknown as Promise<StemPlacementAnswerResponse>;
 }
 
@@ -147,12 +131,12 @@ export function commitStemPlacement(
 ): Promise<StemPlacementSummary> {
   return apiRequest(
     "post",
-    "/api/mastery-paths/stem-atlas/placement/commit" as never,
+    "/api/mastery-paths/stem-atlas/placement/commit",
     {
       body: payload,
       fallbackMessage: "Failed to commit STEM placement",
       ...(workspaceId !== undefined ? { workspaceId } : {}),
-    } as never,
+    },
   ) as unknown as Promise<StemPlacementSummary>;
 }
 
@@ -163,13 +147,13 @@ export function popDetourFrame(
 ): Promise<DetourPopResponse> {
   return apiRequest(
     "post",
-    "/api/mastery-paths/progress/{book_id}/detour/pop" as never,
+    "/api/mastery-paths/progress/{book_id}/detour/pop",
     {
       path: { book_id: bookId },
       body: payload,
       fallbackMessage: "Failed to return to mainline objective",
       ...(workspaceId !== undefined ? { workspaceId } : {}),
-    } as never,
+    },
   ) as unknown as Promise<DetourPopResponse>;
 }
 
@@ -238,7 +222,7 @@ export function fetchStemSubjectOutline(
 ): Promise<AtlasSubjectOutlineResponse> {
   return apiRequest(
     "get",
-    "/api/mastery-paths/stem-atlas/subjects/{subject_id}/outline" as never,
+    "/api/mastery-paths/stem-atlas/subjects/{subject_id}/outline",
     {
       path: { subject_id: subjectId },
       ...(options?.pathId ? { query: { path_id: options.pathId } } : {}),
@@ -246,6 +230,6 @@ export function fetchStemSubjectOutline(
       ...(options?.workspaceId !== undefined
         ? { workspaceId: options.workspaceId }
         : {}),
-    } as never,
-  ) as unknown as Promise<AtlasSubjectOutlineResponse>;
+    },
+  ) as Promise<AtlasSubjectOutlineResponse>;
 }

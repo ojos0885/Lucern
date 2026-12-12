@@ -1,3 +1,4 @@
+import { toCitations } from "@/lib/citation-sources";
 import fs from "node:fs";
 import path from "node:path";
 import React from "react";
@@ -307,4 +308,22 @@ describe("Phase 2A Synergies & R4 Brand Purity (SYN-01, SYN-03, R4-MED-02)", () 
       expect(screen.getByTestId("worksheet-return-result")).toBeInTheDocument();
     });
   });
+});
+
+it("B-04 renders section evidence without image, page controls or reader navigation", async () => {
+  const fetchSpy = vi.spyOn(globalThis, "fetch");
+  try {
+    const [citation] = toCitations([{ type: "sources", metadata: { sources: [{
+      kb_name: "course", document_key: "p90.pdf", revision: 2, locator: 8,
+      locator_kind: "section", page_label: "20", physical_page: null,
+      evidence_text: "This paragraph is not a physical page.",
+    }] } }]);
+    expect(buildSourcePageUrl(citation, 8)).toBeNull();
+    render(<CitationPeekDrawer request={{ citation, openInReader: vi.fn() }} onClose={vi.fn()} />);
+    expect(await screen.findByTestId("citation-section-evidence")).toHaveTextContent(citation.quote);
+    expect(screen.getByTestId("citation-peek-page-label")).toHaveTextContent("8");
+    expect(screen.queryByTestId("citation-peek-next")).toBeNull();
+    expect(screen.queryByTestId("citation-peek-open-reader")).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  } finally { fetchSpy.mockRestore(); }
 });

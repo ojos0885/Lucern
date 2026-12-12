@@ -125,3 +125,14 @@ describe("citation sources", () => {
     expect(pages("PDF物理页27000")).toEqual([]);
   });
 });
+
+it("B-04 never upgrades a section hint to a page, including conflicting legacy fields", () => {
+  const base = { ...thin, locator: 4, page_label: "8", source: "chapter-99.pdf", evidence_text: "Full passage", preview_url: "/api/unsafe-preview" };
+  for (const fields of [{ physical_page: null }, { locator_kind: "section" }, { physical_page: 1.5 }, { physical_page: 0 }]) {
+    const [card] = toCitations([event({ ...base, ...fields })]);
+    expect(card).toMatchObject({ readerPage: null, sectionLocator: "4", quote: "Full passage" });
+    expect(card.previewUrl).toBeUndefined();
+  }
+  const cards = toCitations([event({ ...base, physical_page: null }, { ...base, physical_page: 4 })]);
+  expect(cards.map(c => c.readerPage)).toEqual([null, 4]);
+});

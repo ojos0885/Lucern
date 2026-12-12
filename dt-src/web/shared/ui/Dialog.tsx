@@ -21,6 +21,13 @@ const serverSnapshot = () => false;
 const FOCUSABLE =
   'a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
+function tabStops(root: HTMLElement) {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    el => el.tabIndex >= 0 && !el.closest('[hidden], [inert], .hidden, [aria-hidden="true"]') &&
+      !el.matches(':disabled, input[type="hidden"]'),
+  );
+}
+
 export interface DialogProps {
   open: boolean;
   title: string;
@@ -74,9 +81,7 @@ export function Dialog({
     const unregister = registerOverlay({root, depth, modal: true, onEscape: () => dismiss.current()});
     const frame = requestAnimationFrame(() => {
       if (!isTopOverlay(root)) return;
-      const firstBodyFocusable = Array.from(
-        root.querySelectorAll<HTMLElement>(FOCUSABLE),
-      ).find((el) => !el.hasAttribute("data-dialog-close"));
+      const firstBodyFocusable = tabStops(root).find((el) => !el.hasAttribute("data-dialog-close"));
       (root.querySelector<HTMLElement>("[data-autofocus]") ?? firstBodyFocusable ?? root).focus();
     });
     return () => {
@@ -91,9 +96,7 @@ export function Dialog({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Tab" || !isTopOverlay(dialogRef.current)) return;
-    const focusable = Array.from(
-      dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [],
-    );
+    const focusable = tabStops(event.currentTarget);
     if (focusable.length === 0) {
       event.preventDefault();
       dialogRef.current?.focus();
@@ -101,7 +104,7 @@ export function Dialog({
     }
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === event.currentTarget)) {
       event.preventDefault();
       last.focus();
     } else if (!event.shiftKey && document.activeElement === last) {

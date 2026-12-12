@@ -1,5 +1,6 @@
+import { Dialog } from "@/shared/ui/Dialog";
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AddMaterialsDialog } from "@/components/reading/library/AddMaterialsDialog";
 
@@ -85,4 +86,45 @@ describe("Reading Add Materials Invidious entry", () => {
     );
     expect(mock.addMaterial).not.toHaveBeenCalled();
   });
+});
+
+describe("P0-01 upload keyboard boundary", () => {
+  it.each(["upload", "add", "create", "video"] as const)("traps and restores focus in %s", async mode => {
+    const onClose = vi.fn();
+    const { rerender } = render(<button>Launch</button>);
+    const trigger = screen.getByRole("button", { name: "Launch" });
+    trigger.focus();
+    rerender(<><button>Launch</button><AddMaterialsDialog mode={mode === "video" ? "upload" : mode}
+      videoOnly={mode === "video"} workspaceId="workspace-1" onClose={onClose} onDone={vi.fn()} /></>);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    const close = dialog.querySelector<HTMLElement>("[data-dialog-close]")!;
+    const last = screen.getByRole("button", { name: "Cancel" });
+    act(() => close.focus());
+    fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(close).toHaveFocus();
+    fireEvent.keyDown(close, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    rerender(<button>Launch</button>);
+    expect(screen.getByRole("button", { name: "Launch" })).toHaveFocus();
+  });
+});
+
+it("P0-01 only the topmost idle dialog accepts Escape", () => {
+  const onParentClose = vi.fn(), onChildClose = vi.fn();
+  const tree = (busy: boolean) => (
+    <Dialog open title="Parent" onClose={onParentClose}>
+      <Dialog open title="Child" busy={busy} onClose={onChildClose}>Body</Dialog>
+    </Dialog>
+  );
+  const view = render(tree(true));
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(onChildClose).not.toHaveBeenCalled();
+  view.rerender(tree(false));
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(onChildClose).toHaveBeenCalledTimes(1);
+  expect(onParentClose).not.toHaveBeenCalled();
 });

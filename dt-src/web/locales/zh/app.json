@@ -12048,5 +12048,12 @@
   "feedback.localReceipt": "请预览反馈包 {{id}}。打开 GitHub 只会带上分类和编号。如需提交正文和诊断，可复制反馈全文。",
   "feedback.remoteReceipt": "反馈报告 {{id}} 已送达。",
   "feedback.screenshotReceipt": "本地保存 {{accepted}} 张截图，已上传 {{uploaded}} 张，未上传 {{omitted}} 张。",
-  "feedback.screenshotOversize": "其中 {{total}} 张超过 4 MiB 上传上限。"
+  "feedback.screenshotOversize": "其中 {{total}} 张超过 4 MiB 上传上限。",
+  "navigation.visitFocusedCourse": "进入{{subject}}精通之路",
+  "settings.bookSaving": "保存中…",
+  "settings.bookSaveFailed": "未能保存「{{name}}」，已恢复原选择。",
+  "settings.booksLoadFailed": "未能加载默认教材和书架。",
+  "citation.sectionLabel": "章节 {{locator}}",
+  "citation.sectionEvidence": "章节原文",
+  "citation.noSectionText": "该章节没有可显示的摘录。"
 }

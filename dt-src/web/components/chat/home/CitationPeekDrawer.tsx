@@ -78,6 +78,7 @@ export function buildSourcePageUrl(
   citation: Citation,
   page: number,
 ): string | null {
+  if (!Number.isSafeInteger(citation.readerPage) || (citation.readerPage ?? 0) < 1 || !Number.isSafeInteger(page) || page < 1) return null;
   if (citation.kbName && citation.documentKey) {
     const params = new URLSearchParams({
       source_path: citation.documentKey,
@@ -129,7 +130,7 @@ export default function CitationPeekDrawer({
 
   if (request && request !== renderedRequest) {
     setRenderedRequest(request);
-    setPage(request.citation.readerPage);
+    setPage(request.citation.readerPage ?? 1);
     setPageCount(null);
     setUnitTextFallback("");
     setStagedCardDone(false);
@@ -157,6 +158,7 @@ export default function CitationPeekDrawer({
   }, [visible, onClose]);
 
   const citation = renderedRequest?.citation ?? null;
+  const section = citation?.readerPage === null;
   const pageUrl = useMemo(
     () => (citation ? buildSourcePageUrl(citation, page) : null),
     [citation, page],
@@ -243,7 +245,7 @@ export default function CitationPeekDrawer({
   const quoteText = citation?.quote || citation?.excerpt || "";
 
   const handleOpenFullReader = async () => {
-    if (!renderedRequest || openingReader) return;
+    if (section || !renderedRequest || openingReader) return;
     setOpeningReader(true);
     try {
       await renderedRequest.openInReader(page);
@@ -253,7 +255,7 @@ export default function CitationPeekDrawer({
   };
 
   const handleStageToFsrsCard = async () => {
-    if (!citation || stagingCard) return;
+    if (section || !citation || stagingCard) return;
     setStagingCard(true);
     setStageCardError("");
     try {
@@ -316,9 +318,11 @@ export default function CitationPeekDrawer({
               <div className="truncate text-[13px] font-medium text-[var(--foreground)]">
                 {citation.title}
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] tabular-nums text-[var(--muted-foreground)]">
+              <div className="flex items-center gap-1.5 text-xs tabular-nums text-[var(--muted-foreground)]">
                 <span data-testid="citation-peek-page-label">
-                  {pageCount
+                  {section ? (citation.sectionLocator
+                    ? t("citation.sectionLabel", { locator: citation.sectionLocator })
+                    : t("citation.sectionEvidence")) : pageCount
                     ? t("Page {{page}} / {{total}}", { page, total: pageCount })
                     : t("Page {{page}}", { page })}
                 </span>
@@ -331,6 +335,7 @@ export default function CitationPeekDrawer({
             </div>
 
             <div className="flex shrink-0 items-center gap-1">
+              {!section && <>
               <Tooltip label={t("Previous page")} side="bottom">
                 <button
                   type="button"
@@ -364,7 +369,7 @@ export default function CitationPeekDrawer({
                 data-testid="citation-peek-stage-card"
                 disabled={stagingCard}
                 onClick={() => void handleStageToFsrsCard()}
-                className="ml-1 inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 text-[11px] font-medium text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
+                className="ml-1 inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 text-xs font-medium text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
               >
                 {stagingCard ? (
                   <Loader2 size={12} className="animate-spin" aria-hidden="true" />
@@ -384,7 +389,7 @@ export default function CitationPeekDrawer({
                 data-testid="citation-peek-open-reader"
                 disabled={openingReader}
                 onClick={() => void handleOpenFullReader()}
-                className="ml-1 inline-flex h-7 items-center gap-1 rounded-md bg-[var(--primary)] px-2.5 text-[11.5px] font-medium text-[var(--primary-foreground)] transition hover:opacity-90 disabled:opacity-50"
+                className="ml-1 inline-flex h-7 items-center gap-1 rounded-md bg-[var(--primary)] px-2.5 text-xs font-medium text-[var(--primary-foreground)] transition hover:opacity-90 disabled:opacity-50"
               >
                 {openingReader ? (
                   <Loader2 size={12} className="animate-spin" aria-hidden="true" />
@@ -393,6 +398,7 @@ export default function CitationPeekDrawer({
                 )}
                 <span>{t("Open full reader")}</span>
               </button>
+              </>}
               <button
                 ref={closeBtnRef}
                 type="button"
@@ -407,13 +413,13 @@ export default function CitationPeekDrawer({
           </div>
 
           {stageCardError && (
-            <div className="border-b border-rose-500/30 bg-rose-500/10 px-4 py-1.5 text-[11px] text-rose-700 dark:text-rose-300">
+            <div className="border-b border-border bg-card px-4 py-1.5 text-xs text-[var(--danger-text)]">
               {stageCardError}
             </div>
           )}
 
           {quoteText && page === citation.readerPage && (
-            <div className="border-b border-[var(--border)] bg-secondary/40 px-4 py-2 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
+            <div className="border-b border-[var(--border)] bg-secondary/40 px-4 py-2 text-xs leading-relaxed text-[var(--muted-foreground)]">
               <span className="line-clamp-3">
                 “<InlineMathText text={quoteText} inlineDisplayMath />”
               </span>
@@ -421,7 +427,14 @@ export default function CitationPeekDrawer({
           )}
 
           <div className="min-h-0 flex-1 overflow-auto bg-[var(--secondary)] p-4">
-            {!pageUrl ? (
+            {section ? (
+              <article data-testid="citation-section-evidence" className="dt-learning-prose mx-auto max-w-prose break-words">
+                <h3 className="mb-2 text-sm font-medium">{t("citation.sectionEvidence")}</h3>
+                {quoteText
+                  ? <div className="whitespace-pre-wrap"><InlineMathText text={quoteText} /></div>
+                  : <p>{t("citation.noSectionText")}</p>}
+              </article>
+            ) : !pageUrl ? (
               <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-xs text-[var(--muted-foreground)]">
                 <p>
                   {t(
@@ -439,7 +452,7 @@ export default function CitationPeekDrawer({
                 data-testid="citation-peek-text-fallback"
                 className="mx-auto max-w-prose rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 text-xs leading-relaxed text-[var(--foreground)] shadow-sm"
               >
-                <div className="mb-2 text-[11px] font-semibold text-[var(--muted-foreground)]">
+                <div className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">
                   {t("citation_peek_text_fallback", {
                     page,
                     defaultValue: `第 ${page} 页原文摘录`,

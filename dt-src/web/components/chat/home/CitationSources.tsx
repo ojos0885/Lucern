@@ -235,6 +235,7 @@ export default function CitationSources({
   }, []);
 
   const startHover = useCallback((citation: Citation, element: HTMLElement) => {
+    if (citation.readerPage === null) return;
     window.dispatchEvent(
       new CustomEvent<CitationHoverDetail>(CITATION_HOVER_EVENT, {
         detail: { page: citation.readerPage, active: true },
@@ -253,6 +254,7 @@ export default function CitationSources({
       citation: Citation,
       options?: { compare?: boolean; page?: number },
     ) => {
+      if (citation.readerPage === null) return;
       setBusy(citation.key);
       cancelHover();
       try {
@@ -432,7 +434,28 @@ export default function CitationSources({
   );
   const ragNoMatch = useMemo(() => hasRagNoMatch(events), [events]);
 
+  const pageCitations = citations.filter(c => c.readerPage !== null);
   const renderCard = (citation: Citation) => {
+    if (citation.readerPage === null) {
+      const label = citation.sectionLocator
+        ? t("citation.sectionLabel", { locator: citation.sectionLocator })
+        : t("citation.sectionEvidence");
+      const caption = <>{citation.title} · {label}</>;
+      const action = "min-h-11 max-w-full break-words rounded-lg border border-border bg-card px-3 py-2 text-left text-sm hover:bg-secondary focus-visible:outline-ring";
+      return onPeekCitation ? (
+        <button key={citation.key} type="button" className={action}
+          onClick={() => onPeekCitation(citation, async () => {})}>
+          {caption}
+        </button>
+      ) : (
+        <details key={citation.key} className="w-full min-w-0">
+          <summary className={action}>{caption}</summary>
+          <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">
+            {citation.quote || t("citation.noSectionText")}
+          </p>
+        </details>
+      );
+    }
     const isVisualVerified =
       Boolean(citation.documentKey) &&
       visualInspected.has(`${citation.documentKey}:${citation.readerPage}`);
@@ -540,16 +563,16 @@ export default function CitationSources({
           </button>
         )
       ) : null}
-      <div ref={compareRef} className="relative w-fit max-w-full text-xs text-muted-foreground">
+      {pageCitations.length > 0 && (<div ref={compareRef} className="relative w-fit max-w-full text-xs text-muted-foreground">
         <Tooltip label={t("Compare")} description={t("Formula areas may be garbled — trust the original page image.")} side="top">
           <button
             type="button"
             data-citation-compare="true"
             aria-label={t("Compare")}
-            aria-haspopup={citations.length > 1 ? "menu" : undefined}
-            aria-expanded={citations.length > 1 ? compareOpen : undefined}
+            aria-haspopup={pageCitations.length > 1 ? "menu" : undefined}
+            aria-expanded={pageCitations.length > 1 ? compareOpen : undefined}
             onClick={() => {
-              if (citations.length === 1) void open(citations[0], { compare: true });
+              if (pageCitations.length === 1) void open(pageCitations[0], { compare: true });
               else setCompareOpen(value => !value);
             }}
             className="inline-flex h-7 w-7 items-center justify-center rounded hover:bg-muted hover:text-foreground"
@@ -559,7 +582,7 @@ export default function CitationSources({
         </Tooltip>
         {compareOpen && (
           <AnchoredMenu anchor={compareRef} setOpen={setCompareOpen} label={t("Citation sources")}>
-            {citations.map(citation => (
+            {pageCitations.map(citation => (
               <button
                 type="button"
                 role="menuitem"
@@ -576,7 +599,7 @@ export default function CitationSources({
             ))}
           </AnchoredMenu>
         )}
-      </div>
+      </div>)}
       {preview ? (
         <CitationPreview url={preview.citation.previewUrl as string} x={preview.x} y={preview.y} />
       ) : null}

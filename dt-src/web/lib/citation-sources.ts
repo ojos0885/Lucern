@@ -16,6 +16,8 @@ export interface RawSource {
   page_label?: number | string;
   page_index?: number;
   physical_page?: number | null;
+  locator_kind?: string;
+  revision?: string | number;
   bbox?: number[];
   bbox_space?: string;
   caption?: string;
@@ -124,9 +126,11 @@ export interface Citation {
   key: string;
   materialId: string;
   /** Source label; older sources may use the physical page here. */
-  page: number;
+  page: number | null;
+  sectionLocator?: string;
+  revision?: string | number;
   /** One-based physical PDF page used for navigation and identity. */
-  readerPage: number;
+  readerPage: number | null;
   /** An additional printed label, when it differs from `page`. */
   printedPage: number | null;
   /** True when the source or a known document offset supplies a printed label. */
@@ -267,18 +271,33 @@ export function toCitations(events: readonly CitationEvent[]): Citation[] {
         fullDigest
       ).slice(0, 16);
       const digest = fullDigest;
-      const hasExplicitPhysical = raw.physical_page !== undefined;
-      const physicalPage = hasExplicitPhysical
-        ? positivePage(raw.physical_page)
-        : typeof raw.page_index === "number" &&
-            Number.isSafeInteger(raw.page_index) &&
-            raw.page_index >= 0
-          ? raw.page_index + 1
-          : null;
-      const page = positivePage(raw.page) || positivePage(raw.locator) || physicalPage;
-      const readerPage = physicalPage || (hasExplicitPhysical ? null : page);
-      if (!materialId || !page || !readerPage) continue;
-      const key = `${materialId}:${readerPage}`;
+      const mapped = Number.isSafeInteger(raw.physical_page) && (raw.physical_page ?? 0) > 0
+        ? raw.physical_page : null;
+      // An explicit missing mapping wins over every legacy hint, even a preview URL.
+      if (!mapped && (raw.physical_page !== undefined || raw.locator_kind === "section")) {
+        const sectionLocator = String(raw.locator ?? "").trim();
+        const quote = raw.evidence_text?.trim() || raw.content?.trim() || "";
+        const documentKey = raw.document_key?.trim() || raw.source?.trim() || "";
+        const identity = digest || documentKey || raw.title;
+        if (!identity || (!sectionLocator && !quote)) continue;
+        const key = JSON.stringify(["section", raw.kb_name, identity, raw.revision, sectionLocator, quote]);
+        byPage.set(key, {
+          key, materialId, documentKey, digest, revision: raw.revision,
+          page: null, readerPage: null, sectionLocator,
+          printedPage: null, hasPrintedPage: false, locatorOnly: !quote,
+          title: raw.title || documentKey || raw.kb_name || "",
+          kbName: raw.kb_name || "", quote, excerpt: quote.slice(0, 160),
+        });
+        continue;
+      }
+      const legacyIndex = raw.page_index;
+      const physicalPage = mapped ?? (typeof legacyIndex === "number" &&
+        Number.isSafeInteger(legacyIndex) && legacyIndex >= 0 && Number.isSafeInteger(legacyIndex + 1)
+          ? legacyIndex + 1 : null);
+      const page = positivePage(raw.page) || (mapped ? physicalPage : positivePage(raw.locator) || physicalPage);
+      const readerPage = physicalPage || page;
+      if (!page || !readerPage || (!materialId && !(raw.kb_name && raw.document_key))) continue;
+      const key = `${materialId || raw.document_key}:${readerPage}`;
       const explicitLabel = positivePage(raw.page_label);
       // Preserve the legacy MIT display only when the source has no printed
       // label and its `page` really is the physical page. Never subtract the
@@ -314,6 +333,7 @@ export function toCitations(events: readonly CitationEvent[]): Citation[] {
         bbox,
         bboxSpace: bbox && raw.bbox_space === "normalised" ? "normalised" : undefined,
         locatorOnly: !quote && !bbox,
+        revision: raw.revision,
         previewUrl: typeof raw.preview_url === "string" && raw.preview_url.startsWith("/api/")
           ? raw.preview_url
           : raw.kb_name && resolvedDocumentKey && raw.source_digest
@@ -339,6 +359,10 @@ export function partitionCitations(citations: readonly Citation[], answer: strin
   const primary: Citation[] = [];
   const extra: Citation[] = [];
   for (const citation of citations) {
+    if (citation.readerPage === null || citation.page === null) {
+      primary.push(citation);
+      continue;
+    }
     const printedValue = citation.printedPage ?? citation.page;
     const mentioned =
       mentions.physical.has(citation.readerPage) ||

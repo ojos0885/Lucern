@@ -550,3 +550,23 @@ describe("F2 Track A: Single-Workspace, LRU Cache, AppShell Split & Header Conve
     }
   });
 });
+
+it("P0-02 filters in place and discards a stale explicit course lookup", async () => {
+  render(<PageChromeProvider><StudioWorkspaceHeader /></PageChromeProvider>);
+  const menu = () => fireEvent.click(screen.getByTestId("header-subject-focus-trigger"));
+  const before = window.location.href;
+  menu();
+  fireEvent.click(screen.getByRole("menuitemradio", { name: "University Calculus" }));
+  expect(window.location.href).toBe(before);
+  expect(hoisted.apiFetch.mock.calls.map(([url]) => url).join(" ")).not.toMatch(/mastery|placement/);
+  expect(hoisted.push).not.toHaveBeenCalled();
+  let resolve!: (value: Response) => void;
+  hoisted.apiFetch.mockImplementationOnce(() => new Promise<Response>(done => { resolve = done; }));
+  menu();
+  fireEvent.click(screen.getByTestId("header-subject-visit"));
+  await act(async () => { await Promise.resolve(); });
+  fireEvent.click(screen.getByTestId("header-subject-focus-clear"));
+  await act(async () => { resolve(Response.json({ items: [] })); });
+  expect(hoisted.push).not.toHaveBeenCalled();
+  expect(hoisted.apiFetch.mock.calls.map(([url]) => url).join(" ")).not.toContain("placement/commit");
+});

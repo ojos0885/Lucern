@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { apiFetch, apiUrl } from "@/lib/api";
+import { loadDefaultTextbook, saveDefaultTextbook } from "@/lib/default-textbook";
 import { notify } from "@/lib/notifications";
 
 import {
@@ -256,19 +256,9 @@ export function MaterialLibraryPage() {
 
   useEffect(() => {
     let alive = true;
-    void apiFetch(apiUrl("/api/settings"))
-      .then(async (res) => {
-        if (!res.ok) throw new Error("Could not load textbook settings");
-        const payload = (await res.json()) as {
-          ui?: { default_knowledge_base?: string };
-        };
-        if (alive) {
-          setDefaultTextbook(String(payload?.ui?.default_knowledge_base ?? "").trim());
-        }
-      })
-      .catch(() => {
-        if (alive) setDefaultTextbook("");
-      });
+    void loadDefaultTextbook()
+      .then(value => { if (alive) setDefaultTextbook(value); })
+      .catch(() => { if (alive) setDefaultTextbook(null); });
     return () => {
       alive = false;
     };
@@ -280,12 +270,7 @@ export function MaterialLibraryPage() {
     const next = defaultTextbook === token ? "" : token;
     setSavingDefault(true);
     try {
-      const response = await apiFetch(apiUrl("/api/settings/default-knowledge-base"), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: next }),
-      });
-      if (!response.ok) throw new Error("Default textbook was not saved");
+      await saveDefaultTextbook(next);
       setDefaultTextbook(next);
     } catch {
       notify(t("Failed to save."), { tone: "error" });

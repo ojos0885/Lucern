@@ -12048,5 +12048,12 @@
   "feedback.localReceipt": "Review {{id}} below. Opening GitHub sends only the category and reference. Copy the report to include its text and diagnostics.",
   "feedback.remoteReceipt": "Report {{id}} delivered.",
   "feedback.screenshotReceipt": "Saved {{accepted}} screenshots locally. Uploaded {{uploaded}}, omitted {{omitted}}.",
-  "feedback.screenshotOversize": " {{total}} exceeded the 4 MiB upload limit."
+  "feedback.screenshotOversize": " {{total}} exceeded the 4 MiB upload limit.",
+  "navigation.visitFocusedCourse": "View courses for {{subject}}",
+  "settings.bookSaving": "Saving…",
+  "settings.bookSaveFailed": "Could not save “{{name}}”. Your previous choice is still selected.",
+  "settings.booksLoadFailed": "Could not load textbook settings.",
+  "citation.sectionLabel": "Section {{locator}}",
+  "citation.sectionEvidence": "Section evidence",
+  "citation.noSectionText": "This section has no text excerpt."
 }

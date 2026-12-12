@@ -37,7 +37,7 @@ import { youtubeEntryTime, youtubeVideoId } from "@/lib/reading-video-sources";
 import { videoStudyRoute } from "@/lib/learning-routes";
 import { parseMultiSiteVideoLinks } from "@/lib/video-learning-input";
 import { useDesktopLearningBrowser } from "@/hooks/useDesktopLearningBrowser";
-import { useModalDialog } from "@/hooks/useModalDialog";
+import { Dialog } from "@/shared/ui/Dialog";
 import {
   openVideoStudy,
   addReadingWorkspaceMaterial,
@@ -134,7 +134,6 @@ export function AddMaterialsDialog({
   const [showInvidious, setShowInvidious] = useState(false);
   const desktopBrowserCapable = useDesktopLearningBrowser();
   const videoText = useVideoLearningText();
-  const dialogRef = useModalDialog(onClose, working);
 
   const heading =
     videoOnly ? entryText("Add video") : mode === "create"
@@ -478,13 +477,12 @@ export function AddMaterialsDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--overlay)] p-4">
-      <div ref={videoOnly ? dialogRef : undefined} role={videoOnly ? "dialog" : undefined} aria-modal={videoOnly || undefined} aria-label={videoOnly ? heading : undefined} tabIndex={videoOnly ? -1 : undefined} className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--popover)] shadow-lg">
-        <div className="flex items-start justify-between border-b border-[var(--border)] px-5 py-4">
-          <div>
-            <h2 className="font-serif text-[18px] font-semibold">{heading}</h2>
-            <p className="mt-1 text-[11px] text-[var(--muted-foreground)]">
-              {videoOnly ? entryText("Add a video, prepare subtitles, then explore its ideas.") : mode === "create"
+    <>
+      <Dialog
+        open
+        size="lg"
+        title={heading}
+        description={videoOnly ? entryText("Add a video, prepare subtitles, then explore its ideas.") : mode === "create"
                 ? t(
                     "A collection holds several materials you read and discuss together.",
                   )
@@ -493,22 +491,44 @@ export function AddMaterialsDialog({
                   : t(
                       "Uploaded material stays in your library until you put it in a collection.",
                     )}
-            </p>
-          </div>
+        onClose={onClose}
+        closeLabel={t("Close")}
+        busy={working}
+        closeOnBackdrop={false}
+        footer={
+          <>
           <button
             type="button"
             onClick={onClose}
             disabled={working}
-            aria-label={t("Close")}
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+            className="min-h-11 rounded-lg px-3 text-sm text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
           >
-            <X size={14} />
+            {t("Cancel")}
           </button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          <button
+            type="button"
+            onClick={() => void submit()}
+            disabled={working || (!items.length && !(videoOnly && linkDraft.trim()))}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 text-sm font-semibold text-[var(--primary-foreground)] disabled:opacity-50"
+          >
+            {working && <Loader2 size={12} className="motion-safe:animate-spin" />}
+            {videoOnly
+              ? items.length === 1 && items[0].videoMode === "browser"
+                ? entryText("videoEntry.openInBrowserBtn")
+                : items.length === 1 && items[0].match?.collections?.length && items[0].decision === "reuse"
+                  ? videoText("resume_action")
+                  : entryText("Import and start learning")
+              : mode === "create"
+              ? t("Create and start reading")
+              : mode === "add"
+                ? t("Add to a collection")
+                : t("Upload")}
+          </button>
+          </>
+        }
+      >
           {mode === "create" && !videoOnly && (
-            <label className="block text-[11px] text-[var(--muted-foreground)]">
+            <label className="block text-xs text-[var(--muted-foreground)]">
               {t("Collection name")}
               <input
                 value={title}
@@ -561,6 +581,7 @@ export function AddMaterialsDialog({
 
           {!videoOnly && <input
             ref={fileInput}
+            tabIndex={-1}
             type="file"
             multiple
             className="hidden"
@@ -590,14 +611,15 @@ export function AddMaterialsDialog({
             )}
             {!videoOnly && <button
               type="button"
-              onClick={() => fileInput.current?.click()}
+              data-autofocus={mode !== "create" || undefined}
+                onClick={() => fileInput.current?.click()}
               className="flex w-full flex-col items-center"
             >
               {!videoOnly && <Upload size={18} className="text-[var(--primary)]" />}
               <span className="mt-2.5 text-[12.5px] font-semibold">
                 {entryText("Drop PDF, EPUB, Word, slides, audio or video here")}
               </span>
-              <span className="mt-1 text-[10.5px] text-[var(--muted-foreground)]">
+              <span className="mt-1 text-xs text-[var(--muted-foreground)]">
                 {entryText("or click to choose files")}
               </span>
             </button>}
@@ -607,7 +629,7 @@ export function AddMaterialsDialog({
                 className="shrink-0 text-[var(--muted-foreground)]"
               />
               <input
-                data-modal-initial-focus={videoOnly || undefined}
+                data-autofocus={videoOnly || undefined}
                 aria-label={entryText(videoOnly ? "videoEntry.multiSiteLinkLabel" : "Material link")}
                 value={linkDraft}
                 onChange={(event) => setLinkDraft(event.target.value)}
@@ -636,7 +658,7 @@ export function AddMaterialsDialog({
                 data-testid="add-video-platform-chips"
                 className="mt-3.5 space-y-2 border-t border-border/70 pt-3 text-left"
               >
-                <p className="text-[11px] font-medium text-[var(--muted-foreground)]">
+                <p className="text-xs font-medium text-[var(--muted-foreground)]">
                   {entryText("videoEntry.quickPlatformsLabel")}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -650,7 +672,7 @@ export function AddMaterialsDialog({
                           videoRoute: `/learning/video-browser?url=${encodeURIComponent(site.url)}&sidecar=1`,
                         })
                       }
-                      className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                      className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
                     >
                       {site.label}
                     </button>
@@ -664,7 +686,7 @@ export function AddMaterialsDialog({
           {!videoOnly && <button
             type="button"
             onClick={() => setShowInvidious(true)}
-            className="mt-3 flex w-full items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-[11.5px] text-[var(--muted-foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+            className="mt-3 flex w-full items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--muted-foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
           >
             <Rss size={13} />
             {t("Browse Invidious")}
@@ -685,8 +707,8 @@ export function AddMaterialsDialog({
           )}
 
           {checking && (
-            <p className="mt-2.5 flex items-center gap-1.5 text-[10.5px] text-[var(--muted-foreground)]">
-              <Loader2 size={11} className="animate-spin" />
+            <p className="mt-2.5 flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+              <Loader2 size={11} className="motion-safe:animate-spin" />
               {t("Checking your library for duplicates…")}
             </p>
           )}
@@ -700,7 +722,7 @@ export function AddMaterialsDialog({
           ) : <button
             type="button"
             onClick={() => setShowPicker((current) => !current)}
-            className="mt-4 flex w-full items-center gap-2 border-t border-[var(--border)] pt-3.5 text-[11.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+            className="mt-4 flex w-full items-center gap-2 border-t border-[var(--border)] pt-3.5 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
           >
             <Library size={13} />
             {t("Choose from material you already uploaded")}
@@ -713,47 +735,20 @@ export function AddMaterialsDialog({
               {error}
             </p>
           )}
-        </div>
-
-        <div className="flex items-center justify-end gap-2 border-t border-[var(--border)] px-5 py-3.5">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={working}
-            className="min-h-11 rounded-lg px-3 text-sm text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
-          >
-            {t("Cancel")}
-          </button>
-          <button
-            type="button"
-            onClick={() => void submit()}
-            disabled={working || (!items.length && !(videoOnly && linkDraft.trim()))}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 text-sm font-semibold text-[var(--primary-foreground)] disabled:opacity-50"
-          >
-            {working && <Loader2 size={12} className="animate-spin" />}
-            {videoOnly
-              ? items.length === 1 && items[0].videoMode === "browser"
-                ? entryText("videoEntry.openInBrowserBtn")
-                : items.length === 1 && items[0].match?.collections?.length && items[0].decision === "reuse"
-                  ? videoText("resume_action")
-                  : entryText("Import and start learning")
-              : mode === "create"
-              ? t("Create and start reading")
-              : mode === "add"
-                ? t("Add to a collection")
-                : t("Upload")}
-          </button>
-        </div>
-      </div>
-
-      {showInvidious && (
-        <WatchingBrowser
-          canDismiss
-          onSelectUrl={(url) => void importInvidiousUrl(url)}
-          onDismiss={() => setShowInvidious(false)}
-        />
-      )}
-    </div>
+        {showInvidious && (
+          <Dialog open size="xl" className="h-[85dvh]" title={t("Browse Invidious")}
+            closeLabel={t("Close")} onClose={() => setShowInvidious(false)}>
+            <div className="relative h-full min-h-0">
+              <WatchingBrowser
+                canDismiss={false}
+                onSelectUrl={(url) => void importInvidiousUrl(url)}
+                onDismiss={() => setShowInvidious(false)}
+              />
+            </div>
+          </Dialog>
+        )}
+      </Dialog>
+    </>
   );
 }
 
@@ -794,11 +789,11 @@ function PendingRow({
             className="shrink-0 text-[var(--muted-foreground)]"
           />
         )}
-        <span className="min-w-0 flex-1 truncate text-[11.5px]">
+        <span className="min-w-0 flex-1 truncate text-xs">
           {item.label}
         </span>
         {!!item.sizeBytes && (
-          <span className="shrink-0 text-[10.5px] text-[var(--muted-foreground)]">
+          <span className="shrink-0 text-xs text-[var(--muted-foreground)]">
             {formatBytes(item.sizeBytes)}
           </span>
         )}
@@ -813,7 +808,7 @@ function PendingRow({
       </div>
 
       {matched && item.match?.kind === "same_content" && (
-        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-5 text-[10.5px] leading-relaxed text-[var(--muted-foreground)]">
+        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-5 text-xs leading-relaxed text-[var(--muted-foreground)]">
           <Check size={11} className="text-[var(--primary)]" />
           {/* Naming the match matters: the file the user picked and the copy
               already in the library often have different names. */}
@@ -842,7 +837,7 @@ function PendingRow({
 
       {matched && item.match?.kind === "same_name" && (
         <div className="mt-1.5 pl-5">
-          <p className="text-[10.5px] leading-relaxed text-[var(--muted-foreground)]">
+          <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
             {where
               ? t(
                   "A material with this name is already in {{where}}, but its content differs.",
@@ -903,12 +898,12 @@ function DecisionChip({
           : "border-[var(--border)] text-[var(--muted-foreground)]"
       }`}
     >
-      <span className="flex items-center gap-1.5 text-[10.5px] font-semibold">
+      <span className="flex items-center gap-1.5 text-xs font-semibold">
         {active && <Check size={10} className="text-[var(--primary)]" />}
         {label}
       </span>
       {!!detail && (
-        <span className="mt-0.5 block truncate text-[10px] text-[var(--muted-foreground)]">
+        <span className="mt-0.5 block truncate text-xs text-[var(--muted-foreground)]">
           {detail}
         </span>
       )}
@@ -959,16 +954,16 @@ function LibraryPicker({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t("Search your library")}
-          className="min-w-0 flex-1 bg-transparent text-[11.5px] outline-none focus-visible:outline-none placeholder:text-[var(--muted-foreground)]"
+          className="min-w-0 flex-1 bg-transparent text-xs outline-none focus-visible:outline-none placeholder:text-[var(--muted-foreground)]"
         />
       </label>
       <div className="max-h-44 overflow-y-auto">
         {loading ? (
-          <p className="px-3 py-3 text-[10.5px] text-[var(--muted-foreground)]">
+          <p className="px-3 py-3 text-xs text-[var(--muted-foreground)]">
             {t("Loading…")}
           </p>
         ) : !filtered.length ? (
-          <p className="px-3 py-3 text-[10.5px] text-[var(--muted-foreground)]">
+          <p className="px-3 py-3 text-xs text-[var(--muted-foreground)]">
             {t("Nothing here yet.")}
           </p>
         ) : (
@@ -985,10 +980,10 @@ function LibraryPicker({
                 className="shrink-0 text-[var(--muted-foreground)]"
               />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[11.5px]">
+                <span className="block truncate text-xs">
                   {material.title}
                 </span>
-                <span className="block truncate text-[10px] text-[var(--muted-foreground)]">
+                <span className="block truncate text-xs text-[var(--muted-foreground)]">
                   {materialDetail(material) ||
                     t(sourceKindKey[material.source_kind])}
                 </span>
