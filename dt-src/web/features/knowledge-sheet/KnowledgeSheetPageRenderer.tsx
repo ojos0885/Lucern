@@ -122,6 +122,7 @@ export function KnowledgeSheetPageRenderer({
     onJumpToLocator,
     onJumpToPage,
     knownPageIds: resolvedKnownPageIds,
+    overviewPages: isPrintMode && deck.atlasOverviewPageId === page.pageId ? deck.pages : undefined,
     userOverrides: deck.userOverrides,
     cramActive,
     expandedMasteredIds,

@@ -77,7 +77,7 @@
           "tier": "concept",
           "zoomLevel": "L1",
           "title": "运动的性质分类",
-          "subtitle": "p.1-4 -> pg_motion",
+          "subtitle": "第 2 页 · p.1-4",
           "formulas": [
             {
               "id": "ov_f1",
@@ -94,7 +94,7 @@
           "tier": "concept",
           "zoomLevel": "L1",
           "title": "牛顿双向推导体系",
-          "subtitle": "p.5-7 -> pg_newton",
+          "subtitle": "第 3 页 · p.5-7",
           "formulas": [
             {
               "id": "ov_f2",
@@ -111,7 +111,7 @@
           "tier": "concept",
           "zoomLevel": "L1",
           "title": "电路测量易混对照",
-          "subtitle": "p.8-9 -> pg_matrix"
+          "subtitle": "第 4 页 · p.8-9"
         },
         {
           "id": "ks_ov_grp_sys",
@@ -128,7 +128,7 @@
           "tier": "concept",
           "zoomLevel": "L1",
           "title": "力学审题决策路由",
-          "subtitle": "p.10-11 -> pg_decision"
+          "subtitle": "第 5 页 · p.10-11"
         },
         {
           "id": "ks_ov_jump_pg_pathway",
@@ -137,7 +137,7 @@
           "tier": "concept",
           "zoomLevel": "L1",
           "title": "铁三角转化路径网",
-          "subtitle": "p.12-13 -> pg_pathway"
+          "subtitle": "第 6 页 · p.12-13"
         },
         {
           "id": "ks_ov_jump_pg_chrono",
@@ -146,7 +146,7 @@
           "tier": "concept",
           "zoomLevel": "L1",
           "title": "物理学时空因果泳道",
-          "subtitle": "p.14-15 -> pg_chrono"
+          "subtitle": "第 7 页 · p.14-15"
         }
       ],
       "edges": [
@@ -155,14 +155,14 @@
           "source": "ks_ov_jump_pg_motion",
           "target": "ks_ov_jump_pg_newton",
           "kind": "cross_link",
-          "conditionLabel": "-> pg_newton"
+          "conditionLabel": "第 3 页"
         },
         {
           "id": "e_ov_2",
           "source": "ks_ov_jump_pg_newton",
           "target": "ks_ov_jump_pg_decision",
           "kind": "cross_link",
-          "conditionLabel": "-> pg_decision"
+          "conditionLabel": "第 5 页"
         }
       ]
     },

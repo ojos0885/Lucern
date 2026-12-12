@@ -48,8 +48,8 @@ function useGraphMeasurements(page: KnowledgeSheetPage) {
         // offset sizes exclude preview zoom. Long unbreakable KaTeX can be
         // wider than its containing block, including inside an overflow rail.
         let width = item.offsetWidth;
-        for (const formula of item.querySelectorAll<HTMLElement>(".katex")) {
-          width = Math.max(width, Math.ceil(formula.scrollWidth) + 34);
+        for (const formula of item.querySelectorAll<HTMLElement>(".katex, .ks-formula-item")) {
+          width = Math.max(width, Math.max(formula.offsetWidth, formula.scrollWidth) + 46);
         }
         (item.dataset.edgeLabel ? measuredLabels : measuredNodes).set(id, {
           width, height: item.offsetHeight,
@@ -251,6 +251,7 @@ export function PathwayWebView({ page, ctx }: PathwayWebViewProps) {
                     nodeId={node.id}
                     title={node.title}
                     metrics={node.fsrsMetrics}
+                    isPrintMode={ctx.isPrintMode}
                     onExpand={(id) => ctx.onToggleMasteredNode?.(id)}
                   />
                 </div>

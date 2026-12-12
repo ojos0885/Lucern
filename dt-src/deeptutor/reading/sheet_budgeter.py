@@ -1119,6 +1119,17 @@ def synthesize_overview_page(
     topic_pages = list(split_pages)
     jump_node_ids: list[tuple[str, str]] = []
 
+    chinese = bool(re.search(r"[\u3400-\u9fff]", title))
+
+    def paper_label(index: int) -> str:
+        number = index + 2  # Paper 1 is the index itself.
+        return f"第 {number} 页" if chinese else f"P{number}"
+
+    def overview_subtitle(index: int) -> str:
+        span = topic_pages[index].get("pageSpan")
+        suffix = f" · p.{span[0]}-{span[1]}" if isinstance(span, (list, tuple)) and len(span) == 2 else ""
+        return (paper_label(index) + suffix)[:140]
+
     if len(topic_pages) <= 5:
         # Case A: 2 <= P <= 5 -> 1 L1 pillar per topic page
         for p_idx, sp in enumerate(topic_pages):
@@ -1160,7 +1171,7 @@ def synthesize_overview_page(
                 "tier": "pillar",
                 "zoomLevel": "L1",
                 "title": str(sp.get("title") or f"专题 {p_idx + 1}")[:140],
-                "subtitle": f"Page {p_idx + 1} -> {sp_id}"[:140],
+                "subtitle": overview_subtitle(p_idx),
             }
             if sub_labels:
                 p_node["slots"] = {"features": [lbl[:260] for lbl in sub_labels]}
@@ -1267,11 +1278,7 @@ def synthesize_overview_page(
                 c_node_id = _make_jump_node_id(sp_id)
                 jump_node_ids.append((c_node_id, sp_id))
 
-                sp_span = sp.get("pageSpan")
-                if isinstance(sp_span, (list, tuple)) and len(sp_span) == 2:
-                    sub_txt = f"p.{sp_span[0]}-{sp_span[1]} -> {sp_id}"
-                else:
-                    sub_txt = f"Page {global_p_idx + 1} -> {sp_id}"
+                sub_txt = overview_subtitle(global_p_idx)
 
                 raw_t = str(sp.get("title") or f"专题 {global_p_idx + 1}").strip()
                 c_node: dict[str, Any] = {
@@ -1298,14 +1305,14 @@ def synthesize_overview_page(
 
     for idx in range(len(jump_node_ids) - 1):
         src_nid, _ = jump_node_ids[idx]
-        tgt_nid, tgt_sp_id = jump_node_ids[idx + 1]
+        tgt_nid, _ = jump_node_ids[idx + 1]
         edges.append(
             {
                 "id": f"e_ov_link_{idx}",
                 "source": src_nid,
                 "target": tgt_nid,
                 "kind": "cross_link",
-                "conditionLabel": f"-> {tgt_sp_id}"[:120],
+                "conditionLabel": paper_label(idx + 1),
             }
         )
 

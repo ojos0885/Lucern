@@ -30,6 +30,7 @@ import type {
   FooterModule,
   FormulaItem,
   FsrsHydratedMetrics,
+  KnowledgeSheetPage,
   HeatTier,
   MicroExampleBlock,
   NodePatch,
@@ -50,6 +51,7 @@ export interface SheetInteractionContext {
   onJumpToLocator?: SheetSourceJump;
   onJumpToPage?: (pageId: string) => void;
   knownPageIds?: ReadonlySet<string>;
+  overviewPages?: readonly KnowledgeSheetPage[];
   userOverrides?: UserOverridesLayer;
   cramActive?: boolean;
   expandedMasteredIds?: ReadonlySet<string>;
@@ -914,12 +916,14 @@ export function CramCollapsedPill({
   title,
   metrics,
   heatTier,
+  isPrintMode,
   onExpand,
 }: {
   nodeId: string;
   title: string;
   metrics?: FsrsHydratedMetrics;
   heatTier?: HeatTier;
+  isPrintMode?: boolean;
   onExpand: (nodeId: string) => void;
 }) {
   const { t } = useTranslation();
@@ -932,13 +936,18 @@ export function CramCollapsedPill({
       data-testid={`ks-cram-pill-${nodeId}`}
       onClick={() => onExpand(nodeId)}
     >
-      <ChevronRight size={12} aria-hidden="true" />
+      {!isPrintMode && <ChevronRight size={12} aria-hidden="true" />}
       <span className="ks-cram-pill-title">
         <InlineMathFormula text={title} />
       </span>
       <FsrsHeatChip metrics={metrics} heatTier={heatTier} />
       <span className="ks-cram-pill-hint">
-        {t("knowledgeSheet.cramExpandHint", { defaultValue: "已稳固 · 点击展开" })}
+        {isPrintMode ? t("knowledgeSheet.masteredOnPaper") : (
+          <>
+            <span className="ks-screen-hint">{t("knowledgeSheet.cramExpandHint", { defaultValue: "已稳固 · 点击展开" })}</span>
+            <span className="ks-paper-hint">{t("knowledgeSheet.masteredOnPaper")}</span>
+          </>
+        )}
       </span>
     </button>
   );
@@ -994,6 +1003,9 @@ export function FooterModuleBox({
   );
 }
 
+export function publicSubtitle(text?: string): string {
+  return (text ?? "").replace(/\s*(?:->|→)\s*pg_[A-Za-z0-9_-]+\s*$/i, "").trim();
+}
 export function resolveOverviewJumpTarget(
   node: Pick<SheetNode, "id" | "subtitle">,
   knownPageIds?: ReadonlySet<string>,

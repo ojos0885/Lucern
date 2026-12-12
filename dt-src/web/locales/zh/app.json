@@ -12276,5 +12276,8 @@
   "knowledgeSheet.forwardRoute": "转化方向",
   "knowledgeSheet.returnRoute": "回返路径",
   "knowledgeSheet.brokenRoute": "{{count}} 条路径缺少起点或终点，请核对原文。",
-  "knowledgeSheet.manualReason": "未找到可靠图框，请在原页手动框选。"
+  "knowledgeSheet.manualReason": "未找到可靠图框，请在原页手动框选。",
+  "knowledgeSheet.masteredOnPaper": "已稳固，略",
+  "knowledgeSheet.timeNotToScale": "时间间隔非等距",
+  "knowledgeSheet.timeStep": "阶段 {{n}}"
 }

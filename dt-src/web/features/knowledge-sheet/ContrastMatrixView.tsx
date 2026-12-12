@@ -102,6 +102,7 @@ export function ContrastMatrixView({ page, ctx }: ContrastMatrixViewProps) {
                             title={displayLabel}
                             metrics={linkedNode?.fsrsMetrics}
                             heatTier={rowHeat}
+                            isPrintMode={ctx.isPrintMode}
                             onExpand={(id) => ctx.onToggleMasteredNode?.(id)}
                           />
                         </td>

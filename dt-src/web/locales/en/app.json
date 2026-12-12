@@ -12276,5 +12276,8 @@
   "knowledgeSheet.forwardRoute": "Forward path",
   "knowledgeSheet.returnRoute": "Return path",
   "knowledgeSheet.brokenRoute": "{{count}} path(s) lack a start or end point. Check the source.",
-  "knowledgeSheet.manualReason": "No reliable figure was found. Select a region on the source page."
+  "knowledgeSheet.manualReason": "No reliable figure was found. Select a region on the source page.",
+  "knowledgeSheet.masteredOnPaper": "Mastered, omitted",
+  "knowledgeSheet.timeNotToScale": "Intervals are not to scale",
+  "knowledgeSheet.timeStep": "Step {{n}}"
 }

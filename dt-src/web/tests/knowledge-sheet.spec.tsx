@@ -13,7 +13,8 @@ import KnowledgeSheetWorkbench from "@/features/knowledge-sheet/KnowledgeSheetWo
 import { FigurePickerPopover } from "@/features/knowledge-sheet/FigurePickerPopover";
 import { ManualCropModal } from "@/features/knowledge-sheet/ManualCropModal";
 import { BranchExpandPopover } from "@/features/knowledge-sheet/BranchExpandPopover";
-import { FigureCropRenderer } from "@/features/knowledge-sheet/Schematics";
+import { timelineColumns } from "@/features/knowledge-sheet/ChronoCausalLaneView";
+import { figureCaption, FigureCropRenderer } from "@/features/knowledge-sheet/Schematics";
 import { KnowledgeSheetPageRenderer } from "@/features/knowledge-sheet/KnowledgeSheetPageRenderer";
 import { computePathwaySugiyamaLayout } from "@/features/knowledge-sheet/pathwayLayout";
 import { SourceAnchorChips, SympyVerifiedBadge } from "@/features/knowledge-sheet/sheet-shared";
@@ -1448,6 +1449,8 @@ describe("Knowledge Sheet Engine V3", () => {
     const { container } = render(
       <KnowledgeSheetWorkbench materialId="rm_long" initialDeck={caseBDeck} />,
     );
+    expect(container.textContent).not.toContain("-> pg_t_6");
+    expect(container.textContent).toContain("p.180-210");
     fireEvent.click(screen.getByTestId("ks-atlas-jump-pg_t_6"));
     expect(container.querySelector('[data-active-page="pg_t_6"]')).not.toBeNull();
   });
@@ -1971,4 +1974,29 @@ describe("Pathway collision and coverage regression", () => {
       }
     });
   }
+});
+
+it("prints the caption number once across spacing and punctuation variants", () => {
+  const fig = { track: "zero_vlm" as const, confidence: 0.9, locator: 1 };
+  for (const [figureLabel, caption, expected] of [
+    ["图 4.1", "图４．１　速度图", "图４．１　速度图"],
+    ["Fig. 1.1", "Fig 1.1: Force", "Fig 1.1: Force"],
+    ["图 4.1", "图 4.10 速度图", "图 4.1 图 4.10 速度图"],
+    ["图 4.1", "速度图", "图 4.1 速度图"],
+  ]) {
+    expect(figureCaption({ ...fig, figureLabel, caption })).toBe(expected);
+  }
+});
+
+it("aligns equal years across unequal lanes, keeping irregular ticks explicit", () => {
+  const entry = (id: string, subtitle?: string) => ({
+    id, title: id, subtitle, tier: "milestone" as const, zoomLevel: "L1" as const,
+  });
+  const axis = timelineColumns(
+    [{ laneId: "a", label: "a", timeMarker: "1687–1905" }, { laneId: "b", label: "b", timeMarker: "1865–1905" }],
+    new Map([["a", [entry("a1"), entry("a2", "１８６５年"), entry("a3")]], ["b", [entry("b1"), entry("b2")]]]),
+  );
+  expect(axis.count).toBe(3);
+  expect(axis.uneven).toBe(true);
+  expect([...axis.positions.values()]).toEqual([1, 2, 3, 2, 3]);
 });

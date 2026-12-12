@@ -266,6 +266,15 @@ function SheetPrintContent() {
           throw new Error(t("knowledgeSheet.incompletePrint", { defaultValue: "节点、公式或图片未完整载入，已停止导出。" }));
         }
 
+        // Space out short sheets only after the actual font and image metrics are known.
+        delete inner.dataset.spacious;
+        const room = budget.hPaper / budget.maxZoom;
+        if (inner.scrollHeight < 0.68 * room) {
+          inner.dataset.spacious = "true";
+          if (inner.scrollHeight > room - 45 || inner.scrollWidth > budget.wDom) {
+            delete inner.dataset.spacious;
+          }
+        }
         settleBraces(inner, 1.0, 3);
 
         const footer = frame.querySelector<HTMLElement>(".ks-print-footer");
@@ -359,6 +368,7 @@ function SheetPrintContent() {
           {filteredPages.map((page, idx) => {
             const z = pageZooms[page.pageId] ?? budget.maxZoom;
             const frameStyle = {
+              "--ks-paper-height": `${budget.hPaper}px`,
               "--ks-design-width": `${budget.wDom}px`,
               "--ks-print-zoom": z.toFixed(4),
             } as CSSProperties;

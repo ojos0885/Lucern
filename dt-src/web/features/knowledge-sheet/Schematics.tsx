@@ -467,6 +467,17 @@ export function SchematicSvg({ schematicKey }: { schematicKey: SchematicKey }) {
   }
 }
 
+export function figureCaption(figure: FigureCropRef): string {
+  const caption = figure.caption?.trim() ?? "";
+  const label = figure.figureLabel?.trim() ?? "";
+  if (!caption || !label) return caption || label;
+  const key = (text: string) => text.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu, "");
+  const prefix = key(label);
+  const normalized = key(caption);
+  return prefix && normalized.startsWith(prefix) && !/\d/.test(normalized.charAt(prefix.length))
+    ? caption : `${label} ${caption}`;
+}
+
 export function FigureCropRenderer({
   figureCrop,
   materialId,
@@ -496,7 +507,7 @@ export function FigureCropRenderer({
       <>
         <SchematicSvg schematicKey={schematicKey} />
         {!compact && figureCrop.caption ? (
-          <div className="ks-fig-caption">{figureCrop.caption}</div>
+          <div className="ks-fig-caption">{figureCaption(figureCrop)}</div>
         ) : null}
       </>
     );
@@ -530,8 +541,7 @@ export function FigureCropRenderer({
         />
         {!compact && (figureCrop.figureLabel || figureCrop.caption) ? (
           <figcaption className="ks-fig-caption">
-            {figureCrop.figureLabel ? `${figureCrop.figureLabel} ` : ""}
-            {figureCrop.caption ?? ""}
+            {figureCaption(figureCrop)}
           </figcaption>
         ) : null}
       </figure>
@@ -541,8 +551,7 @@ export function FigureCropRenderer({
   if (figureCrop.caption || figureCrop.figureLabel) {
     return (
       <div className="ks-fig-caption" data-testid="ks-figure-crop-fallback">
-        {figureCrop.figureLabel ? `${figureCrop.figureLabel} ` : ""}
-        {figureCrop.caption ?? ""}
+        {figureCaption(figureCrop)}
       </div>
     );
   }

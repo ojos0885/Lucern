@@ -161,6 +161,7 @@ function AxiomTierBlock({
           nodeId={node.id}
           title={node.title}
           metrics={node.fsrsMetrics}
+          isPrintMode={ctx.isPrintMode}
           onExpand={(id) => ctx.onToggleMasteredNode?.(id)}
         />
       </section>

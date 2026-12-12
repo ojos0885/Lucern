@@ -855,22 +855,84 @@ async function auditRenderedSheetPage(page, scopeSelector, label) {
   return report;
 }
 
-function inspectPdfWithPython(pdfPath, expectedPageCount, requiredTerms) {
-  const script = `
-import json, re, sys
+async function printZooms(page) {
+  const sheetSizes = await page.locator(".ks-page-frame").evaluateAll(frames => frames.map(frame => {
+    const inner = frame.querySelector(".ks-sheet-inner");
+    const footer = frame.querySelector(".ks-print-footer");
+    const zoom = Number(frame.dataset.printZoom);
+    for (const chip of inner.querySelectorAll(".ks-fsrs-chip, .ks-cloze-target.is-masked")) {
+      if (chip.clientWidth && chip.scrollWidth > chip.clientWidth + 1) {
+        throw Error(`Review label overflow in ${frame.dataset.pageId}: ${chip.className}`);
+      }
+    }
+    return {
+      id: frame.dataset.pageId, zoom,
+      width: inner.scrollWidth * zoom,
+      height: (inner.scrollHeight + footer.offsetHeight) * zoom,
+    };
+  }));
+  for (const sheet of sheetSizes) {
+    assert(sheet.width <= 1055 && sheet.height <= 697, `A4 frame overflow ${JSON.stringify(sheet)}`);
+  }
+  return sheetSizes.map(sheet => sheet.zoom);
+}
+
+function inspectPdfWithPython(pdfPath, expectedPageCount, requiredTerms, zooms) {
+  const script = String.raw`
+import json
+import math
+import re
+import statistics
+import sys
+import unicodedata
+
 from pypdf import PdfReader
+
+
+def inspect_page(page):
+    # The report weights every Han character, including small labels and headings.
+    # Chromium embeds the print zoom in Tf. Apply the text and graphics matrices,
+    # including rotated text, once. The result is in PDF points, not CSS pixels.
+    sizes = []
+
+    def det(m):
+        return m[0] * m[3] - m[1] * m[2]
+
+    def measure(text, cm, tm, font, size):
+        n = len(re.findall(r"[\u4e00-\u9fff]", text))
+        if n:
+            pt = float(size) * math.sqrt(abs(det(cm) * det(tm))) * float(page.user_unit)
+            if not math.isfinite(pt) or pt <= 0:
+                raise ValueError("Invalid measured font size")
+            sizes.extend([pt] * n)
+
+    text = page.extract_text(visitor_text=measure) or ""
+    compact = re.sub(r"[\s\u200b\ufeff]+", "", unicodedata.normalize("NFKC", text))
+    # Both '图4.1图4.1' and 'Fig1.1Fig1.1' occur in real caption patterns.
+    normalized = re.sub(r"(?:图|圖|fig(?:ure)?)[.:：]?(?=\d)", "图", compact, flags=re.I)
+    normalized = re.sub(r"(?<=\d)[·•-](?=\d)", ".", normalized)
+    duplicate = re.search(r"图(\d+(?:\.\d+)*)[·.:,;、，。-]*图\1(?!\d|\.\d)", normalized)
+    return text, {
+        "han": len(sizes),
+        "medianPt": statistics.median(sizes) if sizes else None,
+        "below8Pct": 100 * sum(pt < 8 for pt in sizes) / len(sizes) if sizes else None,
+        "rawId": bool(re.search(r"(?:pg_(?:motion|newton|matrix|decision|pathway|chrono|atlas_overview)|(?:->|→)pg_)", compact, re.I)),
+        "interactive": bool(re.search(r"点击展开|clicktoexpand", compact, re.I)),
+        "duplicate": duplicate[0] if duplicate else None,
+    }
 reader = PdfReader(sys.argv[1])
-texts = [page.extract_text() or "" for page in reader.pages]
-joined = "\\n".join(texts)
-compact = re.sub(r"\\s+", "", joined)
+texts, audits = zip(*(inspect_page(page) for page in reader.pages))
+joined = "\n".join(texts)
+compact = re.sub(r"\s+", "", joined)
 print(json.dumps({
     "page_count": len(reader.pages),
+    "audits": audits,
     "text_lengths": [len(t) for t in texts],
     "joined": joined,
     "compact": compact,
 }, ensure_ascii=False))
 `;
-  const res = spawnSync(PYTHON_BIN, ["-c", script, pdfPath], {
+  const res = spawnSync(PYTHON_BIN, ["-X", "utf8", "-c", script, pdfPath], {
     encoding: "utf8",
   });
   assert.equal(res.status, 0, `pypdf inspect failed: ${res.stderr}`);
@@ -880,6 +942,17 @@ print(json.dumps({
     expectedPageCount,
     `Expected ${expectedPageCount} PDF pages for ${pdfPath}, got ${parsed.page_count}`,
   );
+  assert.equal(zooms.length, parsed.page_count, "Zoom records must match physical pages");
+  for (const [i, audit] of parsed.audits.entries()) {
+    const label = `${path.basename(pdfPath)} ${i + 1}/${parsed.page_count}`;
+    console.log(`PDF ${label} Han=${audit.han} medianPt=${audit.medianPt?.toFixed(4)} <8pt=${audit.below8Pct?.toFixed(2)}% zoom=${zooms[i]}`);
+    assert(!audit.rawId, `${label} leaked an internal page ID`);
+    assert(!audit.interactive, `${label} has an interactive instruction`);
+    assert(!audit.duplicate, `${label} repeated figure number ${audit.duplicate}`);
+    assert(audit.han > 0 && audit.medianPt >= 8, `${label} physical Han median under 8pt`);
+    assert(Number.isFinite(zooms[i]) && zooms[i] >= 0.65, `${label} print zoom under 0.65`);
+  }
+  console.log("PASS PDF text/typography", path.basename(pdfPath), "internal IDs=0, expansion prompts=0, duplicate figure labels=0");
   for (const len of parsed.text_lengths) {
     assert(len > 20, `Expected searchable vector text on every PDF page, got lengths=${parsed.text_lengths}`);
   }
@@ -949,6 +1022,74 @@ async function waitForImgLoaded(locator, label) {
   );
 }
 
+async function checkPathwayGeometry(page, baseUrl, direction) {
+  const pairs = [[0,1],[1,2],[1,4],[0,4],[2,3],[3,4],[4,5],[5,6],[6,7],
+    [6,1],[5,2],[4,2],[5,7],[3,2],[7,0],[8,1],[7,99]];
+  const deck = JSON.parse(fs.readFileSync(GOLDEN_FIXTURE_V3, "utf8"));
+  const graph = deck.pages.find(p => p.pageId === "pg_pathway");
+  graph.layoutConfig = { ...graph.layoutConfig, direction };
+  const root = graph.nodes.find(n => n.tier === "root");
+  const latex = "\\frac{(a_1+b_1)^2+(a_2+b_2)^2+(a_3+b_3)^2}{\\sqrt{x_1^2+x_2^2+x_3^2}}";
+  graph.nodes = [root, ...Array.from({ length: 10 }, (_, i) => ({
+    id: "n" + i, parentId: root.id, orderIndex: i, tier: "species", zoomLevel: "L1",
+    title: "转化节点 " + i, subtitle: i === 4 ? "反应条件与产物的对应关系".repeat(4) : "",
+    formulas: i === 4 ? [{ id: "f_long", latex }, { id: "f_second", latex: "v_0+at" }] : [],
+  }))];
+  graph.edges = pairs.map(([s, t], i) => ({
+    id: "e" + i, source: "n" + s, target: "n" + t, kind: "transforms",
+    conditionLabel: i % 2 ? "条件 " + i : "先检查适用条件和变化方向，再比较两端的极限情况。".repeat(3),
+    conditionLatex: i % 2 ? latex : undefined,
+  }));
+  await page.route("**/knowledge-sheets/deck_golden_v3_atlas*", async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...await response.json(), deck } });
+  });
+  await openWorkbenchSheet(page, baseUrl);
+  await page.getByTestId("ks-page-tab-pg_pathway").click();
+  await page.getByTestId("ks-zoom-L3").click();
+  await page.locator('.ks-pathway-canvas[data-measured="true"]').waitFor();
+  await page.locator(".ks-pathway-warning").waitFor({ timeout: 5000 });
+  const result = await page.evaluate(async pairs => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const root = document.querySelector(".ks-pathway-canvas");
+    const cards = Array.from(root.querySelectorAll(".ks-pathway-node"), el => ({
+      id: el.dataset.nodeId, rect: el.getBoundingClientRect(),
+    }));
+    const labels = Array.from(root.querySelectorAll("[data-edge-label]"), el => {
+      const boxes = [el, ...el.querySelectorAll(".ks-edge-capsule,.katex")].map(n => n.getBoundingClientRect());
+      return {
+        left: Math.min(...boxes.map(r => r.left)), top: Math.min(...boxes.map(r => r.top)),
+        right: Math.max(...boxes.map(r => r.right)), bottom: Math.max(...boxes.map(r => r.bottom)),
+      };
+    });
+    const paths = [...root.querySelectorAll("path[data-route]")];
+    const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const errors = [];
+    for (const [index, box] of labels.entries()) {
+      if (labels.slice(index + 1).some(r => overlap(box, r))) errors.push(["labels", index]);
+      if (cards.some(c => overlap(box, c.rect))) errors.push(["card-label", index]);
+    }
+    for (const path of paths) {
+      const endpoints = pairs[Number(path.dataset.route.slice(1))].map(n => "n" + n);
+      const ctm = path.getScreenCTM();
+      const margin = Math.hypot(ctm.a, ctm.b) * 9;
+      const length = path.getTotalLength();
+      for (let i = 0; i <= 200; i++) {
+        const { x, y } = path.getPointAtLength(length * i / 200).matrixTransform(ctm);
+        if (!Number.isFinite(x + y)) throw Error("Non-finite SVG coordinate");
+        for (const { id, rect: b } of cards) {
+          if (!endpoints.includes(id) && x > b.left - margin && x < b.right + margin &&
+            y > b.top - margin && y < b.bottom + margin) errors.push([path.dataset.route, id, i]);
+        }
+      }
+    }
+    return { nodes: cards.length, paths: paths.length, back: paths.filter(p => p.classList.contains("is-back-edge")).length,
+      labels: labels.length, errors, math: root.querySelectorAll("[data-edge-label] .katex").length };
+  }, pairs);
+  assert.deepEqual(result, { nodes: 10, paths: 16, back: 5, labels: 16, errors: [], math: 8 });
+  console.log("PASS DOM routing", direction, "200 segments per edge, 9px clearance, one broken link", result);
+}
 async function main() {
   const tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "ks-e2e-home-"));
   const customPdfDir = process.env.KS_VERIFY_PDF_DIR || process.env.KS_PDF_OUT_DIR;
@@ -1325,7 +1466,7 @@ async function main() {
           printBackground: true,
         });
         assert(multiBuf.subarray(0, 5).toString("ascii") === "%PDF-", "Multi-page PDF missing %PDF- header");
-        inspectPdfWithPython(multiPdfPath, 3, ["运动的性质分类", "牛顿", "伏安法"]);
+        inspectPdfWithPython(multiPdfPath, 3, ["运动的性质分类", "牛顿", "伏安法"], await printZooms(page));
         console.log(`PASS Multi-page A4 Vector PDF verified (${multiBuf.length} bytes)`);
 
         // Single-page PDF export
@@ -1344,7 +1485,7 @@ async function main() {
           printBackground: true,
         });
         assert(singleBuf.subarray(0, 5).toString("ascii") === "%PDF-", "Single-page PDF missing %PDF- header");
-        inspectPdfWithPython(singlePdfPath, 1, ["运动的性质分类"]);
+        inspectPdfWithPython(singlePdfPath, 1, ["运动的性质分类"], await printZooms(page));
         console.log(`PASS Single-page A4 Vector PDF verified (${singleBuf.length} bytes)`);
       }
 
@@ -1383,7 +1524,7 @@ async function main() {
           printBackground: true,
         });
         assert(cramBuf.subarray(0, 5).toString("ascii") === "%PDF-", "Cram+Cloze PDF missing %PDF- header");
-        inspectPdfWithPython(cramPdfPath, 3, ["运动的性质分类", "牛顿", "伏安法"]);
+        inspectPdfWithPython(cramPdfPath, 3, ["运动的性质分类", "牛顿", "伏安法"], await printZooms(page));
         console.log(`PASS Cram+Cloze A4 Vector PDF verified (${cramBuf.length} bytes)`);
       }
 
@@ -1497,6 +1638,19 @@ async function main() {
         ["pg_pathway", "ks-archetype-pathway-web"],
         ["pg_chrono", "ks-archetype-chrono-causal-lane"],
       ];
+      if (vp.width === 1440 && theme === "light") {
+        for (const [pageId, testId] of v3Pages) {
+          await page.getByTestId("ks-atlas-overview-tab").click();
+          const stage = page.locator(".ks-sheet-stage");
+          const jump = page.getByTestId(`ks-atlas-jump-${pageId}`);
+          await jump.waitFor({ state: "visible" });
+          assert(!/pg_/.test(await stage.innerText()), "Overview leaked a navigation ID");
+          await jump.click();
+          await page.getByTestId(testId).waitFor({ state: "visible" });
+          assert.equal(await stage.getAttribute("data-active-page"), pageId);
+        }
+        console.log("PASS Atlas paper labels + 6/6 overview jump targets");
+      }
       for (const [pageId, testId] of v3Pages) {
         await page.getByTestId(`ks-page-tab-${pageId}`).click();
         await page.getByTestId(testId).waitFor({ state: "visible" });
@@ -1507,6 +1661,21 @@ async function main() {
           '[data-testid="knowledge-sheet-workbench"] .ks-sheet-stage',
           `V3-Workbench-${vp.width}x${vp.height}-${pageId}`,
         );
+        if (customPdfDir && vp.width === 1440 && ["pg_decision", "pg_pathway", "pg_chrono"].includes(pageId)) {
+          await page.evaluate(() => document.fonts.ready);
+          await page.setViewportSize({ width: 1680, height: 1400 });
+          await page.getByTestId("ks-fullscreen-btn").click();
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          if (pageId === "pg_pathway") {
+            assert(await page.locator(".ks-pathway-scroll").evaluate(el => el.scrollWidth <= el.clientWidth),
+              "Full-screen pathway preview clips the rightmost card");
+          }
+          await page.locator(".ks-sheet-stage").screenshot({
+            path: path.join(pdfDir, `${pageId.slice(3)}-${theme}.png`), animations: "disabled",
+          });
+          await page.getByTestId("ks-fullscreen-btn").click();
+          await page.setViewportSize(vp);
+        }
         if (pageId === "pg_pathway") {
           const pwEdges = await page.locator(".ks-pathway-edge-path").count();
           const pwDashed = await page.locator(".ks-pathway-edge-path.is-dashed").count();
@@ -1526,6 +1695,13 @@ async function main() {
       }
     }
 
+    for (const direction of ["LR", "TB"]) {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "zh-CN" });
+      await context.routeWebSocket("**/ws*", socket => socket.close());
+      await context.addInitScript(() => localStorage.setItem("deeptutor-language", "zh"));
+      await checkPathwayGeometry(await context.newPage(), baseUrl, direction);
+      await context.close();
+    }
     // =========================================================================
     // Part D: Wave 3 Multi-Page A4 Vector PDF (Page 0 + All 6 Archetypes = 7 Pages)
     // =========================================================================
@@ -1606,7 +1782,7 @@ async function main() {
           "动量守恒定律",
           "亚铁离子",
           "狭义相对论",
-        ]);
+        ], await printZooms(page));
         console.log(`PASS V3 7-Page All-6-Archetype A4 Vector PDF verified (${v3Buf.length} bytes)`);
       }
 
@@ -1638,7 +1814,7 @@ async function main() {
               assert(report.zoom.length > 1 && report.zoom.length <= 24);
               const file = path.join(pdfDir, "dense-check.pdf");
               await page.pdf({ path: file, preferCSSPageSize: true, printBackground: true });
-              inspectPdfWithPython(file, report.zoom.length, []);
+              inspectPdfWithPython(file, report.zoom.length, [], report.zoom);
             } else assert.equal(report.formulas.length, 4);
           }
           console.log("PASS replay", name, report.formulas.length, JSON.stringify(report.zoom), report.error || "");

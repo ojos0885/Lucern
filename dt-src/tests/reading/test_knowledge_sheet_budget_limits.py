@@ -47,7 +47,10 @@ def _verify_pages(sources, pages):
     assert all(2 <= len(pid) <= 48 for pid in page_ids)
     jumps = [n for n in pages[0]["nodes"] if n["id"].startswith("ks_ov_jump_")]
     assert [n["id"].removeprefix("ks_ov_jump_") for n in jumps] == page_ids[1:]
-    assert [n["subtitle"].rsplit("->", 1)[-1].strip() for n in jumps] == page_ids[1:]
+    for number, node in enumerate(jumps, 2):
+        assert node["subtitle"].startswith((f"第 {number} 页", f"P{number}"))
+        assert "->" not in node["subtitle"]
+    assert all("->" not in edge.get("conditionLabel", "") for edge in pages[0]["edges"])
     for page in pages:
         measured = estimate_page_metrics(page)
         for field in ("maxBranchFanOut", "estimatedHeightPx", "estimatedWidthPx"):

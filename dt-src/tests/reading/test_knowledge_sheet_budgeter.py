@@ -598,3 +598,15 @@ def test_300_page_mixed_archetype_budgeter_stress_and_jump_integrity() -> None:
         root = next(n for n in p["nodes"] if n.get("tier") == "root")
         l1 = [n for n in p["nodes"] if n.get("parentId") == root["id"]]
         assert 1 <= len(l1) <= 5
+
+def test_overview_uses_print_numbers_and_separate_navigation_ids():
+    from deeptutor.reading.sheet_budgeter import synthesize_overview_page
+
+    pages = [{"pageId": f"pg_unit_{i}", "title": "Topic", "pageSpan": [1 + 2*i, 2 + 2*i]} for i in range(6)]
+    for size in (2, 6):
+        for title, label in (("总纲", "第 2 页"), ("Atlas", "P2")):
+            overview = synthesize_overview_page(pages[:size], title=title)
+            jumps = [node for node in overview["nodes"] if node["id"].startswith("ks_ov_jump_")]
+            assert jumps[0]["subtitle"] == label + " · p.1-2"
+            assert jumps[-1]["id"] == f"ks_ov_jump_pg_unit_{size - 1}"
+            assert all("pg_" not in e.get("conditionLabel", "") for e in overview["edges"])

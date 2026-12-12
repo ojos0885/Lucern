@@ -95,6 +95,7 @@ function DecisionNodeBlock({
           nodeId={node.id}
           title={node.title}
           metrics={node.fsrsMetrics}
+          isPrintMode={ctx.isPrintMode}
           onExpand={(id) => ctx.onToggleMasteredNode?.(id)}
         />
       </div>
@@ -264,9 +265,12 @@ function DecisionNodeBlock({
         <div
           className="ks-decision-children"
           data-branch-count={branches.length}
+          style={{ gridTemplateColumns: `repeat(${branches.length}, minmax(0, 1fr))` }}
         >
+          <span className="ks-decision-trunk" aria-hidden="true" />
           {branches.map(({ edge, target }) => (
             <div key={edge.id} className="ks-decision-child-col">
+              <span className="ks-decision-beam" aria-hidden="true" />
               <div className="ks-decision-connector">
                 <span className="ks-decision-stem" aria-hidden="true" />
                 <EdgeConditionCapsule

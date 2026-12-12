@@ -416,3 +416,129 @@ body.ks-print-body [data-ks-print-root] ~ * {
   stroke-width: 2.6;
   stroke-dasharray: 9 5;
 }
+
+/* A4 landscape at 79%. Leave room for KaTeX ascent and grayscale outlines. */
+.ks-print-theme .ks-sheet {
+  font-size: 15px;
+  line-height: 1.4;
+  color: rgb(24 26 29);
+}
+.ks-print-theme .ks-sheet-title { font-size: 24px; }
+.ks-print-theme .ks-sheet :is(
+  .ks-sheet-subtitle, .ks-sheet-meta, .ks-subject-tag, .ks-root-title-v, .ks-root-thesis-v,
+  .ks-slot-head, .ks-slot-tag, .ks-slot-content, .ks-condition-badge, .ks-concept-sub,
+  .ks-formula-label, .ks-formula-fallback, .ks-redline-pill, .ks-redline-tag, .ks-fig-caption,
+  .ks-footer-header-title, .ks-footer-grid, .ks-rail-label, .ks-tier-pill, .ks-tier-center-row,
+  .ks-arrow-cond, .ks-micro-example, .ks-micro-example-title, .ks-matrix-section-head span,
+  .ks-matrix-table, .ks-matrix-table th, .ks-matrix-table td, .ks-cell-note, .ks-bias-high,
+  .ks-bias-low, .ks-bias-neutral, .ks-cram-collapsed-pill, .ks-cram-pill-hint,
+  .ks-edge-capsule, .ks-decision-root-thesis, .ks-pathway-root-thesis, .ks-chrono-root-thesis,
+  .ks-pathway-key, .ks-lane-time-marker, .ks-cross-lane-badge, .ks-time-scale,
+  .ks-sympy-badge, .ks-decision-root-tag, .ks-chrono-root-badge, .ks-pathway-root-tag
+) { font-size: 15px; }
+.ks-print-theme .ks-sheet :is(
+  .ks-decision-title, .ks-milestone-title, .ks-lane-label, .ks-pathway-node-title,
+  .ks-pillar-title, .ks-concept-title, .ks-formula-flow, .ks-matrix-section-head h3
+) { font-size: 16px; }
+.ks-print-theme .ks-sheet .katex { font-size: 1.08em; }
+.ks-print-theme .ks-slot-row { line-height: 1.35; padding-block: 1px; }
+.ks-print-theme .ks-slot-row:has(.mfrac, .sqrt, .mop) { line-height: 1.55; padding-block: 2px; }
+.ks-print-theme .ks-print-footer { font-size: 12px; color: rgb(49 50 52); }
+.ks-print-theme .ks-sympy-badge.is-verified {
+  border: 2px solid rgb(28 51 42);
+  background: white;
+  color: rgb(20 44 34);
+  font-weight: 700;
+}
+.ks-print-theme .ks-redline-pill, .ks-print-theme .ks-sympy-badge.is-flagged {
+  border: 1.5px solid rgb(79 37 28);
+  border-inline-start-width: 4px;
+  color: rgb(66 26 20);
+  background: white;
+  font-weight: 600;
+}
+.ks-print-theme :is(.ks-redline-pill, .ks-sympy-badge) svg {
+  stroke-width: 2.5;
+  color: currentColor;
+  width: 16px;
+  height: 16px;
+}
+.ks-print-theme .ks-decision-children { color: rgb(27 29 31); }
+.ks-print-theme .ks-cram-collapsed-pill { border: 1.5px dashed; color: rgb(35 49 41); background: white; }
+.ks-print-theme .ks-mini-action { display: none; }
+
+.ks-print-index > header { display: flex; align-items: baseline; gap: 22px; font-size: 17px; padding: 12px 0 26px; }
+.ks-print-index > header strong { font-size: 22px; }
+.ks-index-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 42px; }
+.ks-index-groups h3 { padding-block: 10px; border-block: 2px solid; font-size: 20px; margin: 0; }
+.ks-index-entry { padding: 20px 0; border-bottom: 1px solid var(--ks-hairline-strong); }
+.ks-index-entry header { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.ks-index-entry header strong { font-size: 19px; }
+.ks-index-entry header span { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.ks-index-entry p { margin: 8px 0; font-size: 16px; }
+.ks-print-index.is-compact .ks-index-entry { padding: 5px 0; }
+.ks-print-index.is-compact .ks-index-entry header strong { font-size: 15px; }
+
+/* The footer has a common baseline. Only the measured spare space expands. */
+@media print {
+  .ks-print-pages-stack .ks-page-frame {
+    display: flex !important;
+    min-height: var(--ks-paper-height);
+    flex-direction: column;
+  }
+  .ks-page-frame.ks-print-theme .ks-print-footer { margin-top: auto !important; }
+}
+.ks-print-theme .ks-decision-forest { overflow: visible; }
+.ks-print-theme .ks-sheet .ks-fsrs-chip,
+.ks-print-theme .ks-cloze-target.is-masked::after { font-size: 14px; }
+.ks-print-theme .ks-sheet .ks-depth-2 > .ks-brace-label-col { width: 152px; }
+.ks-print-theme .ks-decision-root-title,
+.ks-print-theme .ks-chrono-root-title,
+.ks-print-theme .ks-pathway-root-title { font-size: 17px; }
+.ks-print-theme .ks-decision-card, .ks-print-theme .ks-decision-outcome-card { padding: 15px 18px; }
+.ks-print-theme .ks-pathway-node { box-shadow: none; gap: 8px; padding-block: 14px; }
+.ks-print-theme .ks-pathway-node .ks-formula-item { white-space: nowrap; }
+.ks-print-theme .ks-lane-track { padding: 20px; }
+.ks-print-theme .ks-milestone-card { padding: 16px; gap: 8px; }
+.ks-print-theme .ks-milestone-step { gap: 12px; }
+.ks-print-theme .ks-sheet[data-spacious] .ks-sheet-header { margin-bottom: 28px; }
+.ks-sheet[data-spacious] .ks-axiom-tier { padding-block: 22px; }
+.ks-sheet[data-spacious] .ks-tier-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+.ks-sheet[data-spacious] .ks-deriv-arrow { padding-block: 9px; }
+.ks-sheet[data-spacious] .ks-children-l1 { gap: 28px; }
+.ks-sheet[data-spacious] .ks-l2-branch { padding-block: 20px; }
+.ks-sheet[data-spacious] .ks-branch-text-col { gap: 12px; }
+.ks-sheet[data-spacious] .ks-depth-2 > .ks-brace-label-col { width: 180px; }
+.ks-sheet[data-spacious] .ks-slot-row { padding-block: 8px; }
+.ks-sheet[data-spacious] .ks-matrix-table :is(td, th) { padding: 19px 12px; font-size: 17px; }
+.ks-sheet[data-spacious] .ks-matrix-table td:has(.mfrac, .sqrt) { padding-block: 20px; }
+.ks-sheet[data-spacious] .ks-circuit-thumb > svg { width: 75px; height: auto; }
+.ks-sheet[data-spacious] .ks-index-entry { padding-block: 32px; min-height: 145px; }
+.ks-sheet[data-spacious] .ks-index-entry p { margin: 14px 0; }
+.ks-sheet[data-spacious] .ks-index-entry header strong { font-size: 21px; }
+.ks-sheet[data-spacious] .ks-print-index > header { padding: 18px 0 36px; }
+.ks-sheet[data-spacious] .ks-index-groups h3 { padding-block: 14px; }
+
+/* Give the printed prompt intrinsic space, even when the concealed formula is short. */
+.ks-print-theme .ks-cloze-target.is-masked {
+  display: inline-grid;
+  grid-template-areas: "answer";
+  max-width: 100%;
+}
+.ks-print-theme .ks-cloze-target.is-masked > .ks-cloze-inner,
+.ks-print-theme .ks-cloze-target.is-masked::after {
+  grid-area: answer;
+}
+.ks-print-theme .ks-cloze-target.is-masked::after {
+  position: static;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+.ks-print-theme .ks-sheet .ks-depth-2 > .ks-brace-label-col .ks-fsrs-chip {
+  max-width: 100%;
+  font-size: 14px;
+  text-align: center;
+  justify-content: center;
+  line-height: 1.35;
+}

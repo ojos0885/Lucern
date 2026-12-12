@@ -22,6 +22,7 @@ import {
   RedlinePill,
   SmallMultiplesRows,
   SourceAnchorChips,
+  publicSubtitle,
   resolveOverviewJumpTarget,
   type SheetInteractionContext,
 } from "./sheet-shared";
@@ -117,7 +118,7 @@ function NestedLeafRow({
       <div className="ks-slot-row" data-min-zoom={node.zoomLevel} data-node-id={node.id}>
         <span className="ks-slot-tag">{`${node.title || fallbackTag || ""}`}</span>
         <div className="ks-slot-content">
-          {node.subtitle ? <InlineMathFormula text={node.subtitle} /> : null}
+          {node.subtitle ? <InlineMathFormula text={publicSubtitle(node.subtitle)} /> : null}
         </div>
       </div>
     );
@@ -183,6 +184,7 @@ function ConceptBranch({
           nodeId={concept.id}
           title={concept.title}
           metrics={concept.fsrsMetrics}
+          isPrintMode={ctx.isPrintMode}
           onExpand={(id) => ctx.onToggleMasteredNode?.(id)}
         />
       </div>
@@ -236,7 +238,7 @@ function ConceptBranch({
             ) : null}
           </div>
           {concept.subtitle ? (
-            <div className="ks-concept-sub">{concept.subtitle}</div>
+            <div className="ks-concept-sub">{publicSubtitle(concept.subtitle)}</div>
           ) : null}
           {condLines.length > 0 ? (
             <div className="ks-condition-badge">
@@ -419,6 +421,49 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
   }, [page.nodes]);
 
   const rootTitle = rootNode?.title || page.title;
+  if (ctx.isPrintMode && ctx.overviewPages && !ctx.cramActive) {
+    const topics = ctx.overviewPages;
+    const compact = page.nodes.length > 14;
+    const renderEntry = (entry: SheetNode) => {
+      const target = resolveOverviewJumpTarget(entry, ctx.knownPageIds);
+      const topic = topics.find(p => p.pageId === target);
+      const summary = topic?.coreThesis || topic?.contrastMatrix?.groups[0]?.subtitle ||
+        entry.slots?.features?.join(" · ") ||
+        topic?.nodes.filter(n => n.tier !== "root").slice(0, 2).map(n => n.title).join(" · ");
+      return (
+        <article key={entry.id} className="ks-index-entry" data-node-id={entry.id}>
+          <header>
+            <strong><InlineMathFormula text={entry.title} /></strong>
+            <span>{publicSubtitle(entry.subtitle)}</span>
+          </header>
+          {summary && !compact ? <p><InlineMathFormula text={summary} /></p> : null}
+          {entry.formulas?.length ? <FormulaFlow formulas={entry.formulas} ctx={ctx} /> : null}
+        </article>
+      );
+    };
+    return (
+      <div className={`ks-print-index${compact ? " is-compact" : ""}`} data-testid="ks-archetype-brace-taxonomy">
+        <header data-node-id={rootNode?.id}>
+          <strong>{rootTitle}</strong>
+          {page.coreThesis ? <InlineMathFormula text={page.coreThesis} /> : null}
+        </header>
+        <div className="ks-index-groups">
+          {pillars.map(pillar => {
+            const children = childrenMap.get(pillar.id) ?? [];
+            if (!children.length) return renderEntry(pillar);
+            return (
+              <section key={pillar.id} data-node-id={pillar.id}>
+                <h3>{pillar.title} <small>{publicSubtitle(pillar.subtitle)}</small></h3>
+                {pillar.formulas?.length ? <FormulaFlow formulas={pillar.formulas} ctx={ctx} /> : null}
+                {children.map(renderEntry)}
+              </section>
+            );
+          })}
+        </div>
+        {page.footerModule ? <FooterModuleBox footer={page.footerModule} minZoom="L3" /> : null}
+      </div>
+    );
+  }
 
   return (
     <div className="ks-archetype-brace" data-testid="ks-archetype-brace-taxonomy">
@@ -502,7 +547,7 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
                         ) : null}
                         <div className="ks-atlas-jump-row">
                           {pillar.subtitle ? (
-                            <span className="ks-concept-sub">{pillar.subtitle}</span>
+                            <span className="ks-concept-sub">{publicSubtitle(pillar.subtitle)}</span>
                           ) : null}
                           {!pillar.slots && pillar.sourceAnchors?.length ? (
                             <SourceAnchorChips
@@ -532,7 +577,7 @@ export function BraceTaxonomyView({ page, ctx }: BraceTaxonomyViewProps) {
                     ) : (
                       <div className="ks-slot-row">
                         <span className="ks-slot-content ks-skeleton-hint">
-                          {pillar.subtitle ||
+                          {publicSubtitle(pillar.subtitle) ||
                             t("knowledgeSheet.branchPending", {
                               defaultValue: "正在梳理该知识分支…",
                             })}

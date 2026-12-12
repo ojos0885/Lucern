@@ -1279,6 +1279,9 @@
   font-size: 12px;
   padding: 0 4.5px;
   max-width: 92px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
 }
 
 .ks-fsrs-chip.tier-critical {
@@ -2373,14 +2376,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 0;
   width: 100%;
-}
-
-.ks-archetype-decision.is-lr .ks-decision-branch-item {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 14px;
 }
 
 .ks-decision-card,
@@ -2451,41 +2448,62 @@
   gap: 5px;
 }
 
+/* A single row keeps every takeoff on the same beam, including nested decisions. */
 .ks-decision-children {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 12px;
+  position: relative;
   width: 100%;
-  align-items: start;
+  padding-top: 18px;
+  color: var(--ks-ink);
 }
-
-.ks-archetype-decision.is-lr .ks-decision-children {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 0;
-  gap: 10px;
+.ks-decision-trunk {
+  position: absolute;
+  inset: 0 auto auto calc(50% - 1px);
+  height: 20px;
+  border-left: 2px solid currentColor;
 }
-
 .ks-decision-child-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  min-width: 0;
+  padding-inline: 7px;
+  position: relative;
 }
-
+.ks-decision-beam {
+  position: absolute;
+  inset: 0 -1px auto;
+  border-top: 2px solid currentColor;
+}
+.ks-decision-child-col:nth-child(2) > .ks-decision-beam { left: calc(50% - 1px); }
+.ks-decision-child-col:last-child > .ks-decision-beam { right: calc(50% - 1px); }
 .ks-decision-connector {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  max-width: 100%;
 }
-
-.ks-decision-stem {
-  width: 1.5px;
-  height: 10px;
-  background: var(--ks-hairline-strong);
+.ks-decision-connector .ks-edge-capsule {
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border-width: 1.5px;
+  padding: 4px 13px;
 }
-
+.ks-decision-stem { height: 15px; border-left: 2px solid currentColor; }
+.ks-decision-card, .ks-decision-outcome-card { min-width: 0; overflow-wrap: anywhere; }
+.ks-decision-child-col .ks-slot-row { flex-wrap: wrap; }
+.ks-decision-child-col .ks-slot-content { min-width: min-content; }
+.ks-decision-forest { overflow-x: auto; }
+.ks-decision-forest > .ks-decision-branch-item:has(.ks-decision-children .ks-decision-children) {
+  min-width: 760px;
+}
+.ks-screen-hint { display: inline; }
+.ks-paper-hint { display: none; }
+@media print {
+  .ks-screen-hint { display: none; }
+  .ks-paper-hint { display: inline; }
+}
 /* Wave 3: Pathway Web Archetype (Pure-TS Sugiyama) */
 .ks-archetype-pathway {
   display: flex;
@@ -2574,12 +2592,14 @@
   gap: 12px;
 }
 
-.ks-lanes-container.is-tb {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  align-items: start;
+.ks-time-scale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: end;
+  font-size: 13px;
+  color: var(--ks-ink-2);
 }
-
 .ks-lane-column {
   border: 1px solid var(--ks-hairline-strong);
   border-radius: 10px;
@@ -2620,32 +2640,36 @@
 }
 
 .ks-lane-track {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 8px;
-  padding: 10px 12px;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  align-items: start;
 }
-
-.ks-lanes-container.is-tb .ks-lane-track {
-  flex-direction: column;
-  flex-wrap: nowrap;
+.ks-epoch {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  gap: 12px;
 }
-
 .ks-milestone-step {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ks-event-time {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-
-.ks-lanes-container.is-tb .ks-milestone-step {
-  flex-direction: column;
-  align-items: stretch;
-}
-
+.ks-event-time::after { content: ""; flex: 1; border-top: 1px solid var(--ks-hairline-strong); }
+.ks-milestone-step > .ks-causal-connector { flex-direction: row; gap: 8px; }
+.ks-milestone-step .ks-edge-capsule { white-space: normal; }
 .ks-milestone-card {
-  min-width: 220px;
-  max-width: 310px;
+  min-width: 0;
+  width: 100%;
   padding: 8px 10px;
   border-radius: 8px;
   border: 1.25px solid var(--ks-hairline-strong);
@@ -2655,9 +2679,6 @@
   gap: 4px;
 }
 
-.ks-lanes-container.is-tb .ks-milestone-card {
-  max-width: none;
-}
 
 .ks-milestone-head {
   display: flex;
